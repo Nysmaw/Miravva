@@ -280,6 +280,9 @@ body{gap:4px}
 #side button{font-size:12px;padding:6px 6px}
 #msg{position:fixed;left:50%;top:42%;transform:translate(-50%,-50%);z-index:19;pointer-events:none;background:rgba(20,10,2,.82);border:1px solid #c9a24c;border-radius:12px;padding:8px 14px;max-width:62vw;min-height:0;font-size:13px;text-align:center;opacity:0;transition:opacity .25s;flex:none}
 #msg.show{opacity:1}
+body.rvl #msg{opacity:0!important}
+#pv.rv{width:min(62vw,250px);top:42%}
+#pv .pvc{position:absolute;left:50%;top:-38px;transform:translateX(-50%);white-space:nowrap;background:rgba(20,10,2,.9);border:1px solid #c9a24c;color:#f4e6c8;padding:5px 12px;border-radius:10px;font-size:13px;z-index:2}
 #msg:empty{display:none}
 #pb{margin-top:10px}
 #bar{position:relative;z-index:60}
@@ -297,7 +300,7 @@ body{gap:4px}
 .pk b{min-width:24px;text-align:center;font-size:18px}
 .pk button{padding:6px 14px;font-size:18px}
 </style></head><body>
-<div id="vr" style="position:fixed;left:4px;bottom:1px;font-size:8px;color:#8a93a5;z-index:1;pointer-events:none">v28</div><div id="top"><button class="g" data-a="pause" id="mb"></button><div id="xp"></div></div>
+<div id="vr" style="position:fixed;left:4px;bottom:1px;font-size:8px;color:#8a93a5;z-index:1;pointer-events:none">v29</div><div id="top"><button class="g" data-a="pause" id="mb"></button><div id="xp"></div></div>
 <div id="eh" class="hero" data-k="eh"></div>
 <div id="board"><div id="el" class="ln"></div>
 <div id="eb" class="row"></div>
@@ -537,7 +540,7 @@ function cardH(c,k,cls,cost){let fx="",fl="";
  (c.sp||c.land?"":(dm?"<span class='hpb'><b style='width:"+Math.max(8,Math.round(c.h/c.mh*100))+"%;background:"+(c.h/c.mh>.6?"var(--ok)":c.h/c.mh>.3?"#e0a030":"var(--bad)")+"'></b></span>":"")+"<b class='pt'><s class='pa'>"+c.a+"</s>/<s class='ph"+(dm?" dm":"")+"'>"+c.h+"</s></b>")+fl+"</div>"}
 function detail(k){if(k.slice(0,2)=="dk")return cardById(k.slice(2));if(k.slice(0,2)=="xd"&&G){const [sd,ix]=k.slice(2).split("_");return G.p[+sd].disc[+ix]||null}if(k.slice(0,2)=="cc"){const cs=catalog(H.el),c=cs[+k.slice(2)];return c||null}if(k[0]=="l"&&G){const q=k.slice(1).split("_");return landCard(G.p[+q[0]],+q[1])}if(!G)return null;const me=G.p[0],en=G.p[1];
  if(k[0]=="h")return me.hand[+k.slice(1)]||null;if(k[0]=="b")return me.board.find(x=>x.id==k.slice(1))||null;if(k[0]=="e"&&k!="eh")return en.board.find(x=>x.id==k.slice(1))||null;return null}
-function zoom(k,pv){const c=detail(k);if(!c)return;if(!pv)LPdone=true;
+function zoom(k,pv,obj){const c=obj||detail(k);if(!c)return;if(!pv)LPdone=true;
  const els=c.neu?[]:c.els||(c.el?[c.el]:[]),hy=els.length>1,k2=hy?key(els[0],els[1]):null,isL=c.land||c.t=="e",isSp=c.sp||c.t=="s",r=rarOf(c);
  const colr=c.neu?"#8a93a5":hy?CB[k2][2]:EL[els[0]][2],icon=c.ico||(!isL&&!isSp&&CE[c.name])||(c.neu?c.ic:hy?CB[k2][1]:EL[els[0]][1]);
  const ty=isL?tr("Énergie"):isSp?(c.neu?tr("Neutre"):c.hyb?tr("Rituel hybride"):tr("Rituel")):(hy?tr("Créature hybride"):tr("Créature"));
@@ -642,7 +645,7 @@ async function aiCast(){const g=G,p=G.p[1],me=G.p[0],val=(a,b)=>(b.a+b.h)-(a.a+a
    case"sag":if(p.hand.length<=5)pick={i,t:null};break;
    case"pro":if(p.hand.filter(x=>x.land).length<2&&p.deck.some(x=>x.land))pick={i,t:null};break;
    }}
-  if(!pick)break;const c=p.hand[pick.i];doCast(1,pick.i,pick.t);G.msg=tr("L’adversaire lance {0}.",tr(c.name));r();await sleep(800);if(G!==g||g.over)return}}
+  if(!pick)break;const c=p.hand[pick.i];G.msg=tr("L’adversaire lance {0}.",tr(c.name));r();await reveal(c,tr("L’adversaire lance {0}.",tr(c.name)),1800);if(G!==g||g.over)return;doCast(1,pick.i,pick.t);G.msg=tr("L’adversaire lance {0}.",tr(c.name))+" "+G.msg;r();await sleep(1300);if(G!==g||g.over)return}}
 function click(k){if(G.block){if(k[0]=="b"){const b=G.p[0].board.find(x=>x.id==k.slice(1));if(b&&canBlk(b))endBlock(b)}return}
  if(G.over||G.turn||G.busy)return;const me=G.p[0],en=G.p[1];
  if(G.cast){if(k[0]=="h"){G.cast=null;G.pp=null}else{castAt(k);r();return}}
@@ -653,18 +656,19 @@ function click(k){if(G.block){if(k[0]=="b"){const b=G.p[0].board.find(x=>x.id==k
   if(c&&t){if(!legal(0,t)){G.msg=tr("Une provocation bloque le passage : attaque-la d’abord.");r();return}const bl=aiBlock(c,t);if(bl){t=bl;bl.bk=true}attack(0,c,t);if(bl)G.msg=tr("{0} bloque ! {1}",tr(bl.name),G.msg);G.att=null}}
  r()}
 const abTxt=c=>{for(const k in CB)if(CB[k][4]==c.ab)return CB[k][3];return""};
-async function endTurn(){const g=G;G.pp=null;endTemp(0);G.cast=null;G.sel=[];G.att=null;G.turn=1;r();await sleep(500);if(G!==g||g.over)return;startTurn(1);r();await ai();if(G!==g)return;endTemp(1);if(g.over)return;G.turn=0;startTurn(0);G.msg=tr("À toi !");r()}
+async function endTurn(){const g=G;G.pp=null;endTemp(0);G.cast=null;G.sel=[];G.att=null;G.turn=1;G.msg=tr("Tour de l’adversaire…");r();await sleep(900);if(G!==g||g.over)return;startTurn(1);r();await sleep(500);await ai();if(G!==g)return;endTemp(1);if(g.over)return;G.turn=0;startTurn(0);G.msg=tr("À toi !");r()}
+async function reveal(c,cap,ms){zoom("",true,c);document.body.classList.add("rvl");const v=$("pv");v.classList.add("rv");v.insertAdjacentHTML("beforeend","<div class='pvc'>"+cap+"</div>");await sleep(ms);document.body.classList.remove("rvl");if(typeof pvHide=="function")pvHide()}
 async function ai(){const g=G,p=G.p[1],dead=()=>G!==g||g.over;
- {const L=p.hand.map((c,i)=>({c,i})).filter(x=>x.c.land);if(L.length){L.sort((x,y)=>p.lands.filter(l=>l.el==x.c.el).length-p.lands.filter(l=>l.el==y.c.el).length);playLand(1,L[0].i);G.msg=tr("L’adversaire pose une énergie.");r();await sleep(500);if(dead())return}}
+ {const L=p.hand.map((c,i)=>({c,i})).filter(x=>x.c.land);if(L.length){L.sort((x,y)=>p.lands.filter(l=>l.el==x.c.el).length-p.lands.filter(l=>l.el==y.c.el).length);{const lc=p.hand[L[0].i];G.msg=tr("L’adversaire pose une énergie.");r();await reveal(lc,tr("L’adversaire pose une énergie."),1100);if(dead())return}playLand(1,L[0].i);r();await sleep(700);if(dead())return}}
  for(let n=0;n<8&&!G.over;n++){let best=null;
   for(let a=0;a<p.hand.length;a++)for(let b=a+1;b<p.hand.length;b++){const f=fprev(p.hand[a],p.hand[b]);if(f&&canPay(p,f.cc)&&p.board.length<5&&(!best||f.a+f.h>best.v))best={t:"f",a,b,v:f.a+f.h}}
   if(!best){let m=-1;p.hand.forEach((c,i)=>{if(!c.land&&!c.sp&&canPay(p,costOf(c))&&p.board.length<5&&c.cost>m){m=c.cost;best={t:"p",a:i}}})}
-  if(!best)break;if(best.t=="f")fuse(1,best.a,best.b);else play(1,best.a);G.msg=tr("L’adversaire invoque une carte.");r();await sleep(650);if(dead())return}
+  if(!best)break;if(best.t=="f"){fuse(1,best.a,best.b);const nc=p.board[p.board.length-1];G.msg=tr("L’adversaire fusionne : {0}.",tr(nc.name));r();await reveal(nc,tr("L’adversaire fusionne : {0}.",tr(nc.name)),1700)}else{const pc=p.hand[best.a];G.msg=tr("L’adversaire invoque {0}.",tr(pc.name));r();await reveal(pc,tr("L’adversaire invoque {0}.",tr(pc.name)),1700);if(dead())return;play(1,best.a);r()}await sleep(700);if(dead())return}
  if(!dead())await aiCast();
  for(const c of [...p.board]){if(dead())return;if(!c.can||c.h<=0)continue;const my=G.p[0].board,tn=taunts(0);let t=null;
   const pool=tn.length?tn:my;const good=pool.filter(x=>dmg(c,x)>=x.h&&dmg(x,c)<c.h);
   if(!tn.length&&G.p[0].hp<=c.a)t="hero";else if(good.length)t=good.sort((a,b)=>(b.a+b.h)-(a.a+a.h))[0];else if(!tn.length)t="hero";else t=tn[0];
-  const bl=await askBlock(c,t);if(dead())return;if(bl)t=bl;attack(1,c,t);if(bl)G.msg=tr("{0} bloque ! {1}",tr(bl.name),G.msg);r();await sleep(750);if(dead())return}}
+  G.msg=tr("L’adversaire attaque avec {0} : {1}.",tr(c.name),t=="hero"?tr("ton héros"):tr(t.name));r();await sleep(1100);if(dead())return;const bl=await askBlock(c,t);if(dead())return;if(bl)t=bl;attack(1,c,t);if(bl)G.msg=tr("{0} bloque ! {1}",tr(bl.name),G.msg);r();await sleep(1500);if(dead())return}}
 const HELP=["Chaque tour : pose 1 carte énergie, qui donne 1 énergie de son élément à chaque tour. Une carte coûte au moins 1 énergie de son élément, plus des énergies de n’importe quel type : 💧+2 = 1 énergie eau + 2 au choix. Joue tes créatures, attaque, puis termine ton tour. Le héros à 0 PV perd.","<b>Deck</b> : 40 cartes. Tu commences avec 7 cartes et tu peux les rendre pour en reprendre une de moins (mulligan). Tu ne pioches pas à ton premier tour.","<b>Cartes neutres</b> (⚪) : sans élément, elles coûtent seulement des énergies au choix. Chaque deck en contient 6 : Cristal d’appel, Le Sage et Prospecteur, en double.","<b>Blocage</b> : quand une créature est attaquée (ou ton héros), le défenseur peut faire bloquer par une autre de ses créatures, qui prend le combat à la place.","<b>Rituels</b> (cartes en pointillés ✦) : à lancer à ton tour. Touche la carte, puis « Lancer », puis la cible si besoin.","<b>Avantage élémentaire (+1 dégât)</b> : 💧 bat 🔥, 🔥 bat 🪨, 🪨 bat 🌪️, 🌪️ bat 💧.","<b>Fusion</b> : deux cartes d’éléments différents donnent une créature hybride, plus puissante, mais il faut payer l’énergie des deux éléments.","❄️ Glace = gel · ♨️ Vapeur = pioche · 🌋 Magma = dégâts à la mort · ⚡ Foudre = charge · 🌱 Nature = soin · 🏜️ Sable = provocation"];
 function help(){$("ov").className="";$("ovb").innerHTML="<h2>"+tr("Comment jouer")+"</h2>"+HELP.map(s=>"<p>"+tr(s)+"</p>").join("")+"<p class='bt'><button data-a='close'>"+tr("Compris")+"</button></p>";$("ov").style.display="flex"}
 function dkName(){const i=$("dkn");if(i&&H.ed)H.ed.name=i.value}
@@ -758,7 +762,7 @@ let D=null,HU=false;const RAISE=76;
 const dok=()=>G&&!G.turn&&!G.busy&&!G.over&&!G.mull&&!G.block;
 const keyAt=(x,y)=>{const g=document.getElementById("gh");if(g)g.style.display="none";const el=document.elementFromPoint(x,y);if(g)g.style.display="";const t=el&&el.closest&&el.closest("[data-k]");return t?t:null};
 const clearHt=()=>document.querySelectorAll(".ht").forEach(x=>x.classList.remove("ht"));
-const pvHide=()=>{const v=document.getElementById("pv");if(v)v.style.display="none"};
+const pvHide=()=>{const v=document.getElementById("pv");if(v){v.style.display="none";v.classList.remove("rv")}};
 const dEnd=()=>{if(!D)return;clearTimeout(D.pt);pvHide();const g=document.getElementById("gh");if(g)g.remove();clearHt();document.querySelectorAll(".foc,.dg").forEach(x=>x.classList.remove("foc","dg"));D=null};
 const gDown=e=>{if(D||!G||!e.target.closest)return;if(HU&&!G.mull&&!e.target.closest("#hand,#bar,#mid,#pv,#ov")){HU=false;$("hand").classList.remove("up")}const el=e.target.closest("#hand .c[data-k],#pb .c[data-k]");if(!el)return;
  D={k:el.dataset.k,el:el,x0:e.clientX,y0:e.clientY,m:null,id:e.pointerId};if(D.k[0]=="h"){if(!HU){HU=true;D.raise=1;$("hand").classList.add("up")}el.classList.add("foc");D.pt=setTimeout(()=>{if(D&&D.m!="drag"&&G)zoom(D.k,true)},90)}};
@@ -790,7 +794,7 @@ document.addEventListener("touchcancel",e=>{TT=Date.now();if(D){if(D.m)SKP=Date.
 document.addEventListener("mousedown",e=>{if(Date.now()-TT>800)gDown(PE(e))});
 document.addEventListener("mousemove",e=>{if(Date.now()-TT>800)gMove(PE(e))});
 document.addEventListener("mouseup",e=>{if(Date.now()-TT>800)pUp(PE(e))});
-let MT=null,ML="";function msgR(){const m=$("msg");if(!m||!m.classList)return;const t=m.textContent||"";if(G&&G.mull&&!G.over){m.classList.add("show");return}if(t!==ML){ML=t;m.classList.add("show");clearTimeout(MT);MT=setTimeout(()=>m.classList.remove("show"),2600)}if(!t)m.classList.remove("show")}
+let MT=null,ML="";function msgR(){const m=$("msg");if(!m||!m.classList)return;const t=m.textContent||"";if(G&&(G.mull||G.turn)&&!G.over){m.classList.add("show");ML=t;clearTimeout(MT);return}if(t!==ML){ML=t;m.classList.add("show");clearTimeout(MT);MT=setTimeout(()=>m.classList.remove("show"),2600)}if(!t)m.classList.remove("show")}
 r=(f=>function(){if(G&&!G.turn)G.phase=G.att?1:G.atkd?2:0;f();fxPost();sideR();pilesR();msgR();tut()})(r);
 try{fetch("art/list.json").then(x=>x.json()).then(j=>{ART=j||{};if(G&&!G.over)r();else homeR()}).catch(()=>{})}catch(e){}
 showHome("play");if(AC)pull().then(()=>homeR()).catch(()=>{});
