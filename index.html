@@ -310,7 +310,7 @@ body.rvl #msg{opacity:0!important}
 .lgi{font-size:12.5px;padding:4px 6px;border-bottom:1px solid rgba(201,162,76,.18);line-height:1.3}
 .lgs{font-size:11px;letter-spacing:1px;text-transform:uppercase;color:#c9a24c;padding:8px 6px 2px}
 </style></head><body>
-<div id="vr" style="position:fixed;left:4px;bottom:1px;font-size:8px;color:#8a93a5;z-index:1;pointer-events:none">v32</div><div id="top"><button class="g" data-a="pause" id="mb"></button><div id="xp"></div></div>
+<div id="vr" style="position:fixed;left:4px;bottom:1px;font-size:8px;color:#8a93a5;z-index:1;pointer-events:none">v33</div><div id="top"><button class="g" data-a="pause" id="mb"></button><div id="xp"></div></div>
 <div id="eh" class="hero" data-k="eh"></div>
 <div id="board"><div id="el" class="ln"></div>
 <div id="eb" class="row"></div>
@@ -404,8 +404,8 @@ const esc=t=>String(t==null?"":t).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";"
 async function sb(p,o,tok){const r=await fetch(SB+p,{...o,headers:{apikey:SK,"Content-Type":"application/json",Authorization:"Bearer "+(tok||SK),...((o&&o.headers)||{})}});let j={};try{j=await r.json()}catch(e){}if(!r.ok)throw new Error(j.msg||j.error_description||j.message||j.error||"HTTP "+r.status);return j}
 function setSess(j,ps){AC={tok:j.access_token,rt:j.refresh_token,id:j.user.id,email:j.user.email,pseudo:ps||(j.user.user_metadata&&j.user.user_metadata.pseudo)||(AC&&AC.pseudo)||"",exp:Date.now()+(j.expires_in||3600)*1000-60000};saveAc()}
 async function ensure(){if(Date.now()>AC.exp){const j=await sb("/auth/v1/token?grant_type=refresh_token",{method:"POST",body:JSON.stringify({refresh_token:AC.rt})});setSess(j)}}
-async function push(v){if(!AC)return;try{await ensure();await sb("/rest/v1/profiles",{method:"POST",headers:{Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify({id:AC.id,pseudo:AC.pseudo,xp:SV.xp,lang:LG})},AC.tok)}catch(e){if(v)throw e}}
-async function pull(){await ensure();const r=await sb("/rest/v1/profiles?id=eq."+AC.id+"&select=xp,pseudo",{},AC.tok);if(r[0]){if(r[0].pseudo&&!AC.pseudo)AC.pseudo=r[0].pseudo;saveAc()}await push()}
+async function push(v){if(!AC)return;try{await ensure();const hd={Prefer:"resolution=merge-duplicates,return=minimal"},bd={id:AC.id,pseudo:AC.pseudo,xp:SV.xp,lang:LG};try{await sb("/rest/v1/profiles",{method:"POST",headers:hd,body:JSON.stringify({...bd,ex:SV.ex})},AC.tok)}catch(e){await sb("/rest/v1/profiles",{method:"POST",headers:hd,body:JSON.stringify(bd)},AC.tok)}}catch(e){if(v)throw e}}
+async function pull(){await ensure();let r;try{r=await sb("/rest/v1/profiles?id=eq."+AC.id+"&select=xp,pseudo,ex",{},AC.tok)}catch(e){r=await sb("/rest/v1/profiles?id=eq."+AC.id+"&select=xp,pseudo",{},AC.tok)}if(r[0]){if(r[0].pseudo&&!AC.pseudo)AC.pseudo=r[0].pseudo;saveAc();const x=r[0].ex;if(x&&typeof x=="object")LANDS.forEach(e=>{SV.ex[e]=Math.max(SV.ex[e]||0,+x[e]||0)});saveXp()}await push()}
 async function auth(mode){if(H.busy)return;const em=$("acm").value.trim(),pw=$("acp").value,ps=(($("acn")||{}).value||"").trim();H.em=em;if(!em||pw.length<6){H.msg=tr("E-mail et mot de passe (6 caractères min.) requis.");homeR();return}
  let go=false;H.busy=true;H.msg=tr("Connexion…");homeR();
  try{const j=mode=="up"?await sb("/auth/v1/signup",{method:"POST",body:JSON.stringify({email:em,password:pw,data:{pseudo:ps}})}):await sb("/auth/v1/token?grant_type=password",{method:"POST",body:JSON.stringify({email:em,password:pw})});
