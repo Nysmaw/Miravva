@@ -164,7 +164,7 @@ button.dt span{font-size:28px}button.dt b{font-size:11px;text-align:center}butto
 .mn.dn{background:#8bc66f}.mn.cu{background:#ffd54a;animation:mpl 1.2s infinite alternate}.mn.sl{outline:3px solid var(--ac)}.mn.lk{opacity:.7;filter:grayscale(.6)}@keyframes mpl{to{box-shadow:0 0 0 7px #ffd54a55}}
 .mn small{position:absolute;top:100%;left:50%;transform:translateX(-50%);font-size:9px;color:#3a220f;white-space:nowrap;font-weight:700}
 #home,#ov,#tu{color:var(--tx)}.ebs{min-width:250px}#ov .ebs div{background:none;padding:0;border-radius:0;max-width:none}#ovb,#ovb h2,#ovb p{color:var(--tx)}
-.ebs{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px}.eb{display:flex;align-items:center;gap:10px}.eb .ei{font-size:18px;flex:none}.pb{padding:6px 10px!important;margin:0 0 6px!important}.eb>div{flex:1;min-width:0}.er{display:flex;align-items:center;gap:6px;font-size:11px}.er>b{min-width:36px}.er i{flex:1;height:6px;border-radius:5px;background:var(--ln);overflow:hidden}.er i b{display:block;height:100%;background:var(--c)}.er small,.eb small{color:var(--mu);font-size:11px}.eb>div>small{display:block;margin-top:1px}.dq.lk{font-size:12px;color:var(--mu);white-space:nowrap}.lkd{opacity:.45;filter:grayscale(.7)}
+.ebs{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px}.eb{display:flex;align-items:center;gap:10px}.eb .ei{font-size:18px;flex:none}.pb{padding:6px 10px!important;margin:0 0 6px!important}.eb>div{flex:1;min-width:0}.er{display:flex;align-items:center;gap:6px;font-size:11px}.er>b{min-width:36px}.er i{flex:1;height:6px;border-radius:5px;background:var(--ln);overflow:hidden}.er i b{display:block;height:100%;background:var(--c)}.er small,.eb small{color:var(--mu);font-size:11px}.eb>div>small{display:block;margin-top:1px}.rl{display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:4px;font-size:11px;color:var(--mu)}.rl u{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:3px}.fh{margin:10px 2px 4px}.fh small{color:var(--mu)}.dq.lk{font-size:12px;color:var(--mu);white-space:nowrap}.lkd{opacity:.45;filter:grayscale(.7)}
 .lv{display:flex;align-items:center;gap:12px;background:var(--pn);border:1px solid var(--ln);border-radius:14px;padding:10px 14px;margin-bottom:8px}
 .lv svg{flex:none;color:var(--tx)}
 .lv b{display:block;font-size:16px}
@@ -319,7 +319,7 @@ body.rvl #msg{opacity:0!important}
 .lgi{font-size:12.5px;padding:4px 6px;border-bottom:1px solid rgba(201,162,76,.18);line-height:1.3}
 .lgs{font-size:11px;letter-spacing:1px;text-transform:uppercase;color:#c9a24c;padding:8px 6px 2px}
 </style></head><body>
-<div id="vr" style="position:fixed;left:4px;bottom:1px;font-size:8px;color:#8a93a5;z-index:1;pointer-events:none">v36</div><div id="top"><button class="g" data-a="pause" id="mb"></button><div id="xp"></div></div>
+<div id="vr" style="position:fixed;left:4px;bottom:1px;font-size:8px;color:#8a93a5;z-index:1;pointer-events:none">v37</div><div id="top"><button class="g" data-a="pause" id="mb"></button><div id="xp"></div></div>
 <div id="eh" class="hero" data-k="eh"></div>
 <div id="board"><div id="el" class="ln"></div>
 <div id="eb" class="row"></div>
@@ -338,7 +338,7 @@ const CB={"air+eau":["Glace","❄️","#5cc7ee","gèle la cible touchée (elle s
 const ADV={eau:"feu",feu:"terre",terre:"air",air:"eau"};
 const LANDS=["feu","eau","terre","air"];
 const CREA={feu:[["Étincelle",1,2,1],["Salamandre",2,3,2],["Renard ardent",3,3,3,"dra"],["Phénix",4,6,3],["Dragon",5,7,4]],eau:[["Goutte",1,1,2],["Méduse",2,2,3],["Requin",3,2,4,"dra"],["Sirène",4,4,5],["Kraken",5,5,6]],terre:[["Caillou vivant",1,1,2],["Taupe",2,1,4],["Ours",3,2,4,"dra"],["Golem",4,3,6],["Titan",5,4,7]],air:[["Brise",1,2,1],["Faucon",2,2,3],["Aigle",3,3,3,"dra"],["Griffon",4,5,4],["Roc géant",5,6,5]]};
-const SP={feu:[["bdf","Boule de feu",2,"ech","3 dégâts à une créature ou au héros adverse","3 dégâts à une cible"],["fou","Fournaise",1,"mc","+2 attaque à une de tes créatures jusqu’à la fin du tour","+2 attaque ce tour"],["nue","Nuée ardente",4,null,"2 dégâts à toutes les créatures adverses","2 dégâts à tous les ennemis"],["svf","Braises du savoir",2,null,"pioche 1 carte et gagne 1 PV","Pioche 1, +1 PV"]],eau:[["plu","Pluie fine",1,null,"soigne 2 PV à toutes tes créatures","Soigne 2 PV à tous tes alliés"],["sou","Source de vie",2,"mch","soigne 4 PV à une de tes créatures ou à ton héros","Soigne 4 PV à une cible"],["mar","Marée montante",3,null,"pioche 2 cartes","Pioche 2 cartes"],["sve","Eaux claires",2,null,"pioche 1 carte et gagne 1 PV","Pioche 1, +1 PV"]],terre:[["car","Carapace",1,"mc","+3 PV à une de tes créatures","+3 PV à un allié"],["mur","Muraille",3,null,"+2 PV à toutes tes créatures","+2 PV à tous tes alliés"],["ebo","Éboulement",4,"ec","4 dégâts à une créature adverse","4 dégâts à un ennemi"],["svt","Racines profondes",2,null,"pioche 1 carte et gagne 1 PV","Pioche 1, +1 PV"]],air:[["cou","Courant d’air",1,null,"pioche 1 carte","Pioche 1 carte"],["bou","Bourrasque",2,"ec","renvoie une créature adverse dans sa main","Renvoie un ennemi en main"],["ven","Vent de tempête",3,null,"+2 attaque à toutes tes créatures jusqu’à la fin du tour","+2 attaque à tous ce tour"],["sva","Souffle d’inspiration",2,null,"pioche 1 carte et gagne 1 PV","Pioche 1, +1 PV"]]};
+const SP={feu:[["bdf","Boule de feu",2,"ech","3 dégâts à une créature ou au héros adverse","3 dégâts à une cible"],["fou","Fournaise",1,"mc","+2 attaque à une de tes créatures jusqu’à la fin du tour","+2 attaque ce tour"],["nue","Nuée ardente",4,null,"2 dégâts à toutes les créatures adverses","2 dégâts à tous les ennemis"],["inc","Incendie",6,null,"5 dégâts à toutes les créatures adverses","5 dégâts à tous les ennemis"],["svf","Braises du savoir",2,null,"pioche 1 carte et gagne 1 PV","Pioche 1, +1 PV"]],eau:[["plu","Pluie fine",1,null,"soigne 2 PV à toutes tes créatures","Soigne 2 PV à tous tes alliés"],["sou","Source de vie",2,"mch","soigne 4 PV à une de tes créatures ou à ton héros","Soigne 4 PV à une cible"],["mar","Averse",1,"ech","2 dégâts à une créature ou au héros adverse","2 dégâts à une cible"],["tsu","Tsunami",5,null,"4 dégâts à toutes les créatures adverses","4 dégâts à tous les ennemis"],["sve","Eaux claires",2,null,"pioche 1 carte et gagne 1 PV","Pioche 1, +1 PV"]],terre:[["car","Carapace",1,"mc","+3 PV à une de tes créatures","+3 PV à un allié"],["mur","Muraille",3,null,"+2 PV à toutes tes créatures","+2 PV à tous tes alliés"],["ebo","Éboulement",4,"ec","4 dégâts à une créature adverse","4 dégâts à un ennemi"],["sei","Séisme",3,null,"coûte 🪨🪨 + X : X dégâts à toutes les créatures adverses. X = toute l’énergie qu’il te reste après avoir payé 🪨🪨","X dégâts à tous les ennemis",{terre:2,any:1}],["svt","Racines profondes",2,null,"pioche 1 carte et gagne 1 PV","Pioche 1, +1 PV"]],air:[["cou","Courant d’air",1,null,"pioche 1 carte","Pioche 1 carte"],["bou","Bourrasque",2,"ec","renvoie une créature adverse dans sa main","Renvoie un ennemi en main"],["ven","Tornade",3,"ech","3 dégâts à une créature ou au héros adverse","3 dégâts à une cible"],["cyc","Cyclone",5,null,"renvoie toutes les créatures adverses dans la main de leur propriétaire","Renvoie tous les ennemis en main"],["sva","Souffle d’inspiration",2,null,"pioche 1 carte et gagne 1 PV","Pioche 1, +1 PV"]]};
 const LN={feu:"Énergie feu",eau:"Énergie eau",terre:"Énergie terre",air:"Énergie air"},OPP={feu:"air",air:"feu",eau:"terre",terre:"eau"};
 let uid=1,G,HB=null;
 const $=i=>document.getElementById(i),sleep=t=>new Promise(r=>setTimeout(r,t));
@@ -351,7 +351,7 @@ const EN={"Feu":"Fire","Eau":"Water","Terre":"Earth","Air":"Air","Glace":"Ice","
 "Boule de feu":"Fireball","Fournaise":"Furnace","Nuée ardente":"Blazing swarm","Pluie fine":"Drizzle","Source de vie":"Life spring","Marée montante":"Rising tide","Carapace":"Shell","Muraille":"Wall","Éboulement":"Rockslide","Courant d’air":"Gust","Bourrasque":"Squall","Vent de tempête":"Storm wind",
 "3 dégâts à une créature ou au héros adverse":"3 damage to a creature or the enemy hero","+2 attaque à une de tes créatures jusqu’à la fin du tour":"+2 attack to one of your creatures until end of turn","2 dégâts à toutes les créatures adverses":"2 damage to all enemy creatures","soigne 2 PV à toutes tes créatures":"heals 2 HP to all your creatures","soigne 4 PV à une de tes créatures ou à ton héros":"heals 4 HP to one of your creatures or to your hero","pioche 2 cartes":"draw 2 cards","+3 PV à une de tes créatures":"+3 HP to one of your creatures","+2 PV à toutes tes créatures":"+2 HP to all your creatures","4 dégâts à une créature adverse":"4 damage to one enemy creature","pioche 1 carte":"draw 1 card","renvoie une créature adverse dans sa main":"returns an enemy creature to its owner’s hand","+2 attaque à toutes tes créatures jusqu’à la fin du tour":"+2 attack to all your creatures until end of turn",
 "Énergie feu":"Fire energy","Énergie eau":"Water energy","Énergie terre":"Earth energy","Énergie air":"Air energy",
-"Jouer":"Play","Cartes":"Cards","Paramètres":"Settings","Niveau {0}":"Level {0}","Niveau maximum":"Max level","Carte":"Map","Carte terminée !":"Map complete!","Tu as vaincu tous les boss de cet élément.":"You beat every boss of this element.","Terminé":"Done","À faire":"To do","Verrouillé":"Locked","Boss":"Boss","Boss final":"Final boss","Étape {0}":"Stage {0}","PV du boss : {0}":"Boss HP: {0}","Récompense":"Reward","Bats l’adversaire pour avancer sur la carte.":"Beat the opponent to move forward on the map.","Boss vaincu !":"Boss defeated!","Étape réussie !":"Stage cleared!","Partie libre : la progression se fait sur la Carte.":"Free game: progress is made on the Map.","2 éléments possibles avec un autre élément niveau 5":"2 elements possible with another level-5 element","jouer avec 2 éléments":"play with 2 elements","Les decks à deux éléments demandent le niveau 5 dans les deux éléments.":"Two-element decks need level 5 in both elements.","Éléments niv. 5":"Elements lvl 5","Niv. {0}":"Lvl {0}","Se débloque au niveau {0} de cet élément.":"Unlocks at level {0} of this element.","Ta vraie aventure commence : gagne des parties pour faire monter chaque élément de niveau et débloquer de nouvelles cartes. Au niveau 5 de deux éléments, tu pourras les jouer ensemble.":"Your real adventure begins: win games to level up each element and unlock new cards. At level 5 in two elements, you can play them together.","Joue avec 1 élément à la fois":"Play with 1 element at a time","Joue avec {0} éléments à la fois":"Play with {0} elements at a time",
+"Jouer":"Play","Cartes":"Cards","Paramètres":"Settings","Niveau {0}":"Level {0}","Niveau maximum":"Max level","Intermédiaire":"Uncommon","Tornade":"Tornado","Averse":"Downpour","Tsunami":"Tsunami","Incendie":"Wildfire","Cyclone":"Cyclone","Séisme":"Earthquake","2 dégâts à une créature ou au héros adverse":"2 damage to a creature or the enemy hero","2 dégâts à une cible":"2 damage to a target","4 dégâts à toutes les créatures adverses":"4 damage to all enemy creatures","4 dégâts à tous les ennemis":"4 damage to all enemies","5 dégâts à toutes les créatures adverses":"5 damage to all enemy creatures","5 dégâts à tous les ennemis":"5 damage to all enemies","X dégâts à tous les ennemis":"X damage to all enemies","coûte 🪨🪨 + X : X dégâts à toutes les créatures adverses. X = toute l’énergie qu’il te reste après avoir payé 🪨🪨":"costs 🪨🪨 + X: X damage to all enemy creatures. X = all the energy you have left after paying 🪨🪨","renvoie toutes les créatures adverses dans la main de leur propriétaire":"returns all enemy creatures to their owner’s hand","Renvoie tous les ennemis en main":"Return all enemies to hand","Touche une carte pour la voir en grand.":"Tap a card to see it full size.","Fusion":"Fusion","Créature de fusion":"Fusion creature","Naît de la fusion de 2 créatures de ta main ({0} + {1}) : attaque et PV = somme des deux − 1.":"Born from fusing 2 creatures from your hand ({0} + {1}): attack and HP = sum of both − 1.","Carte":"Map","Carte terminée !":"Map complete!","Tu as vaincu tous les boss de cet élément.":"You beat every boss of this element.","Terminé":"Done","À faire":"To do","Verrouillé":"Locked","Boss":"Boss","Boss final":"Final boss","Étape {0}":"Stage {0}","PV du boss : {0}":"Boss HP: {0}","Récompense":"Reward","Bats l’adversaire pour avancer sur la carte.":"Beat the opponent to move forward on the map.","Boss vaincu !":"Boss defeated!","Étape réussie !":"Stage cleared!","Partie libre : la progression se fait sur la Carte.":"Free game: progress is made on the Map.","2 éléments possibles avec un autre élément niveau 5":"2 elements possible with another level-5 element","jouer avec 2 éléments":"play with 2 elements","Les decks à deux éléments demandent le niveau 5 dans les deux éléments.":"Two-element decks need level 5 in both elements.","Éléments niv. 5":"Elements lvl 5","Niv. {0}":"Lvl {0}","Se débloque au niveau {0} de cet élément.":"Unlocks at level {0} of this element.","Ta vraie aventure commence : gagne des parties pour faire monter chaque élément de niveau et débloquer de nouvelles cartes. Au niveau 5 de deux éléments, tu pourras les jouer ensemble.":"Your real adventure begins: win games to level up each element and unlock new cards. At level 5 in two elements, you can play them together.","Joue avec 1 élément à la fois":"Play with 1 element at a time","Joue avec {0} éléments à la fois":"Play with {0} elements at a time",
 "Partie en pause":"Game paused","Reprendre la partie":"Resume game","Lancer une nouvelle partie remplace la partie en pause.":"Starting a new game replaces the paused game.","Choisis tes éléments":"Choose your elements","Tu peux jouer avec 1 élément. Monte de niveau pour en débloquer d’autres.":"You can play with 1 element. Level up to unlock more.","Tu peux jouer avec jusqu’à {0} éléments à la fois.":"You can play with up to {0} elements at a time.","Adversaire : {0}":"Opponent: {0}"," (ni force ni faiblesse)":" (no strength or weakness)","Lancer la partie":"Start game","Comment jouer":"How to play",
 "Fusions":"Fusions","Langue":"Language","Progression":"Progress","Remettre le niveau à zéro ? Cette action est définitive.":"Reset your level to zero? This cannot be undone.","Annuler":"Cancel","Réinitialiser":"Reset","Réinitialiser la progression":"Reset progress",
 "Touche une carte pour voir son détail.":"Tap a card to see its details.","Créature · coût {0}":"Creature · cost {0}","Attaque {0} · PV {1}":"Attack {0} · HP {1}","{0} bat {1}":"{0} beats {1}","Rituel · coût {0}":"Ritual · cost {0}","Énergie : donne 1 énergie {0} par tour. Une seule par tour.":"Energy: gives 1 {0} energy per turn. Only one per turn.",
@@ -386,10 +386,12 @@ const hyc=(k,m)=>{const [nm,co,a,h]=HC[k][m],e=k.split("+");return{hyb:true,name
 function cardById(id){const [t,a,b]=id.split(":");
  if(t=="l")return{land:true,el:a,name:LN[a]};
  if(t=="c"){const [name,cost,at,h,ab]=CREA[a][+b];return{name,el:a,cost,a:at,h,ab:ab||null}}
- if(t=="s"){const r=SP[a].find(x=>x[0]==b);return{sp:true,id:r[0],name:r[1],el:a,cost:r[2],tg:r[3],txt:r[4],short:r[5]}}
+ if(t=="s"){const r=SP[a].find(x=>x[0]==b),o={sp:true,id:r[0],name:r[1],el:a,cost:r[2],tg:r[3],txt:r[4],short:r[5]};if(r[6]){o.cc={...r[6]};Object.defineProperty(o.cc,"X",{value:1})}return o}
  if(t=="n"){const r=NEU.find(x=>x[0]==a);return{sp:true,neu:true,id:r[0],name:r[1],el:null,cost:r[2],tg:r[3],txt:r[4],short:r[5],ic:r[6]}}
  if(t=="hs"){const h=HY[a];return{sp:true,hyb:true,id:h[0],name:h[1],els:a.split("+"),cc:h[2],cost:Object.values(h[2]).reduce((u,v)=>u+v,0),tg:h[3],txt:h[4],short:h[5]}}
- if(t=="hc")return hyc(a,+b);return null}
+ if(t=="hc")return hyc(a,+b);
+ if(t=="fc")return{fus:1,name:CB[a][0],els:a.split("+"),a:"?",h:"?",ab:CB[a][4],rar:2};
+ if(t=="dl")return{land:1,dbl:1,name:DL[a][0],ico:DL[a][1],els:a.split("+"),rar:0};return null}
 function baseCounts(els){const n=els.length,cnt={},add=(id,k)=>{cnt[id]=(cnt[id]||0)+(k==null?1:k)},prs=[];
  for(let a=0;a<n;a++)for(let b=a+1;b<n;b++)prs.push([els[a],els[b]].sort().join("+"));
  const pool=n==2?["hs:"+prs[0],"hs:"+prs[0],"hc:"+prs[0]+":0","hc:"+prs[0]+":1"]:n<2?[]:[...prs.map(k=>"hs:"+k),...prs.map(k=>"hc:"+k+":0"),...prs.map(k=>"hc:"+k+":1")].slice(0,n==3?6:8);
@@ -427,8 +429,8 @@ function accPanel(){let h="<div class='pn'><h3>"+tr("Compte")+"</h3>";
  if(H.msg)h+="<small>"+esc(H.msg)+"</small>";return h+"<p class='bt'><button class='g' data-a='tutr'>"+tr("Revoir le tutoriel")+"</button><button class='g' data-a='tutr2'>"+tr("Tutoriel : les fusions")+"</button></p></div>"}
 const saveXp=()=>{SV.xp=Object.values(SV.ex).reduce((a,b)=>a+b,0);try{localStorage.setItem("elx",SV.xp);localStorage.setItem("elxm",JSON.stringify(SV.ex))}catch(e){}push()};
 const elv=e=>Math.min(5,1+Math.floor(Math.min(8,SV.ex[e]||0)/2)),BN={feu:["Cendrelle","Pyros","Magmar","Dragon-Roi"],eau:["Écume","Maëlstrom","Abyssia","Léviathan"],terre:["Rocaille","Granitor","Gaïa-Mère","Titan ancien"],air:["Zéphyr","Éole","Cyclona","Roc suprême"]},BH=[24,28,32,36];
-const bossN=(e,k)=>"👹 "+tr(BN[e][k]),rewOf=(e,k)=>{const id=Object.keys(LK).filter(i=>i.split(":")[1]==e&&LK[i]==k+2)[0];return id?"🔓 "+tr(cardById(id).name):"🔓 "+tr("jouer avec 2 éléments")};
-const LK={"c:feu:2":2,"s:feu:svf":3,"s:feu:nue":4,"c:eau:2":2,"s:eau:sve":3,"s:eau:mar":4,"c:terre:2":2,"s:terre:svt":3,"s:terre:ebo":4,"c:air:2":2,"s:air:sva":3,"s:air:cou":4};
+const bossN=(e,k)=>"👹 "+tr(BN[e][k]),rewOf=(e,k)=>{const id=Object.keys(LK).filter(i=>i.split(":")[1]==e&&LK[i]==k+2)[0];return(id?"🔓 "+tr(cardById(id).name):"")+(k==3?(id?" + ":"🔓 ")+tr("jouer avec 2 éléments"):"")};
+const LK={"c:feu:2":2,"s:feu:svf":3,"s:feu:nue":4,"c:eau:2":2,"s:eau:sve":3,"s:eau:mar":4,"c:terre:2":2,"s:terre:svt":3,"s:terre:ebo":4,"c:air:2":2,"s:air:sva":3,"s:air:cou":4,"s:feu:inc":5,"s:eau:tsu":5,"s:terre:sei":5,"s:air:cyc":5};
 const lkOf=id=>{const m=LK[id];return m&&elv(id.split(":")[1])<m?m:0},elOk=els=>els.length<2||els.every(e=>elv(e)>=5);
 function elBars(els){return"<div class='ebs'>"+els.map(e=>{const L=elv(e),d=Math.min(8,SV.ex[e]||0);return"<div class='eb' style='--c:"+EL[e][2]+"'><span class='ei'>"+EL[e][1]+"</span><div class='er'><b>"+tr("Niv. {0}",L)+"</b><i><b style='width:"+Math.round(d/8*100)+"%'></b></i></div></div>"}).join("")+"</div>"}
 const DL={"air+eau":["Glacier","🧊"],"eau+feu":["Geyser","♨️"],"feu+terre":["Volcan","🌋"],"air+feu":["Nuage","☁️"],"eau+terre":["Forêt","🌲"],"air+terre":["Désert","🏜️"]};
@@ -487,7 +489,7 @@ function mapTab(){const e=H.me||"feu",d=Math.min(8,SV.ex[e]||0),sl=H.mi==null?Ma
  const bs=sl%2==1,k=(sl-1)/2,st=sl<d?tr("Terminé"):sl==d?tr("À faire"):tr("Verrouillé");
  h+="<div class='pn pb'><b>"+(bs?bossN(e,k)+" · "+tr("Boss"):"⚔️ "+tr("Étape {0}",(sl>>1)+1))+"</b> <small>("+st+")</small><br><small>"+(bs?tr("PV du boss : {0}",BH[k])+" · "+tr("Récompense")+" : "+rewOf(e,k):tr("Bats l’adversaire pour avancer sur la carte."))+"</small><p class='bt'><button class='big' data-a='mgo' data-i='"+sl+"'"+(sl>d?" disabled":"")+">"+(sl<d?tr("Rejouer"):tr("Jouer"))+"</button></p></div>";
  return h}
-function mapDeck(e){const c=baseCounts([e]),R=({feu:["fou","bdf"],eau:["plu","sou"],terre:["car","mur"],air:["bou","ven"]})[e],T={2:"c:"+e+":1",3:"s:"+e+":"+R[0],4:"s:"+e+":"+R[1]};Object.keys(LK).filter(i=>i.split(":")[1]==e&&!lkOf(i)).forEach(i=>{const o=T[LK[i]];if(c[o]>=2){c[o]-=2;c[i]=(c[i]||0)+2}});return c}
+function mapDeck(e){const c=baseCounts([e]),R=({feu:["s:feu:fou","s:feu:bdf"],eau:["s:eau:plu","s:eau:sou"],terre:["s:terre:car","s:terre:mur"],air:["s:air:bou","c:air:0"]})[e],T={2:"c:"+e+":1",3:R[0],4:R[1]};Object.keys(LK).filter(i=>i.split(":")[1]==e&&!lkOf(i)).forEach(i=>{const o=T[LK[i]];if(c[o]>=2){c[o]-=2;c[i]=(c[i]||0)+2}});return c}
 function startMap(e,i){init([e],mapDeck(e));G.map={e,i};if(i%2)G.p[1].hp=BH[(i-1)/2];r()}
 // ----- decks tab
 const MAXC=3;
@@ -517,12 +519,12 @@ function decksTab(){const sub=[["base","Decks de base"],["mine","Mes decks"],["n
   h+=dpool(ed,f).map(i=>drow(i,ed.cnt[i]||0,false)).join("");
   h+="<p class='bt'><button class='g' data-a='dcancel'>"+tr("Annuler")+"</button><button data-a='dsave'"+(sm.tot==40?"":" disabled")+">"+tr("Enregistrer")+"</button></p>"+(sm.tot==40?"":"<small>"+tr("Il faut exactement 40 cartes pour enregistrer.")+"</small>")}
  return h}
-function catalog(el){if(el=="neu")return NEU.map(([id,name,cost,tg,txt,short,ic])=>({t:"s",neu:true,name,cost,txt,short,ic,el:null}));return[...CREA[el].map(([name,cost,a,h,ab])=>({t:"c",name,cost,a,h,el,ab})),...SP[el].map(([id,name,cost,tg,txt,short])=>({t:"s",name,cost,txt,short,el})),{t:"e",name:LN[el],el}]}
 function cardsTab(){let h="<div class='chips'>"+LANDS.map(e=>"<button data-a='cel' data-e='"+e+"' class='"+(H.el==e?"on":"")+"'>"+EL[e][1]+"</button>").join("")+"<button data-a='cel' data-e='neu' class='"+(H.el=="neu"?"on":"")+"'>⚪</button><button data-a='cel' data-e='fus' class='"+(H.el=="fus"?"on":"")+"'>⚗️</button></div>";
- if(H.el=="fus")return h+"<div class='pn'><h3>"+tr("Fusions")+"</h3>"+Object.keys(CB).map(k=>{const b=CB[k],[x,y]=k.split("+");return"<p style='margin:8px 0'>"+b[1]+" <b>"+tr(b[0])+"</b> ("+EL[x][1]+EL[y][1]+") : "+tr(b[3])+"<br><small>🐾 "+HC[k].map(([n,co,a,h])=>tr(n)+" "+a+"/"+h+" ("+costTxt(hyc(k,HC[k].findIndex(z=>z[0]==n)).cc)+")").join(" · ")+"<br>✨ "+tr(HY[k][1])+" ("+costTxt(HY[k][2])+") : "+tr(HY[k][4])+"</small></p>"}).join("")+"</div>";
- const cs=catalog(H.el),s=cs[H.card],lkc=c=>c.t=="e"||c.neu?0:lkOf((c.t=="c"?"c:"+c.el+":"+CREA[c.el].findIndex(z=>z[0]==c.name):"s:"+c.el+":"+(SP[c.el].find(z=>z[1]==c.name)||[])[0]));let d="<small>"+tr("Touche une carte pour voir son détail.")+"</small>";
- if(s)d="<h3>"+(s.neu?s.ic:EL[s.el][1])+" "+tr(s.name)+"</h3>"+(s.t=="c"?tr("Créature · coût {0}",costTxt(costOf(s)))+"<br>"+tr("Attaque {0} · PV {1}",s.a,s.h)+"<br>"+tr("{0} bat {1}",tr(EL[s.el][0]),tr(EL[ADV[s.el]][0])):s.t=="s"?tr(s.neu?"Neutre · coût {0}":"Rituel · coût {0}",costTxt(costOf(s)))+"<br>"+tr(s.txt):tr("Énergie : donne 1 énergie {0} par tour. Une seule par tour.",tr(EL[s.el][0]).toLowerCase()))+(s&&lkc(s)?"<br>🔒 "+tr("Se débloque au niveau {0} de cet élément.",lkc(s)):"");
- return h+"<div class='pn' style='min-height:92px'>"+d+"</div><div class='gc'>"+cs.map((c,i)=>cardH(c.t=="c"?{name:c.name,els:[c.el],a:c.a,h:c.h,ab:c.ab,rar:rarOf(c)}:c.t=="s"?{name:c.name,els:c.neu?[]:[c.el],neu:c.neu,ic:c.ic,sp:1,sx:c.short,rar:rarOf(c)}:{name:c.name,els:[c.el],land:1,rar:0},"cc"+i,(c.t=="s"?"sp ":"")+(H.card==i?"sel ":"")+(lkc(c)?"lkd":""),c.t=="e"?"":costTxt(costOf(c)))).join("")+"</div>"}
+ const it=id=>{const c=cardById(id),lk=lkOf(id);return cardH({...mini(c),els:c.els||(c.el?[c.el]:[]),ico:c.ico,dbl:c.dbl,fus:c.fus},"cc"+id,(c.sp?"sp ":"")+(lk?"lkd":""),c.land||c.fus?"":costTxt(costOf(c)))};
+ h+="<div class='pn pb'><small>"+tr("Touche une carte pour la voir en grand.")+"</small><div class='rl'>"+RN.map((n,i)=>"<span><u style='background:"+RC[i]+"'></u>"+tr(n)+"</span>").join("")+"</div></div>";
+ if(H.el=="fus")return h+Object.keys(CB).map(k=>{const b=CB[k],[x,y]=k.split("+");return"<div class='fh'><b>"+b[1]+" "+tr(b[0])+"</b> <small>"+EL[x][1]+" + "+EL[y][1]+" · "+tr(b[3])+"</small></div><div class='gc'>"+["hc:"+k+":0","hc:"+k+":1","hs:"+k,"fc:"+k,"dl:"+k].map(it).join("")+"</div>"}).join("");
+ const e=H.el,ids=e=="neu"?NEU.map(x=>"n:"+x[0]):[...CREA[e].map((c,i)=>"c:"+e+":"+i),...[...SP[e]].sort((u,v)=>u[2]-v[2]).map(r=>"s:"+e+":"+r[0]),"l:"+e];
+ return h+"<div class='gc'>"+ids.map(it).join("")+"</div>"}
 function setTab(){return"<div class='pn'><h3>"+tr("Langue")+"</h3><div class='chips'><button data-a='lang' data-l='fr' class='"+(LG=="fr"?"on":"")+"'>Français</button><button data-a='lang' data-l='en' class='"+(LG=="en"?"on":"")+"'>English</button></div></div><div class='pn'><h3>"+tr("Nom du joueur")+"</h3><input id='pn' maxlength='16' value='"+esc((()=>{try{return localStorage.getItem("elpn")||""}catch(e){return""}})())+"' placeholder='"+esc(tr("Ton nom en partie"))+"'><p class='bt'><button data-a='nsave'>"+tr("Enregistrer")+"</button></p></div>"+accPanel()+"<div class='pn'><h3>"+tr("Progression")+"</h3>"+(H.reset?"<small>"+tr("Remettre le niveau à zéro ? Cette action est définitive.")+"</small><p class='bt'><button class='g' data-a='rno'>"+tr("Annuler")+"</button><button data-a='ryes'>"+tr("Réinitialiser")+"</button></p>":"<p class='bt'><button class='g' data-a='lv5'>⚡ "+tr("Passer au niveau 5 (test)")+"</button></p><p class='bt'><button class='g' data-a='rask'>"+tr("Réinitialiser la progression")+"</button></p>")+"</div>"}
 function pauseMenu(){$("ov").className="";$("ovb").innerHTML="<h2>"+tr("Menu")+"</h2><p class='bt'><button data-a='resume'>"+tr("Reprendre")+"</button></p><p class='bt'><button class='g' data-a='home'>"+tr("Menu principal")+"</button></p><p class='bt'><button class='g' data-a='regles2'>"+tr("Comment jouer")+"</button></p><p class='bt'><button class='g' data-a='quit'>"+tr("Abandonner")+"</button></p>";$("ov").style.display="flex"}
 function quitMenu(){$("ovb").innerHTML="<h2>"+tr("Abandonner ?")+"</h2><p>"+tr("La partie compte comme une défaite, sans XP.")+"</p><p class='bt'><button class='g' data-a='pause'>"+tr("Annuler")+"</button><button data-a='quit2'>"+tr("Abandonner")+"</button></p>"}
@@ -534,7 +536,7 @@ function pay(p,c){for(const e in c){if(e=="any")continue;let n=c[e];for(const l 
  while(n>0){const free=p.lands.filter(l=>!l.t);if(!free.length)break;const cnt={};free.forEach(l=>{cnt[l.el]=(cnt[l.el]||0)+1});free.sort((a,b)=>cnt[b.el]-cnt[a.el]);free[0].t=true;n--}}
 const costOf=c=>c.cc||(c.neu?{any:c.cost}:c.cost>1?{[c.el]:1,any:c.cost-1}:{[c.el]:1});
 const elIc=els=>els.length==2&&CB[key(els[0],els[1])]?CB[key(els[0],els[1])][1]:els.map(e=>EL[e][1]).join("");
-const costTxt=c=>{const es=Object.keys(c).filter(e=>e!="any"),fi=0;return es.length?(es.map(e=>(c[e]>1?c[e]:"")+EL[e][1]).join(""))+(c.any?"<span class='cc'>"+c.any+"</span>":""):"<span class='cc'>"+(c.any||0)+"</span>"};
+const costTxt=c=>{const es=Object.keys(c).filter(e=>e!="any"),fi=0;return es.length?(es.map(e=>(c[e]>1?c[e]:"")+EL[e][1]).join(""))+(c.X?"<span class='cc'>X</span>":c.any?"<span class='cc'>"+c.any+"</span>":""):"<span class='cc'>"+(c.any||0)+"</span>"};
 const mn=p=>LANDS.filter(e=>p.els.includes(e)).map(e=>EL[e][1]+avail(p,e)+"/"+p.lands.filter(l=>l.el==e).length).join(" ");
 function playLand(i,ix){const p=G.p[i],c=p.hand[ix];if(!c||!c.land||p.landDone)return false;p.hand.splice(ix,1);const nl={el:c.el,t:false};p.lands.push(nl);p.landDone=true;const pa=p.lands.find(l=>l!==nl&&!l.g&&l.el!=nl.el);if(!nl.g&&pa){p.gn=(p.gn||0)+1;nl.g=pa.g=p.gn}return true}
 function dealHand(p){p.deck.push(...p.hand);p.hand=[];shuf(p.deck);for(let k=0;k<p.hsz;k++){const c=p.deck.pop();c.fx="drw";p.hand.push(c)}}
@@ -562,28 +564,35 @@ function col(c){if(c.neu)return"#8a93a5";return c.els.length>1?CB[key(c.els[0],c
 function ico(c){if(c.ico)return c.ico;if(!c.land&&!c.sp&&c.a!=null&&CE[c.name])return CE[c.name];if(c.neu)return c.ic;return c.els.length>1?CB[key(c.els[0],c.els[1])][1]:EL[c.els[0]][1]}
 const BACK="<svg viewBox='0 0 40 56'><rect x='1' y='1' width='38' height='54' rx='5' fill='#1a2236' stroke='#d9b45a' stroke-width='1.6'/><text x='20' y='20.5' font-size='12' text-anchor='middle'>💧</text><text x='31' y='32' font-size='12' text-anchor='middle'>🔥</text><text x='20' y='43.5' font-size='12' text-anchor='middle'>🪨</text><text x='9' y='32' font-size='12' text-anchor='middle'>🌪️</text></svg>";
 const mini=c=>c.land?{name:c.name,els:[c.el],land:1,rar:0}:c.sp?{name:c.name,els:c.neu?[]:(c.els||[c.el]),neu:c.neu,ic:c.ic,sp:1,sx:c.short,rar:rarOf(c)}:{name:c.name,els:c.els||[c.el],a:c.a,h:c.h,ab:c.ab,rar:rarOf(c)};
-const RN=["Commune","Peu commune","Rare","Épique","Légendaire"],RC=["#9aa3b5","#4cd08a","#4a90ff","#b46cff","#ffc83d"];
+const RN=["Commune","Intermédiaire","Rare","Épique","Légendaire"],RC=["#9aa3b5","#4cd08a","#4a90ff","#b46cff","#ffc83d"];
 const slug=n=>String(n).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
 let ART={};
-const rarOf=c=>{if(c.rar!=null)return c.rar;if(c.land||c.t=="e"||c.neu)return 0;if(c.a!=null&&c.h!=null){const t=c.a+(c.mh||c.h);return t>=12?4:t>=10?3:t>=8?2:t>=6?1:0}const co=c.cost||0;let r=co>=5?3:co==4?2:co==3?1:0;if(c.hyb)r=Math.min(4,r+1);return r};
+const RARN={"Étincelle":0,"Salamandre":0,"Renard ardent":1,"Phénix":1,"Dragon":2,"Fournaise":0,"Boule de feu":1,"Braises du savoir":1,"Nuée ardente":2,"Incendie":3,
+"Goutte":0,"Méduse":0,"Requin":1,"Sirène":1,"Kraken":2,"Pluie fine":0,"Source de vie":1,"Eaux claires":1,"Averse":2,"Tsunami":3,
+"Caillou vivant":0,"Taupe":0,"Ours":1,"Golem":1,"Titan":2,"Carapace":0,"Muraille":1,"Racines profondes":1,"Éboulement":2,"Séisme":3,
+"Brise":0,"Faucon":0,"Aigle":1,"Griffon":1,"Roc géant":2,"Bourrasque":0,"Tornade":1,"Souffle d’inspiration":1,"Courant d’air":1,"Cyclone":3,
+"Cristal d’appel":0,"Prospecteur":0,"Le Sage":1};
+const rarOf=c=>{if(c.rar!=null)return c.rar;if(RARN[c.name]!=null)return RARN[c.name];if(c.hyb)return c.sp?1:c.cost>=5?2:1;if(c.els&&c.els.length>1&&c.a!=null)return 2;if(c.land||c.t=="e"||c.neu)return 0;if(c.a!=null&&c.h!=null){const t=c.a+(c.mh||c.h);return t>=12?4:t>=10?3:t>=8?2:t>=6?1:0}const co=c.cost||0;let r=co>=5?3:co==4?2:co==3?1:0;if(c.hyb)r=Math.min(4,r+1);return r};
 const ABS={dra:"Pioche 1 à l’invocation",gel:"Gèle la cible",vap:"Pioche 1",mag:"2 dégâts à sa mort",cha:"Charge",veg:"Soigne 2",pro:"Provocation"};
 function cardH(c,k,cls,cost){let fx="",fl="";
  if(c.id!=null&&c.a!=null){if(c.lh!=null&&c.h<c.lh){fx+=" hit";fl="<span class='fl'>-"+(c.lh-c.h)+"</span>"}else if(c.lh!=null&&c.h>c.lh){fx+=" heal";fl="<span class='fl g'>+"+(c.h-c.lh)+"</span>"}if(c.fx)fx+=" "+c.fx;c.lh=c.h;c.fx=null}
  const r=rarOf(c),f=ART[slug(c.name)],dm=c.mh&&c.h<c.mh,els=c.els||[],hy=els.length>1;
- const ty=c.land?"Énergie":c.sp?(c.neu?"Neutre":hy?"Rituel hybride":"Rituel"):(hy?"Hybride":"Créature");
+ const ty=c.land?"Énergie":c.sp?(c.neu?"Neutre":hy?"Rituel hybride":"Rituel"):c.fus?"Fusion":(hy?"Hybride":"Créature");
  const txt=c.sp?tr(c.sx||""):c.land?(c.dbl?"+1 "+EL[els[0]][1]+" +1 "+EL[els[1]][1]:"+1 "+ico(c)+" "+tr("par tour")):c.ab?tr(ABS[c.ab]||""):(els.length==1?EL[els[0]][1]+" > "+EL[ADV[els[0]]][1]:"");
  return"<div class='c "+cls+fx+" r"+r+"' data-k='"+k+"' style='--c:"+col(c)+";--r:"+RC[r]+";--d:"+(c.d||0)+"s'><div class='hd'>"+(cost?"<b class='cost'>"+cost+"</b>":"")+"<span class='n'>"+tr(c.name)+"</span></div>"+(c.fz?"<span class='ab'>❄️</span>":"")+
  "<div class='art'><i>"+ico(c)+"</i>"+(f?"<img class='im' src='art/"+f+"' alt=''>":"")+"</div><div class='ty'><u class='rg'></u>"+(c.neu?c.ic:elIc(els))+" "+tr(ty)+"</div><div class='bx'>"+txt+"</div>"+
  (c.sp||c.land?"":(dm?"<span class='hpb'><b style='width:"+Math.max(8,Math.round(c.h/c.mh*100))+"%;background:"+(c.h/c.mh>.6?"var(--ok)":c.h/c.mh>.3?"#e0a030":"var(--bad)")+"'></b></span>":"")+"<b class='pt'><s class='pa'>"+c.a+"</s>/<s class='ph"+(dm?" dm":"")+"'>"+c.h+"</s></b>")+fl+"</div>"}
-function detail(k){if(k.slice(0,2)=="dk")return cardById(k.slice(2));if(k.slice(0,2)=="xd"&&G){const [sd,ix]=k.slice(2).split("_");return G.p[+sd].disc[+ix]||null}if(k.slice(0,2)=="cc"){const cs=catalog(H.el),c=cs[+k.slice(2)];return c||null}if(k[0]=="l"&&G){const q=k.slice(1).split("_");return landCard(G.p[+q[0]],+q[1])}if(!G)return null;const me=G.p[0],en=G.p[1];
+function detail(k){if(k.slice(0,2)=="dk")return cardById(k.slice(2));if(k.slice(0,2)=="xd"&&G){const [sd,ix]=k.slice(2).split("_");return G.p[+sd].disc[+ix]||null}if(k.slice(0,2)=="cc")return cardById(k.slice(2));if(k[0]=="l"&&G){const q=k.slice(1).split("_");return landCard(G.p[+q[0]],+q[1])}if(!G)return null;const me=G.p[0],en=G.p[1];
  if(k[0]=="h")return me.hand[+k.slice(1)]||null;if(k[0]=="b")return me.board.find(x=>x.id==k.slice(1))||null;if(k[0]=="e"&&k!="eh")return en.board.find(x=>x.id==k.slice(1))||null;return null}
 function zoom(k,pv,obj){const c=obj||detail(k);if(!c)return;if(!pv)LPdone=true;
  const els=c.neu?[]:c.els||(c.el?[c.el]:[]),hy=els.length>1,k2=hy?key(els[0],els[1]):null,isL=c.land||c.t=="e",isSp=c.sp||c.t=="s",r=rarOf(c);
  const colr=c.neu?"#8a93a5":hy?CB[k2][2]:EL[els[0]][2],icon=c.ico||(!isL&&!isSp&&CE[c.name])||(c.neu?c.ic:hy?CB[k2][1]:EL[els[0]][1]);
- const ty=isL?tr("Énergie"):isSp?(c.neu?tr("Neutre"):c.hyb?tr("Rituel hybride"):tr("Rituel")):(hy?tr("Créature hybride"):tr("Créature"));
+ const ty=isL?tr("Énergie"):isSp?(c.neu?tr("Neutre"):c.hyb?tr("Rituel hybride"):tr("Rituel")):c.fus?tr("Créature de fusion"):(hy?tr("Créature hybride"):tr("Créature"));
  let tx="";if(isL)tx=c.dbl?tr("Terrain double, né de la fusion de {0} et {1}.",tr(LN[els[0]]).toLowerCase(),tr(LN[els[1]]).toLowerCase())+"<br>"+tr("Donne chaque tour 1 énergie {0} + 1 énergie {1}.",EL[els[0]][1]+" "+tr(EL[els[0]][0]).toLowerCase(),EL[els[1]][1]+" "+tr(EL[els[1]][0]).toLowerCase()):tr("Donne chaque tour 1 énergie {0}.",EL[els[0]][1]+" "+tr(EL[els[0]][0]).toLowerCase())+"<br><small>"+tr("Pose une énergie d’un autre élément pour la fusionner en terrain double.")+"</small>";else if(isSp)tx=tr(c.txt||c.sx||"");else if(hy)tx=tr(CB[k2][3]);else tx=tr("{0} bat {1}",tr(EL[els[0]][0]),tr(EL[ADV[els[0]]][0]))+(c.ab&&ABS[c.ab]?"<br>"+tr(ABS[c.ab]):"");
  if(c.fz)tx+="<br>❄️ "+tr("Gelée : saute son prochain tour");
- const co=c.pc?costTxt(c.pc):(isL||c.id!=null||(c.cost==null&&!c.cc))?"":costTxt(costOf(c)),f=ART[slug(c.name)],dm=c.mh&&c.h<c.mh;
+ if(c.fus)tx+="<br><small>"+tr("Naît de la fusion de 2 créatures de ta main ({0} + {1}) : attaque et PV = somme des deux − 1.",EL[els[0]][1],EL[els[1]][1])+"</small>";
+ if(k&&k.slice(0,2)=="dk"&&lkOf(k.slice(2)))tx+="<br>🔒 "+tr("Se débloque au niveau {0} de cet élément.",lkOf(k.slice(2)));
+ const co=c.pc?costTxt(c.pc):(isL||typeof c.id=="number"||(c.cost==null&&!c.cc))?"":costTxt(costOf(c)),f=ART[slug(c.name)],dm=c.mh&&c.h<c.mh;
  let h0="<div class='zc' style='--c:"+colr+";--r:"+RC[r]+"'>"+(co?"<b class='cost'>"+co+"</b>":"")+"<span class='zn'>"+tr(c.name)+"</span><span class='zart'>"+icon+(f?"<img src='art/"+f+"' alt=''>":"")+"</span><span class='zty'>"+ty+(els.length?" · "+els.map(e=>EL[e][1]+" "+tr(EL[e][0])).join(" + "):"")+"</span><span class='ztx'>"+tx+"</span><span class='zr'><u class='rg'></u> "+tr(RN[r])+"</span>"+(c.a!=null&&!isSp?"<b class='ga'>"+c.a+"</b><b class='gh"+(dm?" dm":"")+"'>"+c.h+"</b>":"")+"</div><p class='bt'><button data-a='zclose'>"+tr("Fermer")+"</button></p>";if(pv){$("pv").innerHTML=h0.slice(0,h0.indexOf("<p class='bt'>"));$("pv").style.display="block";return}$("ov").className="";$("ovb").innerHTML=h0;$("ov").style.display="flex"}
 function sideR(){if(!G)return;const me=G.p[0];
  let b="<small class='phl'>"+(G.turn?"🤖 "+tr("Tour adverse"):G.phase==1?"⚔️ "+tr("Phase d’attaque"):"🃏 "+tr(G.phase==2?"Phase principale 2":"Phase principale"))+"</small>";
@@ -627,14 +636,18 @@ function eff(i,c,t){const me=G.p[i],o=G.p[1-i],hero=x=>x=="foe"?o:me;
  case"nue":o.board.forEach(x=>x.h-=2);break;
  case"plu":me.board.forEach(x=>x.h=Math.min(x.mh,x.h+2));break;
  case"sou":if(t=="me")me.hp=Math.min(20,me.hp+4);else t.h=Math.min(t.mh,t.h+4);break;
- case"mar":draw(i);draw(i);break;
+ case"mar":if(typeof t=="string")hero(t).hp-=2;else t.h-=2;break;
+ case"tsu":o.board.forEach(x=>x.h-=4);break;
+ case"inc":o.board.forEach(x=>x.h-=5);break;
+ case"sei":{const X=1+me.lands.filter(l=>!l.t).length;me.lands.forEach(l=>l.t=true);o.board.forEach(x=>x.h-=X);G.lx=X;break}
+ case"cyc":{const bs=o.board;o.board=[];bs.forEach(t=>(t.src||[]).forEach(s=>{if(o.hand.length<8)o.hand.push(s)}));break}
  case"car":t.h+=3;t.mh+=3;break;
  case"mur":me.board.forEach(x=>{x.h+=2;x.mh+=2});break;
  case"ebo":t.h-=4;break;
  case"cou":draw(i);break;
  case"svf":case"sve":case"svt":case"sva":draw(i);me.hp=Math.min(20,me.hp+1);break;
  case"bou":o.board=o.board.filter(x=>x!==t);(t.src||[]).forEach(s=>{if(o.hand.length<8)o.hand.push(s)});break;
- case"ven":me.board.forEach(x=>{x.a+=2;x.tb=(x.tb||0)+2});break;
+ case"ven":if(typeof t=="string")hero(t).hp-=3;else t.h-=3;break;
  case"gel":o.board.forEach(x=>x.fz=true);break;
  case"bro":me.board.forEach(x=>x.h-=2);o.board.forEach(x=>x.h-=2);draw(i);break;
  case"eru":t.h-=5;o.hp-=2;break;
@@ -647,7 +660,7 @@ function eff(i,c,t){const me=G.p[i],o=G.p[1-i],hero=x=>x=="foe"?o:me;
 function doCast(i,idx,t){const p=G.p[i],c=p.hand[idx];p.hand.splice(idx,1);p.disc.push(c);pay(p,costOf(c));eff(i,c,t);cleanup()}
 function endTemp(i){G.p[i].board.forEach(c=>{if(c.tb){c.a-=c.tb;c.tb=0}})}
 function castStart(){const me=G.p[0],idx=G.sel[0],c=me.hand[idx];G.sel=[];if(!c||!c.sp||!canPay(me,costOf(c)))return;
- if(!c.tg){doCast(0,idx,null);G.msg=tr("Tu lances {0}.",tr(c.name));return}
+ if(!c.tg){doCast(0,idx,null);G.msg=tr("Tu lances {0}.",tr(c.name))+(c.id=="sei"?" X = "+G.lx:"");return}
  const ok=c.tg=="ec"?G.p[1].board.length:c.tg=="mc"?me.board.length:1;if(!ok){G.msg=tr("Aucune cible pour {0}.",tr(c.name));return}
  G.cast={idx};G.msg=tr("Choisis la cible de {0} (cibles entourées).",tr(c.name))}
 function castAt(k){const me=G.p[0],en=G.p[1],c=me.hand[G.cast.idx],tg=c.tg;let t=null;
@@ -666,12 +679,16 @@ async function aiCast(){const g=G,p=G.p[1],me=G.p[0],val=(a,b)=>(b.a+b.h)-(a.a+a
    case"nue":if(pc.length>=2&&pc.some(x=>x.h<=2))pick={i,t:null};break;
    case"plu":if(hurt.length>=2)pick={i,t:null};break;
    case"sou":if(hurt.length)pick={i,t:hurt[0]};else if(p.hp<=12)pick={i,t:"me"};break;
-   case"mar":if(p.hand.length<=4)pick={i,t:null};break;
+   case"mar":{const k=pc.filter(x=>x.h<=2).sort(val)[0];if(k)pick={i,t:k};else if(me.hp<=2)pick={i,t:"foe"};break}
+   case"tsu":if(pc.filter(x=>x.h<=4).length>=2)pick={i,t:null};break;
+   case"inc":if(pc.filter(x=>x.h<=5).length>=2||pc.some(x=>x.a+x.h>=10))pick={i,t:null};break;
+   case"cyc":if(pc.length>=3||pc.reduce((u,x)=>u+x.a+x.h,0)>=15)pick={i,t:null};break;
+   case"sei":{const X=p.lands.filter(l=>!l.t).length-2;if(X>=2&&pc.filter(x=>x.h<=X).length>=2)pick={i,t:null};break}
    case"cou":if(p.hand.length<=5)pick={i,t:null};break;
    case"car":if(p.board.length)pick={i,t:p.board.slice().sort(val)[0]};break;
    case"mur":if(p.board.length>=2)pick={i,t:null};break;
    case"fou":if(att.length)pick={i,t:att.sort(val)[0]};break;
-   case"ven":if(att.length>=2)pick={i,t:null};break;
+   case"ven":{const k=pc.filter(x=>x.h<=3).sort(val)[0];if(k)pick={i,t:k};else if(me.hp<=3)pick={i,t:"foe"};break}
    case"bou":{const k=pc.filter(x=>x.a+x.h>=7)[0];if(k)pick={i,t:k};break}
    case"gel":if(me.board.filter(x=>x.h>0).length>=2)pick={i,t:null};break;
    case"bro":if(pc.length>=2&&p.board.length<pc.length)pick={i,t:null};break;
@@ -713,7 +730,7 @@ function help(){$("ov").className="";$("ovb").innerHTML="<h2>"+tr("Comment jouer
 function dkName(){const i=$("dkn");if(i&&H.ed)H.ed.name=i.value}
 
 function pkFree(p,cost){const F={};p.lands.filter(l=>!l.t).forEach(l=>F[l.el]=(F[l.el]||0)+1);for(const e in cost)if(e!="any")F[e]=(F[e]||0)-cost[e];for(const e in F)if(F[e]<=0)delete F[e];return F}
-function needPick(p,cost){const F=pkFree(p,cost),n=cost.any||0,els=Object.keys(F),tot=els.reduce((a,e)=>a+F[e],0);return n>0&&n<tot&&els.length>1}
+function needPick(p,cost){if(cost.X)return false;const F=pkFree(p,cost),n=cost.any||0,els=Object.keys(F),tot=els.reduce((a,e)=>a+F[e],0);return n>0&&n<tot&&els.length>1}
 let PK=null;
 function pickUI(cost,v){const F=pkFree(G.p[0],cost),al={};let n=cost.any;const rest={...F};while(n>0){let b=null;for(const e in rest)if(rest[e]>0&&(!b||rest[e]>rest[b]))b=e;if(!b)break;al[b]=(al[b]||0)+1;rest[b]--;n--}PK={cost,v,F,al,n:cost.any};pickR()}
 function pickR(){const{F,al,n}=PK,sm=Object.values(al).reduce((a,b)=>a+b,0);$("ov").className="";
@@ -797,7 +814,7 @@ document.addEventListener("touchstart",lpStart,{passive:true});document.addEvent
 document.addEventListener("contextmenu",e=>{if(e.target.closest&&e.target.closest(".c"))e.preventDefault()});
 document.addEventListener("click",e=>{if(Date.now()<SKP)return;if(LPdone){LPdone=false;return}const a=e.target.closest("[data-a]");if(a){act(a.dataset.a,a);return}
  const k=e.target.closest("[data-k]");if(!k)return;const kk=k.dataset.k;if(kk[0]=="x"||kk[0]=="g")return;
- if(kk[0]=="l"){if(G){zoom(kk);LPdone=false}return}if(kk.slice(0,2)=="cc"){H.card=+kk.slice(2);homeR()}else if(G)click(kk)});
+ if(kk[0]=="l"){if(G){zoom(kk);LPdone=false}return}if(kk.slice(0,2)=="cc"){zoom("dk"+kk.slice(2));LPdone=false}else if(G)click(kk)});
 /* ===== gestes : zoom au glissement, glisser-déposer ===== */
 window.addEventListener("resize",()=>{if(G&&typeof sideR=="function")sideR()});
 document.addEventListener("touchmove",e=>{let n=e.target;while(n&&n.nodeType==1&&n!==document.body){const st=getComputedStyle(n);if(/(auto|scroll)/.test(st.overflowY)&&n.scrollHeight>n.clientHeight+1)return;n=n.parentNode}if(e.cancelable)e.preventDefault()},{passive:false});

@@ -22,6 +22,7 @@ Quand tu as ajouté des images, dis-le à Claude : il mettra à jour `list.json`
 | Boule de feu | `boule-de-feu.png` |
 | Fournaise | `fournaise.png` |
 | Nuée ardente | `nuee-ardente.png` |
+| Incendie | `incendie.png` |
 
 ## Créatures · Eau
 
@@ -39,7 +40,8 @@ Quand tu as ajouté des images, dis-le à Claude : il mettra à jour `list.json`
 |---|---|
 | Pluie fine | `pluie-fine.png` |
 | Source de vie | `source-de-vie.png` |
-| Marée montante | `maree-montante.png` |
+| Averse | `averse.png` |
+| Tsunami | `tsunami.png` |
 
 ## Créatures · Terre
 
@@ -58,6 +60,7 @@ Quand tu as ajouté des images, dis-le à Claude : il mettra à jour `list.json`
 | Carapace | `carapace.png` |
 | Muraille | `muraille.png` |
 | Éboulement | `eboulement.png` |
+| Séisme | `seisme.png` |
 
 ## Créatures · Air
 
@@ -75,7 +78,8 @@ Quand tu as ajouté des images, dis-le à Claude : il mettra à jour `list.json`
 |---|---|
 | Courant d’air | `courant-d-air.png` |
 | Bourrasque | `bourrasque.png` |
-| Vent de tempête | `vent-de-tempete.png` |
+| Tornade | `tornade.png` |
+| Cyclone | `cyclone.png` |
 
 ## Cartes neutres
 
