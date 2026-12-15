@@ -6,7 +6,7 @@
 :root{--bg:#e9ecf1;--pn:#fff;--tx:#1b2230;--mu:#5d6778;--ln:#c9d0dc;--ac:#2f6fed;--bad:#d6334a;--ok:#1f9d55;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#161b26;--pn:#222a3a;--tx:#eef1f7;--mu:#98a3b8;--ln:#364058;--ac:#6b9bff;--bad:#ff6b80;--ok:#4cd08a}}
 :root[data-theme="dark"]{--bg:#161b26;--pn:#222a3a;--tx:#eef1f7;--mu:#98a3b8;--ln:#364058;--ac:#6b9bff;--bad:#ff6b80;--ok:#4cd08a}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}input,textarea{-webkit-user-select:text;user-select:text}
 html,body{height:100%;margin:0;overscroll-behavior:none;overflow:hidden}html{position:fixed;inset:0;width:100%}
 body{background:var(--bg);color:var(--tx);font:14px system-ui,-apple-system,sans-serif;display:flex;flex-direction:column;gap:6px;padding:8px;max-width:520px;margin:0 auto;user-select:none}
 #top{display:flex;align-items:center;gap:8px}
@@ -265,7 +265,7 @@ radial-gradient(circle at 10px 10px,#e6c56e 0 3px,transparent 4px),radial-gradie
 #eb .c .art i,#pb .c .art i{font-size:calc(var(--cw)*.4)}
 #eb .c .bx,#pb .c .bx{font-size:calc(var(--cw)*.11)}
 </style></head><body>
-<div id="vr" style="position:fixed;left:4px;bottom:1px;font-size:8px;color:#8a93a5;z-index:1;pointer-events:none">v21</div><div id="top"><button class="g" data-a="pause" id="mb"></button><div id="xp"></div></div>
+<div id="vr" style="position:fixed;left:4px;bottom:1px;font-size:8px;color:#8a93a5;z-index:1;pointer-events:none">v22</div><div id="top"><button class="g" data-a="pause" id="mb"></button><div id="xp"></div></div>
 <div id="eh" class="hero" data-k="eh"></div>
 <div id="board"><div id="el" class="ln"></div>
 <div id="eb" class="row"></div>
@@ -515,7 +515,7 @@ function zoom(k,pv){const c=detail(k);if(!c)return;if(!pv)LPdone=true;
 function sideR(){if(!G)return;const me=G.p[0];
  let b="<small class='phl'>"+(G.turn?"🤖 "+tr("Tour adverse"):G.phase==1?"⚔️ "+tr("Phase d’attaque"):"🃏 "+tr(G.phase==2?"Phase principale 2":"Phase principale"))+"</small>";
  if(!G.turn&&!G.over&&!G.mull&&!G.cast&&!G.block){b+="<button data-a='end'>"+tr("Fin de tour")+"</button>"}
- if(G.mull&&!G.over)b+="<button data-a='keep'>"+tr("Garder la main")+"</button><button class='g' data-a='mull'"+(me.hsz<=3?" disabled":"")+">"+tr("Reprendre {0} cartes",me.hsz-1)+"</button>";$("side").innerHTML=b;{const big=!G.turn&&!G.over&&!G.att&&!G.block&&!G.cast,hn=me.hand.length,w=big?68:44,av=($("hand").clientWidth||364)-42,ov=hn>1?Math.min(0,(av-hn*w-(hn-1)*4)/(hn-1)):0;$("hand").className="row"+(big?" big":"");$("hand").style.cssText="--ov:"+ov.toFixed(1)+"px";[...($("hand").children||[])].forEach((ch,i)=>{if(!ch.style||!ch.style.setProperty)return;const o=i-(hn-1)/2,stp=hn>1?Math.min(4,26/(hn-1)):0;ch.style.setProperty("--rt",(o*stp).toFixed(1)+"deg");ch.style.setProperty("--ty",(o*o*1.5).toFixed(1)+"px")});{const m=Math.max(3,G.p[0].board.length,G.p[1].board.length);["eb","pb"].forEach(id=>{const e=$(id);e.style.cssText="--cw:"+Math.min(96,Math.floor(((e.clientWidth||360)-4-(m-1)*3)/m))+"px"})}["el","pl"].forEach(id=>{const e=$(id),n=(e.children||[]).length,av2=(e.clientWidth||364)-4,w2=(e.firstElementChild&&e.firstElementChild.offsetWidth)||50;e.style.cssText="--lw:"+Math.min(60,Math.floor(((e.clientWidth||360)-10-(n-1)*3)/Math.max(n,1)))+"px"})}}
+ if(G.mull&&!G.over)b+="<button data-a='keep'>"+tr("Garder la main")+"</button><button class='g' data-a='mull'"+(me.hsz<=3?" disabled":"")+">"+tr("Reprendre {0} cartes",me.hsz-1)+"</button>";$("side").innerHTML=b;{const big=!G.turn&&!G.over&&!G.att&&!G.block&&!G.cast,hn=me.hand.length,w=big?68:44,av=($("hand").clientWidth||364)-42,ov=hn>1?Math.min(0,(av-hn*w-(hn-1)*4)/(hn-1)):0;$("hand").className="row"+(big?" big":"");$("hand").style.cssText="--ov:"+ov.toFixed(1)+"px";[...($("hand").children||[])].forEach((ch,i)=>{if(!ch.style||!ch.style.setProperty)return;const o=i-(hn-1)/2,stp=hn>1?Math.min(4,26/(hn-1)):0;ch.style.setProperty("--rt",(o*stp).toFixed(1)+"deg");ch.style.setProperty("--ty",(o*o*1.5).toFixed(1)+"px")});{const m=Math.max(3,G.p[0].board.length,G.p[1].board.length),bd=$("board"),W=(bd.clientWidth||360)-24,hb=(bd.clientHeight||560)-16-($("mid").offsetHeight||54)-18,CW=Math.max(40,Math.min(96,Math.floor((W-(m-1)*3)/m),Math.floor((hb-20)/5.2)));if(bd.style&&bd.style.setProperty)bd.style.setProperty("--cw",CW+"px");window.CWV=CW}["el","pl"].forEach(id=>{const e=$(id),n=(e.children||[]).length,av2=(e.clientWidth||364)-4,w2=(e.firstElementChild&&e.firstElementChild.offsetWidth)||50;e.style.cssText="--lw:"+Math.min(Math.floor((window.CWV||70)*.85),Math.floor(((e.clientWidth||360)-10-(n-1)*3)/Math.max(n,1)))+"px"})}}
 function pilesR(){if(!G)return;const me=G.p[0],t=me.disc[me.disc.length-1];
  $("piles").innerHTML="<div class='pile' data-a='deckinfo'><div class='stk'>"+(me.deck.length?BACK:"")+"</div><b>"+me.deck.length+"</b></div><div class='pile dp' data-a='disc'><div class='dtop'>"+(t?ico(mini(t)):"🗑")+"</div><b>"+me.disc.length+"</b></div>"}
 function showDisc(sd){if(!G)return;const L=G.p[sd].disc;$("ov").className="";
@@ -705,6 +705,7 @@ document.addEventListener("click",e=>{if(Date.now()<SKP)return;if(LPdone){LPdone
  const k=e.target.closest("[data-k]");if(!k)return;const kk=k.dataset.k;if(kk[0]=="x"||kk[0]=="g")return;
  if(kk[0]=="l"){const q=kk.slice(1).split("_");if(G)landInfo(+q[0],+q[1]);return}if(kk.slice(0,2)=="cc"){H.card=+kk.slice(2);homeR()}else if(G)click(kk)});
 /* ===== gestes : zoom au glissement, glisser-déposer ===== */
+window.addEventListener("resize",()=>{if(G&&typeof sideR=="function")sideR()});
 document.addEventListener("touchmove",e=>{let n=e.target;while(n&&n.nodeType==1&&n!==document.body){const st=getComputedStyle(n);if(/(auto|scroll)/.test(st.overflowY)&&n.scrollHeight>n.clientHeight+1)return;n=n.parentNode}if(e.cancelable)e.preventDefault()},{passive:false});
 let D=null;
 const dok=()=>G&&!G.turn&&!G.busy&&!G.over&&!G.mull&&!G.block;
