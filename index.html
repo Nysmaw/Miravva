@@ -636,14 +636,14 @@ const dok=()=>G&&!G.turn&&!G.busy&&!G.over&&!G.mull&&!G.block;
 const keyAt=(x,y)=>{const g=document.getElementById("gh");if(g)g.style.display="none";const el=document.elementFromPoint(x,y);if(g)g.style.display="";const t=el&&el.closest&&el.closest("[data-k]");return t?t:null};
 const clearHt=()=>document.querySelectorAll(".ht").forEach(x=>x.classList.remove("ht"));
 const dEnd=()=>{if(!D)return;const g=document.getElementById("gh");if(g)g.remove();clearHt();document.querySelectorAll(".foc,.dg").forEach(x=>x.classList.remove("foc","dg"));D=null};
-document.addEventListener("pointerdown",e=>{if(D||!G||!e.target.closest)return;const el=e.target.closest("#hand .c[data-k],#pb .c[data-k]");if(!el)return;
- D={k:el.dataset.k,el:el,x0:e.clientX,y0:e.clientY,m:null,id:e.pointerId};if(D.k[0]=="h"){el.classList.add("foc")}});
-document.addEventListener("pointermove",e=>{if(!D||e.pointerId!=D.id)return;const dx=e.clientX-D.x0,dy=e.clientY-D.y0,hand=D.k[0]=="h";
+const gDown=e=>{if(D||!G||!e.target.closest)return;const el=e.target.closest("#hand .c[data-k],#pb .c[data-k]");if(!el)return;
+ D={k:el.dataset.k,el:el,x0:e.clientX,y0:e.clientY,m:null,id:e.pointerId};if(D.k[0]=="h"){el.classList.add("foc")}};
+const gMove=e=>{if(!D||e.pointerId!=D.id)return;const dx=e.clientX-D.x0,dy=e.clientY-D.y0,hand=D.k[0]=="h";
  if(!D.m){if(-dy>18&&-dy>Math.abs(dx)&&dok()&&(hand||(()=>{const c=G.p[0].board.find(x=>x.id==D.k.slice(1));return c&&c.can})())){D.m="drag";document.querySelectorAll(".foc").forEach(x=>x.classList.remove("foc"));
    const g=D.el.cloneNode(true);g.id="gh";g.className=g.className.replace(/\b(sel|foc|drw|rdy)\b/g,"");g.style.width=D.el.offsetWidth+"px";g.style.height=D.el.offsetHeight+"px";g.style.flex="none";g.style.margin="0";document.body.appendChild(g);D.el.classList.add("dg");SKP=Date.now()+600}
   else if(hand&&Math.abs(dx)>8&&Math.abs(dx)>Math.abs(dy)){D.m="fan";SKP=Date.now()+600}}
  if(D.m=="fan"){const hr=$("hand").getBoundingClientRect(),t=document.elementFromPoint(Math.max(hr.left+2,Math.min(hr.right-2,e.clientX)),hr.top+hr.height*.6),c=t&&t.closest&&t.closest("#hand .c[data-k]");if(c&&!c.classList.contains("foc")){document.querySelectorAll(".foc").forEach(x=>x.classList.remove("foc"));c.classList.add("foc")}}
- if(D.m=="drag"){const g=document.getElementById("gh");if(g){g.style.left=e.clientX+"px";g.style.top=e.clientY+"px"}clearHt();const t=keyAt(e.clientX,e.clientY);if(t&&t!==D.el&&/^(e|b|h|p)/.test(t.dataset.k)){t.classList.add("ht")}else if(!t&&!hand&&!G.p[1].board.length){}}});
+ if(D.m=="drag"){const g=document.getElementById("gh");if(g){g.style.left=e.clientX+"px";g.style.top=e.clientY+"px"}clearHt();const t=keyAt(e.clientX,e.clientY);if(t&&t!==D.el&&/^(e|b|h|p)/.test(t.dataset.k)){t.classList.add("ht")}else if(!t&&!hand&&!G.p[1].board.length){}}};
 const dDrop=e=>{const d=D,hand=d.k[0]=="h",me=G.p[0],en=G.p[1],t=keyAt(e.clientX,e.clientY),tk=t?t.dataset.k:null,hr=$("hand").getBoundingClientRect();SKP=Date.now()+600;
  if(hand){const i=+d.k.slice(1),c=me.hand[i];if(!c)return;
   if(tk&&tk[0]=="h"&&tk!=d.k){const j=+tk.slice(1),f=fprev(me.hand[i],me.hand[j]);G.sel=[i,j];if(f&&canPay(me,f.cc)&&me.board.length<5){act("fuse")}else{G.sel=[];G.msg=tr(f?"Impossible pour l’instant.":"Fusion impossible");r()}return}
@@ -655,7 +655,15 @@ const dDrop=e=>{const d=D,hand=d.k[0]=="h",me=G.p[0],en=G.p[1],t=keyAt(e.clientX
  }else{const id=+d.k.slice(1),c=me.board.find(x=>x.id==id);if(!c||!c.can||e.clientY>d.y0-30)return;
   click(d.k);if(G.att==id){let k2=tk&&(tk=="eh"||(tk[0]=="e"))?tk:null;if(!k2&&!en.board.length)k2="eh";if(k2)click(k2)}}};
 const pUp=e=>{if(!D||e.pointerId!=D.id)return;const d=D;try{if(d.m=="drag"&&G&&dok())dDrop(e)}finally{dEnd();SKP=d.m?Date.now()+500:SKP}};
-document.addEventListener("pointerup",pUp);document.addEventListener("pointercancel",e=>{if(D&&e.pointerId==D.id){if(D.m)SKP=Date.now()+500;dEnd()}});
+const PE=e=>{const t=(e.touches&&e.touches[0])||(e.changedTouches&&e.changedTouches[0])||e;return{target:e.target,clientX:t.clientX,clientY:t.clientY,pointerId:1}};
+let TT=0;
+document.addEventListener("touchstart",e=>{TT=Date.now();gDown(PE(e))},{passive:true});
+document.addEventListener("touchmove",e=>{TT=Date.now();gMove(PE(e))},{passive:false});
+document.addEventListener("touchend",e=>{TT=Date.now();pUp(PE(e))});
+document.addEventListener("touchcancel",e=>{TT=Date.now();if(D){if(D.m)SKP=Date.now()+500;dEnd()}});
+document.addEventListener("mousedown",e=>{if(Date.now()-TT>800)gDown(PE(e))});
+document.addEventListener("mousemove",e=>{if(Date.now()-TT>800)gMove(PE(e))});
+document.addEventListener("mouseup",e=>{if(Date.now()-TT>800)pUp(PE(e))});
 r=(f=>function(){if(G&&!G.turn)G.phase=G.att?1:G.atkd?2:0;f();fxPost();sideR();pilesR();tut()})(r);
 try{fetch("art/list.json").then(x=>x.json()).then(j=>{ART=j||{};if(G&&!G.over)r();else homeR()}).catch(()=>{})}catch(e){}
 showHome("play");if(AC)pull().then(()=>homeR()).catch(()=>{});
