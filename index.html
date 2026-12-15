@@ -256,8 +256,16 @@ radial-gradient(circle at 10px 10px,#e6c56e 0 3px,transparent 4px),radial-gradie
 .slot:after{content:"✦";display:block;position:static;color:#e6c56e;opacity:.22;font-size:15px}
 .ln .slot:after{content:"◆";font-size:11px}
 #mid{background:linear-gradient(90deg,transparent,rgba(0,0,0,.3) 12%,rgba(0,0,0,.3) 88%,transparent);box-shadow:none;border-radius:0;border-top:1px solid rgba(230,197,110,.5);border-bottom:1px solid rgba(230,197,110,.5);padding:2px 8px;min-height:54px}
+
+#eb,#pb{min-height:calc(var(--cw)*1.4 + 6px)}
+#el,#pl{min-height:calc(var(--cw)*.85*1.4 + 6px)}
+.ln:empty{display:flex}
+#side button.g{background:linear-gradient(#5a3719,#3e250f);color:#f4e6c8;border:2px solid #c9a24c;font-size:12px}
+#side{width:132px}
+#eb .c .art i,#pb .c .art i{font-size:calc(var(--cw)*.4)}
+#eb .c .bx,#pb .c .bx{font-size:calc(var(--cw)*.11)}
 </style></head><body>
-<div id="vr" style="position:fixed;left:4px;bottom:1px;font-size:8px;color:#8a93a5;z-index:1;pointer-events:none">v20</div><div id="top"><button class="g" data-a="pause" id="mb"></button><div id="xp"></div></div>
+<div id="vr" style="position:fixed;left:4px;bottom:1px;font-size:8px;color:#8a93a5;z-index:1;pointer-events:none">v21</div><div id="top"><button class="g" data-a="pause" id="mb"></button><div id="xp"></div></div>
 <div id="eh" class="hero" data-k="eh"></div>
 <div id="board"><div id="el" class="ln"></div>
 <div id="eb" class="row"></div>
@@ -365,7 +373,7 @@ function accPanel(){let h="<div class='pn'><h3>"+tr("Compte")+"</h3>";
 const saveXp=()=>{try{localStorage.setItem("elx",SV.xp)}catch(e){}push()};
 const DL={"air+eau":["Glacier","🧊"],"eau+feu":["Geyser","♨️"],"feu+terre":["Volcan","🌋"],"air+feu":["Nuage","☁️"],"eau+terre":["Forêt","🌲"],"air+terre":["Désert","🏜️"]};
 const landCard=(p,ix)=>{const l=p.lands[ix];if(!l)return null;if(l.g){const m=p.lands.filter(x=>x.g==l.g),d=DL[m.map(x=>x.el).sort().join("+")];return{name:d[0],els:m.map(x=>x.el),land:1,dbl:1,ico:d[1],rar:0,tapped:m.every(x=>x.t)}}return{name:LN[l.el],els:[l.el],land:1,rar:0,tapped:!!l.t}};
-const lh=(p,pi)=>{const done={};let ng=0;return p.lands.map((l,ix)=>{if(l.g){if(done[l.g])return"";done[l.g]=1}const c=landCard(p,ix);ng++;return cardH(c,"l"+pi+"_"+ix,"ld"+(c.tapped?" t":""))}).join("")+"<div class='slot'></div>".repeat(Math.max(0,7-p.lands.filter(x=>!x.g).length-Math.ceil(p.lands.filter(x=>x.g).length/2)))};
+const lh=(p,pi)=>{const done={};let ng=0;return p.lands.map((l,ix)=>{if(l.g){if(done[l.g])return"";done[l.g]=1}const c=landCard(p,ix);ng++;return cardH(c,"l"+pi+"_"+ix,"ld"+(c.tapped?" t":""))}).join("")};
 function landInfo(pi,ix){const p=G.p[pi],l=p.lands[ix];if(!l)return;let t,b;
  if(l.g){const m=p.lands.filter(x=>x.g==l.g),d=DL[m.map(x=>x.el).sort().join("+")];t=d[1]+" "+tr(d[0]);b=tr("Terrain double, né de la fusion de {0} et {1}.",tr(LN[m[0].el]).toLowerCase(),tr(LN[m[1].el]).toLowerCase())+"<br>"+tr("Donne chaque tour 1 énergie {0} + 1 énergie {1}.",EL[m[0].el][1]+" "+tr(EL[m[0].el][0]).toLowerCase(),EL[m[1].el][1]+" "+tr(EL[m[1].el][0]).toLowerCase())}
  else{t=EL[l.el][1]+" "+tr(LN[l.el]);b=tr("Donne chaque tour 1 énergie {0}.",EL[l.el][1]+" "+tr(EL[l.el][0]).toLowerCase())+"<br><small>"+tr("Pose une énergie d’un autre élément pour la fusionner en terrain double.")+"</small>"}
@@ -476,8 +484,9 @@ function legal(i,t){const e=taunts(1-i);return !e.length||(t!="hero"&&(t.ab=="pr
 function attack(i,c,t){c.can=false;if(i==0)G.atkd=true;c.fx=i?"atkd":"atku";const o=G.p[1-i];if(t=="hero"){o.hp-=c.a;G.msg=tr("{0} frappe le héros pour {1}.",tr(c.name),c.a)}else{const d1=dmg(c,t),d2=dmg(t,c);t.h-=d1;c.h-=d2;if(c.ab=="gel"&&t.h>0)t.fz=true;G.msg=tr("{0} ⚔ {1} ({2} dégâts{3}).",tr(c.name),tr(t.name),d1,d1>c.a?tr(", avantage élémentaire"):"")}cleanup()}
 function cleanup(){for(let i=0;i<2;i++){const p=G.p[i];p.board=p.board.filter(c=>{if(c.h>0)return true;if(c.ab=="mag")G.p[1-i].hp-=2;(G.gh=G.gh||[]).push({i,c});(c.src||[]).forEach(z=>p.disc.push(z));return false})}check()}
 function check(){const a=G.p[0].hp<=0,b=G.p[1].hp<=0;if((a||b)&&!G.over){G.over=true;if(G.tut)tutDone();const w=!a,L0=lvl(SV.xp),gn=G.tut?0:(w?60:20);SV.xp+=gn;saveXp();const L1=lvl(SV.xp);$("ovb").innerHTML="<h2>"+tr(w?"Victoire !":"Défaite")+"</h2><p>"+tr(w?"Tu as maîtrisé les éléments.":"L’adversaire a été plus rapide. Réessaie avec d’autres fusions.")+"</p><p>"+(G.tut?tr("Partie d’entraînement : pas d’XP."):"+"+gn+" XP"+(L1>L0?" · "+tr("Niveau {0} atteint !",L1)+(L1>=5&&L0<5?" "+tr("Tu peux maintenant jouer avec 2 éléments !"):""):""))+"</p>"+barH()+(G.tut?"<p>🎓 "+tr("Tutoriel terminé ! Ta vraie aventure commence au niveau 1 : gagne des parties pour monter de niveau. À partir du niveau 5, tu pourras jouer avec 2 éléments.")+"</p>":"")+(G.tut==1?"<p class='bt'><button data-a='tut2'>⚗️ "+tr("Tutoriel : les fusions")+"</button></p>":"")+"<p class='bt'><button data-a='replay'>"+tr("Rejouer")+"</button><button class='g' data-a='home'>"+tr("Menu principal")+"</button></p>";$("ov").className="";$("ov").style.display="flex"}}
+const CE={"Étincelle":"✨","Salamandre":"🦎","Renard ardent":"🦊","Phénix":"🦚","Dragon":"🐉","Goutte":"🫧","Méduse":"🐡","Requin":"🦈","Sirène":"🧜‍♀️","Kraken":"🦑","Caillou vivant":"🐢","Taupe":"🦡","Ours":"🐻","Golem":"🗿","Titan":"🦍","Brise":"🍃","Faucon":"🐦","Aigle":"🦅","Griffon":"🦉","Roc géant":"🦢","Esprit de givre":"🥶","Mammouth givré":"🦣","Esprit de brume":"👻","Léviathan des geysers":"🐋","Crabe de magma":"🦀","Béhémoth de lave":"🦏","Esprit d’orage":"🧞","Oiseau-tonnerre":"🦜","Dryade":"🧝","Ent ancestral":"🌳","Scorpion des dunes":"🦂","Sphinx de sable":"🦁"};
 function col(c){if(c.neu)return"#8a93a5";return c.els.length>1?CB[key(c.els[0],c.els[1])][2]:EL[c.els[0]][2]}
-function ico(c){if(c.ico)return c.ico;if(c.neu)return c.ic;return c.els.length>1?CB[key(c.els[0],c.els[1])][1]:EL[c.els[0]][1]}
+function ico(c){if(c.ico)return c.ico;if(!c.land&&!c.sp&&c.a!=null&&CE[c.name])return CE[c.name];if(c.neu)return c.ic;return c.els.length>1?CB[key(c.els[0],c.els[1])][1]:EL[c.els[0]][1]}
 const BACK="<svg viewBox='0 0 40 56'><rect x='1' y='1' width='38' height='54' rx='5' fill='#1a2236' stroke='#d9b45a' stroke-width='1.6'/><text x='20' y='20.5' font-size='12' text-anchor='middle'>💧</text><text x='31' y='32' font-size='12' text-anchor='middle'>🔥</text><text x='20' y='43.5' font-size='12' text-anchor='middle'>🪨</text><text x='9' y='32' font-size='12' text-anchor='middle'>🌪️</text></svg>";
 const mini=c=>c.land?{name:c.name,els:[c.el],land:1,rar:0}:c.sp?{name:c.name,els:c.neu?[]:(c.els||[c.el]),neu:c.neu,ic:c.ic,sp:1,sx:c.short,rar:rarOf(c)}:{name:c.name,els:c.els||[c.el],a:c.a,h:c.h,ab:c.ab,rar:rarOf(c)};
 const RN=["Commune","Peu commune","Rare","Épique","Légendaire"],RC=["#9aa3b5","#4cd08a","#4a90ff","#b46cff","#ffc83d"];
@@ -497,7 +506,7 @@ function detail(k){if(k.slice(0,2)=="dk")return cardById(k.slice(2));if(k.slice(
  if(k[0]=="h")return me.hand[+k.slice(1)]||null;if(k[0]=="b")return me.board.find(x=>x.id==k.slice(1))||null;if(k[0]=="e"&&k!="eh")return en.board.find(x=>x.id==k.slice(1))||null;return null}
 function zoom(k,pv){const c=detail(k);if(!c)return;if(!pv)LPdone=true;
  const els=c.neu?[]:c.els||(c.el?[c.el]:[]),hy=els.length>1,k2=hy?key(els[0],els[1]):null,isL=c.land||c.t=="e",isSp=c.sp||c.t=="s",r=rarOf(c);
- const colr=c.neu?"#8a93a5":hy?CB[k2][2]:EL[els[0]][2],icon=c.ico||(c.neu?c.ic:hy?CB[k2][1]:EL[els[0]][1]);
+ const colr=c.neu?"#8a93a5":hy?CB[k2][2]:EL[els[0]][2],icon=c.ico||(!isL&&!isSp&&CE[c.name])||(c.neu?c.ic:hy?CB[k2][1]:EL[els[0]][1]);
  const ty=isL?tr("Énergie"):isSp?(c.neu?tr("Neutre"):c.hyb?tr("Rituel hybride"):tr("Rituel")):(hy?tr("Créature hybride"):tr("Créature"));
  let tx="";if(isL)tx=c.dbl?tr("Donne chaque tour 1 énergie {0} + 1 énergie {1}.",EL[els[0]][1]+" "+tr(EL[els[0]][0]).toLowerCase(),EL[els[1]][1]+" "+tr(EL[els[1]][0]).toLowerCase()):tr("Donne chaque tour 1 énergie {0}.",EL[els[0]][1]+" "+tr(EL[els[0]][0]).toLowerCase());else if(isSp)tx=tr(c.txt||c.sx||"");else if(hy)tx=tr(CB[k2][3]);else tx=tr("{0} bat {1}",tr(EL[els[0]][0]),tr(EL[ADV[els[0]]][0]));
  if(c.fz)tx+="<br>❄️ "+tr("Gelée : saute son prochain tour");
@@ -506,7 +515,7 @@ function zoom(k,pv){const c=detail(k);if(!c)return;if(!pv)LPdone=true;
 function sideR(){if(!G)return;const me=G.p[0];
  let b="<small class='phl'>"+(G.turn?"🤖 "+tr("Tour adverse"):G.phase==1?"⚔️ "+tr("Phase d’attaque"):"🃏 "+tr(G.phase==2?"Phase principale 2":"Phase principale"))+"</small>";
  if(!G.turn&&!G.over&&!G.mull&&!G.cast&&!G.block){b+="<button data-a='end'>"+tr("Fin de tour")+"</button>"}
- $("side").innerHTML=b;{const big=!G.turn&&!G.over&&!G.att&&!G.block&&!G.cast,hn=me.hand.length,w=big?68:44,av=($("hand").clientWidth||364)-42,ov=hn>1?Math.min(0,(av-hn*w-(hn-1)*4)/(hn-1)):0;$("hand").className="row"+(big?" big":"");$("hand").style.cssText="--ov:"+ov.toFixed(1)+"px";[...($("hand").children||[])].forEach((ch,i)=>{if(!ch.style||!ch.style.setProperty)return;const o=i-(hn-1)/2,stp=hn>1?Math.min(4,26/(hn-1)):0;ch.style.setProperty("--rt",(o*stp).toFixed(1)+"deg");ch.style.setProperty("--ty",(o*o*1.5).toFixed(1)+"px")});["el","pl"].forEach(id=>{const e=$(id),n=(e.children||[]).length,av2=(e.clientWidth||364)-4,w2=(e.firstElementChild&&e.firstElementChild.offsetWidth)||50;e.style.cssText="--lw:"+Math.min(56,Math.floor(((e.clientWidth||360)-10-(n-1)*3)/Math.max(n,1)))+"px"})}}
+ if(G.mull&&!G.over)b+="<button data-a='keep'>"+tr("Garder la main")+"</button><button class='g' data-a='mull'"+(me.hsz<=3?" disabled":"")+">"+tr("Reprendre {0} cartes",me.hsz-1)+"</button>";$("side").innerHTML=b;{const big=!G.turn&&!G.over&&!G.att&&!G.block&&!G.cast,hn=me.hand.length,w=big?68:44,av=($("hand").clientWidth||364)-42,ov=hn>1?Math.min(0,(av-hn*w-(hn-1)*4)/(hn-1)):0;$("hand").className="row"+(big?" big":"");$("hand").style.cssText="--ov:"+ov.toFixed(1)+"px";[...($("hand").children||[])].forEach((ch,i)=>{if(!ch.style||!ch.style.setProperty)return;const o=i-(hn-1)/2,stp=hn>1?Math.min(4,26/(hn-1)):0;ch.style.setProperty("--rt",(o*stp).toFixed(1)+"deg");ch.style.setProperty("--ty",(o*o*1.5).toFixed(1)+"px")});{const m=Math.max(3,G.p[0].board.length,G.p[1].board.length);["eb","pb"].forEach(id=>{const e=$(id);e.style.cssText="--cw:"+Math.min(96,Math.floor(((e.clientWidth||360)-4-(m-1)*3)/m))+"px"})}["el","pl"].forEach(id=>{const e=$(id),n=(e.children||[]).length,av2=(e.clientWidth||364)-4,w2=(e.firstElementChild&&e.firstElementChild.offsetWidth)||50;e.style.cssText="--lw:"+Math.min(60,Math.floor(((e.clientWidth||360)-10-(n-1)*3)/Math.max(n,1)))+"px"})}}
 function pilesR(){if(!G)return;const me=G.p[0],t=me.disc[me.disc.length-1];
  $("piles").innerHTML="<div class='pile' data-a='deckinfo'><div class='stk'>"+(me.deck.length?BACK:"")+"</div><b>"+me.deck.length+"</b></div><div class='pile dp' data-a='disc'><div class='dtop'>"+(t?ico(mini(t)):"🗑")+"</div><b>"+me.disc.length+"</b></div>"}
 function showDisc(sd){if(!G)return;const L=G.p[sd].disc;$("ov").className="";
@@ -517,15 +526,15 @@ function r(){const me=G.p[0],en=G.p[1];$("mb").textContent="☰ "+tr("Menu");$("
  $("eh").className="hero"+((G.att&&legal(0,"hero")&&!G.over)||tgs()=="ech"?" tg":"");$("ph").className="hero"+(tgs()=="mch"?" tg":"");
  $("eh").innerHTML="<span>🤖 "+tr("Adversaire")+" ❤ "+en.hp+" · "+oppTxt()+"</span><small>💎 "+mn(en)+" · 🃏 "+en.hand.length+" · "+tr("pioche")+" "+en.deck.length+"</small>";
  $("ph").innerHTML="<span>🧙 "+esc(pname())+" ❤ "+me.hp+"</span><small>💎 "+mn(me)+" · "+tr("pioche")+" "+me.deck.length+"</small>";
- $("eb").innerHTML=en.board.map(c=>cardH(c,"e"+c.id,(c.ab=="pro"||c.tp?"tn ":"")+(c.fz?"fz ":"")+((G.att&&legal(0,c))||tgs()=="ec"||tgs()=="ech"?"tg":""))).join("")+"<div class='slot'></div>".repeat(Math.max(0,5-en.board.length));
- $("pb").innerHTML=me.board.map(c=>cardH(c,"b"+c.id,(c.ab=="pro"||c.tp?"tn ":"")+(c.fz?"fz ":"")+((c.can&&!G.turn&&!G.cast)||(G.block&&canBlk(c))||tgs()=="mc"||tgs()=="mch"?"rdy ":"")+(G.att==c.id?"sel":""))).join("")+"<div class='slot'></div>".repeat(Math.max(0,5-me.board.length));
+ $("eb").innerHTML=en.board.map(c=>cardH(c,"e"+c.id,(c.ab=="pro"||c.tp?"tn ":"")+(c.fz?"fz ":"")+((G.att&&legal(0,c))||tgs()=="ec"||tgs()=="ech"?"tg":""))).join("");
+ $("pb").innerHTML=me.board.map(c=>cardH(c,"b"+c.id,(c.ab=="pro"||c.tp?"tn ":"")+(c.fz?"fz ":"")+((c.can&&!G.turn&&!G.cast)||(G.block&&canBlk(c))||tgs()=="mc"||tgs()=="mch"?"rdy ":"")+(G.att==c.id?"sel":""))).join("");
  $("hand").innerHTML=me.hand.map((c,i)=>cardH({...mini(c),d:c.fx?+(i*.07).toFixed(2):0},"h"+i,(c.fx?"drw ":"")+(c.sp?"sp ":"")+((c.land?me.landDone:!canPay(me,costOf(c)))?"off ":"")+(G.sel.includes(i)?"sel":""),c.land?"":costTxt(costOf(c)))).join("");me.hand.forEach(c=>c.fx=null);
  me.hand.forEach(c=>c.fx=null);
  let b="";const s=G.sel;
  if(s.length==1){const c=me.hand[s[0]];b+=c.land?"<button data-a='land'"+(me.landDone?" disabled":"")+">"+tr("Poser l’énergie")+"</button>":c.sp?"<button data-a='cast'"+(!canPay(me,costOf(c))?" disabled":"")+">"+tr("Lancer ({0})",costTxt(costOf(c)))+"</button>":"<button data-a='play'"+(!canPay(me,costOf(c))||me.board.length>=5?" disabled":"")+">"+tr("Jouer ({0})",costTxt(costOf(c)))+"</button>"}
  if(s.length==2){const f=fprev(me.hand[s[0]],me.hand[s[1]]);b+=f?"<button data-a='fuse'"+(!canPay(me,f.cc)||me.board.length>=5?" disabled":"")+">"+tr("Fusion : {0} {1}/{2} ({3})",tr(f.name),f.a,f.h,costTxt(f.cc))+"</button>":"<button disabled>"+tr("Fusion impossible")+"</button>"}
  
- if(G.cast)b="<button class='g' data-a='nocast'>"+tr("Annuler")+"</button>";if(G.mull)b="<button data-a='keep'>"+tr("Garder la main")+"</button><button class='g' data-a='mull'"+(me.hsz<=3?" disabled":"")+">"+tr("Reprendre {0} cartes",me.hsz-1)+"</button>";if(G.block)b="<button data-a='noblock'>"+tr("Ne pas bloquer")+"</button>";$("bar").innerHTML=b;$("msg").textContent=(G.turn&&!G.block)?tr("Tour de l’adversaire…"):G.msg}
+ if(G.cast)b="<button class='g' data-a='nocast'>"+tr("Annuler")+"</button>";if(G.mull)b="";if(G.block)b="<button data-a='noblock'>"+tr("Ne pas bloquer")+"</button>";$("bar").innerHTML=b;$("msg").textContent=(G.turn&&!G.block)?tr("Tour de l’adversaire…"):G.msg}
 const canBlk=b=>!b.fz&&b.h>0&&!(G.block&&b===G.block.t);
 function askBlock(c,t){const me=G.p[0];if(!me.board.some(b=>!b.fz&&b.h>0&&b!==t))return Promise.resolve(null);G.block={c,t};G.msg=tr("{0} attaque {1}. Touche une de tes créatures (verte) pour bloquer.",tr(c.name),t=="hero"?tr("ton héros"):tr(t.name));r();return new Promise(res=>{G.blockRes=res})}
 function endBlock(b){if(!G)return;const f=G.blockRes;G.block=null;G.blockRes=null;if(f)f(b)}
