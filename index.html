@@ -267,8 +267,14 @@ radial-gradient(circle at 10px 10px,#e6c56e 0 3px,transparent 4px),radial-gradie
 #board{border:0;background:none;box-shadow:none;padding:2px 0;border-radius:0}
 #board::before,#board::after{content:none}
 #mid{min-height:46px}
+#top{display:none}
+#eh .mn{flex:none;padding:3px 9px;font-size:15px;background:linear-gradient(#5a3719,#3e250f);color:#f4e6c8;border:1px solid #c9a24c;border-radius:8px}
+#eh span{flex:1;white-space:nowrap;font-size:12px}#eh{padding:5px 8px}#eh .mn{padding:2px 7px;font-size:13px}
+body{gap:4px}
+#hand{min-height:104px;padding-top:16px}
+#hand.big{min-height:112px}
 </style></head><body>
-<div id="vr" style="position:fixed;left:4px;bottom:1px;font-size:8px;color:#8a93a5;z-index:1;pointer-events:none">v24</div><div id="top"><button class="g" data-a="pause" id="mb"></button><div id="xp"></div></div>
+<div id="vr" style="position:fixed;left:4px;bottom:1px;font-size:8px;color:#8a93a5;z-index:1;pointer-events:none">v25</div><div id="top"><button class="g" data-a="pause" id="mb"></button><div id="xp"></div></div>
 <div id="eh" class="hero" data-k="eh"></div>
 <div id="board"><div id="el" class="ln"></div>
 <div id="eb" class="row"></div>
@@ -518,7 +524,7 @@ function zoom(k,pv){const c=detail(k);if(!c)return;if(!pv)LPdone=true;
 function sideR(){if(!G)return;const me=G.p[0];
  let b="<small class='phl'>"+(G.turn?"🤖 "+tr("Tour adverse"):G.phase==1?"⚔️ "+tr("Phase d’attaque"):"🃏 "+tr(G.phase==2?"Phase principale 2":"Phase principale"))+"</small>";
  if(!G.turn&&!G.over&&!G.mull&&!G.cast&&!G.block){b+="<button data-a='end'>"+tr("Fin de tour")+"</button>"}
- if(G.mull&&!G.over)b+="<button data-a='keep'>"+tr("Garder la main")+"</button><button class='g' data-a='mull'"+(me.hsz<=3?" disabled":"")+">"+tr("Reprendre {0} cartes",me.hsz-1)+"</button>";$("side").innerHTML=b;{const big=!G.turn&&!G.over&&!G.att&&!G.block&&!G.cast,hn=me.hand.length,w=big?68:44,av=($("hand").clientWidth||364)-42,ov=hn>1?Math.min(0,(av-hn*w-(hn-1)*4)/(hn-1)):0;$("hand").className="row"+(big?" big":"");$("hand").style.cssText="--ov:"+ov.toFixed(1)+"px";[...($("hand").children||[])].forEach((ch,i)=>{if(!ch.style||!ch.style.setProperty)return;const o=i-(hn-1)/2,stp=hn>1?Math.min(4,26/(hn-1)):0;ch.style.setProperty("--rt",(o*stp).toFixed(1)+"deg");ch.style.setProperty("--ty",(o*o*1.5).toFixed(1)+"px")});{const m=Math.max(3,G.p[0].board.length,G.p[1].board.length),bd=$("board"),W=(bd.clientWidth||360)-6,hb=(bd.clientHeight||560)-6-($("mid").offsetHeight||46)-12,CW=Math.max(40,Math.min(104,Math.floor((W-(m-1)*3)/m),Math.floor((hb-8)/5.6)));if(bd.style&&bd.style.setProperty)bd.style.setProperty("--cw",CW+"px");window.CWV=CW}["el","pl"].forEach(id=>{const e=$(id),n=(e.children||[]).length,av2=(e.clientWidth||364)-4,w2=(e.firstElementChild&&e.firstElementChild.offsetWidth)||50;e.style.cssText="--lw:"+Math.min(Math.floor((window.CWV||70)*1),Math.floor(((e.clientWidth||360)-10-(n-1)*3)/Math.max(n,1)))+"px"})}}
+ if(G.mull&&!G.over)b+="<button data-a='keep'>"+tr("Garder la main")+"</button><button class='g' data-a='mull'"+(me.hsz<=3?" disabled":"")+">"+tr("Reprendre {0} cartes",me.hsz-1)+"</button>";$("side").innerHTML=b;{const big=!G.turn&&!G.over&&!G.att&&!G.block&&!G.cast,hn=me.hand.length,w=big?68:44,av=($("hand").clientWidth||364)-42,ov=hn>1?Math.min(0,(av-hn*w-(hn-1)*4)/(hn-1)):0;$("hand").className="row"+(big?" big":"");$("hand").style.cssText="--ov:"+ov.toFixed(1)+"px";[...($("hand").children||[])].forEach((ch,i)=>{if(!ch.style||!ch.style.setProperty)return;const o=i-(hn-1)/2,stp=hn>1?Math.min(4,26/(hn-1)):0;ch.style.setProperty("--rt",(o*stp).toFixed(1)+"deg");ch.style.setProperty("--ty",(o*o*1.5).toFixed(1)+"px")});{const m=Math.max(3,G.p[0].board.length,G.p[1].board.length),bd=$("board"),W=(bd.clientWidth||360)-6,hb=(bd.clientHeight||560)-6-($("mid").offsetHeight||46)-12,CW=Math.max(40,Math.min(120,Math.floor((W-(m-1)*3)/m),Math.floor((hb-8)/5.6)));if(bd.style&&bd.style.setProperty)bd.style.setProperty("--cw",CW+"px");window.CWV=CW}["el","pl"].forEach(id=>{const e=$(id),n=(e.children||[]).length,av2=(e.clientWidth||364)-4,w2=(e.firstElementChild&&e.firstElementChild.offsetWidth)||50;e.style.cssText="--lw:"+Math.min(Math.floor((window.CWV||70)*1),Math.floor(((e.clientWidth||360)-10-(n-1)*3)/Math.max(n,1)))+"px"})}}
 function pilesR(){if(!G)return;const me=G.p[0],t=me.disc[me.disc.length-1];
  $("piles").innerHTML="<div class='pile' data-a='deckinfo'><div class='stk'>"+(me.deck.length?BACK:"")+"</div><b>"+me.deck.length+"</b></div><div class='pile dp' data-a='disc'><div class='dtop'>"+(t?ico(mini(t)):"🗑")+"</div><b>"+me.disc.length+"</b></div>"}
 function showDisc(sd){if(!G)return;const L=G.p[sd].disc;$("ov").className="";
@@ -527,7 +533,7 @@ function fxPost(){if(!G)return;G.lhp=G.lhp||[20,20];[["eh",1],["ph",0]].forEach(
  [["eb",1],["pb",0]].forEach(([id,i])=>{const gs=(G.gh||[]).filter(g=>g.i==i);if(gs.length){const el=$(id),h=gs.map(g=>cardH(g.c,"g"+g.c.id,"die")).join("");if(el.insertAdjacentHTML)el.insertAdjacentHTML("beforeend",h);else el.innerHTML+=h}});G.gh=[]}
 function r(){const me=G.p[0],en=G.p[1];$("mb").textContent="☰ "+tr("Menu");$("xp").innerHTML=barH();$("el").innerHTML=lh(en,1);$("pl").innerHTML=lh(me,0);
  $("eh").className="hero"+((G.att&&legal(0,"hero")&&!G.over)||tgs()=="ech"?" tg":"");$("ph").className="hero"+(tgs()=="mch"?" tg":"");
- $("eh").innerHTML="<span>🤖 "+tr("Adversaire")+" ❤ "+en.hp+" · "+oppTxt()+"</span><small>💎 "+mn(en)+" · 🃏 "+en.hand.length+" · "+tr("pioche")+" "+en.deck.length+"</small>";
+ $("eh").innerHTML="<button class='mn' data-a='pause'>☰</button><span>🤖 "+tr("Adversaire")+" ❤ "+en.hp+" · "+oppTxt()+"</span><small>💎 "+mn(en)+" · 🃏 "+en.hand.length+" · "+tr("pioche")+" "+en.deck.length+"</small>";
  $("ph").innerHTML="<span>🧙 "+esc(pname())+" ❤ "+me.hp+"</span><small>💎 "+mn(me)+" · "+tr("pioche")+" "+me.deck.length+"</small>";
  $("eb").innerHTML=en.board.map(c=>cardH(c,"e"+c.id,(c.ab=="pro"||c.tp?"tn ":"")+(c.fz?"fz ":"")+((G.att&&legal(0,c))||tgs()=="ec"||tgs()=="ech"?"tg":""))).join("");
  $("pb").innerHTML=me.board.map(c=>cardH(c,"b"+c.id,(c.ab=="pro"||c.tp?"tn ":"")+(c.fz?"fz ":"")+((c.can&&!G.turn&&!G.cast)||(G.block&&canBlk(c))||tgs()=="mc"||tgs()=="mch"?"rdy ":"")+(G.att==c.id?"sel":""))).join("");
