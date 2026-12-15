@@ -141,10 +141,10 @@ button.dk small{color:var(--mu);font-weight:500}
 .l{cursor:pointer}
 .hl{outline:3px solid #ffd54a;outline-offset:2px;border-radius:10px;animation:hlp 1s infinite alternate}
 @keyframes hlp{from{outline-color:#ffd54a}to{outline-color:#ffd54a44}}
-#tu{position:fixed;left:8px;right:8px;max-width:504px;margin:0 auto;background:#1b2740;border:2px solid #ffd54a;border-radius:14px;padding:12px;z-index:3;display:none;line-height:1.45;box-shadow:0 6px 24px #000a}
+#tu{position:fixed;left:8px;right:8px;max-width:504px;margin:0 auto;background:#1b2740;border:2px solid #ffd54a;border-radius:14px;padding:12px;z-index:90;display:none;line-height:1.45;box-shadow:0 6px 24px #000a}
 #tu b.h{display:block;font:700 16px Georgia,serif;margin-bottom:4px}
 #tu button{width:100%;margin-top:8px}
-#ov{position:fixed;inset:0;background:rgba(10,14,22,.8);display:none;align-items:center;justify-content:center;padding:20px;z-index:5}
+#ov{position:fixed;inset:0;background:rgba(10,14,22,.8);display:none;align-items:center;justify-content:center;padding:20px;z-index:200}
 #ov div{background:var(--pn);border-radius:16px;padding:18px;max-width:380px;line-height:1.5}
 #ov h2{margin:0 0 8px;font:700 20px Georgia,serif}
 #ov p{margin:4px 0}
@@ -153,7 +153,7 @@ button.dk small{color:var(--mu);font-weight:500}
 .xp b{display:block;height:100%;background:var(--ok)}
 .bt{display:flex;gap:8px;margin:10px 0}
 .bt button{flex:1}
-#home{position:fixed;inset:0;max-width:520px;margin:0 auto;background:var(--bg);z-index:4;display:none;flex-direction:column;padding:calc(10px + env(safe-area-inset-top,0px)) 10px 0}
+#home{position:fixed;inset:0;max-width:520px;margin:0 auto;background:var(--bg);z-index:100;display:none;flex-direction:column;padding:calc(10px + env(safe-area-inset-top,0px)) 10px 0}
 .ttl{font:700 24px Georgia,serif;text-align:center;margin:2px 0 10px}
 .lv{display:flex;align-items:center;gap:12px;background:var(--pn);border:1px solid var(--ln);border-radius:14px;padding:10px 14px;margin-bottom:8px}
 .lv svg{flex:none;color:var(--tx)}
@@ -290,8 +290,14 @@ body{gap:4px}
 #hand.up .c.sel{transform:translateY(calc(var(--ty,0px) - 90px)) rotate(var(--rt,0deg)) scale(1.05)}
 #hand .c.foc{transform:translateY(-96px) scale(1.12)!important}
 #foot{position:relative;z-index:7;background:linear-gradient(#6a4120,#553317);border-top:2px solid #2a190c;box-shadow:0 -5px 10px #0007;padding:4px 4px 2px;border-radius:12px}
+
+.pk{display:flex;align-items:center;gap:10px;margin:8px 0}
+.pk .pe{font-size:26px}
+.pk small{flex:1;text-align:left;font-size:13px}
+.pk b{min-width:24px;text-align:center;font-size:18px}
+.pk button{padding:6px 14px;font-size:18px}
 </style></head><body>
-<div id="vr" style="position:fixed;left:4px;bottom:1px;font-size:8px;color:#8a93a5;z-index:1;pointer-events:none">v27</div><div id="top"><button class="g" data-a="pause" id="mb"></button><div id="xp"></div></div>
+<div id="vr" style="position:fixed;left:4px;bottom:1px;font-size:8px;color:#8a93a5;z-index:1;pointer-events:none">v28</div><div id="top"><button class="g" data-a="pause" id="mb"></button><div id="xp"></div></div>
 <div id="eh" class="hero" data-k="eh"></div>
 <div id="board"><div id="el" class="ln"></div>
 <div id="eb" class="row"></div>
@@ -335,7 +341,7 @@ const EN={"Feu":"Fire","Eau":"Water","Terre":"Earth","Air":"Air","Glace":"Ice","
 "{0} (rituel) : {1}.":"{0} (ritual): {1}.","{0} : {1} attaque, {2} PV, {3} bat {4}.":"{0}: {1} attack, {2} HP, {3} beats {4}.","{0} prêt : choisis une cible.":"{0} is ready: pick a target.","Pouvoir : {0}.":"Power: {0}.","{0} est gelé.":"{0} is frozen.","{0} ne peut pas encore attaquer.":"{0} can’t attack yet.","Une provocation bloque le passage : attaque-la d’abord.":"A taunt blocks the way: attack it first.",
 "Cible invalide.":"Invalid target.","Aucune cible pour {0}.":"No target for {0}.","Choisis la cible de {0} (cibles entourées).":"Choose the target of {0} (outlined).","Tu lances {0}.":"You cast {0}.","Sort annulé.":"Spell cancelled.","Énergie posée.":"Energy played.","Créature invoquée.":"Creature summoned.","Fusion réussie !":"Fusion successful!",
 "L’adversaire pose une énergie.":"The opponent plays an energy.","L’adversaire invoque une carte.":"The opponent summons a card.","L’adversaire lance {0}.":"The opponent casts {0}.",
-"Impossible pour l’instant.":"Not possible right now.",
+"Impossible pour l’instant.":"Not possible right now.","Choisis l’énergie à dépenser":"Choose which energy to spend","À payer : {0}":"To pay: {0}","Payer":"Pay",
 "Fusion : {0} {1}/{2} ({3})":"Fusion: {0} {1}/{2} ({3})",
 "Chaque tour : pose 1 carte énergie, qui donne 1 énergie de son élément à chaque tour. Une carte de feu coûte de l’énergie feu. Joue tes créatures, attaque, puis termine ton tour. Le héros à 0 PV perd.":"Each turn, play 1 energy card; it gives 1 energy of its element every turn. A fire card costs fire energy. Summon creatures, attack, then end your turn. The hero at 0 HP loses.",
 "<b>Blocage</b> : quand une créature est attaquée (ou ton héros), le défenseur peut faire bloquer par une autre de ses créatures, qui prend le combat à la place.":"<b>Blocking</b>: when a creature (or a hero) is attacked, the defender can have another of their creatures block and take the fight instead.",
@@ -484,7 +490,8 @@ const newP=(els,cnt)=>({hp:20,els,lands:[],landDone:false,deck:mkDeck(els,cnt),h
 const avail=(p,e)=>p.lands.filter(l=>l.el==e&&!l.t).length;
 const canPay=(p,c)=>{const free=p.lands.filter(l=>!l.t);for(const e in c){if(e!="any"&&free.filter(l=>l.el==e).length<c[e])return false}return free.length>=Object.keys(c).reduce((s,e)=>s+c[e],0)};
 function pay(p,c){for(const e in c){if(e=="any")continue;let n=c[e];for(const l of p.lands)if(n&&l.el==e&&!l.t){l.t=true;n--}}
- let n=c.any||0;while(n>0){const free=p.lands.filter(l=>!l.t);if(!free.length)break;const cnt={};free.forEach(l=>{cnt[l.el]=(cnt[l.el]||0)+1});free.sort((a,b)=>cnt[b.el]-cnt[a.el]);free[0].t=true;n--}}
+ let n=c.any||0;if(G&&p===G.p[0]&&G.pp){for(const e in G.pp){let k=G.pp[e];for(const l of p.lands)if(k>0&&n>0&&l.el==e&&!l.t){l.t=true;k--;n--}}G.pp=null}
+ while(n>0){const free=p.lands.filter(l=>!l.t);if(!free.length)break;const cnt={};free.forEach(l=>{cnt[l.el]=(cnt[l.el]||0)+1});free.sort((a,b)=>cnt[b.el]-cnt[a.el]);free[0].t=true;n--}}
 const costOf=c=>c.cc||(c.neu?{any:c.cost}:c.cost>1?{[c.el]:1,any:c.cost-1}:{[c.el]:1});
 const elIc=els=>els.length==2&&CB[key(els[0],els[1])]?CB[key(els[0],els[1])][1]:els.map(e=>EL[e][1]).join("");
 const costTxt=c=>{const es=Object.keys(c).filter(e=>e!="any"),fi=es.length==2&&es.every(e=>c[e]==1)&&CB[key(es[0],es[1])];return es.length?(fi?CB[key(es[0],es[1])][1]:es.map(e=>(c[e]>1?c[e]:"")+EL[e][1]).join(""))+(c.any?"<span class='cc'>"+c.any+"</span>":""):"<span class='cc'>"+(c.any||0)+"</span>"};
@@ -497,7 +504,7 @@ function init(els,cnt){if(G){G.over=true;endBlock(null)}M.els=els;M.cnt=cnt||nul
  G.p.forEach(p=>dealHand(p));const e=G.p[1],nl=()=>e.hand.filter(c=>c.land).length;while(e.hsz>4&&(nl()<2||nl()>5))mulligan(e);
  $("home").style.display="none";$("ov").className="";$("ov").style.display="none";r()}
 function draw(i){const p=G.p[i];if(!p.deck.length){p.hp-=1;return}const c=p.deck.pop();if(p.hand.length<8){if(i==0)c.fx="drw";p.hand.push(c)}else p.disc.push(c)}
-function startTurn(i,nd){const p=G.p[i];if(i==0){G.phase=0;G.atkd=false}p.lands.forEach(l=>l.t=false);p.landDone=false;if(!nd)draw(i);p.board.forEach(c=>{c.can=!c.fz;c.fz=false;c.tp=false});check()}
+function startTurn(i,nd){const p=G.p[i];if(i==0){G.phase=0;G.atkd=false}p.lands.forEach(l=>l.t=false);p.landDone=false;if(!nd)draw(i);p.board.forEach(c=>{c.can=!c.fz;c.fz=false;c.tp=false});G.p[1-i].board.forEach(c=>c.bk=false);check()}
 function key(a,b){return[a,b].sort().join("+")}
 function summon(i,c){const p=G.p[i];p.board.push(c);if(c.ab=="cha")c.can=true;if(c.ab=="vap")draw(i);if(c.ab=="veg")p.hp=Math.min(20,p.hp+2)}
 function mkC(name,els,a,h,ab,src){return{id:uid++,name,els,a,h,mh:h,can:false,fz:false,ab,src,fx:"fxin",lh:h}}
@@ -564,10 +571,10 @@ function r(){const me=G.p[0],en=G.p[1];$("mb").textContent="☰ "+tr("Menu");$("
  if(s.length==2){const f=fprev(me.hand[s[0]],me.hand[s[1]]);b+=f?"<button data-a='fuse'"+(!canPay(me,f.cc)||me.board.length>=5?" disabled":"")+">"+tr("Fusion : {0} {1}/{2} ({3})",tr(f.name),f.a,f.h,costTxt(f.cc))+"</button>":"<button disabled>"+tr("Fusion impossible")+"</button>"}
  
  if(G.cast)b="<button class='g' data-a='nocast'>"+tr("Annuler")+"</button>";if(G.mull)b="";if(G.block)b="<button data-a='noblock'>"+tr("Ne pas bloquer")+"</button>";$("bar").innerHTML=b;$("msg").textContent=(G.turn&&!G.block)?tr("Tour de l’adversaire…"):G.msg}
-const canBlk=b=>!b.fz&&b.h>0&&!(G.block&&b===G.block.t);
-function askBlock(c,t){const me=G.p[0];if(!me.board.some(b=>!b.fz&&b.h>0&&b!==t))return Promise.resolve(null);G.block={c,t};G.msg=tr("{0} attaque {1}. Touche une de tes créatures (verte) pour bloquer.",tr(c.name),t=="hero"?tr("ton héros"):tr(t.name));r();return new Promise(res=>{G.blockRes=res})}
-function endBlock(b){if(!G)return;const f=G.blockRes;G.block=null;G.blockRes=null;if(f)f(b)}
-function aiBlock(c,t){const en=G.p[1],cand=en.board.filter(b=>!b.fz&&b.h>0&&b!==t);if(!cand.length)return null;
+const canBlk=b=>!b.fz&&b.h>0&&!b.bk&&!(G.block&&b===G.block.t);
+function askBlock(c,t){const me=G.p[0];if(!me.board.some(b=>!b.fz&&b.h>0&&!b.bk&&b!==t))return Promise.resolve(null);G.block={c,t};G.msg=tr("{0} attaque {1}. Touche une de tes créatures (verte) pour bloquer.",tr(c.name),t=="hero"?tr("ton héros"):tr(t.name));r();return new Promise(res=>{G.blockRes=res})}
+function endBlock(b){if(!G)return;if(b)b.bk=true;const f=G.blockRes;G.block=null;G.blockRes=null;if(f)f(b)}
+function aiBlock(c,t){const en=G.p[1],cand=en.board.filter(b=>!b.fz&&b.h>0&&!b.bk&&b!==t);if(!cand.length)return null;
  const surv=cand.filter(b=>dmg(c,b)<b.h),best=a=>a.sort((x,y)=>(dmg(y,c)>=c.h)-(dmg(x,c)>=c.h)||(y.a+y.h)-(x.a+x.h))[0];
  if(t=="hero"){if(en.hp<=c.a)return best(surv.length?surv:cand);const k=surv.filter(b=>dmg(b,c)>=c.h);return k.length?best(k):null}
  if(dmg(c,t)>=t.h){const k=surv.filter(b=>dmg(b,c)>=c.h);if(k.length)return best(k);return surv.length?best(surv):null}
@@ -638,15 +645,15 @@ async function aiCast(){const g=G,p=G.p[1],me=G.p[0],val=(a,b)=>(b.a+b.h)-(a.a+a
   if(!pick)break;const c=p.hand[pick.i];doCast(1,pick.i,pick.t);G.msg=tr("L’adversaire lance {0}.",tr(c.name));r();await sleep(800);if(G!==g||g.over)return}}
 function click(k){if(G.block){if(k[0]=="b"){const b=G.p[0].board.find(x=>x.id==k.slice(1));if(b&&canBlk(b))endBlock(b)}return}
  if(G.over||G.turn||G.busy)return;const me=G.p[0],en=G.p[1];
- if(G.cast){if(k[0]=="h")G.cast=null;else{castAt(k);r();return}}
+ if(G.cast){if(k[0]=="h"){G.cast=null;G.pp=null}else{castAt(k);r();return}}
  if(k[0]=="h"){const i=+k.slice(1),x=G.sel.indexOf(i);G.att=null;if(x>=0)G.sel.splice(x,1);else{G.sel.push(i);if(G.sel.length>2)G.sel.shift()}
   const c=me.hand[i];G.msg=G.sel.length==1?(c.land?tr("Énergie : donne 1 énergie {0} par tour. Une seule par tour.",tr(EL[c.el][0]).toLowerCase()):c.sp?tr("{0} (rituel) : {1}.",tr(c.name),tr(c.txt)):c.hyb?tr("{0} : {1} attaque, {2} PV. {3}",tr(c.name),c.a,c.h,tr(CB[key(c.els[0],c.els[1])][3])):tr("{0} : {1} attaque, {2} PV, {3} bat {4}.",tr(c.name),c.a,c.h,tr(EL[c.el][0]),tr(EL[ADV[c.el]][0]))):G.msg}
  else if(k[0]=="b"){const c=me.board.find(x=>x.id==k.slice(1));G.sel=[];if(c&&c.can&&!en.board.length){attack(0,c,"hero");G.att=null}else if(c&&c.can){G.att=c.id;G.msg=tr("{0} prêt : choisis une cible.",tr(c.name))+(c.ab?" "+tr("Pouvoir : {0}.",tr(abTxt(c))):"")}else if(c){G.msg=tr(c.fz?"{0} est gelé.":"{0} ne peut pas encore attaquer.",tr(c.name))}}
  else if(G.att){const c=me.board.find(x=>x.id==G.att);let t=null;if(k=="eh")t="hero";else t=en.board.find(x=>x.id==k.slice(1));
-  if(c&&t){if(!legal(0,t)){G.msg=tr("Une provocation bloque le passage : attaque-la d’abord.");r();return}const bl=aiBlock(c,t);if(bl)t=bl;attack(0,c,t);if(bl)G.msg=tr("{0} bloque ! {1}",tr(bl.name),G.msg);G.att=null}}
+  if(c&&t){if(!legal(0,t)){G.msg=tr("Une provocation bloque le passage : attaque-la d’abord.");r();return}const bl=aiBlock(c,t);if(bl){t=bl;bl.bk=true}attack(0,c,t);if(bl)G.msg=tr("{0} bloque ! {1}",tr(bl.name),G.msg);G.att=null}}
  r()}
 const abTxt=c=>{for(const k in CB)if(CB[k][4]==c.ab)return CB[k][3];return""};
-async function endTurn(){const g=G;endTemp(0);G.cast=null;G.sel=[];G.att=null;G.turn=1;r();await sleep(500);if(G!==g||g.over)return;startTurn(1);r();await ai();if(G!==g)return;endTemp(1);if(g.over)return;G.turn=0;startTurn(0);G.msg=tr("À toi !");r()}
+async function endTurn(){const g=G;G.pp=null;endTemp(0);G.cast=null;G.sel=[];G.att=null;G.turn=1;r();await sleep(500);if(G!==g||g.over)return;startTurn(1);r();await ai();if(G!==g)return;endTemp(1);if(g.over)return;G.turn=0;startTurn(0);G.msg=tr("À toi !");r()}
 async function ai(){const g=G,p=G.p[1],dead=()=>G!==g||g.over;
  {const L=p.hand.map((c,i)=>({c,i})).filter(x=>x.c.land);if(L.length){L.sort((x,y)=>p.lands.filter(l=>l.el==x.c.el).length-p.lands.filter(l=>l.el==y.c.el).length);playLand(1,L[0].i);G.msg=tr("L’adversaire pose une énergie.");r();await sleep(500);if(dead())return}}
  for(let n=0;n<8&&!G.over;n++){let best=null;
@@ -661,7 +668,18 @@ async function ai(){const g=G,p=G.p[1],dead=()=>G!==g||g.over;
 const HELP=["Chaque tour : pose 1 carte énergie, qui donne 1 énergie de son élément à chaque tour. Une carte coûte au moins 1 énergie de son élément, plus des énergies de n’importe quel type : 💧+2 = 1 énergie eau + 2 au choix. Joue tes créatures, attaque, puis termine ton tour. Le héros à 0 PV perd.","<b>Deck</b> : 40 cartes. Tu commences avec 7 cartes et tu peux les rendre pour en reprendre une de moins (mulligan). Tu ne pioches pas à ton premier tour.","<b>Cartes neutres</b> (⚪) : sans élément, elles coûtent seulement des énergies au choix. Chaque deck en contient 6 : Cristal d’appel, Le Sage et Prospecteur, en double.","<b>Blocage</b> : quand une créature est attaquée (ou ton héros), le défenseur peut faire bloquer par une autre de ses créatures, qui prend le combat à la place.","<b>Rituels</b> (cartes en pointillés ✦) : à lancer à ton tour. Touche la carte, puis « Lancer », puis la cible si besoin.","<b>Avantage élémentaire (+1 dégât)</b> : 💧 bat 🔥, 🔥 bat 🪨, 🪨 bat 🌪️, 🌪️ bat 💧.","<b>Fusion</b> : deux cartes d’éléments différents donnent une créature hybride, plus puissante, mais il faut payer l’énergie des deux éléments.","❄️ Glace = gel · ♨️ Vapeur = pioche · 🌋 Magma = dégâts à la mort · ⚡ Foudre = charge · 🌱 Nature = soin · 🏜️ Sable = provocation"];
 function help(){$("ov").className="";$("ovb").innerHTML="<h2>"+tr("Comment jouer")+"</h2>"+HELP.map(s=>"<p>"+tr(s)+"</p>").join("")+"<p class='bt'><button data-a='close'>"+tr("Compris")+"</button></p>";$("ov").style.display="flex"}
 function dkName(){const i=$("dkn");if(i&&H.ed)H.ed.name=i.value}
+
+function pkFree(p,cost){const F={};p.lands.filter(l=>!l.t).forEach(l=>F[l.el]=(F[l.el]||0)+1);for(const e in cost)if(e!="any")F[e]=(F[e]||0)-cost[e];for(const e in F)if(F[e]<=0)delete F[e];return F}
+function needPick(p,cost){const F=pkFree(p,cost),n=cost.any||0,els=Object.keys(F),tot=els.reduce((a,e)=>a+F[e],0);return n>0&&n<tot&&els.length>1}
+let PK=null;
+function pickUI(cost,v){const F=pkFree(G.p[0],cost),al={};let n=cost.any;const rest={...F};while(n>0){let b=null;for(const e in rest)if(rest[e]>0&&(!b||rest[e]>rest[b]))b=e;if(!b)break;al[b]=(al[b]||0)+1;rest[b]--;n--}PK={cost,v,F,al,n:cost.any};pickR()}
+function pickR(){const{F,al,n}=PK,sm=Object.values(al).reduce((a,b)=>a+b,0);$("ov").className="";
+ $("ovb").innerHTML="<h2>"+tr("Choisis l’énergie à dépenser")+"</h2><p>"+tr("À payer : {0}",costTxt(PK.cost))+"</p>"+Object.keys(F).map(e=>"<div class='pk'><span class='pe'>"+EL[e][1]+"</span><small>"+tr(EL[e][0])+" ("+F[e]+")</small><button class='g' data-a='pkm' data-e='"+e+"'>−</button><b>"+(al[e]||0)+"</b><button class='g' data-a='pkp' data-e='"+e+"'>+</button></div>").join("")+"<p class='bt'><button data-a='pkok'"+(sm!=n?" disabled":"")+">"+tr("Payer")+" ("+sm+"/"+n+")</button><button class='g' data-a='pkno'>"+tr("Annuler")+"</button></p>";$("ov").style.display="flex"}
 function act(v,a){
+ if(v=="pkm"||v=="pkp"){const e=a.dataset.e,sm=Object.values(PK.al).reduce((x,y)=>x+y,0);if(v=="pkm"&&(PK.al[e]||0)>0)PK.al[e]--;else if(v=="pkp"&&(PK.al[e]||0)<PK.F[e]&&sm<PK.n)PK.al[e]=(PK.al[e]||0)+1;pickR();return}
+ if(v=="pkno"){PK=null;$("ov").style.display="none";return}
+ if(v=="pkok"){const al=PK.al,vv=PK.v;PK=null;$("ov").style.display="none";G.pp=al;act(vv,a);return}
+ if(G&&!G.turn&&!G.over&&!G.pp&&(v=="play"||v=="cast"||v=="fuse")){const me=G.p[0];let cs=null;if(v=="fuse"){const f=fprev(me.hand[G.sel[0]],me.hand[G.sel[1]]);cs=f&&f.cc}else{const c=me.hand[G.sel[0]];cs=c&&!c.land?costOf(c):null}if(cs&&canPay(me,cs)&&needPick(me,cs)){pickUI(cs,v);return}}
  if(v=="noblock")endBlock(null);
  else if(v=="tab"){H.tab=a.dataset.t;H.card=null;H.reset=false;homeR()}
  else if(v=="dsel"){M.dk={t:a.dataset.t,k:a.dataset.k};homeR()}
@@ -721,7 +739,7 @@ function act(v,a){
   else if(v=="land"){if(playLand(0,G.sel[0]))G.msg=tr("Énergie posée.");G.sel=[]}
   else if(v=="play"){if(play(0,G.sel[0]))G.msg=tr("Créature invoquée.");G.sel=[]}
   else if(v=="cast"){castStart()}
-  else if(v=="nocast"){G.cast=null;G.msg=tr("Sort annulé.")}
+  else if(v=="nocast"){G.cast=null;G.pp=null;G.msg=tr("Sort annulé.")}
   else if(v=="fuse"){if(fuse(0,G.sel[0],G.sel[1]))G.msg=tr("Fusion réussie !");G.sel=[]}
   else if(v=="end"){endTurn();return}
   r()}}
