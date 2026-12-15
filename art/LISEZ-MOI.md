@@ -1,6 +1,6 @@
 # Illustrations des cartes
 
-Dépose ici une image par carte (PNG, JPG ou WEBP), au format **portrait ou carré**, idéalement 400 × 400 px ou plus. Le nom du fichier doit être exactement celui de la colonne « Fichier », par exemple `flammeche.png`.
+Dépose ici une image par carte (PNG, JPG ou WEBP), au format **portrait ou carré**, idéalement 400 × 400 px ou plus. Le nom du fichier doit être exactement celui de la colonne « Fichier », par exemple `dragon.png`.
 
 Quand tu as ajouté des images, dis-le à Claude : il mettra à jour `list.json` (la liste que le jeu lit) pour qu'elles s'affichent.
 
@@ -23,7 +23,7 @@ Quand tu as ajouté des images, dis-le à Claude : il mettra à jour `list.json`
 | Boule de feu | `boule-de-feu.png` |
 | Fournaise | `fournaise.png` |
 | Nuée ardente | `nuee-ardente.png` |
-| Incendie | `incendie.png` |
+| Tempête de feu | `tempete-de-feu.png` |
 | Braises du savoir | `braises-du-savoir.png` |
 
 ## Créatures · Eau
@@ -43,7 +43,7 @@ Quand tu as ajouté des images, dis-le à Claude : il mettra à jour `list.json`
 | Pluie fine | `pluie-fine.png` |
 | Source de vie | `source-de-vie.png` |
 | Averse | `averse.png` |
-| Tsunami | `tsunami.png` |
+| Tempête des eaux | `tempete-des-eaux.png` |
 | Eaux claires | `eaux-claires.png` |
 
 ## Créatures · Terre
@@ -63,7 +63,7 @@ Quand tu as ajouté des images, dis-le à Claude : il mettra à jour `list.json`
 | Carapace | `carapace.png` |
 | Muraille | `muraille.png` |
 | Éboulement | `eboulement.png` |
-| Séisme | `seisme.png` |
+| Tempête de terre | `tempete-de-terre.png` |
 | Racines profondes | `racines-profondes.png` |
 
 ## Créatures · Air
@@ -83,7 +83,7 @@ Quand tu as ajouté des images, dis-le à Claude : il mettra à jour `list.json`
 | Courant d’air | `courant-d-air.png` |
 | Bourrasque | `bourrasque.png` |
 | Tornade | `tornade.png` |
-| Cyclone | `cyclone.png` |
+| Tempête des vents | `tempete-des-vents.png` |
 | Souffle d’inspiration | `souffle-d-inspiration.png` |
 
 ## Cartes neutres
@@ -91,7 +91,7 @@ Quand tu as ajouté des images, dis-le à Claude : il mettra à jour `list.json`
 | Carte | Fichier |
 |---|---|
 | Cristal d’appel | `cristal-d-appel.png` |
-| Le Sage | `le-sage.png` |
+| Parchemin | `parchemin.png` |
 | Prospecteur | `prospecteur.png` |
 
 ## Famille Glace (Air + Eau)
@@ -156,7 +156,7 @@ Quand tu as ajouté des images, dis-le à Claude : il mettra à jour `list.json`
 | Esprit de sable | `esprit-de-sable.png` |
 | Colosse de sable | `colosse-de-sable.png` |
 | Petit élémentaire de sable | `petit-elementaire-de-sable.png` |
-| Tempête de sable | `tempete-de-sable.png` |
+| Rempart de sable | `rempart-de-sable.png` |
 | Élémentaire de sable | `elementaire-de-sable.png` |
 | Désert | `desert.png` |
 
