@@ -182,3 +182,9 @@ Quand tu as ajouté des images, dis-le à Claude : il mettra à jour `list.json`
 | Énergie eau | `energie-eau.png` |
 | Énergie terre | `energie-terre.png` |
 | Énergie air | `energie-air.png` |
+
+## Cartes ajoutées (v31)
+- Braises du savoir : `braises-du-savoir.png`
+- Eaux claires : `eaux-claires.png`
+- Racines profondes : `racines-profondes.png`
+- Souffle d’inspiration : `souffle-d-inspiration.png`
