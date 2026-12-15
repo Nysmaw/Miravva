@@ -241,6 +241,7 @@ body{padding:5px}
 #eb .c .ty,#pb .c .ty{font-size:7px}
 #eb .c .pt,#pb .c .pt{font:800 12px system-ui}
 #eb .c .hd .cost,#pb .c .hd .cost{font-size:9px}
+.c .cost,.zc .cost{display:inline-flex!important;align-items:center;justify-content:center;gap:1px;white-space:nowrap}.c .cost .cc,.zc .cost .cc{margin-left:2px}
 #mid{background:linear-gradient(180deg,#2a190c,#3a2410 45%,#2a190c);border-radius:10px;padding:2px 8px;box-shadow:inset 0 2px 6px #000c,0 1px 0 #ffdfa044,0 0 0 2px #b8923f55}
 #msg{color:#f1e2bd;text-shadow:0 1px 2px #000}
 #side .phl{color:#c9a24c;text-shadow:0 1px 1px #000}
@@ -318,7 +319,7 @@ body.rvl #msg{opacity:0!important}
 .lgi{font-size:12.5px;padding:4px 6px;border-bottom:1px solid rgba(201,162,76,.18);line-height:1.3}
 .lgs{font-size:11px;letter-spacing:1px;text-transform:uppercase;color:#c9a24c;padding:8px 6px 2px}
 </style></head><body>
-<div id="vr" style="position:fixed;left:4px;bottom:1px;font-size:8px;color:#8a93a5;z-index:1;pointer-events:none">v35</div><div id="top"><button class="g" data-a="pause" id="mb"></button><div id="xp"></div></div>
+<div id="vr" style="position:fixed;left:4px;bottom:1px;font-size:8px;color:#8a93a5;z-index:1;pointer-events:none">v36</div><div id="top"><button class="g" data-a="pause" id="mb"></button><div id="xp"></div></div>
 <div id="eh" class="hero" data-k="eh"></div>
 <div id="board"><div id="el" class="ln"></div>
 <div id="eb" class="row"></div>
@@ -533,7 +534,7 @@ function pay(p,c){for(const e in c){if(e=="any")continue;let n=c[e];for(const l 
  while(n>0){const free=p.lands.filter(l=>!l.t);if(!free.length)break;const cnt={};free.forEach(l=>{cnt[l.el]=(cnt[l.el]||0)+1});free.sort((a,b)=>cnt[b.el]-cnt[a.el]);free[0].t=true;n--}}
 const costOf=c=>c.cc||(c.neu?{any:c.cost}:c.cost>1?{[c.el]:1,any:c.cost-1}:{[c.el]:1});
 const elIc=els=>els.length==2&&CB[key(els[0],els[1])]?CB[key(els[0],els[1])][1]:els.map(e=>EL[e][1]).join("");
-const costTxt=c=>{const es=Object.keys(c).filter(e=>e!="any"),fi=es.length==2&&es.every(e=>c[e]==1)&&CB[key(es[0],es[1])];return es.length?(fi?CB[key(es[0],es[1])][1]:es.map(e=>(c[e]>1?c[e]:"")+EL[e][1]).join(""))+(c.any?"<span class='cc'>"+c.any+"</span>":""):"<span class='cc'>"+(c.any||0)+"</span>"};
+const costTxt=c=>{const es=Object.keys(c).filter(e=>e!="any"),fi=0;return es.length?(es.map(e=>(c[e]>1?c[e]:"")+EL[e][1]).join(""))+(c.any?"<span class='cc'>"+c.any+"</span>":""):"<span class='cc'>"+(c.any||0)+"</span>"};
 const mn=p=>LANDS.filter(e=>p.els.includes(e)).map(e=>EL[e][1]+avail(p,e)+"/"+p.lands.filter(l=>l.el==e).length).join(" ");
 function playLand(i,ix){const p=G.p[i],c=p.hand[ix];if(!c||!c.land||p.landDone)return false;p.hand.splice(ix,1);const nl={el:c.el,t:false};p.lands.push(nl);p.landDone=true;const pa=p.lands.find(l=>l!==nl&&!l.g&&l.el!=nl.el);if(!nl.g&&pa){p.gn=(p.gn||0)+1;nl.g=pa.g=p.gn}return true}
 function dealHand(p){p.deck.push(...p.hand);p.hand=[];shuf(p.deck);for(let k=0;k<p.hsz;k++){const c=p.deck.pop();c.fx="drw";p.hand.push(c)}}
@@ -546,10 +547,10 @@ function draw(i){const p=G.p[i];if(!p.deck.length){p.hp-=1;return}const c=p.deck
 function startTurn(i,nd){const p=G.p[i];if(i==0){G.phase=0;G.atkd=false}p.lands.forEach(l=>l.t=false);p.landDone=false;if(!nd)draw(i);p.board.forEach(c=>{c.can=!c.fz;c.fz=false;c.tp=false});G.p[1-i].board.forEach(c=>c.bk=false);check()}
 function key(a,b){return[a,b].sort().join("+")}
 function summon(i,c){const p=G.p[i];p.board.push(c);if(c.ab=="cha")c.can=true;if(c.ab=="vap"||c.ab=="dra")draw(i);if(c.ab=="veg")p.hp=Math.min(20,p.hp+2)}
-function mkC(name,els,a,h,ab,src){return{id:uid++,name,els,a,h,mh:h,can:false,fz:false,ab,src,fx:"fxin",lh:h}}
-function play(i,ix){const p=G.p[i],c=p.hand[ix];if(!c||c.land||c.sp||!canPay(p,costOf(c))||p.board.length>=5)return false;p.hand.splice(ix,1);pay(p,costOf(c));summon(i,mkC(c.name,c.els||[c.el],c.a,c.h,c.ab||null,[c]));return true}
+function mkC(name,els,a,h,ab,src,pc){return{id:uid++,name,els,a,h,mh:h,can:false,fz:false,ab,src,fx:"fxin",lh:h,pc}}
+function play(i,ix){const p=G.p[i],c=p.hand[ix];if(!c||c.land||c.sp||!canPay(p,costOf(c))||p.board.length>=5)return false;p.hand.splice(ix,1);pay(p,costOf(c));summon(i,mkC(c.name,c.els||[c.el],c.a,c.h,c.ab||null,[c],costOf(c)));return true}
 function fprev(x,y){if(!x||!y||x.land||y.land||x.sp||y.sp||x.hyb||y.hyb||x.el==y.el)return null;const k=key(x.el,y.el),b=CB[k],cc={[x.el]:1,[y.el]:1};if(x.cost+y.cost>3)cc.any=x.cost+y.cost-3;return{name:b[0],cc,a:x.a+y.a-1,h:x.h+y.h-1,ab:b[4],els:[x.el,y.el]}}
-function fuse(i,a,b){const p=G.p[i],src=[p.hand[a],p.hand[b]],f=fprev(p.hand[a],p.hand[b]);if(!f||!canPay(p,f.cc)||p.board.length>=5)return false;p.hand.splice(Math.max(a,b),1);p.hand.splice(Math.min(a,b),1);pay(p,f.cc);summon(i,mkC(f.name,f.els,f.a,f.h,f.ab,src));return true}
+function fuse(i,a,b){const p=G.p[i],src=[p.hand[a],p.hand[b]],f=fprev(p.hand[a],p.hand[b]);if(!f||!canPay(p,f.cc)||p.board.length>=5)return false;p.hand.splice(Math.max(a,b),1);p.hand.splice(Math.min(a,b),1);pay(p,f.cc);summon(i,mkC(f.name,f.els,f.a,f.h,f.ab,src,f.cc));return true}
 const dmg=(a,t)=>a.a+(a.els.some(e=>t.els&&t.els.some(x=>ADV[e]==x))?1:0);
 const taunts=i=>G.p[i].board.filter(c=>c.ab=="pro"||c.tp);
 function legal(i,t){const e=taunts(1-i);return !e.length||(t!="hero"&&(t.ab=="pro"||t.tp))}
@@ -582,7 +583,7 @@ function zoom(k,pv,obj){const c=obj||detail(k);if(!c)return;if(!pv)LPdone=true;
  const ty=isL?tr("Énergie"):isSp?(c.neu?tr("Neutre"):c.hyb?tr("Rituel hybride"):tr("Rituel")):(hy?tr("Créature hybride"):tr("Créature"));
  let tx="";if(isL)tx=c.dbl?tr("Terrain double, né de la fusion de {0} et {1}.",tr(LN[els[0]]).toLowerCase(),tr(LN[els[1]]).toLowerCase())+"<br>"+tr("Donne chaque tour 1 énergie {0} + 1 énergie {1}.",EL[els[0]][1]+" "+tr(EL[els[0]][0]).toLowerCase(),EL[els[1]][1]+" "+tr(EL[els[1]][0]).toLowerCase()):tr("Donne chaque tour 1 énergie {0}.",EL[els[0]][1]+" "+tr(EL[els[0]][0]).toLowerCase())+"<br><small>"+tr("Pose une énergie d’un autre élément pour la fusionner en terrain double.")+"</small>";else if(isSp)tx=tr(c.txt||c.sx||"");else if(hy)tx=tr(CB[k2][3]);else tx=tr("{0} bat {1}",tr(EL[els[0]][0]),tr(EL[ADV[els[0]]][0]))+(c.ab&&ABS[c.ab]?"<br>"+tr(ABS[c.ab]):"");
  if(c.fz)tx+="<br>❄️ "+tr("Gelée : saute son prochain tour");
- const co=(isL||c.id!=null||(c.cost==null&&!c.cc))?"":costTxt(costOf(c)),f=ART[slug(c.name)],dm=c.mh&&c.h<c.mh;
+ const co=c.pc?costTxt(c.pc):(isL||c.id!=null||(c.cost==null&&!c.cc))?"":costTxt(costOf(c)),f=ART[slug(c.name)],dm=c.mh&&c.h<c.mh;
  let h0="<div class='zc' style='--c:"+colr+";--r:"+RC[r]+"'>"+(co?"<b class='cost'>"+co+"</b>":"")+"<span class='zn'>"+tr(c.name)+"</span><span class='zart'>"+icon+(f?"<img src='art/"+f+"' alt=''>":"")+"</span><span class='zty'>"+ty+(els.length?" · "+els.map(e=>EL[e][1]+" "+tr(EL[e][0])).join(" + "):"")+"</span><span class='ztx'>"+tx+"</span><span class='zr'><u class='rg'></u> "+tr(RN[r])+"</span>"+(c.a!=null&&!isSp?"<b class='ga'>"+c.a+"</b><b class='gh"+(dm?" dm":"")+"'>"+c.h+"</b>":"")+"</div><p class='bt'><button data-a='zclose'>"+tr("Fermer")+"</button></p>";if(pv){$("pv").innerHTML=h0.slice(0,h0.indexOf("<p class='bt'>"));$("pv").style.display="block";return}$("ov").className="";$("ovb").innerHTML=h0;$("ov").style.display="flex"}
 function sideR(){if(!G)return;const me=G.p[0];
  let b="<small class='phl'>"+(G.turn?"🤖 "+tr("Tour adverse"):G.phase==1?"⚔️ "+tr("Phase d’attaque"):"🃏 "+tr(G.phase==2?"Phase principale 2":"Phase principale"))+"</small>";
@@ -601,8 +602,8 @@ function r(){const me=G.p[0],en=G.p[1];$("mb").textContent="☰ "+tr("Menu");$("
  $("eh").className="hero"+((G.att&&legal(0,"hero")&&!G.over)||tgs()=="ech"?" tg":"");$("ph").className="hero"+(tgs()=="mch"?" tg":"");
  $("eh").innerHTML="<button class='mn' data-a='pause'>☰</button><span>"+(G.map&&G.map.i%2?bossN(G.map.e,(G.map.i-1)/2):"🤖 "+tr("Adversaire"))+" ❤ "+en.hp+" · "+oppTxt()+"</span><small>💎 "+mn(en)+" · 🃏 "+en.hand.length+" · "+tr("pioche")+" "+en.deck.length+"</small>";
  $("ph").innerHTML="<span>🧙 "+esc(pname())+" ❤ "+me.hp+"</span><small>💎 "+mn(me)+" · "+tr("pioche")+" "+me.deck.length+"</small>";
- $("eb").innerHTML=en.board.map(c=>cardH(c,"e"+c.id,(c.ab=="pro"||c.tp?"tn ":"")+(c.fz?"fz ":"")+((G.att&&legal(0,c))||tgs()=="ec"||tgs()=="ech"?"tg":""))).join("");
- $("pb").innerHTML=me.board.map(c=>cardH(c,"b"+c.id,(c.ab=="pro"||c.tp?"tn ":"")+(c.fz?"fz ":"")+((c.can&&!G.turn&&!G.cast)||(G.block&&canBlk(c))||tgs()=="mc"||tgs()=="mch"?"rdy ":"")+(G.att==c.id?"sel":""))).join("");
+ $("eb").innerHTML=en.board.map(c=>cardH(c,"e"+c.id,(c.ab=="pro"||c.tp?"tn ":"")+(c.fz?"fz ":"")+((G.att&&legal(0,c))||tgs()=="ec"||tgs()=="ech"?"tg":""),c.pc?costTxt(c.pc):"")).join("");
+ $("pb").innerHTML=me.board.map(c=>cardH(c,"b"+c.id,(c.ab=="pro"||c.tp?"tn ":"")+(c.fz?"fz ":"")+((c.can&&!G.turn&&!G.cast)||(G.block&&canBlk(c))||tgs()=="mc"||tgs()=="mch"?"rdy ":"")+(G.att==c.id?"sel":""),c.pc?costTxt(c.pc):"")).join("");
  $("hand").innerHTML=me.hand.map((c,i)=>cardH({...mini(c),d:c.fx?+(i*.07).toFixed(2):0},"h"+i,(c.fx?"drw ":"")+(c.sp?"sp ":"")+((c.land?me.landDone:!canPay(me,costOf(c)))?"off ":"")+(G.sel.includes(i)?"sel":""),c.land?"":costTxt(costOf(c)))).join("");me.hand.forEach(c=>c.fx=null);
  me.hand.forEach(c=>c.fx=null);
  let b="";const s=G.sel;
