@@ -258,7 +258,7 @@ radial-gradient(circle at 10px 10px,#e6c56e 0 3px,transparent 4px),radial-gradie
 #mid{background:linear-gradient(90deg,transparent,rgba(0,0,0,.3) 12%,rgba(0,0,0,.3) 88%,transparent);box-shadow:none;border-radius:0;border-top:1px solid rgba(230,197,110,.5);border-bottom:1px solid rgba(230,197,110,.5);padding:2px 8px;min-height:54px}
 
 #eb,#pb{min-height:calc(var(--cw)*1.4 + 6px)}
-#el,#pl{min-height:calc(var(--cw)*.9*1.4 + 6px)}
+#el,#pl{min-height:calc(var(--cw)*1*1.4 + 6px)}
 .ln:empty{display:flex}
 #side button.g{background:linear-gradient(#5a3719,#3e250f);color:#f4e6c8;border:2px solid #c9a24c;font-size:12px}
 #side{width:132px}
@@ -268,7 +268,7 @@ radial-gradient(circle at 10px 10px,#e6c56e 0 3px,transparent 4px),radial-gradie
 #board::before,#board::after{content:none}
 #mid{min-height:46px}
 </style></head><body>
-<div id="vr" style="position:fixed;left:4px;bottom:1px;font-size:8px;color:#8a93a5;z-index:1;pointer-events:none">v23</div><div id="top"><button class="g" data-a="pause" id="mb"></button><div id="xp"></div></div>
+<div id="vr" style="position:fixed;left:4px;bottom:1px;font-size:8px;color:#8a93a5;z-index:1;pointer-events:none">v24</div><div id="top"><button class="g" data-a="pause" id="mb"></button><div id="xp"></div></div>
 <div id="eh" class="hero" data-k="eh"></div>
 <div id="board"><div id="el" class="ln"></div>
 <div id="eb" class="row"></div>
@@ -511,14 +511,14 @@ function zoom(k,pv){const c=detail(k);if(!c)return;if(!pv)LPdone=true;
  const els=c.neu?[]:c.els||(c.el?[c.el]:[]),hy=els.length>1,k2=hy?key(els[0],els[1]):null,isL=c.land||c.t=="e",isSp=c.sp||c.t=="s",r=rarOf(c);
  const colr=c.neu?"#8a93a5":hy?CB[k2][2]:EL[els[0]][2],icon=c.ico||(!isL&&!isSp&&CE[c.name])||(c.neu?c.ic:hy?CB[k2][1]:EL[els[0]][1]);
  const ty=isL?tr("Énergie"):isSp?(c.neu?tr("Neutre"):c.hyb?tr("Rituel hybride"):tr("Rituel")):(hy?tr("Créature hybride"):tr("Créature"));
- let tx="";if(isL)tx=c.dbl?tr("Donne chaque tour 1 énergie {0} + 1 énergie {1}.",EL[els[0]][1]+" "+tr(EL[els[0]][0]).toLowerCase(),EL[els[1]][1]+" "+tr(EL[els[1]][0]).toLowerCase()):tr("Donne chaque tour 1 énergie {0}.",EL[els[0]][1]+" "+tr(EL[els[0]][0]).toLowerCase());else if(isSp)tx=tr(c.txt||c.sx||"");else if(hy)tx=tr(CB[k2][3]);else tx=tr("{0} bat {1}",tr(EL[els[0]][0]),tr(EL[ADV[els[0]]][0]));
+ let tx="";if(isL)tx=c.dbl?tr("Terrain double, né de la fusion de {0} et {1}.",tr(LN[els[0]]).toLowerCase(),tr(LN[els[1]]).toLowerCase())+"<br>"+tr("Donne chaque tour 1 énergie {0} + 1 énergie {1}.",EL[els[0]][1]+" "+tr(EL[els[0]][0]).toLowerCase(),EL[els[1]][1]+" "+tr(EL[els[1]][0]).toLowerCase()):tr("Donne chaque tour 1 énergie {0}.",EL[els[0]][1]+" "+tr(EL[els[0]][0]).toLowerCase())+"<br><small>"+tr("Pose une énergie d’un autre élément pour la fusionner en terrain double.")+"</small>";else if(isSp)tx=tr(c.txt||c.sx||"");else if(hy)tx=tr(CB[k2][3]);else tx=tr("{0} bat {1}",tr(EL[els[0]][0]),tr(EL[ADV[els[0]]][0]));
  if(c.fz)tx+="<br>❄️ "+tr("Gelée : saute son prochain tour");
  const co=(isL||c.id!=null||(c.cost==null&&!c.cc))?"":costTxt(costOf(c)),f=ART[slug(c.name)],dm=c.mh&&c.h<c.mh;
  let h0="<div class='zc' style='--c:"+colr+";--r:"+RC[r]+"'>"+(co?"<b class='cost'>"+co+"</b>":"")+"<span class='zn'>"+tr(c.name)+"</span><span class='zart'>"+icon+(f?"<img src='art/"+f+"' alt=''>":"")+"</span><span class='zty'>"+ty+(els.length?" · "+els.map(e=>EL[e][1]+" "+tr(EL[e][0])).join(" + "):"")+"</span><span class='ztx'>"+tx+"</span><span class='zr'><u class='rg'></u> "+tr(RN[r])+"</span>"+(c.a!=null&&!isSp?"<b class='ga'>"+c.a+"</b><b class='gh"+(dm?" dm":"")+"'>"+c.h+"</b>":"")+"</div><p class='bt'><button data-a='zclose'>"+tr("Fermer")+"</button></p>";if(pv){$("pv").innerHTML=h0.slice(0,h0.indexOf("<p class='bt'>"));$("pv").style.display="block";return}$("ov").className="";$("ovb").innerHTML=h0;$("ov").style.display="flex"}
 function sideR(){if(!G)return;const me=G.p[0];
  let b="<small class='phl'>"+(G.turn?"🤖 "+tr("Tour adverse"):G.phase==1?"⚔️ "+tr("Phase d’attaque"):"🃏 "+tr(G.phase==2?"Phase principale 2":"Phase principale"))+"</small>";
  if(!G.turn&&!G.over&&!G.mull&&!G.cast&&!G.block){b+="<button data-a='end'>"+tr("Fin de tour")+"</button>"}
- if(G.mull&&!G.over)b+="<button data-a='keep'>"+tr("Garder la main")+"</button><button class='g' data-a='mull'"+(me.hsz<=3?" disabled":"")+">"+tr("Reprendre {0} cartes",me.hsz-1)+"</button>";$("side").innerHTML=b;{const big=!G.turn&&!G.over&&!G.att&&!G.block&&!G.cast,hn=me.hand.length,w=big?68:44,av=($("hand").clientWidth||364)-42,ov=hn>1?Math.min(0,(av-hn*w-(hn-1)*4)/(hn-1)):0;$("hand").className="row"+(big?" big":"");$("hand").style.cssText="--ov:"+ov.toFixed(1)+"px";[...($("hand").children||[])].forEach((ch,i)=>{if(!ch.style||!ch.style.setProperty)return;const o=i-(hn-1)/2,stp=hn>1?Math.min(4,26/(hn-1)):0;ch.style.setProperty("--rt",(o*stp).toFixed(1)+"deg");ch.style.setProperty("--ty",(o*o*1.5).toFixed(1)+"px")});{const m=Math.max(3,G.p[0].board.length,G.p[1].board.length),bd=$("board"),W=(bd.clientWidth||360)-6,hb=(bd.clientHeight||560)-6-($("mid").offsetHeight||46)-12,CW=Math.max(40,Math.min(104,Math.floor((W-(m-1)*3)/m),Math.floor((hb-12)/5.3)));if(bd.style&&bd.style.setProperty)bd.style.setProperty("--cw",CW+"px");window.CWV=CW}["el","pl"].forEach(id=>{const e=$(id),n=(e.children||[]).length,av2=(e.clientWidth||364)-4,w2=(e.firstElementChild&&e.firstElementChild.offsetWidth)||50;e.style.cssText="--lw:"+Math.min(Math.floor((window.CWV||70)*.9),Math.floor(((e.clientWidth||360)-10-(n-1)*3)/Math.max(n,1)))+"px"})}}
+ if(G.mull&&!G.over)b+="<button data-a='keep'>"+tr("Garder la main")+"</button><button class='g' data-a='mull'"+(me.hsz<=3?" disabled":"")+">"+tr("Reprendre {0} cartes",me.hsz-1)+"</button>";$("side").innerHTML=b;{const big=!G.turn&&!G.over&&!G.att&&!G.block&&!G.cast,hn=me.hand.length,w=big?68:44,av=($("hand").clientWidth||364)-42,ov=hn>1?Math.min(0,(av-hn*w-(hn-1)*4)/(hn-1)):0;$("hand").className="row"+(big?" big":"");$("hand").style.cssText="--ov:"+ov.toFixed(1)+"px";[...($("hand").children||[])].forEach((ch,i)=>{if(!ch.style||!ch.style.setProperty)return;const o=i-(hn-1)/2,stp=hn>1?Math.min(4,26/(hn-1)):0;ch.style.setProperty("--rt",(o*stp).toFixed(1)+"deg");ch.style.setProperty("--ty",(o*o*1.5).toFixed(1)+"px")});{const m=Math.max(3,G.p[0].board.length,G.p[1].board.length),bd=$("board"),W=(bd.clientWidth||360)-6,hb=(bd.clientHeight||560)-6-($("mid").offsetHeight||46)-12,CW=Math.max(40,Math.min(104,Math.floor((W-(m-1)*3)/m),Math.floor((hb-8)/5.6)));if(bd.style&&bd.style.setProperty)bd.style.setProperty("--cw",CW+"px");window.CWV=CW}["el","pl"].forEach(id=>{const e=$(id),n=(e.children||[]).length,av2=(e.clientWidth||364)-4,w2=(e.firstElementChild&&e.firstElementChild.offsetWidth)||50;e.style.cssText="--lw:"+Math.min(Math.floor((window.CWV||70)*1),Math.floor(((e.clientWidth||360)-10-(n-1)*3)/Math.max(n,1)))+"px"})}}
 function pilesR(){if(!G)return;const me=G.p[0],t=me.disc[me.disc.length-1];
  $("piles").innerHTML="<div class='pile' data-a='deckinfo'><div class='stk'>"+(me.deck.length?BACK:"")+"</div><b>"+me.deck.length+"</b></div><div class='pile dp' data-a='disc'><div class='dtop'>"+(t?ico(mini(t)):"🗑")+"</div><b>"+me.disc.length+"</b></div>"}
 function showDisc(sd){if(!G)return;const L=G.p[sd].disc;$("ov").className="";
@@ -706,7 +706,7 @@ document.addEventListener("touchstart",lpStart,{passive:true});document.addEvent
 document.addEventListener("contextmenu",e=>{if(e.target.closest&&e.target.closest(".c"))e.preventDefault()});
 document.addEventListener("click",e=>{if(Date.now()<SKP)return;if(LPdone){LPdone=false;return}const a=e.target.closest("[data-a]");if(a){act(a.dataset.a,a);return}
  const k=e.target.closest("[data-k]");if(!k)return;const kk=k.dataset.k;if(kk[0]=="x"||kk[0]=="g")return;
- if(kk[0]=="l"){const q=kk.slice(1).split("_");if(G)landInfo(+q[0],+q[1]);return}if(kk.slice(0,2)=="cc"){H.card=+kk.slice(2);homeR()}else if(G)click(kk)});
+ if(kk[0]=="l"){if(G){zoom(kk);LPdone=false}return}if(kk.slice(0,2)=="cc"){H.card=+kk.slice(2);homeR()}else if(G)click(kk)});
 /* ===== gestes : zoom au glissement, glisser-déposer ===== */
 window.addEventListener("resize",()=>{if(G&&typeof sideR=="function")sideR()});
 document.addEventListener("touchmove",e=>{let n=e.target;while(n&&n.nodeType==1&&n!==document.body){const st=getComputedStyle(n);if(/(auto|scroll)/.test(st.overflowY)&&n.scrollHeight>n.clientHeight+1)return;n=n.parentNode}if(e.cancelable)e.preventDefault()},{passive:false});
