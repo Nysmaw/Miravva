@@ -1,19 +1,20 @@
 # Illustrations des cartes
 
-Dépose ici une image par carte (PNG, JPG ou WEBP), au format **portrait ou carré**, idéalement 400 × 400 px ou plus. Le nom du fichier doit être exactement celui de la colonne « Fichier », par exemple `dragon.png`.
+Dépose ici une image par carte (PNG, JPG ou WEBP), au format **portrait ou carré**, idéalement 400 × 400 px ou plus. Le nom du fichier doit être exactement celui de la colonne « Fichier », par exemple `flammeche.png`.
 
 Quand tu as ajouté des images, dis-le à Claude : il mettra à jour `list.json` (la liste que le jeu lit) pour qu'elles s'affichent.
+
 
 
 ## Créatures · Feu
 
 | Carte | Fichier |
 |---|---|
-| Étincelle | `etincelle.png` |
-| Salamandre | `salamandre.png` |
-| Renard ardent | `renard-ardent.png` |
-| Phénix | `phenix.png` |
-| Dragon | `dragon.png` |
+| Flammèche | `flammeche.png` |
+| Petit élémentaire de feu | `petit-elementaire-de-feu.png` |
+| Esprit du feu | `esprit-du-feu.png` |
+| Élémentaire de feu | `elementaire-de-feu.png` |
+| Colosse de flammes | `colosse-de-flammes.png` |
 
 ## Rituels · Feu
 
@@ -23,16 +24,17 @@ Quand tu as ajouté des images, dis-le à Claude : il mettra à jour `list.json`
 | Fournaise | `fournaise.png` |
 | Nuée ardente | `nuee-ardente.png` |
 | Incendie | `incendie.png` |
+| Braises du savoir | `braises-du-savoir.png` |
 
 ## Créatures · Eau
 
 | Carte | Fichier |
 |---|---|
-| Goutte | `goutte.png` |
-| Méduse | `meduse.png` |
-| Requin | `requin.png` |
-| Sirène | `sirene.png` |
-| Kraken | `kraken.png` |
+| Écume | `ecume.png` |
+| Petit élémentaire d’eau | `petit-elementaire-d-eau.png` |
+| Esprit de l’eau | `esprit-de-l-eau.png` |
+| Élémentaire d’eau | `elementaire-d-eau.png` |
+| Colosse des abysses | `colosse-des-abysses.png` |
 
 ## Rituels · Eau
 
@@ -42,16 +44,17 @@ Quand tu as ajouté des images, dis-le à Claude : il mettra à jour `list.json`
 | Source de vie | `source-de-vie.png` |
 | Averse | `averse.png` |
 | Tsunami | `tsunami.png` |
+| Eaux claires | `eaux-claires.png` |
 
 ## Créatures · Terre
 
 | Carte | Fichier |
 |---|---|
-| Caillou vivant | `caillou-vivant.png` |
-| Taupe | `taupe.png` |
-| Ours | `ours.png` |
-| Golem | `golem.png` |
-| Titan | `titan.png` |
+| Gravillon | `gravillon.png` |
+| Petit élémentaire de terre | `petit-elementaire-de-terre.png` |
+| Esprit de la terre | `esprit-de-la-terre.png` |
+| Élémentaire de terre | `elementaire-de-terre.png` |
+| Colosse de granit | `colosse-de-granit.png` |
 
 ## Rituels · Terre
 
@@ -61,16 +64,17 @@ Quand tu as ajouté des images, dis-le à Claude : il mettra à jour `list.json`
 | Muraille | `muraille.png` |
 | Éboulement | `eboulement.png` |
 | Séisme | `seisme.png` |
+| Racines profondes | `racines-profondes.png` |
 
 ## Créatures · Air
 
 | Carte | Fichier |
 |---|---|
-| Brise | `brise.png` |
-| Faucon | `faucon.png` |
-| Aigle | `aigle.png` |
-| Griffon | `griffon.png` |
-| Roc géant | `roc-geant.png` |
+| Souffle | `souffle.png` |
+| Petit élémentaire d’air | `petit-elementaire-d-air.png` |
+| Esprit de l’air | `esprit-de-l-air.png` |
+| Élémentaire d’air | `elementaire-d-air.png` |
+| Colosse des vents | `colosse-des-vents.png` |
 
 ## Rituels · Air
 
@@ -80,6 +84,7 @@ Quand tu as ajouté des images, dis-le à Claude : il mettra à jour `list.json`
 | Bourrasque | `bourrasque.png` |
 | Tornade | `tornade.png` |
 | Cyclone | `cyclone.png` |
+| Souffle d’inspiration | `souffle-d-inspiration.png` |
 
 ## Cartes neutres
 
@@ -89,106 +94,77 @@ Quand tu as ajouté des images, dis-le à Claude : il mettra à jour `list.json`
 | Le Sage | `le-sage.png` |
 | Prospecteur | `prospecteur.png` |
 
-## Créatures hybrides · Glace
+## Famille Glace (Air + Eau)
 
 | Carte | Fichier |
 |---|---|
-| Esprit de givre | `esprit-de-givre.png` |
-| Mammouth givré | `mammouth-givre.png` |
-
-## Créatures hybrides · Vapeur
-
-| Carte | Fichier |
-|---|---|
-| Esprit de brume | `esprit-de-brume.png` |
-| Léviathan des geysers | `leviathan-des-geysers.png` |
-
-## Créatures hybrides · Magma
-
-| Carte | Fichier |
-|---|---|
-| Crabe de magma | `crabe-de-magma.png` |
-| Béhémoth de lave | `behemoth-de-lave.png` |
-
-## Créatures hybrides · Foudre
-
-| Carte | Fichier |
-|---|---|
-| Esprit d’orage | `esprit-d-orage.png` |
-| Oiseau-tonnerre | `oiseau-tonnerre.png` |
-
-## Créatures hybrides · Nature
-
-| Carte | Fichier |
-|---|---|
-| Dryade | `dryade.png` |
-| Ent ancestral | `ent-ancestral.png` |
-
-## Créatures hybrides · Sable
-
-| Carte | Fichier |
-|---|---|
-| Scorpion des dunes | `scorpion-des-dunes.png` |
-| Sphinx de sable | `sphinx-de-sable.png` |
-
-## Rituels hybrides · Glace
-
-| Carte | Fichier |
-|---|---|
+| Esprit de glace | `esprit-de-glace.png` |
+| Colosse de glace | `colosse-de-glace.png` |
+| Petit élémentaire de glace | `petit-elementaire-de-glace.png` |
 | Gel profond | `gel-profond.png` |
+| Élémentaire de glace | `elementaire-de-glace.png` |
+| Glacier | `glacier.png` |
 
-## Rituels hybrides · Vapeur
+## Famille Vapeur (Eau + Feu)
 
 | Carte | Fichier |
 |---|---|
+| Esprit de vapeur | `esprit-de-vapeur.png` |
+| Colosse de vapeur | `colosse-de-vapeur.png` |
+| Petit élémentaire de vapeur | `petit-elementaire-de-vapeur.png` |
 | Brouillard brûlant | `brouillard-brulant.png` |
+| Élémentaire de vapeur | `elementaire-de-vapeur.png` |
+| Geyser | `geyser.png` |
 
-## Rituels hybrides · Magma
+## Famille Magma (Feu + Terre)
 
 | Carte | Fichier |
 |---|---|
+| Esprit de magma | `esprit-de-magma.png` |
+| Colosse de magma | `colosse-de-magma.png` |
+| Petit élémentaire de magma | `petit-elementaire-de-magma.png` |
 | Éruption | `eruption.png` |
+| Élémentaire de magma | `elementaire-de-magma.png` |
+| Volcan | `volcan.png` |
 
-## Rituels hybrides · Foudre
+## Famille Foudre (Air + Feu)
 
 | Carte | Fichier |
 |---|---|
+| Esprit de foudre | `esprit-de-foudre.png` |
+| Colosse de foudre | `colosse-de-foudre.png` |
+| Petit élémentaire de foudre | `petit-elementaire-de-foudre.png` |
 | Éclair | `eclair.png` |
+| Élémentaire de foudre | `elementaire-de-foudre.png` |
+| Nuage | `nuage.png` |
 
-## Rituels hybrides · Nature
-
-| Carte | Fichier |
-|---|---|
-| Renaissance | `renaissance.png` |
-
-## Rituels hybrides · Sable
+## Famille Nature (Eau + Terre)
 
 | Carte | Fichier |
 |---|---|
+| Esprit de la nature | `esprit-de-la-nature.png` |
+| Colosse de la nature | `colosse-de-la-nature.png` |
+| Petit élémentaire de la nature | `petit-elementaire-de-la-nature.png` |
+| Floraison | `floraison.png` |
+| Élémentaire de la nature | `elementaire-de-la-nature.png` |
+| Forêt | `foret.png` |
+
+## Famille Sable (Air + Terre)
+
+| Carte | Fichier |
+|---|---|
+| Esprit de sable | `esprit-de-sable.png` |
+| Colosse de sable | `colosse-de-sable.png` |
+| Petit élémentaire de sable | `petit-elementaire-de-sable.png` |
 | Tempête de sable | `tempete-de-sable.png` |
-
-## Fusions (créatures nées d’une fusion de deux cartes)
-
-| Carte | Fichier |
-|---|---|
-| Glace | `glace.png` |
-| Vapeur | `vapeur.png` |
-| Magma | `magma.png` |
-| Foudre | `foudre.png` |
-| Nature | `nature.png` |
-| Sable | `sable.png` |
+| Élémentaire de sable | `elementaire-de-sable.png` |
+| Désert | `desert.png` |
 
 ## Énergies
 
 | Carte | Fichier |
 |---|---|
-| Énergie feu | `energie-feu.png` |
-| Énergie eau | `energie-eau.png` |
-| Énergie terre | `energie-terre.png` |
-| Énergie air | `energie-air.png` |
-
-## Cartes ajoutées (v31)
-- Braises du savoir : `braises-du-savoir.png`
-- Eaux claires : `eaux-claires.png`
-- Racines profondes : `racines-profondes.png`
-- Souffle d’inspiration : `souffle-d-inspiration.png`
+| air | `air.png` |
+| feu | `feu.png` |
+| terre | `terre.png` |
+| eau | `eau.png` |
