@@ -47,7 +47,7 @@ Quand tu as ajouté des images, dis-le à Claude : il mettra à jour `list.json`
 | Pluie fine | `pluie-fine.png` |
 | Source de vie | `source-de-vie.png` |
 | Averse | `averse.png` |
-| Tsunami | `tsunami.png` |
+| Raz de marée | `raz-de-maree.png` |
 | Eaux claires | `eaux-claires.png` |
 | Tempête des eaux | `tempete-des-eaux.png` |
 
@@ -101,6 +101,7 @@ Quand tu as ajouté des images, dis-le à Claude : il mettra à jour `list.json`
 |---|---|
 | Petit élémentaire | `petit-elementaire.png` |
 | Élémentaire | `elementaire.png` |
+| Esprit | `esprit.png` |
 | Colosse | `colosse.png` |
 | Tempête | `tempete.png` |
 | Cristal d’appel | `cristal-d-appel.png` |
