@@ -425,7 +425,7 @@ body.rvl #msg{opacity:0!important}
 .ln .pile.dkb b{right:-3px;bottom:-5px}
 html.pwa{bottom:auto!important;height:var(--fh,100%)!important}html.pwa body{height:var(--fh,100%)!important}html.pwa #home,html.pwa #ov,html.pwa body::before{bottom:auto!important;height:var(--fh,100%)!important}
 </style></head><body><div id="amb1" class="amb"></div><div id="amb0" class="amb"></div>
-<div id="vr" style="position:fixed;left:4px;bottom:1px;font-size:8px;color:#8a93a5;z-index:1;pointer-events:none">v76</div><div id="top"><button class="g" data-a="pause" id="mb"></button><div id="xp"></div></div>
+<div id="vr" style="position:fixed;left:4px;bottom:1px;font-size:8px;color:#8a93a5;z-index:1;pointer-events:none">v77</div><div id="top"><button class="g" data-a="pause" id="mb"></button><div id="xp"></div></div>
 <div id="eh" class="hero" data-k="eh"></div>
 <div id="board"><div id="el" class="ln"></div>
 <div id="eb" class="row"></div>
@@ -1214,7 +1214,7 @@ const clearHt=()=>document.querySelectorAll(".ht").forEach(x=>x.classList.remove
 const pvHide=()=>{const v=document.getElementById("pv");if(v){v.style.display="none";v.classList.remove("rv")}};
 const dEnd=()=>{if(!D)return;clearTimeout(D.pt);pvHide();const g=document.getElementById("gh");if(g)g.remove();const aw=document.getElementById("arw");if(aw)aw.remove();document.querySelectorAll(".vt,.dz").forEach(x=>x.classList.remove("vt","dz"));clearHt();document.querySelectorAll(".foc,.dg").forEach(x=>x.classList.remove("foc","dg"));D=null};
 const gDown=e=>{if(D||!G||!e.target.closest)return;if(HU&&!G.mull&&!e.target.closest("#hand,#bar,#mid,#pv,#ov")){HU=false;$("hand").classList.remove("up")}const el=e.target.closest("#hand .c[data-k],#pb .c[data-k]");if(!el)return;
- D={k:el.dataset.k,el:el,x0:e.clientX,y0:e.clientY,m:null,id:e.pointerId};if(D.k[0]=="h"){if(!HU){HU=true;D.raise=1;$("hand").classList.add("up")}el.classList.add("foc");D.pt=setTimeout(()=>{if(D&&D.m!="drag"&&G)zoom(D.k,true)},90)}};
+ D={k:el.dataset.k,el:el,x0:e.clientX,y0:e.clientY,m:null,id:e.pointerId};if(D.k[0]=="h"){if(!HU){HU=true;D.raise=1;$("hand").classList.add("up")}el.classList.add("foc");D.pt=setTimeout(()=>{if(D&&D.m!="drag"&&G){D.pv=1;zoom(D.k,true)}},280)}};
 const startDrag=()=>{D.m="drag";const f=document.querySelector("#hand .c.foc");if(D.k[0]=="h"&&f&&f!==D.el){D.el=f;D.k=f.dataset.k}document.querySelectorAll(".foc").forEach(x=>x.classList.remove("foc"));pvHide();
  dragMark();
  if(D.k[0]=="b"){const sv=document.createElementNS("http://www.w3.org/2000/svg","svg");sv.id="arw";sv.innerHTML="<defs><marker id='arh' viewBox='0 0 10 10' refX='5' refY='5' markerWidth='5' markerHeight='5' orient='auto'><path d='M0 0L10 5L0 10z' fill='#ffd54a'/></marker></defs><line id='arl' stroke='#ffd54a' stroke-width='6' stroke-linecap='round' stroke-dasharray='2 12' marker-end='url(#arh)'/>";document.body.appendChild(sv);arwUp();D.el.classList.add("dg");SKP=Date.now()+600;return}
@@ -1240,7 +1240,7 @@ const dDrop=e=>{const d=D,hand=d.k[0]=="h",me=G.p[0],en=G.p[1],t=keyAt(...dropPt
  }else{const id=+d.k.slice(1),c=me.board.find(x=>x.id==id);if(!c)return;
   if(G.block){if(tk&&tk[0]=="e"&&tk!="eh"&&G.block.att.includes(+tk.slice(1))&&canBlk(c)){delete G.block.by[id];G.block.sel=id;click(tk)}return}
   if(!c.can||e.clientY>d.y0-30)return;G.decl=G.decl||new Set();G.decl.add(id);G.msg=tr("Attaquants : {0}. Touche d’autres créatures prêtes ou « Attaquer ».",G.decl.size);r()}};
-const pUp=e=>{if(!D||e.pointerId!=D.id)return;const d=D;try{if(d.m=="drag"){if(d.k[0]=="h")HU=false;if(G&&(dok()||G.block))dDrop(e)}}finally{dEnd();$("hand").classList.toggle("up",!!(HU||(G&&G.mull)));SKP=d.m?Date.now()+500:(d.raise?Date.now()+450:SKP)}};
+const pUp=e=>{if(!D||e.pointerId!=D.id)return;const d=D;try{if(d.m=="drag"){if(d.k[0]=="h")HU=false;if(G&&(dok()||G.block))dDrop(e)}}finally{dEnd();$("hand").classList.toggle("up",!!(HU||(G&&G.mull)));SKP=d.m?Date.now()+500:((d.raise||d.pv)?Date.now()+450:SKP)}};
 const PE=e=>{const t=(e.touches&&e.touches[0])||(e.changedTouches&&e.changedTouches[0])||e;return{target:e.target,clientX:t.clientX,clientY:t.clientY,pointerId:1}};
 let TT=0;["gesturestart","gesturechange","gestureend"].forEach(n=>document.addEventListener(n,e=>{e.preventDefault()},{passive:false}));document.addEventListener("dblclick",e=>{e.preventDefault()},{passive:false});document.addEventListener("touchstart",e=>{if(e.touches&&e.touches.length>1)e.preventDefault()},{passive:false});
 document.addEventListener("touchstart",e=>{TT=Date.now();gDown(PE(e))},{passive:true});
