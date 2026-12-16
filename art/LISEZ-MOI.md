@@ -13,6 +13,7 @@ Quand tu as ajouté des images, dis-le à Claude : il mettra à jour `list.json`
 |---|---|
 | Flammèche | `flammeche.png` |
 | Esprit du feu | `esprit-du-feu.png` |
+| Dragon de feu | `dragon-de-feu.png` |
 | Petit élémentaire de feu | `petit-elementaire-de-feu.png` |
 | Élémentaire de feu | `elementaire-de-feu.png` |
 | Colosse de flammes | `colosse-de-flammes.png` |
@@ -34,6 +35,7 @@ Quand tu as ajouté des images, dis-le à Claude : il mettra à jour `list.json`
 |---|---|
 | Écume | `ecume.png` |
 | Esprit de l’eau | `esprit-de-l-eau.png` |
+| Dragon d’eau | `dragon-d-eau.png` |
 | Petit élémentaire d’eau | `petit-elementaire-d-eau.png` |
 | Élémentaire d’eau | `elementaire-d-eau.png` |
 | Colosse des abysses | `colosse-des-abysses.png` |
@@ -55,6 +57,7 @@ Quand tu as ajouté des images, dis-le à Claude : il mettra à jour `list.json`
 |---|---|
 | Gravillon | `gravillon.png` |
 | Esprit de la terre | `esprit-de-la-terre.png` |
+| Dragon de terre | `dragon-de-terre.png` |
 | Petit élémentaire de terre | `petit-elementaire-de-terre.png` |
 | Élémentaire de terre | `elementaire-de-terre.png` |
 | Colosse de granit | `colosse-de-granit.png` |
@@ -76,6 +79,7 @@ Quand tu as ajouté des images, dis-le à Claude : il mettra à jour `list.json`
 |---|---|
 | Souffle | `souffle.png` |
 | Esprit de l’air | `esprit-de-l-air.png` |
+| Dragon d’air | `dragon-d-air.png` |
 | Petit élémentaire d’air | `petit-elementaire-d-air.png` |
 | Élémentaire d’air | `elementaire-d-air.png` |
 | Colosse des vents | `colosse-des-vents.png` |
