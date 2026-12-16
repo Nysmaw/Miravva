@@ -6,13 +6,14 @@ Quand tu as ajouté des images, dis-le à Claude : il mettra à jour `list.json`
 
 
 
+
 ## Créatures · Feu
 
 | Carte | Fichier |
 |---|---|
 | Flammèche | `flammeche.png` |
-| Petit élémentaire de feu | `petit-elementaire-de-feu.png` |
 | Esprit du feu | `esprit-du-feu.png` |
+| Petit élémentaire de feu | `petit-elementaire-de-feu.png` |
 | Élémentaire de feu | `elementaire-de-feu.png` |
 | Colosse de flammes | `colosse-de-flammes.png` |
 
@@ -23,16 +24,17 @@ Quand tu as ajouté des images, dis-le à Claude : il mettra à jour `list.json`
 | Boule de feu | `boule-de-feu.png` |
 | Fournaise | `fournaise.png` |
 | Nuée ardente | `nuee-ardente.png` |
-| Tempête de feu | `tempete-de-feu.png` |
+| Incendie | `incendie.png` |
 | Braises du savoir | `braises-du-savoir.png` |
+| Tempête de feu | `tempete-de-feu.png` |
 
 ## Créatures · Eau
 
 | Carte | Fichier |
 |---|---|
 | Écume | `ecume.png` |
-| Petit élémentaire d’eau | `petit-elementaire-d-eau.png` |
 | Esprit de l’eau | `esprit-de-l-eau.png` |
+| Petit élémentaire d’eau | `petit-elementaire-d-eau.png` |
 | Élémentaire d’eau | `elementaire-d-eau.png` |
 | Colosse des abysses | `colosse-des-abysses.png` |
 
@@ -43,16 +45,17 @@ Quand tu as ajouté des images, dis-le à Claude : il mettra à jour `list.json`
 | Pluie fine | `pluie-fine.png` |
 | Source de vie | `source-de-vie.png` |
 | Averse | `averse.png` |
-| Tempête des eaux | `tempete-des-eaux.png` |
+| Tsunami | `tsunami.png` |
 | Eaux claires | `eaux-claires.png` |
+| Tempête des eaux | `tempete-des-eaux.png` |
 
 ## Créatures · Terre
 
 | Carte | Fichier |
 |---|---|
 | Gravillon | `gravillon.png` |
-| Petit élémentaire de terre | `petit-elementaire-de-terre.png` |
 | Esprit de la terre | `esprit-de-la-terre.png` |
+| Petit élémentaire de terre | `petit-elementaire-de-terre.png` |
 | Élémentaire de terre | `elementaire-de-terre.png` |
 | Colosse de granit | `colosse-de-granit.png` |
 
@@ -63,16 +66,17 @@ Quand tu as ajouté des images, dis-le à Claude : il mettra à jour `list.json`
 | Carapace | `carapace.png` |
 | Muraille | `muraille.png` |
 | Éboulement | `eboulement.png` |
-| Tempête de terre | `tempete-de-terre.png` |
+| Séisme | `seisme.png` |
 | Racines profondes | `racines-profondes.png` |
+| Tempête de terre | `tempete-de-terre.png` |
 
 ## Créatures · Air
 
 | Carte | Fichier |
 |---|---|
 | Souffle | `souffle.png` |
-| Petit élémentaire d’air | `petit-elementaire-d-air.png` |
 | Esprit de l’air | `esprit-de-l-air.png` |
+| Petit élémentaire d’air | `petit-elementaire-d-air.png` |
 | Élémentaire d’air | `elementaire-d-air.png` |
 | Colosse des vents | `colosse-des-vents.png` |
 
@@ -83,81 +87,98 @@ Quand tu as ajouté des images, dis-le à Claude : il mettra à jour `list.json`
 | Courant d’air | `courant-d-air.png` |
 | Bourrasque | `bourrasque.png` |
 | Tornade | `tornade.png` |
-| Tempête des vents | `tempete-des-vents.png` |
+| Cyclone | `cyclone.png` |
 | Souffle d’inspiration | `souffle-d-inspiration.png` |
+| Tempête des vents | `tempete-des-vents.png` |
 
-## Cartes neutres
+## Cartes neutres (en main, avant de prendre un type)
 
 | Carte | Fichier |
 |---|---|
+| Petit élémentaire | `petit-elementaire.png` |
+| Élémentaire | `elementaire.png` |
+| Colosse | `colosse.png` |
+| Tempête | `tempete.png` |
 | Cristal d’appel | `cristal-d-appel.png` |
 | Parchemin | `parchemin.png` |
 | Prospecteur | `prospecteur.png` |
 
-## Famille Glace (Air + Eau)
+## Fusion glace / neige (Air + Eau)
 
 | Carte | Fichier |
 |---|---|
-| Esprit de glace | `esprit-de-glace.png` |
-| Colosse de glace | `colosse-de-glace.png` |
-| Petit élémentaire de glace | `petit-elementaire-de-glace.png` |
-| Gel profond | `gel-profond.png` |
 | Élémentaire de glace | `elementaire-de-glace.png` |
+| Colosse de glace | `colosse-de-glace.png` |
+| Tempête de glace | `tempete-de-glace.png` |
+| Élémentaire de neige | `elementaire-de-neige.png` |
+| Colosse de neige | `colosse-de-neige.png` |
+| Tempête de neige | `tempete-de-neige.png` |
+| Gel profond | `gel-profond.png` |
 | Glacier | `glacier.png` |
 
-## Famille Vapeur (Eau + Feu)
+## Fusion brume / vapeur (Eau + Feu)
 
 | Carte | Fichier |
 |---|---|
-| Esprit de vapeur | `esprit-de-vapeur.png` |
-| Colosse de vapeur | `colosse-de-vapeur.png` |
-| Petit élémentaire de vapeur | `petit-elementaire-de-vapeur.png` |
-| Brouillard brûlant | `brouillard-brulant.png` |
+| Élémentaire de brume | `elementaire-de-brume.png` |
+| Colosse de brume | `colosse-de-brume.png` |
+| Tempête de brume | `tempete-de-brume.png` |
 | Élémentaire de vapeur | `elementaire-de-vapeur.png` |
+| Colosse de vapeur | `colosse-de-vapeur.png` |
+| Tempête de vapeur | `tempete-de-vapeur.png` |
+| Brouillard brûlant | `brouillard-brulant.png` |
 | Geyser | `geyser.png` |
 
-## Famille Magma (Feu + Terre)
+## Fusion métal / lave (Feu + Terre)
 
 | Carte | Fichier |
 |---|---|
-| Esprit de magma | `esprit-de-magma.png` |
-| Colosse de magma | `colosse-de-magma.png` |
-| Petit élémentaire de magma | `petit-elementaire-de-magma.png` |
+| Élémentaire de métal | `elementaire-de-metal.png` |
+| Colosse de métal | `colosse-de-metal.png` |
+| Tempête de métal | `tempete-de-metal.png` |
+| Élémentaire de lave | `elementaire-de-lave.png` |
+| Colosse de lave | `colosse-de-lave.png` |
+| Tempête de lave | `tempete-de-lave.png` |
 | Éruption | `eruption.png` |
-| Élémentaire de magma | `elementaire-de-magma.png` |
 | Volcan | `volcan.png` |
 
-## Famille Foudre (Air + Feu)
+## Fusion foudre / fumée (Air + Feu)
 
 | Carte | Fichier |
 |---|---|
-| Esprit de foudre | `esprit-de-foudre.png` |
-| Colosse de foudre | `colosse-de-foudre.png` |
-| Petit élémentaire de foudre | `petit-elementaire-de-foudre.png` |
-| Éclair | `eclair.png` |
 | Élémentaire de foudre | `elementaire-de-foudre.png` |
+| Colosse de foudre | `colosse-de-foudre.png` |
+| Tempête de foudre | `tempete-de-foudre.png` |
+| Élémentaire de fumée | `elementaire-de-fumee.png` |
+| Colosse de fumée | `colosse-de-fumee.png` |
+| Tempête de fumée | `tempete-de-fumee.png` |
+| Éclair | `eclair.png` |
 | Nuage | `nuage.png` |
 
-## Famille Nature (Eau + Terre)
+## Fusion bois / boue (Eau + Terre)
 
 | Carte | Fichier |
 |---|---|
-| Esprit de la nature | `esprit-de-la-nature.png` |
-| Colosse de la nature | `colosse-de-la-nature.png` |
-| Petit élémentaire de la nature | `petit-elementaire-de-la-nature.png` |
+| Élémentaire de bois | `elementaire-de-bois.png` |
+| Colosse de bois | `colosse-de-bois.png` |
+| Tempête de bois | `tempete-de-bois.png` |
+| Élémentaire de boue | `elementaire-de-boue.png` |
+| Colosse de boue | `colosse-de-boue.png` |
+| Tempête de boue | `tempete-de-boue.png` |
 | Floraison | `floraison.png` |
-| Élémentaire de la nature | `elementaire-de-la-nature.png` |
 | Forêt | `foret.png` |
 
-## Famille Sable (Air + Terre)
+## Fusion poussière / sable (Air + Terre)
 
 | Carte | Fichier |
 |---|---|
-| Esprit de sable | `esprit-de-sable.png` |
-| Colosse de sable | `colosse-de-sable.png` |
-| Petit élémentaire de sable | `petit-elementaire-de-sable.png` |
-| Rempart de sable | `rempart-de-sable.png` |
+| Élémentaire de poussière | `elementaire-de-poussiere.png` |
+| Colosse de poussière | `colosse-de-poussiere.png` |
+| Tempête de poussière | `tempete-de-poussiere.png` |
 | Élémentaire de sable | `elementaire-de-sable.png` |
+| Colosse de sable | `colosse-de-sable.png` |
+| Tempête de sable | `tempete-de-sable.png` |
+| Rempart de sable | `rempart-de-sable.png` |
 | Désert | `desert.png` |
 
 ## Énergies
