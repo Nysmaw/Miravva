@@ -114,9 +114,11 @@ Quand tu as ajouté des images, dis-le à Claude : il mettra à jour `list.json`
 | Élémentaire de glace | `elementaire-de-glace.png` |
 | Colosse de glace | `colosse-de-glace.png` |
 | Tempête de glace | `tempete-de-glace.png` |
+| Dragon de glace | `dragon-de-glace.png` |
 | Élémentaire de neige | `elementaire-de-neige.png` |
 | Colosse de neige | `colosse-de-neige.png` |
 | Tempête de neige | `tempete-de-neige.png` |
+| Dragon de neige | `dragon-de-neige.png` |
 | Gel profond | `gel-profond.png` |
 | Glacier | `glacier.png` |
 
@@ -127,9 +129,11 @@ Quand tu as ajouté des images, dis-le à Claude : il mettra à jour `list.json`
 | Élémentaire de brume | `elementaire-de-brume.png` |
 | Colosse de brume | `colosse-de-brume.png` |
 | Tempête de brume | `tempete-de-brume.png` |
+| Dragon de brume | `dragon-de-brume.png` |
 | Élémentaire de vapeur | `elementaire-de-vapeur.png` |
 | Colosse de vapeur | `colosse-de-vapeur.png` |
 | Tempête de vapeur | `tempete-de-vapeur.png` |
+| Dragon de vapeur | `dragon-de-vapeur.png` |
 | Brouillard brûlant | `brouillard-brulant.png` |
 | Geyser | `geyser.png` |
 
@@ -140,9 +144,11 @@ Quand tu as ajouté des images, dis-le à Claude : il mettra à jour `list.json`
 | Élémentaire de métal | `elementaire-de-metal.png` |
 | Colosse de métal | `colosse-de-metal.png` |
 | Tempête de métal | `tempete-de-metal.png` |
+| Dragon de métal | `dragon-de-metal.png` |
 | Élémentaire de lave | `elementaire-de-lave.png` |
 | Colosse de lave | `colosse-de-lave.png` |
 | Tempête de lave | `tempete-de-lave.png` |
+| Dragon de lave | `dragon-de-lave.png` |
 | Éruption | `eruption.png` |
 | Volcan | `volcan.png` |
 
@@ -153,9 +159,11 @@ Quand tu as ajouté des images, dis-le à Claude : il mettra à jour `list.json`
 | Élémentaire de foudre | `elementaire-de-foudre.png` |
 | Colosse de foudre | `colosse-de-foudre.png` |
 | Tempête de foudre | `tempete-de-foudre.png` |
+| Dragon de foudre | `dragon-de-foudre.png` |
 | Élémentaire de fumée | `elementaire-de-fumee.png` |
 | Colosse de fumée | `colosse-de-fumee.png` |
 | Tempête de fumée | `tempete-de-fumee.png` |
+| Dragon de fumée | `dragon-de-fumee.png` |
 | Éclair | `eclair.png` |
 | Nuage | `nuage.png` |
 
@@ -166,9 +174,11 @@ Quand tu as ajouté des images, dis-le à Claude : il mettra à jour `list.json`
 | Élémentaire de bois | `elementaire-de-bois.png` |
 | Colosse de bois | `colosse-de-bois.png` |
 | Tempête de bois | `tempete-de-bois.png` |
+| Dragon de bois | `dragon-de-bois.png` |
 | Élémentaire de boue | `elementaire-de-boue.png` |
 | Colosse de boue | `colosse-de-boue.png` |
 | Tempête de boue | `tempete-de-boue.png` |
+| Dragon de boue | `dragon-de-boue.png` |
 | Floraison | `floraison.png` |
 | Forêt | `foret.png` |
 
@@ -179,9 +189,11 @@ Quand tu as ajouté des images, dis-le à Claude : il mettra à jour `list.json`
 | Élémentaire de poussière | `elementaire-de-poussiere.png` |
 | Colosse de poussière | `colosse-de-poussiere.png` |
 | Tempête de poussière | `tempete-de-poussiere.png` |
+| Dragon de poussière | `dragon-de-poussiere.png` |
 | Élémentaire de sable | `elementaire-de-sable.png` |
 | Colosse de sable | `colosse-de-sable.png` |
 | Tempête de sable | `tempete-de-sable.png` |
+| Dragon de sable | `dragon-de-sable.png` |
 | Rempart de sable | `rempart-de-sable.png` |
 | Désert | `desert.png` |
 
