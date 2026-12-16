@@ -18,7 +18,7 @@ Quand tu as ajouté des images, dis-le à Claude : il mettra à jour `list.json`
 | Élémentaire de feu | `elementaire-de-feu.png` |
 | Colosse de flammes | `colosse-de-flammes.png` |
 
-## Rituels · Feu
+## Sorts · Feu
 
 | Carte | Fichier |
 |---|---|
@@ -40,7 +40,7 @@ Quand tu as ajouté des images, dis-le à Claude : il mettra à jour `list.json`
 | Élémentaire d’eau | `elementaire-d-eau.png` |
 | Colosse des abysses | `colosse-des-abysses.png` |
 
-## Rituels · Eau
+## Sorts · Eau
 
 | Carte | Fichier |
 |---|---|
@@ -62,7 +62,7 @@ Quand tu as ajouté des images, dis-le à Claude : il mettra à jour `list.json`
 | Élémentaire de terre | `elementaire-de-terre.png` |
 | Colosse de granit | `colosse-de-granit.png` |
 
-## Rituels · Terre
+## Sorts · Terre
 
 | Carte | Fichier |
 |---|---|
@@ -84,7 +84,7 @@ Quand tu as ajouté des images, dis-le à Claude : il mettra à jour `list.json`
 | Élémentaire d’air | `elementaire-d-air.png` |
 | Colosse des vents | `colosse-des-vents.png` |
 
-## Rituels · Air
+## Sorts · Air
 
 | Carte | Fichier |
 |---|---|
@@ -201,7 +201,7 @@ Quand tu as ajouté des images, dis-le à Claude : il mettra à jour `list.json`
 
 | Carte | Fichier |
 |---|---|
-| air | `air.png` |
-| feu | `feu.png` |
 | terre | `terre.png` |
+| feu | `feu.png` |
+| air | `air.png` |
 | eau | `eau.png` |
