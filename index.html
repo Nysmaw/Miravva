@@ -535,7 +535,7 @@ i.dv-es>b{width:4px;height:3px;border-radius:50%;background:#ffb04a;box-shadow:0
 /* décor fixe (Paramètres > Décor animé désactivé) */
 html.dvoff .amb .dv-fx{display:none}html.dvoff .amb *{animation:none!important;transition:none!important}html.dvoff .amb .dv-bolt,html.dvoff .amb .dv-flash{opacity:0!important}
 </style></head><body><div id="amb1" class="amb"></div><div id="amb0" class="amb"></div>
-<div id="vr" style="position:fixed;left:4px;bottom:1px;font-size:8px;color:#8a93a5;z-index:1;pointer-events:none">v98</div><div id="top"><button class="g" data-a="pause" id="mb"></button><div id="xp"></div></div>
+<div id="vr" style="position:fixed;left:4px;bottom:1px;font-size:8px;color:#8a93a5;z-index:1;pointer-events:none">v99</div><div id="top"><button class="g" data-a="pause" id="mb"></button><div id="xp"></div></div>
 <div id="eh" class="hero" data-k="eh"></div>
 <div id="board"><div id="el" class="ln"></div>
 <div id="eb" class="row"></div>
@@ -939,7 +939,7 @@ const taunts=i=>G.p[i].board.filter(c=>c.ab=="pro"||c.tp);
 function legal(i,t){return t=="hero"}
 function risky(c){if(G.p[0].unb)return null;return G.p[1].board.filter(canBlk).find(b=>dmg(b,c)>=c.h)}
 function wa(el,kf,o){return new Promise(res=>{let d=false;const f=()=>{if(!d){d=true;res()}};try{el.animate(kf,o).onfinish=f}catch(e){}setTimeout(f,(o.duration||0)+60)})}
-async function combatFx(i,c,t,apply){let a=null,tg=null;try{a=document.querySelector('[data-k="'+(i?"e":"b")+c.id+'"]');tg=t=="hero"?$(i?"ph":"eh"):document.querySelector('[data-k="'+(i?"b":"e")+t.id+'"]')}catch(e){}if(!a||!tg||!a.animate||!a.getBoundingClientRect){apply();return}
+async function combatFx(i,c,t,apply){let a=null,tg=null;try{if(!G.mull&&!G.block){const ft=$("foot");if(ft&&ft.classList)ft.classList.remove("mul")}}catch(e){}try{a=document.querySelector('[data-k="'+(i?"e":"b")+c.id+'"]');tg=t=="hero"?$(i?"ph":"eh"):document.querySelector('[data-k="'+(i?"b":"e")+t.id+'"]')}catch(e){}if(!a||!tg||!a.animate||!a.getBoundingClientRect){apply();return}
 const g=G,D=x=>Math.round(x*(SPD?.6:1)),s=i?1:-1,r1=a.getBoundingClientRect(),r2=tg.getBoundingClientRect(),cx=r2.x+r2.width/2-(r1.x+r1.width/2);let dx=cx,dy=r2.y+r2.height/2-(r1.y+r1.height/2);if(t=="hero"){dx=cx*.25;dy=(i?r2.y:r2.y+r2.height)-(r1.y+r1.height/2)-s*r1.height*.2}
 const was=a.classList&&(a.classList.contains("atk")||a.classList.contains("atkE"));if(a.classList)a.classList.remove("atk","atkE");(G.fxd=G.fxd||new Set).add(c.id);const sh="drop-shadow(0 18px 12px rgba(0,0,0,.5))",T=(x,y,k,rt)=>"translate("+x+"px,"+y+"px) scale("+k+") rotate("+rt+"deg)",L=T(0,s*14,1.28,s*5);a.style.zIndex=40;const bd=$("board");if(bd&&bd.classList){bd.classList.add("cfx");clearTimeout(bd._cfx)}
 await wa(a,[{transform:was?"translateY("+s*12+"px)":"none",filter:"none"},{transform:L,filter:sh}],{duration:D(300),easing:"cubic-bezier(.2,.8,.3,1)",fill:"forwards"});{const fx={"Petit élémentaire d’air":tornado,"Petit élémentaire de feu":flame,"Petit élémentaire d’eau":bubbles}[c.name];if(fx)await fx(a,tg,D);else await sleep(D(150))}if(G!==g)return;
