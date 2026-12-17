@@ -566,7 +566,7 @@ html.dvoff .amb .dv-fx{display:none}html.dvoff .amb *{animation:none!important;t
 .esy svg{width:62%;max-height:80%;height:auto}.esy svg+svg,.esy svg:nth-child(2){width:42%}.esy svg:first-child:nth-last-child(2){width:42%}
 .zc .zart .esy svg{width:46%}.zc .zart .esy svg:first-child:nth-last-child(2),.zc .zart .esy svg:nth-child(2){width:34%}
 </style></head><body><div id="amb1" class="amb"></div><div id="amb0" class="amb"></div>
-<div id="vr" style="position:fixed;left:4px;bottom:1px;font-size:8px;color:#8a93a5;z-index:1;pointer-events:none">v113</div><div id="top"><button class="g" data-a="pause" id="mb"></button><div id="xp"></div></div>
+<div id="vr" style="position:fixed;left:4px;bottom:1px;font-size:8px;color:#8a93a5;z-index:1;pointer-events:none">v114</div><div id="top"><button class="g" data-a="pause" id="mb"></button><div id="xp"></div></div>
 <div id="eh" class="hero" data-k="eh"></div>
 <div id="board"><div id="el" class="ln"></div>
 <div id="eb" class="row"></div>
@@ -908,7 +908,7 @@ function decksTab0(){const fo=fpOk(),sub=[["adv","Aventure"]].concat(fo?[["base"
   h+="<p class='bt'><button class='g' data-a='dcancel'>"+tr("Annuler")+"</button><button data-a='dsave'"+(sm.tot==40?"":" disabled")+">"+tr("Enregistrer")+"</button></p>"+(sm.tot==40?"":"<small>"+tr("Il faut exactement 40 cartes pour enregistrer.")+"</small>")}
  return h}
 function cardsTab(){let h="<div class='chips'>"+LANDS.map(e=>"<button data-a='cel' data-e='"+e+"' class='"+(H.el==e?"on":"")+"'>"+EL[e][1]+"</button>").join("")+"<button data-a='cel' data-e='neu' class='"+(H.el=="neu"?"on":"")+"'>⚪</button><button data-a='cel' data-e='fus' class='"+(H.el=="fus"?"on":"")+"'>⚗️</button></div>";
- const it=id=>{if(!SV.sn.has(id))return"<div class='c cbk'><span>?</span></div>";const c=cardById(id),lk=lkOf(id);return cardH({...mini(c),tyc:c.tyc,els:c.els||(c.el?[c.el]:[]),ico:c.ico,dbl:c.dbl,fus:c.fus},"cc"+id,(c.sp?"sp ":"")+(lk?"lkd":""),c.land||c.fus||c.tyc?"":costTxt(costOf(c)))};
+ const it=id=>{if(!SV.sn.has(id))return"<div class='c cbk'><span>?</span></div>";const c=cardById(id),lk=lkOf(id);return cardH({...mini(c),tyc:c.tyc,els:c.els||(c.el?[c.el]:[]),ico:c.ico,dbl:c.dbl,fus:c.fus},"cc"+id,(c.sp?"sp ":"")+(lk?"lkd":""),c.land||c.fus?"":c.tyc?fmCost(id):costTxt(costOf(c)))};
  const AI=ALLIDS();h+="<div class='pn pb'><small><b>"+tr("Cartes découvertes : {0} / {1}",AI.filter(i=>SV.sn.has(i)).length,AI.length)+"</b> · "+tr("Touche une carte pour la voir en grand.")+"</small></div>";
  const fh=t=>{const ids=FMS(t),T=TYP[t];return"<div class='fh'><b>"+(ids.some(i=>SV.sn.has(i))?T.em+" "+tr(T.d.replace(/^d(e |’)/,"").replace(/^./,z=>z.toUpperCase())):"❔")+"</b></div><div class='gc'>"+ids.map(it).join("")+"</div>"};
  if(H.el=="fus"){const ks=Object.keys(CB),fk=ks.includes(H.fam)?H.fam:ks[0],fam=k=>{const tys=Object.keys(TYP).filter(t=>TYP[t].k==k),ids=["hs:"+k,"dl:"+k,...tys.flatMap(FMS)];return{tys,ids,kn:ids.some(i=>SV.sn.has(i))}};
@@ -1154,6 +1154,7 @@ function showDisc(sd){if(!G)return;const L=G.p[sd].disc;$("ov").className="";
 /* ===== plateau vivant : chaque énergie Feu, Air, Terre, Eau ajoute sa couche ; deux éléments fusionnent (désert, orage, terre brûlée, vapeur, givre, forêt). ===== */
 const fitN=()=>{document.querySelectorAll(".c .hd .n").forEach(n=>{if(n.dataset.fw===n.textContent+"|"+n.clientWidth)return;n.style.fontSize="";const w=n.clientWidth;if(!w)return;const b=parseFloat(getComputedStyle(n).fontSize);let f=b;if(n.scrollWidth>w){f=Math.max(b*.5,b*w/n.scrollWidth*.98);n.style.fontSize=f+"px";while(n.scrollWidth>w&&f>b*.5){f-=.25;n.style.fontSize=f+"px"}}n.dataset.fw=n.textContent+"|"+n.clientWidth})};
 let fitQ=0;new MutationObserver(()=>{if(fitQ)return;fitQ=requestAnimationFrame(()=>{fitQ=0;try{fitN()}catch(e){}})}).observe(document.documentElement,{childList:true,subtree:true});addEventListener("resize",()=>requestAnimationFrame(fitN));
+const fmCost=id=>{const p=String(id).split(":"),src=p[0]=="ty"?"ele":p[0]=="fm"?p[1]:null,n=src&&cardById("n:"+src);return n?costTxt(costOf(n)):""};
 const ENS={feu:"M50,14 L88,82 L12,82Z",eau:"M12,18 L88,18 L50,86Z",air:"M50,14 L88,82 L12,82Z M22,56 H78",terre:"M12,18 L88,18 L50,86Z M22,44 H78"};
 const DBK={feu:"#ff6a3d",eau:"#3aa6ff",terre:"#b5793f",air:"#e9f1fa"},DBO=["feu","eau","terre","air"],DBM={"eau+feu":"#b66ad6","feu+terre":"#d8502c","air+feu":"#ffd60a","eau+terre":"#7ea548","air+eau":"#97dcf7","air+terre":"#c9a15a"},DBN={"eau+feu":"#7a3a8c","feu+terre":"#8a3018","air+feu":"#c9a400","eau+terre":"#46602a","air+eau":"#4f9cc0","air+terre":"#a8823f"};
 const dblSt=els=>{if(!els||els.length<2||els[0]==els[1])return"";const o=[...els].sort((x,y)=>DBO.indexOf(x)-DBO.indexOf(y));return";--x:"+DBK[o[0]]+";--y:"+DBK[o[1]]+";--m:"+(DBM[[...els].sort().join("+")]||"#fff")+";--n:"+(DBN[[...els].sort().join("+")]||"#4a4258")};
