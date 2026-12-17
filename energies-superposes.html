@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Élémentia · symboles superposés</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:linear-gradient(180deg,#0b0e18,#151a2a);color:#eef;font-family:system-ui,-apple-system,sans-serif;padding:14px 10px 30px}
+h1{font:700 20px Georgia,serif;color:#ffe9b0;text-align:center;margin:4px 0}
+p.s{text-align:center;font-size:12px;color:#aab3d4;margin-bottom:10px}
+.hd{display:grid;grid-template-columns:90px 1fr 1fr 1fr;gap:6px;text-align:center;font-weight:700;color:#ffe9b0;font-size:12px;margin:6px 0}
+.row{display:grid;grid-template-columns:90px 1fr 1fr 1fr;gap:6px;align-items:center;background:#151a28;border:1px solid #2b3350;border-radius:12px;padding:6px;margin-bottom:8px}
+.row b{font-size:12px;color:#dfe6ff;text-align:center}
+.card{aspect-ratio:5/7;border-radius:7px;border:2px solid #f1dfae;box-shadow:0 3px 8px #000a;overflow:hidden;position:relative;width:78%;margin:auto}
+.card svg{position:absolute;inset:0;width:100%;height:100%}
+</style></head><body>
+<h1>Fusions d'éléments · symboles</h1>
+<p class="s">Les deux symboles posés au même endroit, l'un sur l'autre.</p>
+<div class="hd"><span></span><span>D · Superposés</span><span>E · Superposés en couleur</span><span>F · Emboîtés</span></div>
+<div id="g"></div>
+<script>
+const W="#f7f9ff";
+const C={feu:"#c8421a",eau:"#1a6cb0",terre:"#8a6232",air:"#3a9aa8"};
+const UP="M50,14 L88,82 L12,82Z",DN="M12,18 L88,18 L50,86Z";
+const P={feu:UP,eau:DN,air:UP+" M22,56 H78",terre:DN+" M22,44 H78"};
+const sym=(e,tf,sw=9)=>`<path d="${P[e]}" transform="${tf}" fill="none" stroke="${W}" stroke-width="${sw}" stroke-linejoin="round" stroke-linecap="round"/>`;
+const pairs=[["feu","eau","Vapeur"],["feu","terre","Lave"],["feu","air","Foudre / fumée"],["eau","terre","Boue / bois"],["eau","air","Glace / brume"],["terre","air","Sable / poussière"]];
+// A : deux symboles côte à côte
+const L={feu:"#ffb08a",eau:"#9fd2ff",terre:"#e2c08e",air:"#bff3f0"};
+const symc=(e,tf,sw,col,op=1)=>`<path d="${P[e]}" transform="${tf}" fill="none" stroke="${col}" stroke-opacity="${op}" stroke-width="${sw}" stroke-linejoin="round" stroke-linecap="round"/>`;
+// D : même centre, même taille, blanc
+const A=(a,b)=>sym(a,"translate(16,12) scale(.68)",8)+sym(b,"translate(16,12) scale(.68)",8);
+// B : deux symboles qui se chevauchent en largeur
+// E : même centre, chaque symbole dans la couleur de son élément, fond sombre
+const B=(a,b)=>symc(a,"translate(16,12) scale(.68)",9,L[a])+symc(b,"translate(16,12) scale(.68)",9,L[b],.92);
+// C : l'un au-dessus de l'autre
+// F : un grand symbole, le second plus petit à l'intérieur
+const Cc=(a,b)=>sym(a,"translate(10,6) scale(.8)",7)+sym(b,"translate(35,32) scale(.3)",14);
+const card=(a,b,f)=>`<div class="card" style="background:${f===B?"radial-gradient(circle at 50% 45%,#2a3046,#12151f)":`linear-gradient(135deg,${C[a]},${C[b]})`}"><svg viewBox="0 0 100 140"><g transform="translate(0,20)">${f(a,b)}</g></svg></div>`;
+document.getElementById("g").innerHTML=pairs.map(([a,b,n])=>`<div class="row"><b>${({feu:"🔥",eau:"💧",terre:"🪨",air:"☁️"})[a]} + ${({feu:"🔥",eau:"💧",terre:"🪨",air:"☁️"})[b]}<br><small style="font-weight:400;color:#aab3d4">${n}</small></b>${card(a,b,A)}${card(a,b,B)}${card(a,b,Cc)}</div>`).join("");
+</script>
+</body></html>
