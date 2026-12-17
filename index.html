@@ -566,7 +566,7 @@ html.dvoff .amb .dv-fx{display:none}html.dvoff .amb *{animation:none!important;t
 .esy svg{width:62%;max-height:80%;height:auto}.esy svg+svg,.esy svg:nth-child(2){width:42%}.esy svg:first-child:nth-last-child(2){width:42%}
 .zc .zart .esy svg{width:46%}.zc .zart .esy svg:first-child:nth-last-child(2),.zc .zart .esy svg:nth-child(2){width:34%}
 </style></head><body><div id="amb1" class="amb"></div><div id="amb0" class="amb"></div>
-<div id="vr" style="position:fixed;left:4px;bottom:1px;font-size:8px;color:#8a93a5;z-index:1;pointer-events:none">v124</div><div id="top"><button class="g" data-a="pause" id="mb"></button><div id="xp"></div></div>
+<div id="vr" style="position:fixed;left:4px;bottom:1px;font-size:8px;color:#8a93a5;z-index:1;pointer-events:none">v125</div><div id="top"><button class="g" data-a="pause" id="mb"></button><div id="xp"></div></div>
 <div id="eh" class="hero" data-k="eh"></div>
 <div id="board"><div id="el" class="ln"></div>
 <div id="eb" class="row"></div>
@@ -761,8 +761,11 @@ const TUS3=[["adv",(g,me,en)=>!g.mull,"eh","t","🌀 Forces et faiblesses","Chaq
 const hasC=(me,id,pay)=>me.hand.some(c=>c.cid==id&&(!pay||canPayC(me,c))),hS=(me,f)=>{const ix=me.hand.findIndex(f);return ix<0?null:'#hand .c[data-k="h'+ix+'"]'},hC=id=>(g,me)=>hS(me,c=>c.cid==id),hL=(g,me)=>hS(me,c=>c.land),bR=(g,me)=>{const c=me.board.find(x=>x.can);return c?'#pb .c[data-k="b'+c.id+'"]':null},
 elN0=e=>tr(EL[e][0]).toLowerCase(),
 iOK=k=>!G||!G.intro||G.allow==k,
-TUS5=[["goal",(g,me,en)=>g.mt==1,"eh","e","🎯 Ton premier duel","Un ennemi de ton élément te barre la route. Fais tomber ses points de vie ❤ à 0 pour gagner : il n’en a qu’un seul. C’est toi qui commences."],
-["hand",(g,me,en)=>!g.turn&&g.mt==1,"hand","e","📜 Ta main","Tu as une Énergie, le Parchemin du narrateur et le Prospecteur du vieil homme."],
+TUS5=[["goal",(g,me,en)=>g.mt==1,"eh","e","🎯 Ton premier duel","Un ennemi de ton élément te barre la route. En haut, ses points de vie ❤ : fais-les tomber à 0 pour gagner. Il n’en a qu’un seul. C’est toi qui commences."],
+["board",(g,me,en)=>!g.turn&&g.mt==1,"board","e","🟫 Le plateau","En haut, le camp de l’adversaire ; en bas, le tien. Chaque camp a une ligne d’énergies (au bord) et une ligne de créatures (vers le centre)."],
+["deck",(g,me,en)=>!g.turn&&g.mt==1,"dkb","e","📚 Ta pioche","Ton deck est posé à côté de tes énergies. Au début de chacun de tes tours, tu pioches 1 carte (sauf au tout premier tour). Le chiffre indique combien il en reste."],
+["info",(g,me,en)=>!g.turn&&g.mt==1,"ph","e","📊 Ta barre d’informations","❤ : tes points de vie. S’ils tombent à 0, tu perds. 💎 : l’énergie que tu peux dépenser ce tour. L’adversaire a la même barre en haut, avec en plus ses cartes en main 🃏 et sa pioche 📚."],
+["hand",(g,me,en)=>!g.turn&&g.mt==1,"hand","e","🃏 Ta main","Voici tes cartes : une Énergie, le Parchemin du narrateur et le Prospecteur du vieil homme. Touche longuement une carte pour la voir en grand."],
 ["land",(g,me,en)=>!g.turn&&g.mt==1&&!me.landDone,"hand","e","⚡ Pose ton énergie","Fais glisser la carte Énergie entourée en vert vers le haut. Tu peux en poser une seule par tour, et chacune te donne 1 énergie à chaque tour.","a",hL,"land"],
 ["pro",(g,me,en)=>!g.turn&&g.mt==1&&hasC(me,"n:pro",1),"hand","e","⛏️ Joue le Prospecteur","Avec ton énergie, joue le Prospecteur : il va chercher une Énergie dans ton deck. Fais-le glisser vers le haut.","a",hC("n:pro"),"n:pro"],
 ["prog",(g,me,en)=>!g.turn&&g.mt==1&&!hasC(me,"n:pro")&&me.hand.some(c=>c.land),"hand","e","⛏️ Une Énergie de plus","Le Prospecteur t’a apporté une Énergie. Tu ne peux en poser qu’une par tour : garde-la pour le prochain.",null,hL],
@@ -774,13 +777,13 @@ TUS5=[["goal",(g,me,en)=>g.mt==1,"eh","e","🎯 Ton premier duel","Un ennemi de 
 ["play",(g,me,en)=>!g.turn&&g.mt==2&&hasC(me,"n:pel",1),"hand","e","🐾 Invoque ta créature","Le coût est écrit en haut à gauche. Le Petit élémentaire est neutre : payé avec ton énergie, il prend ton élément. Fais-le glisser vers le haut.","a",hC("n:pel"),"n:pel"],
 ["stats",(g,me,en)=>!g.turn&&g.mt==2&&me.board.length,"pb","e","🐾 Ta créature","Le premier chiffre est son attaque, le second ses points de vie. Une créature ne peut pas attaquer le tour où elle arrive : elle attendra ton prochain tour."],
 ["end2",(g,me,en)=>!g.turn&&g.mt==2,"#side [data-a=end]","e","⏭️ Fin du tour","Tu as tout fait pour ce tour. Touche « Fin de tour ».","a",null,"end"],
-["def",(g,me,en)=>!g.turn&&g.mt==3&&en.board.length,"eb","e","🛡️ L’ennemi reste en défense","Son Petit élémentaire n’a pas attaqué : il reste là pour bloquer tes attaques."],
-["land3",(g,me,en)=>!g.turn&&g.mt==3&&!me.landDone,"hand","e","⚡ Pose ton énergie","Comme à chaque tour, commence par poser une Énergie.","a",hL,"land"],
-["sag",(g,me,en)=>!g.turn&&g.mt==3&&hasC(me,"n:sag",1),"hand","e","📜 Le Parchemin","Joue le Parchemin du narrateur : tu pioches 2 cartes d’un coup.","a",hC("n:sag"),"n:sag"],
-["play3",(g,me,en)=>!g.turn&&g.mt==3&&hasC(me,"n:pel",1),"hand","e","🐾 Une nouvelle créature","Le Parchemin t’a apporté un autre Petit élémentaire. Invoque-le avec ta dernière énergie.","a",hC("n:pel"),"n:pel"],
-["atk",(g,me,en)=>!g.turn&&g.mt==3&&!g.atkd&&me.board.some(c=>c.can),"pb","e","🗡️ À l’attaque !","Ton premier Petit élémentaire est prêt : il est entouré en vert. Fais-le glisser vers le haut (ou touche-le), puis touche « Attaquer ». Regarde bien ce que fait l’ennemi…","a",null,"atk"],
-["hero",(g,me,en)=>!g.turn&&g.mt==3&&g.atkd&&!g.busy&&en.hp>0,"#side [data-a=end]","e","🛡️ L’ennemi a bloqué !","Sa créature protège son héros : un attaquant bloqué ne le touche pas. Pour le frapper, il te faudra plus d’attaquants qu’il n’a de bloqueurs. Touche « Fin de tour ».","a",null,"end"],
-["land4",(g,me,en)=>!g.turn&&g.mt>=4&&!me.landDone&&me.hand.some(c=>c.land),"hand","e","⚡ Pose ton énergie","Commence par poser ton Énergie.","a",hL,"land"],
+["blk",(g,me,en)=>!!g.block,"pb","e","🛡️ L’ennemi attaque !","Son Petit élémentaire attaque (bord rouge). Défends-toi : fais glisser ta créature sur lui pour le bloquer, puis touche « Valider ». Les deux créatures vont se frapper en même temps.","a",null,"block"],
+["blkd",(g,me,en)=>!g.turn&&g.mt==3,"pb","e","💥 Le combat",(g,me,en)=>me.board.length?tr("Ta créature a bloqué l’attaque : ton héros n’a rien pris. Les deux créatures se sont frappées, mais aucune n’a perdu tous ses points de vie. Elles restent toutes les deux en jeu."):tr("Ta créature a bloqué l’attaque : ton héros n’a rien pris. Les deux créatures se sont frappées et ont perdu tous leurs points de vie : elles sont parties dans la défausse. L’ennemi n’a plus de créature !")],
+["cri2",(g,me,en)=>!g.turn&&g.mt==3&&hasC(me,"n:cri",1),"hand","e","🔮 Ton deuxième Cristal","Tu as pioché ton deuxième Cristal d’appel. Utilise-le pour appeler un autre Petit élémentaire.","a",hC("n:cri"),"n:cri"],
+["play3",(g,me,en)=>!g.turn&&g.mt==3&&hasC(me,"n:pel",1),"hand","e","🐾 Ton deuxième élémentaire","Invoque-le avec ta dernière énergie.","a",hC("n:pel"),"n:pel"],
+["end3",(g,me,en)=>!g.turn&&g.mt==3,"#side [data-a=end]","e","⏭️ Fin du tour","Ta nouvelle créature attaquera au prochain tour. Touche « Fin de tour ».","a",null,"end"],
+["land4",(g,me,en)=>!g.turn&&g.mt>=4&&!me.landDone&&me.hand.some(c=>c.land),"hand","e","⚡ Pose ton énergie","Commence par poser ton Énergie : tu en as maintenant 3.","a",hL,"land"],
+["sag",(g,me,en)=>!g.turn&&g.mt>=4&&hasC(me,"n:sag",1),"hand","e","📜 Le Parchemin","Joue le Parchemin du narrateur : tu pioches 2 cartes d’un coup.","a",hC("n:sag"),"n:sag"],
 ["fin",(g,me,en)=>!g.turn&&g.mt>=4&&!g.atkd&&me.board.some(c=>c.can),"pb","e","🏁 Le coup final",(g,me,en)=>{const b=en.board.filter(canBlk).length,n=me.board.filter(c=>c.can).length;return b?tr("L’ennemi n’a que {0} bloqueur, et toi {1} créatures prêtes, entourées en vert. Fais-les toutes glisser vers le haut, puis « Attaquer » : l’une d’elles passera et frappera son héros !",b,n):tr("L’ennemi n’a plus de bloqueur ! Fais glisser ta créature entourée en vert vers le haut, puis « Attaquer » : elle frappera son héros.")},"a",null,"atk"]];
 function coach(g,me,en){const K=(k,t,x,h,tg,al)=>[k,()=>1,tg||"hand","e",t,x,"a",h?()=>h:null,al];
  if(g.block){const at=en.board.filter(c=>g.block.att.includes(c.id)),n=Object.keys(g.block.by).length;if(n)return K("k_bok","🛡️ Valide ton blocage","Touche « Valider » : les créatures vont se frapper.",null,"#side [data-a=bok]","block");
@@ -917,7 +920,7 @@ const colN=(c,x,n)=>{const q=(c["n:col"]||0)-n;if(q>0){c["n:col"]-=q;if(!c["n:co
 const advOk=(v,e)=>{if(!v||typeof v!="object")return false;const c=v.cnt||v,els=v.els||[e];if(els.length>1&&!els.every(x=>elv(x)>=5))return false;let t=0;for(const id in c){const cd=cardById(id);if(!cd||lkOf(id))return false;const ce=cd.land?[cd.el]:cd.neu?[]:(cd.els||[cd.el]);if(ce.some(x=>x&&!els.includes(x)))return false;t+=c[id]}return t==40},advDeck=(e,i)=>{const d=SV.ex[e]||0;if(i==null&&!d&&e==SV.ord[0])return introDk(e);if(d<19)return deckAt(e,i==null?d:i);const v=SV.adk[e];return advOk(v,e)?{...(v.cnt||v)}:mapDeck(e)},advEls=e=>{if((SV.ex[e]||0)<19)return[e];const v=SV.adk[e];return advOk(v,e)&&v.els?v.els.slice():[e]},advIc=e=>advEls(e).map(x=>EL[x][1]).join("");
 function startMap(e,i){const t3=i==0&&e==SV.ord[2],X=oppEl(e,i);if(i==0&&e==SV.ord[0]){startIntro(e);return}const dk=advDeck(e,i);init(advEls(e),dk,[X],oppAt(X,i));G.map={e,i,x:X};G.easy=i<3;G.p[1].hp=EHP[i]||20;G.nofat=dkN(dk)<40;{const n=newC(X,i),en=G.p[1];if(n){const c0=cardById(n);if(c0&&!c0.sp&&!c0.land&&c0.cost<=2)G.learn=n;const dx=en.deck.findIndex(c=>c.cid==n),hx=en.hand.findIndex(c=>!c.land&&c.cid!=n);if(dx>=0&&hx>=0&&!en.hand.some(c=>c.cid==n)){const t=en.hand[hx];en.hand[hx]=en.deck[dx];en.deck[dx]=t}}}if(i==1&&e==SV.ord[0]&&(SV.ex[e]||0)==1){G.tut=6;G.tt={land:1,stats:1,attack:1,block:1,neu:1,hurt:1}}if(t3){G.tut=3;G.tt={}}r()}
 function startIntro(e){const l="l:"+e;init([e],deckAt(e,0),[e],deckAt(e,0));const me=G.p[0],en=G.p[1],mk=L=>L.map(id=>cardById(id)).reverse();
- me.hand=mk(["n:sag",l,"n:pro"]).reverse();me.deck=mk(["n:cri",l,"n:pel",l,l,"n:pel"]);me.disc=[];me.hsz=3;
+ me.hand=mk(["n:sag",l,"n:pro"]).reverse();me.deck=mk(["n:cri","n:cri",l,l,l,"n:pel","n:pel"]);me.disc=[];me.hsz=3;
  en.hand=mk([l,"n:pel"]);en.deck=mk([l,l,l,l,l,l,l,l]);en.disc=[];en.hsz=2;en.hp=EHP[0];
  G.map={e,i:0,x:e};G.intro=1;G.nofat=1;G.easy=true;G.mt=0;G.tut=5;G.tt={};G.tcur=null;keepHand()}
 function fusStart(){const pr=SV.ord.slice(0,2);M.sel=pr;init(pr);G.tut=2;G.tt={};r()}
@@ -1463,7 +1466,7 @@ async function ai(){const g=G,p=G.p[1],dead=()=>G!==g||g.over;
   if(!best){let m=-1;p.hand.forEach((c,i)=>{if(!c.land&&!c.sp&&canPayC(p,c)&&p.board.length<5&&c.cost>m){m=c.cost;best={t:"p",a:i}}})}
   if(!best)break;if(best.t=="f"){fuse(1,best.a,best.b);const nc=p.board[p.board.length-1];G.msg=tr("L’adversaire fusionne : {0}.",tr(nc.name));r();await reveal(nc,tr("L’adversaire fusionne : {0}.",tr(nc.name)),3000)}else{const pc=aiView(p,p.hand[best.a]);G.msg=tr("L’adversaire invoque {0}.",tr(pc.name));r();await reveal(pc,tr("L’adversaire invoque {0}.",tr(pc.name)),3000);if(dead())return;play(1,best.a);r()}await sleepA(700);if(dead())return}
  if(!dead())await aiCast();
- {const me=G.p[0],bls=p.unb?[]:me.board.filter(canBlk),tot=p.board.filter(x=>x.can&&x.h>0).reduce((u,x)=>u+x.a,0),att=p.board.filter(c=>c.can&&c.h>0&&!(me.hp>tot&&bls.some(b=>dmg(b,c)>=c.h&&dmg(c,b)<b.h)));if(G.intro)att.splice(Math.max(0,att.length-me.board.length));
+ {const me=G.p[0],bls=p.unb?[]:me.board.filter(canBlk),tot=p.board.filter(x=>x.can&&x.h>0).reduce((u,x)=>u+x.a,0),att=p.board.filter(c=>c.can&&c.h>0&&!(me.hp>tot&&bls.some(b=>dmg(b,c)>=c.h&&dmg(c,b)<b.h)));if(G.intro&&G.mt!=2)att.length=0;
   if(att.length&&!dead()){G.atkE=new Set(att.map(c=>c.id));G.msg=tr("L’adversaire déclare ses attaquants : {0}.",att.map(c=>tr(c.name)).join(", "));r();await sleepA(1300);if(dead())return;
    const bla=att.filter(c=>c.ab!="cam"),asg=!p.unb&&bla.length&&me.board.some(canBlk)?await askBlocks(bla):{};if(dead())return;G.atkE=null;
    await resolveCombat(1,att.map(a=>({a,bs:asg[a.id]||[]})))}}}
