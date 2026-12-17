@@ -151,7 +151,7 @@ button.dk small{color:var(--mu);font-weight:500}
 .l.dl u{position:absolute;left:0;right:0;top:2px;text-decoration:none;font-size:20px;text-align:center}
 .l.dl i{position:absolute;left:0;right:0;bottom:2px;font-style:normal;font-size:9px;font-weight:700;text-align:center;color:#fff;text-shadow:0 1px 2px #000}
 .l{cursor:pointer}
-.hl{outline:3px solid #ffd54a;outline-offset:2px;border-radius:10px;animation:hlp 1s infinite alternate}
+.hl{outline:3px solid #ffd54a;outline-offset:2px;border-radius:10px;animation:hlp 1s infinite alternate}.hlg{outline:3px solid #3ddc6a!important;outline-offset:2px;border-radius:10px;box-shadow:0 0 14px #3ddc6a!important}
 @keyframes hlp{from{outline-color:#ffd54a}to{outline-color:#ffd54a44}}
 #tu{position:fixed;left:8px;right:8px;max-width:504px;margin:0 auto;background:#1b2740;border:2px solid #ffd54a;border-radius:14px;padding:12px;z-index:90;display:none;line-height:1.45;box-shadow:0 6px 24px #000a}
 #tu b.h{display:block;font:700 16px Georgia,serif;margin-bottom:4px}
@@ -566,7 +566,7 @@ html.dvoff .amb .dv-fx{display:none}html.dvoff .amb *{animation:none!important;t
 .esy svg{width:62%;max-height:80%;height:auto}.esy svg+svg,.esy svg:nth-child(2){width:42%}.esy svg:first-child:nth-last-child(2){width:42%}
 .zc .zart .esy svg{width:46%}.zc .zart .esy svg:first-child:nth-last-child(2),.zc .zart .esy svg:nth-child(2){width:34%}
 </style></head><body><div id="amb1" class="amb"></div><div id="amb0" class="amb"></div>
-<div id="vr" style="position:fixed;left:4px;bottom:1px;font-size:8px;color:#8a93a5;z-index:1;pointer-events:none">v120</div><div id="top"><button class="g" data-a="pause" id="mb"></button><div id="xp"></div></div>
+<div id="vr" style="position:fixed;left:4px;bottom:1px;font-size:8px;color:#8a93a5;z-index:1;pointer-events:none">v121</div><div id="top"><button class="g" data-a="pause" id="mb"></button><div id="xp"></div></div>
 <div id="eh" class="hero" data-k="eh"></div>
 <div id="board"><div id="el" class="ln"></div>
 <div id="eb" class="row"></div>
@@ -681,7 +681,7 @@ const lvAt=x=>{x=Math.min(19,x||0);return x<3?1:x<9?2+((x-3)>>1):Math.min(10,5+(
 const bossN=(e,k)=>"👹 "+tr(BN[e][k]),rewOf=(e,k)=>{const id=Object.keys(LK).filter(i=>i.split(":")[1]==e&&LK[i]==k+2)[0];return"🏆 "+tr("Niveau {0}",k+2)+(id?" · 🔓 "+tr(cardById(id).name):"")+(k==3?" · 🔓 "+tr("Tempête"):"")+(k==0?" · 🔓 "+tr("Mur"):"")+(k==8?" · 🔓 "+tr("Dragon"):"")};
 const LK={"s:feu:inc":8,"s:eau:tsu":8,"s:terre:sei":8,"s:air:cyc":8};
 const LSP={feu:["bdf","fou","nue"],eau:["mar","sou","plu"],terre:["ebo","car","mur"],air:["ven","bou","cou"]},LAD=e=>["n:pes","s:"+e+":"+LSP[e][0],"n:mrl","n:ele","s:"+e+":"+LSP[e][1],"n:esp","s:"+e+":"+LSP[e][2],"n:col","n:drg"],newC=(e,i)=>i>=1&&i<=18?LAD(e)[(i-1)>>1]:null,cpM=n=>n=="n:drg"?1:2,
- deckAt=(e,i)=>{const L="l:"+e,c={"n:pro":2,"n:sag":2,"n:cri":2,"n:pel":2,[L]:7};for(let j=1;j<Math.min(i,18);j++){const n=newC(e,j);if(n&&(c[n]||0)<cpM(n))c[n]=(c[n]||0)+1;if(j%2==0)c[L]++}return c},dkN=c=>Object.values(c).reduce((a,b)=>a+b,0),
+ deckAt=(e,i)=>{const L="l:"+e,c={"n:pro":2,"n:sag":2,"n:cri":2,"n:pel":2,[L]:7};for(let j=1;j<Math.min(i,18);j++){const n=newC(e,j);if(n&&(c[n]||0)<cpM(n))c[n]=(c[n]||0)+1;if(j%2==0)c[L]++}if(i<=4)c["n:pel"]+=2;return c},dkN=c=>Object.values(c).reduce((a,b)=>a+b,0),
  EHP=[3,1,3,4,6,7,9,10,12,13,15,16,18,19,21,22,24,25,30],oppAt=(e,i)=>{const c=deckAt(e,i),n=newC(e,i);if(n)c[n]=Math.min(cpM(n),(c[n]||0)+(isBoss(i)?2:1));return c},
  mpInf=(e,i,bs,t0)=>{if(t0&&e==SV.ord[0])return tr("Ta première partie, guidée pas à pas.");const n=newC(e,i),nm=n?tr(cardById(n).name):"";let s=(t0?tr("Affronte l’élément que le tien domine et découvre l’avantage élémentaire.")+"<br>":"")+tr(bs?"PV du boss : {0}":"PV de l’adversaire : {0}",EHP[i]||20);if(n)s+=" · "+(bs?(n=="n:drg"?tr("Récompense : Tempête et Incendie"):tr("Récompense : 2e {0} + 1 énergie",nm)):tr("Carte à apprendre : {0}",nm));if((SV.ex[e]||0)<19)s+="<br>"+tr("Ton deck : {0} cartes",dkN(deckAt(e,i)));return s};
 const fpOk=()=>SV.ord.some(e=>(SV.ex[e]||0)>=9),deckOk=els=>els.every(e=>(SV.ex[e]||0)>=9);
@@ -757,38 +757,53 @@ const TUS0=[["goal",(g,me,en)=>!g.turn&&g.mt==1,"eh","c","🎯 Le but du jeu","E
 ["fin",(g,me,en)=>!g.turn&&g.mt==4&&!en.board.length&&!g.atkd&&me.board.some(c=>c.can),"pb","t","🏁 Le coup final","Plus rien ne protège l’adversaire : attaque avec ton deuxième Petit esprit pour faire tomber ses points de vie à 0 !","a"],
 ["blk",(g,me,en)=>g.block,"pb","t","🛡️ Défends-toi","L’adversaire attaque (bord rouge) ! Fais glisser une de tes créatures sur l’attaquant à bloquer, puis « Valider ». Ou « Ne pas bloquer »."]];
 const TUS3=[["adv",(g,me,en)=>!g.mull,"eh","t","🌀 Forces et faiblesses","Chaque élément en domine un autre : 💧 Eau > 🔥 Feu > ☁️ Air > 🪨 Terre > 💧 Eau. Quand une créature combat une créature de l’élément qu’elle domine, elle lui inflige +1 dégât."],["adv2",(g,me,en)=>!g.turn&&!g.mull&&me.board.length&&en.board.length,"pb","b","🎯 Profite de ton avantage","Ton adversaire joue l’élément que le tien domine : dans chaque combat entre vos créatures, les tiennes infligent +1 dégât. Les siennes n’ont pas ce bonus contre toi."]];
-const hasC=(me,id,pay)=>me.hand.some(c=>c.cid==id&&(!pay||canPayC(me,c))),TUS5=[["goal",(g,me,en)=>!g.turn&&g.mt==1,"eh","c","🎯 Ton premier duel","Un ennemi de ton élément te barre la route. Fais tomber ses points de vie ❤ à 0 pour gagner : il n’en a que 3."],
-["seen",(g,me,en)=>!g.turn&&g.mt==1&&en.board.length,"eb","l","👀 Observe l’ennemi","Il a posé une Énergie et invoqué un Petit élémentaire. Retiens bien : chaque carte que tu vois jouer, tu peux l’apprendre."],
-["hand",(g,me,en)=>!g.turn&&g.mt==1,"hand","c","📜 Tes trois cartes","Le Parchemin te fait piocher 2 cartes, le Cristal d’appel une petite créature de ton deck, et le Prospecteur une Énergie. Tu viens aussi de piocher ta première Énergie."],
-["land",(g,me,en)=>!g.turn&&g.mt==1&&!me.landDone,"hand","c","⚡ Pose une énergie","Fais glisser la carte Énergie vers le haut. Tu peux en poser une seule par tour, et chacune te donne 1 énergie à chaque tour.","a"],
-["cri",(g,me,en)=>!g.turn&&g.mt==1&&me.landDone&&hasC(me,"n:cri",1),"hand","c","🔮 Le Cristal d’appel","Avec ton énergie, utilise le Cristal : il va chercher dans ton deck une créature, comme celle de l’ennemi. Fais-le glisser vers le haut.","a"],
-["got",(g,me,en)=>!g.turn&&g.mt==1&&hasC(me,"n:pel"),"hand","c","✨ Un Petit élémentaire !","Le Cristal t’a apporté un Petit élémentaire. Il coûte 1 énergie : tu l’invoqueras au prochain tour."],
-["end",(g,me,en)=>!g.turn&&g.mt==1&&me.landDone,"#side [data-a=end]","c","⏭️ Fin du tour","Touche « Fin de tour ». L’ennemi va jouer.","a"],
-["hit",(g,me,en)=>!g.turn&&g.mt==2&&me.hp<20,"ph","c","💥 Aïe !","Personne ne bloquait le Petit élémentaire ennemi : il a frappé ton héros. Tes points de vie ❤ ont baissé."],
-["land2",(g,me,en)=>!g.turn&&g.mt==2&&!me.landDone,"hand","c","⚡ Une deuxième énergie","Pose une nouvelle Énergie : tu en auras 2 à dépenser ce tour.","a"],
-["play",(g,me,en)=>!g.turn&&g.mt==2&&me.landDone&&!me.board.length&&hasC(me,"n:pel",1),"hand","c","🐾 Invoque ta créature","Le coût est écrit en haut à gauche. Le Petit élémentaire est neutre : payé avec ton énergie, il prend ton élément. Fais-le glisser vers le haut.","a"],
-["pro",(g,me,en)=>!g.turn&&g.mt==2&&me.board.length&&hasC(me,"n:pro",1),"hand","c","⛏️ Le Prospecteur","Il te reste 1 énergie : joue le Prospecteur pour piocher une Énergie de ton deck. Tu la poseras au prochain tour.","a"],
-["stats",(g,me,en)=>!g.turn&&g.mt==2&&me.board.length,"pb","t","🐾 Ta créature","Le premier chiffre est son attaque, le second ses points de vie. Une créature ne peut pas attaquer le tour où elle arrive : elle attendra ton prochain tour."],
-["end2",(g,me,en)=>!g.turn&&g.mt==2&&me.board.length,"#side [data-a=end]","c","⏭️ Fin du tour","Touche « Fin de tour ».","a"],
-["blk",(g,me,en)=>g.block,"pb","t","🛡️ Bloque !","L’ennemi attaque (bord rouge). Fais glisser ta créature sur l’attaquant pour le bloquer, puis « Valider ». Les deux créatures se frappent en même temps."],
-["fight",(g,me,en)=>!g.turn&&!g.block&&g.mt>=3&&me.disc.some(c=>c.cid=="n:pel"),"piles","c","🗑 La défausse","Une créature dont les points de vie tombent à 0 part dans la défausse, comme les sorts déjà joués. Quand ta pioche est vide, ta défausse est remélangée."],
-["land3",(g,me,en)=>!g.turn&&g.mt==3&&!me.landDone&&me.hand.some(c=>c.land),"hand","c","⚡ Pose ton énergie","Comme à chaque tour, commence par poser une Énergie.","a"],
-["sag",(g,me,en)=>!g.turn&&g.mt>=3&&me.landDone&&hasC(me,"n:sag",1),"hand","c","📜 Le Parchemin","Joue le Parchemin : tu pioches 2 cartes d’un coup.","a"],
-["play3",(g,me,en)=>!g.turn&&g.mt>=3&&me.board.length<2&&hasC(me,"n:pel",1),"hand","c","🐾 Renforce-toi","Invoque ton Petit élémentaire.","a"],
-["atk",(g,me,en)=>!g.turn&&!g.cast&&!g.atkd&&me.board.some(c=>c.can),"pb","t","🗡️ À l’attaque !","Ta créature prête a un bord vert. Fais-la glisser vers le haut (ou touche-la), puis « Attaquer ». Si l’ennemi ne la bloque pas, elle frappe son héros.","a"],
-["free",(g,me,en)=>!g.turn&&g.mt>=4,"eh","c","🏁 À toi de jouer","Tu connais l’essentiel. Finis le duel : pose une énergie, invoque, attaque, et quand tu as tout fait, touche « Fin de tour »."]];
+const hasC=(me,id,pay)=>me.hand.some(c=>c.cid==id&&(!pay||canPayC(me,c))),hS=(me,f)=>{const ix=me.hand.findIndex(f);return ix<0?null:'#hand .c[data-k="h'+ix+'"]'},hC=id=>(g,me)=>hS(me,c=>c.cid==id),hL=(g,me)=>hS(me,c=>c.land),bR=(g,me)=>{const c=me.board.find(x=>x.can);return c?'#pb .c[data-k="b'+c.id+'"]':null},
+elN0=e=>tr(EL[e][0]).toLowerCase(),
+TUS5=[["goal",(g,me,en)=>g.mt==0,"eh","e","🎯 Ton premier duel","Un ennemi de ton élément te barre la route. Fais tomber ses points de vie ❤ à 0 pour gagner : il n’en a que 3. C’est lui qui commence : observe bien ce qu’il joue."],
+["seen",(g,me,en)=>!g.turn&&g.mt==1&&en.board.length,"eb","e","👀 Le tour de l’ennemi",(g,me,en)=>tr("L’adversaire a joué une énergie {0}, puis il a invoqué : {1}. Retiens bien : chaque carte que tu vois jouer, tu peux l’apprendre.",EL[en.els[0]][1]+" "+elN0(en.els[0]),"<b>"+tr(en.board[0].name)+"</b>")],
+["hand",(g,me,en)=>!g.turn&&g.mt==1,"hand","e","📜 Tes cartes","Le Parchemin te fait piocher 2 cartes, le Cristal d’appel une petite créature de ton deck, et le Prospecteur une Énergie. Tu viens aussi de piocher ta première Énergie."],
+["land",(g,me,en)=>!g.turn&&g.mt==1&&!me.landDone,"hand","e","⚡ Pose une énergie","Fais glisser la carte Énergie entourée en vert vers le haut. Tu peux en poser une seule par tour, et chacune te donne 1 énergie à chaque tour.","a",hL],
+["cri",(g,me,en)=>!g.turn&&g.mt==1&&me.landDone&&hasC(me,"n:cri",1),"hand","e","🔮 Le Cristal d’appel","Avec ton énergie, utilise le Cristal : il va chercher dans ton deck un Petit élémentaire, comme celui de l’ennemi. Fais-le glisser vers le haut.","a",hC("n:cri")],
+["got",(g,me,en)=>!g.turn&&g.mt==1&&hasC(me,"n:pel"),"hand","e","✨ Un Petit élémentaire !","Le Cristal t’a apporté un Petit élémentaire. Il coûte 1 énergie, et tu as déjà dépensé la tienne : tu l’invoqueras au prochain tour.",null,hC("n:pel")],
+["end",(g,me,en)=>!g.turn&&g.mt==1&&me.landDone,"#side [data-a=end]","e","⏭️ Fin du tour","Tu as tout fait pour ce tour. Touche « Fin de tour » : l’ennemi va jouer.","a"],
+["hit",(g,me,en)=>!g.turn&&g.mt==2&&me.hp<20,"ph","e","💥 Aïe !","Personne ne bloquait le Petit élémentaire ennemi : il a frappé ton héros. Tes points de vie ❤ ont baissé."],
+["land2",(g,me,en)=>!g.turn&&g.mt==2&&!me.landDone&&me.hand.some(c=>c.land),"hand","e","⚡ Une deuxième énergie","Pose ta nouvelle Énergie : tu en auras 2 à dépenser ce tour.","a",hL],
+["play",(g,me,en)=>!g.turn&&g.mt==2&&me.landDone&&!me.board.length&&hasC(me,"n:pel",1),"hand","e","🐾 Invoque ta créature","Le coût est écrit en haut à gauche. Le Petit élémentaire est neutre : payé avec ton énergie, il prend ton élément. Fais-le glisser vers le haut.","a",hC("n:pel")],
+["pro",(g,me,en)=>!g.turn&&g.mt==2&&me.board.length&&hasC(me,"n:pro",1),"hand","e","⛏️ Le Prospecteur","Il te reste 1 énergie : joue le Prospecteur pour piocher une Énergie de ton deck. Tu la poseras au prochain tour.","a",hC("n:pro")],
+["stats",(g,me,en)=>!g.turn&&g.mt==2&&me.board.length,"pb","e","🐾 Ta créature","Le premier chiffre est son attaque, le second ses points de vie. Une créature ne peut pas attaquer le tour où elle arrive : elle attendra ton prochain tour."],
+["fight",(g,me,en)=>!g.turn&&!g.block&&me.disc.some(c=>c.cid=="n:pel"),"piles","e","🗑 La défausse","Une créature dont les points de vie tombent à 0 part dans la défausse, comme les sorts déjà joués. Quand ta pioche est vide, ta défausse est remélangée."],
+["sag",(g,me,en)=>!g.turn&&g.mt>=3&&me.landDone&&hasC(me,"n:sag",1),"hand","e","📜 Le Parchemin","Joue le Parchemin : tu pioches 2 cartes d’un coup.","a",hC("n:sag")],
+["hero",(g,me,en)=>!g.turn&&g.atkd&&!g.busy&&en.hp<3,"#side [data-a=end]","e","💥 Touché !","Ton attaque a frappé le héros ennemi : regarde ses points de vie ❤ en haut. Tu as tout fait pour ce tour : touche « Fin de tour ».","a"]];
+function coach(g,me,en){const K=(k,t,x,h,tg)=>[k,()=>1,tg||"hand","e",t,x,"a",h?()=>h:null];
+ if(g.block){const at=en.board.filter(c=>g.block.att.includes(c.id)),n=Object.keys(g.block.by).length;if(n)return K("k_bok","🛡️ Valide ton blocage","Touche « Valider » : les créatures vont se frapper.",null,"#side [data-a=bok]");
+  if(at.length>=2&&me.board.length>=2){const a=at[0],S=me.board.slice(0,2).reduce((u,b)=>u+b.a,0);return K("k_dbl","🛡️ Bloque à deux !",tr("L’ennemi attaque avec ses deux créatures. Tu peux bloquer le même attaquant avec deux de tes cartes : fais glisser chacune sur lui. Ensemble, elles lui infligent {0} dégâts{1}, et lui répartit ses {2} dégâts entre elles. Puis touche « Valider ».",S,S>=a.h?tr(" et le détruisent"):"",a.a),null,"pb")}
+  return K("k_blk","🛡️ Bloque !","L’ennemi attaque (bord rouge). Fais glisser ta créature sur l’attaquant pour le bloquer : les deux créatures se frappent en même temps. Puis touche « Valider ».",null,"pb")}
+ if(g.decl&&g.decl.size)return K("k_dgo","🗡️ Lance l’attaque","Touche « Attaquer » pour envoyer ta créature.",null,"#side [data-a=dgo]");
+ if(g.turn||g.busy||g.cast||g.stg||g.mull||g.over)return null;
+ const P=id=>hasC(me,id,1);
+ if(!me.landDone&&me.hand.some(c=>c.land))return K("k_land","⚡ Pose ton énergie","Comme à chaque tour, commence par poser l’Énergie entourée en vert.",hL(g,me));
+ if(P("n:pel")&&me.board.length<5)return K("k_pel","🐾 Invoque","Tu as assez d’énergie : invoque le Petit élémentaire entouré en vert.",hS(me,c=>c.cid=="n:pel"));
+ if(P("n:cri")&&me.deck.some(c=>!c.land&&!c.sp&&c.cost<=2))return K("k_cri","🔮 Le Cristal d’appel","Joue le Cristal : il t’apporte un Petit élémentaire de ton deck.",hS(me,c=>c.cid=="n:cri"));
+ if(P("n:sag")&&me.deck.length)return K("k_sag","📜 Le Parchemin","Joue le Parchemin pour piocher 2 cartes.",hS(me,c=>c.cid=="n:sag"));
+ if(P("n:pro")&&me.deck.some(c=>c.land))return K("k_pro","⛏️ Le Prospecteur","Joue le Prospecteur : il t’apporte une Énergie de ton deck.",hS(me,c=>c.cid=="n:pro"));
+ if(!g.atkd&&me.board.some(c=>c.can))return K("k_atk","🗡️ À l’attaque !","Ta créature entourée en vert est prête. Fais-la glisser vers le haut (ou touche-la), puis « Attaquer ». Si l’ennemi ne la bloque pas, elle frappe son héros.",bR(g,me),"pb");
+ return K("k_end","⏭️ Fin du tour","Tu as tout fait pour ce tour. Touche « Fin de tour ».",null,"#side [data-a=end]")}
+const seenN=g=>!!g.learn&&g.p[1].board.concat(g.p[1].disc).some(c=>c.cid==g.learn||(c.src||[]).some(z=>z.cid==g.learn)),
+TUS6=[["pes",(g,me,en)=>!g.turn&&!g.mull&&seenN(g),"eb","e","🌱 Un Petit esprit",(g,me,en)=>{const c=en.board.find(x=>(x.src||[]).some(z=>z.cid==g.learn));return tr("L’adversaire a joué {0}. En arrivant, il lui a fait piocher une carte. Dès que tu le peux, joue ton Cristal d’appel : il t’apportera un Petit esprit, que tu pourras invoquer à ton tour.","<b>"+tr(c?c.name:"Petit esprit")+"</b>")}],
+["pcri",(g,me,en)=>!g.turn&&!g.mull&&!g.cast&&seenN(g)&&!g.gotN&&hasC(me,"n:cri",1),"hand","e","🔮 Joue le Cristal d’appel","Fais glisser le Cristal entouré en vert vers le haut : il t’apporte un Petit esprit.","a",hC("n:cri")],
+["pgot",(g,me,en)=>!g.turn&&g.gotN&&hasC(me,"n:pes"),"hand","e","🌱 Ton Petit esprit","Le voilà ! Invoque-le avec 1 énergie : en arrivant, il te fait piocher une carte.",null,hC("n:pes")]];
 const TI=[["✨ Bienvenue dans l’univers d’Elementia", "Il y a très longtemps, quatre forces ont façonné le monde : le Feu 🔥, l’Eau 💧, la Terre 🪨 et l’Air ☁️.", "Aujourd’hui, leurs esprits et leurs créatures s’affrontent en duels. Toi, tu es un Invocateur : tu maîtrises les éléments et tu les appelles au combat."], ["⚔️ Les éléments s’affrontent", "Chaque élément en domine un autre : 💧 Eau > 🔥 Feu > ☁️ Air > 🪨 Terre > 💧 Eau. L’élément fort inflige +1 dégât à l’élément faible.", "Mêlés, ils donnent naissance à des créatures hybrides : glace, vapeur, magma, foudre, nature et sable. Tu les découvriras en montant de niveau."], ["🎯 Ton objectif", "Réduis les points de vie ❤ de l’adversaire de 20 à 0 avant qu’il ne fasse de même avec toi. Pour cela, tu poses des énergies, tu invoques des créatures et tu lances des sorts.", "Pas de panique : je te guide pas à pas pendant ta première partie."], ["🌟 Choisis ton premier élément", "Il t’accompagnera sur la première carte de l’aventure, et ta première partie sera guidée pas à pas. Tu apprendras les autres éléments ensuite.", ""]];
-function tut(){const bx=$("tu");document.querySelectorAll(".hl").forEach(x=>x.classList.remove("hl"));
+function tut(){const bx=$("tu");document.querySelectorAll(".hl,.hlg").forEach(x=>x.classList.remove("hl","hlg"));
  if(!G||!G.tut||G.over||$("ov").style.display=="flex"||$("home").style.display=="flex"||(SV.nt&&G.tut<4)){bx.style.display="none";return}
- const me=G.p[0],en=G.p[1];G.tt=G.tt||{};const TL=G.tut==5?TUS5:G.tut==4?TUS0:G.tut==2?TUS2:G.tut==3?TUS3:TUS;
+ const me=G.p[0],en=G.p[1];G.tt=G.tt||{};const TL=G.tut==6?TUS6.concat(TUS):G.tut==5?TUS5:G.tut==4?TUS0:G.tut==2?TUS2:G.tut==3?TUS3:TUS;
  if(G.tcur){const c0=TL.find(s=>s[0]==G.tcur);if(c0&&c0[6]=="a"&&!c0[1](G,me,en))G.tt[G.tcur]=1}
- const st=TL.find(s=>!G.tt[s[0]]&&s[1](G,me,en));
+ const st=TL.find(s=>!G.tt[s[0]]&&s[1](G,me,en))||(G.intro?coach(G,me,en):null);
  if(!st){bx.style.display="none";G.tcur=null;return}
- G.tcur=st[0];const h=/^[#.\[]/.test(st[2])?document.querySelector(st[2]):$(st[2]);if(h)h.classList.add("hl");
+ G.tcur=st[0];const h=/^[#.\[]/.test(st[2])?document.querySelector(st[2]):$(st[2]);if(h)h.classList.add("hl");if(st[7]){const z=st[7](G,me,en),ze=z&&document.querySelector(z);if(ze)ze.classList.add("hlg")}
  const ps=st[3],hd=$("hand"),hb=hd&&hd.getBoundingClientRect?Math.max(8,Math.round(innerHeight-hd.getBoundingClientRect().top+6)):8;
- bx.style.top=ps=="t"?"56px":ps=="m"?"30%":ps=="c"?"50%":ps=="l"?"52%":"auto";bx.style.bottom=ps=="b"?"8px":ps=="h"?hb+"px":"auto";bx.style.transform=ps=="c"?"translateY(-50%)":"";
+ const elT=ps=="e"&&$("el")?Math.max(8,Math.round($("el").getBoundingClientRect().top)):0;bx.style.top=ps=="e"?elT+"px":ps=="t"?"56px":ps=="m"?"30%":ps=="c"?"50%":ps=="l"?"52%":"auto";bx.style.bottom=ps=="b"?"8px":ps=="h"?hb+"px":"auto";bx.style.transform=ps=="c"?"translateY(-50%)":"";
  const ac=st[6]=="a";bx.style.pointerEvents=ac?"none":"";
- bx.innerHTML="<b class='h'>"+tr(st[4])+"</b>"+tr(st[5])+(ac?"":"<button data-a='tuok'>"+tr("Compris")+"</button>");bx.style.display="block"}
+ bx.innerHTML="<b class='h'>"+tr(st[4])+"</b>"+(typeof st[5]=="function"?st[5](G,me,en):tr(st[5]))+(ac?"":"<button data-a='tuok'>"+tr("Compris")+"</button>");bx.style.display="block"}
 const ELA={feu:"le Feu",eau:"l’Eau",terre:"la Terre",air:"l’Air"};
 function tutIntro(n,e0){const nm=esc(pname()==tr("Toi")?tr("voyageur"):pname()),e=e0||SV.ord[0];let h="";
  if(n==0){let v="";try{v=localStorage.getItem("elpn")||""}catch(x){}if(!v&&AC)v=AC.pseudo||"";
@@ -891,11 +906,11 @@ function mapDeckL(e,L){const c=baseCounts([e]),E=[e];if(L>=5)upL(c,E,"n:tmp",2,1
  if(L>=8){const lg=Object.keys(LK).find(i=>i.split(":")[1]==e&&LK[i]==8);if(lg)upL(c,E,lg,1,10)}if(L>=10)upL(c,E,"n:drg",1,10);return c}
 const colN=(c,x,n)=>{const q=(c["n:col"]||0)-n;if(q>0){c["n:col"]-=q;if(!c["n:col"])delete c["n:col"];c["l:"+x]=(c["l:"+x]||0)+q}return c},oppMap=(e,i)=>{const x=oppEl(e,i),c=mapDeckL(x,Math.min(10,lvAt(i)+(isBoss(i)&&i>=9?1:0)));return i<3?colN(c,x,0):i<9?colN(c,x,1):c};
 const advOk=(v,e)=>{if(!v||typeof v!="object")return false;const c=v.cnt||v,els=v.els||[e];if(els.length>1&&!els.every(x=>elv(x)>=5))return false;let t=0;for(const id in c){const cd=cardById(id);if(!cd||lkOf(id))return false;const ce=cd.land?[cd.el]:cd.neu?[]:(cd.els||[cd.el]);if(ce.some(x=>x&&!els.includes(x)))return false;t+=c[id]}return t==40},advDeck=(e,i)=>{const d=SV.ex[e]||0;if(d<19)return deckAt(e,i==null?d:i);const v=SV.adk[e];return advOk(v,e)?{...(v.cnt||v)}:mapDeck(e)},advEls=e=>{if((SV.ex[e]||0)<19)return[e];const v=SV.adk[e];return advOk(v,e)&&v.els?v.els.slice():[e]},advIc=e=>advEls(e).map(x=>EL[x][1]).join("");
-function startMap(e,i){const t3=i==0&&e==SV.ord[2],X=oppEl(e,i);if(i==0&&e==SV.ord[0]){startIntro(e);return}const dk=advDeck(e,i);init(advEls(e),dk,[X],oppAt(X,i));G.map={e,i,x:X};G.easy=i<3;G.p[1].hp=EHP[i]||20;G.nofat=dkN(dk)<40;if(i==1&&e==SV.ord[0]&&(SV.ex[e]||0)==1){G.tut=1;G.tt={land:1,stats:1,attack:1,block:1,neu:1,hurt:1}}if(t3){G.tut=3;G.tt={}}r()}
+function startMap(e,i){const t3=i==0&&e==SV.ord[2],X=oppEl(e,i);if(i==0&&e==SV.ord[0]){startIntro(e);return}const dk=advDeck(e,i);init(advEls(e),dk,[X],oppAt(X,i));G.map={e,i,x:X};G.easy=i<3;G.p[1].hp=EHP[i]||20;G.nofat=dkN(dk)<40;{const n=newC(X,i),en=G.p[1];if(n){const c0=cardById(n);if(c0&&!c0.sp&&!c0.land&&c0.cost<=2)G.learn=n;const dx=en.deck.findIndex(c=>c.cid==n),hx=en.hand.findIndex(c=>!c.land&&c.cid!=n);if(dx>=0&&hx>=0&&!en.hand.some(c=>c.cid==n)){const t=en.hand[hx];en.hand[hx]=en.deck[dx];en.deck[dx]=t}}}if(i==1&&e==SV.ord[0]&&(SV.ex[e]||0)==1){G.tut=6;G.tt={land:1,stats:1,attack:1,block:1,neu:1,hurt:1}}if(t3){G.tut=3;G.tt={}}r()}
 function startIntro(e){const l="l:"+e;init([e],deckAt(e,0),[e],deckAt(e,0));const me=G.p[0],en=G.p[1],mk=L=>L.map(id=>cardById(id)).reverse();
- me.hand=mk(["n:sag","n:pro","n:cri"]).reverse();me.deck=mk([l,l,"n:cri","n:pel","n:pro","n:pel",l]);me.disc=[];me.hsz=3;
+ me.hand=mk(["n:sag","n:pro","n:cri"]).reverse();me.deck=mk([l,l,"n:cri","n:pel","n:pro","n:pel",l,"n:pel",l]);me.disc=[];me.hsz=3;
  en.hand=mk([l,"n:pel"]);en.deck=mk([l,l,"n:pel",l,l,"n:pel",l,l]);en.disc=[];en.hsz=2;en.hp=EHP[0];
- G.map={e,i:0,x:e};G.intro=1;G.nofat=1;G.easy=true;G.mt=0;G.tut=5;G.tt={};G.tcur=null;G.mull=false;G.busy=false;r();endTurn()}
+ G.map={e,i:0,x:e};G.intro=1;G.nofat=1;G.easy=true;G.mt=0;G.tut=5;G.tt={};G.tcur=null;G.mull=false;G.busy=false;G.turn=1;r()}
 function fusStart(){const pr=SV.ord.slice(0,2);M.sel=pr;init(pr);G.tut=2;G.tt={};r()}
 // ----- decks tab
 const MAXC=2;
@@ -1090,7 +1105,7 @@ setTimeout(()=>{if(tg.animate)tg.animate([{filter:"none"},{filter:"brightness(1.
 function bubbles(a,tg,D){return new Promise(res=>{try{const{x0,y0,dx,dy}=fxGeo(a,tg),dur=D(720),n=13;for(let k=0;k<n;k++){const b=document.createElement("b"),sz=12+Math.random()*14,dl=k*D(40),wv=(Math.random()*2-1)*26,ex=(Math.random()*2-1)*18,ey=(Math.random()*2-1)*14;b.className="pbu";b.style.width=b.style.height=sz+"px";b.style.left=(x0+(Math.random()*20-10))+"px";b.style.top=y0+"px";b.style.opacity=0;document.body.appendChild(b);const d2=dur-dl;setTimeout(()=>{b.style.opacity="";b.animate([{transform:"translate(-50%,-50%) scale(.3)"},{transform:"translate(calc(-50% + "+(dx*.33+wv)+"px),calc(-50% + "+dy*.33+"px)) scale(1)",offset:.33},{transform:"translate(calc(-50% + "+(dx*.66-wv)+"px),calc(-50% + "+dy*.66+"px)) scale(1.05)",offset:.66},{transform:"translate(calc(-50% + "+(dx+ex)+"px),calc(-50% + "+(dy+ey)+"px)) scale(1.1)",opacity:1,offset:.88},{transform:"translate(calc(-50% + "+(dx+ex)+"px),calc(-50% + "+(dy+ey)+"px)) scale(1.9)",opacity:0}],{duration:d2,easing:"ease-in-out",fill:"forwards"});setTimeout(()=>b.remove(),d2+40)},dl)}
 setTimeout(()=>{if(tg.animate)tg.animate([{transform:"none",filter:"none"},{transform:"translateY(-3px)",filter:"brightness(1.3) hue-rotate(160deg) saturate(1.6)"},{transform:"translateY(2px)"},{transform:"none",filter:"none"}],{duration:420})},dur*.8);setTimeout(res,dur*.62)}catch(e){res()}})}
 function impact(tg,kill,hero){try{const m=kill?1.8:1;if(tg&&tg.animate)tg.animate([{transform:"none"},{transform:"translate("+(-6*m)+"px,"+(hero?-3:3)*m+"px) scale("+(kill?.9:.97)+")",filter:"brightness(2.2)"},{transform:"translate("+(5*m)+"px,0)"},{transform:"translate("+(-2*m)+"px,0)"},{transform:"none"}],{duration:kill?320:260});const b=$("board");if(b&&b.animate&&(kill||hero))b.animate([{transform:"none"},{transform:"translate("+(-4*m)+"px,"+(2*m)+"px)"},{transform:"translate("+(4*m)+"px,"+(-2*m)+"px)"},{transform:"translate("+(-2*m)+"px,"+m+"px)"},{transform:"none"}],{duration:kill?340:240});navigator.vibrate&&navigator.vibrate(kill?45:20)}catch(e){}}
-function aiBlocks(A){const en=G.p[1],pairs=A.map(a=>({a,bs:[]})),ord=[...pairs].sort((x,y)=>(y.a.a+y.a.h)-(x.a.a+x.a.h));let ub=0,later=A.reduce((u,a)=>u+a.a,0);
+function aiBlocks(A){const en=G.p[1],pairs=A.map(a=>({a,bs:[]}));if(G.intro)return pairs;const _0=0,ord=[...pairs].sort((x,y)=>(y.a.a+y.a.h)-(x.a.a+x.a.h));let ub=0,later=A.reduce((u,a)=>u+a.a,0);
  for(const pr of ord){later-=pr.a.a;if(pr.a.ab=="cam"){ub+=pr.a.a;continue}const lethal=ub+pr.a.a+later>=en.hp,bl=aiBlock(pr.a,"hero",lethal);if(bl){bl.bk=true;pr.bs=[bl]}else ub+=pr.a.a}
  for(const pr of ord){if(pr.bs.length||pr.a.ab=="cam")continue;const a=pr.a,c=en.board.filter(canBlk);if(a.a+a.h<6||c.length<2)continue;let best=null;
   for(let x=0;x<c.length;x++)for(let y=x+1;y<c.length;y++){const b1=c[x],b2=c[y];if(dmg(b1,a)+dmg(b2,a)<a.h)continue;const lost=[b1,b2].filter(b=>dmg(a,b)>=b.h).sort((p,q)=>(p.a+p.h)-(q.a+q.h)),v=lost.length?lost[0].a+lost[0].h:0;if(v<a.a+a.h&&(!best||v<best.v))best={v,bs:[b1,b2]}}
@@ -1337,7 +1352,7 @@ function eff(i,c,t){const me=G.p[i],o=G.p[1-i],hero=x=>x=="foe"?o:me;
  case"ecl":if(typeof t=="string")hero(t).hp-=3;else t.h-=3;me.board.forEach(x=>{if(x.h>0)x.can=true});break;
  case"ren":me.board.forEach(x=>x.h=Math.min(x.mh,x.h+4));me.hp=Math.min(20,me.hp+4);break;
  case"tem":me.board.forEach(x=>{x.h+=3;x.mh+=3});break;
- case"cri":{const ix=me.deck.findIndex(x=>!x.land&&!x.sp&&x.cost<=2);if(ix>=0){const cd=me.deck.splice(ix,1)[0];if(me.hand.length<8){if(i==0){(G.dq=G.dq||[]).push(cd);(G.dh=G.dh||new Set()).add(cd)}me.hand.push(cd)}}break}
+ case"cri":{if(i==0&&G.learn&&!G.gotN&&seenN(G)){const cd=cardById(G.learn);G.gotN=1;if(me.hand.length<8){(G.dq=G.dq||[]).push(cd);(G.dh=G.dh||new Set()).add(cd);me.hand.push(cd)}break}const ix=me.deck.findIndex(x=>!x.land&&!x.sp&&x.cost<=2);if(ix>=0){const cd=me.deck.splice(ix,1)[0];if(me.hand.length<8){if(i==0){(G.dq=G.dq||[]).push(cd);(G.dh=G.dh||new Set()).add(cd)}me.hand.push(cd)}}break}
  case"sag":draw(i);draw(i);break;
  case"pro":{const ix=me.deck.findIndex(x=>x.land);if(ix>=0){const cd=me.deck.splice(ix,1)[0];if(me.hand.length<8){if(i==0){(G.dq=G.dq||[]).push(cd);(G.dh=G.dh||new Set()).add(cd)}me.hand.push(cd)}}break}}}
 const DGK={feu:"dgf",eau:"dge",terre:"dgt",air:"dga"};
@@ -1505,7 +1520,7 @@ else if(v=="cfam"){H.fam=a.dataset.k;homeR()}
  else if(v=="regles2"){HB=pauseMenu;help()}
  else if(v=="close"){if(HB){const f=HB;HB=null;f()}else $("ov").style.display="none"}
  else if(v=="linfo"){if(G)landInfo(+a.dataset.p,+a.dataset.i)}
- else if(v=="tuok"){if(G&&G.tcur){G.tt[G.tcur]=1;tut()}}
+ else if(v=="tuok"){if(G&&G.tcur){G.tt[G.tcur]=1;if(G.intro&&G.tcur=="goal"&&!G.mt){endTurn();return}tut()}}
  else if(v=="tnext")tutIntro(+a.dataset.n);
  else if(v=="lvq"){const n=+a.dataset.n;try{localStorage.setItem("ellv",["","deb","not","exp"][n])}catch(e){}lvlQ(n)}
  else if(v=="mini"){if(SV.ord[0])startIntro(SV.ord[0]);else startMini()}
