@@ -568,7 +568,7 @@ html.dvoff .amb .dv-fx{display:none}html.dvoff .amb *{animation:none!important;t
 .esy svg{width:62%;max-height:80%;height:auto}.esy svg+svg,.esy svg:nth-child(2){width:42%}.esy svg:first-child:nth-last-child(2){width:42%}
 .zc .zart .esy svg{width:46%}.zc .zart .esy svg:first-child:nth-last-child(2),.zc .zart .esy svg:nth-child(2){width:34%}
 </style></head><body><div id="amb1" class="amb"></div><div id="amb0" class="amb"></div>
-<div id="vr" style="position:fixed;left:4px;bottom:1px;font-size:8px;color:#8a93a5;z-index:1;pointer-events:none">v157</div><div id="top"><button class="g" data-a="pause" id="mb"></button><div id="xp"></div></div>
+<div id="vr" style="position:fixed;left:4px;bottom:1px;font-size:8px;color:#8a93a5;z-index:1;pointer-events:none">v158</div><div id="top"><button class="g" data-a="pause" id="mb"></button><div id="xp"></div></div>
 <div id="eh" class="hero" data-k="eh"></div>
 <div id="board"><div id="el" class="ln"></div>
 <div id="eb" class="row"></div>
@@ -1015,7 +1015,7 @@ function scrG(e,i){const l="l:"+e,x="l:"+G.map.x,me=G.p[0],en=G.p[1],S=G.lsp,mk=
  en.hand=mk(EH);en.deck=mk(ET);en.disc=[];G.mt=0;G.tcur=null;keepHand()}
 function scr2(e){const l="l:"+e,me=G.p[0],en=G.p[1],mk=L=>L.map(id=>cardById(id)).reverse(),
  rest=(c,u)=>{const o=[];for(const id in c)for(let k=0;k<c[id];k++)o.push(id);u.forEach(x=>{const j=o.indexOf(x);if(j>=0)o.splice(j,1)});return shuf(o)},
- H=[l,l,"n:pel","n:cri","n:sag"],T=[l,"n:pel",l,l,"n:pro",l],EH=[l,"n:pes","n:pro"],ET=[l,"n:pel",l,"n:pel",l,l];
+ H=[l,l,"n:pel","n:cri","n:sag"],T=[l,"n:pel",l,l,"n:pro",l],EH=[l,"n:pes","n:pro"],ET=[l,"n:pel",l,l,l,l];
  me.hand=mk(H).reverse();me.deck=mk(T.concat(rest(deckAt(e,1),H.concat(T))));me.disc=[];
  en.hand=mk(EH);en.deck=mk(ET.concat(rest(oppAt(e,1),EH.concat(ET)).filter(x=>x[0]=="l")));en.disc=[];en.hp=EHP[1];
  G.intro=2;G.ecast={2:["n:pro"]};G.mt=0;G.tut=7;G.tt={};G.tcur=null;keepHand()}
