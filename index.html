@@ -547,9 +547,9 @@ html.dvoff .amb .dv-fx{display:none}html.dvoff .amb *{animation:none!important;t
 #eb .c.nt .hd,#pb .c.nt .hd{display:none}
 .zc.fa .zart{flex:1 1 auto}
 
-.c.en.dbl{background:radial-gradient(circle at 50% 38%,color-mix(in srgb,var(--n) 45%,#23262f),color-mix(in srgb,var(--n) 22%,#111318) 85%) padding-box,linear-gradient(180deg,var(--x),var(--y)) border-box!important;border-color:transparent!important;box-shadow:0 2px 5px #0007!important}
+.c.en.dbl{background:radial-gradient(circle at 50% 38%,color-mix(in srgb,var(--n) var(--k1,45%),#23262f),color-mix(in srgb,var(--n) var(--k2,22%),#111318) 85%) padding-box,linear-gradient(180deg,var(--x),var(--y)) border-box!important;border-color:transparent!important;box-shadow:0 2px 5px #0007!important}
 .c.en.dbl .esy path,.zc.dbl .esy path{stroke:var(--m)}
-#ov .zc.dbl,#pv .zc.dbl{border-color:transparent;background:radial-gradient(circle at 50% 38%,color-mix(in srgb,var(--n) 45%,#23262f),color-mix(in srgb,var(--n) 22%,#111318) 85%) padding-box,linear-gradient(180deg,var(--x),var(--y)) border-box;box-shadow:0 0 14px rgba(0,0,0,.5)}
+#ov .zc.dbl,#pv .zc.dbl{border-color:transparent;background:radial-gradient(circle at 50% 38%,color-mix(in srgb,var(--n) var(--k1,45%),#23262f),color-mix(in srgb,var(--n) var(--k2,22%),#111318) 85%) padding-box,linear-gradient(180deg,var(--x),var(--y)) border-box;box-shadow:0 0 14px rgba(0,0,0,.5)}
 .zc.dbl .zart{background:none}
 #ov .zc.dbl,#pv .zc.dbl,.zc.dbl .zn,.zc.dbl .ztx{color:#f3eefc!important}.zc.dbl .zty{color:#c9c2da!important}.zc.dbl .zn,.zc.dbl .ztx{background:rgba(255,255,255,.07)}
 .c.en .ty,.c.en .bx{display:none!important}.c.en .art{flex:1 1 auto!important;display:grid;place-items:center}.c.en .hd{justify-content:center;text-align:center}.c.en .hd .n{text-align:center;flex:1}
@@ -566,7 +566,7 @@ html.dvoff .amb .dv-fx{display:none}html.dvoff .amb *{animation:none!important;t
 .esy svg{width:62%;max-height:80%;height:auto}.esy svg+svg,.esy svg:nth-child(2){width:42%}.esy svg:first-child:nth-last-child(2){width:42%}
 .zc .zart .esy svg{width:46%}.zc .zart .esy svg:first-child:nth-last-child(2),.zc .zart .esy svg:nth-child(2){width:34%}
 </style></head><body><div id="amb1" class="amb"></div><div id="amb0" class="amb"></div>
-<div id="vr" style="position:fixed;left:4px;bottom:1px;font-size:8px;color:#8a93a5;z-index:1;pointer-events:none">v114</div><div id="top"><button class="g" data-a="pause" id="mb"></button><div id="xp"></div></div>
+<div id="vr" style="position:fixed;left:4px;bottom:1px;font-size:8px;color:#8a93a5;z-index:1;pointer-events:none">v115</div><div id="top"><button class="g" data-a="pause" id="mb"></button><div id="xp"></div></div>
 <div id="eh" class="hero" data-k="eh"></div>
 <div id="board"><div id="el" class="ln"></div>
 <div id="eb" class="row"></div>
@@ -1156,8 +1156,8 @@ const fitN=()=>{document.querySelectorAll(".c .hd .n").forEach(n=>{if(n.dataset.
 let fitQ=0;new MutationObserver(()=>{if(fitQ)return;fitQ=requestAnimationFrame(()=>{fitQ=0;try{fitN()}catch(e){}})}).observe(document.documentElement,{childList:true,subtree:true});addEventListener("resize",()=>requestAnimationFrame(fitN));
 const fmCost=id=>{const p=String(id).split(":"),src=p[0]=="ty"?"ele":p[0]=="fm"?p[1]:null,n=src&&cardById("n:"+src);return n?costTxt(costOf(n)):""};
 const ENS={feu:"M50,14 L88,82 L12,82Z",eau:"M12,18 L88,18 L50,86Z",air:"M50,14 L88,82 L12,82Z M22,56 H78",terre:"M12,18 L88,18 L50,86Z M22,44 H78"};
-const DBK={feu:"#ff6a3d",eau:"#3aa6ff",terre:"#b5793f",air:"#e9f1fa"},DBO=["feu","eau","terre","air"],DBM={"eau+feu":"#b66ad6","feu+terre":"#d8502c","air+feu":"#ffd60a","eau+terre":"#7ea548","air+eau":"#97dcf7","air+terre":"#c9a15a"},DBN={"eau+feu":"#7a3a8c","feu+terre":"#8a3018","air+feu":"#c9a400","eau+terre":"#46602a","air+eau":"#4f9cc0","air+terre":"#a8823f"};
-const dblSt=els=>{if(!els||els.length<2||els[0]==els[1])return"";const o=[...els].sort((x,y)=>DBO.indexOf(x)-DBO.indexOf(y));return";--x:"+DBK[o[0]]+";--y:"+DBK[o[1]]+";--m:"+(DBM[[...els].sort().join("+")]||"#fff")+";--n:"+(DBN[[...els].sort().join("+")]||"#4a4258")};
+const DBK={feu:"#ff6a3d",eau:"#3aa6ff",terre:"#b5793f",air:"#e9f1fa"},DBO=["feu","eau","terre","air"],DBM={"eau+feu":"#b66ad6","feu+terre":"#d8502c","air+feu":"#ffd60a","eau+terre":"#7ea548","air+eau":"#97dcf7","air+terre":"#c9a15a"},DBN={"eau+feu":"#7a3a8c","feu+terre":"#8a3018","air+feu":"#ffd000","eau+terre":"#46602a","air+eau":"#4f9cc0","air+terre":"#a8823f"};
+const dblSt=els=>{if(!els||els.length<2||els[0]==els[1])return"";const o=[...els].sort((x,y)=>DBO.indexOf(x)-DBO.indexOf(y));return";--x:"+DBK[o[0]]+";--y:"+DBK[o[1]]+";--m:"+(DBM[[...els].sort().join("+")]||"#fff")+";--n:"+(DBN[[...els].sort().join("+")]||"#4a4258")+([...els].sort().join("+")=="air+feu"?";--k1:75%;--k2:40%":"")};
 const enSym=els=>"<span class='esy'><svg viewBox='0 0 100 100'>"+[...new Set(els)].filter(e=>ENS[e]).map(e=>"<path d='"+ENS[e]+"' fill='none' stroke='#f7f9ff' stroke-width='"+(els.length>1?8:9)+"' stroke-linejoin='round' stroke-linecap='round'/>").join("")+"</svg></span>";
 const DVB=(()=>{const R=(a,b)=>a+Math.random()*(b-a),F=(x,d=1)=>x.toFixed(d);
 const EC={terre:"#b08a4a",air:"#cfe6ff",feu:"#ff6a2a",eau:"#3aa6ff"},IC={terre:"🪨",air:"☁️",feu:"🔥",eau:"💧"};
