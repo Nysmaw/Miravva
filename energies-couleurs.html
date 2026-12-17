@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Élémentia · couleurs Vapeur et Foudre</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:linear-gradient(180deg,#0b0e18,#151a2a);color:#eef;font-family:system-ui,-apple-system,sans-serif;padding:14px 10px 30px}
+h1{font:700 20px Georgia,serif;color:#ffe9b0;text-align:center;margin:4px 0}
+p.s{text-align:center;font-size:12px;color:#aab3d4;margin-bottom:10px}
+h2{font-size:14px;color:#ffe9b0;margin:12px 4px 6px}
+.row{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;background:#151a28;border:1px solid #2b3350;border-radius:12px;padding:8px 6px}
+.it{text-align:center;font-size:11px;color:#aab3d4}
+.c{width:88%;margin:0 auto 4px;aspect-ratio:5/7;border-radius:8px;border:2px solid #f1dfae;position:relative;overflow:hidden;background:radial-gradient(circle at 50% 38%,color-mix(in srgb,var(--c) 35%,#fff),color-mix(in srgb,var(--c) 85%,#000) 85%);box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--c) 60%,#000),0 2px 5px #0007}
+.c svg{position:absolute;left:16%;top:22%;width:68%;filter:drop-shadow(0 2px 3px #0007)}
+</style></head><body>
+<h1>Vapeur et Foudre</h1>
+<p class="s">La couleur mélangée reste, seule la teinte change. « Actuel » = ce qu'il y a en jeu.</p>
+<h2>🔥 + 💧 Vapeur</h2><div class="row" id="v"></div>
+<h2>🔥 + ☁️ Foudre</h2><div class="row" id="f"></div>
+<script>
+const ENS={feu:"M50,14 L88,82 L12,82Z",eau:"M12,18 L88,18 L50,86Z",air:"M50,14 L88,82 L12,82Z M22,56 H78"};
+const sym=(a,b)=>"<svg viewBox='0 0 100 100'>"+[a,b].map(e=>"<path d='"+ENS[e]+"' fill='none' stroke='#f7f9ff' stroke-width='8' stroke-linejoin='round' stroke-linecap='round'/>").join("")+"</svg>";
+const put=(id,a,b,L)=>document.getElementById(id).innerHTML=L.map(([n,c])=>`<div class="it"><div class="c" style="--c:${c}">${sym(a,b)}</div>${n}</div>`).join("");
+put("v","feu","eau",[["Actuel","#a692d1"],["V1","#8a63d2"],["V2","#6f45c0"],["V3","#5a2fa0"]]);
+put("f","feu","air",[["Actuel","#e6b800"],["F1","#ffd21a"],["F2","#ffe033"],["F3","#f5c400"]]);
+</script>
+</body></html>
