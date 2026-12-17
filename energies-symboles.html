@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Élémentia · symboles des 4 énergies</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:linear-gradient(180deg,#0b0e18,#151a2a);color:#eef;font-family:system-ui,-apple-system,sans-serif;padding:14px 10px 30px}
+h1{font:700 20px Georgia,serif;color:#ffe9b0;text-align:center;margin:4px 0}
+p.s{text-align:center;font-size:12px;color:#aab3d4;margin-bottom:10px}
+.hd{display:grid;grid-template-columns:1fr 1fr;gap:10px;text-align:center;font-weight:700;color:#ffe9b0;margin:6px 0}
+.el{background:#151a28;border:1px solid #2b3350;border-radius:12px;padding:8px;margin-bottom:10px}
+.el>b{display:block;text-align:center;font-size:14px;color:#dfe6ff;margin-bottom:6px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cards{display:flex;gap:6px;align-items:flex-end;justify-content:center}
+.card{aspect-ratio:5/7;border-radius:8px;border:2px solid #f1dfae;box-shadow:0 4px 10px #000a;overflow:hidden;position:relative}
+.card.big{width:62%}.card.sm{width:30%}
+.card svg{position:absolute;inset:0;width:100%;height:100%}
+.fam{display:flex;justify-content:center;gap:12px;margin:6px 0 14px}
+.fam span{width:44px;height:44px;border-radius:9px;display:inline-block;padding:5px}
+.fam.s span{width:22px;height:22px;border-radius:5px;padding:2px}
+</style></head><body>
+<h1>Les 4 énergies · symboles d'alchimie</h1>
+<p class="s">À gauche le style T2 (contour), à droite le style T4 (plein avec motif).</p>
+<div class="hd"><span>T2 · Contour</span><span>T4 · Plein + motif</span></div>
+<div id="g"></div>
+<p class="s" style="margin-top:6px">La famille complète, en taille icône :</p>
+<div class="fam" id="f2"></div><div class="fam" id="f4"></div><div class="fam s" id="f4s"></div>
+<script>
+const W="#f7f9ff";
+const BG={feu:["#ff8a4a","#c8421a","#7a1e0a"],eau:["#4fb0f0","#1a6cb0","#0f4478"],terre:["#c9a26a","#8a6232","#4a3218"],air:["#9fe0e0","#3a9aa8","#1d5a66"]};
+const DK={feu:"#7a1e0a",eau:"#0e4a85",terre:"#4a3218",air:"#1d5a66"};
+const UP="M50,14 L88,82 L12,82Z",DN="M12,18 L88,18 L50,86Z";
+const wave=(y,w,c,sw)=>`<path d="M${50-w},${y} q${w/4},-6 ${w/2},0 t${w/2},0 t${w/2},0 t${w/2},0" stroke="${c}" stroke-width="${sw}" fill="none" stroke-linecap="round"/>`;
+const S={
+ feu:{n:"🔥 Feu · pointe en haut",t2:`<path d="${UP}" fill="none" stroke="${W}" stroke-width="9" stroke-linejoin="round"/>`,
+  t4:c=>`<path d="${UP}" fill="${W}" stroke="${W}" stroke-width="6" stroke-linejoin="round"/><path d="M50,40 C58,50 62,58 58,66 C56,70 52,72 50,72 C46,72 42,69 42,64 C42,58 47,55 47,50 C50,53 52,56 52,60 C55,56 54,48 50,40Z" fill="${c}"/>`},
+ eau:{n:"💧 Eau · pointe en bas",t2:`<path d="${DN}" fill="none" stroke="${W}" stroke-width="9" stroke-linejoin="round"/>`,
+  t4:c=>`<path d="${DN}" fill="${W}" stroke="${W}" stroke-width="6" stroke-linejoin="round"/>${wave(36,32,c,5)}${wave(54,20,c,5)}`},
+ air:{n:"☁️ Air · pointe en haut, barré",t2:`<path d="${UP}" fill="none" stroke="${W}" stroke-width="9" stroke-linejoin="round"/><path d="M22,56 H78" stroke="${W}" stroke-width="9" stroke-linecap="round"/>`,
+  t4:c=>`<path d="${UP}" fill="${W}" stroke="${W}" stroke-width="6" stroke-linejoin="round"/><path d="M24,56 H76" stroke="${c}" stroke-width="5" stroke-linecap="round"/><path d="M34,68 H60 C66,68 68,62 64,59" stroke="${c}" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M40,46 H58 C63,46 64,41 61,39" stroke="${c}" stroke-width="3.5" fill="none" stroke-linecap="round"/>`},
+ terre:{n:"🪨 Terre · pointe en bas, barré",t2:`<path d="${DN}" fill="none" stroke="${W}" stroke-width="9" stroke-linejoin="round"/><path d="M22,44 H78" stroke="${W}" stroke-width="9" stroke-linecap="round"/>`,
+  t4:c=>`<path d="${DN}" fill="${W}" stroke="${W}" stroke-width="6" stroke-linejoin="round"/><path d="M24,44 H76" stroke="${c}" stroke-width="5" stroke-linecap="round"/><path d="M28,30 L38,24 L48,30 L60,22 L72,30" stroke="${c}" stroke-width="4" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M38,58 H62" stroke="${c}" stroke-width="4" stroke-linecap="round"/>`}
+};
+const bg=e=>`background:radial-gradient(circle at 50% 42%,${BG[e][0]},${BG[e][1]} 55%,${BG[e][2]})`;
+const card=s=>`<svg viewBox="0 0 100 140"><g transform="translate(14,32) scale(.72)">${s}</g></svg>`;
+document.getElementById("g").innerHTML=Object.entries(S).map(([e,o])=>{const t4=o.t4(DK[e]);return`<div class="el"><b>${o.n}</b><div class="pair">${[o.t2,t4].map(s=>`<div class="cards"><div class="card big" style="${bg(e)}">${card(s)}</div><div class="card sm" style="${bg(e)}">${card(s)}</div></div>`).join("")}</div></div>`}).join("");
+const fam=(id,k)=>document.getElementById(id).innerHTML=Object.entries(S).map(([e,o])=>`<span style="${bg(e)}"><svg viewBox="0 0 100 100">${k=="t2"?o.t2:o.t4(DK[e])}</svg></span>`).join("");
+fam("f2","t2");fam("f4","t4");fam("f4s","t4");
+</script>
+</body></html>
