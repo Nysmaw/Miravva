@@ -8,20 +8,19 @@ body{background:linear-gradient(180deg,#0b0e18,#151a2a);color:#eef;font-family:s
 h1{font:700 20px Georgia,serif;color:#ffe9b0;text-align:center;margin:4px 0}
 p.s{text-align:center;font-size:12px;color:#aab3d4;margin-bottom:10px}
 h2{font-size:14px;color:#ffe9b0;margin:12px 4px 6px}
-.row{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;background:#151a28;border:1px solid #2b3350;border-radius:12px;padding:8px 6px}
+.row{display:grid;grid-template-columns:62px repeat(3,1fr);align-items:center;margin-bottom:8px;gap:6px;background:#151a28;border:1px solid #2b3350;border-radius:12px;padding:8px 6px}
 .it{text-align:center;font-size:11px;color:#aab3d4}
 .c{width:88%;margin:0 auto 4px;aspect-ratio:5/7;border-radius:8px;border:2px solid #f1dfae;position:relative;overflow:hidden;background:radial-gradient(circle at 50% 38%,color-mix(in srgb,var(--c) 35%,#fff),color-mix(in srgb,var(--c) 85%,#000) 85%);box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--c) 60%,#000),0 2px 5px #0007}
 .c svg{position:absolute;left:16%;top:22%;width:68%;filter:drop-shadow(0 2px 3px #0007)}
 </style></head><body>
-<h1>Vapeur et Foudre</h1>
-<p class="s">La couleur mélangée reste, seule la teinte change. « Actuel » = ce qu'il y a en jeu.</p>
-<h2>🔥 + 💧 Vapeur</h2><div class="row" id="v"></div>
-<h2>🔥 + ☁️ Foudre</h2><div class="row" id="f"></div>
+<h1>Couleurs des fusions</h1>
+<p class="s">Nouvelles teintes calquées sur l'emoji de chaque fusion. « Actuel » = ce qu'il y a en jeu.</p>
+<div id="g"></div>
 <script>
 const ENS={feu:"M50,14 L88,82 L12,82Z",eau:"M12,18 L88,18 L50,86Z",air:"M50,14 L88,82 L12,82Z M22,56 H78"};
 const sym=(a,b)=>"<svg viewBox='0 0 100 100'>"+[a,b].map(e=>"<path d='"+ENS[e]+"' fill='none' stroke='#f7f9ff' stroke-width='8' stroke-linejoin='round' stroke-linecap='round'/>").join("")+"</svg>";
-const put=(id,a,b,L)=>document.getElementById(id).innerHTML=L.map(([n,c])=>`<div class="it"><div class="c" style="--c:${c}">${sym(a,b)}</div>${n}</div>`).join("");
-put("v","feu","eau",[["Actuel","#a692d1"],["V1","#8a63d2"],["V2","#6f45c0"],["V3","#5a2fa0"]]);
-put("f","feu","air",[["Actuel","#e6b800"],["F1","#ffd21a"],["F2","#ffe033"],["F3","#f5c400"]]);
+ENS.terre="M12,18 L88,18 L50,86Z M22,44 H78";
+const F=[["feu","eau","Vapeur","♨️","#a692d1","#e5484d","#8a3fd1"],["feu","terre","Magma","🌋","#d6451f","#ff6a1a","#c2361b"],["feu","air","Foudre","⚡","#e6b800","#ffd60a","#ffe14d"],["eau","terre","Nature","🌱","#3fae55","#5dc43a","#3c9a2e"],["eau","air","Glace","❄️","#5cc7ee","#8fdcff","#3fb6f0"],["terre","air","Sable","🏜️","#c9a15a","#e8b65f","#d99a3c"]];
+document.getElementById("g").innerHTML=F.map(([a,b,n,em,c0,c1,c2])=>`<div class="row"><div class="it" style="font-size:12px;color:#dfe6ff"><span style="font-size:26px">${em}</span><br>${n}</div>${[["Actuel",c0],["Prop. 1",c1],["Prop. 2",c2]].map(([t,c])=>`<div class="it"><div class="c" style="--c:${c}">${sym(a,b)}</div>${t}</div>`).join("")}</div>`).join("");
 </script>
 </body></html>
