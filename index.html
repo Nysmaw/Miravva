@@ -542,8 +542,12 @@ i.dv-es>b{width:4px;height:3px;border-radius:50%;background:#ffb04a;box-shadow:0
 
 /* décor fixe (Paramètres > Décor animé désactivé) */
 html.dvoff .amb .dv-fx{display:none}html.dvoff .amb *{animation:none!important;transition:none!important}html.dvoff .amb .dv-bolt,html.dvoff .amb .dv-flash{opacity:0!important}
+
+/* créature sans texte : en jeu, plus de nom (l'image suffit) ; en grand, plus de cadre de texte */
+#eb .c.nt .hd,#pb .c.nt .hd{display:none}
+.zc.fa .zart{min-height:min(52vh,360px)}
 </style></head><body><div id="amb1" class="amb"></div><div id="amb0" class="amb"></div>
-<div id="vr" style="position:fixed;left:4px;bottom:1px;font-size:8px;color:#8a93a5;z-index:1;pointer-events:none">v101</div><div id="top"><button class="g" data-a="pause" id="mb"></button><div id="xp"></div></div>
+<div id="vr" style="position:fixed;left:4px;bottom:1px;font-size:8px;color:#8a93a5;z-index:1;pointer-events:none">v102</div><div id="top"><button class="g" data-a="pause" id="mb"></button><div id="xp"></div></div>
 <div id="eh" class="hero" data-k="eh"></div>
 <div id="board"><div id="el" class="ln"></div>
 <div id="eb" class="row"></div>
@@ -1103,8 +1107,8 @@ function zoom(k,pv,obj){const c=obj||detail(k);if(!c)return;if(!pv)LPdone=true;
  const colr=c.neu?"#8a93a5":hy?CB[k2][2]:EL[els[0]][2],icon=c.ico||(!isL&&!isSp&&CE[c.name])||(c.neu?c.ic:hy?CB[k2][1]:EL[els[0]][1]);
  const ty=r>=4&&!isL?tr(isSp?"Rituel légendaire":"Créature légendaire"):isL?tr("Énergie"):isSp?(c.neu?tr("Neutre"):c.hyb?tr("Sort hybride"):tr("Sort")):c.fus?tr("Créature de fusion"):(hy?tr("Créature hybride"):tr("Créature"));
  let tx="";if(isL)tx=c.dbl?tr("Donne chaque tour 1 énergie {0} + 1 énergie {1}.",EL[els[0]][1]+" "+tr(EL[els[0]][0]).toLowerCase(),EL[els[1]][1]+" "+tr(EL[els[1]][0]).toLowerCase()):tr("Donne chaque tour 1 énergie {0}.",EL[els[0]][1]+" "+tr(EL[els[0]][0]).toLowerCase());if(isL)tx+="<br><small>♻️ "+tr("Recyclage : avec 5 énergies en jeu, tu peux la défausser pour piocher 1 carte.")+"</small>";else if(isSp)tx=tr(c.txt||c.sx||"");else if(c.ab&&ABS[c.ab]&&!(hy&&CB[k2][4]==c.ab))tx=tr(ABS[c.ab]);else if(hy)tx=tr(CB[k2][3]);else tx=c.mo?tr(c.txt):c.ab&&ABS[c.ab]?tr(ABS[c.ab]):"";
- if(c.kw&&!c.mo)tx=[ABS[c.kw],c.ab&&ABS[c.ab]].filter(Boolean).map(x=>tr(x)).join("<br>");if(c.dg)tx+="<br>"+tr(ABS[c.dg]||"");if(c.sh)tx+="<br>🛡️ "+tr("Bouclier encore actif");
- if(c.tyd)tx+="<br><small>"+c.tyd+"</small>";
+ if(c.kw&&!c.mo)tx=[ABS[c.kw],c.ab&&ABS[c.ab]].filter(Boolean).map(x=>tr(x)).join("<br>");const fa=!isL&&!isSp&&!c.fus&&!String(tx).trim();if(c.dg)tx+="<br>"+tr(ABS[c.dg]||"");if(c.sh)tx+="<br>🛡️ "+tr("Bouclier encore actif");
+ if(c.tyd&&!fa)tx+="<br><small>"+c.tyd+"</small>";
  if(c.mh&&c.h<c.mh)tx+="<span class='zhp'><i style='width:"+Math.max(4,Math.round(c.h/c.mh*100))+"%;background:"+(c.h/c.mh>.6?"var(--ok)":c.h/c.mh>.3?"#e0a030":"var(--bad)")+"'></i></span><b>❤ "+tr("{0} PV sur {1}",c.h,c.mh)+"</b>";
  if(c.fz)tx+="<br>❄️ "+tr("Gelée : saute son prochain tour");
  if(c.bln)tx+="<br>🙈 "+tr("Aveuglée : −{0} attaque jusqu’à la fin de son prochain tour",c.bln);
@@ -1112,7 +1116,7 @@ function zoom(k,pv,obj){const c=obj||detail(k);if(!c)return;if(!pv)LPdone=true;
  if(c.fus)tx+="<br><small>"+tr("Naît de la fusion de 2 créatures de ta main ({0} + {1}) : attaque et PV = somme des deux − 1.",EL[els[0]][1],EL[els[1]][1])+"</small>";
  if(k&&k.slice(0,2)=="dk"&&lkOf(k.slice(2)))tx+="<br>🔒 "+tr("Se débloque au niveau {0} de cet élément.",lkOf(k.slice(2)));
  const co=c.pc?costTxt(c.pc):(isL||typeof c.id=="number"||(c.cost==null&&!c.cc))?"":costTxt(costOf(c)),f=ART[slug(c.name)],dm=c.mh&&c.h<c.mh;
- let h0="<div class='zc' style='--c:"+colr+";--r:"+(r>=4?RC[4]:"rgba(0,0,0,.45)")+"'>"+(co?"<b class='cost'>"+co+"</b>":"")+"<span class='zn'>"+tr(c.name)+"</span><span class='zart'>"+icon+(f?"<img src='art/"+f+"' alt=''>":"")+"</span><span class='zty'>"+ty+(els.length?" · "+els.map(e=>EL[e][1]+" "+tr(EL[e][0])).join(" + "):"")+"</span><span class='ztx'>"+tx+"</span>"+""+(c.a!=null&&!isSp?"<b class='ga'>"+c.a+"</b><b class='gh"+(dm?" dm":"")+"'>"+c.h+"</b>":"")+"</div><p class='bt'><button data-a='zclose'>"+tr("Fermer")+"</button></p>";if(pv){$("pv").innerHTML=h0.slice(0,h0.indexOf("<p class='bt'>"));$("pv").style.display="block";return}$("ov").className="";$("ovb").innerHTML=h0;$("ov").style.display="flex"}
+ let h0="<div class='zc"+(fa?" fa":"")+"' style='--c:"+colr+";--r:"+(r>=4?RC[4]:"rgba(0,0,0,.45)")+"'>"+(co?"<b class='cost'>"+co+"</b>":"")+"<span class='zn'>"+tr(c.name)+"</span><span class='zart'>"+icon+(f?"<img src='art/"+f+"' alt=''>":"")+"</span><span class='zty'>"+ty+(els.length?" · "+els.map(e=>EL[e][1]+" "+tr(EL[e][0])).join(" + "):"")+"</span>"+(fa&&!String(tx).replace(/^(<br>)+/,"").trim()?"":"<span class='ztx'>"+tx+"</span>")+(c.a!=null&&!isSp?"<b class='ga'>"+c.a+"</b><b class='gh"+(dm?" dm":"")+"'>"+c.h+"</b>":"")+"</div><p class='bt'><button data-a='zclose'>"+tr("Fermer")+"</button></p>";if(pv){$("pv").innerHTML=h0.slice(0,h0.indexOf("<p class='bt'>"));$("pv").style.display="block";return}$("ov").className="";$("ovb").innerHTML=h0;$("ov").style.display="flex"}
 function sideR(){if(!G)return;const me=G.p[0];
  let b="<small class='phl'>"+(G.turn?"🤖 "+tr("Tour adverse"):G.phase==1?"⚔️ "+tr("Phase d’attaque"):"🃏 "+tr(G.phase==2?"Phase principale 2":"Phase principale"))+"</small>";
  const wide=!!(G.block||(G.decl&&G.decl.size&&!G.turn));
