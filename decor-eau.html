@@ -33,12 +33,12 @@ svg{position:absolute;left:0;width:100%;display:block}
 .TF:not(.a1) .g-burnt,
 .f1:not(.t1):not(.e1) .g-ash,
 .a1:not(.t1):not(.f1):not(.e1) .g-mist,
-.t2:not(.a1) .r-hill,.t3:not(.a1) .r-mount,
+.t2:not(.a1):not(.e1) .r-hill,.t3:not(.a1):not(.e1) .r-mount,
 .TA.t2 .r-dune,.TA.t3 .r-dune2,
 .a3:not(.t1) .r-peaks,
 .TF:not(.a1) .cracks{opacity:1}
 .bolt,.flash{transition:none!important}
-.t2:not(.a1) .r-hill,.t3:not(.a1) .r-mount,.TA.t2 .r-dune,.TA.t3 .r-dune2,.a3:not(.t1) .r-peaks{transform:none}
+.t2:not(.a1):not(.e1) .r-hill,.t3:not(.a1):not(.e1) .r-mount,.TA.t2 .r-dune,.TA.t3 .r-dune2,.a3:not(.t1) .r-peaks{transform:none}
 .f1:not(.a1):not(.e1) .em.k1,.f2:not(.a1):not(.e1) .em.k2,.f3:not(.a1):not(.e1) .em.k3,
 .a1:not(.EA) .cl.k1,.a2:not(.EA) .cl.k2,.a3:not(.EA) .cl.k3,
 .a2:not(.t1):not(.e1) .wd,.TA .sd.k1,.TA.a2 .sd.k2,.TA.a3 .sd.k3,.TA.a3 .sw,
@@ -50,19 +50,19 @@ svg{position:absolute;left:0;width:100%;display:block}
 .e1:not(.t1):not(.f1):not(.a1) .sk-lake,.EF .sk-steam,.EA .sk-frost,.ET .sk-marsh,
 .e1:not(.t1):not(.f1):not(.a1) .g-lake,.e2:not(.t1):not(.f1):not(.a1) .g-lake2,.e3:not(.t1):not(.f1):not(.a1) .g-lake3,
 .EF .g-hot,.EA .g-ice,.ET .g-marsh,.ET.e2 .reeds,
-.e2:not(.t1):not(.f1):not(.a1) .r-shore,.EA.e2 .r-icepk,.ET.t2 .r-hill{opacity:1}
-.e2:not(.t1):not(.f1):not(.a1) .r-shore,.EA.e2 .r-icepk{transform:none}
+.e2:not(.t1):not(.f1):not(.a1) .r-shore,.EA.e2 .r-icepk,.ET .r-forest{opacity:1}
+.e2:not(.t1):not(.f1):not(.a1) .r-shore,.EA.e2 .r-icepk,.ET .r-forest{transform:none}
 .e1:not(.f1):not(.a1):not(.t1) .rp.k1,.e2:not(.f1):not(.a1):not(.t1) .rp.k2,.e3:not(.f1):not(.a1):not(.t1) .rp.k3,
-.e1:not(.f1):not(.a1) .bu.k1,.e2:not(.f1):not(.a1) .bu.k2,.e3:not(.f1):not(.a1) .bu.k3,
-.EF .st.k1,.EF.L3e .st.k2,.EF .mi,.EA .mi,.ET .mi.k1,
+.e1:not(.f1):not(.a1):not(.t1) .bu.k1,.e2:not(.f1):not(.a1):not(.t1) .bu.k2,.e3:not(.f1):not(.a1):not(.t1) .bu.k3,
+.EF .st.k1,.EF.L3e .st.k2,.EF .mi.k1,.EF.L3e .mi.k2,.EA .mi,.ET .mi.k1,
 .EA .sn.k1,.EA.a2 .sn.k2,.EA.L3e .sn.k3,
-.ET .mb,.ET.L3e .fl,.EF.L3e .gy{opacity:1}
+.ET .lf,.ET.L3e .fl{opacity:1}
 i.rp>b{width:70px;height:16px;margin-left:-35px;border-radius:50%;border:2px solid rgba(160,215,255,.5);animation:ripple ease-out infinite}
 i.bu>b{width:7px;height:7px;border-radius:50%;border:1.5px solid rgba(190,230,255,.65);animation:rise linear infinite}
-i.st>b{width:50px;height:50px;margin-left:-25px;border-radius:50%;background:radial-gradient(circle,rgba(240,248,255,.5),transparent 68%);animation:smoke ease-out infinite}
+i.st>b{width:90px;height:70px;margin-left:-45px;border-radius:50%;background:radial-gradient(ellipse,rgba(240,248,255,.32),transparent 68%);animation:smoke ease-out infinite}
 i.mi>b{width:260px;height:90px;margin-left:-130px;border-radius:50%;background:radial-gradient(ellipse,var(--c,rgba(230,240,255,.28)),transparent 70%);animation:sway ease-in-out infinite alternate}
 i.sn>b{width:4px;height:4px;border-radius:50%;background:#f4fbff;box-shadow:0 0 3px #fff;animation:fall linear infinite}
-i.mb>b{width:9px;height:9px;border-radius:50%;border:2px solid rgba(160,150,90,.7);animation:rise ease-in infinite}
+i.lf>b{width:7px;height:4px;border-radius:60% 0;background:#6aa84a;animation:fall linear infinite}i.mb>b{width:9px;height:9px;border-radius:50%;border:2px solid rgba(160,150,90,.7);animation:rise ease-in infinite}
 i.fl>b{width:3px;height:3px;border-radius:50%;background:#e9ff8a;box-shadow:0 0 6px 2px #c9ff5a88;animation:float ease-in-out infinite}
 i.gy>b{width:26px;margin-left:-13px;height:60%;bottom:calc(var(--gh) - 4%);transform-origin:bottom;border-radius:50% 50% 8px 8px/30% 30% 8px 8px;background:linear-gradient(0deg,rgba(255,255,255,.95),rgba(220,240,255,.7) 60%,transparent);box-shadow:0 0 18px 6px rgba(220,240,255,.35);animation:geyser ease-out infinite}
 .waves{width:200%!important;animation:waves linear infinite}
@@ -127,9 +127,9 @@ button.t{font-size:12px;padding:9px 0}
 <div id="ui">
   <div class="row"><b>Adversaire</b><button data-p="1" data-e="terre">🪨</button><button data-p="1" data-e="air">☁️</button><button data-p="1" data-e="feu">🔥</button><button data-p="1" data-e="eau">💧</button><span class="cnt" id="n1"></span><button class="t" data-p="1" data-e="x">↺</button></div>
   <div class="row"><b>Toi</b><button data-p="0" data-e="terre">🪨</button><button data-p="0" data-e="air">☁️</button><button data-p="0" data-e="feu">🔥</button><button data-p="0" data-e="eau">💧</button><span class="cnt" id="n0"></span><button class="t" data-p="0" data-e="x">↺</button></div>
-  <div class="row"><button class="t" id="lac">▶ Lac</button><button class="t" id="vap">▶ Vapeur</button><button class="t" id="giv">▶ Givre</button><button class="t" id="mar">▶ Marais</button><button class="t" id="cards">Cartes</button></div>
+  <div class="row"><button class="t" id="lac">▶ Lac</button><button class="t" id="vap">▶ Vapeur</button><button class="t" id="giv">▶ Givre</button><button class="t" id="mar">▶ Forêt</button><button class="t" id="cards">Cartes</button></div>
 </div>
-<div id="vr">démo eau 1</div>
+<div id="vr">démo eau 2</div>
 <script>
 "use strict";
 const $=id=>document.getElementById(id);
@@ -157,7 +157,7 @@ function build(el){el.innerHTML=
  div("sk sk-lake","background:linear-gradient(0deg,rgba(30,110,190,.42),rgba(20,60,110,.18) 55%,transparent)")+
  div("sk sk-steam","background:linear-gradient(0deg,rgba(150,170,190,.4),rgba(90,100,120,.25) 55%,rgba(60,60,80,.1))")+
  div("sk sk-frost","background:linear-gradient(0deg,rgba(180,215,240,.42),rgba(110,140,180,.2) 55%,transparent)")+
- div("sk sk-marsh","background:linear-gradient(0deg,rgba(50,80,40,.45),rgba(30,45,30,.2) 55%,transparent)")+
+ div("sk sk-marsh","background:linear-gradient(0deg,rgba(40,90,60,.45),rgba(25,55,45,.22) 55%,transparent)")+
  "<div class='L flash' style='animation-duration:6.5s;animation-delay:-1s'></div>"+
  // reliefs (arrière)
  svg("rel r-peaks","<path d='"+peaks(240,170,4)+"' fill='#3c4c66'/>")+
@@ -169,16 +169,19 @@ function build(el){el.innerHTML=
  [[140,6.5,1],[290,9,4]].map(([x,d,dl])=>"<svg class='L bolt' viewBox='0 0 400 300' preserveAspectRatio='none' style='top:0;height:70%;animation-duration:"+d+"s;animation-delay:-"+dl+"s'><path d='M"+x+",0 L"+(x-14)+",80 L"+(x+6)+",86 L"+(x-18)+",180 L"+(x+4)+",186 L"+(x-10)+",300' stroke='#eef3ff' stroke-width='3' fill='none' style='filter:drop-shadow(0 0 6px #9db8ff)'/></svg>").join("")+
  // nuages
  "<div class='fx'>"+P("cl",9,i=>"top:"+F(R(2,48))+"%;--s:"+F(R(.7,1.5),2)+";"+dur(35,70))+"</div>"+
+ svg("rel r-forest","<path d='M0,300 L0,250 "+Array.from({length:26},(_,i)=>{const x=i*16+R(-3,3),h=R(40,95);return"L"+F(x)+",250 L"+F(x+8)+","+F(250-h)+" L"+F(x+16)+",250 "}).join("")+"L400,300Z' fill='#1d3a2c'/><path d='M0,300 L0,268 "+Array.from({length:20},(_,i)=>{const x=i*21+R(-4,4),h=R(30,70);return"L"+F(x)+",268 L"+F(x+10)+","+F(268-h)+" L"+F(x+21)+",268 "}).join("")+"L400,300Z' fill='#16302a'/>")+
  svg("rel r-shore","<path d='"+hills(250,30,1.6,2)+"' fill='#1d3a52'/>")+
  svg("rel r-icepk","<path d='"+peaks(240,150,5)+"' fill='#8fb0cc'/><path d='"+peaks(260,80,7)+"' fill='#b8d4ea' opacity='.8'/>")+
  // sols
  wsvg("g-lake",0,0,22,"<path d='"+wavePath(40,8,100)+"' fill='#0f4475'/>")+
  wsvg("g-lake2",0,0,14,"<path d='"+wavePath(110,10,80)+"' fill='#135894'/>",1)+
  wsvg("g-lake3",0,0,9,"<path d='"+wavePath(190,12,120)+"' fill='#1a6cb0'/>")+
- svg("gnd g-hot","<path d='"+hills(50,6,3,1)+"' fill='#1b3a4c'/>"+[60,200,330].map((x,i)=>"<ellipse cx='"+x+"' cy='190' rx='34' ry='16' fill='#3a2c28'/><ellipse cx='"+x+"' cy='186' rx='18' ry='6' fill='#ff8a3a' opacity='.7' class='pulse' style='animation-duration:"+(2+i*.6)+"s'/>").join(""))+
+ svg("gnd g-hot","<path d='"+hills(50,8,2.5,1)+"' fill='#3a3230'/><path d='"+hills(150,6,3,2)+"' fill='#2e2826'/>"+[60,200,330].map((x,i)=>"<ellipse cx='"+x+"' cy='170' rx='52' ry='20' fill='#5a4a44'/><ellipse cx='"+x+"' cy='168' rx='44' ry='15' fill='#2f8aa0'/><ellipse cx='"+x+"' cy='166' rx='30' ry='8' fill='#8fe0e8' opacity='.55' class='pulse' style='animation-duration:"+(3+i*.7)+"s'/>").join(""))+
  svg("gnd g-ice","<path d='"+hills(50,10,2,1)+"' fill='#a8cce6'/><path d='"+hills(150,8,3,2)+"' fill='#d6ecfa'/>"+[[40,140],[120,120],[250,150],[340,130]].map(([x,y])=>"<polygon points='"+[x-8,y,x,y-60,x+8,y].join(",")+"' fill='#eef9ff' opacity='.85'/><polygon points='"+[x+6,y,x+16,y-34,x+22,y].join(",")+"' fill='#c4e6ff' opacity='.8'/>").join(""))+
- svg("gnd g-marsh","<path d='"+hills(50,10,2.5,2)+"' fill='#2a3a22'/><path d='"+hills(140,5,4,1)+"' fill='#304a2a'/><path d='"+hills(220,4,3,3)+"' fill='#3a4a26' opacity='.8'/>")+
- "<svg class='L reeds' viewBox='0 0 400 300' preserveAspectRatio='none' style='top:auto;bottom:0;height:calc(var(--gh) + 18%)'>"+Array.from({length:16},(_,i)=>{const x=8+i*25+R(-8,8),h=R(80,160);return"<g style='animation-duration:"+F(R(3,6))+"s'><path d='M"+F(x)+",300 Q"+F(x+R(-6,6))+","+F(300-h/2)+" "+F(x+R(-10,10))+","+F(300-h)+"' stroke='#4a6a2e' stroke-width='3' fill='none'/><ellipse cx='"+F(x)+"' cy='"+F(300-h*.86)+"' rx='3.5' ry='11' fill='#5a3a1c'/></g>"}).join("")+"</svg>"+
+ svg("gnd g-marsh","<path d='"+hills(40,8,2,2)+"' fill='#24402a'/><path d='"+hills(130,6,3,1)+"' fill='#2c4c2e'/><path d='"+hills(210,4,4,3)+"' fill='#335a32'/>"+Array.from({length:16},()=>{const x=R(0,400),y=R(150,290);return"<ellipse cx='"+F(x)+"' cy='"+F(y)+"' rx='"+F(R(6,14))+"' ry='"+F(R(3,6))+"' fill='#3f6e36' opacity='.8'/>"}).join(""))+
+ "<svg class='L reeds' viewBox='0 0 400 300' preserveAspectRatio='none' style='top:auto;bottom:0;height:calc(var(--gh) + 46%)'>"+[[22,1,.9],[70,0,.7],[330,0,.75],[380,1,1],[300,1,.55],[110,1,.5]].map(([x,k,sc])=>{const h=230*sc,y=300;return"<g style='animation-duration:"+F(R(5,8))+"s'>"+(k?
+  "<rect x='"+F(x-4*sc)+"' y='"+F(y-h*.45)+"' width='"+F(8*sc)+"' height='"+F(h*.45)+"' fill='#3a2a1c'/>"+[[0,-.62,.32],[-.2,-.5,.26],[.2,-.5,.26],[0,-.8,.24]].map(([dx,dy,r])=>"<circle cx='"+F(x+dx*h*.6)+"' cy='"+F(y+dy*h)+"' r='"+F(r*h*.6)+"' fill='#2f6a3a'/><circle cx='"+F(x+dx*h*.6-r*h*.15)+"' cy='"+F(y+dy*h-r*h*.15)+"' r='"+F(r*h*.35)+"' fill='#4a8a46' opacity='.7'/>").join(""):
+  "<rect x='"+F(x-3*sc)+"' y='"+F(y-h*.2)+"' width='"+F(6*sc)+"' height='"+F(h*.2)+"' fill='#3a2a1c'/>"+[0,1,2,3].map(j=>{const w=(70-j*14)*sc,yb=y-h*.15-j*h*.2;return"<polygon points='"+F(x-w/2)+","+F(yb)+" "+F(x)+","+F(yb-h*.32)+" "+F(x+w/2)+","+F(yb)+"' fill='"+(j%2?"#24563a":"#1e4a32")+"'/>"}).join(""))+"</g>"}).join("")+"</svg>"+
  svg("gnd g-soil","<path d='"+hills(60,8,3,2)+"' fill='#4f3d26'/><path d='"+hills(140,6,5,1)+"' fill='#3e2f1d'/>"+Array.from({length:14},()=>{const x=R(0,400),y=R(90,280),r=R(3,9);return"<ellipse cx='"+F(x)+"' cy='"+F(y)+"' rx='"+F(r*1.5)+"' ry='"+F(r)+"' fill='#6b5638'/>"}).join(""))+
  svg("gnd g-sand","<path d='"+hills(40,10,2,2)+"' fill='#b07e44'/><path d='"+hills(150,8,3,3)+"' fill='#c08d50'/>"+Array.from({length:6},(_,i)=>"<path d='M"+F(R(0,330))+","+F(R(190,280))+" q20,-6 40,0 t40,0' stroke='#e8c07a' stroke-width='2' fill='none' opacity='.6'/>").join(""))+
  svg("gnd g-burnt","<path d='"+hills(60,8,3,2)+"' fill='#2a160e'/>")+
@@ -195,17 +198,16 @@ function build(el){el.innerHTML=
  P("sd long",10,i=>"top:"+F(R(40,95))+"%;--o:.6;"+dur(1.8,3.2),i=>i<4?2:3)+
  P("rp",6,i=>"left:"+F(R(10,90))+"%;top:"+F(R(74,96))+"%;"+dur(4,7))+
  P("bu",10,i=>"left:"+F(R(0,100))+"%;bottom:"+F(R(-3,20))+"%;--dx:"+F(R(-15,15),0)+"px;--h:"+F(R(90,200),0)+"px;"+dur(6,11))+
- P("st",12,i=>"left:"+F([15,50,82][i%3]+R(-5,5))+"%;bottom:calc(var(--gh) - 8%);--h:"+F(R(120,220),0)+"px;--dx:"+F(R(-25,25),0)+"px;"+dur(3,6),i=>i<6?1:2)+
+ P("st",18,i=>"left:"+F([15,50,82][i%3]+R(-6,6))+"%;bottom:calc(var(--gh) - 10%);--h:"+F(R(90,200),0)+"px;--dx:"+F(R(-35,35),0)+"px;"+dur(5,9),i=>i<9?1:2)+
  P("mi",7,i=>"left:"+F(R(0,100))+"%;top:"+F(R(15,85))+"%;--dx:"+F(R(-60,60),0)+"px;"+dur(8,14),i=>i<4?1:2)+
  P("sn",24,i=>{const w=F(R(2,5));return"left:"+F(R(0,105))+"%;top:-3%;--h:"+F(R(250,420),0)+"px;--dx:"+F(R(-40,10),0)+"px;width:"+w+"px;height:"+w+"px;"+dur(6,12)})+
- P("mb",9,i=>"left:"+F(R(0,100))+"%;bottom:"+F(R(2,20))+"%;--h:"+F(R(10,30),0)+"px;--dx:0px;"+dur(3,6),()=>1)+
+ P("lf",10,i=>"left:"+F(R(0,100))+"%;top:-3%;--h:"+F(R(250,400),0)+"px;--dx:"+F(R(-60,60),0)+"px;"+dur(8,14),()=>1)+
  P("fl",9,i=>"left:"+F(R(5,95))+"%;top:"+F(R(35,80))+"%;--dx:"+F(R(-30,30),0)+"px;"+dur(3,6),()=>1)+
- P("gy",3,i=>"left:"+[18,50,82][i]+"%;animation-duration:"+(7+i*1.7)+"s;animation-delay:-"+(i*2.3)+"s",()=>1)+
  P("sw",4,i=>"left:"+F(R(0,55))+"%;bottom:"+F(R(10,35))+"%;--dx:"+F(R(100,200),0)+"px;"+dur(4,7),()=>3)+
  "</div>"}
 /* ---------- état ---------- */
 const st=[{},{}],pairs=[new Set(),new Set()];
-const FN={TA:"Fusion : désert",AF:"Fusion : orage",TF:"Fusion : terre brûlée",EF:"Fusion : vapeur",EA:"Fusion : givre",ET:"Fusion : marais"};
+const FN={TA:"Fusion : désert",AF:"Fusion : orage",TF:"Fusion : terre brûlée",EF:"Fusion : vapeur",EA:"Fusion : givre",ET:"Fusion : forêt"};
 function draw(i,eL){const c=st[i],el=$("s"+i),cl=["side"];
  ["terre","air","feu","eau"].forEach(k=>{for(let j=1;j<=(c[k]||0)&&j<=4;j++)cl.push(k[0]+j)});
  const t=c.terre||0,a=c.air||0,f=c.feu||0,e=c.eau||0,now=new Set();if(e&&f)now.add("EF");if(e&&a)now.add("EA");if(e&&t)now.add("ET");if(e>=1&&e+t+a+f>=3)cl.push("L3e");
