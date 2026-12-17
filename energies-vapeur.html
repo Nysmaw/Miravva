@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Élémentia · Vapeur</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:linear-gradient(180deg,#0b0e18,#151a2a);color:#eef;font-family:system-ui,-apple-system,sans-serif;padding:14px 10px 30px}
+h1{font:700 20px Georgia,serif;color:#ffe9b0;text-align:center;margin:4px 0}
+p.s{text-align:center;font-size:12px;color:#aab3d4;margin-bottom:12px}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:14px 10px}
+.it{text-align:center;font-size:12px;color:#dfe6ff}.it small{display:block;color:#aab3d4;font-size:11px;margin-top:2px}
+.c{width:74%;margin:0 auto 6px;aspect-ratio:5/7;border-radius:9px;border:2px solid #f1dfae;position:relative;overflow:hidden;box-shadow:0 3px 8px #0009}
+.c svg{position:absolute;left:16%;top:22%;width:68%;filter:drop-shadow(0 2px 3px #0008);z-index:2}
+.v1{background:linear-gradient(180deg,#d2462f 0%,#7a3a8c 50%,#2a6fc9 100%)}
+.v2{background:radial-gradient(ellipse at 20% 10%,#e2533b 0,transparent 55%),radial-gradient(ellipse at 80% 95%,#2f7fe0 0,transparent 58%),#4b2c63}
+.v3{background:radial-gradient(ellipse at 50% 40%,#e9ecf2 0,#b8bfcc 45%,#7d8596 100%);box-shadow:inset 0 10px 18px -6px #e5533d,inset 0 -10px 18px -6px #3b8fe0,0 3px 8px #0009}
+.v3 svg path{stroke:#fff}
+.v4{background:linear-gradient(180deg,#d6452f,#a33a4f 40%,#4a4fa8 60%,#2a6fc9);}
+.v4:after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,rgba(255,255,255,.45),transparent 60%),repeating-linear-gradient(170deg,rgba(255,255,255,.08) 0 6px,transparent 6px 14px)}
+.v5{border:3px solid transparent;background:radial-gradient(circle at 50% 38%,#4a4258,#211c2c 85%) padding-box,linear-gradient(180deg,#ff6a3d,#7a3a8c,#3aa6ff) border-box}
+.v6{background:linear-gradient(90deg,#c9402c 0%,#c9402c 46%,#2f6fc4 54%,#2f6fc4 100%)}
+.v6:after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,rgba(255,255,255,.55),rgba(255,255,255,.12) 45%,transparent 70%)}
+</style></head><body>
+<h1>Vapeur · Feu + Eau</h1>
+<p class="s">Six façons de montrer rouge et bleu ensemble sans un simple violet.</p>
+<div class="g" id="g"></div>
+<script>
+const ENS={feu:"M50,14 L88,82 L12,82Z",eau:"M12,18 L88,18 L50,86Z"};
+const sym="<svg viewBox='0 0 100 100'>"+["feu","eau"].map(e=>"<path d='"+ENS[e]+"' fill='none' stroke='#f7f9ff' stroke-width='8' stroke-linejoin='round' stroke-linecap='round'/>").join("")+"</svg>";
+const L=[["v1","1 · Fondu vertical","rouge en haut, bleu en bas"],["v2","2 · Deux lueurs","feu en haut, eau en bas, fond sombre"],["v3","3 · Nuage de vapeur","fond gris perle, bords rouge et bleu"],["v4","4 · Fondu + vapeur","fondu doux, voile de brume"],["v5","5 · Cadre bicolore","fond sombre, bordure rouge → bleu"],["v6","6 · Moitié / moitié","gauche rouge, droite bleue, lumière au centre"]];
+document.getElementById("g").innerHTML=L.map(([c,t,s])=>`<div class="it"><div class="c ${c}">${sym}</div>${t}<small>${s}</small></div>`).join("");
+</script>
+</body></html>
