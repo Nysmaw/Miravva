@@ -566,7 +566,7 @@ html.dvoff .amb .dv-fx{display:none}html.dvoff .amb *{animation:none!important;t
 .esy svg{width:62%;max-height:80%;height:auto}.esy svg+svg,.esy svg:nth-child(2){width:42%}.esy svg:first-child:nth-last-child(2){width:42%}
 .zc .zart .esy svg{width:46%}.zc .zart .esy svg:first-child:nth-last-child(2),.zc .zart .esy svg:nth-child(2){width:34%}
 </style></head><body><div id="amb1" class="amb"></div><div id="amb0" class="amb"></div>
-<div id="vr" style="position:fixed;left:4px;bottom:1px;font-size:8px;color:#8a93a5;z-index:1;pointer-events:none">v117</div><div id="top"><button class="g" data-a="pause" id="mb"></button><div id="xp"></div></div>
+<div id="vr" style="position:fixed;left:4px;bottom:1px;font-size:8px;color:#8a93a5;z-index:1;pointer-events:none">v118</div><div id="top"><button class="g" data-a="pause" id="mb"></button><div id="xp"></div></div>
 <div id="eh" class="hero" data-k="eh"></div>
 <div id="board"><div id="el" class="ln"></div>
 <div id="eb" class="row"></div>
@@ -1154,7 +1154,7 @@ function showDisc(sd){if(!G)return;const L=G.p[sd].disc;$("ov").className="";
 /* ===== plateau vivant : chaque énergie Feu, Air, Terre, Eau ajoute sa couche ; deux éléments fusionnent (désert, orage, terre brûlée, vapeur, givre, forêt). ===== */
 const fitN=()=>{document.querySelectorAll(".c .hd .n").forEach(n=>{if(n.dataset.fw===n.textContent+"|"+n.clientWidth)return;n.style.fontSize="";const w=n.clientWidth;if(!w)return;const b=parseFloat(getComputedStyle(n).fontSize);let f=b;if(n.scrollWidth>w){f=Math.max(b*.5,b*w/n.scrollWidth*.98);n.style.fontSize=f+"px";while(n.scrollWidth>w&&f>b*.5){f-=.25;n.style.fontSize=f+"px"}}n.dataset.fw=n.textContent+"|"+n.clientWidth})};
 let fitQ=0;new MutationObserver(()=>{if(fitQ)return;fitQ=requestAnimationFrame(()=>{fitQ=0;try{fitN()}catch(e){}})}).observe(document.documentElement,{childList:true,subtree:true});addEventListener("resize",()=>requestAnimationFrame(fitN));
-const fmCost=id=>{const p=String(id).split(":"),src=p[0]=="ty"?"ele":p[0]=="fm"?p[1]:null,t=p[0]=="ty"?p[1]:p[2],n=src&&cardById("n:"+src),T=TYP[t];if(!n||!T)return"";const k=n.cost||0;if(!T.k)return costTxt({[t]:k});const mi=T.els.find(e=>e!=T.maj);return costTxt(k>=3?{[T.maj]:k-1,[mi]:1}:{[T.maj]:k})};
+const fmCost=id=>{const p=String(id).split(":"),src=p[0]=="ty"?"ele":p[0]=="fm"?p[1]:null,t=p[0]=="ty"?p[1]:p[2],n=src&&cardById("n:"+src),T=TYP[t];if(!n||!T)return"";const k=n.cost||0;const o=T.k?{[T.maj]:1,[T.els.find(e=>e!=T.maj)]:1}:{[t]:1},r=k-Object.keys(o).length;if(r>0)o.any=r;return costTxt(o)};
 const ENS={feu:"M50,14 L88,82 L12,82Z",eau:"M12,18 L88,18 L50,86Z",air:"M50,14 L88,82 L12,82Z M22,56 H78",terre:"M12,18 L88,18 L50,86Z M22,44 H78"};
 const DBK={feu:"#ff6a3d",eau:"#3aa6ff",terre:"#b5793f",air:"#e9f1fa"},DBO=["feu","eau","terre","air"],DBM={"eau+feu":"#b66ad6","feu+terre":"#d8502c","air+feu":"#ffd60a","eau+terre":"#7ea548","air+eau":"#97dcf7","air+terre":"#c9a15a"},DBN={"eau+feu":"#7a3a8c","feu+terre":"#8a3018","air+feu":"#ffd000","eau+terre":"#46602a","air+eau":"#4f9cc0","air+terre":"#a8823f"};
 const dblSt=els=>{if(!els||els.length<2||els[0]==els[1])return"";const o=[...els].sort((x,y)=>DBO.indexOf(x)-DBO.indexOf(y));return";--x:"+DBK[o[0]]+";--y:"+DBK[o[1]]+";--m:"+(DBM[[...els].sort().join("+")]||"#fff")+";--n:"+(DBN[[...els].sort().join("+")]||"#4a4258")+([...els].sort().join("+")=="air+feu"?";--k1:75%;--k2:40%":"")};
