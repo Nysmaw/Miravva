@@ -552,6 +552,9 @@ html.dvoff .amb .dv-fx{display:none}html.dvoff .amb *{animation:none!important;t
 #ov .zc.dbl,#pv .zc.dbl{border-color:transparent;background:radial-gradient(circle at 50% 38%,#4a4258,#211c2c 85%) padding-box,linear-gradient(180deg,var(--x),var(--y)) border-box;box-shadow:0 0 14px rgba(0,0,0,.5)}
 .zc.dbl .zart{background:none}
 #ov .zc.dbl,#pv .zc.dbl,.zc.dbl .zn,.zc.dbl .ztx{color:#f3eefc!important}.zc.dbl .zty{color:#c9c2da!important}.zc.dbl .zn,.zc.dbl .ztx{background:rgba(255,255,255,.07)}
+.c.en .ty,.c.en .bx{display:none!important}.c.en .art{flex:1 1 auto!important;display:grid;place-items:center}.c.en .hd{justify-content:center;text-align:center}.c.en .hd .n{text-align:center;flex:1}
+#ov .zc.zen,#pv .zc.zen{background:radial-gradient(circle at 50% 38%,color-mix(in srgb,var(--c) 35%,#fff),color-mix(in srgb,var(--c) 85%,#000) 85%);border-color:#f1dfae;box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--c) 60%,#000),0 0 14px rgba(0,0,0,.45);color:#fff}
+.zc.zen .zart{background:none}.zc.zen .zn{color:#fff;background:rgba(0,0,0,.3)}.zc.zen .zty{color:#eef3ff;text-shadow:0 1px 2px #000a}.zc.zen .ztx{color:#fff;background:rgba(0,0,0,.25)}
 /* énergies en jeu : plus de nom, l'icône suffit */
 .ln .c.en .hd{display:none}.ln .c.en .art{flex:1 1 auto!important}
 
@@ -560,7 +563,7 @@ html.dvoff .amb .dv-fx{display:none}html.dvoff .amb *{animation:none!important;t
 .esy svg{width:62%;max-height:80%;height:auto}.esy svg+svg,.esy svg:nth-child(2){width:42%}.esy svg:first-child:nth-last-child(2){width:42%}
 .zc .zart .esy svg{width:46%}.zc .zart .esy svg:first-child:nth-last-child(2),.zc .zart .esy svg:nth-child(2){width:34%}
 </style></head><body><div id="amb1" class="amb"></div><div id="amb0" class="amb"></div>
-<div id="vr" style="position:fixed;left:4px;bottom:1px;font-size:8px;color:#8a93a5;z-index:1;pointer-events:none">v110</div><div id="top"><button class="g" data-a="pause" id="mb"></button><div id="xp"></div></div>
+<div id="vr" style="position:fixed;left:4px;bottom:1px;font-size:8px;color:#8a93a5;z-index:1;pointer-events:none">v111</div><div id="top"><button class="g" data-a="pause" id="mb"></button><div id="xp"></div></div>
 <div id="eh" class="hero" data-k="eh"></div>
 <div id="board"><div id="el" class="ln"></div>
 <div id="eb" class="row"></div>
@@ -1129,7 +1132,7 @@ function zoom(k,pv,obj){const c=obj||detail(k);if(!c)return;if(!pv)LPdone=true;
  if(c.fus)tx+="<br><small>"+tr("Naît de la fusion de 2 créatures de ta main ({0} + {1}) : attaque et PV = somme des deux − 1.",EL[els[0]][1],EL[els[1]][1])+"</small>";
  if(k&&k.slice(0,2)=="dk"&&lkOf(k.slice(2)))tx+="<br>🔒 "+tr("Se débloque au niveau {0} de cet élément.",lkOf(k.slice(2)));
  const co=c.pc?costTxt(c.pc):(isL||typeof c.id=="number"||(c.cost==null&&!c.cc))?"":costTxt(costOf(c)),f=ART[slug(c.name)],dm=c.mh&&c.h<c.mh;
- let h0="<div class='zc"+(fa?" fa":"")+(isL&&dblSt(els)?" dbl":"")+"' style='--c:"+colr+";--r:"+(r>=4?RC[4]:"rgba(0,0,0,.45)")+(isL?dblSt(els):"")+"'>"+(co?"<b class='cost'>"+co+"</b>":"")+"<span class='zn'>"+tr(c.name)+"</span><span class='zart'>"+icon+(f?"<img src='art/"+f+"' alt=''>":"")+"</span><span class='zty'>"+ty+(els.length?" · "+els.map(e=>EL[e][1]+" "+tr(EL[e][0])).join(" + "):"")+"</span>"+(fa&&!String(tx).replace(/^(<br>)+/,"").trim()?"":"<span class='ztx'>"+tx+"</span>")+(c.a!=null&&!isSp?"<b class='ga'>"+c.a+"</b><b class='gh"+(dm?" dm":"")+"'>"+c.h+"</b>":"")+"</div><p class='bt'><button data-a='zclose'>"+tr("Fermer")+"</button></p>";if(pv){$("pv").innerHTML=h0.slice(0,h0.indexOf("<p class='bt'>"));$("pv").style.display="block";return}$("ov").className="";$("ovb").innerHTML=h0;$("ov").style.display="flex"}
+ let h0="<div class='zc"+(fa?" fa":"")+(isL?(dblSt(els)?" dbl":" zen"):"")+"' style='--c:"+colr+";--r:"+(r>=4?RC[4]:"rgba(0,0,0,.45)")+(isL?dblSt(els):"")+"'>"+(co?"<b class='cost'>"+co+"</b>":"")+"<span class='zn'>"+tr(c.name)+"</span><span class='zart'>"+icon+(f?"<img src='art/"+f+"' alt=''>":"")+"</span><span class='zty'>"+ty+(els.length?" · "+els.map(e=>EL[e][1]+" "+tr(EL[e][0])).join(" + "):"")+"</span>"+(fa&&!String(tx).replace(/^(<br>)+/,"").trim()?"":"<span class='ztx'>"+tx+"</span>")+(c.a!=null&&!isSp?"<b class='ga'>"+c.a+"</b><b class='gh"+(dm?" dm":"")+"'>"+c.h+"</b>":"")+"</div><p class='bt'><button data-a='zclose'>"+tr("Fermer")+"</button></p>";if(pv){$("pv").innerHTML=h0.slice(0,h0.indexOf("<p class='bt'>"));$("pv").style.display="block";return}$("ov").className="";$("ovb").innerHTML=h0;$("ov").style.display="flex"}
 function sideR(){if(!G)return;const me=G.p[0];
  let b="<small class='phl'>"+(G.turn?"🤖 "+tr("Tour adverse"):G.phase==1?"⚔️ "+tr("Phase d’attaque"):"🃏 "+tr(G.phase==2?"Phase principale 2":"Phase principale"))+"</small>";
  const wide=!!(G.block||(G.decl&&G.decl.size&&!G.turn));
