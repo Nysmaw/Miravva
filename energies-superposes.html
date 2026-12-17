@@ -15,7 +15,7 @@ p.s{text-align:center;font-size:12px;color:#aab3d4;margin-bottom:10px}
 </style></head><body>
 <h1>Fusions d'éléments · symboles</h1>
 <p class="s">Les deux symboles posés au même endroit, l'un sur l'autre.</p>
-<div class="hd"><span></span><span>D · Superposés</span><span>E · Superposés en couleur</span><span>F · Emboîtés</span></div>
+<div class="hd"><span></span><span>D · Superposés</span><span>D2 · Pointes alignées</span><span>F · Emboîtés</span></div>
 <div id="g"></div>
 <script>
 const W="#f7f9ff";
@@ -31,11 +31,14 @@ const symc=(e,tf,sw,col,op=1)=>`<path d="${P[e]}" transform="${tf}" fill="none" 
 const A=(a,b)=>sym(a,"translate(16,12) scale(.68)",8)+sym(b,"translate(16,12) scale(.68)",8);
 // B : deux symboles qui se chevauchent en largeur
 // E : même centre, chaque symbole dans la couleur de son élément, fond sombre
-const B=(a,b)=>symc(a,"translate(16,12) scale(.68)",9,L[a])+symc(b,"translate(16,12) scale(.68)",9,L[b],.92);
+const P2={feu:"M50,18 L88,86 L12,86Z",eau:"M12,18 L88,18 L50,86Z",air:"M50,18 L88,86 L12,86Z M22,60 H78",terre:"M12,18 L88,18 L50,86Z M22,44 H78"};
+const sym2=(e,tf,sw)=>`<path d="${P2[e]}" transform="${tf}" fill="none" stroke="${W}" stroke-width="${sw}" stroke-linejoin="round" stroke-linecap="round"/>`;
+// D2 : les deux triangles ont la même hauteur, aucune pointe ne dépasse
+const B=(a,b)=>sym2(a,"translate(16,12) scale(.68)",8)+sym2(b,"translate(16,12) scale(.68)",8);
 // C : l'un au-dessus de l'autre
 // F : un grand symbole, le second plus petit à l'intérieur
 const Cc=(a,b)=>sym(a,"translate(10,6) scale(.8)",7)+sym(b,"translate(35,32) scale(.3)",14);
-const card=(a,b,f)=>`<div class="card" style="background:${f===B?"radial-gradient(circle at 50% 45%,#2a3046,#12151f)":`linear-gradient(135deg,${C[a]},${C[b]})`}"><svg viewBox="0 0 100 140"><g transform="translate(0,20)">${f(a,b)}</g></svg></div>`;
+const card=(a,b,f)=>`<div class="card" style="background:linear-gradient(135deg,${C[a]},${C[b]})"><svg viewBox="0 0 100 140"><g transform="translate(0,20)">${f(a,b)}</g></svg></div>`;
 document.getElementById("g").innerHTML=pairs.map(([a,b,n])=>`<div class="row"><b>${({feu:"🔥",eau:"💧",terre:"🪨",air:"☁️"})[a]} + ${({feu:"🔥",eau:"💧",terre:"🪨",air:"☁️"})[b]}<br><small style="font-weight:400;color:#aab3d4">${n}</small></b>${card(a,b,A)}${card(a,b,B)}${card(a,b,Cc)}</div>`).join("");
 </script>
 </body></html>
