@@ -474,10 +474,12 @@ body::before{background:radial-gradient(ellipse at 50% 45%,transparent 55%,rgba(
 .a1:not(.t1):not(.f1):not(.e1) .dv-g-mist,
 .t2:not(.a1):not(.e1) .dv-r-hill,.t3:not(.a1):not(.e1) .dv-r-mount,
 .TA.t2 .dv-r-dune,.TA.t3 .dv-r-dune2,
-.a3:not(.t1) .dv-r-peaks,
+.a3.f1:not(.t1) .dv-r-peaks,.a3.e1:not(.t1) .dv-r-peaks,
+.a2:not(.t1):not(.f1):not(.e1) .dv-r-ghill,.a3:not(.t1):not(.f1):not(.e1) .dv-r-ghill2,
 .TF:not(.a1) .dv-cracks{opacity:1}
 .dv-bolt,.dv-flash{transition:none!important}
-.t2:not(.a1):not(.e1) .dv-r-hill,.t3:not(.a1):not(.e1) .dv-r-mount,.TA.t2 .dv-r-dune,.TA.t3 .dv-r-dune2,.a3:not(.t1) .dv-r-peaks{transform:none}
+.t2:not(.a1):not(.e1) .dv-r-hill,.t3:not(.a1):not(.e1) .dv-r-mount,.TA.t2 .dv-r-dune,.TA.t3 .dv-r-dune2,.a3.f1:not(.t1) .dv-r-peaks,.a3.e1:not(.t1) .dv-r-peaks,.a2:not(.t1):not(.f1):not(.e1) .dv-r-ghill,.a3:not(.t1):not(.f1):not(.e1) .dv-r-ghill2{transform:none}
+.dv-tuft{transform-box:fill-box;transform-origin:50% 100%;animation:dvtuft ease-in-out infinite}.a2 .dv-tuft{animation-duration:2.2s!important}.a3 .dv-tuft{animation-duration:1.6s!important}@keyframes dvtuft{0%,100%{transform:skewX(0)}50%{transform:skewX(-14deg)}}
 .f1:not(.a1):not(.e1) .dv-em.dv-k1,.f2:not(.a1):not(.e1) .dv-em.dv-k2,.f3:not(.a1):not(.e1) .dv-em.dv-k3,
 .a1:not(.EA) .dv-cl.dv-k1,.a2:not(.EA) .dv-cl.dv-k2,.a3:not(.EA) .dv-cl.dv-k3,
 .a2:not(.t1):not(.e1) .dv-wd,.TA .dv-sd.dv-k1,.TA.a2 .dv-sd.dv-k2,.TA.a3 .dv-sd.dv-k3,.TA.a3 .dv-sw,
@@ -566,7 +568,7 @@ html.dvoff .amb .dv-fx{display:none}html.dvoff .amb *{animation:none!important;t
 .esy svg{width:62%;max-height:80%;height:auto}.esy svg+svg,.esy svg:nth-child(2){width:42%}.esy svg:first-child:nth-last-child(2){width:42%}
 .zc .zart .esy svg{width:46%}.zc .zart .esy svg:first-child:nth-last-child(2),.zc .zart .esy svg:nth-child(2){width:34%}
 </style></head><body><div id="amb1" class="amb"></div><div id="amb0" class="amb"></div>
-<div id="vr" style="position:fixed;left:4px;bottom:1px;font-size:8px;color:#8a93a5;z-index:1;pointer-events:none">v137</div><div id="top"><button class="g" data-a="pause" id="mb"></button><div id="xp"></div></div>
+<div id="vr" style="position:fixed;left:4px;bottom:1px;font-size:8px;color:#8a93a5;z-index:1;pointer-events:none">v138</div><div id="top"><button class="g" data-a="pause" id="mb"></button><div id="xp"></div></div>
 <div id="eh" class="hero" data-k="eh"></div>
 <div id="board"><div id="el" class="ln"></div>
 <div id="eb" class="row"></div>
@@ -1303,6 +1305,8 @@ function build(el){el.innerHTML=
  "<div class='dv-L dv-flash' style='animation-duration:6.5s;animation-delay:-1s'></div>"+
  // reliefs (arrière)
  svg("rel r-peaks","<path d='"+peaks(240,170,4)+"' fill='#3c4c66'/>")+
+ svg("rel r-ghill","<path d='"+hills(200,50,1.6,2)+"' fill='#2f4a32'/><path d='"+hills(240,34,2.4,0.5)+"' fill='#3e5a3a'/>")+
+ svg("rel r-ghill2","<path d='"+hills(170,80,1.3,1)+"' fill='#2a4230'/><path d='"+hills(225,45,2,3)+"' fill='#36523a'/>")+
  svg("rel r-mount","<path d='M0,300 L0,250 L60,180 L95,90 L110,82 L135,120 L190,220 L400,260 L400,300Z' fill='#6a5232'/><path d='M95,90 L110,82 L120,200 L80,240Z' fill='#00000025'/>")+
  svg("rel r-hill","<path d='"+hills(230,40,2.2,1)+"' fill='#4e3d26'/>")+
  svg("rel r-dune2","<path d='M0,300 L0,250 C80,240 150,110 260,70 C280,64 300,72 310,90 C330,140 360,220 400,240 L400,300Z' fill='#c8964e'/><path d='M260,70 C280,64 300,72 310,90 C330,140 360,220 400,240 L400,300 L300,300 C305,220 290,130 260,70Z' fill='#8a5f2c' opacity='.55'/>")+
@@ -1328,7 +1332,7 @@ function build(el){el.innerHTML=
  svg("gnd g-sand","<path d='"+hills(40,10,2,2)+"' fill='#b07e44'/><path d='"+hills(150,8,3,3)+"' fill='#c08d50'/>"+Array.from({length:6},(_,i)=>"<path d='M"+F(R(0,330))+","+F(R(190,280))+" q20,-6 40,0 t40,0' stroke='#e8c07a' stroke-width='2' fill='none' opacity='.6'/>").join(""))+
  svg("gnd g-burnt","<path d='"+hills(60,8,3,2)+"' fill='#2a160e'/>")+
  svg("gnd g-ash","<path d='"+hills(70,6,4,1)+"' fill='#2a1410'/><path d='"+hills(70,6,4,1).replace("M0,300 L","M").replace(" L400,300Z","")+"' fill='none' stroke='#ff6a2a' stroke-width='5' opacity='.5' class='dv-pulse' style='animation-duration:3s'/>")+
- svg("gnd g-mist","<path d='"+hills(80,14,2,1)+"' fill='rgba(225,235,255,.25)'/><path d='"+hills(160,12,3,2)+"' fill='rgba(235,242,255,.3)'/>")+
+ svg("gnd g-mist","<path d='"+hills(40,16,2,1)+"' fill='#4f7a3e'/><path d='"+hills(120,12,2.6,2)+"' fill='#5f8f45'/><path d='"+hills(200,8,3.2,3)+"' fill='#6a9c4a'/>"+Array.from({length:46},()=>{const x=R(0,400),y=R(70,298),k=.5+(y-70)/228*1.3;return"<g class='dv-tuft' style='animation-duration:"+F(R(2.6,4.2))+"s;animation-delay:-"+F(R(0,4))+"s'><path d='M"+F(x)+","+F(y)+" l"+F(-3*k)+","+F(-9*k)+" M"+F(x)+","+F(y)+" l"+F(.5*k)+","+F(-11*k)+" M"+F(x)+","+F(y)+" l"+F(3.5*k)+","+F(-8*k)+"' stroke='#8fbf5a' stroke-width='"+F(1.1*k,2)+"' stroke-linecap='round' fill='none' opacity='.85'/></g>"}).join(""))+
  svg("gnd cracks",[["M20,120 L60,150 L90,140 L130,180",2],["M300,110 L270,150 L285,190 L250,230",2.6],["M160,170 L200,190 L240,185 L260,220 L300,230",3.1],["M330,190 L360,170 L395,180",2.2]].map(([d,t])=>"<path d='"+d+"' stroke='#ff5a00' stroke-width='7' fill='none' opacity='.35' class='dv-pulse' style='animation-duration:"+t+"s'/><path d='"+d+"' stroke='#ffc060' stroke-width='2' fill='none' class='dv-pulse' style='animation-duration:"+t+"s'/>").join(""))+
  // particules
  "<div class='dv-fx'>"+
