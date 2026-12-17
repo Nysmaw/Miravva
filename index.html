@@ -568,7 +568,7 @@ html.dvoff .amb .dv-fx{display:none}html.dvoff .amb *{animation:none!important;t
 .esy svg{width:62%;max-height:80%;height:auto}.esy svg+svg,.esy svg:nth-child(2){width:42%}.esy svg:first-child:nth-last-child(2){width:42%}
 .zc .zart .esy svg{width:46%}.zc .zart .esy svg:first-child:nth-last-child(2),.zc .zart .esy svg:nth-child(2){width:34%}
 </style></head><body><div id="amb1" class="amb"></div><div id="amb0" class="amb"></div>
-<div id="vr" style="position:fixed;left:4px;bottom:1px;font-size:8px;color:#8a93a5;z-index:1;pointer-events:none">v156</div><div id="top"><button class="g" data-a="pause" id="mb"></button><div id="xp"></div></div>
+<div id="vr" style="position:fixed;left:4px;bottom:1px;font-size:8px;color:#8a93a5;z-index:1;pointer-events:none">v157</div><div id="top"><button class="g" data-a="pause" id="mb"></button><div id="xp"></div></div>
 <div id="eh" class="hero" data-k="eh"></div>
 <div id="board"><div id="el" class="ln"></div>
 <div id="eb" class="row"></div>
@@ -1283,7 +1283,7 @@ function rwShow(c0,done){const c={...mini(c0),tyc:c0.tyc,els:c0.els||(c0.el?[c0.
   requestAnimationFrame(fr)}
  requestAnimationFrame(fr)}
 function check(){const a=G.p[0].hp<=0,b=G.p[1].hp<=0;if((a||b)&&!G.over){G.over=true;if(G.tut)tutDone();disc();if(G.mini){miniEnd(!a);return}const w=!a,fp0=fpOk(),n0=SV.ord.length;let up="",mp=G.map;
- if(mp&&w&&SV.ex[mp.e]==mp.i){SV.ex[mp.e]=mp.i+1;saveXp();let up0=0;const nc=newC(mp.e,mp.i);G.rwc=nc&&(cardById(nc.slice(0,2)=="n:"?"fm:"+nc.slice(2)+":"+mp.e:nc)||cardById(nc));const nn=nc?"<b>"+tr(cardById(nc).name)+"</b>":"";["l:"+mp.e,"n:pel","n:pro","n:sag","n:cri"].forEach(x=>SV.sn.add(x));if(nc)SV.sn.add(nc);if(mp.i==18){SV.sn.add("n:tmp");SV.sn.add("n:drg");Object.keys(LK).filter(x=>x.split(":")[1]==mp.e).forEach(x=>SV.sn.add(x))}
+ if(mp&&w&&SV.ex[mp.e]==mp.i){SV.ex[mp.e]=mp.i+1;saveXp();let up0=0;const nc=newC(mp.e,mp.i);G.rwc=nc?cardById(nc.slice(0,2)=="n:"?"fm:"+nc.slice(2)+":"+mp.e:nc)||cardById(nc):G.intro==1?cardById("fm:pel:"+mp.e)||cardById("n:pel"):null;const nn=nc?"<b>"+tr(cardById(nc).name)+"</b>":"";["l:"+mp.e,"n:pel","n:pro","n:sag","n:cri"].forEach(x=>SV.sn.add(x));if(nc)SV.sn.add(nc);if(mp.i==18){SV.sn.add("n:tmp");SV.sn.add("n:drg");Object.keys(LK).filter(x=>x.split(":")[1]==mp.e).forEach(x=>SV.sn.add(x))}
   up=G.intro==1?"<p>📚 "+tr("Tu as appris l’Énergie et le Petit élémentaire.")+"</p>":!nc?"<p>✔ "+tr("Étape réussie !")+"</p>":nc=="n:tmp"?"<p>⛈️ "+tr("Tu as appris la Tempête ! Ton apprentissage est terminé.")+"</p><p>📚 "+tr("Ton deck de 40 cartes est prêt. Tu peux maintenant le modifier avec le bouton « Mon deck » sur la carte. La Tempête t’attend dans ta collection.")+"</p>":(isBoss(mp.i)?"<p>🏆 "+tr("Boss vaincu !")+" ":"<p>🆕 ")+tr("{0} rejoint ton deck",nn)+"</p>";if(up0)up+="<p>⛈️ "+tr("Tempête débloquée pour tes decks !")+"</p>";if(SV.ex[mp.e]==10&&forkOk(mp.e))H.fkq=mp.e;
   if(!fp0&&fpOk())up+="<p>🎉 "+tr("Parties libres et decks débloqués !")+"</p>";if(SV.ex[mp.e]==19)up+="<p>🐉 "+tr("Parcours terminé : tu as atteint le niveau 10 !")+"</p>";if(SV.ex[mp.e]==3)up+="<p>📖 "+tr("Chapitre 1 terminé ! Le chapitre 2 t’attend.")+"</p>";if(SV.ex[mp.e]==10&&n0<4)up+="<p>🌟 "+tr(n0==1||SV.fu?"Un carrefour t’attend sur la carte : continue vers le chapitre 3, ou apprends un nouvel élément.":"Tu peux maintenant apprendre la fusion dans l’Aventure.")+"</p>"}
  if(G.tut==2&&w&&!SV.fu){SV.fu=1;up="<p>⚗️ "+tr("Fusion maîtrisée ! Tu peux maintenant apprendre un nouvel élément.")+"</p>"}
