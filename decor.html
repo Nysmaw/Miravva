@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Élémentia · démo du plateau vivant</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:#0c0f17;color:#eef;font-family:system-ui,-apple-system,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none}
+body{display:flex;flex-direction:column;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+/* fond neutre : nuit brumeuse */
+#table{flex:1;min-height:0;position:relative;display:flex;flex-direction:column;
+background:radial-gradient(ellipse 120% 60% at 50% 50%,#1c2233 0,#121624 55%,#0a0c14 100%)}
+#table::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.5;
+background:radial-gradient(circle,#ffffff22 0 1px,transparent 1.5px) 0 0/53px 61px,radial-gradient(circle,#ffffff18 0 1px,transparent 1.5px) 27px 31px/71px 67px}
+.half{flex:1;position:relative;overflow:hidden}
+#mid{height:34px;position:relative;z-index:3;display:flex;align-items:center;justify-content:center;font-size:12px;color:#c9cfe6;letter-spacing:.5px;
+background:linear-gradient(90deg,transparent,#0008 15%,#0008 85%,transparent)}
+#top .scene{transform:rotate(180deg)} /* le côté adverse est vu « de l'autre bout de la table » */
+.scene{position:absolute;inset:0;transition:opacity .8s}
+.scene>*{position:absolute;inset:0;pointer-events:none}
+.sky{transition:background 1.2s}
+.lay{transition:opacity 1.4s}
+.L0 [data-l="1"],.L0 [data-l="2"],.L0 [data-l="3"],.L1 [data-l="2"],.L1 [data-l="3"],.L2 [data-l="3"]{opacity:0!important}
+svg{position:absolute;left:0;width:100%;display:block}
+.fx i,.ev i{position:absolute;display:block;transition:opacity 1.4s}
+/* fausses cartes pour juger la lisibilité */
+.cards{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;justify-content:space-between;padding:8px 10px;pointer-events:none;transition:opacity .3s}
+#top .cards{flex-direction:column-reverse}
+.crow{display:flex;gap:4px;justify-content:center}
+.fc{width:17%;max-width:70px;aspect-ratio:5/7;border-radius:6px;background:linear-gradient(#f3ead6,#d9cba8);border:2px solid #f6eccc;box-shadow:0 4px 8px #000a;position:relative;overflow:hidden}
+.fc::before{content:"";position:absolute;left:8%;right:8%;top:18%;height:42%;border-radius:3px;background:var(--a,#8aa)}
+.fc::after{content:"";position:absolute;left:10%;right:10%;bottom:9%;height:14%;border-radius:2px;background:#0003}
+.fc.en{width:13%;max-width:52px;background:radial-gradient(circle at 50% 40%,#fff6,var(--a) 70%);border-color:#f1dfae}
+.fc.en::before,.fc.en::after{display:none}
+.nocards .cards{opacity:0}
+/* panneau */
+#ui{flex:none;background:#151a28;border-top:1px solid #2b3350;padding:6px 8px 8px;font-size:13px}
+.row{display:flex;align-items:center;gap:5px;margin:3px 0}
+.row b{width:78px;font-weight:600;color:#aab3d4;font-size:12px}
+button{font:inherit;border:0;border-radius:9px;background:#273050;color:#fff;padding:7px 0;flex:1;min-width:0;font-size:17px}
+button:active{transform:scale(.94);background:#3a4677}
+button.t{font-size:12px;padding:8px 0}
+.cnt{font-size:11px;color:#c6cde8;min-width:0;flex:1.4;text-align:center;white-space:nowrap;overflow:hidden}
+#pre{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-top:5px}
+#pre button{font-size:11px;padding:7px 0;line-height:1.15}
+#name{text-shadow:0 1px 3px #000}
+#vr{position:fixed;left:4px;bottom:calc(1px + env(safe-area-inset-bottom,0));font-size:8px;color:#8a93a5;z-index:9}
+
+/* ===== animations ===== */
+@keyframes rise{0%{transform:translate(0,0);opacity:0}12%{opacity:var(--o,.9)}100%{transform:translate(var(--dx,10px),calc(-1 * var(--h,160px)));opacity:0}}
+@keyframes smoke{0%{transform:translate(0,0) scale(.4);opacity:0}20%{opacity:var(--o,.35)}100%{transform:translate(var(--dx,20px),calc(-1 * var(--h,160px))) scale(1.8);opacity:0}}
+@keyframes fall{0%{transform:translate(0,0);opacity:0}10%{opacity:var(--o,.9)}100%{transform:translate(var(--dx,-20px),var(--h,300px));opacity:0}}
+@keyframes drift{from{transform:translateX(-140px) scale(var(--s,1))}to{transform:translateX(calc(100vw + 40px)) scale(var(--s,1))}}
+@keyframes streak{0%{transform:translateX(-120px);opacity:0}15%{opacity:var(--o,.5)}85%{opacity:var(--o,.5)}100%{transform:translateX(calc(100vw + 60px));opacity:0}}
+@keyframes sway{0%,100%{transform:translateX(0)}50%{transform:translateX(var(--dx,30px))}}
+@keyframes float{0%,100%{transform:translate(0,0);opacity:.15}50%{transform:translate(var(--dx,16px),-14px);opacity:var(--o,.75)}}
+@keyframes ripple{0%{transform:scale(.15);opacity:.8}100%{transform:scale(1.8);opacity:0}}
+@keyframes pulse{0%,100%{opacity:var(--lo,.45)}50%{opacity:1}}
+@keyframes waves{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@keyframes geyser{0%,62%{transform:scaleY(0);opacity:0}66%{opacity:.95}72%{transform:scaleY(1);opacity:.9}86%{transform:scaleY(1.05);opacity:.55}100%{transform:scaleY(.2);opacity:0}}
+@keyframes splash{0%,64%{opacity:0;transform:translate(0,0)}70%{opacity:.9}100%{opacity:0;transform:translate(var(--dx,10px),calc(-1 * var(--h,90px)))}}
+@keyframes bolt{0%,90%,94%,100%{opacity:0}91%,93%,95.5%{opacity:1}}
+@keyframes flash{0%,90%,94%,100%{opacity:0}91%,95%{opacity:.35}}
+@keyframes reed{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(5deg)}}
+@keyframes swirl{0%{transform:translate(0,0) rotate(0) scale(.6);opacity:0}15%{opacity:var(--o,.6)}100%{transform:translate(var(--dx,120px),-30px) rotate(900deg) scale(1.2);opacity:0}}
+@keyframes erupt{0%,70%{opacity:0;transform:translate(0,0)}74%{opacity:1}100%{opacity:0;transform:translate(var(--dx,10px),calc(-1 * var(--h,120px)))}}
+@keyframes glint{0%,80%,100%{opacity:0;transform:scale(.3) rotate(0)}88%{opacity:1;transform:scale(1) rotate(45deg)}}
+@keyframes poseWave{0%{transform:scale(.1);opacity:.85}100%{transform:scale(2.6);opacity:0}}
+@keyframes burst{0%,74%{transform:scaleY(.1);opacity:0}78%{opacity:.9;transform:scaleY(1)}90%{opacity:.4}100%{opacity:0;transform:scaleY(1.2)}}
+
+.p-ember{width:4px;height:4px;border-radius:50%;background:#ffc46a;box-shadow:0 0 6px 2px #ff6a2a99;animation:rise linear infinite}
+.p-ash{width:3px;height:3px;border-radius:50%;background:#bbb6;animation:rise linear infinite}
+.p-smoke{width:70px;height:70px;margin-left:-35px;border-radius:50%;background:radial-gradient(circle,var(--c,#5a4a44aa),transparent 68%);animation:smoke ease-out infinite}
+.p-bub{width:7px;height:7px;border-radius:50%;border:1.5px solid rgba(190,230,255,.65);animation:rise linear infinite}
+.p-rip{width:70px;height:16px;margin-left:-35px;border-radius:50%;border:2px solid rgba(160,215,255,.5);animation:ripple ease-out infinite}
+.p-dust{width:3px;height:3px;border-radius:50%;background:rgba(235,205,150,.8);animation:float ease-in-out infinite}
+.p-cloud{width:150px;height:56px;left:0;background:radial-gradient(circle at 28% 66%,rgba(255,255,255,var(--a,.22)) 0 14px,transparent 26px),radial-gradient(circle at 52% 42%,rgba(255,255,255,var(--a,.22)) 0 20px,transparent 32px),radial-gradient(circle at 76% 64%,rgba(255,255,255,var(--a,.22)) 0 13px,transparent 24px),radial-gradient(ellipse 50% 30% at 50% 78%,rgba(255,255,255,var(--a,.22)),transparent);animation:drift linear infinite;will-change:transform}
+.p-streak{height:1.5px;width:70px;left:0;border-radius:2px;background:linear-gradient(90deg,transparent,rgba(240,250,255,.8),transparent);animation:streak linear infinite}
+.p-mist{width:240px;height:90px;margin-left:-120px;border-radius:50%;background:radial-gradient(ellipse,var(--c,rgba(230,240,255,.28)),transparent 70%);animation:sway ease-in-out infinite alternate}
+.p-steam{width:46px;height:46px;margin-left:-23px;border-radius:50%;background:radial-gradient(circle,rgba(240,248,255,.5),transparent 68%);animation:smoke ease-out infinite}
+.p-snow{width:4px;height:4px;border-radius:50%;background:#f4fbff;box-shadow:0 0 3px #fff;animation:fall linear infinite}
+.p-sand{width:2.5px;height:2.5px;border-radius:50%;background:#f0cf8a;animation:streak linear infinite}
+.p-swirl{width:34px;height:34px;margin-left:-17px;border-radius:50%;border:2px dotted rgba(240,205,140,.55);animation:swirl ease-in infinite}
+.p-mud{width:9px;height:9px;border-radius:50%;border:2px solid rgba(160,150,90,.7);animation:rise ease-in infinite}
+.p-fly{width:3px;height:3px;border-radius:50%;background:#e9ff8a;box-shadow:0 0 6px 2px #c9ff5a88;animation:float ease-in-out infinite}
+.e-geyser{width:26px;margin-left:-13px;height:62%;bottom:16%;transform-origin:bottom;border-radius:50% 50% 8px 8px/30% 30% 8px 8px;background:linear-gradient(0deg,rgba(255,255,255,.95),rgba(220,240,255,.7) 60%,transparent);box-shadow:0 0 18px 6px rgba(220,240,255,.35);animation:geyser ease-out infinite}
+.e-drop{width:5px;height:5px;border-radius:50%;background:#e8f6ff;animation:splash ease-out infinite}
+.e-flash{inset:0;background:#dfe8ff;animation:flash linear infinite}
+.e-burst{width:22px;margin-left:-11px;height:30%;bottom:8%;transform-origin:bottom;border-radius:50% 50% 30% 30%;background:radial-gradient(ellipse at 50% 100%,#fff2b0,#ff9a2a 45%,#ff3d0055 70%,transparent 75%);animation:burst ease-out infinite}
+.e-lava{width:6px;height:6px;border-radius:50%;background:#ffb02a;box-shadow:0 0 8px 3px #ff5a00aa;animation:erupt ease-out infinite}
+.e-glint{width:16px;height:16px;margin:-8px;background:radial-gradient(circle,#fff 0 2px,transparent 3px),linear-gradient(0deg,transparent 45%,#fffc 50%,transparent 55%),linear-gradient(90deg,transparent 45%,#fffc 50%,transparent 55%);animation:glint ease-in-out infinite}
+.pulse{animation:pulse ease-in-out infinite}
+.waves{width:200%!important;animation:waves linear infinite}
+.reed{transform-origin:bottom center;animation:reed ease-in-out infinite}
+.pw{position:absolute;left:50%;bottom:-40%;width:100%;aspect-ratio:1;margin-left:-50%;border-radius:50%;pointer-events:none;animation:poseWave 1.1s ease-out forwards;z-index:1}
+</style></head><body>
+<div id="table">
+  <div class="half" id="top"><div class="scene" id="s1"></div><div class="cards"><div class="crow" id="ce1"></div><div class="crow" id="cc1"></div></div></div>
+  <div id="mid"><span id="name"></span></div>
+  <div class="half" id="bot"><div class="scene" id="s0"></div><div class="cards"><div class="crow" id="cc0"></div><div class="crow" id="ce0"></div></div></div>
+</div>
+<div id="ui">
+  <div class="row"><b>Adversaire</b><button data-p="1" data-e="feu">🔥</button><button data-p="1" data-e="eau">💧</button><button data-p="1" data-e="terre">🪨</button><button data-p="1" data-e="air">☁️</button><span class="cnt" id="n1">—</span><button class="t" data-p="1" data-e="x">↺</button></div>
+  <div class="row"><b>Toi</b><button data-p="0" data-e="feu">🔥</button><button data-p="0" data-e="eau">💧</button><button data-p="0" data-e="terre">🪨</button><button data-p="0" data-e="air">☁️</button><span class="cnt" id="n0">—</span><button class="t" data-p="0" data-e="x">↺</button></div>
+  <div id="pre">
+    <button data-k="feu">🔥<br>Feu</button><button data-k="eau">💧<br>Eau</button><button data-k="terre">🪨<br>Terre</button><button data-k="air">☁️<br>Air</button><button data-k="cards" class="t">Cartes<br>oui/non</button>
+    <button data-k="eau+feu">💧🔥<br>Vapeur</button><button data-k="feu+terre">🔥🪨<br>Volcan</button><button data-k="air+feu">☁️🔥<br>Orage</button><button data-k="air+eau">☁️💧<br>Givre</button><button data-k="eau+terre">💧🪨<br>Marais</button>
+    <button data-k="air+terre">☁️🪨<br>Dunes</button><button data-k="rand" class="t">Partie<br>au hasard</button>
+  </div>
+</div>
+<div id="vr">démo décor 1</div>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const R=(a,b)=>a+Math.random()*(b-a), F=(x,d=1)=>x.toFixed(d);
+const EC={feu:"#ff6a2a",eau:"#3aa6ff",terre:"#b08a4a",air:"#cfe6ff"};
+const ICON={feu:"🔥",eau:"💧",terre:"🪨",air:"☁️"};
+const NAME={feu:"Feu : terre brûlée",eau:"Eau : lac",terre:"Terre : collines et cristaux",air:"Air : montagnes et nuages",
+"eau+feu":"Eau + Feu : brume, vapeur et geysers","feu+terre":"Feu + Terre : volcan","air+feu":"Feu + Air : orage",
+"air+eau":"Eau + Air : brouillard givré","eau+terre":"Eau + Terre : marais","air+terre":"Terre + Air : dunes de sable"};
+
+/* ---------- petits outils de dessin ---------- */
+// crête lissée (collines) : y de base, amplitude, nb de bosses
+function hills(base,amp,n,seed){let s=seed||Math.random()*9,pts=[];for(let x=0;x<=400;x+=10){const y=base-amp*(.55*Math.sin(x/400*Math.PI*n+s)+.3*Math.sin(x/400*Math.PI*n*2.3+s*2)+.15*Math.sin(x/400*Math.PI*n*5.1+s*3));pts.push(F(x,0)+","+F(y))}return"M0,300 L"+pts.join(" L")+" L400,300Z"}
+// montagnes pointues
+function peaks(base,amp,n){let d="M0,300 L0,"+base,x=0,tops=[];const w=400/n;for(let i=0;i<n;i++){const px=x+w*R(.35,.65),py=base-amp*R(.55,1);tops.push([px,py]);d+=" L"+F(px)+","+F(py)+" L"+F(x+w)+","+F(base-amp*R(.05,.25));x+=w}return{d:d+" L400,300Z",tops}}
+function svg(h,top,inner,vb="0 0 400 300",par="none",cls="",dl=""){return"<svg class='lay "+cls+"' "+(dl?"data-l='"+dl+"'":"")+" viewBox='"+vb+"' preserveAspectRatio='"+par+"' style='top:"+top+";height:"+h+"'>"+inner+"</svg>"}
+// vagues sur 800 de large (pour défiler)
+function wavePath(base,amp,len){let d="M0,"+base;for(let x=0;x<=800;x+=len){d+=" q"+len/4+","+(-amp)+" "+len/2+",0 t"+len/2+",0"}return d+" L800,300 L0,300Z"}
+// particules : n éléments, niveau d'apparition progressif
+function P(cls,n,st,lv){let h="";for(let i=0;i<n;i++){const l=lv?lv(i,n):(i<n/3?1:i<2*n/3?2:3);h+="<i class='"+cls+"' data-l='"+l+"' style='"+st(i)+"'></i>"}return h}
+const dur=(a,b)=>{const d=R(a,b);return"animation-duration:"+F(d)+"s;animation-delay:-"+F(R(0,d))+"s;"};
+const fx=h=>"<div class='fx'>"+h+"</div>";
+
+/* ---------- décors ---------- */
+const S={};
+S.feu=()=>({sky:"linear-gradient(0deg,#3a1206 0%,#2a0d07 35%,#1a0c0e 70%,transparent)",html:
+ svg("55%","45%","<path d='"+hills(150,40,2.2)+"' fill='#2b130c'/><path d='"+hills(185,28,3.4)+"' fill='#1f0d08'/>","0 0 400 300","none","","2")+
+ fx(P("p-smoke",6,i=>"left:"+F(R(5,95))+"%;bottom:"+F(R(5,30))+"%;--c:#4a3a36aa;--h:"+F(R(120,200),0)+"px;--dx:"+F(R(-30,30),0)+"px;"+dur(7,12),(i)=>i<2?2:3))+
+ svg("34%","66%","<path d='M0,60 Q100,40 200,55 T400,50 L400,200 L0,200Z' fill='#160805'/>"+
+   [["M20,90 L60,110 L90,100 L130,130","3"],["M300,80 L270,110 L285,140 L250,170","2"],["M160,120 L200,140 L240,135 L260,165 L300,170","1"],["M330,140 L360,120 L395,130","3"],["M60,160 L90,150 L120,175","2"]].map(([d,l],i)=>
+   "<g data-l='"+l+"' class='lay'><path d='"+d+"' stroke='#ff5a00' stroke-width='5' fill='none' opacity='.35' class='pulse' style='animation-duration:"+F(2+i*.4)+"s'/><path d='"+d+"' stroke='#ffc060' stroke-width='1.6' fill='none' class='pulse' style='animation-duration:"+F(2+i*.4)+"s'/></g>").join(""),"0 0 400 200")+
+ fx(P("p-ember",16,i=>"left:"+F(R(0,100))+"%;bottom:"+F(R(-2,25))+"%;--dx:"+F(R(-30,30),0)+"px;--h:"+F(R(130,260),0)+"px;"+dur(3.5,8)))+
+ "<div class='ev'>"+P("e-burst",2,i=>"left:"+(30+i*40)+"%;"+dur(6,9),()=>3)+"</div>"});
+
+S.eau=()=>({sky:"linear-gradient(0deg,#06213f 0%,#0a2a4a 40%,#0d1d33 75%,transparent)",html:
+ svg("40%","30%","<path d='"+hills(200,25,2)+"' fill='#0e2f4d' opacity='.8'/>","0 0 400 300","none","","2")+
+ "<div class='lay'><svg class='waves' viewBox='0 0 800 300' preserveAspectRatio='none' style='top:58%;height:42%;animation-duration:22s'><path d='"+wavePath(30,6,100)+"' fill='#0d3d6a'/></svg>"+
+ "<svg class='waves lay' data-l='2' viewBox='0 0 800 300' preserveAspectRatio='none' style='top:68%;height:32%;animation-duration:14s;animation-direction:reverse'><path d='"+wavePath(30,9,80)+"' fill='#0f4a80'/></svg>"+
+ "<svg class='waves lay' data-l='3' viewBox='0 0 800 300' preserveAspectRatio='none' style='top:80%;height:20%;animation-duration:9s'><path d='"+wavePath(30,12,120)+"' fill='#1560a0'/></svg></div>"+
+ fx(P("p-rip",6,i=>"left:"+F(R(10,90))+"%;top:"+F(R(62,95))+"%;"+dur(4,7))+
+  P("p-bub",10,i=>"left:"+F(R(0,100))+"%;bottom:"+F(R(-3,20))+"%;--dx:"+F(R(-15,15),0)+"px;--h:"+F(R(90,200),0)+"px;--o:.8;"+dur(6,11))+
+  P("p-streak",5,i=>"top:"+F(R(62,96))+"%;width:"+F(R(30,80),0)+"px;--o:.35;"+dur(6,12),i=>i<2?2:3))+
+ "<div class='ev'>"+P("e-drop",8,i=>"left:"+F(40+R(-6,6))+"%;bottom:30%;--dx:"+F(R(-40,40),0)+"px;--h:"+F(R(40,90),0)+"px;animation-duration:7s;animation-delay:-"+F(i*.05)+"s",()=>3)+"</div>"});
+
+S.terre=()=>{const cr=[[60,215,1],[150,232,2],[260,222,3],[340,236,2],[110,250,3]];return{sky:"linear-gradient(0deg,#2a2412 0%,#262013 40%,#1a1810 75%,transparent)",html:
+ svg("60%","40%","<path d='"+hills(110,45,1.6)+"' fill='#3a3420'/>","0 0 400 300","none","","2")+
+ svg("55%","45%","<path d='"+hills(160,30,2.6)+"' fill='#4a3b22'/><path d='"+hills(205,22,3.8)+"' fill='#2f2614'/>")+
+ svg("100%","0","<g fill='#5e4e34' stroke='#2a2010' stroke-width='2'><ellipse cx='40' cy='270' rx='26' ry='14' data-l='1' class='lay'/><ellipse cx='300' cy='275' rx='34' ry='17' data-l='2' class='lay'/><ellipse cx='200' cy='285' rx='18' ry='9' data-l='1' class='lay'/><ellipse cx='370' cy='262' rx='14' ry='8' data-l='3' class='lay'/></g>"+
+   cr.map(([x,y,l],i)=>"<g data-l='"+l+"' class='lay'><polygon points='"+[x-8,y,x-3,y-30,x+3,y-36,x+8,y].join(",")+"' fill='#7be0c0' opacity='.85'/><polygon points='"+[x+4,y,x+10,y-18,x+16,y].join(",")+"' fill='#a8f5dc' opacity='.8'/><ellipse cx='"+x+"' cy='"+(y-16)+"' rx='20' ry='24' fill='#7be0c0' opacity='.25' class='pulse' style='animation-duration:"+(3+i)+"s;--lo:.1'/></g>").join(""))+
+ fx(P("p-dust",16,i=>"left:"+F(R(0,100))+"%;top:"+F(R(15,95))+"%;--dx:"+F(R(-20,20),0)+"px;"+dur(5,11)))+
+ "<div class='ev'>"+cr.map(([x,y],i)=>"<i class='e-glint' data-l='3' style='left:"+F(x/4)+"%;top:"+F((y-34)/3)+"%;"+dur(4,7)+"'></i>").join("")+"</div>"}};
+
+S.air=()=>{const m=peaks(170,120,4),m2=peaks(200,70,6);return{sky:"linear-gradient(0deg,#33445e 0%,#26344b 40%,#1a2233 75%,transparent)",html:
+ svg("70%","30%","<path d='"+m.d+"' fill='#3c4c66'/>"+m.tops.map(([x,y])=>"<path d='M"+F(x-14)+","+F(y+20)+" L"+F(x)+","+F(y)+" L"+F(x+14)+","+F(y+20)+" L"+F(x+5)+","+F(y+15)+" L"+F(x-4)+","+F(y+22)+"Z' fill='#dfe9f7' opacity='.85'/>").join("")+"<path d='"+m2.d+"' fill='#2c3a52'/>","0 0 400 300","none","","2")+
+ fx(P("p-cloud",9,i=>"top:"+F(R(5,70))+"%;--s:"+F(R(.6,1.4),2)+";--a:"+F(R(.14,.26),2)+";"+dur(35,70)))+
+ "<div class='lay' data-l='3'><svg class='waves' viewBox='0 0 800 300' preserveAspectRatio='none' style='top:72%;height:28%;animation-duration:60s'><path d='"+wavePath(40,14,160)+"' fill='rgba(235,242,255,.35)'/></svg><svg class='waves' viewBox='0 0 800 300' preserveAspectRatio='none' style='top:82%;height:18%;animation-duration:38s;animation-direction:reverse'><path d='"+wavePath(40,18,200)+"' fill='rgba(240,246,255,.45)'/></svg></div>"+
+ fx(P("p-streak",8,i=>"top:"+F(R(10,90))+"%;width:"+F(R(40,110),0)+"px;--o:"+F(R(.3,.6),2)+";"+dur(2.5,5),i=>i<3?2:3))}};
+
+/* --- mélanges --- */
+S["eau+feu"]=()=>{const g=[22,52,80];return{sky:"linear-gradient(0deg,#1f2a33 0%,#2a2226 40%,#1a1820 75%,transparent)",html:
+ svg("45%","55%","<path d='"+hills(110,24,2.4)+"' fill='#2b2628'/>")+
+ "<svg class='waves lay' viewBox='0 0 800 300' preserveAspectRatio='none' style='top:72%;height:28%;animation-duration:20s'><path d='"+wavePath(40,5,100)+"' fill='#1b3a4c'/></svg>"+
+ svg("100%","0",g.map((x,i)=>"<g data-l='"+(i==1?1:2)+"' class='lay'><ellipse cx='"+x*4+"' cy='256' rx='30' ry='9' fill='#3a2c28'/><ellipse cx='"+x*4+"' cy='254' rx='16' ry='4' fill='#ff8a3a' opacity='.7' class='pulse' style='animation-duration:"+(2+i*.6)+"s'/></g>").join(""))+
+ fx(P("p-mist",7,i=>"left:"+F(R(5,95))+"%;top:"+F(R(10,80))+"%;--dx:"+F(R(-60,60),0)+"px;"+dur(8,14)))+
+ fx(P("p-steam",14,i=>"left:"+F(g[i%3]+R(-6,6))+"%;bottom:"+F(R(12,18))+"%;--h:"+F(R(120,220),0)+"px;--dx:"+F(R(-25,25),0)+"px;--o:.55;"+dur(3,6)))+
+ "<div class='ev'>"+g.map((x,i)=>"<i class='e-geyser' data-l='"+(i==1?2:3)+"' style='left:"+x+"%;animation-duration:"+(7+i*1.7)+"s;animation-delay:-"+(i*2.3)+"s'></i>").join("")+
+ P("e-drop",10,i=>"left:"+F(52+R(-4,4))+"%;bottom:72%;--dx:"+F(R(-50,50),0)+"px;--h:"+F(R(-20,40),0)+"px;animation-duration:8.7s;animation-delay:-"+F(2.3+i*.03)+"s",()=>3)+"</div>"}};
+
+S["feu+terre"]=()=>({sky:"linear-gradient(0deg,#3a1808 0%,#2e150a 40%,#1d1010 75%,transparent)",html:
+ svg("78%","22%","<defs><linearGradient id='vg' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#6a3420'/><stop offset='1' stop-color='#2a140a'/></linearGradient></defs><path d='M0,300 L0,240 L110,220 L170,80 L190,70 L210,72 L230,82 L290,220 L400,235 L400,300Z' fill='url(#vg)'/><path d='M170,80 L190,70 L210,72 L230,82 L222,96 L200,86 L178,96Z' fill='#ff6a1a' opacity='.35' class='pulse' style='animation-duration:2.4s'/>"+
+  "<ellipse cx='200' cy='74' rx='24' ry='6' fill='#ff7a1a' class='pulse' style='animation-duration:2.4s'/>"+
+  "<g class='lay' data-l='2'><path d='M192,78 C186,105 196,125 184,150 C176,170 182,190 168,215' stroke='#ff5a00' stroke-width='5' stroke-linecap='round' fill='none' opacity='.9' class='pulse' style='animation-duration:3s'/></g>"+
+  "<g class='lay' data-l='3'><path d='M210,80 C218,110 210,130 224,160 C236,185 230,200 246,224' stroke='#ff8a2a' stroke-width='4' stroke-linecap='round' fill='none' opacity='.9' class='pulse' style='animation-duration:3.6s'/></g>"+
+  "<path d='"+hills(265,14,3)+"' fill='#1a0c06'/>","0 0 400 300","none")+
+ fx(P("p-smoke",7,i=>"left:"+F(R(45,55))+"%;top:22%;--c:#3a2e2aaa;--h:"+F(R(80,140),0)+"px;--dx:"+F(R(-50,50),0)+"px;--o:.6;"+dur(6,10))+
+  P("p-ash",12,i=>"left:"+F(R(0,100))+"%;bottom:"+F(R(0,60))+"%;--h:"+F(R(80,160),0)+"px;--dx:"+F(R(-40,40),0)+"px;--o:.6;"+dur(6,12))+
+  P("p-ember",10,i=>"left:"+F(R(0,100))+"%;bottom:"+F(R(-2,15))+"%;--dx:"+F(R(-20,20),0)+"px;--h:"+F(R(100,200),0)+"px;"+dur(4,8)))+
+ "<div class='ev'>"+P("e-lava",9,i=>"left:"+F(50+R(-2,2))+"%;top:25%;--dx:"+F(R(-70,70),0)+"px;--h:"+F(R(40,90),0)+"px;animation-duration:6s;animation-delay:-"+F(i*.06)+"s",()=>3)+"</div>"});
+
+S["air+feu"]=()=>{const bolt=(x,l,d,dl)=>"<svg class='lay' data-l='"+l+"' viewBox='0 0 400 300' preserveAspectRatio='none' style='top:0;height:100%;animation:bolt "+d+"s linear infinite;animation-delay:-"+dl+"s'><path d='M"+x+",20 L"+(x-14)+",90 L"+(x+6)+",95 L"+(x-18)+",180 L"+(x+4)+",186 L"+(x-10)+",260' stroke='#eaf0ff' stroke-width='3' fill='none' style='filter:drop-shadow(0 0 6px #9db8ff)'/></svg>";return{sky:"linear-gradient(0deg,#2a1d22 0%,#22202c 40%,#171823 75%,transparent)",html:
+ svg("50%","50%","<path d='"+peaks(170,90,5).d+"' fill='#262530'/>","0 0 400 300","none","","2")+
+ svg("25%","75%","<path d='"+hills(80,16,3)+"' fill='#1b1416'/>"+[60,180,320].map((x,i)=>"<circle data-l='"+(i+1)+"' class='lay pulse' cx='"+x+"' cy='"+(90+i*6)+"' r='10' fill='#ff6a2a' opacity='.6' style='animation-duration:"+(2+i*.5)+"s'/>").join(""))+
+ fx(P("p-cloud",10,i=>"top:"+F(R(0,40))+"%;--s:"+F(R(.9,1.7),2)+";--a:"+F(R(.12,.2),2)+";filter:brightness(.55);"+dur(25,45),i=>i<4?1:i<7?2:3))+
+ fx(P("p-smoke",6,i=>"left:"+[15,45,80][i%3]+"%;bottom:15%;--c:#3c3436aa;--h:"+F(R(120,220),0)+"px;--dx:"+F(R(10,50),0)+"px;--o:.5;"+dur(6,10))+
+   P("p-streak",6,i=>"top:"+F(R(20,90))+"%;width:"+F(R(50,100),0)+"px;--o:.35;"+dur(2.5,4.5)))+
+ "<div class='ev'><i class='e-flash' data-l='2' style='animation-duration:6.5s;animation-delay:-1s'></i></div>"+bolt(140,2,6.5,1)+bolt(290,3,9,4)}};
+
+S["air+eau"]=()=>({sky:"linear-gradient(0deg,#2a3a4a 0%,#243244 40%,#18202e 75%,transparent)",html:
+ svg("60%","40%","<path d='"+peaks(180,80,5).d+"' fill='#4a5d74' opacity='.7'/>","0 0 400 300","none","","2")+
+ svg("25%","75%","<path d='"+hills(60,8,2)+"' fill='#9fc3df'/>"+[[40,1],[120,2],[230,1],[330,3]].map(([x,l])=>"<polygon data-l='"+l+"' class='lay' points='"+[x-6,60,x,15,x+6,60].join(",")+"' fill='#e6f6ff' opacity='.8'/><polygon data-l='"+l+"' class='lay' points='"+[x+5,62,x+13,30,x+18,62].join(",")+"' fill='#c4e6ff' opacity='.7'/>").join(""))+
+ fx(P("p-mist",9,i=>"left:"+F(R(0,100))+"%;top:"+F(R(20,90))+"%;--c:rgba(220,236,255,.3);--dx:"+F(R(-80,80),0)+"px;"+dur(9,16)))+
+ fx(P("p-snow",22,i=>{const w=F(R(2,5),1);return"left:"+F(R(0,105))+"%;top:-3%;--h:"+F(R(250,420),0)+"px;--dx:"+F(R(-40,10),0)+"px;width:"+w+"px;height:"+w+"px;"+dur(6,12)}))+
+ "<div class='ev'>"+P("e-glint",4,i=>"left:"+[10,30,57,82][i]+"%;top:"+F(R(78,88))+"%;"+dur(4,7),()=>3)+"</div>"});
+
+S["eau+terre"]=()=>({sky:"linear-gradient(0deg,#1a2618 0%,#1b2419 40%,#141a14 75%,transparent)",html:
+ svg("50%","50%","<path d='"+hills(130,26,2.4)+"' fill='#223020'/>","0 0 400 300","none","","2")+
+ "<svg class='waves lay' viewBox='0 0 800 300' preserveAspectRatio='none' style='top:70%;height:30%;animation-duration:40s'><path d='"+wavePath(40,3,90)+"' fill='#2a3a24'/></svg>"+
+ svg("50%","50%",Array.from({length:14},(_,i)=>{const x=10+i*28+R(-8,8),h=R(50,110),l=i%3+1;return"<g data-l='"+l+"' class='lay reed' style='transform-box:fill-box;animation-duration:"+F(R(3,6))+"s'><path d='M"+F(x)+",300 Q"+F(x+R(-6,6))+","+F(300-h/2)+" "+F(x+R(-10,10))+","+F(300-h)+"' stroke='#4a6a2e' stroke-width='2.5' fill='none'/><ellipse cx='"+F(x)+"' cy='"+F(300-h*.86)+"' rx='3' ry='9' fill='#5a3a1c'/></g>"}).join(""),"0 0 400 300","none")+
+ fx(P("p-mud",9,i=>"left:"+F(R(0,100))+"%;bottom:"+F(R(2,20))+"%;--h:"+F(R(10,30),0)+"px;--dx:0px;"+dur(3,6))+
+  P("p-mist",5,i=>"left:"+F(R(0,100))+"%;top:"+F(R(50,85))+"%;--c:rgba(180,210,170,.18);--dx:"+F(R(-60,60),0)+"px;"+dur(10,16))+
+  P("p-fly",9,i=>"left:"+F(R(5,95))+"%;top:"+F(R(30,80))+"%;--dx:"+F(R(-30,30),0)+"px;--o:.9;"+dur(3,6),i=>i<3?2:3))});
+
+S["air+terre"]=()=>({sky:"linear-gradient(0deg,#4a3820 0%,#3a2e1e 40%,#221c16 75%,transparent)",html:
+ svg("55%","45%","<path d='"+hills(140,40,1.4)+"' fill='#6a5232' opacity='.8'/>","0 0 400 300","none","","2")+
+ svg("50%","50%","<path d='"+hills(150,30,2)+"' fill='#8a6a3e'/><path d='"+hills(210,26,2.8)+"' fill='#a07c48'/><path d='"+hills(255,16,3.6)+"' fill='#7a5c34'/>")+
+ fx(P("p-sand",26,i=>"top:"+F(R(40,98))+"%;--o:"+F(R(.4,.9),2)+";"+dur(1.8,4))+
+  P("p-swirl",5,i=>"left:"+F(R(0,60))+"%;bottom:"+F(R(10,35))+"%;--dx:"+F(R(80,180),0)+"px;"+dur(4,7),i=>i<2?2:3)+
+  P("p-cloud",4,i=>"top:"+F(R(0,40))+"%;--s:"+F(R(.8,1.3),2)+";--a:.12;filter:sepia(1);"+dur(30,50),()=>2))});
+
+/* ---------- logique : quel décor selon les énergies ---------- */
+const st=[{},{}],cur=[null,null];
+function pick(c){const es=Object.keys(c).filter(e=>c[e]>0).sort((a,b)=>c[b]-c[a]),n=es.reduce((s,e)=>s+c[e],0);
+ if(!n)return{k:null,lv:0,n};
+ const lv=n>=5?3:n>=3?2:1;
+ // mélange dès 2 énergies de chacun des deux éléments principaux
+ if(es[1]&&c[es[1]]>=2)return{k:[es[0],es[1]].sort().join("+"),lv,n};
+ return{k:es[0],lv,n}}
+function draw(i,wave){const s=$("s"+i),c=st[i],p=pick(c);
+ $("n"+i).textContent=p.n?Object.keys(c).filter(e=>c[e]).map(e=>ICON[e]+c[e]).join(" "):"aucune";
+ if(i==0)$("name").textContent=p.k?NAME[p.k]+" · niveau "+p.lv:"Pose des énergies avec les boutons";
+ if(p.k!==cur[i]){cur[i]=p.k;s.style.opacity=0;setTimeout(()=>{const sc=p.k?S[p.k]():{sky:"none",html:""};s.innerHTML="<div class='sky' style='background:"+sc.sky+"'></div>"+sc.html;s.className="scene L"+p.lv;s.style.opacity=1;if(wave)poseWave(i,wave)},p.k?250:0)}
+ else{s.className="scene L"+p.lv;if(wave)poseWave(i,wave)}
+ cards(i)}
+function poseWave(i,e){const w=document.createElement("i");w.className="pw";w.style.background="radial-gradient(circle,"+EC[e]+"88 0,"+EC[e]+"33 40%,transparent 65%)";$("s"+i).appendChild(w);setTimeout(()=>w.remove(),1200)}
+function cards(i){const c=st[i],es=[];Object.keys(c).forEach(e=>{for(let k=0;k<c[e];k++)es.push(e)});
+ $("ce"+i).innerHTML=es.slice(0,7).map(e=>"<div class='fc en' style='--a:"+EC[e]+"'></div>").join("");
+ $("cc"+i).innerHTML=Array.from({length:Math.min(4,Math.max(1,es.length-1))},(_,k)=>"<div class='fc' style='--a:"+["#9a6","#79c","#c86","#a8c"][k]+"'></div>").join("")}
+function add(i,e){if(e=="x"){st[i]={};draw(i);return}const n=Object.values(st[i]).reduce((a,b)=>a+b,0);if(n>=9)return;st[i][e]=(st[i][e]||0)+1;draw(i,e)}
+document.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>add(+b.dataset.p,b.dataset.e));
+document.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{const k=b.dataset.k;
+ if(k=="cards"){$("table").classList.toggle("nocards");return}
+ if(k=="rand"){[0,1].forEach(i=>{st[i]={};const a=["feu","eau","terre","air"].sort(()=>Math.random()-.5);const n=2+Math.floor(Math.random()*5);for(let j=0;j<n;j++){const e=Math.random()<.65?a[0]:a[1];st[i][e]=(st[i][e]||0)+1}draw(i)});return}
+ const p=k.split("+");st[0]={};if(p[1]){st[0][p[0]]=3;st[0][p[1]]=3}else st[0][p[0]]=6;draw(0,p[0])});
+// départ : une petite partie déjà lancée
+st[0]={eau:3,feu:2};st[1]={air:2,terre:1};draw(0);draw(1);
+</script>
+</body></html>
