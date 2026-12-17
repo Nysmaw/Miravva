@@ -14,13 +14,13 @@ h2{font-size:14px;color:#ffe9b0;margin:12px 4px 6px}
 .c svg{position:absolute;left:16%;top:22%;width:68%;filter:drop-shadow(0 2px 3px #0007)}
 </style></head><body>
 <h1>Couleurs des fusions</h1>
-<p class="s">3e tour : nouvelles teintes pour Vapeur, Magma et Glace. Les autres lignes ne changent pas.</p>
+<p class="s">4e tour : Vapeur, mélange de rouge et de bleu ; Nature, mélange de vert et de brun.</p>
 <div id="g"></div>
 <script>
 const ENS={feu:"M50,14 L88,82 L12,82Z",eau:"M12,18 L88,18 L50,86Z",air:"M50,14 L88,82 L12,82Z M22,56 H78"};
 const sym=(a,b)=>"<svg viewBox='0 0 100 100'>"+[a,b].map(e=>"<path d='"+ENS[e]+"' fill='none' stroke='#f7f9ff' stroke-width='8' stroke-linejoin='round' stroke-linecap='round'/>").join("")+"</svg>";
 ENS.terre="M12,18 L88,18 L50,86Z M22,44 H78";
-const F=[["feu","eau","Vapeur","♨️",["Actuel","#a692d1"],["Brume","#9aa8ba"],["Gris bleu","#6f86a3"],["Rose cuivré","#b9786a"]],["feu","terre","Magma","🌋",["Avant","#7a2e1c"],["Braise","#8e2a14"],["Lave","#a1341a"],["Brun rouge","#6b2a1a"]],["feu","air","Foudre","⚡",["Retenue","#ffd60a"]],["eau","terre","Nature","🌱",["Prop. 1","#2c5e2a"],["Prop. 2","#1f4a24"]],["eau","air","Glace","❄️",["Actuel","#5cc7ee"],["G1","#7fd3f4"],["G2","#97dcf7"],["Prop. 1","#bfeaff"]],["terre","air","Sable","🏜️",["Actuel","#c9a15a"],["Prop. 1","#e8b65f"],["Prop. 2","#d99a3c"]]];
+const F=[["feu","eau","Vapeur","♨️",["Prune","#6e3384"],["Pourpre","#8a2f6e"],["Magenta","#a8336a"],["Indigo","#563796"]],["eau","terre","Nature","🌱",["Olive","#555a26"],["Mousse","#46552a"],["Kaki","#6b6533"],["Vert brun","#4a4426"]]];
 document.getElementById("g").innerHTML=F.map(([a,b,n,em,...O])=>`<div class="row"><div class="it" style="font-size:12px;color:#dfe6ff"><span style="font-size:26px">${em}</span><br>${n}</div>${O.map(([t,c])=>`<div class="it"><div class="c" style="--c:${c}">${sym(a,b)}</div>${t}</div>`).join("")}</div>`).join("");
 </script>
 </body></html>
