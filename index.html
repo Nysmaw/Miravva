@@ -568,7 +568,7 @@ html.dvoff .amb .dv-fx{display:none}html.dvoff .amb *{animation:none!important;t
 .esy svg{width:62%;max-height:80%;height:auto}.esy svg+svg,.esy svg:nth-child(2){width:42%}.esy svg:first-child:nth-last-child(2){width:42%}
 .zc .zart .esy svg{width:46%}.zc .zart .esy svg:first-child:nth-last-child(2),.zc .zart .esy svg:nth-child(2){width:34%}
 </style></head><body><div id="amb1" class="amb"></div><div id="amb0" class="amb"></div>
-<div id="vr" style="position:fixed;left:4px;bottom:1px;font-size:8px;color:#8a93a5;z-index:1;pointer-events:none">v138</div><div id="top"><button class="g" data-a="pause" id="mb"></button><div id="xp"></div></div>
+<div id="vr" style="position:fixed;left:4px;bottom:1px;font-size:8px;color:#8a93a5;z-index:1;pointer-events:none">v139</div><div id="top"><button class="g" data-a="pause" id="mb"></button><div id="xp"></div></div>
 <div id="eh" class="hero" data-k="eh"></div>
 <div id="board"><div id="el" class="ln"></div>
 <div id="eb" class="row"></div>
@@ -817,7 +817,7 @@ TUS7=[["c2",(g,me,en)=>!g.turn&&g.mt==1,"eh","e","⚔️ Deuxième duel","Un deu
 TUS5[TUS5.length-1]];
 const TUS10=[["nen",(g,me,en)=>!g.turn&&en.lands.length&&!me.lands.length,"el","e","👀 Regarde !",(g,me,en)=>tr("Une énergie différente : {0} ! Essaie de l’invoquer, toi aussi !",EL[en.els[0]][1]+" "+elN0(en.els[0]))],
 ["nland",(g,me,en)=>!g.turn&&!me.lands.length&&!me.landDone&&me.hand.some(c=>c.land),"hand","e","⚡ Ta nouvelle énergie","Tu viens de la piocher ! Pose-la : elle te permettra d’invoquer les créatures de ce nouvel élément.","a",hL]];
-const TUS8=[["esv",(g,me,en)=>!g.turn&&en.disc.some(c=>c.cid==g.lsp),"eh","e","😮 Oh ! Regarde",(g,me,en)=>tr("L’ennemi a lancé un sort : {0}. Il inflige des dégâts à une créature ou à un héros.","<b>"+tr(cardById(g.lsp).name)+"</b>")]],
+const TUS8=[["esv",(g,me,en)=>en.disc.some(c=>c.cid==g.lsp),"eh","e","😮 Oh ! Regarde",(g,me,en)=>tr("L’ennemi a lancé un sort : {0}. Il inflige des dégâts à une créature ou à un héros.","<b>"+tr(cardById(g.lsp).name)+"</b>")]],
 TUS9=[["svh",(g,me,en)=>!g.turn&&!g.mull&&!!g.svh&&hasC(me,g.svq),"hand","e","🔮 Tu te souviens ?",(g,me,en)=>{const c=cardById(g.svq);return tr("Cet Élémentaire 3/3 bloque le passage… Tu te souviens du sort que l’on a vu lors de notre dernier combat ? {0} nécessite {1} énergies pour être lancé. Tu viens de le piocher : lance-le sur l’Élémentaire pour libérer le passage !","<b>"+tr(c.name)+"</b>",c.cost)},"a",(g,me)=>hS(me,c=>c.cid==g.svq)]];
 function coach(g,me,en){const K=(k,t,x,h,tg,al)=>[k,()=>1,tg||"hand","e",t,x,"a",h?()=>h:null,al];
  if(g.block){const at=en.board.filter(c=>g.block.att.includes(c.id)),n=Object.keys(g.block.by).length;if(n)return K("k_bok","🛡️ Valide ton blocage","Touche « Valider » : les créatures vont se frapper.",null,"#side [data-a=bok]","block");
