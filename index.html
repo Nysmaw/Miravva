@@ -77,7 +77,7 @@ body{background:var(--bg);color:var(--tx);font:14px system-ui,-apple-system,sans
 .dkg{margin-top:8px}.ck{display:flex;align-items:center;justify-content:center;gap:8px;margin:6px 0;font-size:14px}.ck input{width:20px;height:20px}.pvc.brn{background:#7a1f1f!important;color:#fff!important}.c .dqn{position:absolute;top:-7px;right:-6px;z-index:3;min-width:22px;height:20px;padding:0 4px;border-radius:10px;background:#c9a24c;color:#1b1206;font:800 11px system-ui;display:grid;place-items:center;box-shadow:0 1px 3px #0008}
 .gc .c .hd .n{font-size:11px}.gc .c .hd .cost{font-size:11px}.gc .c .bx{font-size:9px}.gc .c .ty{font-size:8px}.gc .c .pt{font-size:13px}
 .dgr .c .hd .n{font-size:8px}.dgr .c .bx{font-size:7px}
-#ov .zc,#pv .zc{position:relative;width:250px;aspect-ratio:2/3;margin:6px auto 8px;padding:12px 10px 10px;border:4px solid var(--c);border-radius:16px;background:linear-gradient(165deg,color-mix(in srgb,var(--c) 30%,var(--pn)),var(--pn) 75%);display:flex;flex-direction:column;gap:6px;box-shadow:0 0 14px var(--r);text-align:center}
+#tu .zc,#ov .zc,#pv .zc{position:relative;width:250px;aspect-ratio:2/3;margin:6px auto 8px;padding:12px 10px 10px;border:4px solid var(--c);border-radius:16px;background:linear-gradient(165deg,color-mix(in srgb,var(--c) 30%,var(--pn)),var(--pn) 75%);display:flex;flex-direction:column;gap:6px;box-shadow:0 0 14px var(--r);text-align:center}
 #ov .zc span,#pv .zc span{display:block}
 .zc .zn{font:700 17px Georgia,serif;background:rgba(0,0,0,.3);border-radius:6px;padding:3px}
 .zc .zart{position:relative;flex:1;min-height:0;border-radius:10px;overflow:hidden;display:grid;place-items:center;font-size:72px;background:radial-gradient(circle at 50% 60%,color-mix(in srgb,var(--c) 65%,transparent),transparent 75%)}
@@ -259,7 +259,7 @@ html,body,body *{touch-action:manipulation}
 .c.ht{box-shadow:0 0 0 4px var(--ok)!important}
 .hero.ht{outline:3px solid var(--ok)}
 #pv{position:fixed;left:50%;top:34%;transform:translate(-50%,-50%);z-index:40;display:none;pointer-events:none;width:min(50vw,205px);filter:drop-shadow(0 12px 28px #000c)}
-#pv .zc{width:100%}#ov .zc,#pv .zc{color:var(--tx)}
+#pv .zc{width:100%}#tu .zc,#ov .zc,#pv .zc{color:var(--tx)}
 #gh{position:fixed;z-index:60;pointer-events:none;transform:translate(-50%,-65%) scale(1.3);box-shadow:0 10px 24px #000b}
 
 /* ===== plateau en bois ===== */
@@ -557,7 +557,7 @@ html.dvoff .amb .dv-fx{display:none}html.dvoff .amb *{animation:none!important;t
 .zc.dbl .zart{background:none}
 #ov .zc.dbl,#pv .zc.dbl,.zc.dbl .zn,.zc.dbl .ztx{color:#f3eefc!important}.zc.dbl .zty{color:#c9c2da!important}.zc.dbl .zn,.zc.dbl .ztx{background:rgba(255,255,255,.07)}
 .c.en .ty,.c.en .bx{display:none!important}.c.en .art{flex:1 1 auto!important;display:grid;place-items:center}.c.en .hd{justify-content:center;text-align:center}.c.en .hd .n{text-align:center;flex:1}
-#ov .zc.zen,#pv .zc.zen{background:radial-gradient(circle at 50% 38%,color-mix(in srgb,var(--c) 35%,#fff),color-mix(in srgb,var(--c) 85%,#000) 85%);border-color:#f1dfae;box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--c) 60%,#000),0 0 14px rgba(0,0,0,.45);color:#fff}
+#tu .zc.zen,#ov .zc.zen,#pv .zc.zen{background:radial-gradient(circle at 50% 38%,color-mix(in srgb,var(--c) 35%,#fff),color-mix(in srgb,var(--c) 85%,#000) 85%);border-color:#f1dfae;box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--c) 60%,#000),0 0 14px rgba(0,0,0,.45);color:#fff}
 .zc.zen .zart{background:none}.zc.zen .zn{color:#fff;background:rgba(0,0,0,.3)}.zc.zen .zty{color:#eef3ff;text-shadow:0 1px 2px #000a}.zc.zen .ztx{color:#fff;background:rgba(0,0,0,.25)}
 /* titres des cartes : une ligne, centrés, rétrécis si trop longs */
 .c .hd .n{display:block!important;white-space:nowrap!important;-webkit-line-clamp:unset!important;text-align:center!important;overflow:hidden!important;text-overflow:clip!important;line-height:1.15!important}
@@ -574,15 +574,87 @@ html.dvoff .amb .dv-fx{display:none}html.dvoff .amb *{animation:none!important;t
 #ast .afi:has(.travel202){width:fit-content;max-width:calc(100% - 16px - var(--sl) - var(--sr));bottom:calc(8px + env(safe-area-inset-bottom,0px))}
 .travel202{background:#261b10ed;border:1px solid #c9a24c;border-radius:14px;color:#ffe9b7;box-shadow:0 3px 12px #210e0540;display:flex;align-items:center;gap:12px;padding:8px 12px;max-width:min(360px,85vw);font-size:13px;line-height:1.35}
 .travel202 button{background:#ffdf91;color:#372512;padding:10px 12px;font-size:14px}
-.book202{background:#fffaf0;color:#3d2c19;border:1px solid #dbbc7d;border-radius:12px;margin:10px 0;padding:10px 14px;line-height:1.5;font-size:14px}
-.book202 summary{cursor:pointer;font-weight:700}
-.book202 button.g,.book202 details{display:block;width:100%;margin:6px 0;padding:8px;text-align:left;font-size:14px;color:#3d2c19;background:#f7ecd5;border:0;border-radius:8px}
-.book202 p{margin:5px 0}
+/* Le zoom doit passer devant le tutoriel, sans déplacer la main. */
+#pv{z-index:150}
+#pv:not(.rv){top:clamp(min(47vh,166px),35vh,50vh);width:min(54vw,215px,56vh)}
+#pv:not(.rv) .zc{max-height:92vh}
+#pv[style*="block"] ~ #tu{visibility:hidden}
+body:has(#ov[style*="flex"] .zc) #tu{visibility:hidden}
+
+/* Disponibilité et dépense d'une énergie. */
+.lstack .c.ld:not(.t){outline:2px solid #fff3a4;outline-offset:-2px}
+.lstack .c.ld.t{opacity:.52;filter:grayscale(1) brightness(.77)}
+.lstack .c.ld.t:after{content:"−";position:absolute;inset:auto 2px 2px auto;border-radius:50%;background:#151928;color:white;font:700 13px/18px system-ui;width:18px;text-align:center;pointer-events:none}
+.lstack.paid203 .c.ld{animation:spend203 540ms ease-out var(--spent-delay) backwards}
+.lstack.paid203 .c.ld.t:after{animation:stamp203 540ms ease-out var(--spent-delay) backwards}
+@keyframes spend203{
+ 0%{opacity:1;filter:none;box-shadow:0 0 0 2px #fff3a4}
+ 30%{opacity:1;filter:brightness(1.65) saturate(1.45);box-shadow:0 0 0 3px #fff5b3,0 0 17px 6px var(--c);transform:translateY(-4px) scale(1.045)}
+ 58%{opacity:1;filter:brightness(1.18);box-shadow:0 0 9px 3px #ffe188;transform:translateY(0)}
+}
+@keyframes stamp203{0%,60%{opacity:0}100%{opacity:1}}
+/* Une balise réservée au prochain duel du chemin actif. */
+.bmi .mn.next203{z-index:4;overflow:visible;outline:3px solid #fffbdb;border:3px solid #773909;background:radial-gradient(circle,#fff6ab,#ffc327 70%);animation:beacon203 1.65s ease-in-out infinite}
+.bmi .mn.next203:before{content:"";position:absolute;bottom:calc(100% + 10px);border:10px solid transparent;border-top:14px solid #ffcf39;border-bottom:0;filter:drop-shadow(0 2px 1px #512409);animation:point203 1.65s ease-in-out infinite;pointer-events:none}
+@keyframes point203{50%{transform:translateY(-6px)}}
+@keyframes beacon203{0%,100%{box-shadow:0 0 0 6px #b4640c,0 0 16px 9px #ffbd24bb}50%{box-shadow:0 0 0 7px #fa9700,0 0 0 13px #fff6a78c,0 0 24px 12px #ffbd24cc}}
+@media(prefers-reduced-motion:reduce){
+ .lstack.paid203 .c.ld,.lstack.paid203 .c.ld.t:after,.bmi .mn.next203:before,.bmi .mn.next203{animation:none}
+ .bmi .mn.next203{box-shadow:0 0 0 6px #b4640c,0 0 16px 9px #ffbd24bb}
+}
+#rw #rwn{z-index:3;left:5%;right:5%;font:700 clamp(16px,3vh,23px)/1.14 Georgia,serif;text-wrap:balance;overflow-wrap:anywhere;opacity:0;color:#ffdf91;text-shadow:0 2px 4px #000,0 0 10px #000}
+#rw #rwt{top:max(10px,env(safe-area-inset-top));font-size:clamp(18px,4vh,30px)}
+#rw #rwt small{margin-top:3px;font-size:clamp(12px,2.2vh,15px)}
+#rw #rwhint{font-size:clamp(13px,2.4vh,17px)}
+#rw #rwd{bottom:calc(10px + env(safe-area-inset-bottom,0px))}
+#rw #rwk .c .hd .n{white-space:normal!important;text-wrap:balance;line-height:1.04!important}
 .gc .c.fresh202{outline:2px solid #edab26;outline-offset:1px}
 .gc .fresh202 .art{position:relative}
 .gc .fresh202 .art:after{content:"Nouveau";position:absolute;bottom:2px;right:2px;padding:2px 5px;color:#3d2607;background:#ffe087;border-radius:6px;font-size:10px;font-weight:bold;z-index:4;pointer-events:none}
+.sage203{display:inline-block;background:#152139 url("data:image/webp;base64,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") center/cover no-repeat;border-radius:50%;border:2px solid #edc975;box-shadow:0 0 0 2px #5b381d,0 3px 9px #24160c44;width:74px;height:74px;flex:none;vertical-align:middle}
+#tu .sage203{float:left;width:39px;height:39px;margin:2px 10px 4px 1px;border-width:1px}
+#tu:after{content:"";display:block;clear:both}
+#ov.guide203{z-index:360}
+#ov.guide203 #ovb>*{animation:none}
+#ov.guide203 #ovb{width:min(360px,92vw);text-align:center}
+#ov.guide203 #ovb .by203{display:block;color:#72471a;margin:9px auto 4px;font:700 12px Georgia,serif;text-transform:uppercase;letter-spacing:1.6px}
+#ov.guide203 #ovb h2{margin:8px 0 14px;line-height:1.2}
+#ov.guide203 #ovb button{min-height:44px;white-space:normal;margin:0}
+#ov.guide203 #ovb .bt{gap:9px;margin:10px 0}
+#ov.guide203 #ovb small{display:block;line-height:1.35}
+@media(max-height:520px){#ov .sage203{width:46px;height:46px}#ov.guide203 #ovb h2{font-size:18px}}
+.trace203,.spark203{position:fixed;inset:0;pointer-events:none!important;z-index:78;width:100%;height:100%;overflow:visible}
+.trace203 *{pointer-events:none}
+body:has(#pv[style*="block"],#home[style*="flex"],#ov[style*="flex"],#gh,#arw) .trace203{visibility:hidden}
+.trace203 .finger203{animation:pointHand203 2.3s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes pointHand203{0%,95%,100%{opacity:0}12%,72%{opacity:.98}18%,28%{transform:translate(0,0) scale(.9)}72%,95%{transform:translate(var(--gx),var(--gy))}}
+.spark203{inset:auto;width:12px;height:12px;border-radius:50%;background:#fffcef;box-shadow:0 0 4px 2px white,0 0 9px 5px var(--tint),0 0 18px 8px var(--tint);z-index:75}
+@media(prefers-reduced-motion:reduce){.trace203 .finger203{animation:none}.spark203{display:none}}
+#tu.reading{top:50%!important;bottom:auto!important;transform:translateY(-50%)!important;max-height:95dvh;overflow:auto;background:#18243b;text-align:center;box-shadow:0 0 0 200vmax #060b19c9;max-width:390px}
+#tu.reading .zc{width:clamp(170px,33dvh,230px);margin:18px auto 23px;text-align:center}
+#tu.reading .zc span{display:block}#tu.reading .zc .zart{display:grid}
+#tu.reading .zc .zn{font-size:15px}
+#tu.reading .zc .ztx{font-size:13px}
+#tu.reading button{width:auto;float:none;display:inline-block;margin:9px 5px 0}
+#tu .focus-cost .cost,#tu .focus-zn .zn,#tu .focus-ztx .ztx,#tu .focus-ga .ga,#tu .focus-gh .gh{outline:3px solid #ffdc65;box-shadow:0 0 16px #ffb82b;z-index:3}
+#ph.spot203,#eh.spot203{position:relative;z-index:50;box-shadow:0 0 0 200vmax #05091a99}
+.spot203 .ehp{display:inline-block;color:white;background:#ad2039;padding:2px 6px;border-radius:10px;animation:beat203 1s infinite alternate}
+.meter{white-space:nowrap;display:inline-flex;align-items:center;gap:2px}
+.meter i{height:8px;width:8px;border-radius:50%;border:1px solid #fff9;background:var(--gem);box-shadow:0 0 4px var(--gem)}
+.meter .empty{box-shadow:none;background:#737786;border-color:#aaa}
+.meter .spark{animation:beat203 .36s backwards alternate 2}
+.spark:nth-child(2){animation-delay:.1s}.spark:nth-child(3){animation-delay:.2s}.spark:nth-child(4){animation-delay:.3s}.spark:nth-child(5){animation-delay:.4s}
+@media(max-width:480px){.meter i{width:5px;height:5px}.meter:nth-child(n+3) i{display:none}}
+.awake203,.pulse203{outline:3px solid #ffde79;animation:beat203 .65s alternate 2!important}
+.pulse203{animation-iteration-count:infinite!important}
+@keyframes beat203{to{filter:brightness(1.45) drop-shadow(0 0 7px #ffbb32)}}
+.tip203,.damage203{position:fixed;z-index:86;pointer-events:none;top:44%;left:50%;transform:translate(-50%,-50%);background:#15213bf7;border:1px solid #fbd37e;color:#fff4d8;font:600 14px/1.35 system-ui;padding:9px 14px;border-radius:13px;width:min(84vw,340px);text-align:center}
+.damage203{background:#a62138;color:white;width:auto;font-size:22px;animation:loss203 1.2s forwards}
+@keyframes loss203{to{transform:translate(-50%,-125%);opacity:.2}}
+body:has(#pv[style*="block"],#ov[style*="flex"],#home[style*="flex"]) .tip203{display:none}
+@media(prefers-reduced-motion:reduce){.meter .spark,.spot203 .ehp,.awake203,.pulse203,.damage203{animation:none!important}}
 </style></head><body><div id="amb1" class="amb"></div><div id="amb0" class="amb"></div>
-<div id="vr" style="position:fixed;left:4px;bottom:1px;font-size:8px;color:#8a93a5;z-index:1;pointer-events:none">v202</div><div id="top"><button class="g" data-a="pause" id="mb"></button><div id="xp"></div></div>
+<div id="vr" style="position:fixed;left:4px;bottom:1px;font-size:8px;color:#8a93a5;z-index:1;pointer-events:none">v203</div><div id="top"><button class="g" data-a="pause" id="mb"></button><div id="xp"></div></div>
 <div id="eh" class="hero" data-k="eh"></div>
 <div id="board"><div id="el" class="ln"></div>
 <div id="eb" class="row"></div>
@@ -711,56 +783,43 @@ function objective(e){
  if(crW(e))return SV.cr?"Rejoins le prospecteur sur le chemin.":"Achète le Cristal à "+VIL[e]+".";
  if(i>=19)return SV.ord.length<4?"Parcours terminé · Explore un autre élément.":"Parcours terminé · Rejoue un duel.";
  if(ch3Lk(e))return "Atteins le niveau 5 en "+EL[brTo(e)][0]+".";
- if(!i&&e==SV.ord[0])return "Libère l’entrée de la carrière.";
+ if(!i&&e==SV.ord[0])return "Touche les épées dans le cercle doré pour libérer la carrière.";
  if(i===10&&forkOk(e))return "Choisis ta voie au carrefour.";
- return isBoss(i)?"Bats "+bossN(oppEl(e,i),bossK(i)).replace("👹 ","")+".":"Chapitre "+chOf(i)+" · Remporte le duel "+(i+1)+" sur 19.";
+ if(i===1&&e===SV.ord[0])return "Duel 2 · Touche le cercle doré ⚔️, puis « Jouer » pour continuer l’aventure.";
+ if(isBoss(i))return "Touche le cercle doré pour affronter "+bossN(oppEl(e,i),bossK(i)).replace("👹 ","")+".";
+ return "Duel "+(i+1)+" · Touche le cercle doré ⚔️, puis « Jouer » pour avancer.";
 }
 function travelBar(e){
  const paused=G&&!G.over;
  return "<div class='travel202'><div>"+syncLabel()+"<strong>"+(paused?"Combat en pause":esc(objective(e)))+"</strong></div>"+
  (paused?"<button data-a='resume'>Reprendre</button>":"")+"</div>";
 }
-// Le carnet ne contient que les découvertes faites sur cet appareil.
-let notes=[],unread=new Set(),syncDiscoveries;
-function loadNotes(){
- const n=localRead("journal");
- notes=Array.isArray(n?.items)?n.items:[];
- unread=new Set(Array.isArray(n?.fresh)?n.fresh:[]);
+// Seuls les badges des cartes non consultées restent dans le stockage local.
+let unread=new Set(),syncDiscoveries;
+function loadUnread(){
+ const choice=localRead("helpChoice");
+ H.helpAnswered=choice===0||choice===1;
+ if(H.helpAnswered)SV.nt=choice;
+ const old=localRead("journal"),ids=localRead("fresh")??old?.fresh;
+ unread=new Set(Array.isArray(ids)?ids:[]);
+ if(old&&localWrite("fresh",[...unread]))localWrite("journal",null);
 }
-function saveNotes(){localWrite("journal",{items:notes,fresh:[...unread]})}
+function saveUnread(){localWrite("fresh",[...unread])}
 function discover(id){
  if(!id||SV.sn.has(id))return;
  SV.sn.add(id);
- if(!ALLIDS().includes(id)||notes.some(n=>n.id===id))return;
- unread.add(id);notes.unshift({id});saveNotes();
-}
-function lesson(title,html){
- if(!title||notes.some(n=>n.title===title))return;
- const t=document.createElement("div");t.innerHTML=html;
- notes.unshift({title,body:t.textContent});saveNotes();
-}
-function journal(){
- const items=notes.filter(n=>n.title||SV.sn.has(n.id)&&cardById(n.id));
- if(!items.length)return "";
- return "<details class='book202'><summary>📖 Carnet des découvertes"+(unread.size?" · "+unread.size+" à voir":"")+"</summary>"+
- items.map(n=>n.id?"<button class='g' data-a='readcard' data-id='"+esc(n.id)+"'>"+(unread.has(n.id)?"✦ ":"")+esc(cardById(n.id).name)+"</button>":
- "<details><summary>"+esc(n.title)+"</summary><p>"+esc(n.body||"")+"</p></details>").join("")+"</details>";
+ if(ALLIDS().includes(id)){unread.add(id);saveUnread()}
 }
 function readCard(id){
  if(!cardById(id))return;
  if(unread.delete(id)){
-  saveNotes();
-  document.querySelectorAll("[data-k], [data-a=readcard]").forEach(n=>{
-   if(n.dataset.k==="cc"+id)n.classList.remove("fresh202");
-   if(n.dataset.id===id&&n.dataset.a==="readcard")n.textContent=cardById(id).name;
-  });
-  const label=document.querySelector(".book202>summary");
-  if(label)label.textContent="📖 Carnet des découvertes"+(unread.size?" · "+unread.size+" à voir":"");
+  saveUnread();
+  document.querySelectorAll(".fresh202").forEach(n=>{if(n.dataset.k==="cc"+id)n.classList.remove("fresh202")});
  }
  zoom("dk"+id);LPdone=false;
 }
 function fixOrd(){const o=SV.ord;if(o.length<2||o.slice(0,-1).every(e=>(SV.ex[e]||0)>=9))return false;const k=o.reduce((a,e)=>(SV.ex[e]||0)>(SV.ex[a]||0)?e:a,o[0]);o.forEach(e=>{if(e!=k){SV.ex[e]=0;if(SV.adk)delete SV.adk[e]}});SV.ord=[k];if(H.me!=k)H.me=k;H.mi=null;return true}
-function wipeSV(logout=false){if(!logout)forgetFight();if(G){G.over=true;endBlock(null);G=null;clearTimeout(AE);clearTimeout(AA)}notes=[];unread.clear();if(!logout)saveNotes();H.sgS=0;SV.cr=0;SV.pr=0;SV.ct=0;try{localStorage.removeItem("elcr");localStorage.removeItem("elpr");localStorage.removeItem("elct")}catch(x){}LANDS.forEach(e=>SV.ex[e]=0);SV.ord=[];SV.fu=0;SV.sn=new Set();SV.adk={};SV.ms=0;MAPC=null;try{localStorage.removeItem("elms")}catch(e){}saveXp();saveSV();H.reset=false;M.sel=[];M.dk=null;H.me=null;H.mi=null;try{localStorage.removeItem("ellv");localStorage.removeItem("elnt")}catch(e){}SV.nt=0;}
+function wipeSV(logout=false){H.helpElement=null;H.helpAnswered=false;if(!logout){localWrite("helpChoice",null);localWrite("lessons",null);forgetFight()}if(G){G.over=true;endBlock(null);G=null;clearTimeout(AE);clearTimeout(AA)}unread.clear();if(!logout)saveUnread();H.sgS=0;SV.cr=0;SV.pr=0;SV.ct=0;try{localStorage.removeItem("elcr");localStorage.removeItem("elpr");localStorage.removeItem("elct")}catch(x){}LANDS.forEach(e=>SV.ex[e]=0);SV.ord=[];SV.fu=0;SV.sn=new Set();SV.adk={};SV.ms=0;MAPC=null;try{localStorage.removeItem("elms")}catch(e){}saveXp();saveSV();H.reset=false;M.sel=[];M.dk=null;H.me=null;H.mi=null;try{localStorage.removeItem("ellv");localStorage.removeItem("elnt")}catch(e){}SV.nt=0;}
 function loginGate(){const rr=H.gate==1;H.gate=1;$("ovb").classList.toggle("gq",rr);$("ov").className="intro";$("ovb").innerHTML="<div class='ie'>🌌</div><h2>"+tr("Bienvenue à Elementia")+"</h2><p>"+tr("Connecte-toi pour retrouver ta progression, ou commence une nouvelle aventure.")+"</p><div class='gpn'>"+accPanel().replace("<div class='pn'>","<div>")+"</div><p class='bt'><button class='g' data-a='gnew'>"+tr("Jouer sans compte")+"</button></p>";$("ov").style.display="flex"}
 async function loadProfile(){
  const r=await sb("/rest/v1/profiles?id=eq."+AC.id+"&select=xp,pseudo,ex",{},AC.tok);
@@ -771,7 +830,7 @@ async function loadProfile(){
 async function auth(mode){if(H.busy)return;const em=$("acm").value.trim(),pw=$("acp").value,ps=(($("acn")||{}).value||"").trim();H.em=em;if(!em||pw.length<6){H.msg=tr("E-mail et mot de passe (6 caractères min.) requis.");homeR();if(H.gate)loginGate();return}
  let go=false;H.busy=true;H.msg=tr("Connexion…");homeR();if(H.gate)loginGate();
  try{const j=mode=="up"?await sb("/auth/v1/signup",{method:"POST",body:JSON.stringify({email:em,password:pw,data:{pseudo:ps}})}):await sb("/auth/v1/token?grant_type=password",{method:"POST",body:JSON.stringify({email:em,password:pw})});
-  if(!j.access_token)H.msg=tr("Compte créé. Confirme ton e-mail puis connecte-toi.");else{setSess(j,ps);loadedProfile=null;loadNotes();await pull();if(!G)restoreFight();else if(!G.over){checkpoint();if(!localError)try{localStorage.removeItem("elementia202:duel:guest")}catch(e){}};H.msg=tr("Connecté. Progression synchronisée.");if(mode=="up")go=true}}
+  if(!j.access_token)H.msg=tr("Compte créé. Confirme ton e-mail puis connecte-toi.");else{setSess(j,ps);loadedProfile=null;loadUnread();await pull();if(!G)restoreFight();else if(!G.over){checkpoint();if(!localError)try{localStorage.removeItem("elementia202:duel:guest")}catch(e){}};H.msg=tr("Connecté. Progression synchronisée.");if(mode=="up")go=true}}
  catch(e){H.msg=tr("Erreur : {0}",e.message)+(/fetch|network/i.test(e.message)?" "+tr("(connexion bloquée ou hors ligne)"):"")}
  H.busy=false;if(H.gate&&AC&&syncState=="À synchroniser"){H.gate=0;$("ovb").classList.remove("gq");showHome("set");return}if(H.gate){if(AC){H.gate=0;$("ovb").classList.remove("gq");H.msg="";$("ov").style.display="none";$("ov").className="";homeR();if(!SV.ord.length)tutIntro(0)}else loginGate();return}homeR();if(go&&!SV.ord.length)tutIntro(0)}
 function accPanel(){let h="<div class='pn'><h3>"+tr("Compte")+"</h3>";
@@ -802,13 +861,31 @@ function elBars(els){return"<div class='ebs'>"+els.map(e=>{const L=elv(e),x=SV.e
 const FUSN={"air+eau":"Élémentaire de glace","eau+feu":"Élémentaire de vapeur","feu+terre":"Élémentaire de lave","air+feu":"Élémentaire de foudre","eau+terre":"Élémentaire de bois","air+terre":"Élémentaire de sable"};
 const DL={"air+eau":["Glacier","🧊"],"eau+feu":["Geyser","♨️"],"feu+terre":["Volcan","🌋"],"air+feu":["Nuage","⛈️"],"eau+terre":["Forêt","🌲"],"air+terre":["Désert","🏜️"]};
 const landCard=(p,ix)=>{const l=p.lands[ix];if(!l)return null;if(l.g){const m=p.lands.filter(x=>x.g==l.g),d=DL[m.map(x=>x.el).sort().join("+")];return{name:d[0],els:m.map(x=>x.el),land:1,dbl:1,ico:d[1],rar:0,tapped:m.every(x=>x.t)}}return{name:LN[l.el],els:[l.el],land:1,rar:0,tapped:!!l.t}};
+// Paiement immédiat. La pulsation visuelle survit aux rendus successifs du plateau.
+const energyFlashes=new WeakMap();
+function spendEnergy(l){
+ if(!l.t)energyFlashes.set(l,null);
+ l.t=true;
+}
+function spentStyle(p,stack){
+ let delay=540;
+ const now=Date.now();
+ for(const group of stack)for(const ix of group.ixs){
+  const land=p.lands[ix];
+  if(!land.t||!energyFlashes.has(land))continue;
+  if(energyFlashes.get(land)===null)energyFlashes.set(land,now);
+  const age=Math.max(0,now-energyFlashes.get(land));
+  if(age>=540)energyFlashes.delete(land);else delay=Math.min(age,delay);
+ }
+ return delay<540?" paid203' style='--spent-delay:-"+delay+"ms'":"'";
+}
 const lh=(p,pi)=>{const U=[];p.lands.forEach((l,ix)=>{if(l.g){const m=p.lands.filter(x=>x.g==l.g);if(m[0]!==l)return;U.push({ix,k:"d:"+m.map(x=>x.el).sort().join("+"),f:m.some(x=>!x.t)?1:0,ixs:m.map(x=>p.lands.indexOf(x))})}else U.push({ix,k:"s:"+l.el,f:l.t?0:1,ixs:[ix]})});
  const cls=k=>"ld le-"+k.replace(/[:+]/g,"-"),S=[];
  U.forEach(u=>{if(S.length<5){S.push([u]);return}let b=null;S.forEach(s=>{if(s[0].k==u.k&&(!b||s.length<b.length))b=s});if(b){b.push(u);return}
   const byK={};S.forEach((s,j)=>{(byK[s[0].k]=byK[s[0].k]||[]).push(j)});let mk=null;for(const k in byK)if(byK[k].length>1&&(!mk||byK[k].length>byK[mk].length))mk=k;
   if(mk){const js=byK[mk],fr=js[js.length-1];let to=null;js.forEach(j=>{if(j!=fr&&(to==null||S[j].length<S[to].length))to=j});S[to].push(...S[fr]);S[fr]=[u]}else S.push([u])});
  return S.map(s=>{const n=s.length,f=s.reduce((a,u)=>a+u.f,0),top=s.find(u=>u.f)||s[0],c=landCard(p,top.ix),te=f?n-f:n-1;let ed="";for(let j=Math.min(n-1,3);j>=1;j--)ed+="<i class='edg"+(j<=te?" t":"")+"' style='--k:"+j+";--c:"+col(c)+"'></i>";
-  return"<div class='lstack"+(n>1?" m":"")+"' data-ixs=',"+s.flatMap(u=>u.ixs).join(",")+",'>"+ed+cardH(c,"l"+pi+"_"+top.ix,cls(top.k)+(f?"":" t"))+(n>1?"<span class='lstk'>×"+n+"</span>":"")+"</div>"}).join("")};
+  return"<div class='lstack"+(n>1?" m":"")+spentStyle(p,s)+" data-ixs=',"+s.flatMap(u=>u.ixs).join(",")+",'>"+ed+cardH(c,"l"+pi+"_"+top.ix,cls(top.k)+(f?"":" t"))+(n>1?"<span class='lstk'>×"+n+"</span>":"")+"</div>"}).join("")};
 function landInfo(pi,ix){const p=G.p[pi],l=p.lands[ix];if(!l)return;let t,b;
  if(l.g){const m=p.lands.filter(x=>x.g==l.g),d=DL[m.map(x=>x.el).sort().join("+")];t=d[1]+" "+tr(d[0]);b=tr("Donne chaque tour 1 énergie {0} + 1 énergie {1}.",EL[m[0].el][1]+" "+tr(EL[m[0].el][0]).toLowerCase(),EL[m[1].el][1]+" "+tr(EL[m[1].el][0]).toLowerCase())}
  else{t=EL[l.el][1]+" "+tr(LN[l.el]);b=tr("Donne chaque tour 1 énergie {0}.",EL[l.el][1]+" "+tr(EL[l.el][0]).toLowerCase())}b+=" "+tr("Recyclage : dès que tu as 5 énergies en jeu, tu peux défausser une énergie de ta main au lieu de la jouer pour piocher 1 carte.");
@@ -820,7 +897,7 @@ const cdOk=()=>!!SV.ord.length&&(SV.ex[SV.ord[0]]||0)>=1;
 const TABS=[["map","🗺️","Aventure"],["play","⚔️","Jouer"],["decks","📚","Mes decks"],["cards","🃏","Bibliothèque"],["set","⚙️","Paramètres"]];
 const TUS=[["mull",(g,me,en)=>g.mull,"hand","t","🃏 Ta main de départ","Voici tes 7 premières cartes. Si elle te plaît, garde-la. Sinon, reprends-en une avec une carte de moins. Une bonne main contient 2 à 4 cartes Énergie."],
 ["land",(g,me,en)=>!g.turn&&!g.mull&&!me.landDone&&me.hand.some(c=>c.land)&&!me.lands.length,"hand","t","⚡ Les énergies","Les cartes Énergie sont ton carburant. Fais glisser une carte Énergie vers le haut (ou touche-la, puis « Poser l’énergie »). Une seule par tour : chacune te donne 1 énergie à chaque tour."],
-["cost",(g,me,en)=>!g.turn&&!g.mull&&me.lands.length&&!me.board.length&&me.hand.some(c=>!c.land&&!c.sp&&canPayC(me,c)),"hand","t","💎 Le coût des cartes","Le coût est écrit en haut à gauche de chaque carte : « 🔥 ① » = 1 énergie de feu + 1 énergie au choix. Les cartes grisées sont trop chères. Fais glisser une créature jouable vers le haut pour l’invoquer. Ton énergie disponible est affichée sous ton nom (💎)."],
+["cost",(g,me,en)=>!g.turn&&!g.mull&&me.lands.length&&!me.board.length&&me.hand.some(c=>!c.land&&!c.sp&&canPayC(me,c)),"hand","t","💎 Le coût des cartes","Le coût d’invocation figure en haut à gauche des créatures. « 🔥 ① » = 1 énergie de feu + 1 énergie au choix. Dans ta main, les cartes grisées sont trop chères pour ce tour. Fais glisser une créature jouable vers le haut pour l’invoquer. Ton énergie disponible est affichée sous ton nom (💎)."],
 ["morph",(g,me,en)=>!g.turn&&!g.mull&&me.hand.some(c=>c.mo=="c"&&canPayC(me,c)),"hand","t","🌟 Les élémentaires","Les élémentaires sont neutres (⚪) : ils prennent l’élément de l’énergie que tu dépenses pour eux. Payé en énergie de ton élément, un Élémentaire devient un élémentaire de ton élément, avec son effet."],
 ["pass",(g,me,en)=>!g.turn&&!g.mull&&me.landDone&&!me.board.length&&!me.hand.some(c=>!c.land&&canPayC(me,c))&&!g.tt.cost,"side","t","⏭️ Pas encore assez d’énergie","Tu ne peux rien jouer pour l’instant, ce n’est pas grave. Quand il n’y a plus rien à faire, ton tour se termine tout seul. Chaque tour, tu auras une énergie de plus à dépenser."],
 ["stats",(g,me,en)=>!g.turn&&!g.cast&&me.board.length&&!me.board.some(c=>c.can),"pb","b","🐾 Ta première créature","Le premier chiffre est son attaque, le second ses points de vie. Une créature ne peut pas attaquer le tour où elle arrive : elle attaquera au prochain tour."],
@@ -839,8 +916,8 @@ const TUS0=[["goal",(g,me,en)=>!g.turn&&g.mt==1,"eh","c","🎯 Le but du jeu","E
 ["info",(g,me,en)=>!g.turn&&g.mt==1,"ph","c","📊 Ta barre d’informations","❤ : tes points de vie. S’ils tombent à 0, tu perds. 💎 : l’énergie que tu peux dépenser ce tour. L’adversaire a la même barre en haut, avec en plus ses cartes en main 🃏 et sa pioche 📚."],
 ["land",(g,me,en)=>!g.turn&&g.mt==1&&!me.landDone,"hand","c","⚡ Pose une énergie","Fais glisser une carte Énergie vers le haut. Tu peux en poser une seule par tour.","a"],
 ["mana",(g,me,en)=>!g.turn&&g.mt==1&&me.landDone,"ph","c","💎 Ton énergie","Ta barre affiche 🔥1/1 : tu as 1 énergie de feu à dépenser ce tour. Chaque énergie posée se recharge à chaque tour."],
-["play",(g,me,en)=>!g.turn&&g.mt==1&&!me.board.length,"hand","c","🔥 Invoque une créature","Le chiffre en haut à gauche d’une carte est son coût. Le Petit esprit est neutre (⚪) : payé avec 1 énergie de feu, il devient un Petit esprit du feu. Fais-le glisser vers le haut.","a"],
-["stats",(g,me,en)=>!g.turn&&g.mt==1&&me.board.length,"pb","t","🐾 Ta créature","Le badge en bas de la carte indique 1/1 : 1 point d’attaque, 1 point de vie. Comme tous les esprits, il t’a fait piocher 1 carte en arrivant. Une créature ne peut pas attaquer le tour où elle arrive : elle attendra ton prochain tour."],
+["play",(g,me,en)=>!g.turn&&g.mt==1&&!me.board.length,"hand","c","🔥 Invoque une créature","Le chiffre en haut à gauche de ta créature indique son coût d’invocation. Le Petit esprit est neutre (⚪) : payé avec 1 énergie de feu, il devient un Petit esprit du feu. Fais-le glisser vers le haut.","a"],
+["stats",(g,me,en)=>!g.turn&&g.mt==1&&me.board.length,"pb","t","🐾 Ta créature","Le badge en bas de la carte indique 1/1 : 1 point d’attaque, 1 point de vie. Comme tous les esprits, il t’a fait piocher 1 carte en arrivant. 💤 Ta créature attend ton prochain tour pour attaquer. Elle peut déjà bloquer une attaque."],
 ["end",(g,me,en)=>!g.turn&&g.mt==1&&me.board.length,"#side [data-a=end]","c","⏭️ Fin du tour","Tu as tout fait pour ce tour. Touche « Fin de tour » : l’adversaire va jouer à son tour.","a"],
 ["drew",(g,me,en)=>!g.turn&&g.mt==2,"dkb","c","🃏 Tu as pioché","Nouveau tour : tu as pioché 1 carte, ta pioche a diminué de 1. Pendant son tour, l’adversaire a posé une énergie et invoqué un Petit esprit de l’air."],
 ["land2",(g,me,en)=>!g.turn&&g.mt==2&&!me.landDone,"hand","c","⚡ Une deuxième énergie","Pose une nouvelle énergie : tu en auras 2 à dépenser ce tour.","a"],
@@ -864,64 +941,73 @@ const TUS3=[["adv",(g,me,en)=>!g.mull,"eh","t","🌀 Forces et faiblesses","Chaq
 const hasC=(me,id,pay)=>me.hand.some(c=>c.cid==id&&(!pay||canPayC(me,c))),hS=(me,f)=>{const ix=me.hand.findIndex(f);return ix<0?null:'#hand .c[data-k="h'+ix+'"]'},hC=id=>(g,me)=>hS(me,c=>c.cid==id),hL=(g,me)=>hS(me,c=>c.land),bR=(g,me)=>{const c=me.board.find(x=>x.can);return c?'#pb .c[data-k="b'+c.id+'"]':null},
 elN0=e=>tr(EL[e][0]).toLowerCase(),
 iOK=k=>!G||!G.intro||G.allow==k,
-TUS5=[["goal",(g,me,en)=>g.mt==1,"eh","e","🎯 Ton premier duel","Un Petit élémentaire bloque l’entrée de la carrière. Chasse-le pour permettre au prospecteur de continuer son chemin ! En haut, ses points de vie ❤ : fais-les tomber à 0. Il n’en a qu’un."],
+TUS5=[["goal",(g,me,en)=>g.mt==1,"eh","e","🎯 Ton premier duel","Pour gagner, ramène les points de vie du héros ennemi à zéro. Il ne lui reste qu’un cœur ! Tu peux gagner même si des créatures ennemies sont encore en jeu."],
+["ownGoal",g=>g.mt==1,"ph","e","❤️ Ton héros","Tes points de vie sont ici. Si tu les perds tous, le duel est perdu. Tes créatures peuvent te protéger en bloquant les attaques."],
 ["seen0",(g,me,en)=>!g.turn&&g.mt==1&&en.board.length,"eb","e","👀 L’ennemi a joué en premier",(g,me,en)=>tr("Il a posé une énergie {0}, puis il a invoqué : {1}.",EL[en.els[0]][1]+" "+elN0(en.els[0]),"<b>"+tr(en.board[0].name)+"</b>")],
 ["board",(g,me,en)=>!g.turn&&g.mt==1,"board","e","🟫 Le plateau","En haut, le camp de l’adversaire ; en bas, le tien. Chaque camp a une ligne d’énergies (au bord) et une ligne de créatures (vers le centre)."],
 ["info",(g,me,en)=>!g.turn&&g.mt==1,"ph","e","📊 Ta barre d’informations","❤ : tes points de vie. S’ils tombent à 0, tu perds. 💎 : l’énergie que tu peux dépenser ce tour. L’adversaire a la même barre en haut."],
 ["hand",(g,me,en)=>!g.turn&&g.mt==1,"hand","e","🃏 Ta main","Voici tes cartes de départ : le Prospecteur, le Parchemin et le Cristal. Touche longuement une carte pour la voir en grand."],
-["deck",(g,me,en)=>{if(!g.turn&&g.mt==1&&g.nodk){g.nodk=0;setTimeout(r,0)}return!g.turn&&g.mt==1&&hasC(me,"n:pro")},"dkb","e","📚 Voici ton deck","Toutes tes cartes y sont rangées. Au début de chacun de tes tours, tu pioches une carte. Le chiffre indique combien il en reste."],
+["deck",(g,me,en)=>{if(!g.turn&&g.mt==1&&g.nodk){g.nodk=0;setTimeout(r,0)}return!g.turn&&g.mt==1&&hasC(me,"n:pro")},"dkb","e","📚 Voici ton deck","Ton deck est ta réserve de cartes. Piocher, c’est prendre la carte du dessus pour l’ajouter à ta main. Au début de chacun de tes tours, tu pioches une carte. Le chiffre indique combien il en reste."],
 ["pro",(g,me,en)=>!g.turn&&g.mt==1&&hasC(me,"n:pro",1),"hand","e","⛏️ Joue le Prospecteur","Tu n’as pas encore d’énergie. Joue le Prospecteur : il va chercher une Énergie dans ton deck. Fais-le glisser sur le plateau.","a",hC("n:pro"),"n:pro"],
+lesson("lookLand",c=>c.land),
 ["land",(g,me,en)=>!g.turn&&g.mt==1&&!me.landDone&&me.hand.some(c=>c.land),"hand","e","⚡ Pose ton énergie","Le Prospecteur t’a trouvé une Énergie. Fais-la glisser vers le haut. Tu peux en poser une seule par tour, et chacune te donne 1 énergie à chaque tour.","a",hL,"land"],
-["cri",(g,me,en)=>!g.turn&&g.mt==1&&hasC(me,"n:cri",1),"hand","e","🔮 Le Cristal d’appel","Maintenant que tu as de l’énergie, tu peux utiliser ton Cristal : essaie ! Fais-le glisser sur le plateau.","a",hC("n:cri"),"n:cri"],
-["got",(g,me,en)=>!g.turn&&g.mt==1&&hasC(me,"n:pel"),"hand","e","✨ Un Petit élémentaire !","Le Cristal t’a apporté un Petit élémentaire. Tu n’as plus d’énergie : tu l’invoqueras au prochain tour.",null,hC("n:pel")],
+lesson("lookSpell",c=>c.cid==="n:cri"),
+["cri",(g,me,en)=>!g.turn&&g.mt==1&&hasC(me,"n:cri",1),"hand","e","🔮 Le Cristal d’appel","Utilise ton énergie pour obtenir une créature qui protégera ton héros. Fais-le glisser sur le plateau.","a",hC("n:cri"),"n:cri"],
+lesson("lookCreature",c=>c.cid==="n:pel"),
+["got",(g,me,en)=>!g.turn&&g.mt==1&&hasC(me,"n:pel"),"hand","e","✨ Un Petit élémentaire !","Le Cristal t’a donné un Petit élémentaire. Ton énergie est grisée car tu viens de la dépenser. Elle retrouvera sa couleur au début de ton prochain tour.",null,hC("n:pel")],
 ["end",(g,me,en)=>!g.turn&&g.mt==1,"#side [data-a=end]","e","⏭️ Fin du tour","Tu as tout fait pour ce tour. Touche « Fin de tour » : l’ennemi va jouer.","a",null,"end"],
 ["hit2",(g,me,en)=>!g.turn&&g.mt==2&&me.hp<20,"ph","e","💥 Aïe !","Son élémentaire t’a attaqué. Sans créature pour bloquer, c’est toi qui prends les coups : tu as perdu des ❤."],
 ["drew",(g,me,en)=>!g.turn&&g.mt==2,"hand","e","🃏 Ta première pioche","Au début de ton tour, tu as pioché une carte."],
 ["land2",(g,me,en)=>!g.turn&&g.mt==2&&!me.landDone&&me.hand.some(c=>c.land),"hand","e","⚡ Une deuxième énergie","Pose ton Énergie : tu en auras 2 à dépenser ce tour.","a",hL,"land"],
-["play",(g,me,en)=>!g.turn&&g.mt==2&&hasC(me,"n:pel",1),"hand","e","🐾 Invoque ta créature","Le coût est écrit en haut à gauche. Payé avec ton énergie, il prend la forme de ton élément. Fais-le glisser sur le plateau.","a",hC("n:pel"),"n:pel"],
-["stats",(g,me,en)=>!g.turn&&g.mt==2&&me.board.length,"pb","e","🐾 Ta créature","Le premier chiffre est son attaque, le second ses points de vie. Une créature ne peut pas attaquer le tour où elle arrive : elle attendra ton prochain tour."],
+["play",(g,me,en)=>!g.turn&&g.mt==2&&hasC(me,"n:pel",1),"hand","e","🐾 Invoque ta créature","Le coût d’invocation est indiqué en haut à gauche. ① signifie une énergie. Fais glisser le Petit élémentaire sur le plateau pour lui donner la forme de ton élément.","a",hC("n:pel"),"n:pel"],
+["stats",(g,me,en)=>!g.turn&&g.mt==2&&me.board.length,"pb","e","🐾 Ta créature","Le premier chiffre est son attaque, le second ses points de vie. 💤 Ta créature attend ton prochain tour pour attaquer. Elle peut déjà bloquer une attaque."],
 ["end2",(g,me,en)=>!g.turn&&g.mt==2,"#side [data-a=end]","e","⏭️ Fin du tour","Tu as tout fait pour ce tour. Touche « Fin de tour ».","a",null,"end"],
-["blk",(g,me,en)=>!!g.block,"pb","e","🛡️ L’ennemi attaque !","Son Petit élémentaire attaque (bord rouge). Défends-toi : fais glisser ta créature sur lui pour le bloquer, puis touche « Valider ». Les deux créatures vont se frapper en même temps.","a",null,"block"],
-["blkd",(g,me,en)=>!g.turn&&g.mt==3&&g.tt.blk,"pb","e","💥 Le combat",(g,me,en)=>me.board.length?tr("Ta créature a bloqué l’attaque : ton héros n’a rien pris. Les deux créatures se sont frappées, mais aucune n’a perdu tous ses points de vie. Elles restent toutes les deux en jeu."):tr("Ta créature a bloqué l’attaque : ton héros n’a rien pris. Les deux créatures se sont frappées et ont perdu tous leurs points de vie : elles sont parties dans la défausse. L’ennemi n’a plus de créature !")],
+["blk",g=>!!g.block,"pb","e","🛡️ Protège ton héros","L’ennemi en rouge attaque ton héros. Touche ta créature entourée de vert pour qu’elle intercepte l’attaque.","a",null,"block"],
+["blkd",(g,me,en)=>!g.turn&&g.mt==3&&g.tt.blk,"pb","e","💥 Le combat",clashText],
 ["cri2",(g,me,en)=>!g.turn&&g.mt==3&&hasC(me,"n:cri",1),"hand","e","🔮 Un autre Cristal","Tu as pioché un autre Cristal d’appel. Utilise-le pour appeler un deuxième Petit élémentaire.","a",hC("n:cri"),"n:cri"],
-["play3",(g,me,en)=>!g.turn&&g.mt==3&&hasC(me,"n:pel",1),"hand","e","🐾 Ton deuxième élémentaire","Invoque-le avec ta dernière énergie.","a",hC("n:pel"),"n:pel"],
-["atk3",(g,me,en)=>!g.turn&&g.mt==3&&!g.atkd&&me.board.some(c=>c.can),"pb","e","🗡️ À l’attaque !","Ton premier élémentaire est prêt, entouré en vert. Fais-le glisser vers le haut, puis touche « Attaquer ». Regarde bien ce que fait l’ennemi…","a",null,"atk"],
-["hero",(g,me,en)=>!g.turn&&g.mt==3&&g.atkd&&!g.busy&&en.hp>0,"pb","e","🛡️ L’ennemi a bloqué !","Sa créature protège son héros : un attaquant bloqué ne le touche pas. Pour le frapper, il te faudra plus d’attaquants qu’il n’a de bloqueurs."],
+["play3",(g,me,en)=>!g.turn&&g.mt==3&&hasC(me,"n:pel",1),"hand","e","🐾 Ton deuxième élémentaire","Ton énergie encore en couleur est disponible. Invoque ton deuxième élémentaire avec elle.","a",hC("n:pel"),"n:pel"],
+["atk3",(g,me,en)=>!g.turn&&g.mt==3&&!g.atkd&&me.board.some(c=>c.can),"pb","e","🗡️ À l’attaque !","Ton premier élémentaire est prêt, entouré en vert. Clique dessus, puis sur « Attaquer » en bas à droite. Observe la réaction de l’ennemi.","a",null,"atk"],
+["hero",(g,me,en)=>!g.turn&&g.mt==3&&g.atkd&&!g.busy&&en.hp>0,"pb","e","🛡️ L’ennemi a bloqué !",g=>"Sa créature protège son héros. "+(g.tt.blkd?"Avec plus d’attaquants que de bloqueurs, tu pourras le toucher.":clashText(g))],
 ["plan3",(g,me,en)=>!g.turn&&g.mt==3&&g.atkd&&!g.busy&&me.board.length,"pb","e","🧠 Le plan",(g,me,en)=>en.board.length?tr("Ton nouvel élémentaire attaquera au prochain tour. L’ennemi n’a qu’1 bloqueur : avec 2 attaquants, l’un passera et frappera son héros !"):tr("L’ennemi n’a plus de bloqueur : au prochain tour, ton élémentaire frappera son héros !")],
 ["end3",(g,me,en)=>!g.turn&&g.mt==3&&!g.busy&&(g.atkd||!me.board.some(c=>c.can)),"#side [data-a=end]","e","⏭️ Fin du tour","Touche « Fin de tour ».","a",null,"end"],
 ["land4",(g,me,en)=>!g.turn&&g.mt>=4&&!me.landDone&&me.hand.some(c=>c.land),"hand","e","⚡ Pose ton énergie","Commence par poser ton Énergie : tu en as maintenant 3.","a",hL,"land"],
 ["sag4",(g,me,en)=>!g.turn&&g.mt>=4&&hasC(me,"n:sag",1),"hand","e","📜 Le Parchemin","Avant l’attaque finale, essaie ton Parchemin : il te fait piocher 2 cartes. Il coûte 2 énergies.","a",hC("n:sag"),"n:sag"],
-["fin",(g,me,en)=>!g.turn&&g.mt>=4&&!g.atkd&&me.board.some(c=>c.can),"pb","e","🏁 Le coup final",(g,me,en)=>{const b=en.board.filter(canBlk).length,n=me.board.filter(c=>c.can).length;return b?tr(b>1?"L’ennemi n’a que {0} bloqueurs, et toi {1} créatures prêtes, entourées en vert.":"L’ennemi n’a qu’{0} bloqueur, et toi {1} créatures prêtes, entourées en vert.",b,n)+" "+tr("Fais-les toutes glisser vers le haut, puis « Attaquer » : l’une d’elles passera et frappera son héros !"):tr("L’ennemi n’a plus de bloqueur ! Fais glisser ta créature entourée en vert vers le haut, puis « Attaquer » : elle frappera son héros.")},"a",null,"atk"]];
+["fin",(g,me,en)=>!g.turn&&g.mt>=4&&!g.atkd&&me.board.some(c=>c.can),"pb","e","🏁 Le coup final",(g,me,en)=>{
+ const n=me.board.filter(c=>c.can).length,chosen=g.decl?.size||0;
+ if(chosen===n)return "Tout est prêt ! Clique sur « Attaquer » en bas à droite pour lancer l’attaque.";
+ if(chosen)return "Sélectionne aussi les autres créatures entourées de vert, puis clique sur « Attaquer » en bas à droite.";
+ return "Sélectionne tes attaquants en cliquant dessus, puis valide avec « Attaquer » en bas à droite. Tu peux aussi les faire glisser jusqu’à la barre d’informations de l’ennemi avant de valider.";
+},"a",null,"atk"]];
 const rdy=me=>me.board.filter(c=>c.can).length,blkN=en=>en.board.filter(canBlk).length,
 TUS7=[["c2",(g,me,en)=>!g.turn&&g.mt==1,"eh","e","⚔️ Deuxième duel","Un deuxième ennemi est sur ton chemin. Lui aussi a l’air faible : il n’a qu’1 point de vie ❤."],
 ["land",(g,me,en)=>!g.turn&&g.mt==1&&!me.landDone,"hand","e","⚡ Pose ton énergie","Comme d’habitude, commence par poser ton Énergie.","a",hL,"land"],
-["cost",(g,me,en)=>!g.turn&&g.mt==1&&hasC(me,"n:pel",1),"hand","e","💎 Le coût d’une carte","En haut à gauche de chaque carte est écrit son coût : ① veut dire 1 énergie, de n’importe quel élément. Les cartes trop chères sont grisées. Invoque ton Petit élémentaire.","a",hC("n:pel"),"n:pel"],
+["cost",(g,me,en)=>!g.turn&&g.mt==1&&hasC(me,"n:pel",1),"hand","e","💎 Le coût d’une carte","Le coût d’invocation est en haut à gauche. ① signifie une énergie de ton choix. Dans ta main, les cartes grisées coûtent trop cher pour ce tour. Invoque ton Petit élémentaire.","a",hC("n:pel"),"n:pel"],
 ["morph",(g,me,en)=>!g.turn&&g.mt==1&&me.board.length,"pb","e","⚪ Les cartes neutres","Le Petit élémentaire est neutre (⚪) : il prend l’élément de l’énergie que tu dépenses pour lui. Payé avec ton énergie, il est devenu un élémentaire de ton élément."],
 ["end",(g,me,en)=>!g.turn&&g.mt==1,"#side [data-a=end]","e","⏭️ Fin du tour","Touche « Fin de tour » : l’ennemi va jouer.","a",null,"end"],
 ["seenp",(g,me,en)=>!g.turn&&g.mt==2&&seenN(g),"eb","e","😮 Surprise !",(g,me,en)=>{const c=en.board.find(x=>(x.src||[]).some(z=>z.cid==g.learn));return tr("L’ennemi a invoqué {0} ! En arrivant en jeu, un Petit esprit fait piocher une carte. Essayons d’en invoquer un nous aussi : ton Cristal peut l’appeler !","<b>"+tr(c?c.name:"Petit esprit")+"</b>")}],
 ["drew",(g,me,en)=>!g.turn&&g.mt==2,"dkb","e","🃏 Tu as pioché","Au début de ton tour, tu as pioché 1 carte : regarde, ta pioche a diminué de 1."],
 ["land2",(g,me,en)=>!g.turn&&g.mt==2&&!me.landDone,"hand","e","⚡ Pose ton énergie","Pose ton Énergie.","a",hL,"land"],
-["mana",(g,me,en)=>!g.turn&&g.mt==2&&me.landDone,"ph","e","💎 Tes énergies se rechargent","Chaque énergie posée se recharge au début de ton tour : tu as maintenant 2 énergies à dépenser. Ta barre en bas les affiche (💎)."],
+["mana",(g,me,en)=>!g.turn&&g.mt==2&&me.landDone,"ph","e","💎 Tes énergies se rechargent","En bas du plateau, les deux énergies en couleur sont disponibles. Chaque énergie dépensée devient grise et se recharge au début de ton prochain tour."],
 ["cri",(g,me,en)=>!g.turn&&g.mt==2&&hasC(me,"n:cri",1),"hand","e","🔮 Appelle le Petit esprit","Joue ton Cristal : comme tu as vu l’ennemi jouer un Petit esprit, le Cristal t’en apporte un.","a",hC("n:cri"),"n:cri"],
-["pplay",(g,me,en)=>!g.turn&&g.mt==2&&hasC(me,"n:pes",1),"hand","e","🌱 Invoque ton Petit esprit","Le voilà ! Invoque-le avec ta dernière énergie : en arrivant, il te fait piocher une carte.","a",hC("n:pes"),"n:pes"],
+["pplay",(g,me,en)=>!g.turn&&g.mt==2&&hasC(me,"n:pes",1),"hand","e","🌱 Invoque ton Petit esprit","Regarde tes énergies en bas du plateau. La grise est dépensée. Celle en couleur est disponible. Invoque ton Petit esprit avec elle pour piocher une carte.","a",hC("n:pes"),"n:pes"],
 ["learned",(g,me,en)=>!g.turn&&g.mt==2&&!g.busy&&me.board.length>1,"pb","e","📚 Carte apprise","Tu as joué le Petit esprit, et il t’a fait piocher une carte."],
 ["atk2",(g,me,en)=>!g.turn&&g.mt==2&&!g.atkd&&rdy(me),"pb","e","🗡️ Attaque !","Ton Petit élémentaire est prêt, entouré en vert. Attaque avec lui : l’ennemi n’a qu’1 point de vie, il va devoir bloquer avec son Petit esprit.","a",null,"atk"],
-["res2",(g,me,en)=>!g.turn&&g.mt==2&&g.atkd&&!g.busy,"piles","e","💥 Le combat",(g,me,en)=>me.board.some(c=>c.h<c.mh)?tr("Les deux créatures ont survécu, mais elles sont blessées : la barre sous chacune montre ses points de vie restants, verte, puis orange, puis rouge."):tr("Les deux créatures se sont détruites : elles sont parties dans la défausse. Touche la pile 🗑 en bas à droite pour voir ta défausse.")],
+["res2",(g,me,en)=>!g.turn&&g.mt==2&&g.atkd&&!g.busy,"piles","e","💥 Le combat",clashText],
 ["end2",(g,me,en)=>!g.turn&&g.mt==2&&g.atkd&&!g.busy,"#side [data-a=end]","e","⏭️ Fin du tour","Touche « Fin de tour ».","a",null,"end"],
 ["seen3",(g,me,en)=>!g.turn&&g.mt==3,"eb","e","🛡️ L’ennemi se renforce","L’ennemi a joué un Prospecteur pour piocher une Énergie, puis il a invoqué un Petit élémentaire. Il garde ses créatures pour bloquer tes attaques."],
 ["land3",(g,me,en)=>!g.turn&&g.mt==3&&!me.landDone,"hand","e","⚡ Pose ton énergie","Pose ton Énergie : tu en auras 3.","a",hL,"land"],
 ["sag",(g,me,en)=>!g.turn&&g.mt==3&&hasC(me,"n:sag",1),"hand","e","📜 Le Parchemin","Joue le Parchemin : tu pioches 2 cartes.","a",hC("n:sag"),"n:sag"],
-["play3",(g,me,en)=>!g.turn&&g.mt==3&&hasC(me,"n:pel",1),"hand","e","🐾 Renforce-toi aussi","Invoque ton Petit élémentaire avec ta dernière énergie.","a",hC("n:pel"),"n:pel"],
+["play3",(g,me,en)=>!g.turn&&g.mt==3&&hasC(me,"n:pel",1),"hand","e","🐾 Renforce-toi aussi","Il te reste une énergie en couleur. Utilise-la pour invoquer ton Petit élémentaire.","a",hC("n:pel"),"n:pel"],
 ["zoom",(g,me,en)=>!g.turn&&g.mt==3&&!g.busy,"pb","e","🔍 Voir une carte en grand","Touche longuement une carte, dans ta main ou sur le plateau, pour la voir en grand et lire son effet."],
 ["log",(g,me,en)=>!g.turn&&g.mt==3&&!g.busy,"#eh [data-a=lg]","e","📜 Le journal","Touche 📜 en haut pour revoir toutes les actions de la partie : les tiennes et celles de l’ennemi."],
-["atk3",(g,me,en)=>!g.turn&&g.mt==3&&!g.busy&&!g.atkd&&rdy(me),"pb","e","🗡️ À l’attaque !",(g,me,en)=>tr(rdy(me)>1?"Tes créatures prêtes sont entourées en vert. Fais-les toutes glisser vers le haut, puis « Attaquer ». L’ennemi va bloquer… mais l’un de ses bloqueurs est déjà blessé.":"Ton Petit esprit est prêt, entouré en vert. Fais-le glisser vers le haut, puis « Attaquer ». L’ennemi va bloquer avec son Petit élémentaire."),"a",null,"atk"],
+["atk3",(g,me,en)=>!g.turn&&g.mt==3&&!g.busy&&!g.atkd&&rdy(me),"pb","e","🗡️ À l’attaque !",(g,me,en)=>tr(rdy(me)>1?"Clique sur chaque créature entourée de vert, puis sur « Attaquer » en bas à droite. L’ennemi va bloquer… mais l’un de ses bloqueurs est déjà blessé.":"Clique sur ton Petit esprit entouré de vert, puis sur « Attaquer » en bas à droite. L’ennemi va bloquer avec son Petit élémentaire."),"a",null,"atk"],
 ["res3",(g,me,en)=>!g.turn&&g.mt==3&&g.atkd&&!g.busy,"#side [data-a=end]","e","🗑 Un bloqueur de moins",(g,me,en)=>tr(en.board.length?"Un des bloqueurs ennemis a perdu tous ses points de vie : il est parti dans la défausse. Au prochain tour, tu auras plus d’attaquants qu’il n’a de bloqueurs. Touche « Fin de tour ».":"Le bloqueur ennemi est parti dans la défausse : l’ennemi n’a plus de créature. Au prochain tour, ton nouvel élémentaire finira le combat. Touche « Fin de tour »."),"a",null,"end"],
 ["land4",(g,me,en)=>!g.turn&&g.mt>=4&&!me.landDone&&me.hand.some(c=>c.land),"hand","e","⚡ Pose ton énergie","Commence par poser ton Énergie.","a",hL,"land"],
 TUS5[TUS5.length-1]];
 const TUS10=[["nen",(g,me,en)=>!g.turn&&en.lands.length&&!me.lands.length,"el","e","👀 Regarde !",(g,me,en)=>tr("Une énergie différente : {0} ! Essaie de l’invoquer, toi aussi !",EL[en.els[0]][1]+" "+elN0(en.els[0]))],
 ["nland",(g,me,en)=>!g.turn&&!me.lands.length&&!me.landDone&&me.hand.some(c=>c.land),"hand","e","⚡ Ta nouvelle énergie","Tu viens de la piocher ! Pose-la : elle te permettra d’invoquer les créatures de ce nouvel élément.","a",hL]];
-const TUS8=[["bwarn",(g,me,en)=>!g.turn&&!g.mull,"eh","e","⚠️ Attention","Celui-là a l’air plus fort que les autres…"],["esv",(g,me,en)=>en.disc.some(c=>c.cid==g.lsp),"eh","e","😮 Oh ! Regarde",(g,me,en)=>tr("L’ennemi a lancé un sort : {0}. Il inflige des dégâts à une créature ou à un héros.","<b>"+tr(cardById(g.lsp).name)+"</b>")]],
-TUS9=[["svh",(g,me,en)=>!g.turn&&!g.mull&&!!g.svh&&hasC(me,g.svq),"hand","e","🔮 Tu te souviens ?",(g,me,en)=>{const c=cardById(g.svq);return tr("Cet Élémentaire 3/3 bloque le passage… Tu te souviens du sort que l’on a vu lors de notre dernier combat ? {0} nécessite {1} énergies pour être lancé. Tu viens de le piocher : lance-le sur l’Élémentaire pour libérer le passage !","<b>"+tr(c.name)+"</b>",c.cost)},"a",(g,me)=>hS(me,c=>c.cid==g.svq)]];
+const TUS8=[["bwarn",(g,me,en)=>!g.turn&&!g.mull,"eh","e","⚠️ Attention","À toi de choisir tes actions. Je reviendrai pour t’expliquer les nouveautés, comme les sorts de ton adversaire."],["esv",(g,me,en)=>en.disc.some(c=>c.cid==g.lsp),"eh","e","😮 Oh ! Regarde",(g,me,en)=>tr("L’ennemi a lancé un sort : {0}. Il inflige des dégâts à une créature ou à un héros.","<b>"+tr(cardById(g.lsp).name)+"</b>")]],
+TUS9=[["svh",(g,me,en)=>!g.turn&&!g.mull&&!!g.svh&&hasC(me,g.svq),"hand","e","🔮 Tu te souviens ?",(g,me,en)=>{const c=cardById(g.svq);return tr("Cet Élémentaire 3/3 bloque le passage… Tu te souviens du sort que l’on a vu lors de notre dernier combat ? {0} nécessite {1} énergies pour être lancé. Tu viens de le piocher : fais glisser le sort sur la créature ennemie pour la choisir comme cible, puis confirme.","<b>"+tr(c.name)+"</b>",c.cost)},"a",(g,me)=>hS(me,c=>c.cid==g.svq)]];
 function coach(g,me,en){const K=(k,t,x,h,tg,al)=>[k,()=>1,tg||"hand","e",t,x,"a",h?()=>h:null,al];
  if(g.block){const at=en.board.filter(c=>g.block.att.includes(c.id)),n=Object.keys(g.block.by).length;if(n)return K("k_bok","🛡️ Valide ton blocage","Touche « Valider » : les créatures vont se frapper.",null,"#side [data-a=bok]","block");
   if(at.length>=2&&me.board.length>=2){const a=at[0],S=me.board.slice(0,2).reduce((u,b)=>u+b.a,0);return K("k_dbl","🛡️ Bloque à deux !",tr("L’ennemi attaque avec ses deux créatures. Tu peux bloquer le même attaquant avec deux de tes cartes : fais glisser chacune sur lui. Ensemble, elles lui infligent {0} dégâts{1}, et lui répartit ses {2} dégâts entre elles. Puis touche « Valider ».",S,S>=a.h?tr(" et le détruisent"):"",a.a),null,"pb","block")}
@@ -934,34 +1020,224 @@ function coach(g,me,en){const K=(k,t,x,h,tg,al)=>[k,()=>1,tg||"hand","e",t,x,"a"
  if(P("n:cri")&&me.deck.some(c=>!c.land&&!c.sp&&c.cost<=2))return K("k_cri","🔮 Le Cristal d’appel","Joue le Cristal : il t’apporte un Petit élémentaire de ton deck.",hS(me,c=>c.cid=="n:cri"),0,"n:cri");
  if(P("n:sag")&&me.deck.length)return K("k_sag","📜 Le Parchemin","Joue le Parchemin pour piocher 2 cartes.",hS(me,c=>c.cid=="n:sag"),0,"n:sag");
  if(P("n:pro")&&me.deck.some(c=>c.land))return K("k_pro","⛏️ Le Prospecteur","Joue le Prospecteur : il t’apporte une Énergie de ton deck.",hS(me,c=>c.cid=="n:pro"),0,"n:pro");
- if(!g.atkd&&me.board.some(c=>c.can)){const n=me.board.filter(c=>c.can).length,b=en.board.filter(canBlk).length;return K("k_atk","🗡️ À l’attaque !",n>1?tr("Tes {0} créatures entourées en vert sont prêtes : fais-les toutes glisser vers le haut, puis « Attaquer ». L’ennemi a {1} bloqueur(s) : s’il en manque, un attaquant frappera son héros.",n,b):"Ta créature entourée en vert est prête. Fais-la glisser vers le haut (ou touche-la), puis « Attaquer ». Si l’ennemi ne la bloque pas, elle frappe son héros.",null,"pb","atk")}
+ if(!g.atkd&&me.board.some(c=>c.can)){const n=me.board.filter(c=>c.can).length,b=en.board.filter(canBlk).length;return K("k_atk","🗡️ À l’attaque !",n>1?tr("Clique sur tes {0} créatures entourées de vert, puis sur « Attaquer » en bas à droite. L’ennemi a {1} bloqueur(s) : s’il en manque, un attaquant frappera son héros.",n,b):"Ta créature entourée en vert est prête. Fais-la glisser vers le haut (ou touche-la), puis « Attaquer ». Si l’ennemi ne la bloque pas, elle frappe son héros.",null,"pb","atk")}
  return K("k_end","⏭️ Fin du tour","Tu as tout fait pour ce tour. Touche « Fin de tour ».",null,"#side [data-a=end]","end")}
 const seenN=g=>!!g.learn&&g.p[1].board.concat(g.p[1].disc).some(c=>c.cid==g.learn||(c.src||[]).some(z=>z.cid==g.learn)),
 TUS6=[["pes",(g,me,en)=>!g.turn&&!g.mull&&seenN(g),"eb","e","🌱 Un Petit esprit",(g,me,en)=>{const c=en.board.find(x=>(x.src||[]).some(z=>z.cid==g.learn));return tr("L’adversaire a joué {0}. En arrivant, il lui a fait piocher une carte. Dès que tu le peux, joue ton Cristal d’appel : il t’apportera un Petit esprit, que tu pourras invoquer à ton tour.","<b>"+tr(c?c.name:"Petit esprit")+"</b>")}],
 ["pcri",(g,me,en)=>!g.turn&&!g.mull&&!g.cast&&seenN(g)&&!g.gotN&&hasC(me,"n:cri",1),"hand","e","🔮 Joue le Cristal d’appel","Fais glisser le Cristal entouré en vert vers le haut : il t’apporte un Petit esprit.","a",hC("n:cri")],
 ["pgot",(g,me,en)=>!g.turn&&g.gotN&&hasC(me,"n:pes"),"hand","e","🌱 Ton Petit esprit","Le voilà ! Invoque-le avec 1 énergie : en arrivant, il te fait piocher une carte.",null,hC("n:pes")]];
 const TI=[["✨ Bienvenue dans l’univers d’Elementia", "Il y a très longtemps, quatre forces ont façonné le monde : le Feu 🔥, l’Eau 💧, la Terre 🪨 et l’Air ☁️.", "Aujourd’hui, leurs esprits et leurs créatures s’affrontent en duels. Toi, tu es un Invocateur : tu maîtrises les éléments et tu les appelles au combat."], ["⚔️ Les éléments s’affrontent", "Chaque élément en domine un autre : 💧 Eau > 🔥 Feu > ☁️ Air > 🪨 Terre > 💧 Eau. L’élément fort inflige +1 dégât à l’élément faible.", "Mêlés, ils donnent naissance à des créatures hybrides : glace, vapeur, lave, foudre, bois et sable. Tu les découvriras en montant de niveau."], ["🎯 Ton objectif", "Réduis les points de vie ❤ de l’adversaire de 20 à 0 avant qu’il ne fasse de même avec toi. Pour cela, tu poses des énergies, tu invoques des créatures et tu lances des sorts.", "Pas de panique : je te guide pas à pas pendant ta première partie."], ["🌟 Choisis ton premier élément", "Il t’accompagnera sur la première carte de l’aventure, et ta première partie sera guidée pas à pas. Tu apprendras les autres éléments ensuite.", ""]];
-function tut(){const bx=$("tu");document.querySelectorAll(".hl,.hlg").forEach(x=>x.classList.remove("hl","hlg"));
- if(!G||!G.tut||G.over||$("ov").style.display=="flex"||$("home").style.display=="flex"||(SV.nt&&G.tut<4)){bx.style.display="none";return}
+const portrait203="<span class='sage203' role='img' aria-label='Le narrateur'></span>";
+function chooseHelp(e){
+ H.helpElement=e;
+ $("ov").className="intro guide203";
+ $("ovb").innerHTML=portrait203+"<span class='by203'>Le narrateur</span><h2>As-tu besoin d’aide pour le début de l’aventure ?</h2><p class='bt col'><button class='big' data-a='guideYes'>Oui, guide-moi pas à pas</button><button class='g' data-a='guideNo'>Non, sans les explications</button></p><small>Tu pourras changer d’avis dans les paramètres.</small>";
+ $("ov").style.display="flex";
+}
+function setHelp(disabled){
+ SV.nt=disabled?1:0;
+ try{localStorage.setItem("elnt",String(SV.nt))}catch(e){}
+}
+function guidanceOff(){return !!SV.nt&&!G?.practice203&&!G?.mini}
+let arrowEpoch=0;
+function clearArrow(){
+ arrowEpoch++;
+ document.querySelectorAll(".trace203").forEach(el=>el.remove());
+}
+function tutorialArrow(st){
+ if(st[6]!=="a"||!G||G.over||guidanceOff())return;
+ const epoch=arrowEpoch;
+ // Attendre que le plateau et les cartes aient pris leur place.
+ setTimeout(()=>{
+  if(epoch!==arrowEpoch||!G||G.over||guidanceOff()||$("home").style.display==="flex"||$("ov").style.display==="flex")return;
+  const first=(s)=>document.querySelector(s);
+  let from=first("#hand .hlg,#pb .hlg"),to=null;
+  if(st[8]==="block"&&G.block){
+   if(Object.keys(G.block.by).length)from=first("#side [data-a=bok]");
+   else if(G.block.att.length===1){
+    const enemy=first('#eb [data-k="e'+G.block.att[0]+'"]');
+    from=from||first("#pb .rdy");to=enemy;
+   }
+  }else if(st[8]==="atk"){
+   from=first("#pb .hlg")||first("#side [data-a=dgo]");
+  }else if(st[2]==="hand"&&from)to=$(st[8]==="land"?"pl":"pb");
+  else if(st[2].startsWith("#side"))from=first(st[2]);
+  if(st[9])from=first(st[9]);if($("pv").style.display==="block"||!from||!from.getBoundingClientRect)return;
+  const a=from.getBoundingClientRect(),b=to&&to.getBoundingClientRect();
+  if(!a.width||!a.height)return;
+  const x=a.left+a.width/2,y=a.top+a.height*.46,dx=b?b.left+b.width/2-x:0,dy=b?b.top+b.height/2-y:0;
+  const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");
+  svg.setAttribute("class","trace203");svg.setAttribute("aria-hidden","true");
+  svg.style.setProperty("--gx",dx+"px");svg.style.setProperty("--gy",dy+"px");
+  const flip=x>innerWidth-34?-1:1,up=!b&&y>innerHeight-42?-1:1;
+  const dist=Math.hypot(dx,dy);
+  const line=dist>36?'<g transform="rotate('+Math.atan2(dy,dx)*180/Math.PI+')"><path d="M10 0 H'+(dist-12)+'" stroke="#573412" stroke-width="6" stroke-linecap="round"/><path d="M10 0 H'+(dist-12)+'" stroke="#ffe884" stroke-width="3" stroke-dasharray="6 5"/><path d="M'+dist+' 0 l-16 -9 v18 z" fill="#ffe884" stroke="#573412" stroke-width="2"/></g>':"";
+  svg.innerHTML='<g transform="translate('+x+' '+y+')">'+line+'<g class="finger203"><circle r="8" fill="#ffdf6044" stroke="#ffe884" stroke-width="2"/><path transform="scale('+flip+' '+up+')" d="M-3 15V2a3 3 0 016 0v9q3-4 6 0q4-2 6 2q6-1 6 5l-3 13H3L-9 19q-4-7 6-4Z" fill="#fff2cb" stroke="#59300e" stroke-width="2" stroke-linejoin="round"/></g></g>';
+  document.body.appendChild(svg);
+ },340);
+}
+// Une trajectoire par énergie réellement payée. Les effets ne modifient pas le combat.
+function energyTransfer(side,creature){
+ const match=G;
+ const sources=[];
+ match.p[side].lands.forEach((l,i)=>{if(l.t&&energyFlashes.get(l)===null)sources.push([i,EL[l.el][2]])});
+ if(!sources.length||window.matchMedia?.("(prefers-reduced-motion: reduce)").matches===true)return;
+ requestAnimationFrame(()=>{
+  if(G!==match||G.over||$("home").style.display==="flex")return;
+  const dest=document.querySelector('[data-k="'+(side?"e":"b")+creature.id+'"]');
+  if(!dest||!dest.animate)return;
+  sources.forEach(([i,tint],idx)=>{
+   const start=document.querySelector((side?"#el":"#pl")+' .lstack[data-ixs*=",'+i+',"]');
+   if(!start)return;
+   const box=start.getBoundingClientRect();
+   const x=box.left+box.width/2,y=box.top+box.height/2;
+   const node=document.createElement("i");node.className="spark203";node.setAttribute("aria-hidden","true");
+   node.style.cssText="--tint:"+tint+";left:"+(x-6)+"px;top:"+(y-6)+"px;opacity:0";
+   document.body.appendChild(node);
+   const started=performance.now()+55+Math.min(130,idx*22);
+   function step(now){
+    if(match!==G||match.over||$("home").style.display==="flex"){node.remove();return}
+    const target=dest.isConnected?dest:document.querySelector('[data-k="'+(side?"e":"b")+creature.id+'"]');
+    if(!target){node.remove();return}
+    const t=Math.max(0,Math.min(1,(now-started)/440)),u=t*t*(3-2*t);
+    const r=target.getBoundingClientRect(),arc=Math.sin(Math.PI*u)*(idx%2?1:-1)*26;
+    node.style.transform="translate("+((r.left+r.width/2-x)*u+arc)+"px,"+(r.top+r.height/2-y)*u+"px) scale("+(.4+Math.sin(Math.PI*t)*.65)+")";
+    node.style.opacity=String(Math.min(1,t*7,(1-t)*9));
+    if(t<1)requestAnimationFrame(step);
+    else{node.remove();if(!idx)target.animate([{filter:"brightness(1.55)"},{filter:"brightness(1)"}],{duration:260})}
+   }
+   requestAnimationFrame(step);
+  })
+ });
+}
+
+const renewed=new WeakMap(),awakened=new WeakMap();
+function energyMeter(p){
+ return LANDS.filter(e=>p.els.includes(e)).map(e=>{
+ const ls=p.lands.filter(l=>l.el===e),n=avail(p,e);
+ return "<span class='meter' style='--gem:"+EL[e][2]+"'>"+EL[e][1]+n+"/"+ls.length+
+ (ls.length<=5?ls.map(l=>"<i class='"+(l.t?"empty":recent(renewed,l)?"spark":"")+"'></i>").join(""):"")+"</span>"
+ }).join(" ")
+}
+function recent(map,item){return map.has(item)&&Date.now()-map.get(item)<900}
+function lesson(key,match){
+ return [key,(g,p)=>!g.turn&&g.mt===1&&p.hand.some(match)&&!localRead("lessons")?.[key],"hand","e","",""]
+}
+function readLesson(key,p,bx){
+ const land=key==="lookLand",spell=key==="lookSpell";
+ const c=land?p.hand.find(c=>c.land):spell?p.hand.find(c=>c.cid==="n:cri"):cardById("fm:pel:"+p.els[0]);
+ if(!land&&!spell){c.pc={any:p.hand.find(c=>c.cid==="n:pel").cost};delete c.tyd}
+ const pages=land?[["zn","Voici ta première carte Énergie. Son nom indique sa source."],["ztx","Pose-la pour disposer d’une énergie à chaque tour. Les symboles colorés sont disponibles, les gris se rechargent au prochain tour."]]:
+ spell?[["zn","Le Cristal d’appel est un sort. Tu le joues une fois, puis il rejoint la défausse, la pile des cartes utilisées ou détruites."],["cost","Ce chiffre indique combien d’énergies tu dois dépenser. Ici, une seule suffit."],["ztx","Voici l’effet du sort. Il te donne une créature en main. Tu devras ensuite l’invoquer pour la mettre en jeu."]]:
+ [["zn","Voici la forme que prendra ton Petit élémentaire avec ton énergie."],["cost","Le coût d’invocation indique combien d’énergies il faut pour poser cette créature."],["ga","Son attaque indique les dégâts qu’elle inflige quand elle frappe."],["gh","Ce sont ses points de vie (PV). À zéro, elle rejoint la défausse."]];
+ const i=G.readPage<pages.length?G.readPage||0:0,[zone,msg]=pages[i];
+ G.pageCount=pages.length;
+ bx.classList.add("reading");bx.style.display="block";bx.style.pointerEvents="auto";
+ bx.innerHTML=portrait203+"<b class='h'>Narrateur · "+(i+1)+" / "+pages.length+"</b><div class='focus-"+zone+"'>"+zoom(null,false,c,true)+"</div><div>"+msg+"</div><button data-a='tuok'>"+(i+1===pages.length?"Compris":"Suite")+"</button>"+(i+1<pages.length?"<button class='g' data-a='skipRead'>Passer la fiche</button>":"");
+ bx.scrollTop=0
+}
+function clashText(g){
+ const a=g.clash;if(!a)return "Les créatures se sont affrontées. Regarde celles qui restent en jeu.";
+ return (g.firstDefence?"Ton blocage a protégé ton héros. ":"")+a.map(([before,after],i)=>(i?"La créature ennemie":"Ta créature")+" a perdu "+Math.max(0,before-Math.max(0,after))+" PV et "+(after<=0?"rejoint la défausse.":"reste en jeu avec "+after+" PV.")).join(" ")
+}
+function damageLabel(rect,n){
+ const el=document.createElement("b");el.className="damage203";el.textContent="−"+Math.max(0,n);
+ el.style.left=rect.left+rect.width/2+"px";el.style.top=rect.top+rect.height/2+"px";document.body.appendChild(el);setTimeout(()=>el.remove(),1250)
+}
+let hintStep=null,idleSince=Date.now(),hintLevel=0,tipNode=null;
+function resetIdle(keepTip=false){
+ idleSince=Date.now();hintLevel=0;clearArrow();if(keepTip!==true){tipNode?.remove();tipNode=null}
+ document.querySelectorAll(".pulse203").forEach(el=>el.classList.remove("pulse203"))
+}
+function resetGuide(){
+ resetIdle(true);hintStep=null;$("tu").classList.remove("reading");
+ for(const id of ["ph","eh"])$(id).classList.remove("spot203")
+}
+function tip(msg,k){
+ if(!G||G.over||guidanceOff())return;
+ if(k)shakeCard(k);
+ tipNode?.remove();const el=tipNode=document.createElement("div");el.className="tip203";el.setAttribute("role","status");el.textContent=msg;document.body.appendChild(el);
+ setTimeout(()=>el.remove(),4200)
+}
+function shortage(p,c){
+ const co=costOf(c),free=p.lands.filter(l=>!l.t);
+ if(c.mo){const counts=LANDS.map(e=>avail(p,e)).sort((a,b)=>b-a);const n=c.cost-counts[0]-counts[1];return "Il te manque "+n+" énergie"+(n>1?"s":"")+". Utilise au maximum deux éléments."}
+ const missing=Object.keys(co).filter(e=>e!=="any"&&co[e]>avail(p,e));
+ const need=Object.values(co).reduce((a,b)=>a+b,0)-free.length;
+ return "Il te manque "+(missing.length?missing.map(e=>(co[e]-avail(p,e))+" "+EL[e][1]).join(" + ")+(need>missing.reduce((n,e)=>n+co[e]-avail(p,e),0)?" et "+(need-missing.reduce((n,e)=>n+co[e]-avail(p,e),0))+" au choix":""):need+" énergie"+(need>1?"s":""))
+}
+function targetAdvice(t){return ({ec:"Choisis une créature adverse.",ech:"Choisis une créature adverse ou le héros ennemi.",mc:"Choisis une de tes créatures.",mch:"Choisis une de tes créatures ou ton héros."})[t]||"Touche une cible éclairée."}
+function idleAction(){
+ const p=G.p[0],side=a=>"#side [data-a="+a+"]";
+ if(G.stg?.ks?.length)return ['[data-k="'+G.stg.ks[0]+'"]',stgTxt()];
+ if(G.cast){const t=p.hand[G.cast.idx]?.tg;return [t==="ech"?"#eh":t==="mch"?"#ph":t==="ec"?"#eb .tg":"#pb .rdy",targetAdvice(t)]}
+ if(G.block){
+ const b=G.block;if(!b.by)return ["#pb .rdy","Choisis une créature pour bloquer."];if(Object.keys(b.by).length)return [side("bok"),"Valide le blocage pour protéger ton héros."];
+ if(b.sel!=null)return ['#eb [data-k="e'+b.att[0]+'"]',"Touche l’attaquant à bloquer."];
+ return ["#pb .rdy","Choisis une créature pour bloquer l’attaque."]
+ }
+ if(G.decl?.size&&G.tcur==="fin"&&G.decl.size<p.board.filter(c=>c.can).length)return ["#pb .hlg","Touche aussi les autres créatures prêtes avant de valider."];
+ if(G.decl?.size)return [side("dgo"),"Touche « Attaquer » pour envoyer les créatures choisies."]
+ if(hintStep){
+ const st=hintStep,sel=st[7]?.(G,p,G.p[1]);
+ return [sel|| (st[8]==="atk"?"#pb .hlg":st[2][0]==="#"?st[2]:".hlg"),st[8]==="land"?"Fais glisser l’énergie vers le haut pour la poser.":st[8]==="atk"?"Touche une créature prête, puis « Attaquer ».":st[8]==="end"?"Touche « Fin de tour » pour laisser jouer l’ennemi.":"Fais glisser la carte éclairée sur le plateau."]
+ }
+ let i=p.landDone?-1:p.hand.findIndex(c=>c.land);
+ if(i<0)i=p.hand.findIndex(c=>!c.land&&canPayC(p,c)&&(c.sp?!noUse(p,c):p.board.length<5));
+ if(i>=0){const c=p.hand[i];return ['#hand [data-k="h'+i+'"]',c.land?"Pose une énergie pour augmenter tes ressources.":c.sp?"Tu peux lancer ce sort. Maintiens la carte pour lire son effet.":"Invoque cette créature pour renforcer ton plateau."]}
+ if(!G.atkd&&p.board.some(c=>c.can))return ["#pb .rdy","Touche une créature prête pour la choisir comme attaquante."]
+ return [side("end"),"Tu peux terminer ton tour. Tes énergies seront de nouveau disponibles au prochain tour."]
+}
+function hintTick(){
+ if(!G||G.over||guidanceOff()||document.hidden===true||G.mull||G.lgo||DRW||D||((G.turn||G.busy)&&!G.block)||$("home").style.display==="flex"||$("ov").style.display==="flex"||$("pv").style.display==="block"||($("tu").style.display==="block"&&!hintStep)){
+ if(hintLevel)resetIdle();else idleSince=Date.now();return
+ }
+ const next=Math.min(3,Math.floor((Date.now()-idleSince)/10000));if(next<=hintLevel)return;
+ const [selector,msg]=idleAction(),el=selector&&document.querySelector(selector);if(!el||!el.getBoundingClientRect().width)return;
+ el.classList.add("pulse203");
+ if(next>=2&&hintLevel<2)tutorialArrow(hintStep&&["land","block"].includes(hintStep[8])||hintStep?.[2]==="hand"&&!G.cast?hintStep:[null,null,selector,null,null,null,"a",null,null,selector]);
+ if(next===3)tip(msg);hintLevel=next
+}
+if(typeof setInterval==="function")setInterval(hintTick,500);
+for(const ev of ["pointerdown","keydown","visibilitychange"])document.addEventListener(ev,resetIdle,true);
+
+function tut(){resetGuide();const bx=$("tu");document.querySelectorAll(".hl,.hlg").forEach(x=>x.classList.remove("hl","hlg"));
+ if(!G||!G.tut||G.over||$("ov").style.display=="flex"||$("home").style.display=="flex"||(guidanceOff()&&!G.intro)){bx.style.display="none";return}
  const me=G.p[0],en=G.p[1];G.tt=G.tt||{};const TL=G.tut==10?TUS10.concat(TUS):G.tut==8?TUS8.concat(TUS):G.tut==9?TUS9.concat(TUS):G.tut==7?TUS7:G.tut==6?TUS6.concat(TUS):G.tut==5?TUS5:G.tut==4?TUS0:G.tut==2?TUS2:G.tut==3?TUS3:TUS;
  if(G.tcur){const c0=TL.find(s=>s[0]==G.tcur);if(c0&&c0[6]=="a"&&!c0[1](G,me,en))G.tt[G.tcur]=1}
- const st=TL.find(s=>!G.tt[s[0]]&&s[1](G,me,en))||(G.intro?coach(G,me,en):null);
+ // Sans bulles, avancer uniquement les explications. Le scénario et les actions attendues restent identiques.
+ const silent=guidanceOff();
+ let st=TL.find(s=>{
+  if(G.tt[s[0]]||!s[1](G,me,en))return false;
+  if(silent&&s[6]!=="a"){G.tt[s[0]]=1;return false}
+  return true;
+ })||(G.intro?coach(G,me,en):null);
+ if(G.block&&G.tut===5&&G.block.att?.length===1){
+  const ready=Object.keys(G.block.by).length>0;
+  st=ready?["blk",null,"#side [data-a=bok]","e","🛡️ Blocage prêt","Le bouclier indique que ta créature protège ton héros. Touche « Valider » en bas à droite. Les deux créatures se frapperont en même temps.","a",null,"block"]:
+    TUS5.find(s=>s[0]==="blk").slice();
+  if(!ready)st[7]=()=>{const c=me.board.find(canBlk);return c?'#pb .c[data-k="b'+c.id+'"]':null};
+ }
+ if(st&&st[0]==="fin"&&G.tut===5&&G.decl?.size===me.board.filter(c=>c.can).length)st=st.map((v,i)=>i===2?"#side [data-a=dgo]":v);
  if(!st){bx.style.display="none";G.tcur=null;G.allow=null;return}
  G.tcur=st[0];G.allow=st[6]=="a"?st[8]||null:null;const h=/^[#.\[]/.test(st[2])?document.querySelector(st[2]):$(st[2]);if(h)h.classList.add("hl");if(st[7]){const z=st[7](G,me,en),ze=z&&document.querySelector(z);if(ze)ze.classList.add("hlg")}if(st[8]=="atk")me.board.filter(c=>c.can&&!(G.decl&&G.decl.has(c.id))).forEach(c=>{const ze=document.querySelector('#pb .c[data-k="b'+c.id+'"]');if(ze)ze.classList.add("hlg")})
+ if(silent){G.readPage=0;bx.style.display="none";bx.innerHTML="";if(h&&st[2][0]!=="#")h.classList.remove("hl");return}
+ if(st[0].startsWith("look")){readLesson(st[0],me,bx);return}
+ if(st[0]==="goal"||st[0]==="ownGoal")h?.classList.add("spot203");
  const ps=st[3],hd=$("hand"),hb=hd&&hd.getBoundingClientRect?Math.max(8,Math.round(innerHeight-hd.getBoundingClientRect().top+6)):8;
  const elT=ps=="e"&&$("el")?Math.max(8,Math.round($("el").getBoundingClientRect().top)):0;bx.style.top=ps=="e"?elT+"px":ps=="t"?"56px":ps=="m"?"30%":ps=="c"?"50%":ps=="l"?"52%":"auto";bx.style.bottom=ps=="b"?"8px":ps=="h"?hb+"px":"auto";bx.style.transform=ps=="c"?"translateY(-50%)":"";
  const ac=st[6]=="a";bx.style.pointerEvents=ac?"none":"";
  const msg202=typeof st[5]=="function"?st[5](G,me,en):tr(st[5]);
- if(!G.mini)lesson(st[4],msg202);
- bx.innerHTML="<b class='h'>"+tr(st[4]).replace(/^⚡/,nrgI())+"</b>"+msg202+(ac?"":"<button data-a='tuok'>"+tr("Compris")+"</button>");bx.style.display="block";if(!(ac&&st[2]=="hand"))tuPlace(bx,[h,document.querySelector(".hlg")])}
+
+ bx.innerHTML=portrait203+"<b class='h'>"+tr(st[4]).replace(/^⚡/,nrgI())+"</b>"+msg202+(ac?"":"<button data-a='tuok'>"+tr("Compris")+"</button>");bx.style.display="block";if(!(ac&&st[2]=="hand"))tuPlace(bx,[h,document.querySelector(".hlg")]);hintStep=ac?st:null}
 function tuPlace(bx,els){const R=els.filter(Boolean).map(e=>e.getBoundingClientRect()).filter(r=>r.width&&r.height);if(!R.length)return;const t=Math.min(...R.map(r=>r.top)),b=Math.max(...R.map(r=>r.bottom)),bh=bx.offsetHeight,H=innerHeight,m=8,top0=52,dn=H-b-m,up=t-top0-m;
  let y;if(dn>=bh)y=b+m;else if(up>=bh)y=t-bh-m;else y=dn>up?Math.max(top0,H-bh-m):top0;bx.style.top=Math.round(Math.max(top0,Math.min(H-bh-m,y)))+"px";bx.style.bottom="auto";bx.style.transform=""}
 const ELA={feu:"le Feu",eau:"l’Eau",terre:"la Terre",air:"l’Air"};
 function tutIntro(n,e0){const nm=esc(pname()==tr("Toi")?tr("voyageur"):pname()),e=e0||SV.ord[0];let h="";
  if(n==0){let v="";try{v=localStorage.getItem("elpn")||""}catch(x){}if(!v&&AC)v=AC.pseudo||"";
-  h="<div class='ie'>🌌</div><h2>"+tr("Une voix s’élève…")+"</h2><p>"+tr("Approche, voyageur. Je t’attendais.")+"</p><p>"+tr("Mais dis-moi d’abord… comment t’appelles-tu ?")+"</p><input id='inm' maxlength='16' autocomplete='given-name' value='"+esc(v)+"' placeholder='"+esc(tr("Ton prénom"))+"'><p class='bt'><button data-a='inx'>"+tr("Continuer")+"</button></p>"}
+  h=portrait203+"<h2>"+tr("Le narrateur prend la parole…")+"</h2><p>"+tr("Approche, voyageur. Je t’attendais.")+"</p><p>"+tr("Mais dis-moi d’abord… comment t’appelles-tu ?")+"</p><input id='inm' maxlength='16' autocomplete='given-name' value='"+esc(v)+"' placeholder='"+esc(tr("Ton prénom"))+"'><p class='bt'><button data-a='inx'>"+tr("Continuer")+"</button></p>"}
  else if(n==1)h="<div class='ie ie4'>"+["feu","eau","terre","air"].map(e=>unkI([e])).join("")+"</div><h2>"+tr("Bienvenue à Elementia, {0}.",nm)+"</h2><p>"+tr("Il y a bien longtemps, quatre forces ont façonné ce monde : le Feu, l’Eau, la Terre et l’Air. Aujourd’hui, leur équilibre vacille.")+"</p><p>"+tr("Une quête t’attend. Pour l’accomplir, tu devras apprendre à maîtriser les éléments.")+"</p><p class='bt'><button data-a='tnext' data-n='2'>"+tr("En avant !")+"</button></p>";
- else if(n==2)h="<h2>"+tr("Dis-moi, {0}… quel est ton élément ?",nm)+"</h2><p>"+tr("Choisis celui qui t’appelle. Tu apprendras les autres plus tard.")+"</p>"+elPick("tel");
+ else if(n==2)h=portrait203+"<h2>"+tr("Dis-moi, {0}… quel est ton élément ?",nm)+"</h2><p>"+tr("Choisis celui qui t’appelle. Tu apprendras les autres plus tard.")+"</p>"+elPick("tel");
  else if(e)h="<div class='ie'>👑</div><h2>"+tr("{0} t’attend au bout de ce chemin.","<b>"+esc(tr(BN[elS(e)][3]))+"</b>")+"</h2><p>"+tr("Apprends à maîtriser {0} pour le vaincre. Suis-moi !",tr(ELA[e]))+"</p>"+(e==SV.ord[0]&&!SV.ex[e]?"<p>📜 "+tr("« Prends ce parchemin. Il ne montre que les chemins que tu es prêt à emprunter. »")+"</p><p>🏘️ "+tr("« Regarde, juste là : le village de {0}. Passes-y avant de partir. »","<b>"+tr(VIL[e])+"</b>")+"</p>":e==SV.ord[2]?"<p><small>"+tr("Ta première partie t’apprendra les forces et les faiblesses des éléments.")+"</small></p>":"")+"<p class='bt'><button class='big' data-a='igo'>"+tr("En route !")+"</button></p>";
  $("ov").className="intro";$("ovb").innerHTML=h;$("ov").style.display="flex"}
 function lvlQ(n){let h="";
@@ -976,12 +1252,12 @@ function startMini(){$("ov").style.display="none";init(["feu"],null,["air"]);con
  G.mini=1;G.mt=0;G.tut=4;G.tt={};G.tcur=null;keepHand()}
 function miniEnd(w){$("ov").className="intro";$("ovb").innerHTML="<div class='ie'>"+(w?"🎉":"🌱")+"</div><h2>"+tr(w?"Bravo !":"Pas grave !")+"</h2><p>"+tr(w?"Tu connais maintenant les bases : le plateau, la pioche, les énergies, les créatures, les sorts, la défausse et l’attaque.":"L’important, c’est d’avoir vu les bases : énergies, créatures, attaques, blocages et sorts.")+"</p><p class='bt col'><button class='big' data-a='minidone'>"+tr("Partir à l’aventure")+"</button><button class='g' data-a='mini'>"+tr("Recommencer l’entraînement")+"</button></p>";$("ov").style.display="flex"}
 const tutDone=()=>{try{localStorage.setItem("elt","1")}catch(e){}};
-const T2=[["⚗️ L’art de la fusion", "Tu maîtrises maintenant deux éléments. Et si tu mélangeais leurs énergies ? À toi de découvrir ce qui naît de ces mélanges…", ""]];
+const T2=[["⚗️ L’art de la fusion", "Tu maîtrises maintenant deux éléments. Une fusion combine deux créatures compatibles de ta main en une seule créature. À toi de découvrir ce qui naît de ces mélanges…", ""]];
 const FAM=[["air+eau","❄️ Glace"],["eau+feu","♨️ Vapeur"],["feu+terre","🌋 Lave"],["air+feu","⚡ Foudre"],["eau+terre","🌱 Bois"],["air+terre","🏜️ Sable"]];
 function tutIntro2(){const s=T2[0];$("ov").className="";
- $("ovb").innerHTML="<h2>"+tr(s[0])+"</h2><p>"+tr(s[1])+"</p><p>"+tr("Ta prochaine partie se joue avec tes deux éléments : {0}. Je te guide pas à pas.",SV.ord.slice(0,2).map(e=>EL[e][1]+" "+tr(EL[e][0])).join(" + "))+"</p><p class='bt'><button class='g' data-a='tskip'>"+tr("Plus tard")+"</button><button data-a='fgo'>"+tr("Commencer")+"</button></p>";
+ $("ovb").innerHTML="<h2>"+tr(s[0])+"</h2><p>"+tr(s[1])+"</p><p>"+tr(SV.nt?"Ta prochaine partie se joue avec tes deux éléments : {0}.":"Ta prochaine partie se joue avec tes deux éléments : {0}. Je te guide pas à pas.",SV.ord.slice(0,2).map(e=>EL[e][1]+" "+tr(EL[e][0])).join(" + "))+"</p><p class='bt'><button class='g' data-a='tskip'>"+tr("Plus tard")+"</button><button data-a='fgo'>"+tr("Commencer")+"</button></p>";
  $("ov").style.display="flex"}
-function showHome(tab){if(tab)H.tab=tab;ambClear();$("ov").style.display="none";$("home").style.display="flex";homeR()}
+function showHome(tab){resetGuide();tipNode?.remove();if(tab)H.tab=tab;ambClear();$("ov").style.display="none";$("home").style.display="flex";homeR()}
 function homeR(){if(H.tab!="map")H.pan=null;$("hh").innerHTML="<div class='ttl'>Elementia</div>"+lvCard();$("hb").innerHTML=H.tab=="cards"?cardsTab():H.tab=="map"?mapTab():H.tab=="set"?setTab():H.tab=="decks"?decksTab():playTab();$("tabs").innerHTML=TABS.filter(([k])=>k=="map"||k=="set"||(k=="cards"&&cdOk())||(k=="decks"&&cdOk())).map(([k,i,n])=>"<button data-a='tab' data-t='"+k+"' class='"+(H.tab==k?"on":"")+"'><span>"+i+"</span>"+tr(n)+"</button>").join("")}
 function deckList(){const out=[];
  LANDS.forEach(e=>out.push({t:"base",k:e,name:tr("Deck")+" "+tr(EL[e][0]),els:[e]}));
@@ -1077,8 +1353,8 @@ function mapTab(){setTimeout(bmRaster,60);if(!SV.ord.length)return"<div class='p
   if(x=="air"||x=="terre"||x=="feu"||x=="eau")rel.push(airRelief(g,mapSeed()+k*7919,x,Math.min(dx,18),y||fk));else g.dc.forEach((q,z)=>deco.push("<span class='dc' style='left:"+q[0]+"px;top:"+q[1]+"px'>"+MDC[x][z%3]+"</span>"));
   holes.push(g.s);const vg=crW(x)&&!SV.cr;nodes.push("<span class='bms"+(vg?" vg":"")+"'"+(vg?" data-a='mvil'":"")+" style='left:"+g.s[0]+"px;top:"+g.s[1]+"px;--c:"+EL[x][2]+"'>"+EL[x][1]+"<small>"+tr(VIL[x])+"</small>"+"</span>");
   if(dx>=18){holes.push(g.end);nodes.push("<span class='bms' style='left:"+g.end[0]+"px;top:"+g.end[1]+"px;--c:"+EL[x][2]+"'>🐉<small>"+tr("Sanctuaire du dragon")+"</small></span>")}
-  for(let i=0;i<=Math.min(dx,18);i++){if(i==0&&crW(x)){if(SV.cr){const q=[Math.round((g.s[0]+g.n[0][0])/2),Math.round((g.s[1]+g.n[0][1])/2)];holes.push(q);nodes.push("<button class='mn cu sl hal' data-a='mvil2' style='left:"+q[0]+"px;top:"+q[1]+"px;width:42px;height:42px;--c:"+EL[x][2]+"'>👤<small>"+tr("Une silhouette sur le chemin")+"</small></button>")}continue}const q=g.n[i],bs=isBoss(i),fin=i==2||i==8||i==18,sz=bs?46:36;holes.push(q);
-   const lk3=i==dx&&ch3Lk(x);nodes.push("<button class='mn "+(i<dx?"dn":"cu")+(lk3?" lk":"")+(x==e&&i==sl?" sl":"")+"' data-a='mnode' data-e='"+x+"' data-i='"+i+"' style='left:"+q[0]+"px;top:"+q[1]+"px;width:"+sz+"px;height:"+sz+"px;--c:"+EL[x][2]+"'>"+(i<dx?"✔":lk3?"🔒":bs?(fin?"👑":"👹"):"⚔️")+((i==3&&t1)||i==9?"<small>"+tr("Chapitre {0}",chOf(i))+"</small>":bs?"<small>"+(fin?tr(bossN(oppEl(x,i),bossK(i)).replace("👹 ","")):"Boss")+"</small>":"")+"</button>")}
+  for(let i=0;i<=Math.min(dx,18);i++){if(i==0&&crW(x)){if(SV.cr){const q=[Math.round((g.s[0]+g.n[0][0])/2),Math.round((g.s[1]+g.n[0][1])/2)];holes.push(q);nodes.push("<button class='mn cu sl hal' data-a='mvil2' style='left:"+q[0]+"px;top:"+q[1]+"px;width:42px;height:42px;--c:"+EL[x][2]+"'>👤<small>"+tr("Une silhouette sur le chemin")+"</small></button>")}continue}const q=g.n[i],bs=isBoss(i),fin=i==2||i==8||i==18,sz=i==dx&&x==e?48:bs?46:36;holes.push(q);
+   const lk3=i==dx&&ch3Lk(x);nodes.push("<button class='mn "+(i<dx?"dn":"cu")+(lk3?" lk":x==e&&i==dx?" next203":"")+(x==e&&i==sl?" sl":"")+"' data-a='mnode' data-e='"+x+"' data-i='"+i+"' style='left:"+q[0]+"px;top:"+q[1]+"px;width:"+sz+"px;height:"+sz+"px;--c:"+EL[x][2]+"'>"+(i<dx?"✔":lk3?"🔒":bs?(fin?"👑":"👹"):"⚔️")+((i==3&&t1)||i==9?"<small>"+tr("Chapitre {0}",chOf(i))+"</small>":bs?"<small>"+(fin?tr(bossN(oppEl(x,i),bossK(i)).replace("👹 ","")):"Boss")+"</small>":"")+"</button>")}
   if(y||fk){const b=g.r[0];holes.push(b);if(y)g.r.forEach((q,z)=>z%2||holes.push(q));
    nodes.push("<button class='mn "+(y?"dn":"cu")+"' data-a='"+(y?"mel":"mfork")+"' data-e='"+(y||x)+"' style='left:"+b[0]+"px;top:"+b[1]+"px;width:42px;height:42px;--c:#c9a24c'>"+(y?EL[y][1]:"🔀")+"<small>"+tr(y?"Vers {0}":SV.ord.length==1?"Nouvel élément + fusion":"Nouvel élément",y?tr(EL[y][0]):"")+"</small></button>")}});
  const PD=150,AX=Math.max(...bb.map(q=>Math.abs(q[0])))+PD+300,AY=Math.max(...bb.map(q=>Math.abs(q[1])))+PD+300,W=2*AX,Hh=2*AY,mX=AX,mY=AY,vb="viewBox='"+(-mX)+" "+(-mY)+" "+W+" "+Hh+"'",sh=t=>t.replace(/left:(-?\d+(?:\.\d+)?)px;top:(-?\d+(?:\.\d+)?)px/g,(m,a,b)=>"left:"+Math.round(+a+mX)+"px;top:"+Math.round(+b+mY)+"px");
@@ -1141,10 +1417,10 @@ function scr2(e){const l="l:"+e,me=G.p[0],en=G.p[1],mk=L=>L.map(id=>cardById(id)
 const FKH={eau:"« J’entends comme le bruit des vagues, par là… »",air:"« Il y a beaucoup de vent par ici… »",feu:"« Ce chemin a l’air brûlant… »",terre:"« Le sol tremble sous nos pieds, par là… »"};
 function fork0(){$("ov").className="intro";$("ovb").innerHTML="<div class='ie'>🔀</div><h2>"+tr("Un carrefour")+"</h2><p>"+tr("« Le chemin se sépare à cet endroit. D’un côté, je sens une grande puissance ; de l’autre, une énergie différente. Dis-moi, où souhaites-tu aller ? »")+"</p><p class='bt col'><button data-a='fk3'>"+nrgI()+" "+tr("Vers la grande puissance")+"<br><small>"+tr("Chapitre 3 et cartes légendaires, avec ton seul élément")+"</small></button><button data-a='fkn'>🌀 "+tr("Vers l’énergie différente")+"<br><small>"+tr("Maîtriser un nouvel élément")+"</small></button></p>";$("ov").style.display="flex"}
 function fork3(){const L=LANDS.filter(x=>!SV.ord.includes(x));$("ov").className="intro";$("ovb").innerHTML="<div class='ie'>🛤️</div><h2>"+tr("Le chemin se sépare encore")+"</h2><p>"+tr("« {0} chemins s’offrent à nous. Écoute bien… »",L.length)+"</p><p class='bt col'>"+L.map((x,k)=>"<button data-a='nel' data-e='"+x+"'>"+tr("Chemin {0}",k+1)+"<br><small>"+tr(FKH[x])+"</small></button>").join("")+"</p><p class='bt'><button class='g' data-a='close'>"+tr("Plus tard")+"</button></p>";$("ov").style.display="flex"}
-function startIntro(e){const l="l:"+e;init([e],deckAt(e,0),[e],deckAt(e,0));const me=G.p[0],en=G.p[1],mk=L=>L.map(id=>cardById(id)).reverse();
+function startIntro(e,practice=false){const l="l:"+e;init([e],deckAt(e,0),[e],deckAt(e,0));const me=G.p[0],en=G.p[1],mk=L=>L.map(id=>cardById(id)).reverse();
  me.hand=mk(["n:pro","n:sag","n:cri"]).reverse();me.hand[0].cc={any:0};me.deck=mk([l,"n:cri",l,l,l,"n:pel","n:pel",l]);me.disc=[];me.hsz=3;
  en.hand=mk([l,"n:pel"]);en.deck=mk(Array(10).fill("n:sag"));en.disc=[];en.hsz=2;en.hp=EHP[0];
- G.map={e,i:0,x:e};G.intro=1;G.nofat=1;G.easy=true;G.mt=0;G.tut=5;G.tt={};G.tcur=null;G.nodk=1;G.nd1=1;G.mull=false;G.opening202=true;G.busy=true;G.msg="";r();startHand()}
+ G.map={e,i:0,x:e};G.intro=1;G.practice203=practice;G.nofat=1;G.easy=true;G.mt=0;G.tut=5;G.tt={};G.tcur=null;G.nodk=1;G.nd1=1;G.mull=false;G.opening202=true;G.busy=true;G.msg="";r();startHand()}
 const SHT={"n:pro":"Trouve une Énergie dans ton deck.","n:sag":"Pioche 2 cartes.","n:cri":"Appelle les éléments."};
 function enNm(){const X=G.map.x||G.map.e,n=newC(X,G.map.i)||"n:pel",id=n.split(":")[1],c=cardById(n);return["pel","pes","esp","ele","col","tmp","mrl","drg"].includes(id)?moName(id,X):c&&!c.sp?c.name:"Adversaire"}
 function startHand(){const C=G.p[0].hand,d=document.createElement("div");d.id="shz";d.innerHTML="<h2>🎒 "+tr("Tes cartes de départ")+"</h2><div class='shc'>"+C.map(c=>"<div class='shk'><i>"+c.ic+"</i><b>"+tr(c.name)+"</b><small>"+tr(SHT[c.cid])+"</small></div>").join("")+"</div><button class='big'>"+tr("Commencer")+"</button>";d.querySelector("button").onclick=e=>{e.stopPropagation();d.remove();G.opening202=false;G.busy=false;endTurn()};document.body.appendChild(d)}
@@ -1187,7 +1463,7 @@ function decksTab0(){const fo=fpOk(),sub=[["adv","Aventure"]].concat(fo?[["base"
   h+=dpool(ed,f).filter(i=>SV.sn.has(i)||ed.cnt[i]).map(i=>drow(i,ed.cnt[i]||0,false)).join("");
   h+="<p class='bt'><button class='g' data-a='dcancel'>"+tr("Annuler")+"</button><button data-a='dsave'"+(sm.tot==40?"":" disabled")+">"+tr("Enregistrer")+"</button></p>"+(sm.tot==40?"":"<small>"+tr("Il faut exactement 40 cartes pour enregistrer.")+"</small>")}
  return h}
-function cdTip(){if(document.getElementById("rw")){setTimeout(cdTip,800);return}if(SV.ct||$("ov").style.display=="flex"||H.tab!="map")return;SV.ct=1;try{localStorage.setItem("elct","1")}catch(x){}saveSV();$("ov").className="intro";$("ovb").innerHTML="<div class='ie'>🃏</div><h2>"+tr("Tes cartes")+"</h2><p>"+tr("« Bravo ! Un nouveau bouton est apparu en haut de la carte : « Bibliothèque ». Tu y retrouves toutes les cartes que tu as débloquées, avec leurs effets. »")+"</p><p class='bt'><button class='g' data-a='close'>"+tr("Plus tard")+"</button><button class='big' data-a='ctv'>🃏 "+tr("Voir mes cartes")+"</button></p>";$("ov").style.display="flex"}
+function cdTip(){if(SV.nt)return;if(document.getElementById("rw")){setTimeout(cdTip,800);return}if(SV.ct||$("ov").style.display=="flex"||H.tab!="map")return;SV.ct=1;try{localStorage.setItem("elct","1")}catch(x){}saveSV();$("ov").className="intro";$("ovb").innerHTML="<div class='ie'>🃏</div><h2>"+tr("Tes cartes")+"</h2><p>"+tr("« Bravo ! Un nouveau bouton est apparu en haut de la carte : « Bibliothèque ». Tu y retrouves toutes les cartes que tu as débloquées, avec leurs effets. »")+"</p><p class='bt'><button class='g' data-a='close'>"+tr("Plus tard")+"</button><button class='big' data-a='ctv'>🃏 "+tr("Voir mes cartes")+"</button></p>";$("ov").style.display="flex"}
 let LZK=.6;const lzM=S=>{const x=(LZP[S[0]][0]+LZP[S[1]][0])/2,y=(LZP[S[0]][1]+LZP[S[1]][1])/2;return[x+(x-50)*LZK,y+(y-50)*LZK]},LZP={eau:[50,14],feu:[86,50],air:[50,86],terre:[14,50]},LZC={feu:"#ff6a3d",eau:"#3aa6ff",terre:"#b5793f",air:"#9fb8d6"},lzEl=S=>!S.length?"neu":S.length==1?S[0]:"fus",lzTy=k=>Object.keys(TYP).find(t=>TYP[t].k==k),lzKn=k=>{const t=lzTy(k);return["hs:"+k,"dl:"+k,...(t?FMS(t):[])].some(i=>SV.sn.has(i))};
 let ICU=0;const icG=(p,a,b,x2,y2)=>"<linearGradient id='"+p+"' x1='0' y1='0' x2='"+(x2||0)+"' y2='"+(y2==null?1:y2)+"'><stop offset='0' stop-color='"+a+"'/><stop offset='1' stop-color='"+b+"'/></linearGradient>",icH=(cx,cy,rx,ry,r)=>"<ellipse cx='"+cx+"' cy='"+cy+"' rx='"+rx+"' ry='"+ry+"' transform='rotate("+r+" "+cx+" "+cy+")' fill='#fff' opacity='.55'/>";
 const ICO={eau:p=>"<path d='M50,8 C64,30 80,46 80,64 A30,30 0 0 1 20,64 C20,46 36,30 50,8Z' fill='#1f86e0'/><path d='M50,8 C36,30 20,46 20,64 A30,30 0 0 0 50,94Z' fill='#6cc4ff'/>",air:p=>"<circle cx='32' cy='58' r='20' fill='#e4edf8'/><circle cx='54' cy='42' r='28' fill='#e4edf8'/><circle cx='74' cy='60' r='18' fill='#9fb8d6'/><rect x='12' y='62' width='80' height='18' rx='9' fill='#9fb8d6'/>",terre:p=>"<g transform='translate(50 50) scale(.95) translate(-50 -56)'><path d='M10,84 L22,50 L46,28 L74,34 L90,84Z' fill='#8a6648'/><path d='M22,50 L46,28 L74,34 L60,58 L34,62Z' fill='#c9a982'/></g>",feu:p=>"<path d='M50,6 C60,26 82,38 80,62 A30,30 0 0 1 20,62 C18,46 32,38 34,22 C42,30 44,38 48,42 C52,30 52,18 50,6Z' fill='#ef4a24'/><path d='M50,48 C58,58 66,62 64,72 A14,14 0 0 1 36,72 C35,64 44,60 50,48Z' fill='#ffc23d'/>",glace:p=>"<g stroke-width='9' stroke-linecap='round'><path d='M50,10 V90' stroke='#4fb3f0'/><path d='M15,30 L85,70 M15,70 L85,30' stroke='#a9dcff'/></g>",vapeur:p=>"<g stroke-width='9' stroke-linecap='round' fill='none'><path d='M30,86 C18,72 42,60 30,46 C20,32 38,24 32,14' stroke='#ff7a4d'/><path d='M50,86 C38,72 62,60 50,46 C40,32 58,24 52,14' stroke='#b48fd0'/><path d='M70,86 C58,72 82,60 70,46 C60,32 78,24 72,14' stroke='#3aa6ff'/></g>",bois:p=>"<path d='M47,90 V50 H53 V90Z' fill='#2f8f3a'/><path d='M50,56 C26,58 12,42 14,20 C38,18 52,34 50,56Z' fill='#2f8f3a'/><path d='M50,48 C64,48 84,38 86,18 C66,16 52,28 50,48Z' fill='#8fdc5f'/>",foudre:p=>"<path d='M60,6 L22,56 H50 Z' fill='#ffe14d'/><path d='M50,56 L36,94 L80,40 H52Z' fill='#ffb300'/><path d='M60,6 L50,56 H52 L56,40Z' fill='#ffe14d'/>",lave:p=>"<path d='M10,88 L38,34 H62 L90,88Z' fill='#6e5a50'/><path d='M38,34 H62 L50,62Z' fill='#ef4a24'/>",sable:p=>"<path d='M24,12 H76 L50,46Z' fill='#ecd3a0'/><path d='M50,54 L76,88 H24Z' fill='#c9954f'/><rect x='18' y='4' width='64' height='6' rx='3' fill='#8a6a4a'/><rect x='18' y='90' width='64' height='6' rx='3' fill='#8a6a4a'/>"};
@@ -1203,7 +1479,7 @@ function lzTap(e){lzSync();let S=H.sel.slice();if(e=="neu")S=[];else if(S.includ
 function lzFx(){const z=document.getElementById("lz");if(!z)return;const W=z.clientWidth,f=z.querySelector(".lzf"),k=H.fam,t=lzTy(k),col=t&&DBM[k]||"#a46ad6";const M=lzM(H.sel),rr=W*.14,sv=z.querySelector('svg');if(sv)H.sel.forEach(e=>{const p=LZP[e],L=Math.hypot(M[0]-p[0],M[1]-p[1]),ns='http://www.w3.org/2000/svg';[[LZC[e],10,.45],["#fff",4,1]].forEach(([c,w,o])=>{const l=document.createElementNS(ns,'line');l.setAttribute('x1',p[0]);l.setAttribute('y1',p[1]);l.setAttribute('x2',M[0]);l.setAttribute('y2',M[1]);l.setAttribute('stroke',c);l.setAttribute('stroke-width',w);l.setAttribute('stroke-linecap','round');l.setAttribute('opacity',o);l.setAttribute('stroke-dasharray','16 '+(L+30));sv.appendChild(l);l.animate([{strokeDashoffset:16},{strokeDashoffset:-L}],{duration:650,easing:'ease-in',fill:'forwards'}).onfinish=()=>l.remove()})});const SS=H.sel.slice();setTimeout(()=>SS.forEach((e,k)=>{const d=document.createElement("div");d.className="lzp lzo";d.style.background=LZC[e];d.style.left=M[0]+"%";d.style.top=M[1]+"%";z.appendChild(d);d.animate(Array.from({length:13},(_,j)=>{const a=k*Math.PI+j*.75,r=rr*(1-j/12);return{transform:"translate("+Math.cos(a)*r+"px,"+Math.sin(a)*r+"px)",background:j>9?col:LZC[e]}}),{duration:800,easing:"ease-in",fill:"forwards"}).onfinish=()=>d.remove()}),560);setTimeout(()=>{const r=document.createElement("div");r.className="lzr";r.style.borderColor=col;r.style.left=M[0]+"%";r.style.top=M[1]+"%";z.appendChild(r);setTimeout(()=>r.remove(),700)},1340);if(f)f.animate([{opacity:0,transform:"translate(-50%,-50%) scale(.2)"},{opacity:0,transform:"translate(-50%,-50%) scale(.2)",offset:.6},{opacity:1,transform:"translate(-50%,-50%) scale(1.4)",offset:.8},{opacity:1,transform:"translate(-50%,-50%) scale(1)"}],{duration:1250,delay:560,fill:"backwards",easing:"ease-out"})}
 function cardsTab(){lzSync();const S=H.sel,k2=S.length==2?[...S].sort().join("+"):null,t2=k2&&lzTy(k2);let h="<div id='lz'><svg viewBox='0 0 100 100'>"+lzLines()+(k2&&lzM(S)[0]==50&&lzM(S)[1]==50?"":"<circle cx='50' cy='50' r='3.3' fill='#e8ebf0' stroke='#1d2029' stroke-width='1.7'/>")+"</svg>"+LANDS.map(e=>"<button data-a='cel' data-e='"+e+"' class='lze"+(S.includes(e)?" on":"")+"' style='left:"+LZP[e][0]+"%;top:"+LZP[e][1]+"%;--c:"+LZC[e]+"'>"+elI(e)+"</button>").join("")+(S.length<2?"":"<div class='lzf' style='left:"+lzM(S)[0]+"%;top:"+lzM(S)[1]+"%'>"+(t2&&lzKn(k2)?icoS(t2):unkI(S))+"</div>")+"</div>";
  const it=id=>{if(!SV.sn.has(id)){const c0=cardById(id)||{};return"<div class='c cbk bka'>"+backFor(c0.els||(c0.el?[c0.el]:[]))+"</div>"}const c=cardById(id),lk=lkOf(id);return cardH({...mini(c),tyc:c.tyc,els:c.els||(c.el?[c.el]:[]),ico:c.ico,dbl:c.dbl,fus:c.fus},"cc"+id,(unread.has(id)?"fresh202 ":"")+(c.sp?"sp ":"")+(lk?"lkd":""),c.land||c.fus?"":c.tyc?fmCost(id):costTxt(costOf(c)))};
- const AI=ALLIDS();h+=journal()+"<div class='pn pb'><small><b>"+tr("Cartes découvertes : {0} / {1}",AI.filter(i=>SV.sn.has(i)).length,AI.length)+"</b> · "+tr("Touche une carte pour la voir en grand.")+"</small></div>";
+ const AI=ALLIDS();h+="<div class='pn pb'><small><b>"+tr("Cartes découvertes : {0} / {1}",AI.filter(i=>SV.sn.has(i)).length,AI.length)+"</b> · "+tr("Touche une carte pour la voir en grand.")+"</small></div>";
  const fh=t=>{const ids=FMS(t),T=TYP[t];return"<div class='fh'><b>"+(ids.some(i=>SV.sn.has(i))?(T.k?icoS(t):T.em)+" "+tr(T.d.replace(/^d(e |’)/,"").replace(/^./,z=>z.toUpperCase())):unkI(T.els||T.k.split("+")))+"</b></div><div class='gc'>"+ids.map(it).join("")+"</div>"};
  if(H.el=="fus"){const ks=Object.keys(CB),fk=ks.includes(H.fam)?H.fam:ks[0],fam=k=>{const tys=Object.keys(TYP).filter(t=>TYP[t].k==k),ids=["hs:"+k,"dl:"+k,...tys.flatMap(FMS)];return{tys,ids,kn:ids.some(i=>SV.sn.has(i))}};
   const f=fam(fk),b=CB[fk],[x,y]=fk.split("+");
@@ -1218,13 +1494,13 @@ function quitMenu(){$("ovb").innerHTML="<h2>"+tr("Abandonner ?")+"</h2><p>"+tr("
 const newP=(els,cnt)=>({hp:20,els,lands:[],landDone:false,deck:mkDeck(els,cnt),hand:[],board:[],disc:[],hsz:7});
 const avail=(p,e)=>p.lands.filter(l=>l.el==e&&!l.t).length;
 const canPay=(p,c)=>{const free=p.lands.filter(l=>!l.t);for(const e in c){if(e!="any"&&free.filter(l=>l.el==e).length<c[e])return false}return free.length>=Object.keys(c).reduce((s,e)=>s+c[e],0)};
-function pay(p,c){for(const e in c){if(e=="any")continue;let n=c[e];for(const l of p.lands)if(n&&l.el==e&&!l.t){l.t=true;n--}}
- let n=c.any||0;if(G&&p===G.p[0]&&G.pp){for(const e in G.pp){let k=G.pp[e];for(const l of p.lands)if(k>0&&n>0&&l.el==e&&!l.t){l.t=true;k--;n--}}G.pp=null}
- while(n>0){const free=p.lands.filter(l=>!l.t);if(!free.length)break;const need={},cnt={};p.hand.forEach(h=>{if(h.land||h.mo)return;const co=costOf(h);for(const e in co)if(e!="any")need[e]=(need[e]||0)+co[e]});free.forEach(l=>{cnt[l.el]=(cnt[l.el]||0)+1});const sc=l=>(need[l.el]||0)-cnt[l.el];free.sort((a,b)=>sc(a)-sc(b));free[0].t=true;n--}}
+function pay(p,c){for(const e in c){if(e=="any")continue;let n=c[e];for(const l of p.lands)if(n&&l.el==e&&!l.t){spendEnergy(l);n--}}
+ let n=c.any||0;if(G&&p===G.p[0]&&G.pp){for(const e in G.pp){let k=G.pp[e];for(const l of p.lands)if(k>0&&n>0&&l.el==e&&!l.t){spendEnergy(l);k--;n--}}G.pp=null}
+ while(n>0){const free=p.lands.filter(l=>!l.t);if(!free.length)break;const need={},cnt={};p.hand.forEach(h=>{if(h.land||h.mo)return;const co=costOf(h);for(const e in co)if(e!="any")need[e]=(need[e]||0)+co[e]});free.forEach(l=>{cnt[l.el]=(cnt[l.el]||0)+1});const sc=l=>(need[l.el]||0)-cnt[l.el];free.sort((a,b)=>sc(a)-sc(b));spendEnergy(free[0]);n--}}
 const costOf=c=>c.cc||(c.neu?{any:c.cost}:c.cost>1?{[c.el]:1,any:c.cost-1}:{[c.el]:1});
 const elIc=els=>els.length==2&&CB[key(els[0],els[1])]?CB[key(els[0],els[1])][1]:els.map(e=>EL[e][1]).join("");
 const costTxt=c=>{const es=Object.keys(c).filter(e=>e!="any"),fi=0;return es.length?(es.map(e=>(c[e]>1?c[e]:"")+EL[e][1]).join(""))+(c.X?"<span class='cc'>X</span>":c.any?"<span class='cc'>"+c.any+"</span>":""):c.any?"<span class='cc'>"+c.any+"</span>":""};
-const mn=p=>LANDS.filter(e=>p.els.includes(e)).map(e=>EL[e][1]+avail(p,e)+"/"+p.lands.filter(l=>l.el==e).length).join(" ");
+const mn=energyMeter;
 function recycle(i,ix){const p=G.p[i],c=p.hand[ix];if(!c||!c.land||p.landDone)return false;p.hand.splice(ix,1);p.disc.push(c);p.landDone=true;draw(i);return true}
 function landAsk(ix){const c=G.p[0].hand[ix];if(!c)return;G.lrc=c;$("ov").className="";$("ovb").innerHTML="<h2>"+EL[c.el][1]+" "+tr(c.name)+"</h2><p>"+tr("Tu as déjà 5 énergies en jeu. Joue-la, ou recycle-la : elle part à la défausse et tu pioches 1 carte.")+"</p><p class='bt'><button class='g' data-a='lcan'>"+tr("Annuler")+"</button><button class='g' data-a='lrec'>♻️ "+tr("Recycler")+"</button><button data-a='lply'>"+tr("Jouer")+"</button></p>";$("ov").style.display="flex"}
 function playLand(i,ix){if(i==0&&!iOK("land"))return false;const p=G.p[i],c=p.hand[ix];if(!c||!c.land||p.landDone)return false;p.hand.splice(ix,1);const nl={el:c.el,t:false};p.lands.push(nl);p.landDone=true;const pa=p.lands.find(l=>l!==nl&&!l.g&&l.el!=nl.el);if(!nl.g&&pa){p.gn=(p.gn||0)+1;nl.g=pa.g=p.gn}return true}
@@ -1237,14 +1513,14 @@ function init(els,cnt,oe,ocnt){forgetFight();PK=null;ambClear();if(G){G.over=tru
  $("home").style.display="none";$("ov").className="";$("ov").style.display="none";r()}
 function draw(i){const p=G.p[i];if(!p.deck.length&&G.nofat&&(i==0||!G.intro)){if(p.disc.length){p.deck=shuf(p.disc.map(c=>c.cid&&cardById(c.cid)).filter(Boolean));p.disc=[];if(i==0)G.note=tr("Ta pioche est vide : ta défausse est remélangée dans ta pioche.")}if(!p.deck.length)return}
  if(!p.deck.length){if(G.intro)return;p.hp-=1;if(i==0)G.note=tr("Ta pioche est vide : tu perds 1 PV.");return}const c=p.deck.pop();if(p.hand.length<8){if(i==0){(G.dq=G.dq||[]).push(c);(G.dh=G.dh||new Set()).add(c)}p.hand.push(c)}else{p.disc.push(c);if(i==0){c._burn=1;(G.dq=G.dq||[]).push(c)}G.note=i==0?tr("Main pleine (8 cartes) : {0} part à la défausse.",tr(c.name)):tr("L’adversaire a la main pleine : une carte part à sa défausse.")}}
-function startTurn(i,nd){const p=G.p[i];if(i==0&&!nd&&G.tut==8&&G.eCast&&!G.boost){G.boost=1;["n:pes","n:pel","n:pel"].forEach(id=>{const k=p.deck.findIndex(c=>c.cid==id);if(k>=0)p.deck.push(p.deck.splice(k,1)[0])})}if(i==0&&!nd&&(G.tut==8||G.tut==9)&&!p.board.length&&!p.hand.some(c=>!c.land&&!c.sp)){const k=p.deck.map(c=>!c.land&&!c.sp&&c.cid!=G.lsp).lastIndexOf(true);if(k>=0)p.deck.push(p.deck.splice(k,1)[0])}if(i==0&&G.tut==9&&G.lsp&&!G.svh&&!nd&&G.p[1].board.some(c=>(c.src||[]).some(z=>z.cid=="n:ele"))){G.svq=G.lsp;const k=p.deck.findIndex(c=>c.cid==G.svq);if(k>=0){p.deck.push(p.deck.splice(k,1)[0]);G.svh=1}else if(p.hand.some(c=>c.cid==G.svq))G.svh=1}p.unb=false;if(i==0)G.hwa=0;if(i==0&&(G.mini||G.intro))G.mt=(G.mt||0)+1;if(i==0){G.phase=0;G.atkd=false;G.aa=0}p.lands.forEach(l=>l.t=false);p.landDone=false;if(!nd&&!(G.nd1&&i==0&&G.mt==1))draw(i);p.board.forEach(c=>{c.can=!c.fz&&!c.def;c.fz=false;c.tp=false});G.p[1-i].board.forEach(c=>c.bk=false);check()}
+function startTurn(i,nd){const p=G.p[i];if(i==0&&!nd&&G.tut==8&&G.eCast&&!G.boost){G.boost=1;["n:pes","n:pel","n:pel"].forEach(id=>{const k=p.deck.findIndex(c=>c.cid==id);if(k>=0)p.deck.push(p.deck.splice(k,1)[0])})}if(i==0&&!nd&&(G.tut==8||G.tut==9)&&!p.board.length&&!p.hand.some(c=>!c.land&&!c.sp)){const k=p.deck.map(c=>!c.land&&!c.sp&&c.cid!=G.lsp).lastIndexOf(true);if(k>=0)p.deck.push(p.deck.splice(k,1)[0])}if(i==0&&G.tut==9&&G.lsp&&!G.svh&&!nd&&G.p[1].board.some(c=>(c.src||[]).some(z=>z.cid=="n:ele"))){G.svq=G.lsp;const k=p.deck.findIndex(c=>c.cid==G.svq);if(k>=0){p.deck.push(p.deck.splice(k,1)[0]);G.svh=1}else if(p.hand.some(c=>c.cid==G.svq))G.svh=1}p.unb=false;if(i==0)G.hwa=0;if(i==0&&(G.mini||G.intro))G.mt=(G.mt||0)+1;if(i==0){G.phase=0;G.atkd=false;G.aa=0}p.lands.forEach(l=>{if(l.t)renewed.set(l,Date.now());l.t=false;energyFlashes.delete(l)});p.landDone=false;if(!nd&&!(G.nd1&&i==0&&G.mt==1))draw(i);p.board.forEach(c=>{c.can=!c.fz&&!c.def;if(c.resting&&c.can)awakened.set(c,Date.now());c.resting=false;c.fz=false;c.tp=false});G.p[1-i].board.forEach(c=>c.bk=false);check()}
 function key(a,b){return[a,b].sort().join("+")}
-function summon(i,c){const p=G.p[i],o=G.p[1-i];p.board.push(c);
+function summon(i,c){const p=G.p[i],o=G.p[1-i];p.board.push(c);energyTransfer(i,c);
  const dg=c.dg||c.ab;
  if(dg=="dgf"){o.board.forEach(x=>x.h-=2);cleanup()}
  if(dg=="dge"){p.hp=Math.min(20,p.hp+5);p.board.forEach(x=>x.h=x.mh)}
  if(dg=="dgt")p.board.forEach(x=>{if(x!==c){x.h+=2;x.mh+=2}})
- if(dg=="dga"){c.can=true;const t=o.board.slice().sort((a,b)=>(b.a+b.h)-(a.a+a.h))[0];if(t){o.board=o.board.filter(x=>x!==t);(t.src||[]).forEach(z=>{if(o.hand.length<8)o.hand.push(z)})}}if((c.ab=="cha"||c.kw=="cha")&&!c.def)c.can=true;if(c.ab=="elc"){const ek=o.board.map(x=>(i?"b":"e")+x.id);if(ek.length==1||(i==1&&ek.length))zap(i,ek[i==1?resBest(i,ek):0]);else if(ek.length>1){G.stg={ab:"elc",id:c.id,ks:ek};G.note=null}}if(c.ab=="vap"||c.ab=="dra")draw(i);if(c.ab=="veg")p.hp=Math.min(20,p.hp+2);
+ if(dg=="dga"){c.can=true;const t=o.board.slice().sort((a,b)=>(b.a+b.h)-(a.a+a.h))[0];if(t){o.board=o.board.filter(x=>x!==t);(t.src||[]).forEach(z=>{if(o.hand.length<8)o.hand.push(z)})}}if((c.ab=="cha"||c.kw=="cha")&&!c.def)c.can=true;c.resting=!c.can&&!c.def;if(c.ab=="elc"){const ek=o.board.map(x=>(i?"b":"e")+x.id);if(ek.length==1||(i==1&&ek.length))zap(i,ek[i==1?resBest(i,ek):0]);else if(ek.length>1){G.stg={ab:"elc",id:c.id,ks:ek};G.note=null}}if(c.ab=="vap"||c.ab=="dra")draw(i);if(c.ab=="veg")p.hp=Math.min(20,p.hp+2);
  if(c.ab=="etn"){o.hp-=1;G.note=tr(i?"Étincelle : 1 dégât à ton héros.":"Étincelle : 1 dégât au héros adverse.");check()}
  if(c.ab=="raf"||c.ab=="ave"){const t=o.board.slice().sort((a,b)=>c.ab=="ave"?b.a-a.a||b.h-a.h:(b.a+b.h)-(a.a+a.h))[0];if(t){if(c.ab=="raf"){t.nob=1;G.note=tr(i?"Rafale : {0} ne pourra pas bloquer pendant ce tour adverse.":"Rafale : {0} ne pourra pas bloquer ce tour.",tr(t.name))}else{const d=Math.min(2,t.a);t.a-=d;t.bln=(t.bln||0)+d;G.note=tr("Aveuglement : {0} perd {1} attaque jusqu’à la fin de son prochain tour.",tr(t.name),d)}}}
  if(c.ab=="res"){const ek=o.board.map(x=>(i?"b":"e")+x.id);if(!ek.length)resHeal(i,c);else if(i==1||ek.length==1){resDmg(i,ek[i==1?resBest(i,ek):0]);const n1=G.note;resHeal(i,c);G.note=[n1,G.note].filter(Boolean).join(" ")}else{G.stg={ab:"resd",id:c.id,ks:ek,c};G.note=null}}
@@ -1266,13 +1542,13 @@ function legal(i,t){return t=="hero"}
 function risky(c){if(G.p[0].unb)return null;return G.p[1].board.filter(b=>canBlkA(b,c)).find(b=>dmg(b,c)>=c.h)}
 function wa(el,kf,o){return new Promise(res=>{let d=false;const f=()=>{if(!d){d=true;res()}};try{el.animate(kf,o).onfinish=f}catch(e){}setTimeout(f,(o.duration||0)+60)})}
 async function combatFx(i,c,t,apply){let a=null,tg=null;try{if(!G.mull&&!G.block){const ft=$("foot");if(ft&&ft.classList)ft.classList.remove("mul")}}catch(e){}try{a=document.querySelector('[data-k="'+(i?"e":"b")+c.id+'"]');tg=t=="hero"?$(i?"ph":"eh"):document.querySelector('[data-k="'+(i?"b":"e")+t.id+'"]')}catch(e){}if(!a||!tg||!a.animate||!a.getBoundingClientRect){apply();return}
-const g=G,D=x=>Math.round(x*(SPD?.6:1)),s=i?1:-1,r1=a.getBoundingClientRect(),r2=tg.getBoundingClientRect(),cx=r2.x+r2.width/2-(r1.x+r1.width/2);let dx=cx,dy=r2.y+r2.height/2-(r1.y+r1.height/2);if(t=="hero"){dx=cx*.25;dy=(i?r2.y:r2.y+r2.height)-(r1.y+r1.height/2)-s*r1.height*.2}
+const g=G,slow=G.intro&&!G.clash&&t!=="hero"&&!guidanceOff(),before=[c.h,t.h],D=x=>Math.round(x*(slow?1.65:SPD?.6:1)),s=i?1:-1,r1=a.getBoundingClientRect(),r2=tg.getBoundingClientRect(),cx=r2.x+r2.width/2-(r1.x+r1.width/2);let dx=cx,dy=r2.y+r2.height/2-(r1.y+r1.height/2);if(t=="hero"){dx=cx*.25;dy=(i?r2.y:r2.y+r2.height)-(r1.y+r1.height/2)-s*r1.height*.2}
 const was=a.classList&&(a.classList.contains("atk")||a.classList.contains("atkE"));if(a.classList)a.classList.remove("atk","atkE");(G.fxd=G.fxd||new Set).add(c.id);const sh="drop-shadow(0 18px 12px rgba(0,0,0,.5))",T=(x,y,k,rt)=>"translate("+x+"px,"+y+"px) scale("+k+") rotate("+rt+"deg)",L=T(0,s*14,1.28,s*5);a.style.zIndex=40;const bd=$("board");if(bd&&bd.classList){bd.classList.add("cfx");clearTimeout(bd._cfx)}
 await wa(a,[{transform:was?"translateY("+s*12+"px)":"none",filter:"none"},{transform:L,filter:sh}],{duration:D(300),easing:"cubic-bezier(.2,.8,.3,1)",fill:"forwards"});{const fx={"Petit élémentaire d’air":tornado,"Petit élémentaire de feu":flame,"Petit élémentaire d’eau":bubbles}[c.name];if(fx)await fx(a,tg,D);else await sleep(D(150))}if(G!==g)return;
 G.kill=0;apply();const kill=G.kill;G.kill=0;let E;
 if(kill){const H=T(dx*.9,dy*.55,1.55,-s*9);await wa(a,[{transform:L,filter:sh},{transform:H,filter:"drop-shadow(0 30px 16px rgba(0,0,0,.45))"}],{duration:D(260),easing:"cubic-bezier(.2,.7,.3,1)",fill:"forwards"});await sleep(D(90));E=T(dx,dy,.96,0);await wa(a,[{transform:H,filter:sh},{transform:E,filter:"none"}],{duration:D(120),easing:"cubic-bezier(.7,0,1,.6)",fill:"forwards"})}
 else{E=T(dx*(t=="hero"?1:.88),dy*(t=="hero"?1:.88),1.08,0);await wa(a,[{transform:L,filter:sh},{transform:E,filter:"none"}],{duration:D(Math.min(330,150+Math.hypot(dx,dy)*.3)),easing:"cubic-bezier(.55,0,.9,.6)",fill:"forwards"})}
-impact(tg,kill,t=="hero");if(bd&&bd.classList)bd._cfx=setTimeout(()=>bd.classList.remove("cfx"),D(700));G.ret={k:(i?"e":"b")+c.id,tf:E};await sleep(D(kill?170:150))}
+impact(tg,kill,t=="hero");if(slow){damageLabel(r1,before[0]-c.h);damageLabel(r2,before[1]-t.h);await sleep(850);if(G!==g)return}if(bd&&bd.classList)bd._cfx=setTimeout(()=>bd.classList.remove("cfx"),D(700));G.ret={k:(i?"e":"b")+c.id,tf:E};await sleep(D(kill?170:150))}
 const SFX={bdf:1,tsu:1,ebo:1,cyc:1,fou:1,nue:1,inc:1,svf:1,sve:1,svt:1,sva:1,plu:1,sou:1,mar:1,car:1,mur:1,sei:1,cou:1,bou:1,ven:1,gel:1,bro:1,eru:1,ecl:1,ren:1,tem:1,tmp:1,cri:1,sag:1,pro:1};const WAVE=(()=>{const L=(y,a,w)=>{let d="M-200 "+y;for(let x=-200;x<600;x+=w)d+=" q"+(w/4)+" "+(-a)+" "+(w/2)+" 0 t"+(w/2)+" 0";return d};const layer=(y,a,w,fill,op,dur,dir)=>"<g><animateTransform attributeName='transform' type='translate' from='0 0' to='"+(dir*w)+" 0' dur='"+dur+"s' repeatCount='indefinite'/><path d='"+L(y,a,w)+" V220 H-200Z' fill='"+fill+"' opacity='"+op+"'/><path d='"+L(y,a,w)+"' fill='none' stroke='#fff' stroke-width='"+(y<40?4:2)+"' stroke-linecap='round' opacity='"+(y<40?.95:.55)+"'/></g>";return"<svg viewBox='0 0 400 220' preserveAspectRatio='none' width='100%' height='100%'><defs><linearGradient id='wg1' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#d8f4ff'/><stop offset='.3' stop-color='#4fb3ef'/><stop offset='1' stop-color='#0f4c9a'/></linearGradient><linearGradient id='wg2' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#9fdcff'/><stop offset='1' stop-color='#1d63b8'/></linearGradient></defs>"+layer(58,12,70,"url(#wg2)",.55,.9,-1)+layer(40,16,90,"url(#wg1)",.7,1.2,1)+layer(26,20,120,"url(#wg1)",.6,.8,-1)+"</svg>"})();
 function ROCK(){const n=8,pts=[];for(let k=0;k<n;k++){const a=k/n*6.283+Math.random()*.4,r=40+Math.random()*9;pts.push([50+Math.cos(a)*r,50+Math.sin(a)*r*.9])}const P=pts.map(p=>p.map(v=>v.toFixed(1)).join(",")).join(" "),c=[48+Math.random()*8,44+Math.random()*8],f1=[pts[5],pts[6],pts[7],c].map(p=>p.join(",")).join(" "),f2=[pts[1],pts[2],pts[3],c].map(p=>p.join(",")).join(" ");return"<svg viewBox='0 0 100 100' width='100%' height='100%'><polygon points='"+P+"' fill='#7d6449' stroke='#3b2c1e' stroke-width='3' stroke-linejoin='round'/><polygon points='"+f1+"' fill='#b39a78' opacity='.9'/><polygon points='"+f2+"' fill='#4d3b2a' opacity='.7'/><polyline points='"+c.join(",")+" "+(c[0]+14)+","+(c[1]+10)+" "+(c[0]+10)+","+(c[1]+22)+"' fill='none' stroke='#2a1e13' stroke-width='2'/></svg>"}
 function FLAMES(){let q="<svg viewBox='0 0 300 120' preserveAspectRatio='none' width='100%' height='100%'><defs><linearGradient id='fg1' x1='0' y1='1' x2='0' y2='0'><stop offset='0' stop-color='#fff3b0'/><stop offset='.35' stop-color='#ffb020'/><stop offset='.75' stop-color='#ff5a14'/><stop offset='1' stop-color='#c81e0a' stop-opacity='0'/></linearGradient><linearGradient id='fg2' x1='0' y1='1' x2='0' y2='0'><stop offset='0' stop-color='#fffbe0'/><stop offset='.5' stop-color='#ffd84a'/><stop offset='1' stop-color='#ff8a1f' stop-opacity='0'/></linearGradient></defs>";for(let k=0;k<14;k++){const x=k*22-6,w=30+Math.random()*16,h=70+Math.random()*48,d=(Math.random()*.3).toFixed(2),t=(.22+Math.random()*.16).toFixed(2);q+="<path class='fk' style='animation-delay:-"+d+"s;animation-duration:"+t+"s;transform-origin:"+(x+w/2)+"px 120px' d='M"+x+" 120 Q"+(x+w*.1)+" "+(120-h*.5)+" "+(x+w*.5)+" "+(120-h)+" Q"+(x+w*.9)+" "+(120-h*.5)+" "+(x+w)+" 120Z' fill='url(#fg1)'/>"}for(let k=0;k<10;k++){const x=k*30+4,w=22,h=40+Math.random()*25;q+="<path class='fk' style='animation-delay:-"+(Math.random()*.3).toFixed(2)+"s;transform-origin:"+(x+w/2)+"px 120px' d='M"+x+" 120 Q"+(x+3)+" "+(120-h*.5)+" "+(x+w*.5)+" "+(120-h)+" Q"+(x+w-3)+" "+(120-h*.5)+" "+(x+w)+" 120Z' fill='url(#fg2)'/>"}return q+"</svg>"}
@@ -1378,9 +1654,9 @@ function attackMulti(i,a,bs,d){a.can=false;if(i==0)G.atkd=true;const ai=a.kw=="i
 async function resolveCombat(i,pairs){const g=G;G.busy=true;try{for(const pr of pairs){if(G!==g||g.over)return;const a=pr.a,me=G.p[i],o=G.p[1-i];if(!me.board.includes(a)||a.h<=0)continue;const bs=(pr.bs||[]).filter(b=>o.board.includes(b)&&b.h>0);
  if(bs.length>1){const d=i==0?await distUI(a,bs):bestDist(a,bs);if(G!==g||g.over)return;await combatFx(i,a,bs[0],()=>{attackMulti(i,a,bs,d);G.msg=tr("{0} bloquent !",bs.map(b=>tr(b.name)).join(" + "))+" "+G.msg})}
  else await combatFx(i,a,bs[0]||"hero",()=>{attack(i,a,bs[0]||"hero");if(bs[0])G.msg=tr("{0} bloque ! {1}",tr(bs[0].name),G.msg)});if(G!==g)return;r();await sleepA(750)}}finally{if(G===g){G.busy=false;G.show=null;G.fxd=null;r()}}}
-async function playerAttack(){if(!G||G.turn||G.busy||!G.decl)return;if(!iOK("atk")){G.decl=null;r();return}const me=G.p[0],A=me.board.filter(c=>G.decl.has(c.id)&&c.can&&c.h>0);G.decl=null;if(!A.length){r();return}G.atkd=true;G.busy=true;
+async function playerAttack(){if(!G||G.turn||G.busy||!G.decl)return;if(!iOK("atk")){tip("Termine d’abord l’action indiquée.");G.decl=null;r();return}const me=G.p[0],A=me.board.filter(c=>G.decl.has(c.id)&&c.can&&c.h>0);G.decl=null;if(!A.length){r();return}G.atkd=true;G.busy=true;
  const pairs=me.unb?A.map(a=>({a,bs:[]})):aiBlocks(A),bk=pairs.filter(x=>x.bs.length);G.show=pairs;G.msg=bk.length?tr("L’adversaire bloque : {0}.",bk.map(x=>x.bs.map(b=>tr(b.name)).join(" + ")+" → "+tr(x.a.name)).join(", ")):tr("Aucun blocage : toutes tes créatures frappent le héros !");r();await sleepA(1400);if(!G||G.over)return;await resolveCombat(0,pairs)}
-function askBlocks(att){G.block={att:att.map(c=>c.id),by:{},sel:null};G.msg=tr("L’adversaire attaque ! Touche une de tes créatures, puis l’attaquant qu’elle bloque (bord rouge). Puis « Valider ».");r();return new Promise(res=>{G.blockRes=res})}
+function askBlocks(att){G.block={att:att.map(c=>c.id),by:{},sel:null};G.msg=att.length===1?"Touche une créature en vert pour bloquer, puis « Valider ».":"Touche une de tes créatures, puis un attaquant en rouge. Termine avec « Valider ».";r();return new Promise(res=>{G.blockRes=res})}
 function endBlocks(ok){if(!G||!G.block)return;const B=G.block,f=G.blockRes,res={};if(ok)for(const bid in B.by){const b=G.p[0].board.find(x=>x.id==+bid);if(b){b.bk=true;(res[B.by[bid]]=res[B.by[bid]]||[]).push(b)}}G.block=null;G.blockRes=null;if(f)f(res)}
 async function doAtk(c){const bl=aiBlock(c,"hero");if(bl)bl.bk=true;G.att=null;G.busy=true;const g=G;await combatFx(0,c,bl||"hero",()=>{attack(0,c,bl||"hero");if(bl)G.msg=tr("{0} bloque ! {1}",tr(bl.name),G.msg)});if(G!==g)return;G.busy=false;r()}
 let HW=false;try{HW=localStorage.getItem("elhw")=="1"}catch(e){}
@@ -1388,13 +1664,24 @@ function endAsk(){if(HW||!G||G.turn||G.over||G.p[0].hand.length<8||G.hwa)return 
 let NW=false;try{NW=localStorage.getItem("elnw")=="1"}catch(e){}
 function tryAtk(c){const b=NW?null:risky(c);if(!b){doAtk(c);return}G.pa=c.id;G.att=null;$("ov").className="";$("ovb").innerHTML="<h2>⚠️ "+tr("Attaque risquée")+"</h2><p>"+tr("{0} peut bloquer {1} : ta créature rejoindrait la pile de défausse.",tr(b.name),tr(c.name))+"</p><p>"+tr("Tu peux aussi la garder pour défendre ton héros. À toi de choisir !")+"</p><p class='bt'><button class='g' data-a='atkno'>"+tr("Ne pas attaquer")+"</button><button data-a='atkok'>"+tr("Attaquer quand même")+"</button></p><p class='bt'><button class='g' data-a='atkoff'>"+tr("Ne plus me prévenir")+"</button></p>";$("ov").style.display="flex"}
 function onHit(src,own,tgt,h0){const dl=h0-Math.max(tgt.h,0);if(dl<=0)return;if(src.kw=="vdv")own.hp=Math.min(20,own.hp+dl);if(src.ab=="tox"&&tgt.h>0)tgt.h=0}
-function attack(i,c,t){c.can=false;if(i==0)G.atkd=true;const o=G.p[1-i];if(t=="hero"){o.hp-=c.a;if(c.kw=="vdv")G.p[i].hp=Math.min(20,G.p[i].hp+c.a);G.msg=tr(i?"{0} frappe ton héros : −{1} PV.":"{0} frappe le héros adverse : −{1} PV.",tr(c.name),c.a)}else{const d1=dmg(c,t),d2=dmg(t,c),h0=t.h,s0=t.sh,c0=c.h,ci=c.kw=="ini"||c.tini,ti=false;if(ci&&!ti){t.h-=d1;if(t.h>0)c.h-=d2}else if(ti&&!ci){c.h-=d2;if(c.h>0)t.h-=d1}else{t.h-=d1;c.h-=d2}onHit(c,G.p[i],t,h0);onHit(t,o,c,c0);if(c.kw=="pie"&&!s0&&t.h<=0&&d1>h0)o.hp-=d1-h0;if(t.h<=0)G.kill=1;if(c.ab=="gel"&&t.h>0&&t.h<h0)t.fz=true;G.msg=tr("{0} ⚔ {1} ({2} dégâts{3}).",tr(c.name),tr(t.name),d1,d1>c.a?tr(", avantage élémentaire"):"")}cleanup()}
+function attack(i,c,t){c.can=false;if(i==0)G.atkd=true;const o=G.p[1-i];if(t=="hero"){o.hp-=c.a;if(c.kw=="vdv")G.p[i].hp=Math.min(20,G.p[i].hp+c.a);G.msg=tr(i?"{0} frappe ton héros : −{1} PV.":"{0} frappe le héros adverse : −{1} PV.",tr(c.name),c.a)}else{const d1=dmg(c,t),d2=dmg(t,c),h0=t.h,s0=t.sh,c0=c.h,ci=c.kw=="ini"||c.tini,ti=false;if(ci&&!ti){t.h-=d1;if(t.h>0)c.h-=d2}else if(ti&&!ci){c.h-=d2;if(c.h>0)t.h-=d1}else{t.h-=d1;c.h-=d2}onHit(c,G.p[i],t,h0);onHit(t,o,c,c0);if(c.kw=="pie"&&!s0&&t.h<=0&&d1>h0)o.hp-=d1-h0;if(G.intro&&!G.clash){G.firstDefence=!!i;G.clash=[[c0,c.h],[h0,t.h]];if(i)G.clash.reverse()}if(t.h<=0)G.kill=1;if(c.ab=="gel"&&t.h>0&&t.h<h0)t.fz=true;G.msg=tr("{0} ⚔ {1} ({2} dégâts{3}).",tr(c.name),tr(t.name),d1,d1>c.a?tr(", avantage élémentaire"):"")}cleanup()}
 function fxR(){if(!G)return;const R=G.ret;G.ret=null;if(R){const el=document.querySelector('[data-k="'+R.k+'"]');if(el&&el.animate){el.style.zIndex=40;el.animate([{transform:R.tf},{transform:"none"}],{duration:Math.round(420*(SPD?.6:1)),easing:"cubic-bezier(.45,.05,.35,1)"}).onfinish=()=>{el.style.zIndex=""}}}}
 function cleanup(){for(let i=0;i<2;i++){const p=G.p[i];p.board=p.board.filter(c=>{if(c.h>0)return true;if(c.ab=="mag")G.p[1-i].hp-=3;{const el=document.querySelector&&document.querySelector('[data-k="'+(i?"e":"b")+c.id+'"]');(G.gh=G.gh||[]).push({i,c,el:el&&el.cloneNode?el.cloneNode(true):null,rc:el&&el.getBoundingClientRect?el.getBoundingClientRect():null})}(c.src||[]).forEach(z=>p.disc.push(z));return false})}check()}
+// Réserver la place du titre même avec un nom long ou un écran bas.
+function rewardLayout(w,mid,headerEnd,deckTop,labelHeight){
+ const room=Math.min(mid-headerEnd-10,deckTop-labelHeight-mid-22);
+ const scale=Math.max(.15,Math.min(1.5,(w-32)/160,room/112));
+ return {scale,top:Math.round(mid+112*scale+10)};
+}
 function rwShow(c0,done,sub){const c={...mini(c0),tyc:c0.tyc,els:c0.els||(c0.el?[c0.el]:[]),ico:c0.ico,dbl:c0.dbl,fus:c0.fus},C=col(c),W=innerWidth,H=innerHeight,CX=W/2,CY=H*.45,d=document.createElement("div");d.id="rw";
- d.innerHTML="<style>#rw{position:fixed;inset:0;z-index:400;overflow:hidden;font-family:Georgia,serif;touch-action:none}#rw>*{pointer-events:none}#rwv{position:absolute;inset:0;background:radial-gradient(circle at 50% 45%,rgba(14,30,52,.94),rgba(5,8,15,.96) 70%)}#rwr{position:absolute;left:50%;top:45%;width:900px;height:900px;margin:-450px 0 0 -450px;background-size:100% 100%;will-change:transform,opacity}#rwh{position:absolute;left:50%;top:45%;width:420px;height:420px;margin:-210px 0 0 -210px;border-radius:50%;background:radial-gradient(circle,"+C+"cc 0%,"+C+"55 35%,transparent 70%);will-change:transform,opacity}#rwt{position:absolute;left:0;right:0;top:12%;text-align:center;color:#f3d98a;font-size:30px;font-weight:bold;text-shadow:0 0 14px "+C+",0 2px 4px #000}#rwt small{display:block;font-size:15px;color:#e6eefa;font-weight:normal;margin-top:6px}#rwc{position:absolute;left:50%;top:45%;width:160px;height:224px;margin:-112px 0 0 -80px;perspective:900px;will-change:transform,opacity}#rwi{position:absolute;inset:0;transform-style:preserve-3d}.rwf{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:12px}#rwb svg{width:100%;height:100%;display:block}#rwb{box-shadow:0 0 16px "+C+"}#rwk{transform:rotateY(180deg)}#rwk .c{font-family:system-ui,-apple-system,sans-serif;color:#1d2029}#rwk .c .hd .n{font-family:Georgia,serif;color:#1d2029}#rwk .c .bx{align-items:center;line-height:1.15;font-size:5.3px!important;padding:1px 3px 6px}#rwk .c .art{flex:0 0 46%!important}#rwk .c{position:absolute!important;left:0;top:0;width:66px!important;max-width:66px!important;flex:none!important;transform-origin:0 0;transform:scale("+(160/66)+");box-shadow:0 0 6px "+C+";animation:none}#rwn{position:absolute;left:0;right:0;text-align:center;color:#f3d98a;font-size:21px;font-weight:bold;text-shadow:0 0 10px "+C+",0 2px 3px #000}#rwhint{position:absolute;left:0;right:0;top:73%;text-align:center;color:#e6eefa;font-size:17px;font-family:system-ui,sans-serif}#rwp{position:absolute;inset:0;width:100%;height:100%}#rwd{position:absolute;right:16px;bottom:calc(34px + env(safe-area-inset-bottom,0px));display:flex;align-items:center;gap:6px;padding:9px 14px;border-radius:22px;background:#1a2236;border:2px solid #d9b45a;color:#f3d98a;font:bold 16px system-ui,sans-serif;box-shadow:0 3px 10px #000a}#rwd .ic{display:inline-block;width:18px;height:25px}#rwd .ic svg{width:100%;height:100%}#rwplus{position:absolute;color:#fff;font:bold 30px system-ui,sans-serif;text-shadow:0 0 10px "+C+",0 2px 3px #000}#rwfl{position:absolute;inset:0;background:radial-gradient(circle at 50% 45%,#fff,#ffffff88 30%,transparent 65%)}</style><div id='rwv'></div><div id='rwr'></div><div id='rwh'></div><div id='rwt'>"+tr("Nouvelle carte !")+"<small>"+tr(sub||"Récompense du combat")+"</small></div><div id='rwc'><div id='rwi'><div class='rwf' id='rwb'>"+BACK+"</div><div class='rwf' id='rwk'>"+cardH(c,"rw",c.sp?"sp":"",c0.land||c0.fus?"":c0.tyc?fmCost(c0.cid):costTxt(costOf(c0)))+"</div></div></div><div id='rwn'>"+tr(c.name)+"</div><div id='rwhint'>"+tr("Touche la carte pour la révéler")+"</div><canvas id='rwp'></canvas><div id='rwd'><span class='ic'>"+BACK+"</span>"+tr("Mon deck")+"</div><div id='rwplus'>+1</div><div id='rwfl'></div>";
+ d.innerHTML="<style>#rw{position:fixed;inset:0;z-index:400;overflow:hidden;font-family:Georgia,serif;touch-action:none}#rw>*{pointer-events:none}#rwv{position:absolute;inset:0;background:radial-gradient(circle at 50% 45%,rgba(14,30,52,.94),rgba(5,8,15,.96) 70%)}#rwr{position:absolute;left:50%;top:45%;width:900px;height:900px;margin:-450px 0 0 -450px;background-size:100% 100%;will-change:transform,opacity}#rwh{position:absolute;left:50%;top:45%;width:420px;height:420px;margin:-210px 0 0 -210px;border-radius:50%;background:radial-gradient(circle,"+C+"cc 0%,"+C+"55 35%,transparent 70%);will-change:transform,opacity}#rwt{position:absolute;left:0;right:0;top:12%;text-align:center;color:#f3d98a;font-size:30px;font-weight:bold;text-shadow:0 0 14px "+C+",0 2px 4px #000}#rwt small{display:block;font-size:15px;color:#e6eefa;font-weight:normal;margin-top:6px}#rwc{position:absolute;left:50%;top:45%;width:160px;height:224px;margin:-112px 0 0 -80px;perspective:900px;will-change:transform,opacity}#rwi{position:absolute;inset:0;transform-style:preserve-3d}.rwf{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:12px}#rwb svg{width:100%;height:100%;display:block}#rwb{box-shadow:0 0 16px "+C+"}#rwk{transform:rotateY(180deg)}#rwk .c{font-family:system-ui,-apple-system,sans-serif;color:#1d2029}#rwk .c .hd .n{font-family:Georgia,serif;color:#1d2029}#rwk .c .bx{align-items:center;line-height:1.15;font-size:5.3px!important;padding:1px 3px 6px}#rwk .c .art{flex:0 0 46%!important}#rwk .c{position:absolute!important;left:0;top:0;width:66px!important;max-width:66px!important;flex:none!important;transform-origin:0 0;transform:scale("+(160/66)+");box-shadow:0 0 6px "+C+";animation:none}#rwn{position:absolute;left:0;right:0;text-align:center;color:#f3d98a;font-size:21px;font-weight:bold;text-shadow:0 0 10px "+C+",0 2px 3px #000}#rwhint{position:absolute;left:0;right:0;top:73%;text-align:center;color:#e6eefa;font-size:17px;font-family:system-ui,sans-serif}#rwp{position:absolute;inset:0;width:100%;height:100%}#rwd{position:absolute;right:16px;bottom:calc(34px + env(safe-area-inset-bottom,0px));display:flex;align-items:center;gap:6px;padding:9px 14px;border-radius:22px;background:#1a2236;border:2px solid #d9b45a;color:#f3d98a;font:bold 16px system-ui,sans-serif;box-shadow:0 3px 10px #000a}#rwd .ic{display:inline-block;width:18px;height:25px}#rwd .ic svg{width:100%;height:100%}#rwplus{position:absolute;color:#fff;font:bold 30px system-ui,sans-serif;text-shadow:0 0 10px "+C+",0 2px 3px #000}#rwfl{position:absolute;inset:0;background:radial-gradient(circle at 50% 45%,#fff,#ffffff88 30%,transparent 65%)}</style><div id='rwv'></div><div id='rwr'></div><div id='rwh'></div><div id='rwt'>"+tr("Nouvelle carte !")+"<small>"+tr(sub||"Récompense du combat")+"</small></div><div id='rwc'><div id='rwi'><div class='rwf' id='rwb'>"+BACK+"</div><div class='rwf' id='rwk'>"+cardH(c,"rw",c.sp?"sp":"",c0.land||c0.fus?"":c0.tyc?fmCost(c0.cid):costTxt(costOf(c0)))+"</div></div></div><div id='rwn' role='status'>"+esc(c0.name)+"</div><div id='rwhint'>"+tr("Touche la carte pour la révéler")+"</div><canvas id='rwp'></canvas><div id='rwd'><span class='ic'>"+BACK+"</span>"+tr("Mon deck")+"</div><div id='rwplus'>+1</div><div id='rwfl'></div>";
  document.body.appendChild(d);const q=s=>d.querySelector(s),cv=q("#rwp"),dpr=1;{const rc=document.createElement("canvas");rc.width=rc.height=300;const g=rc.getContext("2d");for(let i=0;i<18;i++){const a0=i*20*Math.PI/180,a1=a0+7*Math.PI/180;g.fillStyle=C+"33";g.beginPath();g.moveTo(150,150);g.arc(150,150,150,a0-Math.PI/2,a1-Math.PI/2);g.fill()}g.globalCompositeOperation="destination-in";const rg=g.createRadialGradient(150,150,0,150,150,150);rg.addColorStop(.1,"#000");rg.addColorStop(.6,"rgba(0,0,0,0)");g.fillStyle=rg;g.fillRect(0,0,300,300);q("#rwr").style.backgroundImage="url("+rc.toDataURL()+")"}cv.width=W*dpr;cv.height=H*dpr;const x=cv.getContext("2d");x.scale(dpr,dpr);
- const db=q("#rwd").getBoundingClientRect(),DX=db.x+db.width/2,DY=db.y+db.height/2;q("#rwplus").style.left=(DX-14)+"px";q("#rwplus").style.top=(db.y-46)+"px";q("#rwn").style.top=(CY+112*1.5+16)+"px";
+ const db=q("#rwd").getBoundingClientRect(),DX=db.x+db.width/2,DY=db.y+db.height/2;q("#rwplus").style.left=(DX-14)+"px";q("#rwplus").style.top=(db.y-46)+"px";
+ const name=q("#rwn"),hint=q("#rwhint"),title=q("#rwt");
+ const layout=rewardLayout(W,CY,title.getBoundingClientRect().bottom,db.top,Math.max(name.offsetHeight,hint.offsetHeight));
+ name.style.top=layout.top+"px";hint.style.top=layout.top+"px";
+ const base=Math.min(1,layout.scale);
+ fitN();
  const cl=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),seg=(t,a,b)=>cl((t-a)/(b-a)),eo=p=>1-Math.pow(1-p,3),eio=p=>p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2,ob=p=>1+2.7*Math.pow(p-1,3)+1.7*Math.pow(p-1,2);
  let sd=7;const R=()=>(sd=(sd*16807)%2147483647)/2147483647,cs=[C,"#ffffff","#f3d98a",C,"#ffffff"];
  const bu=[];for(let i=0;i<90;i++)bu.push({a:R()*6.283,v:140+R()*380,l:1+R()*1.3,r:1.5+R()*3.5,k:R()<.35,c:cs[Math.floor(R()*5)]});
@@ -1402,18 +1689,18 @@ function rwShow(c0,done,sub){const c={...mini(c0),tyc:c0.tyc,els:c0.els||(c0.el?
  const path=u=>{const ex=DX-CX,ey=DY-CY,mx=ex*.15+60,my=-140;return[2*(1-u)*u*mx+u*u*ex,2*(1-u)*u*my+u*u*ey]};
  const star=(X,Y,r,c,al)=>{x.globalAlpha=al;x.fillStyle=c;x.beginPath();for(let i=0;i<8;i++){const rr=i%2?r*.35:r*2.2,a=i*Math.PI/4;x.lineTo(X+Math.cos(a)*rr,Y+Math.sin(a)*rr)}x.fill()};
  const st=v=>q(v).style;let cvA=0,T=1.2,rt=0,tap=false,lt=performance.now(),end=false;
- d.addEventListener("click",e=>{e.stopPropagation();if(T>=2.1&&T<3.3)tap=true;else if(T>=3.6){if(!end){end=true;try{done()}catch(x){}}d.remove()}});
+ d.addEventListener("click",e=>{e.stopPropagation();if(T>=2.1&&T<3.3)tap=true;else if(T>=4.5){if(!end){end=true;try{done()}catch(x){}}d.remove()}});
  function fr(now){const dt=Math.min(.1,(now-lt)/1000);lt=now;rt+=dt;if(T<3.0||tap)T+=dt*(tap?1.3:1);else T=3.0;if(tap&&T<3.3)T=3.3;const t=T;
   st("#rwv").opacity=seg(t,1.2,1.6)*(1-seg(t,6.3,7.1));const ci=eo(seg(t,1.5,2.1)),fl=seg(t,6.0,6.8),fe=eio(fl);
   st("#rwr").opacity=ci*(1-seg(t,5.9,6.4))*(.7+.3*seg(t,3.5,3.9));st("#rwr").transform="rotate("+(rt*14)+"deg) scale("+(.6+.4*ci+.15*seg(t,3.5,3.9))+")";
   st("#rwh").opacity=ci*(1-fe)*(.75+.25*Math.sin(rt*4.5));st("#rwh").transform="scale("+(ci*(1+.08*Math.sin(rt*4.5))*(1+.35*eo(seg(t,3.55,4.2))))+")";
   st("#rwt").opacity=ci*(1-seg(t,5.9,6.3));st("#rwt").transform="translateY("+(-20*(1-ci))+"px)";
-  const pop=t<1.5?0:ob(seg(t,1.5,2.1)),fp=eio(seg(t,3.3,3.9)),big=1+.5*eo(seg(t,3.4,4.0));let tx=0,ty=Math.sin(rt*2.2)*5*(1-fp),sc=pop*big,rz=0;
+  const pop=t<1.5?0:ob(seg(t,1.5,2.1)),fp=eio(seg(t,3.3,3.9)),big=base+(layout.scale-base)*eo(seg(t,3.4,4.0));let tx=0,ty=Math.sin(rt*2.2)*5*(1-fp),sc=pop*big,rz=0;
   if(fl>0){[tx,ty]=path(fe);sc=big*(1-fe)+.12*fe;rz=fe*25}
   st("#rwc").opacity=t<1.5||fl>=.97?0:1;st("#rwc").transform="translate("+tx+"px,"+ty+"px) scale("+sc+") rotate("+rz+"deg)";
   st("#rwi").transform="rotateY("+(fp*180)+"deg) scale("+(1+.12*Math.sin(fp*Math.PI))+")";
   st("#rwhint").opacity=tap?0:seg(rt,1.1,1.4)*(.55+.45*Math.cos((rt-1.1)*5));
-  st("#rwn").opacity=seg(t,4.0,4.4)*(1-seg(t,5.9,6.2));st("#rwn").transform="scale("+(.8+.2*eo(seg(t,4.0,4.4)))+")";
+  st("#rwn").opacity=seg(t,3.7,3.98)*(1-seg(t,5.95,6.25));st("#rwn").transform="scale("+(.8+.2*eo(seg(t,4.0,4.4)))+")";
   st("#rwfl").opacity=Math.max(0,1-Math.abs(t-3.62)/.22)*.95;
   st("#rwd").opacity=seg(t,1.6,2.0)*(1-seg(t,7.6,8.0));st("#rwd").transform="scale("+(1+(t>6.78?Math.sin(seg(t,6.78,7.1)*Math.PI)*.25:0))+")";
   const pl=seg(t,6.8,7.9);st("#rwplus").opacity=pl>0?(pl<.2?pl*5:1-seg(pl,.6,1)):0;st("#rwplus").transform="translateY("+(-50*eo(pl))+"px) scale("+(.6+.6*eo(seg(pl,0,.3)))+")";
@@ -1464,11 +1751,11 @@ function cardH(c,k,cls,cost){let fx="",fl="";
  (c.sp||c.land||(c.mo&&!c.ty)?"":(dm?"<span class='hpb'><b style='width:"+Math.max(8,Math.round(c.h/c.mh*100))+"%;background:"+(c.h/c.mh>.6?"var(--ok)":c.h/c.mh>.3?"#e0a030":"var(--bad)")+"'></b></span>":"")+"<b class='pt'><s class='pa"+(c.bln?" dm":"")+"'>"+c.a+"</s>/<s class='ph"+(dm?" dm":"")+"'>"+c.h+"</s></b>")+(c.nob||c.bln||c.sh?"<span class='cst'>"+(c.sh?"🛡️":"")+(c.nob?"💨":"")+(c.bln?"🙈":"")+"</span>":"")+fl+"</div>"}
 function detail(k){if(k.slice(0,2)=="dk")return cardById(k.slice(2));if(k.slice(0,2)=="xd"&&G){const [sd,ix]=k.slice(2).split("_");return G.p[+sd].disc[+ix]||null}if(k.slice(0,2)=="cc")return cardById(k.slice(2));if(k[0]=="l"&&G){const q=k.slice(1).split("_");return landCard(G.p[+q[0]],+q[1])}if(!G)return null;const me=G.p[0],en=G.p[1];
  if(k[0]=="h")return me.hand[+k.slice(1)]||null;if(k[0]=="b")return me.board.find(x=>x.id==k.slice(1))||null;if(k[0]=="e"&&k!="eh")return en.board.find(x=>x.id==k.slice(1))||null;return null}
-function zoom(k,pv,obj){const c=obj||detail(k);if(!c)return;if(!pv)LPdone=true;
+function zoom(k,pv,obj,asHtml){const c=obj||detail(k);if(!c)return;if(!pv&&!asHtml)LPdone=true;
  const els=c.neu?[]:c.els||(c.el?[c.el]:[]),hy=els.length>1,k2=hy?key(els[0],els[1]):null,isL=c.land||c.t=="e",isSp=c.sp||c.t=="s",r=rarOf(c);
  const colr=c.neu?"#8a93a5":hy?CB[k2][2]:EL[els[0]][2],icon=isL?enSym(els):c.ico||(!isL&&!isSp&&CE[c.name])||(c.neu?c.ic:hy?CB[k2][1]:EL[els[0]][1]);
  const ty=r>=4&&!isL?tr(isSp?"Rituel légendaire":"Créature légendaire"):isL?tr("Énergie"):isSp?(c.neu?tr("Neutre"):c.hyb?tr("Sort hybride"):tr("Sort")):c.fus?tr("Créature de fusion"):(hy?tr("Créature hybride"):tr("Créature"));
- let tx="";if(isL)tx=c.dbl?tr("Donne chaque tour 1 énergie {0} + 1 énergie {1}.",EL[els[0]][1]+" "+tr(EL[els[0]][0]).toLowerCase(),EL[els[1]][1]+" "+tr(EL[els[1]][0]).toLowerCase()):tr("Donne chaque tour 1 énergie {0}.",EL[els[0]][1]+" "+tr(EL[els[0]][0]).toLowerCase());if(isL)tx+="<br><small>♻️ "+tr("Recyclage : avec 5 énergies en jeu, tu peux la défausser pour piocher 1 carte.")+"</small>";else if(isSp)tx=tr(c.txt||c.sx||"");else if(c.ab&&ABS[c.ab]&&!(hy&&CB[k2][4]==c.ab))tx=tr(ABS[c.ab]);else if(hy)tx=tr(CB[k2][3]);else tx=c.mo?tr(c.txt):c.ab&&ABS[c.ab]?tr(ABS[c.ab]):"";
+ let tx="";if(isL)tx=c.dbl?tr("Donne chaque tour 1 énergie {0} + 1 énergie {1}.",EL[els[0]][1]+" "+tr(EL[els[0]][0]).toLowerCase(),EL[els[1]][1]+" "+tr(EL[els[1]][0]).toLowerCase()):tr("Donne chaque tour 1 énergie {0}.",EL[els[0]][1]+" "+tr(EL[els[0]][0]).toLowerCase());if(isL)tx+=asHtml?"":"<br><small>♻️ "+tr("Recyclage : avec 5 énergies en jeu, tu peux la défausser pour piocher 1 carte.")+"</small>";else if(isSp)tx=tr(c.txt||c.sx||"");else if(c.ab&&ABS[c.ab]&&!(hy&&CB[k2][4]==c.ab))tx=tr(ABS[c.ab]);else if(hy)tx=tr(CB[k2][3]);else tx=c.mo?tr(c.txt):c.ab&&ABS[c.ab]?tr(ABS[c.ab]):"";
  if(c.kw&&!c.mo)tx=[ABS[c.kw],c.ab&&ABS[c.ab]].filter(Boolean).map(x=>tr(x)).join("<br>");const fa=!isL&&!isSp&&!c.fus&&!String(tx).trim();if(c.dg)tx+="<br>"+tr(ABS[c.dg]||"");if(c.sh)tx+="<br>🛡️ "+tr("Bouclier encore actif");
  if(c.tyd&&!fa)tx+="<br><small>"+c.tyd+"</small>";
  if(c.mh&&c.h<c.mh)tx+="<span class='zhp'><i style='width:"+Math.max(4,Math.round(c.h/c.mh*100))+"%;background:"+(c.h/c.mh>.6?"var(--ok)":c.h/c.mh>.3?"#e0a030":"var(--bad)")+"'></i></span><b>❤ "+tr("{0} PV sur {1}",c.h,c.mh)+"</b>";
@@ -1478,11 +1765,11 @@ function zoom(k,pv,obj){const c=obj||detail(k);if(!c)return;if(!pv)LPdone=true;
  if(c.fus)tx+="<br><small>"+tr("Naît de la fusion de 2 créatures de ta main ({0} + {1}) : attaque et PV = somme des deux − 1.",EL[els[0]][1],EL[els[1]][1])+"</small>";
  if(k&&k.slice(0,2)=="dk"&&lkOf(k.slice(2)))tx+="<br>🔒 "+tr("Se débloque au niveau {0} de cet élément.",lkOf(k.slice(2)));
  const co=c.pc?costTxt(c.pc):(isL||typeof c.id=="number"||(c.cost==null&&!c.cc))?"":costTxt(costOf(c)),f=ART[slug(c.name)],dm=c.mh&&c.h<c.mh;
- let h0="<div class='zc"+(fa?" fa":"")+(isL?(dblSt(els)?" dbl":" zen"):"")+"' style='--c:"+(isL&&els.length==1&&els[0]=="feu"?"#e0281c":colr)+";--r:"+(r>=4?RC[4]:"rgba(0,0,0,.45)")+(isL?dblSt(els):"")+"'>"+(co?"<b class='cost'>"+co+"</b>":"")+"<span class='zn'>"+tr(c.name)+"</span><span class='zart'>"+icon+(f?"<img src='art/"+f+"'"+(ARTP[f]?" style='object-position:"+ARTP[f]+"'":"")+" alt=''>":"")+"</span><span class='zty'>"+ty+(els.length?" · "+els.map(e=>EL[e][1]+" "+tr(EL[e][0])).join(" + "):"")+"</span>"+(fa&&!String(tx).replace(/^(<br>)+/,"").trim()?"":"<span class='ztx'>"+tx+"</span>")+(c.a!=null&&!isSp&&!(c.neu&&c.mo)?"<b class='ga'>"+c.a+"</b><b class='gh"+(dm?" dm":"")+"'>"+c.h+"</b>":"")+"</div><p class='bt'><button data-a='zclose'>"+tr("Fermer")+"</button></p>";if(pv){$("pv").innerHTML=h0.slice(0,h0.indexOf("<p class='bt'>"));$("pv").style.display="block";return}$("ov").className="";$("ovb").innerHTML=h0;$("ov").style.display="flex"}
+ let h0="<div class='zc"+(fa?" fa":"")+(isL?(dblSt(els)?" dbl":" zen"):"")+"' style='--c:"+(isL&&els.length==1&&els[0]=="feu"?"#e0281c":colr)+";--r:"+(r>=4?RC[4]:"rgba(0,0,0,.45)")+(isL?dblSt(els):"")+"'>"+(co?"<b class='cost'>"+co+"</b>":"")+"<span class='zn'>"+tr(c.name)+"</span><span class='zart'>"+icon+(f?"<img src='art/"+f+"'"+(ARTP[f]?" style='object-position:"+ARTP[f]+"'":"")+" alt=''>":"")+"</span><span class='zty'>"+ty+(els.length?" · "+els.map(e=>EL[e][1]+" "+tr(EL[e][0])).join(" + "):"")+"</span>"+(fa&&!String(tx).replace(/^(<br>)+/,"").trim()?"":"<span class='ztx'>"+tx+"</span>")+(c.a!=null&&!isSp&&!(c.neu&&c.mo)?"<b class='ga'>"+c.a+"</b><b class='gh"+(dm?" dm":"")+"'>"+c.h+"</b>":"")+"</div><p class='bt'><button data-a='zclose'>"+tr("Fermer")+"</button></p>";if(asHtml)return h0.split("<p class='bt'>")[0];if(pv){$("pv").innerHTML=h0.slice(0,h0.indexOf("<p class='bt'>"));$("pv").style.display="block";return}$("ov").className="";$("ovb").innerHTML=h0;$("ov").style.display="flex"}
 function sideR(){if(!G)return;const me=G.p[0];
  let b="<small class='phl'>"+(G.turn?"🤖 "+tr("Tour adverse"):G.phase==1?"⚔️ "+tr("Phase d’attaque"):"🃏 "+tr(G.phase==2?"Phase principale 2":"Phase principale"))+"</small>";
  const wide=!!(G.block||(G.decl&&G.decl.size&&!G.turn));
- if(G.block&&!G.over){const n=Object.keys(G.block.by).length;b+="<button class='g' data-a='noblock'>"+tr("Ne pas bloquer")+"</button><button data-a='bok'"+(n?"":" disabled")+">🛡️ "+tr("Valider ({0})",n)+"</button>"}
+ if(G.block&&!G.over){const n=Object.keys(G.block.by).length;if(!(G.intro&&G.tut===5))b+="<button class='g' data-a='noblock'>"+tr("Ne pas bloquer")+"</button>";b+="<button data-a='bok'"+(n?"":" disabled")+">🛡️ "+tr("Valider ({0})",n)+"</button>"}
  else if(G.decl&&G.decl.size&&!G.turn&&!G.over){b+="<button class='g' data-a='dno'>"+tr("Annuler")+"</button><button data-a='dgo'>⚔️ "+tr("Attaquer ({0})",G.decl.size)+"</button>"}
  else if(G.stg&&!G.over){b+="<button class='g' data-a='stgno'>"+tr("Passer l’effet")+"</button>"}
  else if(!G.turn&&!G.over&&!G.mull&&!G.cast&&!G.busy){b+="<button data-a='end'>"+tr("Fin de tour")+"</button>"}
@@ -1596,10 +1883,10 @@ const backFor=els=>{const u=[...new Set(els||[])];if(u.length!=2)return BACK;con
 function r(){const me=G.p[0],en=G.p[1];$("mb").textContent="☰ "+tr("Menu");$("xp").innerHTML=barH();$("el").innerHTML=lh(en,1);$("pl").innerHTML=lh(me,0)+"<div class='pile dkb' id='dkb' data-a='deckinfo'"+(G.nodk?" style='visibility:hidden'":"")+"><div class='stk'>"+(me.deck.length?backFor(M.els):"")+"</div><b>"+me.deck.length+"</b></div>";
  $("eh").className="hero"+((G.decl&&G.decl.size&&!G.over)||tgs()=="ech"?" tg":"");$("ph").className="hero"+(tgs()=="mch"?" tg":"");
  $("eh").innerHTML="<button class='mn' data-a='pause'>☰</button><button class='mn' data-a='lg'>📜</button><span class='enm'"+(G.map&&!isBoss(G.map.i)?" style='font-size:12px;white-space:normal;line-height:1.05'":"")+">"+(G.map&&isBoss(G.map.i)?bossN(G.map.x||G.map.e,bossK(G.map.i)):G.map?tr(enNm()):"🤖 "+tr("Adversaire"))+"</span><b class='ehp'>❤ "+en.hp+"</b><small>"+mn(en)+" · 🃏"+en.hand.length+" · 📚"+en.deck.length+"</small>";
- $("ph").innerHTML="<span>🧙 "+esc(pname())+" ❤ "+me.hp+"</span><small>💎 "+mn(me)+"</small>";
+ $("ph").innerHTML="<span>🧙 "+esc(pname())+" <b class='ehp'>❤ "+me.hp+"</b></span><small>💎 "+mn(me)+"</small>";
  const BAD=(h,t)=>t?h.replace(/<\/div>$/,"<span class='cbad'>"+t+"</span></div>"):h,SH=G.show||[],AT=G.block?G.block.att:G.atkE?[...G.atkE]:[];
- $("eb").innerHTML=en.board.map(c=>{const ai=AT.indexOf(c.id),si=SH.findIndex(x=>(x.bs||[]).includes(c)),bb=false;return BAD(cardH(c,"e"+c.id,(c.fz?"fz ":"")+(ai>=0&&!(G.fxd&&G.fxd.has(c.id))?"atkE ":"")+(si>=0?"blkE ":"")+(tgs()=="ec"||tgs()=="ech"||(G.block&&G.block.sel!=null&&ai>=0&&!bb)?"tg":""),c.pc?costTxt(c.pc):""),ai>=0?"⚔️"+(AT.length>1?ai+1:""):si>=0?"🛡️"+(SH.length>1?si+1:""):"")}).join("");
- $("pb").innerHTML=me.board.map(c=>{const dc=G.decl&&G.decl.has(c.id),si=SH.findIndex(x=>x.a===c),ba=G.block&&G.block.by[c.id]!=null?G.block.by[c.id]:null,bi=ba!=null?AT.indexOf(+ba):-1;return BAD(cardH(c,"b"+c.id,(c.fz?"fz ":"")+((c.can&&!G.turn&&!G.cast&&!G.atkd&&!dc)||(G.block&&canBlk(c)&&ba==null)||tgs()=="mc"||tgs()=="mch"?"rdy ":"")+((dc||si>=0)&&!(G.fxd&&G.fxd.has(c.id))?"atk ":"")+(ba!=null?"blk ":"")+(G.block&&G.block.sel==c.id?"sel":""),c.pc?costTxt(c.pc):""),dc?"⚔️"+(!NW&&risky(c)?"⚠️":""):si>=0?"⚔️"+(SH.length>1?si+1:""):ba!=null?"🛡️"+(AT.length>1?bi+1:""):"")}).join("");
+ $("eb").innerHTML=en.board.map(c=>{const ai=AT.indexOf(c.id),si=SH.findIndex(x=>(x.bs||[]).includes(c)),bb=false;return BAD(cardH(c,"e"+c.id,(recent(awakened,c)?"awake203 ":"")+(c.fz?"fz ":"")+(ai>=0&&!(G.fxd&&G.fxd.has(c.id))?"atkE ":"")+(si>=0?"blkE ":"")+(tgs()=="ec"||tgs()=="ech"||(G.block&&G.block.sel!=null&&ai>=0&&!bb)?"tg":""),c.pc?costTxt(c.pc):""),ai>=0?"⚔️"+(AT.length>1?ai+1:""):si>=0?"🛡️"+(SH.length>1?si+1:"") :c.resting&&!c.fz?"💤":"")}).join("");
+ $("pb").innerHTML=me.board.map(c=>{const dc=G.decl&&G.decl.has(c.id),si=SH.findIndex(x=>x.a===c),ba=G.block&&G.block.by[c.id]!=null?G.block.by[c.id]:null,bi=ba!=null?AT.indexOf(+ba):-1;return BAD(cardH(c,"b"+c.id,(recent(awakened,c)?"awake203 ":"")+(c.fz?"fz ":"")+((c.can&&!G.turn&&!G.cast&&!G.atkd&&!dc)||(G.block&&canBlk(c)&&ba==null)||tgs()=="mc"||tgs()=="mch"?"rdy ":"")+((dc||si>=0)&&!(G.fxd&&G.fxd.has(c.id))?"atk ":"")+(ba!=null?"blk ":"")+(G.block&&G.block.sel==c.id?"sel":""),c.pc?costTxt(c.pc):""),dc?"⚔️"+(!NW&&risky(c)?"⚠️":""):si>=0?"⚔️"+(SH.length>1?si+1:""):ba!=null?"🛡️"+(AT.length>1?bi+1:"") :c.resting&&!c.fz?"💤":"")}).join("");
  $("hand").innerHTML=me.hand.map((c,i)=>cardH({...mini(c),d:c.fx?+(i*.07).toFixed(2):0},"h"+i,(c.fx?"drw ":"")+(G.dh&&G.dh.has(c)?"hid ":"")+(c.sp?"sp ":"")+((c.land?me.landDone:!canPayC(me,c)||(c.sp&&noUse(me,c)))?"off ":"")+(G.sel.includes(i)?"sel":""),c.land?"":costTxt(costOf(c)))).join("");me.hand.forEach(c=>c.fx=null);
  me.hand.forEach(c=>c.fx=null);
  let b="";G.sel=G.sel.filter(i=>me.hand[i]);const s=G.sel;
@@ -1624,8 +1911,8 @@ function canPlay(){const me=G.p[0];if(!me.landDone&&me.hand.some(c=>c.land))retu
  for(let i=0;i<me.hand.length;i++){const c=me.hand[i];if(c.land)continue;if(c.sp){if(canPayC(me,c)&&!noUse(me,c)&&!(c.tg=="ec"&&!G.p[1].board.length)&&!(c.tg=="mc"&&!me.board.length))return true}else if(canPayC(me,c)&&me.board.length<5)return true;}return false}
 const idleNow=()=>!!(G&&!G.turn&&!G.over&&!G.mull&&!G.busy&&!G.cast&&!G.block&&!G.stg&&!G.decl&&!PK&&!canDo());
 const aaNow=()=>false&&!!(G&&!G.turn&&!G.over&&!G.mull&&!G.busy&&!G.cast&&!G.block&&!G.stg&&!G.decl&&!G.show&&!PK&&!G.atkd&&!G.aa&&!G.tut&&!G.mini&&G.p[0].board.some(c=>c.can&&c.h>0)&&(G.p[0].unb||!G.p[1].board.some(canBlk))&&!canPlay());
-let AA=null;function autoAtk(){clearTimeout(AA);AA=null;if(!aaNow())return;AA=setTimeout(()=>{AA=null;if(!aaNow())return;if($("ov").style.display=="flex"||$("tu").style.display=="block"||$("home").style.display=="flex"||D){autoAtk();return}const me=G.p[0];G.aa=1;G.decl=new Set(me.board.filter(c=>c.can&&c.h>0).map(c=>c.id));G.msg=tr(me.unb?"Tes créatures sont imblocables : attaque automatique !":"Aucun bloqueur adverse : attaque automatique !");r();setTimeout(()=>{if(G&&G.decl&&!G.turn&&!G.over)playerAttack()},1100)},1200)}
-let AE=null;function autoEnd(){clearTimeout(AE);AE=null;if(G&&(G.mini||G.intro))return;if(!idleNow())return;AE=setTimeout(()=>{AE=null;if(!idleNow())return;if($("ov").style.display=="flex"||$("tu").style.display=="block"||$("home").style.display=="flex"||D){autoEnd();return}if(endAsk())return;endTurn()},3500)}
+let AA=null;function autoAtk(){clearTimeout(AA);AA=null;if(!aaNow())return;AA=setTimeout(()=>{AA=null;if(!aaNow())return;if($("ov").style.display=="flex"||$("tu").style.display=="block"||$("home").style.display=="flex"||$("pv").style.display==="block"||D){autoAtk();return}const me=G.p[0];G.aa=1;G.decl=new Set(me.board.filter(c=>c.can&&c.h>0).map(c=>c.id));G.msg=tr(me.unb?"Tes créatures sont imblocables : attaque automatique !":"Aucun bloqueur adverse : attaque automatique !");r();setTimeout(()=>{if(G&&G.decl&&!G.turn&&!G.over)playerAttack()},1100)},1200)}
+let AE=null;function autoEnd(){clearTimeout(AE);AE=null;if(G&&(G.mini||G.intro))return;if(!idleNow())return;AE=setTimeout(()=>{AE=null;if(!idleNow())return;if($("ov").style.display=="flex"||$("tu").style.display=="block"||$("home").style.display=="flex"||$("pv").style.display==="block"||D){autoEnd();return}if(endAsk())return;endTurn()},3500)}
 const tgs=()=>{if(G.stg)return G.stg.ab=="resd"||G.stg.ab=="elc"?"ec":G.stg.ab=="res"?"mch":"mc";const c=G.cast&&G.p[0].hand[G.cast.idx];return c?c.tg:""};
 function eff(i,c,t){const me=G.p[i],o=G.p[1-i],hero=x=>x=="foe"?o:me;
  switch(c.id){
@@ -1637,7 +1924,7 @@ function eff(i,c,t){const me=G.p[i],o=G.p[1-i],hero=x=>x=="foe"?o:me;
  case"mar":if(typeof t=="string")hero(t).hp-=3;else t.h-=3;break;
  case"tsu":o.board.forEach(x=>x.h-=4);me.board.forEach(x=>x.h=x.mh);me.hp=Math.min(20,me.hp+4);break;
  case"inc":o.board.forEach(x=>x.h-=6);o.hp-=4;break;
- case"sei":{const X=1+me.lands.filter(l=>!l.t).length;me.lands.forEach(l=>l.t=true);o.board.forEach(x=>x.h-=X);o.hp-=X;G.lx=X;break}
+ case"sei":{const X=1+me.lands.filter(l=>!l.t).length;me.lands.forEach(l=>spendEnergy(l));o.board.forEach(x=>x.h-=X);o.hp-=X;G.lx=X;break}
  case"cyc":{const bs=o.board;o.board=[];bs.forEach(t=>(t.src||[]).forEach(s=>{if(o.hand.length<8)o.hand.push(s);else o.disc.push(s)}));break}
  case"tmp":{o.board.forEach(x=>x.h-=4);break}
  case"car":t.h+=4;t.mh+=4;break;
@@ -1668,14 +1955,14 @@ function moName(id,t){const T=TYP[t];if(id=="mrl")return({feu:"Mur de feu",eau:"
 const canPayM=(p,n)=>{const F={};p.lands.filter(l=>!l.t).forEach(l=>F[l.el]=(F[l.el]||0)+1);const v=Object.values(F).sort((a,b)=>b-a);return (v[0]||0)+(v[1]||0)>=n};
 const canPayC=(p,c)=>c.mo?canPayM(p,c.cost):canPay(p,costOf(c));
 function allocM(p,n){const F={};p.lands.filter(l=>!l.t).forEach(l=>F[l.el]=(F[l.el]||0)+1);const es=Object.keys(F).sort((a,b)=>F[b]-F[a]),al={};for(const e of es){if(n<=0)break;const k=Math.min(n,F[e]);al[e]=k;n-=k;if(Object.keys(al).length>=2)break}return al}
-function payAl(p,al){for(const e in al){let k=al[e];for(const l of p.lands)if(k>0&&l.el==e&&!l.t){l.t=true;k--}}}
+function payAl(p,al){for(const e in al){let k=al[e];for(const l of p.lands)if(k>0&&l.el==e&&!l.t){spendEnergy(l);k--}}}
 const PESI={feu:"🕯️",eau:"🫧",terre:"🥌",air:"🍃"},PST={feu:[1,1],air:[1,1],eau:[1,2],terre:[1,2]},PLT={feu:[2,1],air:[2,1],eau:[1,3],terre:[1,3]},pesSt=t=>PST[t]||MST.pes,pelSt=t=>PLT[t]||MST.pel,KW={feu:"cha",air:"vol",terre:"pie",eau:"vdv"},FKW={"air+feu":"ini","eau+terre":"reg"},FP={"air+eau":"gel","eau+feu":"cam","air+terre":"bcl","feu+terre":"tox"},kwOf=t=>{const T=TYP[t];return T?(T.k?FKW[T.k]||null:KW[t]):null},fpOf=t=>{const T=TYP[t];return T&&T.k?FP[T.k]:null},shield=c=>{let h=c.h;c.sh=true;Object.defineProperty(c,"h",{get:()=>h,set:v=>{if(v<h&&c.sh){c.sh=false;return}h=v},enumerable:true,configurable:true});return c},kwAdj=(k,a,h)=>[a,h],kwSet=(m,t)=>{m.kw=kwOf(t);const q=kwAdj(m.kw,m.a,m.h);m.a=q[0];m.h=m.mh=m.lh=q[1];if(m.ab=="bcl")shield(m);return m};
 const drgAb=t=>({ab:fpOf(t),dg:kwOf(t)=="vol"?undefined:"vol",kw:kwOf(t)});
 function morphC(c,t,al){if(c.id=="mrl"){const T=TYP[t],m=mkC(moName("mrl",t),T.els,1,5,"def",[c],{...al});m.def=true;m.kw="por";m.ico="🧱";m.ty=t;m.rar=1;return m}if(c.id=="drg"){const T=TYP[t],nm=moName("drg",t),x=drgAb(t),m=mkC(nm,T.els,7,7,x.ab,[c],{...al});m.dg=x.dg;m.ico=CE[nm]||"🐉";m.ty=t;m.rar=4;return kwSet(m,t)}if(c.id=="pes"){const T=TYP[t],st=pesSt(t),m=mkC(moName("pes",t),T.els,st[0],st[1],"dra",[c],{...al});m.ico=PESI[t]||T.em;m.ty=t;m.rar=0;return m}if(c.id=="esp"){const T=TYP[t],nm=moName("esp",t),m=mkC(nm,T.els,3,3,"dra",[c],{...al});m.ico=CE[nm]||T.em;m.ty=t;m.rar=1;return m}const T=TYP[t],pl=c.id=="pel",st=pl?pelSt(t):MST[c.id],m=mkC(moName(c.id,t),T.els,st[0],st[1],pl?null:fpOf(t),[c],{...al});m.ico=T.em;m.ty=t;m.rar=pl?0:c.id=="ele"?1:2;return pl?m:kwSet(m,t)}
 const PNM={feu:"Parchemin de feu",eau:"Parchemin d’eau",terre:"Parchemin de terre",air:"Parchemin de vent","air+eau":"Parchemin de glace","eau+feu":"Parchemin de vapeur","feu+terre":"Parchemin de lave","air+feu":"Parchemin de foudre","eau+terre":"Parchemin de bois","air+terre":"Parchemin de sable"};
 function doCast(i,idx,t){if(i==0&&!iOK((G.p[0].hand[idx]||{}).cid))return;const p=G.p[i],c=p.hand[idx];if(c.mo){const al=(i==0&&G.pp)?G.pp:allocM(p,c.cost);G.pp=null;c.ty=typeOf(al)||Object.keys(al)[0];c.name=moName(c.id,c.ty);p.hand.splice(idx,1);p.disc.push(c);payAl(p,al);eff(i,c,t);cleanup();return}p.hand.splice(idx,1);p.disc.push(c);const fr=p.lands.map(l=>l.t);pay(p,costOf(c));if(c.id=="sag"){const es=[...new Set(p.lands.filter((l,j)=>l.t&&!fr[j]).map(l=>l.el))].sort();c.name=PNM[es.join("+")]||"Parchemin"}eff(i,c,t);cleanup()}
 function endTemp(i){G.p.forEach(p=>p.board.forEach(c=>{if(c.kw=="reg"&&c.h>0&&c.h<c.mh)c.h=c.mh}));G.p[i].board.forEach(c=>{delete c.tini;if(c.tb){c.a-=c.tb;c.tb=0}if(c.bln){c.a+=c.bln;c.bln=0}});G.p[1-i].board.forEach(c=>{if(c.nob){c.nob--;if(!c.nob)delete c.nob}})}
-function castStart(){if(G.intro&&!iOK((G.p[0].hand[G.sel[0]]||{}).cid)){G.sel=[];r();return}const me=G.p[0],idx=G.sel[0],c=me.hand[idx];G.sel=[];if(!c||!c.sp||!canPayC(me,c))return;const nu=noUse(me,c);if(nu){G.msg=tr("{0} : rien à faire pour l’instant.",tr(c.name))+" "+tr(nu);return}
+function castStart(){if(G.intro&&!iOK((G.p[0].hand[G.sel[0]]||{}).cid)){tip("Joue d’abord la carte éclairée.","h"+G.sel[0]);G.sel=[];r();return}const me=G.p[0],idx=G.sel[0],c=me.hand[idx];G.sel=[];if(!c||!c.sp||!canPayC(me,c))return;const nu=noUse(me,c);if(nu){G.msg=tr("{0} : rien à faire pour l’instant.",tr(c.name))+" "+tr(nu);return}
  if(!c.tg){const go=()=>{const h0=me.hand.length;doCast(0,idx,null);G.msg=tr("Tu lances {0}.",tr(c.name))+(c.id=="sei"?" X = "+G.lx:"")+drawTxt(me.hand.length-(h0-1))};{const g=G;G.busy=true;spellFx(0,c,null).then(()=>{if(G!==g)return;G.busy=false;go();r()});return}}
  const ok=c.tg=="ec"?G.p[1].board.length:c.tg=="mc"?me.board.length:1;if(!ok){G.msg=tr("Aucune cible pour {0}.",tr(c.name));return}
  G.cast={idx};G.msg=tr("Choisis la cible de {0} (cibles entourées).",tr(c.name))}
@@ -1685,7 +1972,7 @@ function castAt(k){const me=G.p[0],en=G.p[1],c=me.hand[G.cast.idx],tg=c.tg;let t
  if(k=="eh"&&tg=="ech")t="foe";else if(k=="ph"&&tg=="mch")t="me";
  else if(k[0]=="e"&&k!="eh"&&(tg=="ec"||tg=="ech"))t=en.board.find(x=>x.id==k.slice(1));
  else if(k[0]=="b"&&(tg=="mc"||tg=="mch"))t=me.board.find(x=>x.id==k.slice(1));
- if(!t){G.msg=tr("Cible invalide.");return}
+ if(!t){G.msg=targetAdvice(tg);tip(G.msg,k);return}
  const idx=G.cast.idx;G.cast=null;if(1){const g=G;G.busy=true;spellFx(0,c,t).then(()=>{if(G!==g)return;G.busy=false;doCast(0,idx,t);G.msg=G.stg?stgTxt():tr("Tu lances {0}.",tr(c.name))+(G.note?" "+G.note:"");G.note=null;r()});return}doCast(0,idx,t);G.msg=tr("Tu lances {0}.",tr(c.name))}
 async function aiCast(){const g=G,p=G.p[1],me=G.p[0],val=(a,b)=>(b.a+b.h)-(a.a+a.h);
  for(let n=0;n<4&&!g.over;n++){let pick=null;const pc=me.board.filter(x=>x.h>0);
@@ -1723,13 +2010,13 @@ async function aiCast(){const g=G,p=G.p[1],me=G.p[0],val=(a,b)=>(b.a+b.h)-(a.a+a
   if(!pick)break;const c=p.hand[pick.i],cv=aiView(p,c);G.msg=tr("L’adversaire lance {0}.",tr(cv.name));r();await reveal(cv,tr("L’adversaire lance {0}.",tr(cv.name)),3200);if(G!==g||g.over)return;await spellFx(1,c,pick.t);if(G!==g||g.over)return;doCast(1,pick.i,pick.t);G.msg=tr("L’adversaire lance {0}.",tr(c.name))+" "+G.msg;r();await sleepA(1300);if(G!==g||g.over)return}}
 function click(k){if(G.stg){const S=G.stg;if(S.ks.includes(k)){G.stg=null;if(S.ab=="elc"){zap(0,k);G.msg=G.note}else if(S.ab=="resd"){resDmg(0,k);const n1=G.note;resHeal(0,S.c);G.msg=G.stg?[n1,stgTxt()].filter(Boolean).join(" "):[n1,G.note].filter(Boolean).join(" ")}else{efxDo(0,S.ab,k);G.msg=G.note}G.note=null;r()}else{G.msg=tr(S.ab=="resd"||S.ab=="elc"?"Touche une créature adverse.":S.ab=="res"?"Ressac : touche une créature blessée ou ton héros.":S.ab=="eini"?"Éclair : touche une de tes créatures.":"Racines : touche une autre de tes créatures.");r()}return}
  if(G.block){const B=G.block,me=G.p[0],an=id=>tr((G.p[1].board.find(x=>x.id==id)||{}).name||"");
-  if(k[0]=="b"){const b=me.board.find(x=>x.id==+k.slice(1));if(!b||!canBlk(b))return;if(B.by[b.id]!=null){delete B.by[b.id];B.sel=null;G.msg=tr("{0} ne bloque plus.",tr(b.name))}else if(B.att.length==1){const a1=G.p[1].board.find(x=>x.id==B.att[0]);if(!canBlkA(b,a1)){G.msg=tr("{0} ne peut pas bloquer une créature qui vole.",tr(b.name));r();return}B.by[b.id]=B.att[0];B.sel=null;G.msg=tr("{0} bloquera {1}.",tr(b.name),an(B.att[0]))}else{B.sel=b.id;G.msg=tr("Touche maintenant l’attaquant que {0} doit bloquer.",tr(b.name))}r();return}
+  if(k[0]=="b"){const b=me.board.find(x=>x.id==+k.slice(1));if(!b||!canBlk(b)){tip("Choisis une créature entourée de vert pour bloquer.",k);return}if(B.by[b.id]!=null){delete B.by[b.id];B.sel=null;G.msg=tr("{0} ne bloque plus.",tr(b.name))}else if(B.att.length==1){const a1=G.p[1].board.find(x=>x.id==B.att[0]);if(!canBlkA(b,a1)){G.msg=tr("{0} ne peut pas bloquer une créature qui vole.",tr(b.name));r();return}B.by[b.id]=B.att[0];B.sel=null;G.msg=tr("{0} bloquera {1}.",tr(b.name),an(B.att[0]))}else{B.sel=b.id;G.msg=tr("Touche maintenant l’attaquant que {0} doit bloquer.",tr(b.name))}r();return}
   if(k[0]=="e"&&k!="eh"&&B.sel!=null){const aid=+k.slice(1);if(B.att.includes(aid)){const b=me.board.find(x=>x.id==B.sel),a1=G.p[1].board.find(x=>x.id==aid);if(b&&!canBlkA(b,a1)){B.sel=null;G.msg=tr("{0} ne peut pas bloquer une créature qui vole.",tr(b.name));r();return}B.by[B.sel]=aid;B.sel=null;G.msg=tr("{0} bloquera {1}.",tr(b?b.name:""),an(aid));r()}}return}
- if(G.over||G.turn||G.busy)return;const me=G.p[0],en=G.p[1];
+ if(G.over||G.turn||G.busy){if(G.turn)tip("L’ennemi joue. Attends ton tour.",k);return}const me=G.p[0],en=G.p[1];
  if(G.cast){if(k[0]=="h"){G.cast=null;G.pp=null}else{castAt(k);r();return}}
  if(k[0]=="h"){const i=+k.slice(1),x=G.sel.indexOf(i);G.att=null;G.decl=null;if(x>=0)G.sel.splice(x,1);else G.sel=[i]
   const c=me.hand[i];G.msg=G.sel.length==1?(c.land?tr("Énergie : donne 1 énergie {0} par tour. Une seule par tour.",tr(EL[c.el][0]).toLowerCase()):c.sp?tr("{0} (sort) : {1}.",tr(c.name),tr(c.txt)):c.mo?tr(c.name)+(c.txt?" : "+tr(c.txt):""):c.hyb?tr("{0} : {1} attaque, {2} PV. {3}",tr(c.name),c.a,c.h,tr(CB[key(c.els[0],c.els[1])][3])):tr("{0} : {1} attaque, {2} PV.",tr(c.name),c.a,c.h)):G.msg}
- else if(k[0]=="b"){const c=me.board.find(x=>x.id==+k.slice(1));G.sel=[];if(c&&c.can&&!G.atkd){G.decl=G.decl||new Set();if(G.decl.has(c.id))G.decl.delete(c.id);else G.decl.add(c.id);if(!G.decl.size)G.decl=null;const rk=G.decl&&!NW?[...G.decl].map(id=>me.board.find(x=>x.id==id)).filter(x=>x&&risky(x)):[];G.msg=G.decl?tr("Attaquants : {0}. Touche d’autres créatures prêtes ou « Attaquer ».",G.decl.size)+(rk.length?" ⚠️ "+tr("{0} risque de rejoindre la défausse s’il est bloqué.",rk.map(x=>tr(x.name)).join(", ")):""):tr("Aucun attaquant choisi.")}else if(c){G.msg=tr(c.fz?"{0} est gelé.":G.atkd&&c.can?"Tu as déjà attaqué ce tour.":"{0} ne peut pas encore attaquer.",tr(c.name))}}
+ else if(k[0]=="b"){const c=me.board.find(x=>x.id==+k.slice(1));G.sel=[];if(c&&c.can&&!G.atkd){G.decl=G.decl||new Set();if(G.decl.has(c.id))G.decl.delete(c.id);else G.decl.add(c.id);if(!G.decl.size)G.decl=null;const rk=G.decl&&!NW?[...G.decl].map(id=>me.board.find(x=>x.id==id)).filter(x=>x&&risky(x)):[];G.msg=G.decl?tr("Attaquants : {0}. Touche d’autres créatures prêtes ou « Attaquer ».",G.decl.size)+(rk.length?" ⚠️ "+tr("{0} risque de rejoindre la défausse s’il est bloqué.",rk.map(x=>tr(x.name)).join(", ")):""):tr("Aucun attaquant choisi.")}else if(c){G.msg=tr(c.fz?"{0} est gelé.":G.atkd&&c.can?"Tu as déjà attaqué ce tour.":"{0} ne peut pas encore attaquer.",tr(c.name));tip(c.resting?"Cette créature pourra attaquer à ton prochain tour.":G.msg,k)}}
  else if(G.decl&&k=="eh"){playerAttack();return}
  r()}
 const abTxt=c=>{if(c.ab=="dra")return"pioche 1 carte à l’invocation";if(ABS[c.ab]&&!/^dg/.test(c.ab)&&!Object.keys(CB).some(k=>CB[k][4]==c.ab))return ABS[c.ab];if(/^dg/.test(c.ab||""))return ABS[c.ab];for(const k in CB)if(CB[k][4]==c.ab)return CB[k][3];return""};
@@ -1771,8 +2058,15 @@ function pickUI(cost,v,c){const F=pkFree(G.p[0],cost),al={};let n=cost.any;for(c
 function pickR(){const{F,al,n,c}=PK,sm=Object.values(al).reduce((a,b)=>a+b,0),mt=c&&c.mo?typeOf(al):null,bad=c&&c.mo&&sm==n&&!mt;$("ov").className="";
  $("ovb").innerHTML="<h2>"+tr("Choisis l’énergie à dépenser")+"</h2><p>"+tr("À payer : {0}",costTxt(PK.cost))+"</p>"+Object.keys(F).map(e=>"<div class='pk'><span class='pe'>"+EL[e][1]+"</span><small>"+tr(EL[e][0])+" ("+F[e]+")</small><button class='g' data-a='pkm' data-e='"+e+"'>−</button><b>"+(al[e]||0)+"</b><button class='g' data-a='pkp' data-e='"+e+"'>+</button></div>").join("")+(c&&c.mo&&sm==n?"<p>"+(mt?"→ <b>"+TYP[mt].em+" "+tr(moName(c.id,mt))+"</b>":"⚠️ "+tr("Deux éléments maximum, et l’un doit être majoritaire."))+"</p>":"")+"<p class='bt'><button data-a='pkok'"+(sm!=n||bad?" disabled":"")+">"+tr("Payer")+" ("+sm+"/"+n+")</button><button class='g' data-a='pkno'>"+tr("Annuler")+"</button></p>";$("ov").style.display="flex"}
 function act(v,a){
+ if(v==="guideYes"||v==="guideNo"){
+  const e=H.helpElement;
+  if(!e||e!==SV.ord[0])return;
+  H.helpElement=null;H.helpAnswered=true;setHelp(v==="guideNo");localWrite("helpChoice",SV.nt);
+  $("ov").style.display="none";$("ov").className="";H.mi=null;H.bub=0;
+  startMap(e,0);return;
+ }
  if(G&&!G.over&&["mgo","go","mini","tel2"].includes(v)&&!confirm("Un combat est en pause. Le remplacer par une nouvelle partie ?"))return;
- if(v=="readcard"){readCard(a.dataset.id);return}
+
  if((v=="tomap"||v=="wallgo")&&G&&G.rwc){const c=G.rwc;G.rwc=null;$("ov").style.display="none";rwShow(c,()=>act(v,a));return}
  if(v=="pkm"||v=="pkp"){const e=a.dataset.e,sm=Object.values(PK.al).reduce((x,y)=>x+y,0);if(v=="pkm"&&(PK.al[e]||0)>0)PK.al[e]--;else if(v=="pkp"&&(PK.al[e]||0)<PK.F[e]&&sm<PK.n)PK.al[e]=(PK.al[e]||0)+1;pickR();return}
  if(v=="lg"){if(G){G.lgo=!G.lgo;lgR()}return}
@@ -1815,7 +2109,7 @@ else if(v=="dsave"){dkName();const ed=H.ed;if(dsum(ed.cnt).tot==40){if(ed.id){co
 else if(v=="oel"){M.oe=a.dataset.e||null;try{localStorage.setItem("eloe",M.oe||"")}catch(e){}homeR()}
  else if(v=="cel"){lzTap(a.dataset.e)}
 else if(v=="cfam"){H.fam=a.dataset.k;homeR()}
- else if(v=="lin")auth("in");else if(v=="gnew"){H.gate=0;$("ovb").classList.remove("gq");H.msg="";if(SV.ord.length){$("ov").style.display="none";$("ov").className="";homeR()}else tutIntro(0)}else if(v=="lup")auth("up");else if(v=="lout"){if(H.busy)return;H.busy=true;H.msg=tr("Sauvegarde…");clearTimeout(syncDiscoveries);homeR();push(1).then(()=>{H.busy=false;AC=null;loadedProfile=null;saveAc();wipeSV(true);loadNotes();try{localStorage.removeItem("elpn")}catch(e){}H.msg="";showHome("map");loginGate()}).catch(e=>{H.busy=false;H.msg=tr("Erreur : {0}",e.message)+" "+tr("Ta progression n’a pas pu être sauvegardée : tu restes connecté.");homeR()})}
+ else if(v=="lin")auth("in");else if(v=="gnew"){H.gate=0;$("ovb").classList.remove("gq");H.msg="";if(SV.ord.length){$("ov").style.display="none";$("ov").className="";homeR()}else tutIntro(0)}else if(v=="lup")auth("up");else if(v=="lout"){if(H.busy)return;H.busy=true;H.msg=tr("Sauvegarde…");clearTimeout(syncDiscoveries);homeR();push(1).then(()=>{H.busy=false;AC=null;loadedProfile=null;saveAc();wipeSV(true);loadUnread();try{localStorage.removeItem("elpn")}catch(e){}H.msg="";showHome("map");loginGate()}).catch(e=>{H.busy=false;H.msg=tr("Erreur : {0}",e.message)+" "+tr("Ta progression n’a pas pu être sauvegardée : tu restes connecté.");homeR()})}
  else if(v=="sync"){if(H.busy)return;H.busy=true;H.msg=tr("Synchronisation…");homeR();pull().then(()=>{H.busy=false;if(!G)restoreFight();H.msg=tr("Synchronisé : {0} XP enregistrés.",SV.xp);homeR()}).catch(e=>{H.busy=false;H.msg=tr("Erreur : {0}",e.message);homeR()})}
  else if(v=="lv5"&&dev202()){LANDS.forEach(e=>{SV.ex[e]=19;if(!SV.ord.includes(e))SV.ord.push(e)});SV.fu=1;ALLIDS().forEach(i=>SV.sn.add(i));saveXp();saveSV();homeR()}
  else if(v=="rask"){H.reset=true;homeR()}
@@ -1825,17 +2119,21 @@ else if(v=="cfam"){H.fam=a.dataset.k;homeR()}
  else if(v=="regles2"){HB=pauseMenu;help()}
  else if(v=="close"){if(HB){const f=HB;HB=null;f()}else $("ov").style.display="none"}
  else if(v=="linfo"){if(G)landInfo(+a.dataset.p,+a.dataset.i)}
- else if(v=="tuok"){if(G&&G.tcur){G.tt[G.tcur]=1;tut()}}
+ else if(v=="tuok"||v=="skipRead"){if(G&&G.tcur){
+ if(G.tcur.startsWith("look")){
+ if(v==="tuok"&&(G.readPage||0)+1<G.pageCount){G.readPage=(G.readPage||0)+1;tut();return}
+ localWrite("lessons",{...localRead("lessons"),[G.tcur]:1});G.readPage=0}
+ G.tt[G.tcur]=1;tut()}}
  else if(v=="tnext")tutIntro(+a.dataset.n);
  else if(v=="lvq"){const n=+a.dataset.n;try{localStorage.setItem("ellv",["","deb","not","exp"][n])}catch(e){}lvlQ(n)}
- else if(v=="mini"){if(SV.ord[0])startIntro(SV.ord[0]);else startMini()}
+ else if(v=="mini"){if(SV.ord[0])startIntro(SV.ord[0],true);else startMini()}
  else if(v=="minidone"){$("ov").style.display="none";$("ov").className="";if(G)G.over=true;showHome("map");if(!SV.ord.length)tutIntro(0)}
  else if(v=="advgo")tutIntro(0);
  else if(v=="advnt"){SV.nt=1;try{localStorage.setItem("elnt","1")}catch(e){}tutIntro(0)}
  else if(v=="dvt"){DVOFF=a.dataset.v=="0";try{localStorage.setItem("eldv",DVOFF?"0":"1")}catch(e){}document.documentElement.classList.toggle("dvoff",DVOFF);homeR()}
- else if(v=="ntog"){SV.nt=SV.nt?0:1;try{localStorage.setItem("elnt",SV.nt?"1":"0")}catch(e){}homeR()}
+ else if(v=="ntog"){setHelp(!SV.nt);if(H.helpAnswered||localRead("helpChoice")!==null)localWrite("helpChoice",SV.nt);homeR()}
  else if(v=="inx"){const v2=(($("inm")||{}).value||"").trim().slice(0,16);try{if(v2)localStorage.setItem("elpn",v2)}catch(e){}tutIntro(1)}
- else if(v=="igo"){if(!H.sgS&&SV.ord.length==1&&!SV.cr&&!(SV.ex[SV.ord[0]]||0)){H.sgS=1;$("ov").style.display="none";$("ov").className="";rwShow(cardById("n:sag"),()=>act("igo",a),"Cadeau de la Voix");return}$("ov").className="";const e0=SV.ord[0];if(SV.ord.length==1)H.me=e0;H.mi=null;showHome("map");if(SV.ord.length==1&&crW(e0)){$("ov").className="intro";$("ovb").innerHTML="<div class='ie'>🗺️</div><h2>"+tr("La carte de ton aventure")+"</h2><p>"+tr("« Voici le chemin de ta quête. Fais glisser la carte avec ton doigt pour la parcourir, et touche un lieu pour le voir. Le bouton en bas t’y emmène. »")+"</p><p>"+tr("« Commence par le village de {0}, ton point de départ. Touche-le sur la carte. »","<b>"+tr(VIL[e0])+"</b>")+"</p><p class='bt'><button class='big' data-a='close'>"+tr("Compris")+"</button></p>";$("ov").style.display="flex"}}
+ else if(v=="igo"){if(!H.sgS&&SV.ord.length==1&&!SV.cr&&!(SV.ex[SV.ord[0]]||0)){H.sgS=1;$("ov").style.display="none";$("ov").className="";rwShow(cardById("n:sag"),()=>act("igo",a),"Cadeau du narrateur");return}$("ov").className="";const e0=SV.ord[0];if(SV.ord.length==1)H.me=e0;H.mi=null;showHome("map");if(SV.ord.length==1&&crW(e0)){$("ov").className="intro";$("ovb").innerHTML=portrait203+"<h2>"+tr("La carte de ton aventure")+"</h2><p>"+tr("« Voici le chemin de ta quête. Fais glisser la carte avec ton doigt pour la parcourir, et touche un lieu pour le voir. Le bouton en bas t’y emmène. »")+"</p><p>"+tr("« Commence par le village de {0}, ton point de départ. Touche-le sur la carte. »","<b>"+tr(VIL[e0])+"</b>")+"</p><p class='bt'><button class='big' data-a='close'>"+tr("Compris")+"</button></p>";$("ov").style.display="flex"}}
  else if(v=="mvil"){const e0=SV.ord[0];$("ov").className="intro";$("ovb").innerHTML="<div class='ie'>🏘️</div><h2>"+tr(VIL[e0])+"</h2><p>"+tr("Sur la place du marché, un étal poussiéreux attire ton regard. Au milieu de vieux bibelots, un cristal terne semble ne plus fonctionner.")+"</p><p>"+tr("Tu l’achètes pour quelques pièces.")+"</p><p><small>🔮 "+tr("Le Cristal d’appel rejoint ton deck.")+"</small></p><p>"+tr("Après avoir fait le tour du village, il est temps de continuer.")+"</p><p class='bt'><button class='big' data-a='mvc'>"+tr("Continuer")+"</button></p>";$("ov").style.display="flex"}
   else if(v=="ctv"){$("ov").style.display="none";$("ov").className="";if(SV.ord[0])H.el=SV.ord[0];showHome("cards")}
   else if(v=="mvc"){SV.cr=1;try{localStorage.setItem("elcr","1")}catch(x){}saveSV();$("ov").style.display="none";$("ov").className="";rwShow(cardById("n:cri"),()=>{H.me=SV.ord[0];H.mi=null;showHome("map")},"Acheté au marché")}
@@ -1864,7 +2162,9 @@ else if(v=="mchp"){H.ch=+a.dataset.c;H.mi=null;homeR()}
  else if(v=="bubx"){H.bub=0;homeR()} else if(v=="mnode"){H.bub=1;H.mi=+a.dataset.i;if(a.dataset.e)H.me=a.dataset.e;H.mfull=false;homeR()}
 else if(v=="mfull"){H.mfull=true;homeR()}
 else if(v=="mfoff"){H.mfull=false;homeR()}
- else if(v=="mgo"||v=="mgo3"){H.bub=0;const e=SV.ord.includes(H.me)?H.me:SV.ord[SV.ord.length-1],i=+a.dataset.i;if(ch3Lk(e)&&i>=SV.ex[e])return;if(v=="mgo"&&i==10&&forkOk(e)&&(SV.ex[e]||0)==10&&!(()=>{try{return localStorage.getItem("elfk3"+e)}catch(x){return 0}})()){$("ov").className="intro";$("ovb").innerHTML="<div class='ie'>🔀</div><h2>"+tr("Continuer tout droit ?")+"</h2><p>"+tr("Tu pars vers le chapitre 3 de {0} et les cartes légendaires. Le chemin du nouvel élément restera fermé jusqu’à la fin de ce chapitre.",EL[e][1]+" "+tr(EL[e][0]))+"</p><p class='bt'><button class='g' data-a='close'>"+tr("Revenir")+"</button><button data-a='mgo3' data-i='"+i+"'>"+tr("Continuer tout droit")+"</button></p>";$("ov").style.display="flex";return}$("ov").style.display="none";H.mi=null;startMap(e,i)}
+ else if(v=="mgo"||v=="mgo3"){H.bub=0;const e=SV.ord.includes(H.me)?H.me:SV.ord[SV.ord.length-1],i=+a.dataset.i;if(ch3Lk(e)&&i>=SV.ex[e])return;
+ if(v==="mgo"&&i===0&&e===SV.ord[0]&&!SV.ex[e]&&!H.helpAnswered&&localRead("helpChoice")===null){chooseHelp(e);return}
+ if(v=="mgo"&&i==10&&forkOk(e)&&(SV.ex[e]||0)==10&&!(()=>{try{return localStorage.getItem("elfk3"+e)}catch(x){return 0}})()){$("ov").className="intro";$("ovb").innerHTML="<div class='ie'>🔀</div><h2>"+tr("Continuer tout droit ?")+"</h2><p>"+tr("Tu pars vers le chapitre 3 de {0} et les cartes légendaires. Le chemin du nouvel élément restera fermé jusqu’à la fin de ce chapitre.",EL[e][1]+" "+tr(EL[e][0]))+"</p><p class='bt'><button class='g' data-a='close'>"+tr("Revenir")+"</button><button data-a='mgo3' data-i='"+i+"'>"+tr("Continuer tout droit")+"</button></p>";$("ov").style.display="flex";return}$("ov").style.display="none";H.mi=null;startMap(e,i)}
  else if(v=="advq"){H.pan=null;showHome("play")}
  else if(v=="mfork"){fork0()}
  else if(v=="nel"){const e=a.dataset.e;deRev(a,()=>{if(!SV.ord.includes(e))SV.ord.push(e);saveSV();H.me=e;H.mi=null;homeR();tutIntro(3,e)})}
@@ -1882,6 +2182,13 @@ else if(v=="mfoff"){H.mfull=false;homeR()}
  else if(v=="quit")quitMenu();
  else if(v=="quit2"){forgetFight();G.over=true;G.cast=null;endBlock(null);showHome("play")}
  else if(G&&!G.turn&&!G.over){
+  if(["land","play","cast"].includes(v)&&G.sel.length){
+   const p=G.p[0],ix=G.sel[0],c=p.hand[ix];
+   if(c){
+    const why=c.land&&p.landDone?"Une seule énergie par tour. Tu pourras en poser une autre au prochain tour.":!c.land&&!canPayC(p,c)?shortage(p,c):!iOK(c.land?"land":c.cid)?"Termine d’abord l’action indiquée.":"";
+    if(why){tip(why,"h"+ix);return}
+   }
+  }
   if(false&&["land","play","cast","fuse"].includes(v)){G.msg=tr("Pas pendant la phase d’attaque. Touche « Fin de l’attaque ».")}
   else if(v=="atkph"){G.phase=1;G.sel=[];G.cast=null;G.att=null;G.msg=tr("Phase d’attaque : touche une créature prête (bord vert), puis le héros adverse.")}
   else if(v=="atkend"){G.phase=2;G.att=null;G.msg=tr("Phase principale 2 : tu peux encore jouer des cartes.")}
@@ -1893,7 +2200,7 @@ else if(v=="mfoff"){H.mfull=false;homeR()}
   else if(v=="desel"){G.sel=[]}
   else if(v=="fuse"){const h0=G.p[0].hand.length;if(fuse(0,G.sel[0],G.sel[1]))G.msg=tr("Fusion réussie !")+drawTxt(G.p[0].hand.length-(h0-2));G.sel=[]}
   else if(v=="hwok"||v=="hwno"){const x=$("hwx");if(x&&x.checked){HW=true;try{localStorage.setItem("elhw","1")}catch(e){}}$("ov").style.display="none";if(v=="hwok"&&G&&!G.turn&&!G.over)endTurn();else r();return}
-  else if(v=="end"&&!iOK("end")){return}
+  else if(v=="end"&&!iOK("end")){tip("Termine d’abord l’action indiquée.");return}
   else if(v=="end"&&endAsk()){return}
   else if(v=="end"){endTurn();return}
   r()}}
@@ -1915,7 +2222,7 @@ const keyAt=(x,y)=>{const g=document.getElementById("gh");if(g)g.style.display="
 function dragMark(){if(!G)return;const me=G.p[0],en=G.p[1],k=D.k,add=el=>{if(el&&el.classList)el.classList.add("vt")},zone=id=>{const z=$(id);if(z&&z.classList)z.classList.add("dz")};D.no="";
  if(k[0]=="b"){if(G.block)G.block.att.forEach(id=>add(document.querySelector('[data-k="e'+id+'"]')));else add($("eh"));return}const c=me.hand[+k.slice(1)];if(!c)return;
  if(c.land){if(me.landDone)D.no=tr("Tu as déjà posé une énergie ce tour.");else zone("pl");return}
- if(!canPayC(me,c)){D.no=tr("Pas assez d’énergie pour {0}.",tr(c.name));return}
+ if(!canPayC(me,c)){D.no=shortage(me,c);return}
  if(!c.sp){if(me.board.length>=5)D.no=tr("Ton plateau est plein (5 créatures).");else zone("pb");return}
  const nu=noUse(me,c);if(nu){D.no=tr(nu);return}
  const tg=c.tg;if(!tg){zone("pb");return}
@@ -1923,11 +2230,11 @@ function dragMark(){if(!G)return;const me=G.p[0],en=G.p[1],k=D.k,add=el=>{if(el&
  if(tg=="mc"||tg=="mch")me.board.forEach(x=>add(document.querySelector('[data-k="b'+x.id+'"]')));if(tg=="mch")add($("ph"))}
 function arwUp(){const sv=document.getElementById("arw");if(!sv||!D||!D.el)return;const r1=D.el.getBoundingClientRect(),l=sv.querySelector("#arl");l.setAttribute("x1",r1.x+r1.width/2);l.setAttribute("y1",r1.y+r1.height*.35);l.setAttribute("x2",D.lx);l.setAttribute("y2",D.ly)}
 function flyIn(el,fr){try{if(!el||!el.animate||!fr)return;el.classList.remove("fxin");const r2=el.getBoundingClientRect();const dx=fr.x-(r2.x+r2.width/2),dy=fr.y-(r2.y+r2.height/2),sc=Math.max(.4,Math.min(2,fr.w/(r2.width||1)));el.animate([{transform:"translate("+dx+"px,"+dy+"px) scale("+sc+") rotate(-4deg)"},{transform:"none"}],{duration:320,easing:"cubic-bezier(.2,.9,.25,1)"})}catch(e){}}
-function shake(k){setTimeout(()=>{const el=document.querySelector('[data-k="'+k+'"]');if(el&&el.classList){el.classList.add("shk");setTimeout(()=>el.classList.remove("shk"),450)}},20)}
+function shakeCard(k){setTimeout(()=>{const el=document.querySelector('[data-k="'+k+'"]');if(el&&el.classList){el.classList.add("shk");setTimeout(()=>el.classList.remove("shk"),450)}},20)}
 const clearHt=()=>document.querySelectorAll(".ht").forEach(x=>x.classList.remove("ht"));
 const pvHide=()=>{const v=document.getElementById("pv");if(v){v.style.display="none";v.classList.remove("rv")}};
 const dEnd=()=>{if(!D)return;clearTimeout(D.pt);pvHide();const g=document.getElementById("gh");if(g)g.remove();const aw=document.getElementById("arw");if(aw)aw.remove();document.querySelectorAll(".vt,.dz").forEach(x=>x.classList.remove("vt","dz"));clearHt();document.querySelectorAll(".foc,.dg").forEach(x=>x.classList.remove("foc","dg"));D=null};
-const gDown=e=>{if(D||!G||!e.target.closest)return;if(HU&&!G.mull&&!e.target.closest("#hand,#bar,#mid,#pv,#ov")){HU=false;$("hand").classList.remove("up")}const el=e.target.closest("#hand .c[data-k],#pb .c[data-k]");if(!el)return;
+const gDown=e=>{if(G?.tcur?.startsWith("look")&&!guidanceOff())return;if(D||!G||!e.target.closest)return;if(HU&&!G.mull&&!e.target.closest("#hand,#bar,#mid,#pv,#ov")){HU=false;$("hand").classList.remove("up")}const el=e.target.closest("#hand .c[data-k],#pb .c[data-k]");if(!el)return;
  D={k:el.dataset.k,el:el,x0:e.clientX,y0:e.clientY,m:null,id:e.pointerId};if(D.k[0]=="h"){if(!HU){HU=true;D.raise=1;$("hand").classList.add("up")}el.classList.add("foc");D.pt=setTimeout(()=>{if(D&&D.m!="drag"&&G){D.pv=1;zoom(D.k,true)}},280)}};
 const startDrag=()=>{D.m="drag";const f=document.querySelector("#hand .c.foc");if(D.k[0]=="h"&&f&&f!==D.el){D.el=f;D.k=f.dataset.k}document.querySelectorAll(".foc").forEach(x=>x.classList.remove("foc"));pvHide();
  dragMark();
@@ -1944,7 +2251,8 @@ const dDrop=e=>{const d=D,hand=d.k[0]=="h",me=G.p[0],en=G.p[1],t=keyAt(...dropPt
  if(hand){const i=+d.k.slice(1),c=me.hand[i];if(!c)return;
   if(tk&&tk[0]=="h")return;
   if(e.clientY>hr.top-RAISE-6&&!(c.land&&(()=>{const q=dropPt(e),pr=$("pl").getBoundingClientRect();return q[1]>=pr.top-6&&q[1]<=pr.bottom})()))return;
-  if(d.no){G.msg=d.no;r();shake(d.k);return}
+  if(!d.no&&!iOK(c.land?"land":c.cid))d.no="Suis d’abord l’action éclairée sur le plateau.";
+  if(d.no){G.msg=d.no;r();tip(d.no,d.k);return}
   const gh=document.getElementById("gh"),gr=gh?gh.getBoundingClientRect():null,fr=gr?{x:gr.x+gr.width/2,y:gr.y+gr.height/2,w:gr.width}:null,nl=me.lands.length,nb=me.board.length;
   setTimeout(()=>{if(!G)return;if(c.land&&me.lands.length>nl){flyIn(document.querySelector('#pl .lstack[data-ixs*=",'+(me.lands.length-1)+',"] .c'),fr)}else if(!c.sp&&me.board.length>nb){flyIn(document.querySelector("#pb .c.fxin")||document.querySelector("#pb .c:last-child"),fr)}},0);
   G.sel=[i];G.att=null;
@@ -1954,7 +2262,13 @@ const dDrop=e=>{const d=D,hand=d.k[0]=="h",me=G.p[0],en=G.p[1],t=keyAt(...dropPt
  }else{const id=+d.k.slice(1),c=me.board.find(x=>x.id==id);if(!c)return;
   if(G.block){if(tk&&tk[0]=="e"&&tk!="eh"&&G.block.att.includes(+tk.slice(1))&&canBlkA(c,G.p[1].board.find(x=>x.id==+tk.slice(1)))){delete G.block.by[id];G.block.sel=id;click(tk)}return}
   if(!c.can||e.clientY>d.y0-30)return;G.decl=G.decl||new Set();G.decl.add(id);G.msg=tr("Attaquants : {0}. Touche d’autres créatures prêtes ou « Attaquer ».",G.decl.size);r()}};
-const pUp=e=>{if(!D||e.pointerId!=D.id)return;const d=D;try{if(d.m=="drag"){if(d.k[0]=="h")HU=false;if(G&&(dok()||G.block))dDrop(e)}}finally{dEnd();$("hand").classList.toggle("up",!!(HU||(G&&G.mull)));SKP=d.m?Date.now()+500:((d.raise||d.pv)?Date.now()+450:SKP)}};
+const pUp=e=>{if(!D||e.pointerId!=D.id)return;const d=D;try{
+ if(!d.m&&G&&!G.mull&&!G.block&&e.clientY<d.y0-32){
+ const c=d.k[0]==="b"&&G.p[0].board.find(x=>x.id==d.k.slice(1));
+ if(G.turn)tip("L’ennemi joue. Attends ton tour.",d.k);
+ else if(c&&!c.can)tip(c.resting?"Cette créature pourra attaquer à ton prochain tour.":c.def?"Cette créature sert uniquement à défendre.":"Cette créature ne peut plus attaquer ce tour.",d.k)
+ }
+ if(d.m=="drag"){if(d.k[0]=="h")HU=false;if(G&&(dok()||G.block))dDrop(e)}}finally{dEnd();$("hand").classList.toggle("up",!!(HU||(G&&G.mull)));SKP=d.m?Date.now()+500:((d.raise||d.pv)?Date.now()+450:SKP)}};
 const PE=e=>{const t=(e.touches&&e.touches[0])||(e.changedTouches&&e.changedTouches[0])||e;return{target:e.target,clientX:t.clientX,clientY:t.clientY,pointerId:1}};
 let TT=0;["gesturestart","gesturechange","gestureend"].forEach(n=>document.addEventListener(n,e=>{e.preventDefault()},{passive:false}));document.addEventListener("dblclick",e=>{e.preventDefault()},{passive:false});document.addEventListener("touchstart",e=>{if(e.touches&&e.touches.length>1)e.preventDefault()},{passive:false});
 document.addEventListener("touchstart",e=>{TT=Date.now();gDown(PE(e))},{passive:true});
@@ -1978,5 +2292,5 @@ try{if(localStorage.getItem("eldv")=="2"){DK.forEach(d=>d.cnt=M3c(d.cnt));saveDk
 try{if(localStorage.getItem("eldv")=="3"){DK.forEach(d=>d.cnt=M3c(d.cnt));saveDk();for(const e in SV.adk){const v=SV.adk[e];if(v&&v.cnt)v.cnt=M3c(v.cnt);else SV.adk[e]=M3c(v)}SV.sn=new Set([...SV.sn].map(M3));localStorage.setItem("eladk",JSON.stringify(SV.adk));saveSn();localStorage.setItem("eldv","4")}}catch(e){}
 try{if(localStorage.getItem("eldv")=="4"){DK.forEach(d=>d.cnt=M3c(d.cnt));saveDk();for(const e in SV.adk){const v=SV.adk[e];if(v&&v.cnt)v.cnt=M3c(v.cnt);else SV.adk[e]=M3c(v)}const sn=[...SV.sn];if(sn.some(i=>/^c:\w+:2$|^dr:/.test(i))&&SV.ord.some(e=>elv(e)>=10))sn.push("n:drg");SV.sn=new Set(sn.map(M3s).filter(i=>i!="n:drg"||SV.ord.some(e=>elv(e)>=10)));localStorage.setItem("eladk",JSON.stringify(SV.adk));saveSn();localStorage.setItem("eldv","5")}}catch(e){}
 try{$("foot").insertBefore($("mid"),$("piles"))}catch(e){}
-loadNotes();if(fixOrd()){saveXp();saveSV()}restoreFight();showHome("map");if(!SV.ord.length&&!G){if(AC)pull().then(()=>{restoreFight();homeR();if(!SV.ord.length&&!G)tutIntro(0)}).catch(()=>{H.msg="Synchronisation indisponible. Réessaie avant de commencer une nouvelle aventure.";showHome("set")});else loginGate()}else if(AC)pull().then(()=>{if($("home").style.display=="flex")homeR()}).catch(()=>{});
+loadUnread();if(fixOrd()){saveXp();saveSV()}restoreFight();showHome("map");if(!SV.ord.length&&!G){if(AC)pull().then(()=>{restoreFight();homeR();if(!SV.ord.length&&!G)tutIntro(0)}).catch(()=>{H.msg="Synchronisation indisponible. Réessaie avant de commencer une nouvelle aventure.";showHome("set")});else loginGate()}else if(AC)pull().then(()=>{if($("home").style.display=="flex")homeR()}).catch(()=>{});
 </script></body></html>
