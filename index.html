@@ -590,29 +590,29 @@ body:has(#ov[style*="flex"] .zc) #tu{visibility:hidden}
 .lstack .esy path[data-energy="feu"]{--core:#bf2504;--rim:#fff4ab;--halo:#ff6400}
 .lstack .esy path[data-energy="terre"]{--core:#75360b;--rim:#ffecaa;--halo:#fa9b17}
 .lstack .esy path[data-energy="air"]{--core:#b6edff;--rim:#fff;--halo:#469cff}
-.lstack.paid203 .c.ld.t{animation:landDim205 var(--spend-time) ease-out var(--spent-delay) backwards}
-.lstack.paid203 .esy path{animation:var(--pulse,none) var(--spend-time) ease-out var(--phase,0ms) backwards}
-.lstack .esy path[data-energy="eau"]{--pulse:var(--pulse-eau,none);--phase:var(--phase-eau,0ms)}
-.lstack .esy path[data-energy="feu"]{--pulse:var(--pulse-feu,none);--phase:var(--phase-feu,0ms)}
-.lstack .esy path[data-energy="terre"]{--pulse:var(--pulse-terre,none);--phase:var(--phase-terre,0ms)}
-.lstack .esy path[data-energy="air"]{--pulse:var(--pulse-air,none);--phase:var(--phase-air,0ms)}
-@keyframes landDim205{
- 0%,63%{opacity:1;filter:grayscale(0) brightness(1)}
- 100%{opacity:.64;filter:grayscale(1) brightness(.53)}
+/* La couleur de dépense reste lisible même si les animations sont réduites. */
+.lstack .c.ld{transition:filter .25s,opacity .25s,box-shadow .25s}
+.lstack.paid203{--core-eau:#062eae;--core-feu:#bf2504;--core-air:#b6edff;--core-terre:#75360b}
+.lstack.paid203 .c.ld{opacity:1;filter:none;outline:2px solid #fff9d1;outline-offset:1px;box-shadow:0 0 14px 3px var(--c),inset 0 0 11px #fff9!important}
+.lstack.paid203 .esy{filter:none}
+.lstack.paid203 .esy svg{width:78%}
+.lstack.paid203 .esy path[data-energy="eau"]{--lit:var(--lit-eau,none)}
+.lstack.paid203 .esy path[data-energy="air"]{--lit:var(--lit-air,none)}
+.lstack.paid203 .esy path[data-energy="terre"]{--lit:var(--lit-terre,none)}
+.lstack.paid203 .esy path[data-energy="feu"]{--lit:var(--lit-feu,none)}
+.lstack.paid203 .esy path[data-energy]{fill:var(--lit);stroke:#fff;filter:drop-shadow(0 0 4px var(--halo));stroke-width:9}
+@media(prefers-reduced-motion:no-preference){
+ .lstack.paid203 .esy{animation:energyBeat206 .95s var(--spent-delay) ease-out both}
+ @keyframes energyBeat206{0%{transform:scale(.84)}24%{transform:scale(1.13)}65%,100%{transform:scale(1)}}
 }
-@keyframes triangle205{
- 0%{fill:transparent;stroke:#fff;filter:drop-shadow(0 0 0 transparent)}
- 19%,48%{fill:var(--core);stroke:var(--rim);filter:drop-shadow(0 0 6px var(--halo));stroke-width:11}
- 65%{fill:var(--core);stroke:white;filter:drop-shadow(0 0 3px var(--halo))}
- 100%{fill:transparent;filter:drop-shadow(0 0 0 transparent)}
-}
+@media(prefers-reduced-motion:reduce){.lstack .c.ld{transition:none}}
 /* Une balise réservée au prochain duel du chemin actif. */
 .bmi .mn.next203{z-index:4;overflow:visible;outline:3px solid #fffbdb;border:3px solid #773909;background:radial-gradient(circle,#fff6ab,#ffc327 70%);animation:beacon203 1.65s ease-in-out infinite}
 .bmi .mn.next203:before{content:"";position:absolute;bottom:calc(100% + 10px);border:10px solid transparent;border-top:14px solid #ffcf39;border-bottom:0;filter:drop-shadow(0 2px 1px #512409);animation:point203 1.65s ease-in-out infinite;pointer-events:none}
 @keyframes point203{50%{transform:translateY(-6px)}}
 @keyframes beacon203{0%,100%{box-shadow:0 0 0 6px #b4640c,0 0 16px 9px #ffbd24bb}50%{box-shadow:0 0 0 7px #fa9700,0 0 0 13px #fff6a78c,0 0 24px 12px #ffbd24cc}}
 @media(prefers-reduced-motion:reduce){
- .lstack.paid203 .c.ld.t,.lstack.paid203 .esy path,.bmi .mn.next203:before,.bmi .mn.next203{animation:none}
+ .bmi .mn.next203:before,.bmi .mn.next203{animation:none}
  .bmi .mn.next203{box-shadow:0 0 0 6px #b4640c,0 0 16px 9px #ffbd24bb}
 }
 #rw{position:fixed;inset:0;z-index:400;display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;gap:8px;align-items:center;justify-items:center;overflow:hidden;padding:max(12px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom));background:radial-gradient(ellipse at 50% 45%,#152e4cfa,#050a16fa 75%);color:#ffdf91;font-family:Georgia,serif;text-align:center;isolation:isolate;touch-action:manipulation;cursor:pointer;animation:rwIn .26s ease-out}
@@ -621,8 +621,7 @@ body:has(#ov[style*="flex"] .zc) #tu{visibility:hidden}
 #rwt small,#rwhint{display:block;color:#e6eefa;font:500 clamp(13px,2.1vh,17px)/1.25 system-ui,sans-serif}
 #rwt small{margin-top:4px}
 #rwstage{position:relative;width:100%;height:100%;display:grid;place-items:center;container-type:size}
-#rwc{position:relative;width:min(84vw,40vh,374px);width:min(92cqw,63cqh,374px);aspect-ratio:2/3;perspective:1200px;container-type:inline-size}
-#rwh{position:absolute;inset:-9% -12%;background:radial-gradient(ellipse,var(--aura),transparent 69%);opacity:.45}
+#rwc{position:relative;aspect-ratio:2/3;perspective:1200px;container-type:inline-size}
 #rwb,#rwk{position:absolute;inset:0;transform-origin:center;backface-visibility:hidden;-webkit-backface-visibility:hidden}
 #rwb svg{display:block;width:100%;height:100%}
 #rwb{animation:rwArrive .48s cubic-bezier(.15,.8,.25,1) both}
@@ -651,14 +650,11 @@ body:has(#ov[style*="flex"] .zc) #tu{visibility:hidden}
 #rw.flying #rwcaption,#rw.flying #rwt,#rw.flying #rwh{opacity:0;transition:opacity .2s}
 #rw.flying #rwc{animation:rwFly .6s cubic-bezier(.55,0,.4,1) both}
 #rw.award{animation:rwOut .32s .29s both;pointer-events:none}
-#rwstage i{position:absolute;left:50%;top:50%;opacity:0;color:#ffdc81;font:20px/1 Georgia}
-#rw.open #rwstage i{animation:rwStar .72s .26s ease-out both}
 @keyframes rwIn{from{opacity:0}to{opacity:1}}
 @keyframes rwOut{to{opacity:0}}
 @keyframes rwArrive{from{opacity:0;transform:translateY(12%) scale(.6) rotate(-6deg)}to{opacity:1;transform:scale(.88)}}
 @keyframes rwTurn{from{transform:scale(.88) rotateY(0)}to{transform:scale(.96) rotateY(90deg);visibility:hidden}}
 @keyframes rwUnfold{from{opacity:0;transform:rotateY(-90deg) scale(.96)}10%{opacity:1}to{opacity:1;transform:none}}
-@keyframes rwStar{0%{opacity:0;transform:rotate(var(--angle)) translateY(-12cqw) scale(.35)}25%{opacity:1}100%{opacity:0;transform:rotate(var(--angle)) translateY(-60cqw) scale(.6)}}
 @keyframes rwFly{0%{transform:none}38%{transform:translate(var(--mx),-4%) scale(.67) rotate(6deg)}95%{opacity:1}100%{transform:translate(var(--dx),var(--dy)) scale(.055) rotate(16deg);opacity:0}}
 @keyframes rwDeck{50%{transform:scale(1.09)}}
 @keyframes rwPlus{0%{opacity:0}35%{opacity:1}100%{opacity:0;transform:translateY(-28px)}}
@@ -668,6 +664,33 @@ body:has(#ov[style*="flex"] .zc) #tu{visibility:hidden}
 }
 #rw.quiet,#rw.quiet *{animation:none!important;transition:none!important}
 #rw.quiet.open #rwb,#rw.quiet.award #rwc{visibility:hidden}
+#rwstage{isolation:isolate;--cw-reward:min(64vw,32vh,282px)}
+#rwc{width:var(--cw-reward);width:min(68cqw,49cqh,282px)}
+#rwh{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:var(--cw-reward);width:min(68cqw,49cqh,282px);aspect-ratio:2/3;display:grid;place-items:center;pointer-events:none}
+#rwh:before,#rwh:after{content:"";position:absolute}
+#rwh:before{inset:-28% -51%;background:radial-gradient(ellipse,#fff5bc 0%,var(--aura) 42%,transparent 71%);opacity:.72}
+#rwh:after{width:229%;aspect-ratio:1;background:repeating-conic-gradient(from 6deg,#fff1ad99 0deg,transparent 9deg,transparent 17deg,var(--aura) 22deg,transparent 26deg,transparent 36deg);-webkit-mask-image:radial-gradient(circle,#000 22%,transparent 70%);mask-image:radial-gradient(circle,#000 22%,transparent 70%);opacity:.84}
+#rw:not(.quiet) #rwh:before{animation:rwBreathe 2.4s ease-in-out infinite alternate}
+#rw:not(.quiet) #rwh:after{animation:rwRays 19s linear infinite}
+#rw:not(.quiet):not(.open) #rwc{animation:rwFloat 2.9s .5s ease-in-out infinite}
+#rw.open:not(.quiet) #rwh:before{animation:rwBloom 1s .14s ease-out both}
+#rw.open:not(.quiet) #rwk:after{content:"";position:absolute;inset:0;border-radius:5cqw;background:linear-gradient(112deg,transparent 34%,#ffedab66 46%,#fff9decc 50%,transparent 62%);background-size:380% 100%;animation:rwGlint .78s .39s ease-out both}
+#rwstage .rwDust{position:absolute;inset:0;pointer-events:none;z-index:2;container-type:size}
+#rwstage .rwDust i{position:absolute;top:50%;left:50%;font:var(--size)/1 Georgia,serif;color:#ffe599;text-shadow:0 0 7px #ffae32;opacity:0}
+#rwstage .rwDust i:nth-child(3n){color:white;text-shadow:0 0 6px var(--aura)}
+#rw.open .rwDust i{animation:rwStar var(--duration) var(--delay) ease-out both}
+#rw.flying .rwDust{opacity:0;transition:opacity .2s}
+#rw.open:not(.quiet) #rwn{animation:rwTitle .48s .34s both}
+#rw:not(.quiet) #rwhint{animation:rwHint 1.5s ease-in-out infinite alternate}
+#rw.quiet #rwh:after{opacity:.52}
+@keyframes rwRays{to{transform:rotate(360deg)}}
+@keyframes rwFloat{50%{transform:translateY(-1.6%)}}
+@keyframes rwBreathe{from{opacity:.55;transform:scale(.94)}to{opacity:.88;transform:scale(1.05)}}
+@keyframes rwBloom{0%{opacity:.7;transform:scale(.92)}26%{opacity:1;transform:scale(1.25)}100%{opacity:.8;transform:scale(1)}}
+@keyframes rwGlint{0%{background-position:100% 0;opacity:0}24%{opacity:.82}100%{background-position:0 0;opacity:0}}
+@keyframes rwStar{0%{opacity:0;transform:translate(-50%,-50%) translate(var(--x),var(--y)) scale(.3)}18%{opacity:1}55%{opacity:.95}100%{opacity:0;transform:translate(-50%,-50%) translate(var(--dx),var(--dy)) rotate(115deg) scale(.5)}}
+@keyframes rwTitle{from{opacity:0;transform:translateY(8px) scale(.9)}to{opacity:1;transform:none}}
+@keyframes rwHint{from{opacity:.72}to{opacity:1}}
 .gc .c.fresh202{outline:2px solid #edab26;outline-offset:1px}
 .gc .fresh202 .art{position:relative}
 .gc .fresh202 .art:after{content:"Nouveau";position:absolute;bottom:2px;right:2px;padding:2px 5px;color:#3d2607;background:#ffe087;border-radius:6px;font-size:10px;font-weight:bold;z-index:4;pointer-events:none}
@@ -754,8 +777,21 @@ body:has(#pv[style*="block"],#ov[style*="flex"],#home[style*="flex"]) .tip203{di
 @media(prefers-reduced-motion:reduce){#launch204 *,#launch204 *:after{animation:none!important}}
 .dvoff #launch204 *,.dvoff #launch204 *:after{animation:none!important}
 #hand .c.lessonWait{opacity:.52}#side button:disabled{opacity:.38}
+/* Conserver le format, la main en éventail et la vue agrandie. */
+#hand .c:not(.en):not(.nt) .art{flex:1 1 32%;max-height:32%;min-height:8px}
+#hand .c:not(.en):not(.nt) .art i{font-size:14px}
+#hand .c:not(.en):not(.nt) .bx{flex:1 0 auto;padding:1px;font-size:8px;line-height:1.1;font-weight:600;text-wrap:balance}
+#hand.big .c:not(.en):not(.nt) .bx{font-size:10px}
+#hand .c:has(.pt) .bx{padding-bottom:8px!important}
+#ov.fork206 #ovb{width:min(390px,94vw);max-height:92dvh;overflow-y:auto}
+#ov.fork206 #ovb .words206{font:18px/1.35 Georgia,serif;text-wrap:balance;margin:12px auto}
+#ov.fork206 #ovb .bt button{position:relative;line-height:1.25;padding:11px 9px;background:#334665;color:#fff}
+#ov.fork206 .trail206{display:inline-block;margin-right:8px}
+#ov.fork206 #ovb .bt small{margin-top:4px;font-weight:400;color:#fff4d5}
+@media(prefers-reduced-motion:no-preference){#ov.fork206 #ovb .sage203{animation:meet206 .45s ease-out both}}
+@keyframes meet206{from{transform:translateY(10px) scale(.93);opacity:0}to{transform:none;opacity:1}}
 </style></head><body><div id="amb1" class="amb"></div><div id="amb0" class="amb"></div>
-<div id="vr" style="position:fixed;left:4px;bottom:1px;font-size:8px;color:#8a93a5;z-index:1;pointer-events:none">v205</div><div id="top"><button class="g" data-a="pause" id="mb"></button><div id="xp"></div></div>
+<div id="vr" style="position:fixed;left:4px;bottom:1px;font-size:8px;color:#8a93a5;z-index:1;pointer-events:none">v206</div><div id="top"><button class="g" data-a="pause" id="mb"></button><div id="xp"></div></div>
 <div id="eh" class="hero" data-k="eh"></div>
 <div id="board"><div id="el" class="ln"></div>
 <div id="eb" class="row"></div>
@@ -780,7 +816,7 @@ body:has(#pv[style*="block"],#ov[style*="flex"],#home[style*="flex"]) .tip203{di
    <button id="account204">Retrouver ma progression</button>
   </div>
   <button id="settings204" title="Paramètres" aria-label="Paramètres">⚙</button>
-  <small>v205</small>
+  <small>v206</small>
  </div>
 </dialog>
 <script>
@@ -900,7 +936,7 @@ function objective(e){
  if(i>=19)return SV.ord.length<4?"Parcours terminé · Explore un autre élément.":"Parcours terminé · Rejoue un duel.";
  if(ch3Lk(e))return "Atteins le niveau 5 en "+EL[brTo(e)][0]+".";
  if(!i&&e==SV.ord[0])return "Touche les épées dans le cercle doré pour libérer la carrière.";
- if(i===10&&forkOk(e))return "Choisis ta voie au carrefour.";
+ if(i===9&&forkOk(e))return "Choisis ta voie au carrefour.";
  if(i===1&&e===SV.ord[0])return "Duel 2 · Touche le cercle doré ⚔️, puis « Jouer » pour continuer l’aventure.";
  if(isBoss(i))return "Touche le cercle doré pour affronter "+bossN(oppEl(e,i),bossK(i)).replace("👹 ","")+".";
  return "Duel "+(i+1)+" · Touche le cercle doré ⚔️, puis « Jouer » pour avancer.";
@@ -935,7 +971,7 @@ function readCard(id){
  zoom("dk"+id);LPdone=false;
 }
 function fixOrd(){const o=SV.ord;if(o.length<2||o.slice(0,-1).every(e=>(SV.ex[e]||0)>=9))return false;const k=o.reduce((a,e)=>(SV.ex[e]||0)>(SV.ex[a]||0)?e:a,o[0]);o.forEach(e=>{if(e!=k){SV.ex[e]=0;if(SV.adk)delete SV.adk[e]}});SV.ord=[k];if(H.me!=k)H.me=k;H.mi=null;return true}
-function wipeSV(logout=false){H.helpElement=null;H.helpAnswered=false;if(!logout){localWrite("helpChoice",null);localWrite("lessons",null);forgetFight()}if(G){G.over=true;endBlock(null);G=null;clearTimeout(AE);clearTimeout(AA)}unread.clear();if(!logout)saveUnread();H.sgS=0;SV.cr=0;SV.pr=0;SV.ct=0;try{localStorage.removeItem("elcr");localStorage.removeItem("elpr");localStorage.removeItem("elct")}catch(x){}LANDS.forEach(e=>SV.ex[e]=0);SV.ord=[];SV.fu=0;SV.sn=new Set();SV.adk={};SV.ms=0;MAPC=null;try{localStorage.removeItem("elms")}catch(e){}saveXp();saveSV();H.reset=false;M.sel=[];M.dk=null;H.me=null;H.mi=null;try{localStorage.removeItem("ellv");localStorage.removeItem("elnt")}catch(e){}SV.nt=0;}
+function wipeSV(logout=false){H.powerPath=null;H.fkq=null;if(!logout)LANDS.forEach(e=>localWrite("power-"+e,null));H.helpElement=null;H.helpAnswered=false;if(!logout){localWrite("helpChoice",null);localWrite("lessons",null);forgetFight()}if(G){G.over=true;endBlock(null);G=null;clearTimeout(AE);clearTimeout(AA)}unread.clear();if(!logout)saveUnread();H.sgS=0;SV.cr=0;SV.pr=0;SV.ct=0;try{localStorage.removeItem("elcr");localStorage.removeItem("elpr");localStorage.removeItem("elct")}catch(x){}LANDS.forEach(e=>SV.ex[e]=0);SV.ord=[];SV.fu=0;SV.sn=new Set();SV.adk={};SV.ms=0;MAPC=null;try{localStorage.removeItem("elms")}catch(e){}saveXp();saveSV();H.reset=false;M.sel=[];M.dk=null;H.me=null;H.mi=null;try{localStorage.removeItem("ellv");localStorage.removeItem("elnt")}catch(e){}SV.nt=0;}
 function loginGate(){const rr=H.gate==1;H.gate=1;$("ovb").classList.toggle("gq",rr);$("ov").className="intro";$("ovb").innerHTML="<div class='ie'>🌌</div><h2>"+tr("Bienvenue à Elementia")+"</h2><p>"+tr("Connecte-toi pour retrouver ta progression, ou commence une nouvelle aventure.")+"</p><div class='gpn'>"+accPanel().replace("<div class='pn'>","<div>")+"</div><p class='bt'><button class='g' data-a='back204'>"+tr("Retour à l’accueil")+"</button></p>";$("ov").style.display="flex"}
 async function loadProfile(){
  const r=await sb("/rest/v1/profiles?id=eq."+AC.id+"&select=xp,pseudo,ex",{},AC.tok);
@@ -983,7 +1019,21 @@ function spendEnergy(l){
  if(!l.t)energyFlashes.set(l,null);
  l.t=true;
 }
-const SPEND_MS=900;
+const SPEND_MS=1100;
+function settleEnergy(){
+ document.querySelectorAll(".lstack.paid203").forEach(stack=>{
+  const colors=stack.dataset.lit.split(" ");
+  let remaining=colors.length;
+  for(const el of colors){
+   const delay=Math.max(0,Number(stack.dataset["until"+el])-Date.now());
+   setTimeout(()=>{
+    if(!stack.isConnected)return;
+    stack.style.removeProperty("--lit-"+el);
+    if(!--remaining)stack.classList.remove("paid203")
+   },delay)
+  }
+ })
+}
 function spentStyle(p,stack){
  const now=Date.now(),ages=new Map();
  for(const group of stack)for(const ix of group.ixs){
@@ -995,8 +1045,11 @@ function spentStyle(p,stack){
   else ages.set(land.el,Math.min(ages.get(land.el)??SPEND_MS,age));
  }
  if(!ages.size)return "'";
- const phase=Array.from(ages,([e,t])=>"--pulse-"+e+":triangle205;--phase-"+e+":-"+t+"ms").join(";");
- return " paid203' style='--spend-time:"+SPEND_MS+"ms;--spent-delay:-"+Math.min(...ages.values())+"ms;"+phase+"'";
+ const colors=[...ages.keys()];
+ const vars=colors.map(e=>"--lit-"+e+":var(--core-"+e+")").join(";");
+ const times=colors.map(e=>"data-until"+e+"='"+(now+SPEND_MS-ages.get(e))+"'").join(" ");
+ return " paid203' data-lit='"+colors.join(" ")+"' "+times+" style='--spent-delay:-"+Math.min(...ages.values())+"ms;"+vars+"'";
+
 }
 const lh=(p,pi)=>{const U=[];p.lands.forEach((l,ix)=>{if(l.g){const m=p.lands.filter(x=>x.g==l.g);if(m[0]!==l)return;U.push({ix,k:"d:"+m.map(x=>x.el).sort().join("+"),f:m.some(x=>!x.t)?1:0,ixs:m.map(x=>p.lands.indexOf(x))})}else U.push({ix,k:"s:"+l.el,f:l.t?0:1,ixs:[ix]})});
  const cls=k=>"ld le-"+k.replace(/[:+]/g,"-"),S=[];
@@ -1429,8 +1482,8 @@ function elPick(act){const P={eau:[50,13],feu:[87,50],air:[50,87],terre:[13,50]}
  return"<div class='dia'><svg viewBox='0 0 100 100'><defs><marker id='ah' viewBox='0 0 10 10' refX='6' refY='5' markerWidth='4' markerHeight='4' orient='auto'><path d='M0 0L10 5L0 10z' fill='#9a6a2a'/></marker></defs>"+arc(-66,-24)+arc(24,66)+arc(114,156)+arc(204,246)+"</svg><small class='dl'>"+tr("La flèche part de l’élément qui domine.")+"</small>"+LANDS.map(e=>{const q=P[e],dn=SV.ord.includes(e)&&act!="tel";return"<button class='g de' data-a='"+act+"' data-e='"+e+"'"+(dn?" disabled":"")+" style='left:"+q[0]+"%;top:"+q[1]+"%'><span>"+(dn?icoS(e):unkI([e]))+"</span><b>"+tr(EL[e][0])+"</b>"+(dn?"<i>✔</i>":"")+"</button>"}).join("")+"</div>"}
 function nextStep(){const last=SV.ord[SV.ord.length-1];if(!last||(SV.ex[last]||0)<9)return"";
  if(SV.ord.length>=2&&!SV.fu)return"<div class='pn pb'><b>⚗️ "+tr("Tu maîtrises deux éléments !")+"</b><br><small>"+tr("Apprends à les fusionner pour créer des créatures hybrides.")+"</small><p class='bt'><button class='big' data-a='fus'>"+tr("Apprendre la fusion")+"</button></p></div>";
- if(SV.ord.length<4){const dl=SV.ex[last]||0;if(dl>9&&dl<19)return"<div class='pn'><small>🔀 "+tr("Tu as choisi le chapitre 3 : tu pourras apprendre un nouvel élément quand tu l’auras terminé.")+"</small></div>";
-  return"<div class='pn pb'><b>🔀 "+tr("Le carrefour")+"</b><br><small>"+tr(dl>=19?"Choisis ton prochain élément à maîtriser.":SV.ord.length==1?"Continue tout droit vers le chapitre 3 et les cartes légendaires, ou bifurque pour apprendre un deuxième élément et la fusion.":"Continue tout droit vers le chapitre 3 et les cartes légendaires, ou bifurque pour apprendre un nouvel élément.")+"</small><p class='bt'><button class='big' data-a='npick'>"+tr("Choisir mon prochain élément")+"</button></p></div>"}
+ if(SV.ord.length<4){const dl=SV.ex[last]||0;if(dl<19&&!forkOk(last))return"<div class='pn'><small>🔀 "+tr("Tu as choisi le chapitre 3 : tu pourras apprendre un nouvel élément quand tu l’auras terminé.")+"</small></div>";
+  return"<div class='pn pb'><b>🔀 "+tr("Le carrefour")+"</b><br><small>"+tr(dl>=19?"Choisis ton prochain élément à maîtriser.":SV.ord.length==1?"Continue tout droit vers le chapitre 3 et les cartes légendaires, ou bifurque pour apprendre un deuxième élément et la fusion.":"Continue tout droit vers le chapitre 3 et les cartes légendaires, ou bifurque pour apprendre un nouvel élément.")+"</small><p class='bt'><button class='big' data-a='npick'>"+tr(dl>=19?"Choisir mon prochain élément":"Écouter le narrateur")+"</button></p></div>"}
  return"<div class='pn pb'><b>🏆 "+tr("Tu maîtrises les quatre éléments !")+"</b><br><small>"+tr("La suite de l’aventure arrive bientôt.")+"</small></div>"}
 function airRelief(g,sd,el,lim,br){el=el||"air";if(lim==null)lim=99;const R=rngM(sd),T=el=="terre",F=el=="feu",W=el=="eau",MC=W?["#8fb3cf","#7a9fbe","#5f84a6","#fbfdff"]:F?["#b5523a","#9c3f2c","#7a2e20","#f08a2a"]:T?["#a7825a","#946f49","#77583a","#c4a273"]:["#b3a58f","#a49580","#8a7b67","#fbfdff"],pts=[g.s,...g.n,g.end,...g.r],o=[],segs=[];for(let i=0;i<pts.length-1;i++)if(i!=g.n.length+1)segs.push([pts[i],pts[i+1],i<g.n.length?i<=lim:i==g.n.length?lim>=18:!!br]);
  const dS=(q)=>{let m=1e9;for(const[a,b]of segs){const vx=b[0]-a[0],vy=b[1]-a[1],L=vx*vx+vy*vy||1,t=Math.max(0,Math.min(1,((q[0]-a[0])*vx+(q[1]-a[1])*vy)/L));m=Math.min(m,Math.hypot(q[0]-a[0]-t*vx,q[1]-a[1]-t*vy))}return m},used=[],f=n=>Math.round(n*10)/10,fl=(x,y,s)=>{let t="";for(let z=-1;z<=1;z++){const fx=x+z*s*.6,h=s*(z?.55:.8);t+="<path d='M"+f(fx-s*.22)+","+f(y)+" Q"+f(fx-s*.3)+","+f(y-h*.5)+" "+f(fx)+","+f(y-h)+" Q"+f(fx+s*.3)+","+f(y-h*.5)+" "+f(fx+s*.22)+","+f(y)+" Z' fill='#f08a2a' stroke='#b3361a' stroke-width='1'/><path d='M"+f(fx-s*.1)+","+f(y)+" Q"+f(fx-s*.12)+","+f(y-h*.35)+" "+f(fx)+","+f(y-h*.6)+" Q"+f(fx+s*.12)+","+f(y-h*.35)+" "+f(fx+s*.1)+","+f(y)+" Z' fill='#ffd25a'/>"}return t};
@@ -1543,7 +1596,12 @@ function mapGen(){const sd=mapSeed();if(MAPC&&MAPC.sd==sd)return MAPC.g;const R=
   [2,5,12,16].forEach((i,z)=>{const a=n[i],b=n[i+1],nx=-(b[1]-a[1]),ny=b[0]-a[0],L=Math.hypot(nx,ny)||1,sd=z%2?1:-1,q=[Math.round(a[0]+sd*nx/L*62),Math.round(a[1]+sd*ny/L*62)];if(dist(q,0)>=55)dc.push(q)});
   g.push({s:S,n,end:en.p[0],r:rd.p,dc});S=rd.p[2];H0=rd.h}
  MAPC={sd,g};return g}
-const brTo=x=>{const k=SV.ord.indexOf(x);return k>=0?SV.ord[k+1]:undefined},ch3Lk=x=>{const y=brTo(x),d=SV.ex[x]||0;return!!y&&(SV.ex[y]||0)<10&&d>=10&&d<19},forkOk=x=>x==SV.ord[SV.ord.length-1]&&SV.ord.length<4&&((SV.ex[x]||0)==10||(SV.ex[x]||0)>=19);
+const brTo=x=>{const k=SV.ord.indexOf(x);return k>=0?SV.ord[k+1]:undefined},ch3Lk=x=>{const y=brTo(x),d=SV.ex[x]||0;return!!y&&(SV.ex[y]||0)<9&&d>=9&&d<19},forkOk=x=>x==SV.ord[SV.ord.length-1]&&SV.ord.length<4&&((SV.ex[x]||0)>=19||([9,10].includes(SV.ex[x])&&!powerChosen(x)));
+function powerChosen(e){
+ if(H.powerPath===e||localRead("power-"+e))return true;
+ if(SV.ex[e]!==10)return false;
+ try{return localStorage.getItem("elfk3"+e)==="1"}catch(_){return false}
+}
 function mapDeck(e){return mapDeckL(e,elv(e))}
 function oppDeck(els){const L=1+Math.floor(Math.random()*5);if(els.length<2)return mapDeckL(els[0],L);const c=baseCounts(els);if(L>=5)upL(c,els,"n:tmp",2,12);return c}
 const oeName=k=>k.includes("+")?k.split("+").map(e=>EL[e][1]).join("")+" "+tr(CB[k][0]):EL[k][1]+" "+tr(EL[k][0]);
@@ -1639,9 +1697,36 @@ function scr2(e){const l="l:"+e,me=G.p[0],en=G.p[1],mk=L=>L.map(id=>cardById(id)
  me.hand=mk(H).reverse();me.deck=mk(T.concat(rest(deckAt(e,1),H.concat(T))));me.disc=[];
  en.hand=mk(EH);en.deck=mk(ET.concat(rest(oppAt(e,1),EH.concat(ET)).filter(x=>x[0]=="l")));en.disc=[];en.hp=EHP[1];
  me.hsz=5;G.intro=2;G.ecast={2:["n:pro"]};G.mt=0;G.tut=7;G.tt={};G.tcur=null;keepHand()}
-const FKH={eau:"« J’entends comme le bruit des vagues, par là… »",air:"« Il y a beaucoup de vent par ici… »",feu:"« Ce chemin a l’air brûlant… »",terre:"« Le sol tremble sous nos pieds, par là… »"};
-function fork0(){$("ov").className="intro";$("ovb").innerHTML="<div class='ie'>🔀</div><h2>"+tr("Un carrefour")+"</h2><p>"+tr("« Le chemin se sépare à cet endroit. D’un côté, je sens une grande puissance ; de l’autre, une énergie différente. Dis-moi, où souhaites-tu aller ? »")+"</p><p class='bt col'><button data-a='fk3'>"+nrgI()+" "+tr("Vers la grande puissance")+"<br><small>"+tr("Chapitre 3 et cartes légendaires, avec ton seul élément")+"</small></button><button data-a='fkn'>🌀 "+tr("Vers l’énergie différente")+"<br><small>"+tr("Maîtriser un nouvel élément")+"</small></button></p>";$("ov").style.display="flex"}
-function fork3(){const L=LANDS.filter(x=>!SV.ord.includes(x));$("ov").className="intro";$("ovb").innerHTML="<div class='ie'>🛤️</div><h2>"+tr("Le chemin se sépare encore")+"</h2><p>"+tr("« {0} chemins s’offrent à nous. Écoute bien… »",L.length)+"</p><p class='bt col'>"+L.map((x,k)=>"<button data-a='nel' data-e='"+x+"'>"+tr("Chemin {0}",k+1)+"<br><small>"+tr(FKH[x])+"</small></button>").join("")+"</p><p class='bt'><button class='g' data-a='close'>"+tr("Plus tard")+"</button></p>";$("ov").style.display="flex"}
+const FKH={
+ air:"Par là, le vent souffle si fort que j’ai du mal à avancer…",
+ feu:"Par ici, je sens une chaleur intense. Même les pierres sont brûlantes…",
+ eau:"De ce côté, tu entends les vagues se briser contre les rochers ?",
+ terre:"Sous nos pieds, le sol tremble. Le grondement vient de cette caverne…"
+};
+function crossroads206(words,question,options,extra=""){
+ $("ov").className="intro guide203 fork206";
+ $("ovb").innerHTML=portrait203+"<span class='by203'>Le narrateur</span><p class='words206'>« "+words+" »</p><h2>"+question+"</h2><div class='bt col'>"+options+"</div>"+extra;
+ $("ovb").scrollTop=0;$("ov").style.display="flex"
+}
+function fork0(){
+ const e=SV.ord.at(-1);
+ if(!forkOk(e))return;
+ if(SV.ex[e]>=19){act("fkn",{});return}
+ crossroads206("Regarde, le chemin se sépare en deux. D’un côté, je sens une grande puissance… De l’autre, le chemin a l’air différent.",
+ "Où souhaites-tu aller ?",
+ "<button data-a='fk3'>Vers la grande puissance<small>Entrer au chapitre 3 avec ton élément actuel</small></button>"+
+ "<button data-a='fkn'>Vers la nouveauté<small>Découvrir un nouvel élément</small></button>")
+}
+function fork3(){
+ const paths=["air","feu","eau","terre"].filter(x=>!SV.ord.includes(x));
+ if(!paths.length)return;
+ const more=SV.ex[SV.ord.at(-1)]<19;
+ const words=paths.length===3?"Le chemin se sépare à nouveau… Cette fois, trois sentiers s’offrent à nous. Écoute bien…":paths.length===2?"Deux sentiers s’ouvrent devant nous. Écoute bien…":"Il nous reste un dernier sentier à explorer…";
+ crossroads206(words,paths.length===1?"On y va ?":"Quel chemin veux-tu emprunter ?",
+ paths.map((x,k)=>"<button data-a='nel' data-e='"+x+"'><span class='trail206'>"+(k+1)+"</span>"+FKH[x]+"</button>").join(""),
+ (more?"<small>Le chapitre 3 de ton élément actuel se rouvrira quand ton nouvel élément atteindra le niveau 5.</small>":"")+
+ "<p class='bt'><button class='g' data-a='"+(more?"mfork":"close")+"'>"+(more?"Retour au carrefour":"Plus tard")+"</button></p>")
+}
 function startIntro(e,practice=false){const l="l:"+e;init([e],deckAt(e,0),[e],deckAt(e,0));const me=G.p[0],en=G.p[1],mk=L=>L.map(id=>cardById(id)).reverse();
  me.hand=mk(["n:pro","n:sag","n:cri"]).reverse();me.hand[0].cc={any:0};me.deck=mk([l,"n:cri",l,l,l,"n:pel","n:pel",l]);me.disc=[];me.hsz=3;
  en.hand=mk([l,"n:pel"]);en.deck=mk(Array(10).fill("n:sag"));en.disc=[];en.hsz=2;en.hp=EHP[0];
@@ -1898,18 +1983,25 @@ function rewardFace(c){
  const face=zoom(null,false,{...c,tyd:null},true);
  return cost&&!face.includes("class='cost'")?face.replace("<span class='zn'>","<b class='cost'>"+cost+"</b><span class='zn'>"):face
 }
-function rwShow(c0,done,sub){
+function rwShow(c0,done,sub,after){
  const c={...mini(c0),els:c0.els||(c0.el?[c0.el]:[])};
- showReward205({name:c0.name,color:col(c),front:rewardFace(c0),back:BACK,sub:sub||"Récompense du combat"},done,!motion204())
+ showReward205({name:c0.name,color:col(c),front:rewardFace(c0),back:BACK,sub:sub||"Récompense du combat"},done,window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches===true,after)
 }
-function showReward205(card,done,quiet){
+function showReward205(card,done,quiet,after){
  const d=document.createElement("div");d.id="rw";d.tabIndex=0;
  d.setAttribute("role","button");d.setAttribute("aria-label","Révéler la nouvelle carte");
  d.style.setProperty("--aura",card.color);
  if(quiet)d.classList.add("quiet");
- const stars=quiet?"":Array.from({length:14},(_,i)=>"<i aria-hidden='true' style='--angle:"+i*360/14+"deg'>✦</i>").join("");
+ // Les éclats suivent les quatre bords de la carte, quelle que soit sa taille.
+ const stars=quiet?"":Array.from({length:28},(_,i)=>{
+  const side=i%4,offset=(Math.floor(i/4)-3)*14;
+  const x=side<2?(side?50:-50):offset,y=side<2?offset:(side===2?-50:50);
+  const reach=1.27+(i*7%11)*.03;
+  const style="--x:"+x+"cqw;--y:"+y+"cqh;--dx:"+x*reach+"cqw;--dy:"+y*reach+"cqh;--size:"+(10+(i*5)%13)+"px;--delay:"+(245+i%5*45)+"ms;--duration:"+(760+i%4*120)+"ms";
+  return "<i style='"+style+"'>"+(i%3?"✦":"✧")+"</i>"
+ }).join("");
  d.innerHTML="<div id='rwt'>Nouvelle carte !<small></small></div>"+
- "<div id='rwstage'><div id='rwh'></div>"+stars+"<div id='rwc'><div id='rwb'>"+card.back.replace("<svg ","<svg preserveAspectRatio='none' ")+"</div><div id='rwk'>"+card.front+"</div></div></div>"+
+ "<div id='rwstage'><div id='rwh'></div><div id='rwc'><div aria-hidden='true' class='rwDust'>"+stars+"</div><div id='rwb'>"+card.back.replace("<svg ","<svg preserveAspectRatio='none' ")+"</div><div id='rwk'>"+card.front+"</div></div></div>"+
  "<div id='rwcaption'><div id='rwn' role='status'></div><div id='rwhint'>Touche la carte pour la révéler</div></div>"+
  "<div id='rwd'>"+card.back+"Mon deck<span id='rwplus'>+1</span></div>";
  const q=s=>d.querySelector(s);
@@ -1926,7 +2018,7 @@ function showReward205(card,done,quiet){
   const dx=b.left+b.width/2-a.left-a.width/2,dy=b.top+b.height/2-a.top-a.height/2;
   el.style.setProperty("--dx",dx+"px");el.style.setProperty("--dy",dy+"px");el.style.setProperty("--mx",dx*.3+"px");
   d.classList.add("flying");notify();
-  setTimeout(()=>{d.classList.add("award");setTimeout(()=>d.remove(),quiet?60:620)},quiet?0:600)
+  setTimeout(()=>{d.classList.add("award");setTimeout(()=>{d.remove();after?.()},quiet?60:620)},quiet?0:600)
  }
  function advance(e){
   e.stopPropagation();
@@ -1949,8 +2041,12 @@ function check(){
  }
  const a=G.p[0].hp<=0,b=G.p[1].hp<=0;if((a||b)&&!G.over){G.over=true;forgetFight();if(G.tut)tutDone();disc();if(G.mini){miniEnd(!a);return}const w=!a,fp0=fpOk(),n0=SV.ord.length;let up="",mp=G.map;
  if(mp&&w&&SV.ex[mp.e]==mp.i){SV.ex[mp.e]=mp.i+1;saveXp();let up0=0;const nc=newC(mp.e,mp.i);G.rwc=nc?cardById(nc.slice(0,2)=="n:"?"fm:"+nc.slice(2)+":"+mp.e:nc)||cardById(nc):G.intro==1?cardById("fm:pel:"+mp.e)||cardById("n:pel"):null;const nn=nc?"<b>"+tr(cardById(nc).name)+"</b>":"";["l:"+mp.e,"n:pel","n:pro","n:sag","n:cri"].forEach(discover);if(nc)discover(nc);if(mp.i==18){discover("n:tmp");discover("n:drg");Object.keys(LK).filter(x=>x.split(":")[1]==mp.e).forEach(discover)}
-  up=G.intro==1?"<p>📚 "+tr("Tu as appris l’Énergie et le Petit élémentaire.")+"</p>":!nc?"<p>✔ "+tr("Étape réussie !")+"</p>":nc=="n:tmp"?"<p>⛈️ "+tr("Tu as appris la Tempête ! Ton apprentissage est terminé.")+"</p><p>📚 "+tr("Ton deck de 40 cartes est prêt. Tu peux maintenant le modifier avec le bouton « Mon deck » sur la carte. La Tempête t’attend dans ta collection.")+"</p>":(isBoss(mp.i)?"<p>🏆 "+tr("Boss vaincu !")+" ":"<p>🆕 ")+tr("{0} rejoint ton deck",nn)+"</p>";if(up0)up+="<p>⛈️ "+tr("Tempête débloquée pour tes decks !")+"</p>";if(SV.ex[mp.e]==10&&forkOk(mp.e))H.fkq=mp.e;
-  if(!fp0&&fpOk())up+="<p>🎉 "+tr("Parties libres et decks débloqués !")+"</p>";if(SV.ex[mp.e]==19)up+="<p>🐉 "+tr("Parcours terminé : tu as atteint le niveau 10 !")+"</p>";if(SV.ex[mp.e]==3)up+="<p>📖 "+tr("Chapitre 1 terminé ! Le chapitre 2 t’attend.")+"</p>";if(SV.ex[mp.e]==10&&n0<4)up+="<p>🌟 "+tr(n0==1||SV.fu?"Un carrefour t’attend sur la carte : continue vers le chapitre 3, ou apprends un nouvel élément.":"Tu peux maintenant apprendre la fusion dans l’Aventure.")+"</p>"}
+  up=G.intro==1?"<p>📚 "+tr("Tu as appris l’Énergie et le Petit élémentaire.")+"</p>":!nc?"<p>✔ "+tr("Étape réussie !")+"</p>":nc=="n:tmp"?"<p>⛈️ "+tr("Tu as appris la Tempête ! Ton apprentissage est terminé.")+"</p><p>📚 "+tr("Ton deck de 40 cartes est prêt. Tu peux maintenant le modifier avec le bouton « Mon deck » sur la carte. La Tempête t’attend dans ta collection.")+"</p>":(isBoss(mp.i)?"<p>🏆 "+tr("Boss vaincu !")+" ":"<p>🆕 ")+tr("{0} rejoint ton deck",nn)+"</p>";if(up0)up+="<p>⛈️ "+tr("Tempête débloquée pour tes decks !")+"</p>";if(SV.ex[mp.e]===9){
+   H.powerPath=null;localWrite("power-"+mp.e,null);
+   try{localStorage.removeItem("elfk3"+mp.e)}catch(_){}
+   if(forkOk(mp.e))H.fkq=mp.e;
+  }
+  if(!fp0&&fpOk())up+="<p>🎉 "+tr("Parties libres et decks débloqués !")+"</p>";if(SV.ex[mp.e]==19)up+="<p>🐉 "+tr("Parcours terminé : tu as atteint le niveau 10 !")+"</p>";if(SV.ex[mp.e]==3)up+="<p>📖 "+tr("Chapitre 1 terminé ! Le chapitre 2 t’attend.")+"</p>";if(SV.ex[mp.e]===9&&forkOk(mp.e))up+="<p>🌟 "+tr(n0==1||SV.fu?"Un carrefour t’attend sur la carte : continue vers le chapitre 3, ou apprends un nouvel élément.":"Tu peux maintenant apprendre la fusion dans l’Aventure.")+"</p>"}
  if(G.tut==2&&w&&!SV.fu){SV.fu=1;up="<p>⚗️ "+tr("Fusion maîtrisée ! Tu peux maintenant apprendre un nouvel élément.")+"</p>"}
  saveSV();const adv=mp||G.tut==2;
  $("ovb").innerHTML="<h2>"+tr(w?"Victoire !":"Défaite")+"</h2><p>"+tr(w?"Tu as maîtrisé les éléments.":"L’adversaire a été plus rapide. Réessaie avec d’autres fusions.")+"</p>"+up+(adv&&!w?"<p><small>"+tr("Réessaie pour avancer dans l’aventure.")+"</small></p>":"")+(mp?elBars([mp.e]):adv?"":"<p><small>"+tr("Partie libre : la progression se fait dans l’Aventure.")+"</small></p>")+(G.tut==1&&w?"<p>🎓 "+tr("Tutoriel terminé ! Continue l’aventure : bats les boss pour débloquer de nouvelles cartes.")+"</p>":"")+"<p class='bt'>"+(adv&&w?"<button class='big' data-a='"+(G.wnew?"wallgo":"tomap")+"'>"+tr("Continuer")+"</button>":adv?"<button data-a='replay'>"+tr("Réessayer")+"</button><button class='g' data-a='tomap'>🗺️ "+tr("Aventure")+"</button>":"<button data-a='replay'>"+tr("Rejouer")+"</button><button class='g' data-a='home'>"+tr("Menu principal")+"</button>")+"</p>";$("ov").className="";$("ov").style.display="flex"}}
@@ -2320,7 +2416,8 @@ function act(v,a){
  }
  if(G&&!G.over&&["mgo","go","mini","tel2"].includes(v)&&!confirm("Un combat est en pause. Le remplacer par une nouvelle partie ?"))return;
 
- if((v=="tomap"||v=="wallgo")&&G&&G.rwc){const c=G.rwc;G.rwc=null;$("ov").style.display="none";rwShow(c,()=>act(v,a));return}
+ if((v=="tomap"||v=="wallgo")&&G&&G.rwc){const c=G.rwc;G.rwc=null;$("ov").style.display="none";const after=()=>act(v,a);
+ if(H.fkq)rwShow(c,()=>{},undefined,after);else rwShow(c,after);return}
  if(v=="pkm"||v=="pkp"){const e=a.dataset.e,sm=Object.values(PK.al).reduce((x,y)=>x+y,0);if(v=="pkm"&&(PK.al[e]||0)>0)PK.al[e]--;else if(v=="pkp"&&(PK.al[e]||0)<PK.F[e]&&sm<PK.n)PK.al[e]=(PK.al[e]||0)+1;pickR();return}
  if(v=="lg"){if(G){G.lgo=!G.lgo;lgR()}return}
  if(v=="pkno"){PK=null;$("ov").style.display="none";return}
@@ -2417,17 +2514,21 @@ else if(v=="mfull"){H.mfull=true;homeR()}
 else if(v=="mfoff"){H.mfull=false;homeR()}
  else if(v=="mgo"||v=="mgo3"){H.bub=0;const e=SV.ord.includes(H.me)?H.me:SV.ord[SV.ord.length-1],i=+a.dataset.i;if(ch3Lk(e)&&i>=SV.ex[e])return;
  if(v==="mgo"&&i===0&&e===SV.ord[0]&&!SV.ex[e]&&!H.helpAnswered&&localRead("helpChoice")===null){chooseHelp(e);return}
- if(v=="mgo"&&i==10&&forkOk(e)&&(SV.ex[e]||0)==10&&!(()=>{try{return localStorage.getItem("elfk3"+e)}catch(x){return 0}})()){$("ov").className="intro";$("ovb").innerHTML="<div class='ie'>🔀</div><h2>"+tr("Continuer tout droit ?")+"</h2><p>"+tr("Tu pars vers le chapitre 3 de {0} et les cartes légendaires. Le chemin du nouvel élément restera fermé jusqu’à la fin de ce chapitre.",EL[e][1]+" "+tr(EL[e][0]))+"</p><p class='bt'><button class='g' data-a='close'>"+tr("Revenir")+"</button><button data-a='mgo3' data-i='"+i+"'>"+tr("Continuer tout droit")+"</button></p>";$("ov").style.display="flex";return}$("ov").style.display="none";H.mi=null;startMap(e,i)}
+ if(v==="mgo"&&i===9&&SV.ex[e]===9&&forkOk(e)){fork0();return}
+ if(v=="mgo"&&i==10&&forkOk(e)&&(SV.ex[e]||0)==10){$("ov").className="intro";$("ovb").innerHTML="<div class='ie'>🔀</div><h2>"+tr("Continuer tout droit ?")+"</h2><p>"+tr("Tu pars vers le chapitre 3 de {0} et les cartes légendaires. Le chemin du nouvel élément restera fermé jusqu’à la fin de ce chapitre.",EL[e][1]+" "+tr(EL[e][0]))+"</p><p class='bt'><button class='g' data-a='close'>"+tr("Revenir")+"</button><button data-a='mgo3' data-i='"+i+"'>"+tr("Continuer tout droit")+"</button></p>";$("ov").style.display="flex";return}$("ov").style.display="none";H.mi=null;startMap(e,i)}
  else if(v=="advq"){H.pan=null;showHome("play")}
  else if(v=="mfork"){fork0()}
  else if(v=="nel"){const e=a.dataset.e;deRev(a,()=>{if(!SV.ord.includes(e))SV.ord.push(e);saveSV();H.me=e;H.mi=null;homeR();tutIntro(3,e)})}
  else if(v=="fus")tutIntro2();
- else if(v=="npick"){$("ov").className="intro";$("ovb").innerHTML="<h2>"+tr(SV.ord.length==1?"Quel sera ton deuxième élément ?":"Quel sera ton prochain élément ?")+"</h2><p>"+tr(SV.ord.length==1?"Maîtrise-le, et tu pourras ensuite apprendre à fusionner tes deux éléments.":"Choisis le prochain élément à maîtriser.")+"</p>"+(()=>{const l=SV.ord[SV.ord.length-1],dl=SV.ex[l]||0;return dl<19?"<p><small>🔒 "+tr("Le chapitre 3 de {0} restera fermé jusqu’à ce que ce nouvel élément atteigne le niveau 5.",EL[l][1]+" "+tr(EL[l][0]))+"</small></p>":""})()+elPick("nel")+"<p class='bt'><button class='g' data-a='close'>"+tr("Plus tard")+"</button></p>";$("ov").style.display="flex"}
+ else if(v=="npick"){fork0()}
  else if(v=="fgo")fusStart();
  else if(v=="wallgo"){const e=G&&G.map?G.map.e:SV.ord[0];H.me=e;H.mi=null;H.ed={adv:e,id:null,name:"",els:advEls(e),cnt:advDeck(e)};H.df="neu";H.dt="adv";H.wtip=e;showHome("decks");window.scrollTo&&window.scrollTo(0,0)}
  else if(v=="wcont"){const ed=H.ed;if(ed&&ed.adv){if(dsum(ed.cnt).tot!=40){H.wmsg=1;homeR();return}SV.adk[ed.adv]=ed.els.length>1?{els:ed.els.slice(),cnt:{...ed.cnt}}:{...ed.cnt};saveSV()}H.ed=null;H.wtip=null;H.wmsg=null;H.mi=null;showHome("map")}
  else if(v=="tomap"){if(G&&G.map)H.me=G.map.e;H.mi=null;showHome("map");if(H.fkq){H.fkq=null;fork0()}}
- else if(v=="fk3"){try{localStorage.setItem("elfk3"+SV.ord[SV.ord.length-1],"1")}catch(x){}$("ov").style.display="none";$("ov").className=""}
+ else if(v=="fk3"){
+ const e=SV.ord.at(-1);H.powerPath=e;localWrite("power-"+e,true);
+ H.me=e;H.mi=null;H.bub=0;$("ov").style.display="none";$("ov").className="";homeR()
+ }
  else if(v=="fkn"){$("ov").style.display="none";if(SV.ord.length>=2&&!SV.fu){tutIntro2();return}fork3()}
  else if(v=="pause"){if(G&&!G.over)pauseMenu()}
  else if(v=="keep"){if(G&&G.mull)keepHand()}
@@ -2542,7 +2643,7 @@ function discoveryHint(){
  return "Dernier PV protégé jusqu’à la découverte de la carte adverse. Termine ton tour."
 }
 function msgR(){const m=$("msg");if(!m||!m.classList)return;if(G?.discovery&&!G.turn&&!G.mull&&!G.over&&G.p[1].hp===1)m.textContent=discoveryHint();const t=m.textContent||"";if(G&&(G.mull||G.turn||G.stg)&&!G.over){m.classList.add("show");ML=t;clearTimeout(MT);return}if(t!==ML){ML=t;m.classList.add("show");clearTimeout(MT);MT=setTimeout(()=>m.classList.remove("show"),2600)}if(!t)m.classList.remove("show")}
-r=(f=>function(){if(G&&G.note){G.msg=(G.msg&&G.msg!=tr("À toi !")?G.msg+" ":"")+G.note;G.note=null}if(G&&!G.turn)G.phase=G.decl||G.show?1:G.atkd?2:0;if(idleNow()&&!G.mini&&!G.intro){const IDL=tr("Plus rien à jouer : ton tour se termine.");if(!(G.msg||"").includes(IDL))G.msg=(G.msg&&G.msg!=tr("À toi !")?G.msg+" ":"")+IDL}f();fxPost();sideR();pilesR();msgR();logR();tut();disc();autoEnd();autoAtk();ambR();fxR();if(G&&G.dq&&G.dq.length&&!DRW)drawFx();checkpoint()})(r);
+r=(f=>function(){if(G&&G.note){G.msg=(G.msg&&G.msg!=tr("À toi !")?G.msg+" ":"")+G.note;G.note=null}if(G&&!G.turn)G.phase=G.decl||G.show?1:G.atkd?2:0;if(idleNow()&&!G.mini&&!G.intro){const IDL=tr("Plus rien à jouer : ton tour se termine.");if(!(G.msg||"").includes(IDL))G.msg=(G.msg&&G.msg!=tr("À toi !")?G.msg+" ":"")+IDL}f();settleEnergy();fxPost();sideR();pilesR();msgR();logR();tut();disc();autoEnd();autoAtk();ambR();fxR();if(G&&G.dq&&G.dq.length&&!DRW)drawFx();checkpoint()})(r);
 try{fetch("art/list.json").then(x=>x.json()).then(j=>{ART=j||{};if(G&&!G.over)r();else homeR()}).catch(()=>{})}catch(e){}
 const MIG=id=>{const m=id.match(/^c:(\w+):(\d)$/);if(m){const i=+m[2];return i==0?id:i==1?"n:pel":i==2?"c:"+m[1]+":1":i==3?"n:ele":"n:col"}if(/^(hc|fc):/.test(id))return null;return id};
 try{const dv0=localStorage.getItem("eldv");if(!dv0||+dv0<2){DK.forEach(d=>{const n={};for(const id in d.cnt){const k=MIG(id);if(k&&cardById(k))n[k]=Math.min((n[k]||0)+d.cnt[id],k[0]=="l"?99:3)}d.cnt=n});saveDk();const sn=JSON.parse(localStorage.getItem("elsn"));if(Array.isArray(sn))localStorage.setItem("elsn",JSON.stringify(sn.map(MIG).filter(Boolean)));localStorage.setItem("eldv","2")}}catch(e){}
