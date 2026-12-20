@@ -1,6 +1,6 @@
 {
-  "name": "MirAvva",
-  "short_name": "MirAvva",
+  "name": "Miravva",
+  "short_name": "Miravva",
   "description": "Jeu de cartes en duel basé sur quatre éléments.",
   "start_url": "./",
   "scope": "./",
