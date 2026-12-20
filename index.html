@@ -801,7 +801,7 @@ html:not(.dvoff) #ov.fork206 #ovb .sage203{animation:meet206 .45s ease-out both}
 .paper209{position:relative;width:var(--w);height:calc(var(--w)*3);flex:none;margin:38dvh auto 26dvh;background:#f8cf95;box-shadow:0 0 25px #130800}
 .scene209,.town209{background:var(--atlas) var(--side) bottom/200% 100% no-repeat}
 .scene209{position:absolute;inset:0;filter:sepia(.32) saturate(.87)}
-.mist209{position:absolute;left:0;right:0;height:calc(100% + 40dvh);background:linear-gradient(180deg,#c9894a33,#fee8bb44),url(art/nuages209.svg) center bottom/100% auto,#f7d097;mask-image:linear-gradient(0deg,transparent,#000 58px);-webkit-mask-image:linear-gradient(0deg,transparent,#000 58px);pointer-events:none}
+.mist209{position:absolute;left:0;right:0;height:calc(100% + 40dvh);background:linear-gradient(180deg,#c9894a33,#fee8bb44),url(art/nuages209.webp) center bottom/100% auto no-repeat,#f7d097;mask-image:linear-gradient(0deg,transparent,#000 58px);-webkit-mask-image:linear-gradient(0deg,transparent,#000 58px);pointer-events:none}
 .paper209:after{content:"";position:absolute;top:99.9%;height:28dvh;left:0;right:0;background:linear-gradient(#efb977,#7b4526)}
 .nav209,.scrollBar209{position:absolute;left:50%;transform:translateX(-50%);width:calc(var(--w) - 18px);display:flex;align-items:center;justify-content:space-between;z-index:3}
 .nav209{top:calc(9px + env(safe-area-inset-top,0px));align-items:flex-start;gap:6px;pointer-events:none}
@@ -828,7 +828,7 @@ html:not(.dvoff) #ov.fork206 #ovb .sage203{animation:meet206 .45s ease-out both}
 #goal209.royal209{width:24%;outline:3px double #f4a214;outline-offset:5px}
 #goal209.royal209 span{top:0;font-size:44px;color:#ffde5c;background:none;border:0;text-shadow:0 2px 3px #551703;transform:translate(-50%,-98%);width:auto;height:auto}
 #goal209.quest209{width:58px;font:bold 40px Georgia;color:#4a2100;background:radial-gradient(#fff8ad,#ffc20c);border-radius:50% 50% 48% 48%}
-.hero209{width:15%;left:50%;pointer-events:none;filter:drop-shadow(0 3px 2px #36130099)}
+.hero209{width:13%;left:50%;pointer-events:none;filter:drop-shadow(0 3px 2px #36130099)}
 .breeze209{position:absolute;pointer-events:none;left:12%;width:23%;height:5%;top:81%;background:radial-gradient(ellipse,#fff5b8aa,transparent 65%);mix-blend-mode:screen}
 .feu .breeze209{left:45%;top:77%}.air .breeze209{left:67%;top:74%}.terre .breeze209{left:52%;top:82%}
 html:not(.dvoff) #goal209:before{content:"";position:absolute;inset:-8px;border-radius:50%;border:3px solid #fff7b2;animation:ring209 1.6s ease-out infinite;pointer-events:none}
@@ -839,7 +839,7 @@ html:not(.dvoff) .hero209{animation:walk209 .55s ease-out}
 @keyframes walk209{from{translate:0 14px;opacity:.5}}
 .atlas209 .abc{max-height:88dvh;overflow-y:auto;touch-action:pan-y}
 .atlas209 .abc img{max-height:38dvh;object-fit:contain}
-.town209{height:min(32dvh,245px);background-size:200% auto;background-position:var(--side) 96%;margin:0 auto 8px;border-radius:10px;border:2px solid #985420}
+.town209{height:min(32dvh,245px);background-size:200% auto;background-position:var(--side) 90%;margin:0 auto 8px;border-radius:10px;border:2px solid #985420}
 html:not(.dvoff) .town209{animation:town209 .8s ease-out}
 @keyframes town209{from{filter:sepia(1);transform:scale(.89)}}
 @media(max-height:500px){.nav209{top:4px}.scrollBar209{bottom:6px;padding:2px 6px}.scrollBar209 button:first-child{font-size:15px;min-height:44px}.atlas209>.sync202{left:0;transform:none}.atlas209 .abc img{display:none}}
@@ -1673,11 +1673,11 @@ function encounter209(e,i){
 function focus209(smooth=false){
  const panel=$("scroll209"),pin=$("goal209");
  if(!panel||!pin)return;
- const y=pin.parentNode.offsetTop+pin.offsetTop-panel.clientHeight*(pin.dataset.a==="mvil" ? .46 : .38);
+ const y=pin.parentNode.offsetTop+pin.offsetTop-panel.clientHeight*(pin.dataset.a==="mvil" ? .43 : pin.dataset.a==="mvil2" ? .31 : .38);
  if(smooth&&!DVOFF)panel.scrollTo({top:y,behavior:"smooth"});else panel.scrollTop=y
 }
 function atlas209(e,d,dialog){
- const village=crW(e)&&!SV.cr,prospector=crW(e)&&!!SV.cr,road=routes209[e],goal=village?[50,77]:prospector?[50,71]:road[d];
+ const village=crW(e)&&!SV.cr,prospector=crW(e)&&!!SV.cr,road=routes209[e],goal=village?[50,77]:prospector?[50,69]:road[d];
  const pos=([x,y])=>"left:"+x+"%;top:"+y+"%";
  const quest=village?"Achète le Cristal à "+VIL[e]:prospector?"Rejoins le prospecteur":encounter209(e,d).name;
  const badge=village||prospector?"Chapitre 1":"Duel "+(d+1)+(isBoss(d)?" · Boss":"");
@@ -1691,10 +1691,10 @@ function atlas209(e,d,dialog){
  const {art}=encounter209(e,d);
  const face=village||prospector?"!":isBoss(d)?bossPortrait209(e,d):art?"<img alt='' src='art/"+art+"'>":crest209(oppEl(e,d));
  const mark=village||prospector?"":isBoss(d)?"♛":"⚔";
- const hero=village?[50,90]:prospector?[47,78]:d?[(road[d-1][0]+goal[0])/2,(road[d-1][1]+goal[1])/2+1]:[50,goal[1]+6];
+ const hero=village?[50,90]:prospector?[50,90]:d?[(road[d-1][0]+goal[0])/2,(road[d-1][1]+goal[1])/2+1]:({feu:[49,68],eau:[61,68],air:[57,69],terre:[42,71]})[e];
  const choices=SV.ord.map(x=>"<button aria-label='"+EL[x][0]+" niveau "+elv(x)+"' aria-pressed='"+(x===e)+"' data-a='mel' data-e='"+x+"' style='--tone:"+EL[x][2]+"'>"+crest209(x)+(x===e?"Niv. "+elv(x):"")+"</button>").join("");
  const fog=d===8?0:goal[1]-(village?4:5);
- const where="<div class='place209' style='top:"+(village?94:91)+"%'>"+VIL[e]+"</div>";
+ const where="<div class='place209' style='top:"+(village||prospector?94:91)+"%'>"+VIL[e]+"</div>";
  const nav="<div class='tools209'>"+(compF(e)?"<button data-a='advdk' data-e='"+e+"' aria-label='Mon deck'>🃏</button>":"")+(cdOk()?"<button data-a='ctv' aria-label='Bibliothèque'>📚</button>":"")+"<button data-a='tab' data-t='set' aria-label='Paramètres'>⚙</button></div>";
  setTimeout(()=>focus209(),0);
  return "<div id='adv' class='atlas209 "+e+"' style='"+paint209(e)+"'><div id='scroll209'><div class='paper209' style='margin-top:calc(38dvh - var(--w)*"+(fog*.03)+")'>"+
