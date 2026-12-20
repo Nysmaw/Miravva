@@ -912,8 +912,8 @@ html:not(.dvoff) #eh.hit .face210{animation:recoil210 .48s ease-out}
 <div id="lgt" data-a="lg">📜</div><div id="lgp"></div><div id="pv"></div><div id="tu"></div>
 <div id="ov"><div id="ovb"></div></div>
 <div id="home"><div id="hh"></div><div id="hb"></div><div id="tabs"></div></div>
-<dialog id="launch204" autofocus aria-label="Elementia">
- <div id="scene204">
+<dialog id="launch204" aria-label="Elementia">
+ <div id="scene204" tabindex="-1" autofocus style="outline:none">
   <div id="land204" aria-hidden="true"></div>
   <img id="word212" src="art/logo-212.webp" alt="Elementia">
   <div id="party212">
@@ -3037,7 +3037,7 @@ function wake204(){
 function welcome204(){
  departing204=false;title204.classList.remove("leaving204");refresh204();
  if(!title204.open){if(title204.showModal)title204.showModal();else title204.setAttribute("open","")}
- wake204()
+ $("scene204").focus?.({preventScroll:true});wake204()
 }
 function enter204(action){
  if(departing204)return;
