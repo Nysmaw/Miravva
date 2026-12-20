@@ -618,7 +618,9 @@ body:has(#ov[style*="flex"] .zc) #tu{visibility:hidden}
 #rwstage{position:relative;width:100%;height:100%;display:grid;place-items:center;container-type:size}
 #rwc{position:relative;aspect-ratio:2/3;perspective:1200px;container-type:inline-size}
 #rwb,#rwk{position:absolute;inset:0;transform-origin:center;backface-visibility:hidden;-webkit-backface-visibility:hidden}
-.mirBack{display:block;object-fit:fill;border-radius:4%;pointer-events:none}
+.mirBack{display:block;overflow:hidden;border-radius:4%;pointer-events:none}
+/* Le noir du support remplace la bande brune extérieure de la gravure. */
+.mirBack>img{display:block;width:100%;height:100%;object-fit:fill;clip-path:inset(.9% 1.4% round 4.5% / 3%)}
 .mirBack{box-sizing:border-box;border:2px solid #000;background:#000}
 .c.cbk.bka .mirBack{border-radius:inherit}
 #rwb .mirBack{border-width:clamp(2px,2cqw,5px)}
@@ -1012,10 +1014,32 @@ html:not(.dvoff) #eh.hit .face210{animation:recoil210 .48s ease-out}
 .c.board237 .hpb{left:26%;right:26%;bottom:1.5cqw;height:3cqw;z-index:2}
 .c :is(.full213,.stats237) .disc213.double237{font-size:12cqw;letter-spacing:-.4cqw}
 .c :is(.full213,.stats237) .disc213.dm{border-color:#ff8b79;box-shadow:0 0 0 1cqw #a31f22,0 0 4cqw #ff332a}
-#ov #ovb:has(>.win222){background:none;box-shadow:none;padding:0;overflow:visible;width:min(320px,100%)}
-#ov .win222{display:grid;place-items:center;gap:21px;width:100%;margin:0;padding:24px 28px 30px;border-radius:20px;border:2px solid #efc370;background:radial-gradient(ellipse at 50% 0%,#285362,#0d2533 70%);box-shadow:inset 0 0 0 4px #102431,inset 0 0 0 5px #dca75b75,0 12px 32px #0008;color:#ffe4a3;text-shadow:0 2px 3px #0009;font:700 clamp(30px,8vw,40px)/1.1 Georgia,serif}
-#ov .win222:focus-visible{outline:3px solid white;outline-offset:5px}
-.win222 .xp222{display:block;width:100%;height:15px;border-radius:12px;padding:2px;background:#06131e;border:1px solid #c99d5a;box-shadow:0 1px 0 #ffffff36;overflow:hidden}
+#ov:has(.win257){padding:12px;background:rgba(3,10,19,.68);backdrop-filter:blur(3px)}
+#ov #ovb:has(>.win257){width:min(360px,100%);max-height:calc(100dvh - 24px);background:none;box-shadow:none;padding:0;overflow:auto;border-radius:22px}
+#ov .win257{display:grid;justify-items:stretch;width:100%;text-align:center;gap:14px;padding:24px;
+ border:2px solid #e6bc73;border-radius:22px;color:#ffefc9;background:radial-gradient(ellipse at 50% 0%,#306277,transparent 64%),linear-gradient(160deg,#102e42,#081824);
+ box-shadow:inset 0 0 0 5px #0e2230,inset 0 0 0 6px #dca75b73;font:500 15px/1.3 system-ui}
+.win257 .crest257{display:block;width:158px;height:68px;margin:auto;color:#ffdd93}
+#ov .win257 h2{color:#ffebbb;font:700 clamp(36px,10vw,46px)/1.1 Georgia,serif;text-shadow:0 3px 4px #041422;margin:-10px 0 0}
+#ov .win257 .where257{color:#e2f5ff;font:600 16px/1.25 system-ui;margin:-8px 0 2px}
+.win257 .track257{display:grid;gap:9px;padding:14px 0 5px;border-top:1px solid #d5bd8770}
+.win257 .line257{display:flex;align-items:center;justify-content:space-between;gap:6px;color:#dfedf5;font-size:14px}
+.win257 .line257 b{color:#ffe09f;font-variant-numeric:tabular-nums}
+.win257 .xp222{display:block;width:100%;height:13px;border-radius:12px;padding:2px;background:#06131e;border:1px solid #c99d5a;overflow:hidden}
+.win257 .gain257{color:#95f0d7;font-weight:700}
+#ov .win257 .continue257{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:54px;padding:12px 8px;cursor:pointer;border:1px solid #fff3bb;border-radius:12px;background:linear-gradient(#ffdf91,#e9ac45);box-shadow:0 4px 0 #88531e,0 6px 12px #0005;color:#251704;font:750 16px/1.25 system-ui;touch-action:manipulation}
+.continue257 svg{flex:none}
+#ov .continue257:hover{filter:brightness(1.07)}
+#ov .continue257:focus-visible{outline:3px solid white;outline-offset:5px}
+#ov .continue257:active{transform:translateY(3px);box-shadow:0 1px 0 #88531e}
+@media(max-height:460px),(max-width:340px){
+ #ov .win257{gap:10px;padding:18px}
+ .win257 .crest257{height:42px}
+ #ov .win257 h2{font-size:32px;margin:0}
+ .win257 .track257{padding:9px 0 3px;gap:6px}
+ #ov .win257 .continue257{min-height:48px;font-size:15px}
+}
+@media(max-height:325px){.win257 .crest257{display:none}}
 .xp222>i{display:block;border-radius:10px;height:100%;width:var(--end);background:linear-gradient(#fff0b0,#efb544 55%,#c47b20)}
 .xp222.gain222>i{animation:winXP222 1.15s .16s cubic-bezier(.22,.6,.28,1) both}
 @keyframes winXP222{from{width:var(--start)}to{width:var(--end)}}
@@ -1107,10 +1131,23 @@ html:not(.dvoff) #eh.hit .face210{animation:recoil210 .48s ease-out}
  border-radius:50%;background:var(--edge,#172235);color:white;letter-spacing:0;text-shadow:none}
 .c.board237 .cost .symbol252{font-size:1.2em;line-height:1;text-shadow:0 .4cqw 1cqw #0005}
 :is(#pb,#eb) .c.board237 .hd .cost:has(> :nth-child(3)){font-size:7.5cqw}
-/* Rectos uniquement. Le support de transformation laisse les deux faces visibles. */
-.c:not(.cbk):not(:has(> .c)),.zc,:is(#ov,#pv,#tu,#rwk) .zc:is(.zen,.paper219,.pel213){border-color:#fff!important}
+/* Le recto et le dos suivent le contexte, y compris pendant une animation. */
+:root{--card-rim:#000}
+:root.duel256{--card-rim:#fff}
+#home,#rw{--card-rim:#000}
+.c:not(.cbk):not(:has(> .c)),.zc,:is(#ov,#pv,#tu,#rwk) .zc:is(.zen,.paper219,.pel213),
+.mirBack,.lstack .edg{border-color:var(--card-rim)!important}
+.pile.dkb .stk .mirBack{border-width:2px}
+/* Assombrir le contenu des cartes indisponibles sans atténuer leur bord. */
+#hand .c.off,.c.lkd{opacity:1}
+#hand .c.off::after,.c.lkd::before{
+ content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:5;background:#0b152887}
+.lstack:not(.paid203):has(> .c.ld.t)::after{
+ content:"";position:absolute;inset:0;pointer-events:none;z-index:2;border:2px solid var(--card-rim);border-radius:8px}
+.lstack .edg.t{filter:none;background:none}
+.lstack .edg.t::before{content:"";position:absolute;inset:0;border-radius:inherit;background:color-mix(in srgb,var(--c) 70%,#000);filter:grayscale(.8) brightness(.6)}
 </style></head><body><div id="amb1" class="amb"></div><div id="amb0" class="amb"></div>
-<div id="vr" style="position:fixed;left:4px;bottom:1px;font-size:8px;color:#8a93a5;z-index:1;pointer-events:none">v255</div><div id="top"><button class="g" data-a="pause" id="mb"></button><div id="xp"></div></div>
+<div id="vr" style="position:fixed;left:4px;bottom:1px;font-size:8px;color:#8a93a5;z-index:1;pointer-events:none">v257</div><div id="top"><button class="g" data-a="pause" id="mb"></button><div id="xp"></div></div>
 <div id="eh" class="hero" data-k="eh"></div>
 <div id="board"><div id="el" class="ln"></div>
 <div id="eb" class="row"></div>
@@ -1135,7 +1172,7 @@ html:not(.dvoff) #eh.hit .face210{animation:recoil210 .48s ease-out}
    <button id="play204">Jouer</button>
    <button id="account204">Retrouver ma progression</button>
   </div>
-  <small>v255</small>
+  <small>v257</small>
  </div>
 </dialog>
 <script>
@@ -2048,7 +2085,7 @@ const FAM=[["air+eau","❄️ Glace"],["eau+feu","♨️ Vapeur"],["feu+terre","
 function tutIntro2(){const s=T2[0];$("ov").className="";
  $("ovb").innerHTML="<h2>"+tr(s[0])+"</h2><p>"+tr(s[1])+"</p><p>"+tr(SV.nt?"Ta prochaine partie se joue avec tes deux éléments : {0}.":"Ta prochaine partie se joue avec tes deux éléments : {0}. Je te guide pas à pas.",SV.ord.slice(0,2).map(e=>EL[e][1]+" "+tr(EL[e][0])).join(" + "))+"</p><p class='bt'><button class='g' data-a='tskip'>"+tr("Plus tard")+"</button><button data-a='fgo'>"+tr("Commencer")+"</button></p>";
  $("ov").style.display="flex"}
-function showHome(tab){resetGuide();tipNode?.remove();if(tab)H.tab=tab;ambClear();$("ov").style.display="none";$("home").style.display="flex";homeR()}
+function showHome(tab){document.documentElement.classList.remove("duel256");resetGuide();tipNode?.remove();if(tab)H.tab=tab;ambClear();$("ov").style.display="none";$("home").style.display="flex";homeR()}
 function homeR(){if(H.tab==="play")H.tab="map";if(H.tab!="map")H.pan=null;$("hh").innerHTML="<div class='ttl'>Miravva</div>"+lvCard();$("hb").innerHTML=H.tab=="cards"?cardsTab():H.tab=="map"?mapTab():H.tab=="set"?setTab():H.tab=="decks"?decksTab():mapTab();$("tabs").innerHTML=TABS.filter(([k])=>k=="map"||k=="set"||(k=="cards"&&cdOk())||(k=="decks"&&cdOk())).map(([k,i,n])=>"<button data-a='tab' data-t='"+k+"' class='"+(H.tab==k?"on":"")+"'><span>"+i+"</span>"+tr(n)+"</button>").join("")}
 function deckList(){const out=[];
  LANDS.forEach(e=>out.push({t:"base",k:e,name:tr("Deck")+" "+tr(EL[e][0]),els:[e]}));
@@ -2582,7 +2619,7 @@ function keepHand(){G.mull=false;G.busy=false;G.lhp=null;banner(tr("Ton tour"));
 function ambClear(){DV.sig=[null,null];DV.pr=[new Set(),new Set()];[0,1].forEach(i=>{const el=$("amb"+i);if(el&&el.style)el.className="amb"})}
 function init(els,cnt,oe,ocnt,deferRender=false){forgetFight();PK=null;ambClear();if(G){G.over=true;endBlock(null)}M.els=els;M.cnt=cnt||null;G={p:[newP(els,cnt),newP(oe||[...new Set(els.map(e=>OPP[e]))],ocnt)],turn:0,sel:[],att:null,over:false,msg:tr("Garde ta main de départ ou reprends-en une avec une carte de moins."),busy:true,mull:true};
  G.p.forEach(p=>dealHand(p));const e=G.p[1],nl=()=>e.hand.filter(c=>c.land).length;while(e.hsz>4&&(nl()<2||nl()>5))mulligan(e);
- $("home").style.display="none";$("ov").className="";$("ov").style.display="none";if(!deferRender)r()}
+ document.documentElement.classList.add("duel256");$("home").style.display="none";$("ov").className="";$("ov").style.display="none";if(!deferRender)r()}
 function draw(i){const p=G.p[i];if(!p.deck.length&&G.nofat&&(i==0||!G.intro)){if(p.disc.length){p.deck=shuf(p.disc.map(c=>c.cid&&cardById(c.cid)).filter(Boolean));p.disc=[];if(i==0)G.note=tr("Ta pioche est vide : ta défausse est remélangée dans ta pioche.")}if(!p.deck.length)return}
  if(!p.deck.length){if(G.intro)return;p.hp-=1;if(i==0)G.note=tr("Ta pioche est vide : tu perds 1 PV.");return}const c=p.deck.pop();if(p.hand.length<8){if(i==0){(G.dq=G.dq||[]).push(c);(G.dh=G.dh||new Set()).add(c)}p.hand.push(c)}else{p.disc.push(c);if(i==0){c._burn=1;(G.dq=G.dq||[]).push(c)}G.note=i==0?tr("Main pleine (8 cartes) : {0} part à la défausse.",tr(c.name)):tr("L’adversaire a la main pleine : une carte part à sa défausse.")}}
 function startTurn(i,nd){const p=G.p[i];if(i===1&&G.discovery)prepareDraw(p);if(i==0&&!nd&&G.tut==8&&G.eCast&&!G.boost){G.boost=1;["n:pes","n:pel","n:pel"].forEach(id=>{const k=p.deck.findIndex(c=>c.cid==id);if(k>=0)p.deck.push(p.deck.splice(k,1)[0])})}if(i==0&&!nd&&(G.tut==8||G.tut==9)&&!p.board.length&&!p.hand.some(c=>!c.land&&!c.sp)){const k=p.deck.map(c=>!c.land&&!c.sp&&c.cid!=G.lsp).lastIndexOf(true);if(k>=0)p.deck.push(p.deck.splice(k,1)[0])}if(i==0&&G.intro!==4&&G.tut==9&&G.lsp&&!G.svh&&!nd&&G.p[1].board.some(c=>(c.src||[]).some(z=>z.cid=="n:ele"))){G.svq=G.lsp;const k=p.deck.findIndex(c=>c.cid==G.svq);if(k>=0){p.deck.push(p.deck.splice(k,1)[0]);G.svh=1}else if(p.hand.some(c=>c.cid==G.svq))G.svh=1}p.unb=false;if(i==0)G.hwa=0;if(i==0&&(G.mini||G.intro))G.mt=(G.mt||0)+1;if(i==0){G.phase=0;G.atkd=false;G.aa=0}p.lands.forEach(l=>{if(l.t)renewed.set(l,Date.now());l.t=false;energyFlashes.delete(l)});p.landDone=false;if(!nd&&!(G.nd1&&i==0&&G.mt==1))draw(i);p.board.forEach(c=>{freshCharge237.delete(c);c.can=!c.fz&&!c.def;if(c.resting&&c.can)awakened.set(c,Date.now());c.resting=false;c.fz=false;c.tp=false});G.p[1-i].board.forEach(c=>c.bk=false);check()}
@@ -2910,7 +2947,7 @@ function rewardFace(c){
  return cost&&!pel213(c)&&!face.includes("class='cost'")?face.replace("<span class='zn'>","<b class='cost'>"+cost+"</b><span class='zn'>"):face
 }
 // Dos commun aux pioches, à la main adverse, aux récompenses et à la Bibliothèque.
-const MIR_BACK='<img class="mirBack" src="art/dos-mir-gravure.webp" alt="MIR" draggable="false">';
+const MIR_BACK='<span class="mirBack"><img src="art/dos-mir-gravure.webp" alt="MIR" draggable="false"></span>';
 function rwShow(c0,done,sub,after,preview=false){
  const c={...mini(c0),els:c0.els||(c0.el?[c0.el]:[])};
  showReward205({preview,name:c0.name,color:col(c),front:rewardFace(c0),back:MIR_BACK,sub:sub||"Récompense du combat"},done,!motion204(),after)
@@ -2976,21 +3013,38 @@ function present219(g,el){
 function victory222(action,e,before,after){
  const stage=e&&before>=9?9:0,total=e?(stage?10:9):LANDS.length*19;
  const value=x=>Math.min(total,Math.max(0,x-stage));
- const from=value(before),to=value(after);
- const move=to>from&&motion204();
- const label=esc(tr("Victoire")+". "+to+" / "+total+" XP. "+tr("Continuer"));
+ const from=value(before),to=value(after),gain=to-from;
+ const move=gain>0&&motion204();
+ const reward=action!=="home"&&G?.rwc;
+ const next=reward?"Voir ma récompense":action==="wallgo"?"Voir mon deck":action==="home"?"Menu principal":H.fkq?"Choisir mon chemin":"Retour à la carte";
+ const location=e?tr(EL[e][0])+" · "+tr("Combat {0}",(G?.map?.i??before)+1):tr("Duel remporté");
+ const crest="<svg class='crest257' viewBox='0 0 158 68' aria-hidden='true'>"+
+ "<defs><linearGradient id='gold257' x2='0' y2='1'><stop stop-color='#fff9ce'/><stop offset='1' stop-color='#e59f36'/></linearGradient>"+
+ "<g id='leaf257'><path d='M64 60Q32 51 31 16' fill='none' stroke='currentColor' stroke-width='1.5'/>"+
+ "<path d='M32 25Q23 19 31 6Q36 16 32 25M36 36Q21 33 19 21Q32 25 36 36M43 47Q28 48 22 38Q35 38 43 47M58 57Q42 63 33 54Q46 51 58 57M36 34Q34 22 44 17Q44 27 36 34M44 46Q39 34 50 28Q51 38 44 46M57 55Q48 48 55 38Q62 47 57 55'/></g></defs>"+
+ "<g fill='url(#gold257)'><use href='#leaf257'/><use href='#leaf257' transform='translate(158 0) scale(-1 1)'/>"+
+ "<path d='M79 1L86 23L104 29L86 36L79 59L72 36L54 29L72 23Z'/></g>"+
+ "<path fill='#b87428' d='M79 12L83 29L79 47L75 29Z'/><path fill='#fffde1' d='M79 12L79 29L75 29Z'/>"+
+ "<path fill='currentColor' d='M6 22l2 5 5 2-5 2-2 5-2-5-4-2 4-2zm146 0 2 5 4 2-4 2-2 5-2-5-5-2 5-2z'/></svg>";
+ const progress=to+" / "+total+" XP";
  $("ov").className="";
- $("ovb").innerHTML="<button type='button' class='win222' data-a='"+action+"' aria-label='"+label+"'>"+tr("Victoire")+
-  "<span aria-hidden='true' class='xp222"+(move?" gain222":"")+"' style='--start:"+from/total*100+"%;--end:"+to/total*100+"%'><i></i></span></button>";
+ $("ovb").innerHTML="<section class='win257' role='dialog' aria-modal='true' aria-labelledby='winTitle257' aria-describedby='winWhere257 track257'>"+
+ crest+"<h2 id='winTitle257'>"+tr("Victoire")+"</h2><p class='where257' id='winWhere257'>"+esc(location)+"</p>"+
+ "<div class='track257' id='track257'><div class='line257'><span>"+tr("Progression")+"</span><b>"+progress+"</b></div>"+
+ "<span aria-hidden='true' class='xp222"+(move?" gain222":"")+"' style='--start:"+from/total*100+"%;--end:"+to/total*100+"%'><i></i></span>"+
+ (gain>0?"<span class='gain257'>+"+gain+" XP</span>":"")+"</div>"+
+ "<button type='button' class='continue257' data-a='"+action+"'>"+tr(next)+
+ "<svg width='20' height='20' viewBox='0 0 20 20' fill='none' aria-hidden='true'><path d='M2 10H17M11 4L17 10L11 16' stroke='currentColor' stroke-width='2.2' stroke-linejoin='round' stroke-linecap='round'/></svg></button></section>";
  $("ov").style.display="flex";
- $("ovb").querySelector(".win222")?.focus({preventScroll:true})
+ $("ovb").scrollTop=0;
+ $("ovb").querySelector(".continue257")?.focus({preventScroll:true})
 }
 function check(){
  if(G.discovery&&!G.over&&G.p[1].hp<=0&&G.p[0].hp>0){
   G.p[1].hp=1;
   G.note=discoveryHint();
  }
- const a=G.p[0].hp<=0,b=G.p[1].hp<=0;if((a||b)&&!G.over){G.over=true;forgetFight();if(G.tut)tutDone();disc();if(G.mini){result219(()=>miniEnd(!a));return}const w=!a,mp=G.map;
+ const a=G.p[0].hp<=0,b=G.p[1].hp<=0;if((a||b)&&!G.over){document.documentElement.classList.remove("duel256");G.over=true;forgetFight();if(G.tut)tutDone();disc();if(G.mini){result219(()=>miniEnd(!a));return}const w=!a,mp=G.map;
  const before=mp?(SV.ex[mp.e]||0):SV.xp;
  if(mp&&w&&SV.ex[mp.e]==mp.i){SV.ex[mp.e]=mp.i+1;saveXp();const earned207=newC(mp.e,mp.i),nc=second207(mp.e)&&mp.i<9&&earned207?.startsWith("n:")?null:earned207;G.rwc=nc?cardById(nc.slice(0,2)=="n:"?"fm:"+nc.slice(2)+":"+mp.e:nc)||cardById(nc):G.intro==1?cardById("fm:pel:"+mp.e)||cardById("n:pel"):null;["l:"+mp.e,"n:pel","n:pro","n:sag","n:cri"].forEach(discover);if(nc)discover(nc);if(mp.i==18){discover("n:tmp");discover("n:drg");Object.keys(LK).filter(x=>x.split(":")[1]==mp.e).forEach(discover)}
   if(SV.ex[mp.e]===9){
@@ -3666,7 +3720,7 @@ else if(v=="cfam"){H.fam=a.dataset.k;homeR()}
  else if(v=="discs"){showDisc(+a.dataset.s)}
  else if(v=="nsave"){const v2=($("pn").value||"").trim().slice(0,16);try{if(v2)localStorage.setItem("elpn",v2);else localStorage.removeItem("elpn")}catch(e){}H.msg=tr("Nom enregistré.");homeR()}
  else if(v=="zclose"){$("ov").style.display="none"}
- else if(v=="resume"&&G&&!G.over){H.bub=0;$("ov").className="";$("ov").style.display="none";$("home").style.display="none";if(G.restart202){delete G.restart202;endTurn();return}r();if(G.opening202)startHand()}
+ else if(v=="resume"&&G&&!G.over){document.documentElement.classList.add("duel256");H.bub=0;$("ov").className="";$("ov").style.display="none";$("home").style.display="none";if(G.restart202){delete G.restart202;endTurn();return}r();if(G.opening202)startHand()}
  else if(v=="home"){checkpoint();showHome("map")}
  else if(v=="replay"){if(G&&G.tut==2)fusStart();else if(G&&G.map)startMap(G.map.e,G.map.i);else showHome("map")}
  else if(v=="mel"){H.me=a.dataset.e;H.mi=null;H.ch=null;homeR()}
