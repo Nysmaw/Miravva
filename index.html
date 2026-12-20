@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8"><title>Miravva</title><link rel="preload" as="image" href="art/prospecteur-215.webp">
 <meta name="claude:search" content="Jeu de cartes en duel contre une IA, basé sur quatre éléments (feu, eau, terre, air) que l’on fusionne pour créer des créatures hybrides comme glace, lave ou foudre. Menu principal avec niveau du joueur, collection de cartes par élément et lancement de partie. Pensé pour téléphone.">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Miravva"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#161b26"><link rel="manifest" href="manifest.json?v=215"><link rel="apple-touch-icon" href="apple-touch-icon.png?v=214"><link rel="icon" href="icon-192.png?v=214">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Miravva"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#161b26"><link rel="manifest" href="manifest.json?v=216"><link rel="apple-touch-icon" href="apple-touch-icon.png?v=214"><link rel="icon" href="icon-192.png?v=214">
 <style>
 :root{--bg:#e9ecf1;--pn:#fff;--tx:#1b2230;--mu:#5d6778;--ln:#c9d0dc;--ac:#2f6fed;--bad:#d6334a;--ok:#1f9d55;box-sizing:border-box}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#161b26;--pn:#222a3a;--tx:#eef1f7;--mu:#98a3b8;--ln:#364058;--ac:#6b9bff;--bad:#ff6b80;--ok:#4cd08a}}
@@ -586,10 +586,10 @@ body:has(#ov[style*="flex"] .zc) #tu{visibility:hidden}
 .lstack .c.ld.t{opacity:.64;filter:grayscale(1) brightness(.53)}
 .lstack .c.ld.t .esy path{stroke:#adbdcc}
 .lstack .esy svg{overflow:visible}
-.lstack .esy path[data-energy="eau"]{--core:#062eae;--rim:#92efff;--halo:#006aff}
-.lstack .esy path[data-energy="feu"]{--core:#bf2504;--rim:#fff4ab;--halo:#ff6400}
-.lstack .esy path[data-energy="terre"]{--core:#75360b;--rim:#ffecaa;--halo:#fa9b17}
-.lstack .esy path[data-energy="air"]{--core:#b6edff;--rim:#fff;--halo:#469cff}
+.lstack .esy path[data-energy="eau"]{--spent-delay:var(--delay-eau);--lit:#008aff;--core:#062eae;--rim:#92efff;--halo:#006aff}
+.lstack .esy path[data-energy="feu"]{--spent-delay:var(--delay-feu);--lit:#ff4810;--core:#bf2504;--rim:#fff4ab;--halo:#ff6400}
+.lstack .esy path[data-energy="terre"]{--spent-delay:var(--delay-terre);--lit:#ffad12;--core:#75360b;--rim:#ffecaa;--halo:#fa9b17}
+.lstack .esy path[data-energy="air"]{--spent-delay:var(--delay-air);--lit:#23ffee;--core:#b6edff;--rim:#fff;--halo:#469cff}
 /* La couleur de dépense reste lisible même si les animations sont réduites. */
 .lstack .c.ld{transition:filter .25s,opacity .25s,box-shadow .25s}
 .lstack.paid203 .c.ld.t{opacity:1;filter:none}
@@ -597,13 +597,13 @@ body:has(#ov[style*="flex"] .zc) #tu{visibility:hidden}
 .lstack.paid203[data-lit~="terre"] .esy path[data-energy="terre"],
 .lstack.paid203[data-lit~="feu"] .esy path[data-energy="feu"],
 .lstack.paid203[data-lit~="eau"] .esy path[data-energy="eau"]{
- fill:none;stroke:var(--rim);stroke-width:11;
+ fill:var(--lit);fill-opacity:.86;stroke:var(--rim);stroke-width:11;
  filter:drop-shadow(0 0 2px var(--core)) drop-shadow(0 0 3px var(--halo));
- animation:litStroke209 1.1s var(--spent-delay) ease-out both
+ animation:litStroke209 var(--spend-time) var(--spent-delay) ease-out both
 }
 @keyframes litStroke209{
- 0%,100%{stroke:#f7f9ff;stroke-width:9;filter:none}
- 22%,58%{stroke:var(--rim);stroke-width:12;filter:drop-shadow(0 0 2px var(--core)) drop-shadow(0 0 3px var(--halo))}
+ 0%,100%{fill-opacity:0;stroke:#f7f9ff;stroke-width:9;filter:none}
+ 12%,72%{fill-opacity:.93;stroke:var(--rim);stroke-width:11;filter:drop-shadow(0 0 3px var(--core)) drop-shadow(0 0 7px var(--lit))}
 }
 .dvoff .lstack.paid203 .esy path{animation:none}
 .dvoff .lstack .c.ld{transition:none}
@@ -716,7 +716,7 @@ body:has(#ov[style*="flex"] .zc) #tu{visibility:hidden}
 body:has(#pv[style*="block"],#home[style*="flex"],#ov[style*="flex"],#gh,#arw) .trace203{visibility:hidden}
 .trace203 .finger203{animation:pointHand203 2.3s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
 @keyframes pointHand203{0%,95%,100%{opacity:0}12%,72%{opacity:.98}18%,28%{transform:translate(0,0) scale(.9)}72%,95%{transform:translate(var(--gx),var(--gy))}}
-.spark203{inset:auto;width:12px;height:12px;border-radius:50%;background:#fffcef;box-shadow:0 0 4px 2px white,0 0 9px 5px var(--tint),0 0 18px 8px var(--tint);z-index:75}
+.spark203{inset:auto;width:12px;height:12px;border-radius:50%;background:radial-gradient(white 10%,var(--tint) 62%);box-shadow:0 0 7px 4px var(--tint),0 0 22px 9px var(--tint);z-index:75}
 .dvoff .trace203 .finger203{animation:none}.dvoff .spark203{display:none}
 #tu.reading{top:50%!important;bottom:auto!important;transform:translateY(-50%)!important;max-height:95dvh;overflow:auto;background:#18243b;text-align:center;box-shadow:0 0 0 200vmax #060b19c9;max-width:390px}
 #tu.reading .zc{width:clamp(170px,33dvh,230px);margin:18px auto 23px;text-align:center}
@@ -913,6 +913,9 @@ html:not(.dvoff) #eh.hit .face210{animation:recoil210 .48s ease-out}
 @media(max-width:440px){#foot #side:has(button:nth-child(2)){flex-direction:column;gap:1px}#foot #side:has(button:nth-child(2)) button{padding:3px 6px;min-height:25px}#eh .meter i,#ph .meter i{display:none}}
 @media(max-width:360px){#foot,#eh{gap:2px}#foot #side button{max-width:80px;padding:4px;font-size:11px}#ph .meter,#eh .meter{font-size:10px}}
 
+ .c .bx,.zc .ztx{position:relative}
+.bx,.ztx,.note213{isolation:isolate}
+.elementMark{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;fill:none;stroke:currentColor;stroke-width:7;stroke-linejoin:round;stroke-linecap:round;opacity:.21}
 .c.pel213,.zc.pel213{border-color:#b58742!important;border-width:1px!important}
 .full213{position:absolute;inset:0;overflow:hidden;border-radius:inherit;pointer-events:none;container-type:inline-size;background:#10212c center/cover no-repeat;color:#fff4d2;text-shadow:0 1px 3px #000;text-align:center}
 .full213 .pic213{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;mask-image:linear-gradient(transparent 15%,black 24% 76%,transparent 85%)}
@@ -933,7 +936,7 @@ html:not(.dvoff) #eh.hit .face210{animation:recoil210 .48s ease-out}
 #prospector215.enter{animation:pro215 1.65s both}
 @keyframes pro215{0%,100%{opacity:0;transform:translateY(8px)}16%,78%{opacity:1;transform:none}}
 </style></head><body><div id="amb1" class="amb"></div><div id="amb0" class="amb"></div>
-<div id="vr" style="position:fixed;left:4px;bottom:1px;font-size:8px;color:#8a93a5;z-index:1;pointer-events:none">v215</div><div id="top"><button class="g" data-a="pause" id="mb"></button><div id="xp"></div></div>
+<div id="vr" style="position:fixed;left:4px;bottom:1px;font-size:8px;color:#8a93a5;z-index:1;pointer-events:none">v216</div><div id="top"><button class="g" data-a="pause" id="mb"></button><div id="xp"></div></div>
 <div id="eh" class="hero" data-k="eh"></div>
 <div id="board"><div id="el" class="ln"></div>
 <div id="eb" class="row"></div>
@@ -958,7 +961,7 @@ html:not(.dvoff) #eh.hit .face210{animation:recoil210 .48s ease-out}
    <button id="play204">Jouer</button>
    <button id="account204">Retrouver ma progression</button>
   </div>
-  <small>v215</small>
+  <small>v216</small>
  </div>
 </dialog>
 <script>
@@ -1176,7 +1179,8 @@ function spendEnergy(l){
  if(!l.t)energyFlashes.set(l,null);
  l.t=true;
 }
-const SPEND_MS=1100;
+const SPEND_MS=2000;
+const spendTint={feu:"#ff4810",terre:"#ffad12",eau:"#008aff",air:"#23ffee"};
 function settleEnergy(){
  document.querySelectorAll(".lstack.paid203").forEach(stack=>{
   const colors=stack.dataset.lit.split(" ");
@@ -1205,7 +1209,7 @@ function spentStyle(p,stack){
  const colors=[...ages.keys()];
 
  const times=colors.map(e=>"data-until"+e+"='"+(now+SPEND_MS-ages.get(e))+"'").join(" ");
- return " paid203' data-lit='"+colors.join(" ")+"' "+times+" style='--spent-delay:-"+Math.min(...ages.values())+"ms'";
+ return " paid203' data-lit='"+colors.join(" ")+"' "+times+" style='--spend-time:"+SPEND_MS+"ms;"+colors.map(e=>"--delay-"+e+":-"+ages.get(e)+"ms").join(";")+"'";
 
 }
 const lh=(p,pi)=>{const U=[];p.lands.forEach((l,ix)=>{if(l.g){const m=p.lands.filter(x=>x.g==l.g);if(m[0]!==l)return;U.push({ix,k:"d:"+m.map(x=>x.el).sort().join("+"),f:m.some(x=>!x.t)?1:0,ixs:m.map(x=>p.lands.indexOf(x))})}else U.push({ix,k:"s:"+l.el,f:l.t?0:1,ixs:[ix]})});
@@ -1426,7 +1430,7 @@ function tutorialArrow(st){
 function energyTransfer(side,creature){
  const match=G;
  const sources=[];
- match.p[side].lands.forEach((l,i)=>{if(l.t&&energyFlashes.get(l)===null)sources.push([i,EL[l.el][2]])});
+ match.p[side].lands.forEach((l,i)=>{if(l.t&&energyFlashes.get(l)===null)sources.push([i,spendTint[l.el]||EL[l.el][2]])});
  if(!sources.length||!motion204())return;
  requestAnimationFrame(()=>{
   if(G!==match||G.over||$("home").style.display==="flex")return;
@@ -1445,7 +1449,7 @@ function energyTransfer(side,creature){
     if(match!==G||match.over||$("home").style.display==="flex"){node.remove();return}
     const target=dest.isConnected?dest:document.querySelector('[data-k="'+(side?"e":"b")+creature.id+'"]');
     if(!target){node.remove();return}
-    const t=Math.max(0,Math.min(1,(now-started)/440)),u=t*t*(3-2*t);
+    const t=Math.max(0,Math.min(1,(now-started)/900)),u=t*t*(3-2*t);
     const r=target.getBoundingClientRect(),arc=Math.sin(Math.PI*u)*(idx%2?1:-1)*26;
     node.style.transform="translate("+((r.left+r.width/2-x)*u+arc)+"px,"+(r.top+r.height/2-y)*u+"px) scale("+(.4+Math.sin(Math.PI*t)*.65)+")";
     node.style.opacity=String(Math.min(1,t*7,(1-t)*9));
@@ -2423,6 +2427,8 @@ const mini=c=>c.mo=="c"?{name:c.name,els:[],neu:1,ic:c.ic,mo:1,sx:c.short,a:c.a,
 const RN=["Commune","Intermédiaire","Rare","Épique","Légendaire"],RC=["#b0703a","#b8bec8","#e2b33c","#a855f7","#ff5a1f"];
 const slug=n=>String(n).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
 const portraits210=Object.fromEntries(["de-feu","de-terre","d-air","d-eau"].map(e=>{const k="petit-elementaire-"+e;return [k,k+".jpg?v=210"]}));
+portraits210["petit-esprit"]="petit-esprit-216.webp";
+portraits210["petit-esprit-de-l-eau"]="petit-esprit-eau-216.webp";
 let ART={...portraits210};
 const RARN={"Flammèche":0,"Petit élémentaire de feu":0,"Esprit du feu":1,"Élémentaire de feu":1,"Colosse de flammes":2,"Fournaise":0,"Boule de feu":1,"Braises du savoir":1,"Pluie de feu":2,"Incendie":4,
 "Écume":0,"Petit élémentaire d’eau":0,"Esprit de l’eau":1,"Élémentaire d’eau":1,"Colosse des abysses":2,"Pluie fine":0,"Source de vie":1,"Eaux claires":1,"Pluie":2,"Raz de marée":4,
@@ -2435,6 +2441,11 @@ Object.assign(ABSS0,{def:"Défenseur",cha:"Charge",ini:"Initiative d’attaque",
 const TPX={gel:"et gèle les survivants",vap:"et tu pioches 1 carte",mag:"et 2 dégâts au héros adverse",cha:"et tes créatures peuvent attaquer ce tour",veg:"et soigne 2 PV à tes créatures et à ton héros"};
 const ABS={etn:"Étincelle : à l’invocation, 1 dégât au héros adverse",res:"Ressac : à l’invocation, 1 dégât à une créature adverse, puis soigne 1 PV à une de tes créatures ou à ton héros",rac:"Racines : à l’invocation, +1 PV à une autre de tes créatures",raf:"Rafale : à l’invocation, la plus forte créature adverse ne peut pas bloquer ce tour",ave:"Aveuglement : à l’invocation, la plus forte créature adverse perd 2 attaque jusqu’à la fin de son prochain tour",rob:"Robuste : +1 PV",dgf:"À l’invocation : 2 dégâts à toutes les créatures adverses",dge:"À l’invocation : tu regagnes 5 PV et tes créatures sont soignées",dgt:"À l’invocation : +2 PV à tes autres créatures",dga:"Charge. À l’invocation : renvoie en main la plus forte créature adverse",dra:"Pioche 1 à l’invocation",gel:"Gèle la cible",vap:"Pioche 1",mag:"2 dégâts en rejoignant la défausse",cha:"Charge",veg:"Soigne 2",pro:"Gardien"};Object.assign(ABS,{def:"Défenseur : ne peut pas attaquer",cha:"Charge : peut attaquer le tour où elle arrive",ini:"Initiative d’attaque : quand elle attaque, elle frappe en premier ; si elle détruit son adversaire, elle ne subit aucun dégât",pie:"Piétinement : les dégâts en trop sur un bloqueur passent au héros adverse",reg:"Régénération : récupère tous ses PV à la fin de chaque tour",gel:"Gel : la créature qu’elle blesse est gelée et saute son prochain tour",cam:"Camouflage : ne peut pas être bloquée",elc:"Éclair : à l’invocation, 1 dégât à une créature adverse",mag:"Éruption : quand elle rejoint la défausse, 3 dégâts au héros adverse",bcl:"Bouclier : ignore les premiers dégâts qu’elle reçoit",vdv:"Vol de vie : les dégâts qu’elle inflige soignent ton héros",vol:"Vol : ne peut être bloquée que par une créature qui vole ou qui a Portée",tox:"Toxique : toute créature qu’elle blesse meurt",por:"Portée : peut bloquer les créatures qui volent"});
 
+function markedText(els,txt){
+ const paths=[...new Set(els)].filter(e=>ENS[e]);
+ if(!txt||!paths.length)return txt;
+ return "<svg class='elementMark' aria-hidden='true' viewBox='0 0 100 100'>"+paths.map(e=>"<path d='"+ENS[e]+"'/>").join("")+"</svg>"+txt
+}
 function pel213(c){
  return c.a!=null&&!c.sp&&!c.land&&({'petit-elementaire-de-feu':'feu','petit-elementaire-d-air':'air','petit-elementaire-d-eau':'eau','petit-elementaire-de-terre':'terre'})[slug(c.name)]
 }
@@ -2446,7 +2457,7 @@ function face213(c,e,small,txt){
   if(fire)body+="<div class='foot213'></div>";
   body+="<div class='disc213 atk213'>"+c.a+"</div><div class='kind213'>Créature — "+EL[e][0]+"</div><div class='disc213 hp213'>"+c.h+"</div>"
  }
- if(txt)body+="<div class='note213'>"+txt.replace(/^(<br>)+/,"")+"</div>";
+ if(txt)body+="<div class='note213'>"+markedText([e],txt.replace(/^(<br>)+/,""))+"</div>";
  return "<div class='full213' role='img' aria-label='"+label+"' style='background-image:url(art/"+src+");"+(fire?"background-size:100% 100%":"")+"'>"+body+"</div>"
 }
 function cardH(c,k,cls,cost){let fx="",fl="";
@@ -2457,7 +2468,7 @@ function cardH(c,k,cls,cost){let fx="",fl="";
  const pel=pel213(c);
  if(pel)cls+=" pel213";
  return"<div class='c "+cls+fx+(c.land?" en"+(dblSt(els)?" dbl":""):"")+(!c.land&&!c.sp&&!String(txt).trim()?" nt":"")+" r"+r+"' data-k='"+k+"' style='--c:"+(c.land&&els.length==1&&els[0]=="feu"?"#e0281c":col(c))+";--r:"+RC[r]+";--d:"+(c.d||0)+"s"+(c.land?dblSt(els):"")+"'>" + (pel?face213(c,pel,true,txt)+(c.fz?"<span class='ab'>❄️</span>":""):"<div class='hd'>"+(cost?"<b class='cost'>"+cost+"</b>":"")+"<span class='n'>"+(tr(c.name).length>16?"<i class='sm'>"+tr(c.name)+"</i>":tr(c.name))+"</span></div>"+(c.fz?"<span class='ab'>❄️</span>":"")+
- "<div class='art'>"+(c.land?enSym(c.els&&c.els.length?c.els:[c.el]):"<i>"+ico(c)+"</i>")+(f?"<img class='im' src='art/"+f+"'"+(ARTP[f]?" style='object-position:"+ARTP[f]+"'":"")+" alt=''>":"")+"</div><div class='ty'>"+(c.neu?c.ic:elIc(els))+" "+tr(ty)+"</div><div class='bx'>"+txt+"</div>"+
+ "<div class='art'>"+(c.land?enSym(c.els&&c.els.length?c.els:[c.el]):"<i>"+ico(c)+"</i>")+(f?"<img class='im' src='art/"+f+"'"+(ARTP[f]?" style='object-position:"+ARTP[f]+"'":"")+" alt=''>":"")+"</div><div class='ty'>"+(c.neu?c.ic:elIc(els))+" "+tr(ty)+"</div><div class='bx'>"+markedText(c.neu?[]:els.length?els:[c.el],txt)+"</div>"+
  (c.sp||c.land||(c.mo&&!c.ty)?"":(dm?"<span class='hpb'><b style='width:"+Math.max(8,Math.round(c.h/c.mh*100))+"%;background:"+(c.h/c.mh>.6?"var(--ok)":c.h/c.mh>.3?"#e0a030":"var(--bad)")+"'></b></span>":"")+"<b class='pt'><s class='pa"+(c.bln?" dm":"")+"'>"+c.a+"</s>/<s class='ph"+(dm?" dm":"")+"'>"+c.h+"</s></b>"))+(c.nob||c.bln||c.sh?"<span class='cst'>"+(c.sh?"🛡️":"")+(c.nob?"💨":"")+(c.bln?"🙈":"")+"</span>":"")+fl+"</div>"}
 function detail(k){if(k.slice(0,2)=="dk")return cardById(k.slice(2));if(k.slice(0,2)=="xd"&&G){const [sd,ix]=k.slice(2).split("_");return G.p[+sd].disc[+ix]||null}if(k.slice(0,2)=="cc")return cardById(k.slice(2));if(k[0]=="l"&&G){const q=k.slice(1).split("_");return landCard(G.p[+q[0]],+q[1])}if(!G)return null;const me=G.p[0],en=G.p[1];
  if(k[0]=="h")return me.hand[+k.slice(1)]||null;if(k[0]=="b")return me.board.find(x=>x.id==k.slice(1))||null;if(k[0]=="e"&&k!="eh")return en.board.find(x=>x.id==k.slice(1))||null;return null}
@@ -2475,7 +2486,7 @@ function zoom(k,pv,obj,asHtml){const c=obj||detail(k);if(!c)return;if(!pv&&!asHt
  if(c.fus)tx+="<br><small>"+tr("Naît de la fusion de 2 créatures de ta main ({0} + {1}) : attaque et PV = somme des deux − 1.",EL[els[0]][1],EL[els[1]][1])+"</small>";
  if(k&&k.slice(0,2)=="dk"&&lkOf(k.slice(2)))tx+="<br>🔒 "+tr("Se débloque au niveau {0} de cet élément.",lkOf(k.slice(2)));
  const co=c.pc?costTxt(c.pc):(isL||typeof c.id=="number"||(c.cost==null&&!c.cc))?"":costTxt(costOf(c)),f=ART[slug(c.name)],dm=c.mh&&c.h<c.mh;
- let h0="<div class='zc"+(fa?" fa":"")+(isL?(dblSt(els)?" dbl":" zen"):"")+"' style='--c:"+(isL&&els.length==1&&els[0]=="feu"?"#e0281c":colr)+";--r:"+(r>=4?RC[4]:"rgba(0,0,0,.45)")+(isL?dblSt(els):"")+"'>"+(co?"<b class='cost'>"+co+"</b>":"")+"<span class='zn'>"+tr(c.name)+"</span><span class='zart'>"+icon+(f?"<img src='art/"+f+"'"+(ARTP[f]?" style='object-position:"+ARTP[f]+"'":"")+" alt=''>":"")+"</span><span class='zty'>"+ty+(els.length?" · "+els.map(e=>EL[e][1]+" "+tr(EL[e][0])).join(" + "):"")+"</span>"+(fa&&!String(tx).replace(/^(<br>)+/,"").trim()?"":"<span class='ztx'>"+tx+"</span>")+(c.a!=null&&!isSp&&!(c.neu&&c.mo)?"<b class='ga'>"+c.a+"</b><b class='gh"+(dm?" dm":"")+"'>"+c.h+"</b>":"")+"</div><p class='bt'><button data-a='zclose'>"+tr("Fermer")+"</button></p>";const pel=pel213(c);
+ let h0="<div class='zc"+(fa?" fa":"")+(isL?(dblSt(els)?" dbl":" zen"):"")+"' style='--c:"+(isL&&els.length==1&&els[0]=="feu"?"#e0281c":colr)+";--r:"+(r>=4?RC[4]:"rgba(0,0,0,.45)")+(isL?dblSt(els):"")+"'>"+(co?"<b class='cost'>"+co+"</b>":"")+"<span class='zn'>"+tr(c.name)+"</span><span class='zart'>"+icon+(f?"<img src='art/"+f+"'"+(ARTP[f]?" style='object-position:"+ARTP[f]+"'":"")+" alt=''>":"")+"</span><span class='zty'>"+ty+(els.length?" · "+els.map(e=>EL[e][1]+" "+tr(EL[e][0])).join(" + "):"")+"</span>"+(fa&&!String(tx).replace(/^(<br>)+/,"").trim()?"":"<span class='ztx'>"+markedText(els,tx)+"</span>")+(c.a!=null&&!isSp&&!(c.neu&&c.mo)?"<b class='ga'>"+c.a+"</b><b class='gh"+(dm?" dm":"")+"'>"+c.h+"</b>":"")+"</div><p class='bt'><button data-a='zclose'>"+tr("Fermer")+"</button></p>";const pel=pel213(c);
  if(pel)h0="<div class='zc fa pel213' style='--c:"+colr+"'>"+face213(c,pel,false,tx)+"</div>"+h0.slice(h0.indexOf("<p class='bt'>"));
  if(asHtml)return h0.split("<p class='bt'>")[0];if(pv){$("pv").innerHTML=h0.slice(0,h0.indexOf("<p class='bt'>"));$("pv").style.display="block";return}$("ov").className="";$("ovb").innerHTML=h0;$("ov").style.display="flex"}
 function sideR(){if(!G)return;const me=G.p[0];
