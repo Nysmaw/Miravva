@@ -2319,6 +2319,14 @@ function refreshSettings209(a){
 function setTab(){return"<button class='g' data-a='back204'>← Écran de démarrage</button>"+animationSettings207()+"<div class='pn'><h3>"+tr("Nom du joueur")+"</h3><input id='pn' maxlength='16' value='"+esc((()=>{try{return localStorage.getItem("elpn")||""}catch(e){return""}})())+"' placeholder='"+esc(tr("Ton nom en partie"))+"'><p class='bt'><button data-a='nsave'>"+tr("Enregistrer")+"</button></p></div>"+accPanel()+helpSettings209()+"<div class='pn'><h3>"+tr("Progression")+"</h3>"+(H.reset?"<small>"+tr("Remettre le niveau à zéro ? Cette action est définitive.")+"</small><p class='bt'><button class='g' data-a='rno'>"+tr("Annuler")+"</button><button data-a='ryes'>"+tr("Réinitialiser")+"</button></p>":(dev202()?"<p class='bt'><button class='g' data-a='lv5'>"+nrgI()+" "+tr("Tout débloquer (test)")+"</button></p>":"")+"<p class='bt'><button class='g' data-a='rask'>"+tr("Réinitialiser la progression")+"</button></p>")+"</div>"}
 function pauseMenu(){checkpoint();$("ov").className="";$("ovb").innerHTML="<h2>"+tr("Menu")+"</h2>"+syncLabel()+"<small>"+(localError?"Reprise locale indisponible.":G.mini?"Entraînement temporaire.":"Reprise sur cet appareil au dernier point de sauvegarde.")+"</small><p class='bt'><button data-a='resume'>"+tr("Reprendre")+"</button></p><p class='bt'><button class='g' data-a='fightSettings'>⚙ Paramètres</button></p><p class='bt'><button class='g' data-a='home'>"+tr("Menu principal")+"</button></p><p class='bt'><button class='g' data-a='regles2'>"+tr("Comment jouer")+"</button></p><p class='bt'><button class='g' data-a='quit'>"+tr("Abandonner")+"</button></p>";$("ov").style.display="flex"}
 function quitMenu(){$("ovb").innerHTML="<h2>"+tr("Abandonner ?")+"</h2><p>"+tr("La partie compte comme une défaite, sans XP.")+"</p><p class='bt'><button class='g' data-a='pause'>"+tr("Annuler")+"</button><button data-a='quit2'>"+tr("Abandonner")+"</button></p>"}
+function heroMaxHP(p){
+ // Les anciennes sauvegardes ne stockaient pas les PV de départ.
+ const base=p.lifeStart??(p===G.p[0]?20:G.mini?2:G.intro===3?3:G.map?enemyHP207(G.map.e,G.map.i):20);
+ return Math.max(1,base,p.hp);
+}
+function healHero(p,amount){
+ p.hp=Math.min(heroMaxHP(p),p.hp+amount);
+}
 const newP=(els,cnt)=>({hp:20,lifeStart:20,els,lands:[],landDone:false,deck:mkDeck(els,cnt),hand:[],board:[],disc:[],hsz:7});
 const avail=(p,e)=>p.lands.filter(l=>l.el==e&&!l.t).length;
 const canPay=(p,c)=>{const free=p.lands.filter(l=>!l.t);for(const e in c){if(e!="any"&&free.filter(l=>l.el==e).length<c[e])return false}return free.length>=Object.keys(c).reduce((s,e)=>s+c[e],0)};
@@ -2350,9 +2358,9 @@ function summon(i,c){
  if(i===1&&G.discovery&&c.src?.some(x=>x.cid===G.discovery))delete G.discovery;const p=G.p[i],o=G.p[1-i];p.board.push(c);energyTransfer(i,c);
  const dg=c.dg||c.ab;
  if(dg=="dgf"){o.board.forEach(x=>x.h-=2);cleanup()}
- if(dg=="dge"){p.hp=Math.min(20,p.hp+5);p.board.forEach(x=>x.h=x.mh)}
+ if(dg=="dge"){healHero(p,5);p.board.forEach(x=>x.h=x.mh)}
  if(dg=="dgt")p.board.forEach(x=>{if(x!==c){x.h+=2;x.mh+=2}})
- if(dg=="dga"){c.can=true;const t=o.board.slice().sort((a,b)=>(b.a+b.h)-(a.a+a.h))[0];if(t){o.board=o.board.filter(x=>x!==t);(t.src||[]).forEach(z=>{if(o.hand.length<8)o.hand.push(z)})}}if((c.ab=="cha"||c.kw=="cha")&&!c.def)c.can=true;c.resting=!c.can&&!c.def;if(c.ab=="elc"){const ek=o.board.map(x=>(i?"b":"e")+x.id);if(ek.length==1||(i==1&&ek.length))zap(i,ek[i==1?resBest(i,ek):0]);else if(ek.length>1){G.stg={ab:"elc",id:c.id,ks:ek};G.note=null}}if(c.ab=="vap"||c.ab=="dra")draw(i);if(c.ab=="veg")p.hp=Math.min(20,p.hp+2);
+ if(dg=="dga"){c.can=true;const t=o.board.slice().sort((a,b)=>(b.a+b.h)-(a.a+a.h))[0];if(t){o.board=o.board.filter(x=>x!==t);(t.src||[]).forEach(z=>{if(o.hand.length<8)o.hand.push(z)})}}if((c.ab=="cha"||c.kw=="cha")&&!c.def)c.can=true;c.resting=!c.can&&!c.def;if(c.ab=="elc"){const ek=o.board.map(x=>(i?"b":"e")+x.id);if(ek.length==1||(i==1&&ek.length))zap(i,ek[i==1?resBest(i,ek):0]);else if(ek.length>1){G.stg={ab:"elc",id:c.id,ks:ek};G.note=null}}if(c.ab=="vap"||c.ab=="dra")draw(i);if(c.ab=="veg")healHero(p,2);
  if(c.ab=="etn"){o.hp-=1;G.note=tr(i?"Étincelle : 1 dégât à ton héros.":"Étincelle : 1 dégât au héros adverse.");check()}
  if(c.ab=="raf"||c.ab=="ave"){const t=o.board.slice().sort((a,b)=>c.ab=="ave"?b.a-a.a||b.h-a.h:(b.a+b.h)-(a.a+a.h))[0];if(t){if(c.ab=="raf"){t.nob=1;G.note=tr(i?"Rafale : {0} ne pourra pas bloquer pendant ce tour adverse.":"Rafale : {0} ne pourra pas bloquer ce tour.",tr(t.name))}else{const d=Math.min(2,t.a);t.a-=d;t.bln=(t.bln||0)+d;G.note=tr("Aveuglement : {0} perd {1} attaque jusqu’à la fin de son prochain tour.",tr(t.name),d)}}}
  if(c.ab=="res"){const ek=o.board.map(x=>(i?"b":"e")+x.id);if(!ek.length)resHeal(i,c);else if(i==1||ek.length==1){resDmg(i,ek[i==1?resBest(i,ek):0]);const n1=G.note;resHeal(i,c);G.note=[n1,G.note].filter(Boolean).join(" ")}else{G.stg={ab:"resd",id:c.id,ks:ek,c};G.note=null}}
@@ -2361,9 +2369,9 @@ function resHeal(i,c){G.note=null;const ks=efxT(i,c);if(ks.length==1||(i==1&&ks.
 function zap(i,k){const o=G.p[1-i],x=o.board.find(z=>z.id==+k.slice(1));if(!x)return;x.h-=1;G.note=tr("Éclair : {0} subit 1 dégât.",tr(x.name));cleanup();check()}
 function resDmg(i,k){const o=G.p[1-i],x=o.board.find(z=>z.id==+k.slice(1));if(!x)return;x.h-=1;G.note=tr("Ressac : {0} subit 1 dégât.",tr(x.name));cleanup();check()}
 function resBest(i,ks){const o=G.p[1-i],sc=k=>{const x=o.board.find(z=>z.id==+k.slice(1));return !x?-1:x.h<=1?100+x.a:x.a};let b=0;ks.forEach((k,j)=>{if(sc(k)>sc(ks[b]))b=j});return b}
-function efxT(i,c){const p=G.p[i],pk=i?"e":"b";if(c.ab=="res"){const ks=p.board.filter(x=>x!==c&&x.h<x.mh).map(x=>pk+x.id);if(p.hp<20)ks.push(i?"eh":"ph");return ks}return p.board.filter(x=>x!==c).map(x=>pk+x.id)}
-function efxBest(i,ab,ks){const p=G.p[i],sc=k=>{if(k=="eh"||k=="ph")return 20-p.hp;const x=p.board.find(z=>z.id==+k.slice(1));return x?(ab=="res"?x.mh-x.h:x.a+x.h):-1};let b=0;ks.forEach((k,j)=>{if(sc(k)>sc(ks[b]))b=j});return b}
-function efxDo(i,ab,k){const p=G.p[i];if(k=="eh"||k=="ph"){p.hp=Math.min(20,p.hp+1);G.note=tr("Ressac : ton héros regagne 1 PV.");if(i)G.note=tr("Ressac : le héros adverse regagne 1 PV.");return}const x=p.board.find(z=>z.id==+k.slice(1));if(!x)return;if(ab=="eini"){x.tini=1;G.note=tr("⚡ {0} gagne Initiative ce tour.",tr(x.name));return}if(ab=="res"){x.h=Math.min(x.mh,x.h+1);G.note=tr("Ressac : {0} récupère 1 PV.",tr(x.name))}else{x.h+=1;x.mh+=1;G.note=tr("Racines : {0} gagne +1 PV.",tr(x.name))}}
+function efxT(i,c){const p=G.p[i],pk=i?"e":"b";if(c.ab=="res"){const ks=p.board.filter(x=>x!==c&&x.h<x.mh).map(x=>pk+x.id);if(p.hp<heroMaxHP(p))ks.push(i?"eh":"ph");return ks}return p.board.filter(x=>x!==c).map(x=>pk+x.id)}
+function efxBest(i,ab,ks){const p=G.p[i],sc=k=>{if(k=="eh"||k=="ph")return heroMaxHP(p)-p.hp;const x=p.board.find(z=>z.id==+k.slice(1));return x?(ab=="res"?x.mh-x.h:x.a+x.h):-1};let b=0;ks.forEach((k,j)=>{if(sc(k)>sc(ks[b]))b=j});return b}
+function efxDo(i,ab,k){const p=G.p[i];if(k=="eh"||k=="ph"){healHero(p,1);G.note=tr("Ressac : ton héros regagne 1 PV.");if(i)G.note=tr("Ressac : le héros adverse regagne 1 PV.");return}const x=p.board.find(z=>z.id==+k.slice(1));if(!x)return;if(ab=="eini"){x.tini=1;G.note=tr("⚡ {0} gagne Initiative ce tour.",tr(x.name));return}if(ab=="res"){x.h=Math.min(x.mh,x.h+1);G.note=tr("Ressac : {0} récupère 1 PV.",tr(x.name))}else{x.h+=1;x.mh+=1;G.note=tr("Racines : {0} gagne +1 PV.",tr(x.name))}}
 function mkC(name,els,a,h,ab,src,pc){return{id:uid++,name,els,a,h,mh:h,can:false,fz:false,ab,src,fx:"fxin",lh:h,pc}}
 function play(i,ix){if(i==0&&!lessonCard(ix))return false;const p=G.p[i],c=p.hand[ix];if(!c||c.land||c.sp||!canPayC(p,c)||p.board.length>=5)return false;if(c.mo){const al=(i==0&&G.pp)?G.pp:allocM(p,c.cost);G.pp=null;const t=affordableForm(p,c,al);if(!t)return false;p.hand.splice(ix,1);payAl(p,al);summon(i,morphC(c,t,al));return true}p.hand.splice(ix,1);pay(p,costOf(c));summon(i,(m=>{if(c.dg)m.dg=c.dg;return m})(mkC(c.name,c.els||[c.el],c.a,c.h,c.ab||null,[c],costOf(c))));return true}
 function fprev(x,y){if(!x||!y||x.land||y.land||x.sp||y.sp||x.hyb||y.hyb||x.el==y.el)return null;const k=key(x.el,y.el),b=CB[k],cc={[x.el]:1,[y.el]:1};if(x.cost+y.cost>3)cc.any=x.cost+y.cost-3;return{name:FUSN[k],cc,a:x.a+y.a-1,h:x.h+y.h-1,ab:b[4],els:[x.el,y.el]}}
@@ -2497,8 +2505,8 @@ let HW=false;try{HW=localStorage.getItem("elhw")=="1"}catch(e){}
 function endAsk(){if(G?.intro||HW||!G||G.turn||G.over||G.p[0].hand.length<8||G.hwa)return false;G.hwa=1;$("ov").className="";$("ovb").innerHTML="<h2>✋ "+tr("Main pleine")+"</h2><p>"+tr("Tu as 8 cartes en main : la carte que tu piocheras au début de ton prochain tour ira directement à la défausse.")+"</p><p>"+tr("Joue ou recycle une carte avant de finir ton tour si tu peux.")+"</p><label class='ck'><input type='checkbox' id='hwx'> "+tr("Ne plus afficher ce message")+"</label><p class='bt'><button class='g' data-a='hwno'>"+tr("Revenir")+"</button><button data-a='hwok'>"+tr("Finir le tour")+"</button></p>";$("ov").style.display="flex";return true}
 let NW=false;try{NW=localStorage.getItem("elnw")=="1"}catch(e){}
 function tryAtk(c){const b=NW?null:risky(c);if(!b){doAtk(c);return}G.pa=c.id;G.att=null;$("ov").className="";$("ovb").innerHTML="<h2>⚠️ "+tr("Attaque risquée")+"</h2><p>"+tr("{0} peut bloquer {1} : ta créature rejoindrait la pile de défausse.",tr(b.name),tr(c.name))+"</p><p>"+tr("Tu peux aussi la garder pour défendre ton héros. À toi de choisir !")+"</p><p class='bt'><button class='g' data-a='atkno'>"+tr("Ne pas attaquer")+"</button><button data-a='atkok'>"+tr("Attaquer quand même")+"</button></p><p class='bt'><button class='g' data-a='atkoff'>"+tr("Ne plus me prévenir")+"</button></p>";$("ov").style.display="flex"}
-function onHit(src,own,tgt,h0){const dl=h0-Math.max(tgt.h,0);if(dl<=0)return;if(src.kw=="vdv")own.hp=Math.min(20,own.hp+dl);if(src.ab=="tox"&&tgt.h>0)tgt.h=0}
-function attack(i,c,t){c.can=false;if(i==0)G.atkd=true;const o=G.p[1-i];if(t=="hero"){o.hp-=c.a;if(c.kw=="vdv")G.p[i].hp=Math.min(20,G.p[i].hp+c.a);G.msg=tr(i?"{0} frappe ton héros : −{1} PV.":"{0} frappe le héros adverse : −{1} PV.",tr(c.name),c.a)}else{const d1=dmg(c,t),d2=dmg(t,c),h0=t.h,s0=t.sh,c0=c.h,ci=c.kw=="ini"||c.tini,ti=false;if(ci&&!ti){t.h-=d1;if(t.h>0)c.h-=d2}else if(ti&&!ci){c.h-=d2;if(c.h>0)t.h-=d1}else{t.h-=d1;c.h-=d2}onHit(c,G.p[i],t,h0);onHit(t,o,c,c0);if(c.kw=="pie"&&!s0&&t.h<=0&&d1>h0)o.hp-=d1-h0;if(G.intro&&!G.clash){G.firstDefence=!!i;G.clash=[[c0,c.h],[h0,t.h]];if(i)G.clash.reverse()}if(t.h<=0)G.kill=1;if(c.ab=="gel"&&t.h>0&&t.h<h0)t.fz=true;G.msg=tr("{0} ⚔ {1} ({2} dégâts{3}).",tr(c.name),tr(t.name),d1,d1>c.a?tr(", avantage élémentaire"):"")}cleanup()}
+function onHit(src,own,tgt,h0){const dl=h0-Math.max(tgt.h,0);if(dl<=0)return;if(src.kw=="vdv")healHero(own,dl);if(src.ab=="tox"&&tgt.h>0)tgt.h=0}
+function attack(i,c,t){c.can=false;if(i==0)G.atkd=true;const o=G.p[1-i];if(t=="hero"){o.hp-=c.a;if(c.kw=="vdv")healHero(G.p[i],c.a);G.msg=tr(i?"{0} frappe ton héros : −{1} PV.":"{0} frappe le héros adverse : −{1} PV.",tr(c.name),c.a)}else{const d1=dmg(c,t),d2=dmg(t,c),h0=t.h,s0=t.sh,c0=c.h,ci=c.kw=="ini"||c.tini,ti=false;if(ci&&!ti){t.h-=d1;if(t.h>0)c.h-=d2}else if(ti&&!ci){c.h-=d2;if(c.h>0)t.h-=d1}else{t.h-=d1;c.h-=d2}onHit(c,G.p[i],t,h0);onHit(t,o,c,c0);if(c.kw=="pie"&&!s0&&t.h<=0&&d1>h0)o.hp-=d1-h0;if(G.intro&&!G.clash){G.firstDefence=!!i;G.clash=[[c0,c.h],[h0,t.h]];if(i)G.clash.reverse()}if(t.h<=0)G.kill=1;if(c.ab=="gel"&&t.h>0&&t.h<h0)t.fz=true;G.msg=tr("{0} ⚔ {1} ({2} dégâts{3}).",tr(c.name),tr(t.name),d1,d1>c.a?tr(", avantage élémentaire"):"")}cleanup()}
 function fxR(){if(!G)return;const R=G.ret;G.ret=null;if(R){const el=document.querySelector('[data-k="'+R.k+'"]');if(el&&el.animate){el.style.zIndex=40;el.animate([{transform:R.tf},{transform:"none"}],{duration:Math.round(420*(SPD?.6:1)),easing:"cubic-bezier(.45,.05,.35,1)"}).onfinish=()=>{el.style.zIndex=""}}present219(G,el)}}
 function cleanup(){for(let i=0;i<2;i++){const p=G.p[i];p.board=p.board.filter(c=>{if(c.h>0)return true;if(c.ab=="mag")G.p[1-i].hp-=3;{const el=document.querySelector&&document.querySelector('[data-k="'+(i?"e":"b")+c.id+'"]');(G.gh=G.gh||[]).push({i,c,el:el&&el.cloneNode?el.cloneNode(true):null,rc:el&&el.getBoundingClientRect?el.getBoundingClientRect():null})}(c.src||[]).forEach(z=>p.disc.push(z));return false})}check()}
 // Réserver la place du titre même avec un nom long ou un écran bas.
@@ -2816,9 +2824,7 @@ const mixH=(a,b,p)=>{const h=x=>[1,3,5].map(i=>parseInt(x.substr(i,2),16)),A=h(a
 const DBS={"air+feu":["#fff27a","#ffb300"],"eau+terre":["#9be37a","#2f8f3a"]};
 function lifeBar225(i){
  const p=G.p[i],hp=Math.max(0,p.hp),old=Math.max(0,G.lhp?.[i]??hp);
- // Les anciennes sauvegardes ne stockaient pas les PV de départ.
- const base=p.lifeStart??(!i?20:G.mini?2:G.intro===3?3:G.map?enemyHP207(G.map.e,G.map.i):20);
- const max=Math.max(1,base,hp);
+ const max=heroMaxHP(p);
  p.lifeStart=max;
  const ratio=hp/max,shield=i===1&&G.discovery&&hp===1;
  const color=ratio<=.25?"#c32625":ratio<=.5?"#c4780c":"#22864a";
@@ -2851,7 +2857,7 @@ function aiBlock(c,t,lethal){const en=G.p[1],cand=en.board.filter(b=>canBlkA(b,c
  if(dmg(c,t)>=t.h){const k=surv.filter(b=>dmg(b,c)>=c.h);if(k.length)return best(k);return surv.length?best(surv):null}
  return null}
 function noUse(p,c){const o=G.p[p===G.p[0]?1:0],hurt=p.board.some(x=>x.h<x.mh);
- switch(c.id){case"sou":return!p.board.length&&p.hp>=20?"Tu n’as aucune créature en jeu.":"";case"ren":return!hurt&&p.hp>=20?"Rien à soigner : ni toi ni tes créatures n’êtes blessés.":"";case"plu":return hurt||(G.p[0]===p?G.p[1]:G.p[0]).board.length?"":"Aucune cible : pas de créature adverse ni d’allié blessé.";
+ switch(c.id){case"sou":return!p.board.length&&p.hp>=heroMaxHP(p)?"Tu n’as aucune créature en jeu.":"";case"ren":return!hurt&&p.hp>=heroMaxHP(p)?"Rien à soigner : ni toi ni tes créatures n’êtes blessés.":"";case"plu":return hurt||(G.p[0]===p?G.p[1]:G.p[0]).board.length?"":"Aucune cible : pas de créature adverse ni d’allié blessé.";
  case"car":case"fou":case"mur":case"tem":return p.board.length?"":"Tu n’as aucune créature en jeu.";
  case"nue":case"cou":case"cyc":case"tmp":case"gel":case"ebo":case"bou":case"eru":return o.board.length?"":"L’adversaire n’a aucune créature en jeu.";}return""}
 const drawTxt=n=>n>0?" "+tr(n>1?"Tu pioches {0} cartes.":"Tu pioches 1 carte.",n):"";
@@ -2869,9 +2875,9 @@ function eff(i,c,t){const me=G.p[i],o=G.p[1-i],hero=x=>x=="foe"?o:me;
  case"fou":t.a+=2;t.tb=(t.tb||0)+2;break;
  case"nue":o.board.forEach(x=>x.h-=2);break;
  case"plu":o.board.forEach(x=>x.h-=1);me.board.forEach(x=>x.h=Math.min(x.mh,x.h+1));break;
- case"sou":me.board.forEach(x=>{x.h+=2;x.mh+=2});me.hp=Math.min(20,me.hp+2);break;
+ case"sou":me.board.forEach(x=>{x.h+=2;x.mh+=2});healHero(me,2);break;
  case"mar":if(typeof t=="string")hero(t).hp-=3;else t.h-=3;break;
- case"tsu":o.board.forEach(x=>x.h-=4);me.board.forEach(x=>x.h=x.mh);me.hp=Math.min(20,me.hp+4);break;
+ case"tsu":o.board.forEach(x=>x.h-=4);me.board.forEach(x=>x.h=x.mh);healHero(me,4);break;
  case"inc":o.board.forEach(x=>x.h-=6);o.hp-=4;break;
  case"sei":{const X=1+me.lands.filter(l=>!l.t).length;me.lands.forEach(l=>spendEnergy(l));o.board.forEach(x=>x.h-=X);o.hp-=X;G.lx=X;break}
  case"cyc":{const bs=o.board;o.board=[];bs.forEach(t=>(t.src||[]).forEach(s=>{if(o.hand.length<8)o.hand.push(s);else o.disc.push(s)}));break}
@@ -2880,14 +2886,14 @@ function eff(i,c,t){const me=G.p[i],o=G.p[1-i],hero=x=>x=="foe"?o:me;
  case"mur":me.board.forEach(x=>{x.h+=2;x.mh+=2});break;
  case"ebo":t.h-=4;break;
  case"cou":o.board.forEach(x=>x.h-=1);break;
- case"svf":case"sve":case"svt":case"sva":draw(i);me.hp=Math.min(20,me.hp+2);break;
+ case"svf":case"sve":case"svt":case"sva":draw(i);healHero(me,2);break;
  case"bou":o.board=o.board.filter(x=>x!==t);(t.src||[]).forEach(s=>{if(o.hand.length<8)o.hand.push(s)});break;
  case"ven":if(typeof t=="string")hero(t).hp-=3;else t.h-=3;break;
  case"gel":o.board.forEach(x=>x.fz=true);break;
  case"bro":me.board.forEach(x=>x.h-=2);o.board.forEach(x=>x.h-=2);draw(i);break;
  case"eru":t.h-=5;o.hp-=2;break;
  case"ecl":{if(typeof t=="string")hero(t).hp-=3;else t.h-=3;const ks=me.board.filter(x=>x.h>0).map(x=>(i?"e":"b")+x.id);if(i==1){const b=me.board.filter(x=>x.h>0&&x.can).sort((a,b)=>b.a-a.a)[0];if(b)b.tini=1}else if(ks.length==1)efxDo(0,"eini",ks[0]);else if(ks.length>1){G.stg={ab:"eini",ks};G.note=null}break}
- case"ren":me.board.forEach(x=>x.h=Math.min(x.mh,x.h+4));me.hp=Math.min(20,me.hp+4);break;
+ case"ren":me.board.forEach(x=>x.h=Math.min(x.mh,x.h+4));healHero(me,4);break;
  case"tem":me.board.forEach(x=>{x.h+=3;x.mh+=3});break;
  case"cri":{if(i==0&&G.learn&&!G.gotN&&seenN(G)){const cd=cardById(G.learn);G.gotN=1;if(me.hand.length<8){(G.dq=G.dq||[]).push(cd);(G.dh=G.dh||new Set()).add(cd);me.hand.push(cd)}break}const ix=me.deck.findIndex(x=>!x.land&&!x.sp&&x.cost<=2);if(ix>=0){const cd=me.deck.splice(ix,1)[0];if(me.hand.length<8){if(i==0){(G.dq=G.dq||[]).push(cd);(G.dh=G.dh||new Set()).add(cd)}me.hand.push(cd)}}break}
  case"sag":draw(i);draw(i);break;
