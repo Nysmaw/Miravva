@@ -1036,7 +1036,7 @@ html:not(.dvoff) #eh.hit .face210{animation:recoil210 .48s ease-out}
 .pulse227.eau{--offset:var(--delay-eau,0ms)}.pulse227.feu{--offset:var(--delay-feu,0ms)}
 .pulse227.air{--offset:var(--delay-air,0ms)}.pulse227.terre{--offset:var(--delay-terre,0ms)}
 </style></head><body><div id="amb1" class="amb"></div><div id="amb0" class="amb"></div>
-<div id="vr" style="position:fixed;left:4px;bottom:1px;font-size:8px;color:#8a93a5;z-index:1;pointer-events:none">v231</div><div id="top"><button class="g" data-a="pause" id="mb"></button><div id="xp"></div></div>
+<div id="vr" style="position:fixed;left:4px;bottom:1px;font-size:8px;color:#8a93a5;z-index:1;pointer-events:none">v236</div><div id="top"><button class="g" data-a="pause" id="mb"></button><div id="xp"></div></div>
 <div id="eh" class="hero" data-k="eh"></div>
 <div id="board"><div id="el" class="ln"></div>
 <div id="eb" class="row"></div>
@@ -1061,7 +1061,7 @@ html:not(.dvoff) #eh.hit .face210{animation:recoil210 .48s ease-out}
    <button id="play204">Jouer</button>
    <button id="account204">Retrouver ma progression</button>
   </div>
-  <small>v231</small>
+  <small>v236</small>
  </div>
 </dialog>
 <script>
@@ -1528,6 +1528,7 @@ function tutorialArrow(st){
  },340);
 }
 // Une trajectoire par énergie réellement payée. Les effets ne modifient pas le combat.
+function manaTiming236(index){return {delay:620+index*55,flight:800}}
 function energyTransfer(side,creature,locate,paid){
  const match=G,sources=[];
  if(paid)sources.push(...paid);else match.p[side].lands.forEach((l,i)=>{if(l.t&&energyFlashes.get(l)===null)sources.push([i,l.el])});
@@ -1545,11 +1546,11 @@ function energyTransfer(side,creature,locate,paid){
    canvas.setAttribute("aria-hidden","true");canvas.className="mana227";canvas.style.zIndex=locate?121:75;
    const ctx=canvas.getContext("2d");if(!ctx)return;
    document.body.appendChild(canvas);
-   const ratio=Math.min(2,window.devicePixelRatio||1),offset=idx*55;
+   const ratio=Math.min(2,window.devicePixelRatio||1),{delay,flight}=manaTiming236(idx);
    function step(now){
     const target=find();
     if(match!==G||match.over||!target||!motion204()||$("home").style.display==="flex"){canvas.remove();return}
-    const elapsed=now-startTime-620-offset;
+    const elapsed=now-startTime-delay;
     if(elapsed<0){requestAnimationFrame(step);return}
     const w=innerWidth,h=innerHeight;
     if(canvas.width!==Math.round(w*ratio)||canvas.height!==Math.round(h*ratio)){
@@ -1558,7 +1559,7 @@ function energyTransfer(side,creature,locate,paid){
     ctx.clearRect(0,0,w,h);
     const r=target.getBoundingClientRect(),edge=side?r.top:r.bottom,dir=side?1:-1;
     const end=r.left+r.width*(idx+1)/(sources.length+1),mid=r.left+r.width/2;
-    const travel=elapsed/920,run=(elapsed-920)/860;
+    const travel=elapsed/flight,run=(elapsed-flight)/860;
     ctx.lineJoin=ctx.lineCap="round";
     function stroke(color=tint){
      ctx.shadowColor=color;ctx.shadowBlur=9*ratio;ctx.strokeStyle=color;ctx.lineWidth=4;ctx.stroke();
@@ -1591,7 +1592,7 @@ function energyTransfer(side,creature,locate,paid){
      }
     }
     // One fast orbit after the last pair of branches meets.
-    const last=idx===sources.length-1,lap=(elapsed-920-860)/420;
+    const last=idx===sources.length-1,lap=(elapsed-flight-860)/420;
     if(last&&lap>=0){
      const a=r.left,b=r.right,u=edge+dir*r.height,v=edge;
      const radius=Math.min(8,r.width/5,r.height/5),k=radius*.29;
@@ -2311,7 +2312,7 @@ const ICO={eau:p=>"<path d='M50,8 C64,30 80,46 80,64 A30,30 0 0 1 20,64 C20,46 3
 const nrgI=()=>"<svg class='ico' viewBox='0 0 100 100'><path d='M50,4 C54,40 60,46 96,50 C60,54 54,60 50,96 C46,60 40,54 4,50 C40,46 46,40 50,4Z' fill='#ffd23d'/><path d='M50,4 C54,40 60,46 96,50 H50Z M50,96 C46,60 40,54 4,50 H50Z' fill='#ffb300'/></svg>";
 const unkI=els=>{const o=[...new Set(els)].sort((x,y)=>DBO.indexOf(x)-DBO.indexOf(y)),k=[...o].sort().join("+"),S=o.length>1?DBS[k]||[DBK[o[0]],DBK[o[1]]]:[LZC[o[0]],LZC[o[0]]],id="uk"+(ICU++);return"<svg class='ico' viewBox='0 0 100 100'><defs><linearGradient id='"+id+"' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='"+S[0]+"'/><stop offset='1' stop-color='"+S[1]+"'/></linearGradient></defs>"+o.map(e=>"<path d='"+ENS[e]+"' fill='none' stroke='url(#"+id+")' stroke-width='9' stroke-linejoin='round' stroke-linecap='round'/>").join("")+"</svg>"};
 const elI=e=>SV.ord.includes(e)?icoS(e):unkI([e]);
-const ARTP={"prospecteur-228.webp":"65% 72%","esprit-de-la-terre.jpg":"50% 14%","esprit-de-l-air.jpg":"50% 15%"};
+const ARTP={"elementaire-feu-234.webp":"50% 40%","petit-elementaire-232.webp":"50% 34%","prospecteur-228.webp":"65% 72%","esprit-de-la-terre.jpg":"50% 14%","esprit-de-l-air.jpg":"50% 15%"};
 const icoS=k=>ICO[k]?"<svg class='ico' viewBox='0 0 100 100'>"+ICO[k]("ic"+(ICU++))+"</svg>":(EL[k]?EL[k][1]:TYP[k]?TYP[k].em:"");
 let LZX=1,LZO=0;const lzArcs=()=>{const R=36,pr=[["eau","feu"],["feu","air"],["air","terre"],["terre","eau"]];return LZO==2?"<circle cx='50' cy='50' r='36' fill='none' stroke='#b9bec8' stroke-width='1.6'/>":"<defs>"+pr.map(([a,b],i)=>"<linearGradient id='lza"+i+"' gradientUnits='userSpaceOnUse' x1='"+LZP[a][0]+"' y1='"+LZP[a][1]+"' x2='"+LZP[b][0]+"' y2='"+LZP[b][1]+"'><stop offset='0' stop-color='"+LZC[a]+"'/><stop offset='1' stop-color='"+LZC[b]+"'/></linearGradient>").join("")+"</defs>"+pr.map(([a,b],i)=>"<path d='M"+LZP[a][0]+","+LZP[a][1]+" A"+R+","+R+" 0 0 1 "+LZP[b][0]+","+LZP[b][1]+"' fill='none' stroke='url(#lza"+i+")' stroke-width='1.8' stroke-linecap='round'/>").join("")};
 const lzLines=()=>{if(LZO)return lzArcs()+lzL0();return lzL0()},lzL0=()=>{const pr=[["eau","feu"],["feu","air"],["air","terre"],["terre","eau"]].concat(LZX?[["eau","air"],["terre","feu"]]:[]);return"<defs>"+pr.map(([a,b],i)=>"<linearGradient id='lzg"+i+"' gradientUnits='userSpaceOnUse' x1='"+LZP[a][0]+"' y1='"+LZP[a][1]+"' x2='"+LZP[b][0]+"' y2='"+LZP[b][1]+"'><stop offset='0' stop-color='"+LZC[a]+"'/><stop offset='1' stop-color='"+LZC[b]+"'/></linearGradient>").join("")+"</defs>"+pr.map(([a,b],i)=>"<line x1='"+LZP[a][0]+"' y1='"+LZP[a][1]+"' x2='"+LZP[b][0]+"' y2='"+LZP[b][1]+"' stroke='url(#lzg"+i+")' stroke-width='"+(i>3?1.8:2.4)+"' stroke-linecap='round'/>").join("")};
@@ -2471,7 +2472,7 @@ async function charge230(i,find,receipt){
  if(!spent.length)return;
  if(motion204())energyTransfer(i,null,find,spent);
  refresh230();
- if(motion204())await sleep(1540+55*(spent.length-1))
+ if(motion204()){const {delay,flight}=manaTiming236(spent.length-1);await sleep(delay+flight)}
 }
 async function reveal230(i,el,face,els){
  if(!el||!els.length)return;
@@ -2542,6 +2543,8 @@ async function spellCharge230(i,c,el){
  const q=payment230(i,c,c.mo?(!i&&g.pp)||allocM(p,c.cost):null);
  paid230.set(c,q);
  if(!q.spent.length)return;
+ const art232=ART[slug(spellName230(c,q))];
+ if(art232&&typeof Image==="function")new Image().src="art/"+art232;
  await charge230(i,()=>el.isConnected?el:null,q);
  if(G!==g||g.over)return;
  const view={...mini(c),name:spellName230(c,q),neu:false,els:q.els,el:q.els[0]};
@@ -2757,7 +2760,15 @@ Object.assign(portraits210,{
 Object.assign(portraits210,{"cristal-d-appel":"cristal219.webp","tourbillon":"tourbillon219.webp"});
 portraits210["prospecteur"]="prospecteur-228.webp";
 const PNM={feu:"Parchemin de feu",eau:"Parchemin des eaux",terre:"Parchemin de terre",air:"Parchemin de vent","air+eau":"Parchemin de glace","eau+feu":"Parchemin de vapeur","feu+terre":"Parchemin de lave","air+feu":"Parchemin de foudre","eau+terre":"Parchemin de bois","air+terre":"Parchemin de sable"};
-for(const n of ["Parchemin",...Object.values(PNM)])portraits210[slug(n)]=n===PNM.eau?"parchemin-eau-229.webp":"parchemin-230.webp";
+portraits210["petit-elementaire"]="petit-elementaire-232.webp";
+portraits210["elementaire-d-eau"]="elementaire-eau-233.webp";
+portraits210["elementaire-de-feu"]="elementaire-feu-234.webp";
+portraits210["elementaire-de-terre"]="elementaire-terre-235.webp";
+portraits210.parchemin="parchemin-230.webp";
+for(const [payment,name] of Object.entries(PNM)){
+ const theme=payment.includes("+")?slug(CB[payment][0]):payment;
+ portraits210[slug(name)]=theme==="eau"?"parchemin-eau-229.webp":"parchemin-"+theme+"-232.webp";
+}
 let ART={...portraits210};
 const RARN={"Flammèche":0,"Petit élémentaire de feu":0,"Esprit du feu":1,"Élémentaire de feu":1,"Colosse de flammes":2,"Fournaise":0,"Boule de feu":1,"Braises du savoir":1,"Pluie de feu":2,"Incendie":4,
 "Écume":0,"Petit élémentaire d’eau":0,"Esprit de l’eau":1,"Élémentaire d’eau":1,"Colosse des abysses":2,"Pluie fine":0,"Source de vie":1,"Eaux claires":1,"Pluie":2,"Raz de marée":4,
