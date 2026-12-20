@@ -601,20 +601,16 @@ body:has(#ov[style*="flex"] .zc) #tu{visibility:hidden}
 .lstack.paid203 .esy path[data-energy="terre"]{--lit:var(--lit-terre,none)}
 .lstack.paid203 .esy path[data-energy="feu"]{--lit:var(--lit-feu,none)}
 .lstack.paid203 .esy path[data-energy]{fill:var(--lit);stroke:#fff;filter:drop-shadow(0 0 4px var(--halo));stroke-width:9}
-@media(prefers-reduced-motion:no-preference){
- .lstack.paid203 .esy{animation:energyBeat206 .95s var(--spent-delay) ease-out both}
+html:not(.dvoff) .lstack.paid203 .esy{animation:energyBeat206 .95s var(--spent-delay) ease-out both}
  @keyframes energyBeat206{0%{transform:scale(.84)}24%{transform:scale(1.13)}65%,100%{transform:scale(1)}}
-}
-@media(prefers-reduced-motion:reduce){.lstack .c.ld{transition:none}}
+.dvoff .lstack .c.ld{transition:none}
 /* Une balise réservée au prochain duel du chemin actif. */
 .bmi .mn.next203{z-index:4;overflow:visible;outline:3px solid #fffbdb;border:3px solid #773909;background:radial-gradient(circle,#fff6ab,#ffc327 70%);animation:beacon203 1.65s ease-in-out infinite}
 .bmi .mn.next203:before{content:"";position:absolute;bottom:calc(100% + 10px);border:10px solid transparent;border-top:14px solid #ffcf39;border-bottom:0;filter:drop-shadow(0 2px 1px #512409);animation:point203 1.65s ease-in-out infinite;pointer-events:none}
 @keyframes point203{50%{transform:translateY(-6px)}}
 @keyframes beacon203{0%,100%{box-shadow:0 0 0 6px #b4640c,0 0 16px 9px #ffbd24bb}50%{box-shadow:0 0 0 7px #fa9700,0 0 0 13px #fff6a78c,0 0 24px 12px #ffbd24cc}}
-@media(prefers-reduced-motion:reduce){
- .bmi .mn.next203:before,.bmi .mn.next203{animation:none}
- .bmi .mn.next203{box-shadow:0 0 0 6px #b4640c,0 0 16px 9px #ffbd24bb}
-}
+.dvoff .bmi .mn.next203:before,.dvoff .bmi .mn.next203{animation:none}
+.dvoff .bmi .mn.next203{box-shadow:0 0 0 6px #b4640c,0 0 16px 9px #ffbd24bb}
 #rw{position:fixed;inset:0;z-index:400;display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;gap:8px;align-items:center;justify-items:center;overflow:hidden;padding:max(12px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom));background:radial-gradient(ellipse at 50% 45%,#152e4cfa,#050a16fa 75%);color:#ffdf91;font-family:Georgia,serif;text-align:center;isolation:isolate;touch-action:manipulation;cursor:pointer;animation:rwIn .26s ease-out}
 #rw>*{pointer-events:none}
 #rwt{font:bold clamp(19px,3.8vh,32px)/1.13 Georgia,serif;text-shadow:0 2px 6px #000}
@@ -682,7 +678,9 @@ body:has(#ov[style*="flex"] .zc) #tu{visibility:hidden}
 #rw.flying .rwDust{opacity:0;transition:opacity .2s}
 #rw.open:not(.quiet) #rwn{animation:rwTitle .48s .34s both}
 #rw:not(.quiet) #rwhint{animation:rwHint 1.5s ease-in-out infinite alternate}
-#rw.quiet #rwh:after{opacity:.52}
+#rw.quiet #rwh:after{opacity:.62}
+#rw.quiet.open .rwDust i{opacity:1;transform:translate(-50%,-50%)}
+#rw.quiet.open #rwc{box-shadow:0 0 25px var(--aura)}
 #rw.open:not(.quiet) #rwstage:before{content:"";position:absolute;width:min(64vw,32vh,282px);aspect-ratio:1;border:3px solid #fff4bd;border-radius:50%;box-shadow:0 0 16px 3px var(--aura),inset 0 0 10px #ffe0ac;animation:wave207 .86s .24s ease-out both}
 @keyframes wave207{0%{opacity:0;transform:scale(.7)}25%{opacity:.95}100%{opacity:0;transform:scale(2.35)}}
 #rw.flying:not(.quiet) #rwc:after{content:"✦";position:absolute;top:44%;left:-12%;color:#fff3bd;font-size:32px;text-shadow:-1em 1em #ffe693,1em 4em white,10em 2em #ffdc7f,7em -4em white;animation:tail207 .58s both}
@@ -716,7 +714,7 @@ body:has(#pv[style*="block"],#home[style*="flex"],#ov[style*="flex"],#gh,#arw) .
 .trace203 .finger203{animation:pointHand203 2.3s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
 @keyframes pointHand203{0%,95%,100%{opacity:0}12%,72%{opacity:.98}18%,28%{transform:translate(0,0) scale(.9)}72%,95%{transform:translate(var(--gx),var(--gy))}}
 .spark203{inset:auto;width:12px;height:12px;border-radius:50%;background:#fffcef;box-shadow:0 0 4px 2px white,0 0 9px 5px var(--tint),0 0 18px 8px var(--tint);z-index:75}
-@media(prefers-reduced-motion:reduce){.trace203 .finger203{animation:none}.spark203{display:none}}
+.dvoff .trace203 .finger203{animation:none}.dvoff .spark203{display:none}
 #tu.reading{top:50%!important;bottom:auto!important;transform:translateY(-50%)!important;max-height:95dvh;overflow:auto;background:#18243b;text-align:center;box-shadow:0 0 0 200vmax #060b19c9;max-width:390px}
 #tu.reading .zc{width:clamp(170px,33dvh,230px);margin:18px auto 23px;text-align:center}
 #tu.reading .zc span{display:block}#tu.reading .zc .zart{display:grid}
@@ -739,7 +737,7 @@ body:has(#pv[style*="block"],#home[style*="flex"],#ov[style*="flex"],#gh,#arw) .
 .damage203{background:#a62138;color:white;width:auto;font-size:22px;animation:loss203 1.2s forwards}
 @keyframes loss203{to{transform:translate(-50%,-125%);opacity:.2}}
 body:has(#pv[style*="block"],#ov[style*="flex"],#home[style*="flex"]) .tip203{display:none}
-@media(prefers-reduced-motion:reduce){.meter .spark,.spot203 .ehp,.awake203,.pulse203,.damage203{animation:none!important}}
+.dvoff .meter .spark,.dvoff .spot203 .ehp,.dvoff .awake203,.dvoff .pulse203,.dvoff .damage203{animation:none!important}
 #launch204{position:fixed;inset:0;border:0;margin:0;padding:0;width:100%;height:100%;height:100dvh;max-height:none;max-width:none;overflow:hidden;background:#041832;color:#fff4d8;z-index:2147483646;isolation:isolate;font-family:Georgia,serif;--safeT:env(safe-area-inset-top,0px);--safeB:env(safe-area-inset-bottom,0px)}
 #launch204[open]{display:flex;align-items:center;justify-content:center}
 #launch204::backdrop{background:#041832}
@@ -778,7 +776,7 @@ body:has(#pv[style*="block"],#ov[style*="flex"],#home[style*="flex"]) .tip203{di
  #play204{font-size:clamp(15px,3vw,23px)}
  #play204:before,#play204:after{content:none}
 }
-@media(prefers-reduced-motion:reduce){#launch204 *,#launch204 *:after{animation:none!important}}
+
 .dvoff #launch204 *,.dvoff #launch204 *:after{animation:none!important}
 #hand .c.lessonWait{opacity:.52}#side button:disabled{opacity:.38}
 /* Conserver le format, la main en éventail et la vue agrandie. */
@@ -792,10 +790,10 @@ body:has(#pv[style*="block"],#ov[style*="flex"],#home[style*="flex"]) .tip203{di
 #ov.fork206 #ovb .bt button{position:relative;line-height:1.25;padding:11px 9px;background:#334665;color:#fff}
 #ov.fork206 .trail206{display:inline-block;margin-right:8px}
 #ov.fork206 #ovb .bt small{margin-top:4px;font-weight:400;color:#fff4d5}
-@media(prefers-reduced-motion:no-preference){#ov.fork206 #ovb .sage203{animation:meet206 .45s ease-out both}}
+html:not(.dvoff) #ov.fork206 #ovb .sage203{animation:meet206 .45s ease-out both}
 @keyframes meet206{from{transform:translateY(10px) scale(.93);opacity:0}to{transform:none;opacity:1}}
 </style></head><body><div id="amb1" class="amb"></div><div id="amb0" class="amb"></div>
-<div id="vr" style="position:fixed;left:4px;bottom:1px;font-size:8px;color:#8a93a5;z-index:1;pointer-events:none">v207</div><div id="top"><button class="g" data-a="pause" id="mb"></button><div id="xp"></div></div>
+<div id="vr" style="position:fixed;left:4px;bottom:1px;font-size:8px;color:#8a93a5;z-index:1;pointer-events:none">v208</div><div id="top"><button class="g" data-a="pause" id="mb"></button><div id="xp"></div></div>
 <div id="eh" class="hero" data-k="eh"></div>
 <div id="board"><div id="el" class="ln"></div>
 <div id="eb" class="row"></div>
@@ -820,7 +818,7 @@ body:has(#pv[style*="block"],#ov[style*="flex"],#home[style*="flex"]) .tip203{di
    <button id="account204">Retrouver ma progression</button>
   </div>
   <button id="settings204" title="Paramètres" aria-label="Paramètres">⚙</button>
-  <small>v207</small>
+  <small>v208</small>
  </div>
 </dialog>
 <script>
@@ -1194,8 +1192,14 @@ TUS7=[["c2",(g,me,en)=>!g.turn&&g.mt==1,"eh","e","⚔️ Deuxième duel","Un deu
 TUS5[TUS5.length-1]];
 const TUS10=[["nen",(g,me,en)=>!g.turn&&en.lands.length&&!me.lands.length,"el","e","👀 Regarde !",(g,me,en)=>tr("Une énergie différente : {0} ! Essaie de l’invoquer, toi aussi !",EL[en.els[0]][1]+" "+elN0(en.els[0]))],
 ["nland",(g,me,en)=>!g.turn&&!me.lands.length&&!me.landDone&&me.hand.some(c=>c.land),"hand","e","⚡ Ta nouvelle énergie","Tu viens de la piocher ! Pose-la : elle te permettra d’invoquer les créatures de ce nouvel élément.","a",hL]];
+function firstSpell208(g){
+ const spell=cardById(g.eCast);
+ const action={ebo:"provoquer un <b>éboulement</b>",bdf:"lancer une <b>boule de feu</b>",mar:"créer un <b>tourbillon</b>",ven:"déclencher une <b>tornade</b>"}[spell.id];
+ const target=g.spellHero208?"ton héros":"ta créature";
+ return "L’ennemi vient de "+action+", ce qui a infligé "+(spell.id==="ebo"?4:3)+" dégâts à "+target+"."
+}
 const thirdSteps=[
- ["spell3",g=>!g.turn&&!!g.eCast,"eh","e","✨ Le premier sort",g=>"L’ennemi vient de lancer <b>"+tr(cardById(g.eCast).name)+"</b>. Remporte ce duel pour obtenir ce sort et l’essayer au duel suivant."],
+ ["spell3",g=>!g.turn&&!!g.eCast,"eh","e","✨ Le premier sort",g=>firstSpell208(g)+" Remporte ce duel pour obtenir ce sort et l’essayer au duel suivant."],
  ...[1,2,3,4,5].flatMap(n=>{
  const turn=g=>!g.turn&&g.mt===n&&!g.busy,id=n%2?"n:pel":"n:pes",steps=[];
  if(n<5)steps.push(
@@ -1369,6 +1373,8 @@ function targetAdvice(t){return ({ec:"Choisis une créature adverse.",ech:"Chois
 function idleAction(){
  const p=G.p[0],side=a=>"#side [data-a="+a+"]";
  if(G.stg?.ks?.length)return ['[data-k="'+G.stg.ks[0]+'"]',stgTxt()];
+ if(G.intro===4&&G.cast)return ["#eb .hlg","Touche l’Élémentaire 3/3 pour le cibler."];
+ if(G.intro===4&&G.allow===G.lsp)return [hC(G.lsp)(G,p),"Fais glisser ton sort sur l’Élémentaire 3/3."];
  if(G.cast){const t=p.hand[G.cast.idx]?.tg;return [t==="ech"?"#eh":t==="mch"?"#ph":t==="ec"?"#eb .tg":"#pb .rdy",targetAdvice(t)]}
  if(G.block){
  const b=G.block;if(!b.by)return ["#pb .rdy","Choisis une créature pour bloquer."];if(Object.keys(b.by).length)return [side("bok"),"Valide le blocage pour protéger ton héros."];
@@ -1391,7 +1397,9 @@ function hintTick(){
  if($("launch204").open===true||!G||G.over||guidanceOff()||document.hidden===true||G.mull||G.lgo||DRW||D||((G.turn||G.busy)&&!G.block)||$("home").style.display==="flex"||$("ov").style.display==="flex"||$("pv").style.display==="block"||($("tu").style.display==="block"&&!hintStep)){
  if(hintLevel)resetIdle();else idleSince=Date.now();return
  }
- const next=Math.min(3,Math.floor((Date.now()-idleSince)/10000));if(next<=hintLevel)return;
+ const later=G.map&&(G.map.i>=3||G.map.e!==SV.ord[0]);
+ const elapsed=Date.now()-idleSince;
+ const next=later?(elapsed>=15000?3:0):Math.min(3,Math.floor(elapsed/10000));if(next<=hintLevel)return;
  const [selector,msg]=idleAction(),el=selector&&document.querySelector(selector);if(!el||!el.getBoundingClientRect().width)return;
  el.classList.add("pulse203");
  if(next>=2&&hintLevel<2)tutorialArrow(hintStep&&["land","block"].includes(hintStep[8])||hintStep?.[2]==="hand"&&!G.cast?hintStep:[null,null,selector,null,null,null,"a",null,null,selector]);
@@ -1440,6 +1448,11 @@ function tut(){resetGuide();const bx=$("tu");document.querySelectorAll(".hl,.hlg
  if(st&&G.intro&&st[8]==="atk"&&G.decl?.size===me.board.filter(c=>c.can).length)st=st.map((v,i)=>i===2?"#side [data-a=dgo]":v);
  if(!st){bx.style.display="none";G.tcur=null;G.allow=null;markLesson();return}
  G.tcur=st[0];G.allow=st[6]=="a"?st[8]||null:null;markLesson();const h=/^[#.\[]/.test(st[2])?document.querySelector(st[2]):$(st[2]);if(h)h.classList.add("hl");if(st[7]){const z=st[7](G,me,en),ze=z&&document.querySelector(z);if(ze)ze.classList.add("hlg")}if(st[8]=="atk")me.board.filter(c=>c.can&&!(G.decl&&G.decl.has(c.id))).forEach(c=>{const ze=document.querySelector('#pb .c[data-k="b'+c.id+'"]');if(ze)ze.classList.add("hlg")})
+ if(G.intro===4&&(!st[5]||G.cast)){
+  hintStep=silent?null:st;bx.style.display="none";bx.innerHTML="";
+  if(h&&st[2]==="hand")h.classList.remove("hl");
+  return
+ }
  if(G.intro===207){
   bx.style.pointerEvents="none";bx.style.top="auto";bx.style.transform="";
   bx.style.bottom=Math.max(8,innerHeight-$("hand").getBoundingClientRect().top+8)+"px";
@@ -1721,15 +1734,19 @@ function fourthTarget(){
 }
 function fourthLesson(g,p){
  if(g.turn||!g.mt)return [];
- const n=g.mt,S=g.lsp,c=cardById(S),ready=n>=Math.max(c.cost,3);
- const step=(key,title,txt,where="hand",hi=null)=>[[key+n,()=>true,where,"e",title,txt,"a",hi,key]];
- if(!p.landDone)return step("land","⚡ Pose ton énergie",n===3?"L’adversaire vient d’invoquer un Élémentaire 3/3. Pose ta troisième énergie.":"Pose l’énergie éclairée sur le plateau.","hand",hL);
+ const n=g.mt,S=g.lsp,c=cardById(S);
+ const step=(key,hi,title="",txt="")=>[[key+n,()=>true,key==="end"?"#side [data-a=end]":"hand","e",title,txt,"a",hi,key]];
+ if(!p.landDone){
+  if(n===3&&fourthTarget())return step("land",hL,"L’Élémentaire 3/3","Voilà un adversaire plus imposant… Tu te souviens du sort que tu viens d’apprendre ?");
+  return step("land",hL)
+ }
  if(n<3){
   const id=n===1?"n:pel":"n:pes";
-  if(hasC(p,id,1))return step(id,"Prépare ton équipe",n===1?"Invoque ton Petit élémentaire.":"Invoque ton Petit esprit pour piocher une carte.","hand",hC(id))
+  if(hasC(p,id,1))return step(id,hC(id))
  }
- if(!ready)return step("end","Fin de tour",n===3?"Il te manque une énergie pour lancer Éboulement. Termine ton tour.":"Touche « Fin de tour » et observe l’adversaire.","#side [data-a=end]");
- return step(S,"✨ "+tr(c.name),"Utilise "+c.cost+" énergies pour lancer "+tr(c.name)+". Fais glisser le sort sur l’Élémentaire 3/3 et confirme. Tu pourras ensuite jouer librement.","hand",hC(S))
+ if(n<3||!canPayC(p,c))return step("end",null);
+ const damage=c.id==="ebo"?4:3;
+ return step(S,hC(S),"✨ "+tr(c.name),"Ce sort inflige "+damage+" dégâts. Fais-le glisser sur l’Élémentaire 3/3 et confirme pour l’éliminer.")
 }
 function scr3(e){
  const l="l:"+e,S=newC(e,2),[me,en]=G.p,mk=ids=>ids.map(id=>cardById(id));
@@ -1847,12 +1864,16 @@ function cardsTab(){lzSync();const S=H.sel,k2=S.length==2?[...S].sort().join("+"
  const e=H.el,ids=e=="neu"?NEU.map(x=>"n:"+x[0]):[...[...SP[e]].sort((u,v)=>u[2]-v[2]).map(r=>"s:"+e+":"+r[0]),"l:"+e];
  return h+"<div class='gc'>"+ids.map(it).join("")+"</div>"+(e=="neu"?"":"<div class='fh'><b>"+tr("Formes")+"</b> <small>"+tr("Ce que deviennent les cartes neutres payées avec cette énergie.")+"</small></div><div class='gc'>"+FMS(e).map(it).join("")+"</div>")}
 const dev202=()=>!AC&&["localhost","127.0.0.1","[::1]"].includes(location.hostname);
-function animationSettings207(){
- const reduced=window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches===true;
- const option=(value,label,on)=>"<button data-a='dvt' data-v='"+value+"' class='"+(on?"on":"")+"' aria-pressed='"+on+"'>"+label+"</button>";
- return "<div class='pn'><h3>Animations</h3><small>Écran d’accueil, décor du plateau, transfert d’énergie et obtention des cartes."+(reduced?" Ton appareil limite certaines animations.":"")+"</small><div class='chips'>"+option(1,"Activées",!DVOFF)+option(0,"Désactivées",DVOFF)+"</div></div>"
+function motionText208(){
+ if(mode208==="0")return "Mouvements réduits. Les repères et les effets lumineux restent visibles.";
+ if(mode208==="1")return "Animations complètes dans Elementia, même si ton appareil limite les mouvements.";
+ return systemReduced208()?"Ton appareil limite les animations. Choisis « Activées » pour les rétablir dans Elementia uniquement.":"Les animations suivent les réglages de ton appareil."
 }
-function setTab(){return"<button class='g' data-a='back204'>← Écran de démarrage</button>"+animationSettings207()+"<div class='pn'><h3>"+tr("Nom du joueur")+"</h3><input id='pn' maxlength='16' value='"+esc((()=>{try{return localStorage.getItem("elpn")||""}catch(e){return""}})())+"' placeholder='"+esc(tr("Ton nom en partie"))+"'><p class='bt'><button data-a='nsave'>"+tr("Enregistrer")+"</button></p></div>"+accPanel()+"<div class='pn'><h3>"+tr("Tutoriel")+"</h3><small>"+tr(SV.nt?"Bulles d’aide : désactivées.":"Bulles d’aide : activées.")+"</small><p class='bt'><button class='g' data-a='ntog'>"+tr(SV.nt?"Activer":"Désactiver")+"</button><button class='g' data-a='mini'>"+tr("Petit entraînement")+"</button></p><small>"+tr(HW?"Alerte main pleine : désactivée.":"Alerte main pleine : activée.")+"</small><p class='bt'><button class='g' data-a='hwtog'>"+tr(HW?"Activer":"Désactiver")+"</button></p></div><div class='pn'><h3>"+tr("Progression")+"</h3>"+(H.reset?"<small>"+tr("Remettre le niveau à zéro ? Cette action est définitive.")+"</small><p class='bt'><button class='g' data-a='rno'>"+tr("Annuler")+"</button><button data-a='ryes'>"+tr("Réinitialiser")+"</button></p>":(dev202()?"<p class='bt'><button class='g' data-a='lv5'>"+nrgI()+" "+tr("Tout débloquer (test)")+"</button></p>":"")+"<p class='bt'><button class='g' data-a='rask'>"+tr("Réinitialiser la progression")+"</button></p>")+"</div>"}
+function animationSettings207(){
+ const option=(value,label)=>"<button data-a='dvt' data-v='"+value+"' class='"+(mode208===value?"on":"")+"' aria-pressed='"+(mode208===value)+"'>"+label+"</button>";
+ return "<div class='pn'><h3>Animations</h3><div class='chips' style='flex-wrap:wrap'>"+option("auto","Automatique")+option("1","Activées")+option("0","Réduites")+"</div><small id='motionInfo208' aria-live='polite'>"+motionText208()+"</small><p class='bt'><button class='g' data-a='preview208'>Tester l’animation</button></p></div>"
+}
+function setTab(){return"<button class='g' data-a='back204'>← Écran de démarrage</button>"+animationSettings207()+"<div class='pn'><h3>"+tr("Nom du joueur")+"</h3><input id='pn' maxlength='16' value='"+esc((()=>{try{return localStorage.getItem("elpn")||""}catch(e){return""}})())+"' placeholder='"+esc(tr("Ton nom en partie"))+"'><p class='bt'><button data-a='nsave'>"+tr("Enregistrer")+"</button></p></div>"+accPanel()+"<div class='pn'><h3>"+tr("Tutoriel")+"</h3><small>"+tr(SV.nt?"Bulles d’aide : désactivées.":"Bulles d’aide : activées.")+"</small><p class='bt'><button class='g' data-a='ntog'>"+tr(SV.nt?"Activer":"Désactiver")+"</button></p><small>"+tr(HW?"Alerte main pleine : désactivée.":"Alerte main pleine : activée.")+"</small><p class='bt'><button class='g' data-a='hwtog'>"+tr(HW?"Activer":"Désactiver")+"</button></p></div><div class='pn'><h3>"+tr("Progression")+"</h3>"+(H.reset?"<small>"+tr("Remettre le niveau à zéro ? Cette action est définitive.")+"</small><p class='bt'><button class='g' data-a='rno'>"+tr("Annuler")+"</button><button data-a='ryes'>"+tr("Réinitialiser")+"</button></p>":(dev202()?"<p class='bt'><button class='g' data-a='lv5'>"+nrgI()+" "+tr("Tout débloquer (test)")+"</button></p>":"")+"<p class='bt'><button class='g' data-a='rask'>"+tr("Réinitialiser la progression")+"</button></p>")+"</div>"}
 function pauseMenu(){checkpoint();$("ov").className="";$("ovb").innerHTML="<h2>"+tr("Menu")+"</h2>"+syncLabel()+"<small>"+(localError?"Reprise locale indisponible.":G.mini?"Entraînement temporaire.":"Reprise sur cet appareil au dernier point de sauvegarde.")+"</small><p class='bt'><button data-a='resume'>"+tr("Reprendre")+"</button></p><p class='bt'><button class='g' data-a='home'>"+tr("Menu principal")+"</button></p><p class='bt'><button class='g' data-a='regles2'>"+tr("Comment jouer")+"</button></p><p class='bt'><button class='g' data-a='quit'>"+tr("Abandonner")+"</button></p>";$("ov").style.display="flex"}
 function quitMenu(){$("ovb").innerHTML="<h2>"+tr("Abandonner ?")+"</h2><p>"+tr("La partie compte comme une défaite, sans XP.")+"</p><p class='bt'><button class='g' data-a='pause'>"+tr("Annuler")+"</button><button data-a='quit2'>"+tr("Abandonner")+"</button></p>"}
 const newP=(els,cnt)=>({hp:20,els,lands:[],landDone:false,deck:mkDeck(els,cnt),hand:[],board:[],disc:[],hsz:7});
@@ -2041,9 +2062,9 @@ function rewardFace(c){
  const face=zoom(null,false,{...c,tyd:null},true);
  return cost&&!face.includes("class='cost'")?face.replace("<span class='zn'>","<b class='cost'>"+cost+"</b><span class='zn'>"):face
 }
-function rwShow(c0,done,sub,after){
+function rwShow(c0,done,sub,after,preview=false){
  const c={...mini(c0),els:c0.els||(c0.el?[c0.el]:[])};
- showReward205({name:c0.name,color:col(c),front:rewardFace(c0),back:BACK,sub:sub||"Récompense du combat"},done,!motion204(),after)
+ showReward205({preview,name:c0.name,color:col(c),front:rewardFace(c0),back:BACK,sub:sub||"Récompense du combat"},done,!motion204(),after)
 }
 function showReward205(card,done,quiet,after){
  const d=document.createElement("div");d.id="rw";d.tabIndex=0;
@@ -2051,17 +2072,17 @@ function showReward205(card,done,quiet,after){
  d.style.setProperty("--aura",card.color);
  if(quiet)d.classList.add("quiet");
  // Les éclats suivent les quatre bords de la carte, quelle que soit sa taille.
- const stars=quiet?"":Array.from({length:28},(_,i)=>{
+ const stars=quiet?Array.from({length:12},(_,i)=>"<i style='left:"+(i%2?104:-4)+"%;top:"+(5+18*Math.floor(i/2))+"%;--size:"+(i%3?16:22)+"px'>✦</i>").join(""):Array.from({length:28},(_,i)=>{
   const side=i%4,offset=(Math.floor(i/4)-3)*14;
   const x=side<2?(side?50:-50):offset,y=side<2?offset:(side===2?-50:50);
   const reach=1.48+(i*7%11)*.035;
   const style="--x:"+x+"cqw;--y:"+y+"cqh;--dx:"+x*reach+"cqw;--dy:"+y*reach+"cqh;--size:"+(21+(i*5)%19)+"px;--delay:"+(245+i%5*45)+"ms;--duration:"+(1080+i%4*120)+"ms";
   return "<i style='"+style+"'>"+(i%3?"✦":"✧")+"</i>"
  }).join("");
- d.innerHTML="<div id='rwt'>Nouvelle carte !<small></small></div>"+
+ d.innerHTML="<div id='rwt'>"+(card.preview?"Test de l’animation":"Nouvelle carte !")+"<small></small></div>"+
  "<div id='rwstage'><div id='rwh'></div><div id='rwc'><div aria-hidden='true' class='rwDust'>"+stars+"</div><div id='rwb'>"+card.back.replace("<svg ","<svg preserveAspectRatio='none' ")+"</div><div id='rwk'>"+card.front+"</div></div></div>"+
  "<div id='rwcaption'><div id='rwn' role='status'></div><div id='rwhint'>Touche la carte pour la révéler</div></div>"+
- "<div id='rwd'>"+card.back+"Mon deck<span id='rwplus'>+1</span></div>";
+ "<div id='rwd'>"+card.back+(card.preview?"Aperçu<span id='rwplus'>✦":"Mon deck<span id='rwplus'>+1")+"</span></div>";
  const q=s=>d.querySelector(s);
  q("#rwt small").textContent=card.sub;q("#rwn").textContent=card.name;
  document.body.appendChild(d);d.focus({preventScroll:true});
@@ -2081,7 +2102,7 @@ function showReward205(card,done,quiet,after){
  function advance(e){
   e.stopPropagation();
   if(state==="back"){
-   state="face";d.classList.add("open");d.setAttribute("aria-label",card.name+". Ajouter au deck");
+   state="face";d.classList.add("open");d.setAttribute("aria-label",card.name+(card.preview?". Fermer l’aperçu":". Ajouter au deck"));
    unlock=performance.now()+(quiet?250:800);
    auto=setTimeout(fly,quiet?4500:5100);
   }else if(state==="face"&&performance.now()>=unlock)fly()
@@ -2414,9 +2435,21 @@ function click(k){if(G.stg){const S=G.stg;if(S.ks.includes(k)){G.stg=null;if(S.a
  r()}
 const abTxt=c=>{if(c.ab=="dra")return"pioche 1 carte à l’invocation";if(ABS[c.ab]&&!/^dg/.test(c.ab)&&!Object.keys(CB).some(k=>CB[k][4]==c.ab))return ABS[c.ab];if(/^dg/.test(c.ab||""))return ABS[c.ab];for(const k in CB)if(CB[k][4]==c.ab)return CB[k][3];return""};
 async function endTurn(){if(G?.intro&&G.mt&&(!iOK("end")||G.turn||G.busy))return;const g=G;G.pp=null;G.decl=null;endTemp(0);G.cast=null;G.sel=[];G.att=null;G.turn=1;G.msg=tr("Tour de l’adversaire…");banner(tr("Tour adverse"));r();await sleepA(900);if(G!==g||g.over)return;startTurn(1);r();await sleepA(500);await ai();if(G!==g)return;endTemp(1);if(g.over)return;G.turn=0;banner(tr("Ton tour"));startTurn(0);G.msg=tr("À toi !");r()}
-const SPD=false;let DVOFF=false;try{const value=localStorage.getItem("elAnimations");
- if(value===null&&localStorage.getItem("eldv")==="0"){DVOFF=true;localStorage.setItem("elAnimations","0")}
- else DVOFF=value==="0"}catch(e){}try{document.documentElement.classList.toggle("dvoff",DVOFF)}catch(e){}
+const SPD=false;
+const systemReduced208=()=>window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches===true;
+let DVOFF=false,mode208="auto";
+try{
+ const saved=localStorage.getItem("elAnimations");
+ if(saved==="0"||saved==="1")mode208=saved;
+ else if(saved===null&&localStorage.getItem("eldv")==="0"){mode208="0";localStorage.setItem("elAnimations","0")}
+}catch(e){}
+function syncMotion208(){
+ DVOFF=mode208==="0"||(mode208==="auto"&&systemReduced208());
+ document.documentElement.classList.toggle("dvoff",DVOFF);
+ const info=$("motionInfo208");if(info)info.textContent=motionText208()
+}
+syncMotion208();
+window.matchMedia?.("(prefers-reduced-motion: reduce)")?.addEventListener?.("change",syncMotion208);
 const sleepA=t=>sleep(SPD?Math.round(t*.45):Math.round(t*1.3));
 function banner(t){try{const o=document.getElementById("ban");if(o)o.remove();const b=document.createElement("div");b.id="ban";b.textContent=t;document.body.appendChild(b);setTimeout(()=>b.remove(),1300)}catch(e){}}
 let DRW=false;
@@ -2433,7 +2466,7 @@ function aiView(p,c){try{if(c.mo){const al=allocM(p,c.cost),t=typeOf(al)||Object
 async function reveal(c,cap,ms){zoom("",true,c);document.body.classList.add("rvl");const v=$("pv");v.classList.add("rv");v.insertAdjacentHTML("beforeend","<div class='pvc'>"+cap+"</div>");await sleepA(ms);document.body.classList.remove("rvl");if(typeof pvHide=="function")pvHide()}
 async function ai(){const g=G,p=G.p[1],dead=()=>G!==g||g.over;
  {const L=p.hand.map((c,i)=>({c,i})).filter(x=>x.c.land);if(L.length){L.sort((x,y)=>p.lands.filter(l=>l.el==x.c.el).length-p.lands.filter(l=>l.el==y.c.el).length);const rc=!G.discovery&&p.lands.length>=5&&p.hand.filter(c=>!c.land).every(c=>(c.cost||0)<=p.lands.length);{const lc=p.hand[L[0].i],mt=tr(rc?"L’adversaire recycle une énergie et pioche 1 carte.":"L’adversaire pose une énergie.");G.msg=mt;r();await reveal(lc,mt,2000);if(dead())return}if(rc)recycle(1,L[0].i);else playLand(1,L[0].i);r();await sleepA(700);if(dead())return}}
- {const L=(G.ecast&&G.ecast[G.mt])||[],O=G.eOnce||[];for(const id of L.concat(O)){const ix=p.hand.findIndex(c=>c.cid==id);if(ix<0||!canPayC(p,p.hand[ix]))continue;const c=p.hand[ix];let tg;if(c.tg){const me=G.p[0],k=(c.tg[0]=="m"?p:me).board.filter(x=>x.h>0).sort((a,b)=>(b.a+b.h)-(a.a+a.h))[0];tg=k||(c.tg=="ech"?"foe":null);if(!tg)continue}const mt=tr("L’adversaire lance {0}.",tr(c.name));G.msg=mt;r();await reveal(c,mt,2500);if(dead())return;{await spellFx(1,c,tg);if(dead())return}doCast(1,ix,tg);if(O.includes(id)){G.eOnce=O.filter(x=>x!=id);G.eCast=id}r();await sleepA(700);if(dead())return}}
+ {const L=(G.ecast&&G.ecast[G.mt])||[],O=G.eOnce||[];for(const id of L.concat(O)){const ix=p.hand.findIndex(c=>c.cid==id);if(ix<0||!canPayC(p,p.hand[ix]))continue;const c=p.hand[ix];let tg;if(c.tg){const me=G.p[0],k=(c.tg[0]=="m"?p:me).board.filter(x=>x.h>0).sort((a,b)=>(b.a+b.h)-(a.a+a.h))[0];tg=k||(c.tg=="ech"?"foe":null);if(!tg)continue}const mt=tr("L’adversaire lance {0}.",tr(c.name));G.msg=mt;r();await reveal(c,mt,2500);if(dead())return;{await spellFx(1,c,tg);if(dead())return}doCast(1,ix,tg);if(O.includes(id)){G.eOnce=O.filter(x=>x!=id);G.eCast=id;G.spellHero208=tg==="foe"}r();await sleepA(700);if(dead())return}}
  for(let n=0;n<8&&!G.over;n++){let best=null;if(G.discovery&&cardById(G.discovery).tg==="mc"&&!p.board.length){
   const k=p.hand.findIndex(c=>c.cid==="n:pel"&&canPayC(p,c));
   if(k>=0)best={t:"p",a:k}
@@ -2540,7 +2573,12 @@ else if(v=="cfam"){H.fam=a.dataset.k;homeR()}
  else if(v=="minidone"){$("ov").style.display="none";$("ov").className="";if(G)G.over=true;showHome("map");if(!SV.ord.length)tutIntro(0)}
  else if(v=="advgo")tutIntro(0);
  else if(v=="advnt"){SV.nt=1;try{localStorage.setItem("elnt","1")}catch(e){}tutIntro(0)}
- else if(v=="dvt"){DVOFF=a.dataset.v=="0";try{localStorage.setItem("elAnimations",DVOFF?"0":"1")}catch(e){}document.documentElement.classList.toggle("dvoff",DVOFF);
+ else if(v==="preview208"){
+  rwShow(cardById("n:sag"),()=>{},"Aperçu · Aucune carte ajoutée",()=>a.focus?.({preventScroll:true}),true)
+ }
+ else if(v=="dvt"){
+  if(!["auto","0","1"].includes(a.dataset.v))return;
+  mode208=a.dataset.v;try{localStorage.setItem("elAnimations",mode208)}catch(e){}syncMotion208();
   for(const btn of $("hb").querySelectorAll("[data-a='dvt']")){
    const chosen=btn.dataset.v===a.dataset.v;btn.classList.toggle("on",chosen);btn.setAttribute("aria-pressed",String(chosen))
   }}
@@ -2734,7 +2772,7 @@ try{$("foot").insertBefore($("mid"),$("piles"))}catch(e){}
 loadUnread();if(fixOrd()){saveXp();saveSV()}restoreFight();showHome("map");
 const title204=$("launch204"),play204=$("play204"),account204=$("account204"),pet204=$("pet204");
 let departing204=false,nap204;
-const motion204=()=>!DVOFF&&window.matchMedia?.("(prefers-reduced-motion: reduce)").matches!==true;
+const motion204=()=>!DVOFF&&(mode208==="1"||!systemReduced208());
 function refresh204(){
  play204.textContent=G&&!G.over?"Reprendre le duel":SV.ord.length||AC?"Continuer l’aventure":"Commencer l’aventure";
  account204.textContent=AC?"Changer de profil":"Retrouver ma progression";
