@@ -757,7 +757,8 @@ body:has(#pv[style*="block"],#ov[style*="flex"],#home[style*="flex"]) .tip203{di
 #pet204 .ember204{position:absolute;width:4px;height:5px;border-radius:50%;background:#ffde67;box-shadow:0 0 4px #ff6600}
 #actions204{position:absolute;bottom:0;left:0;right:0;display:grid;justify-items:center;padding:2dvh 0 max(1dvh,var(--safeB));background:linear-gradient(transparent,#f9da9bde 60%,#f1ce8b)}
 #launch204 #play204{width:var(--wide);height:clamp(47px,8.5dvh,95px);background:transparent url(art/rouleau-212.webp) center/100% 100% no-repeat;font-size:clamp(22px,min(8.5vw,4.7dvh),50px);font-weight:bold;text-shadow:0 1px #fff4cd;filter:drop-shadow(0 3px 2px #4020089c)}
-#play204:before,#play204:after{content:"◆";color:#aa6410;font-size:.45em;margin:0 .9em;vertical-align:middle}
+#play204:not(.long212):before,#play204:not(.long212):after{content:"◆";color:#aa6410;font-size:.45em;margin:0 .9em;vertical-align:middle}
+#launch204 #play204.long212{font-size:clamp(16px,min(6vw,4dvh),42px);white-space:nowrap}
 #launch204 #account204{min-height:44px;background:transparent;text-underline-offset:4px;text-decoration:underline;text-decoration-thickness:1px;font-size:clamp(15px,min(4.6vw,2.4dvh),23px);text-shadow:0 1px #ffeac1}
 #launch204 small{position:absolute;bottom:calc(3px + var(--safeB));left:6px;font:10px system-ui;color:#764625;pointer-events:none}
 #launch204.leaving204{pointer-events:none;animation:open212 .4s ease-in both}
@@ -766,7 +767,7 @@ body:has(#pv[style*="block"],#ov[style*="flex"],#home[style*="flex"]) .tip203{di
 @media(min-aspect-ratio: 11/20) and (max-aspect-ratio: 7/10){#land204{background-size:100% 100%}}
 @media(min-aspect-ratio:7/10){#land204{background-image:url(art/tablette-212.webp);background-size:100% 100%}#scene204{--size:27dvh;--wide:min(65vw,47dvh)}}
 @media(min-aspect-ratio:13/10){#land204{background-image:url(art/panorama-212.webp)}#scene204{--size:34dvh;--foot:79%;--top:13%;--wide:51dvh}#word212{width:min(43vw,79dvh)}}
-@media(max-height:550px){#scene204{--size:30dvh;--wide:min(68vw,260px)}#launch204 #play204{height:44px;font-size:21px}#launch204 #account204{min-height:39px;font-size:14px}#party212{top:calc(100% - 88px - var(--safeB))}}
+@media(max-height:550px){#scene204{--size:30dvh;--wide:min(68vw,260px)}#launch204 #play204{height:44px;font-size:21px}#launch204 #play204.long212{font-size:17px}#launch204 #account204{min-height:39px;font-size:14px}#party212{top:calc(100% - 88px - var(--safeB))}}
 #ph.f212:before{background-image:url(art/portrait-212.webp)}
 .pair212{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px auto;max-width:360px}
 #ov .pair212 button{background:radial-gradient(ellipse at bottom,#496565,#112238);border:2px solid #8a6436;padding:6px 0 0;overflow:hidden;margin:0;color:#ffedc8}
@@ -911,7 +912,7 @@ html:not(.dvoff) #eh.hit .face210{animation:recoil210 .48s ease-out}
 <div id="lgt" data-a="lg">📜</div><div id="lgp"></div><div id="pv"></div><div id="tu"></div>
 <div id="ov"><div id="ovb"></div></div>
 <div id="home"><div id="hh"></div><div id="hb"></div><div id="tabs"></div></div>
-<dialog id="launch204" aria-label="Elementia">
+<dialog id="launch204" autofocus aria-label="Elementia">
  <div id="scene204">
   <div id="land204" aria-hidden="true"></div>
   <img id="word212" src="art/logo-212.webp" alt="Elementia">
@@ -920,7 +921,7 @@ html:not(.dvoff) #eh.hit .face210{animation:recoil210 .48s ease-out}
    <button id="pet204" aria-label="Saluer le petit élémentaire de feu"></button>
   </div>
   <div id="actions204">
-   <button id="play204" autofocus>Jouer</button>
+   <button id="play204">Jouer</button>
    <button id="account204">Retrouver ma progression</button>
   </div>
   <small>v212</small>
@@ -3026,6 +3027,7 @@ const motion204=()=>!DVOFF&&(mode208==="1"||!systemReduced208());
 function refresh204(){
  $("walker212").src=walker212();
  play204.textContent=G&&!G.over?"Reprendre le duel":SV.ord.length||AC?"Continuer":"Jouer";
+ play204.classList.toggle("long212",!!(G&&!G.over));
  account204.textContent=AC?"Changer de profil":"Retrouver ma progression";
 }
 function wake204(){
