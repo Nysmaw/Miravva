@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="510" height="270" viewBox="0 0 510 270">
+<defs>
+<pattern id="c" width="255" height="135" patternUnits="userSpaceOnUse">
+<rect width="255" height="135" fill="#edb475"/>
+<g fill="#f7cf97" stroke="#985329" stroke-width="1.1">
+<path id="p" d="M-65 134Q-85 95 -55 95C-65 68 -38 50 -20 56Q-22 35 6 31C27 -17 103 -1 105 36Q124 30 134 50C167 17 211 37 210 66C255 45 300 94 280 138"/>
+<path d="M-6 101Q4 64 42 79C25 56 70 11 97 55Q132 47 125 86C145 62 173 67 178 85C192 60 246 82 260 121V145H-8"/>
+<path d="M4 140Q2 118 24 120C18 92 65 65 86 100Q120 85 146 117C160 85 207 94 217 119Q249 100 260 140"/>
+</g>
+<g fill="none" stroke="#9e5429" stroke-width=".8">
+<path d="M6 48Q3 36 23 32Q39 5 61 14M19 48Q20 34 36 36M102 39Q121 36 123 49M148 58Q170 30 193 48M17 86Q25 81 44 88M54 76C37 52 79 31 88 60Q91 74 74 71M61 74Q48 55 73 54M134 90Q145 72 163 82M184 89Q211 72 229 99M41 113Q62 89 83 112M94 111Q117 91 137 121"/>
+</g>
+</pattern>
+<filter id="grain"><feTurbulence baseFrequency=".54" numOctaves="3" stitchTiles="stitch"/></filter>
+</defs>
+<rect width="510" height="270" fill="url(#c)"/><rect width="510" height="270" filter="url(#grain)" opacity=".21"/>
+</svg>
