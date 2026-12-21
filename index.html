@@ -2425,25 +2425,26 @@ function mapTools221(e){
         (cdOk()?tool("ctv","Bibliothèque","📚"):"")
 }
 function atlas209(e,d,dialog){
- const village=crW(e)&&!SV.cr,prospector=crW(e)&&!!SV.cr,road=routes209[e],air=e==="air",goal=village?(air?[58,75]:[50,77]):prospector?(air?[27,81]:[50,69]):road[d];
+ const fork=d===9&&firstFork(e);
+ const village=crW(e)&&!SV.cr,prospector=crW(e)&&!!SV.cr,road=routes209[e],air=e==="air",goal=village?(air?[58,75]:[50,77]):prospector?(air?[27,81]:[50,69]):fork?({feu:[64,9],eau:[59,10],terre:[44,14],air:[56,8]})[e]:road[d];
  const pos=([x,y])=>"left:"+x+"%;top:"+y+"%";
  const lesson=villageStep(e,d);
- const quest=lesson?"Visite "+villagePlace(e):village?"Visite le marché de "+VIL[e]:prospector?"Rejoins le prospecteur":encounter209(e,d).name;
- const badge=lesson?"Chapitre 2":village||prospector?"Chapitre 1":"Duel "+(d+1)+(isBoss(d)?" · Boss":"");
- const attrs=village?"data-a='mvil'":prospector?"data-a='mvil2'":"data-a='mnode' data-e='"+e+"' data-i='"+d+"'";
+ const quest=fork?"Écouter le narrateur":lesson?"Visite "+villagePlace(e):village?"Visite le marché de "+VIL[e]:prospector?"Rejoins le prospecteur":encounter209(e,d).name;
+ const badge=fork?"Premier carrefour":lesson?"Chapitre 2":village||prospector?"Chapitre 1":"Duel "+(d+1)+(isBoss(d)?" · Boss":"");
+ const attrs=fork?"data-a='npick'":village?"data-a='mvil'":prospector?"data-a='mvil2'":"data-a='mnode' data-e='"+e+"' data-i='"+d+"'";
  const paused=G&&!G.over;
  let pins="";
  for(let i=0;i<d;i++){
   const label=villageStep(e,i)?"Retour à "+villagePlace(e):"Rejouer le duel "+(i+1)+" · "+encounter209(e,i).name;
   pins+="<button class='won209' style='"+pos(road[i])+"' data-a='mnode' data-i='"+i+"' data-e='"+e+"' aria-label='"+esc(label)+"'>✓</button>"
  }
- const {art}=encounter209(e,d);
- const face=lesson?"<i class='villagePin'></i>":village||prospector?"!":isBoss(d)?bossPortrait209(e,d):art?"<img alt='' src='art/"+art+"'>":crest209(oppEl(e,d));
- const mark=lesson?"!":village||prospector?"":isBoss(d)?"♛":"⚔";
+ const {art}=fork?{}:encounter209(e,d);
+ const face=fork?"<svg viewBox='0 0 40 40' fill='none' stroke='currentColor' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'><path d='M20 34V22L7 9M7 18V9h9M20 22L33 9M24 9h9v9'/></svg>":lesson?"<i class='villagePin'></i>":village||prospector?"!":isBoss(d)?bossPortrait209(e,d):art?"<img alt='' src='art/"+art+"'>":crest209(oppEl(e,d));
+ const mark=fork?"":lesson?"!":village||prospector?"":isBoss(d)?"♛":"⚔";
  const hero=air&&(village||prospector)?[21,93]:village||prospector?[50,90]:d?[(road[d-1][0]+goal[0])/2,(road[d-1][1]+goal[1])/2+1]:({feu:[49,68],eau:[61,68],air:[22,79],terre:[42,71]})[e];
  const choices=SV.ord.map(x=>"<button aria-label='"+EL[x][0]+" niveau "+elv(x)+"' aria-pressed='"+(x===e)+"' data-a='mel' data-e='"+x+"' style='--tone:"+EL[x][2]+"'>"+crest209(x)+(x===e?"Niv. "+elv(x):"")+"</button>").join("");
  const arrival=d===0;
- const fog=arrival?(air?69:village?73:prospector?65:goal[1]-5):d===8?0:goal[1]-(village?4:5);
+ const fog=arrival?(air?69:village?73:prospector?65:goal[1]-5):d>=8?0:goal[1]-(village?4:5);
  const offset=arrival?"":"margin-top:calc(38dvh - var(--w)*"+(fog*(air ? .04 : .03))+")";
  const where="<div class='place209' style='top:"+(air?95:village||prospector?94:91)+"%'>"+VIL[e]+"</div>";
  const nav="<div class='tools209'>"+mapTools221(e)+"</div>";
@@ -2469,7 +2470,7 @@ function dialog209(e,sl,d,tu){let h="";
 function mapTab(){setTimeout(bmRaster,60);if(!SV.ord.length)return"<div class='pn'><b>🗺️ "+tr("L’aventure t’attend")+"</b><br><small>"+tr("Choisis ton premier élément pour commencer.")+"</small><p class='bt'><button class='big' data-a='tutr'>"+tr("Commencer l’aventure")+"</button></p></div>";
  const e=SV.ord.includes(H.me)?H.me:SV.ord[SV.ord.length-1],d=Math.min(19,SV.ex[e]||0),sl=H.mi!=null&&H.mi<=Math.min(d,18)?H.mi:Math.min(d,18),tu=e==SV.ord[0]||e==SV.ord[2];
  let h="<div class='chips'>"+SV.ord.map(x=>"<button data-a='mel' data-e='"+x+"' class='"+(e==x?"on":"")+"'>"+EL[x][1]+" "+tr("Niv. {0}",elv(x))+"</button>").join("")+"</div>";
- if(d<9&&routes209[e]){
+ if((d<9||firstFork(e))&&routes209[e]){
   if(!crW(e)&&cdOk()&&!SV.ct)setTimeout(cdTip,600);
   return atlas209(e,d,H.bub&&!crW(e)?dialog209(e,sl,d,tu):"")
  }
