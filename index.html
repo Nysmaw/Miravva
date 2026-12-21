@@ -922,7 +922,10 @@ html:not(.dvoff) .sails210{animation:millTurn var(--turn) linear infinite;transf
 #eh.ht .face210,#eh.vt .face210{box-shadow:0 0 0 3px #ffcd52,0 0 18px #ff8500}
 html:not(.dvoff) #eh.hit .face210{animation:recoil210 .48s ease-out}
 @keyframes recoil210{20%{transform:translate(-50%,-56%) scale(.82) rotate(-8deg);filter:sepia(1) saturate(7) hue-rotate(-45deg) brightness(1.7)}55%{transform:translate(-50%,-48%) scale(1.08)}}
-@media(max-width:440px){#foot #side:has(button:nth-child(2)){flex-direction:column;gap:1px}#foot #side:has(button:nth-child(2)) button{padding:3px 6px;min-height:25px}#eh .meter i,#ph .meter i{display:none}}
+#foot.mul #mid,#foot.mul #side{min-width:0}
+#foot.mul #side:has([data-a="dgo"],[data-a="bok"]){gap:8px;align-items:stretch}
+#foot.mul #side:has([data-a="dgo"],[data-a="bok"]) button{flex:1 1 0;min-width:0;min-height:44px;padding:7px 5px;font-size:clamp(13px,3.8vw,16px);line-height:1.2;overflow-wrap:anywhere}
+@media(max-width:440px){#foot #side:has([data-a="keep"]){flex-direction:column;gap:1px}#foot #side:has([data-a="keep"]) button{padding:3px 6px;min-height:25px}#eh .meter i,#ph .meter i{display:none}}
 @media(max-width:360px){#foot,#eh{gap:2px}#foot #side button{max-width:80px;padding:4px;font-size:11px}#ph .meter,#eh .meter{font-size:10px}}
 
  .c .bx,.zc .ztx{position:relative}
