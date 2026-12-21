@@ -762,6 +762,8 @@ body:has(#pv[style*="block"],#ov[style*="flex"],#home[style*="flex"]) .tip203{di
 #party212{position:absolute;height:var(--size);width:var(--size);left:50%;top:min(var(--foot),calc(100% - var(--safeB) - max(94px,15dvh)));transform:translate(-54%,-100%);filter:drop-shadow(0 3px 2px #53290199)}
 #walker212{height:100%;width:70%;object-fit:contain;object-position:bottom right}
 #launch204 button{cursor:pointer;touch-action:manipulation;color:#391907;font-family:Georgia,serif;padding:0;border:none;box-shadow:none;margin:0}
+#launch204 #animateSky{position:absolute;top:47%;left:50%;transform:translateX(-50%);white-space:nowrap;background:#fff0cddd;border:1px solid #895224;border-radius:20px;padding:8px 12px;font-size:14px;min-height:40px}
+#launch204 #animateSky[hidden]{display:none}
 #launch204 button:focus-visible{outline:3px solid #165475;outline-offset:2px}
 #pet204{position:absolute;left:71%;bottom:4%;height:43%;width:32%;background:transparent url(art/feu-212.webp) center/contain no-repeat;filter:drop-shadow(0 0 7px #ffae21);animation:float212 2.9s ease-in-out infinite alternate}
 #pet204.sleep204:before{content:"Z z";position:absolute;top:-15%;left:76%;color:#512503;text-shadow:0 1px 3px #fff;font-size:18px;white-space:nowrap}
@@ -1186,6 +1188,7 @@ html:not(.dvoff) #eh.hit .face210{animation:recoil210 .48s ease-out}
    <img id="walker212" alt="">
    <button id="pet204" aria-label="Saluer le petit élémentaire de feu"></button>
   </div>
+  <button type="button" id="animateSky" hidden>Animer le décor</button>
   <div id="actions204">
    <button id="play204">Jouer</button>
    <button id="account204">Retrouver ma progression</button>
@@ -3965,18 +3968,53 @@ SV.avatar=localRead("avatar")==="f"?"f":localRead("avatar")==="m"?"m":null;
 const title204=$("launch204"),play204=$("play204"),account204=$("account204"),pet204=$("pet204");
 let departing204=false,nap204;
 const motion204=()=>!DVOFF&&(mode208==="1"||!systemReduced208());
-const avvaSky=$("avvaSky");
-function syncAvvaSky(){
- if(!title204.open||document.hidden||departing204||!motion204()){
-  avvaSky.pause();return
- }
- if(!avvaSky.hasAttribute("src"))avvaSky.src="art/avva-10.mp4";
- avvaSky.muted=true;
- avvaSky.play()?.catch(()=>{}); // L'affiche reste visible si la lecture est bloquée.
+const avvaSky=$("avvaSky"),animateSky=$("animateSky");
+let skyOverride=false,skyTimer,skyAttempt=0;
+const skyVisible=()=>title204.open&&!document.hidden&&!departing204;
+function skyPrompt(label="Animer le décor"){
+ clearTimeout(skyTimer);
+ animateSky.textContent=label;
+ animateSky.hidden=!skyVisible();
 }
+function syncAvvaSky(){
+ const attempt=++skyAttempt;
+ clearTimeout(skyTimer);
+ animateSky.hidden=true;
+ if(!skyVisible()||(!motion204()&&!skyOverride)){
+  avvaSky.autoplay=false;
+  avvaSky.pause();
+  skyPrompt();
+  return
+ }
+ avvaSky.defaultMuted=true;
+ avvaSky.muted=true;
+ avvaSky.playsInline=true;
+ avvaSky.autoplay=true;
+ if(!avvaSky.hasAttribute("src")||avvaSky.error){
+  avvaSky.preload="auto";
+  avvaSky.src="art/avva-10.mp4";
+ }
+ const start=avvaSky.currentTime;
+ skyTimer=setTimeout(()=>{
+  if(attempt===skyAttempt&&avvaSky.currentTime===start)skyPrompt("Relancer le décor")
+ },4500);
+ avvaSky.play()?.catch(err=>{
+  if(attempt===skyAttempt)skyPrompt(err.name==="NotAllowedError"?"Animer le décor":"Relancer le décor")
+ });
+}
+avvaSky.addEventListener("playing",()=>{
+ clearTimeout(skyTimer);
+ animateSky.hidden=true
+});
+avvaSky.addEventListener("pause",()=>{if(avvaSky.paused&&skyVisible())skyPrompt()});
+avvaSky.addEventListener("error",()=>skyPrompt("Relancer le décor"));
+animateSky.onclick=()=>{skyOverride=true;syncAvvaSky()};
+title204.addEventListener("click",e=>{
+ if(!e.target.closest("button")&&skyVisible()&&(motion204()||skyOverride)&&(avvaSky.paused||!animateSky.hidden))syncAvvaSky()
+});
 document.addEventListener("visibilitychange",syncAvvaSky);
-title204.addEventListener("close",syncAvvaSky);
-window.matchMedia?.("(prefers-reduced-motion: reduce)")?.addEventListener?.("change",syncAvvaSky);
+title204.addEventListener("close",()=>{skyOverride=false;syncAvvaSky()});
+window.matchMedia?.("(prefers-reduced-motion: reduce)")?.addEventListener?.("change",()=>{skyOverride=false;syncAvvaSky()});
 function refresh204(){
  $("walker212").src=walker212();
  play204.textContent=G&&!G.over?"Reprendre le duel":SV.ord.length||AC?"Continuer":"Jouer";
@@ -4024,5 +4062,5 @@ pet204.onclick=()=>{
 };
 welcome204();
 if(AC&&SV.ord.length)pull().then(()=>{if($("home").style.display==="flex")homeR();refresh204()}).catch(()=>{});
-addEventListener("pageshow",e=>{if(e.persisted&&!title204.open)welcome204()});
+addEventListener("pageshow",e=>{if(e.persisted){if(!title204.open)welcome204();else syncAvvaSky()}});
 </script></body></html>
