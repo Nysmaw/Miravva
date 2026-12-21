@@ -1200,6 +1200,21 @@ html:not(.dvoff) #eh.hit .face210{animation:recoil210 .48s ease-out}
  #avvaScroll .keyAvva{font-size:12px}
  #avvaScroll section{box-sizing:border-box}
 }
+#hb .regionMap{--ink:#392817;max-width:510px;margin:auto;padding:17px 14px;border:4px double #815832;border-radius:16px;background:var(--grain243) 0 0/90px,radial-gradient(ellipse at 90% 0%,color-mix(in srgb,var(--region) 48%,#fff5dc),transparent 50%),linear-gradient(130deg,#fff1ce,#dfbc7d);color:var(--ink);font:16px/1.35 Georgia,serif;text-align:center;box-shadow:inset 0 0 22px #603c1540}
+#hb .regionMap small{font:bold 12px Georgia,serif;letter-spacing:1.5px;color:#563a1c}
+#hb .regionMap h2{color:inherit;margin:7px 0;font:700 25px Georgia,serif}
+.regionStory,.regionTools{display:flex;align-items:center;justify-content:center;gap:8px}
+.regionStory p{margin:4px 0 12px}
+.regionStory .sage203{width:56px;height:56px;flex:none}
+.regionBtns{display:grid;gap:7px}
+#hb .regionBtns button{background:#462b16;color:#ffefc0;border:1px solid #986627;min-height:44px}
+#hb .regionTools button{background:#fff0c1;border:1px solid #865826;color:#512f11;margin:10px 0}
+.regionMap ol{position:relative;text-align:left;list-style:none;padding:0;margin:6px 0}
+.regionMap ol:before{content:"";position:absolute;top:20px;bottom:20px;left:23px;border-left:3px dotted #81572e}
+.regionMap li{position:relative;display:flex;align-items:center;gap:14px;padding:5px 8px;min-height:38px}
+.regionMap li b{display:grid;place-items:center;min-width:32px;height:32px;background:#ffecc3;border-radius:50%;border:2px solid #775128}
+.regionMap li[aria-current]{background:#fff3cdba;border-radius:12px;font-weight:bold}
+.regionMap li[aria-current] b{background:#402715;color:white;box-shadow:0 0 0 3px var(--region)}
 </style></head><body><div id="amb1" class="amb"></div><div id="amb0" class="amb"></div>
 <div id="vr" style="position:fixed;left:4px;bottom:1px;font-size:8px;color:#8a93a5;z-index:1;pointer-events:none"></div><div id="top"><button class="g" data-a="pause" id="mb"></button><div id="xp"></div></div>
 <div id="eh" class="hero" data-k="eh"></div>
@@ -1391,6 +1406,7 @@ function restoreFight(){
     !Array.isArray(rec.els)||!Number.isSafeInteger(rec.uid))return;
  if(!g.map&&!g.tut)return;
  if(g.map&&!SV.ord.includes(g.map.e))return;
+ if(g.map?.region&&(!fusionActive()||g.map.region!==fusionPair()||g.map.i!==fusionState().step))return;
  G=g;uid=Math.max(uid,rec.uid);M.els=rec.els;M.cnt=rec.cnt;H.me=g.map?g.map.e:H.me;
 }
 // Seuls les badges des cartes non consultées restent dans le stockage local.
@@ -1437,6 +1453,11 @@ async function loadProfile(){
  if(x._avatar==="f"||x._avatar==="m"){SV.avatar=x._avatar;localWrite("avatar",SV.avatar)}
  LANDS.forEach(e=>{{let v=+x[e]||0;if(x._v!=2&&v>1)v++;if(v<=19)SV.ex[e]=Math.max(SV.ex[e]||0,v)}});if(Array.isArray(x._o))x._o.forEach(e=>{if(LANDS.includes(e)&&!SV.ord.includes(e))SV.ord.push(e)});if(x._f)SV.fu=1;
  for(const k of ["cr","pr","ct"])if(x["_"+k]===1){SV[k]=1;try{localStorage.setItem("el"+k,"1")}catch(e){}}
+ const remoteRegion=x._a?.region;
+ if(SV.ord.length>=2&&remoteRegion?.pair===fusionPair()&&Number.isInteger(remoteRegion.step)&&remoteRegion.step>=0&&remoteRegion.step<=9){
+  const cur=fusionState();
+  if(remoteRegion.step>cur.step||remoteRegion.step===cur.step&&remoteRegion.stamp>(cur.stamp||0))SV.adk.region=remoteRegion
+ }
  if(+x._m){SV.ms=+x._m;try{localStorage.setItem("elms",SV.ms)}catch(e){}}if(Array.isArray(x._s))x._s.forEach(i=>SV.sn.add(M3(i)));if(x._a&&typeof x._a=="object")for(const e in x._a)if(LANDS.includes(e)&&!SV.adk[e]&&x._a[e]&&typeof x._a[e]=="object")SV.adk[e]=x._a[e].cnt?{els:x._a[e].els,cnt:M3c(x._a[e].cnt)}:M3c(x._a[e]);fixOrd();try{localStorage.setItem("eladk",JSON.stringify(SV.adk));localStorage.setItem("elord",JSON.stringify(SV.ord));localStorage.setItem("elfu",SV.fu?"1":"0")}catch(e){}saveSn()}saveXp(false)}}
 async function auth(mode){if(H.busy)return;const em=$("acm").value.trim(),pw=$("acp").value,ps=(($("acn")||{}).value||"").trim();H.em=em;if(!em||pw.length<6){H.msg=tr("E-mail et mot de passe (6 caractères min.) requis.");homeR();if(H.gate)loginGate();return}
  let go=false;H.busy=true;H.msg=tr("Connexion…");homeR();if(H.gate)loginGate();
@@ -1477,7 +1498,7 @@ const FMS=t=>["fm:pes:"+t,"fm:pel:"+t,"ty:"+t,"fm:esp:"+t,"fm:col:"+t,"fm:tmp:"+
 const ALLIDS=()=>{const a=[];LANDS.forEach(e=>{a.push(...FMS(e));SP[e].forEach(r=>a.push("s:"+e+":"+r[0]));a.push("l:"+e)});NEU.forEach(x=>a.push("n:"+x[0]));Object.keys(CB).forEach(k=>{Object.keys(TYP).filter(t=>TYP[t].k==k).forEach(t=>a.push(...FMS(t)));a.push("hs:"+k,"dl:"+k)});return a};
 const ELD={feu:"Attaque rapide et dégâts directs.",eau:"Soins et résistance.",terre:"Créatures robustes et protection.",air:"Agilité, pioche et renvoi en main."};
 function disc(){if(!G)return;let n=0;const add=id=>{if(id&&!SV.sn.has(id)){discover(id);n++}};G.p[0].hand.forEach(c=>add(c.cid));
- G.p.forEach(p=>{p.board.forEach(b=>{(b.src||[]).forEach(x=>add(x.cid));if(b.ty){const sid=((b.src||[])[0]||{}).id;add(sid&&sid!="ele"&&MST[sid]?"fm:"+sid+":"+b.ty:"ty:"+b.ty)}});p.disc.forEach(c=>{add(c.cid);if(c.ty&&c.id=="tmp")add("fm:tmp:"+c.ty)});const gs={};p.lands.forEach(l=>{add("l:"+l.el);if(l.g)(gs[l.g]=gs[l.g]||[]).push(l.el)});Object.values(gs).forEach(x=>{if(x.length==2)add("dl:"+key(x[0],x[1]))})});
+ G.p.forEach((p,i)=>{if(i===1&&G.map?.region)return;p.board.forEach(b=>{(b.src||[]).forEach(x=>add(x.cid));if(b.ty){const sid=((b.src||[])[0]||{}).id;add(sid&&sid!="ele"&&MST[sid]?"fm:"+sid+":"+b.ty:"ty:"+b.ty)}});p.disc.forEach(c=>{add(c.cid);if(c.ty&&c.id=="tmp")add("fm:tmp:"+c.ty)});const gs={};p.lands.forEach(l=>{add("l:"+l.el);if(l.g)(gs[l.g]=gs[l.g]||[]).push(l.el)});Object.values(gs).forEach(x=>{if(x.length==2)add("dl:"+key(x[0],x[1]))})});
  if(n){saveSn();if(AC){clearTimeout(syncDiscoveries);syncDiscoveries=setTimeout(()=>push(),1200)}}}
 const lkOf=id=>{if(id=="n:tmp")return fpOk()?0:5;if(id=="n:drg")return SV.ord.some(e=>elv(e)>=10)?0:10;if(id=="n:mrl")return SV.ord.some(e=>elv(e)>=2)?0:2;if(id.slice(0,3)=="dr:"){const T=TYP[id.slice(3)];return T&&T.els.every(e=>elv(e)>=10)?0:10}const m=LK[id];return m&&elv(id.split(":")[1])<m?m:0},elOk=els=>els.length<2||els.every(e=>elv(e)>=5);
 function elBars(els){return"<div class='ebs'>"+els.map(e=>{const L=elv(e),x=SV.ex[e]||0,d=x<9?x/9*8:Math.min(8,(x-9)/10*8);return"<div class='eb' style='--c:"+EL[e][2]+"'><span class='ei'>"+EL[e][1]+"</span><div class='er'><b>"+tr("Niv. {0}",L)+"</b><i><b style='width:"+Math.round(d/8*100)+"%'></b></i></div></div>"}).join("")+"</div>"}
@@ -1531,7 +1552,7 @@ const lh=(p,pi)=>{const U=[];p.lands.forEach((l,ix)=>{if(l.g){const m=p.lands.fi
  return S.map(s=>{const n=s.length,f=s.reduce((a,u)=>a+u.f,0),top=s.find(u=>u.f)||s[0],c=landCard(p,top.ix),te=f?n-f:n-1;let ed="";for(let j=Math.min(n-1,3);j>=1;j--)ed+="<i class='edg"+(j<=te?" t":"")+"' style='--k:"+j+";--c:"+col(c)+"'></i>";
   return"<div class='lstack"+(n>1?" m":"")+spentStyle(p,s)+" data-ixs=',"+s.flatMap(u=>u.ixs).join(",")+",'>"+ed+cardH(c,"l"+pi+"_"+top.ix,cls(top.k)+(f?"":" t"))+(n>1?"<span class='lstk'>×"+n+"</span>":"")+"</div>"}).join("")};
 function landInfo(pi,ix){const p=G.p[pi],l=p.lands[ix];if(!l)return;let t,b;
- if(l.g){const m=p.lands.filter(x=>x.g==l.g),d=DL[m.map(x=>x.el).sort().join("+")];t=d[1]+" "+tr(d[0]);b=tr("Donne chaque tour 1 énergie {0} + 1 énergie {1}.",EL[m[0].el][1]+" "+tr(EL[m[0].el][0]).toLowerCase(),EL[m[1].el][1]+" "+tr(EL[m[1].el][0]).toLowerCase())}
+ if(l.g){const m=p.lands.filter(x=>x.g==l.g),d=DL[m.map(x=>x.el).sort().join("+")];t=d[1]+" "+tr(d[0])+" · Terrain";b=tr("Donne chaque tour 1 énergie {0} + 1 énergie {1}.",EL[m[0].el][1]+" "+tr(EL[m[0].el][0]).toLowerCase(),EL[m[1].el][1]+" "+tr(EL[m[1].el][0]).toLowerCase())}
  else{t=EL[l.el][1]+" "+tr(LN[l.el]);b=tr("Donne chaque tour 1 énergie {0}.",EL[l.el][1]+" "+tr(EL[l.el][0]).toLowerCase())}b+=" "+tr("Recyclage : dès que tu as 5 énergies en jeu, tu peux défausser une énergie de ta main au lieu de la jouer pour piocher 1 carte.");
  $("ov").className="";$("ovb").innerHTML="<h2>"+t+"</h2><p>"+(pi?tr("Terrain de l’adversaire.")+" ":"")+b+"</p><p class='bt'><button data-a='resume'>"+tr("Fermer")+"</button></p>";$("ov").style.display="flex"}
 const oppTxt=()=>G.p[1].els.map(e=>EL[e][1]).join("");
@@ -1552,7 +1573,7 @@ const TUS=[["mull",(g,me,en)=>g.mull,"hand","t","🃏 Ta main de départ","Voici
 ["neu",(g,me,en)=>!g.turn&&!g.mull&&me.hand.some(c=>c.neu&&c.sp&&canPayC(me,c)),"hand","t","⚪ Les cartes neutres","Les cartes neutres se paient avec n’importe quelle énergie. Le Parchemin, le Cristal d’appel et le Prospecteur te font piocher des cartes utiles."],
 ["hurt",(g,me,en)=>g.p.some(p=>p.board.some(c=>c.h<c.mh)),"pb","b","🩸 Points de vie","La barre sous une créature montre ses points de vie restants : verte, puis orange, puis rouge. À 0, la créature rejoint la pile de défausse."],
 ["recy",(g,me,en)=>!g.turn&&!g.mull&&!me.landDone&&me.lands.length>=5&&me.hand.some(c=>c.land),"hand","t","♻️ Le recyclage","Tu as 5 énergies en jeu. Quand tu poses une énergie, tu peux maintenant la recycler : elle part à la défausse et tu pioches 1 carte. Utile quand tu as déjà assez d’énergie."]];
-const TUS2=[...TUS.filter(s=>['mull','toatk','attack','block','hurt'].includes(s[0])),["dland",(g,me,en)=>!g.turn&&!g.mull&&me.hand.some(c=>c.land)&&!me.landDone&&me.lands.length<3,"hand","t","🔀 Deux éléments, un terrain double","Pose une énergie de chaque élément : dès que tu as deux énergies d’éléments différents, elles fusionnent en un terrain double. Touche un terrain pour voir ce qu’il donne."],["mix",(g,me,en)=>!g.turn&&!g.mull&&new Set(me.lands.filter(l=>!l.t).map(l=>l.el)).size>1&&me.hand.some(c=>c.mo=="c"&&canPayC(me,c)),"hand","t","⚗️ Mélange tes énergies","Joue un Élémentaire en payant avec tes deux énergies… et observe ce qui se passe."],["hyb",(g,me,en)=>me.board.some(c=>c.els.length>1),"pb","b","🌟 Une créature hybride est née !","Chaque mélange donne naissance à un type différent, avec son propre pouvoir. À toi de tous les découvrir."],["hspell",(g,me,en)=>!g.turn&&!g.mull&&me.hand.some(c=>c.hyb&&canPayC(me,c)),"hand","t","✨ Sort hybride","Cette carte n’existe que si tu joues les deux éléments, et ses effets sont plus puissants. Touche-la, puis « Lancer »."],["pass2",(g,me,en)=>!g.turn&&!g.mull&&me.landDone&&!me.board.length&&!me.hand.some(c=>!c.land&&canPayC(me,c)),"side","t","⏭️ Prépare ta fusion","Rien à jouer ce tour ? Passe-le. Il te faut des énergies des deux éléments pour créer un élémentaire hybride : garde tes cartes, tu les joueras plus tard."]];
+const TUS2=[...TUS.filter(s=>['mull','toatk','attack','block','hurt'].includes(s[0])),["dland",(g,me,en)=>!g.turn&&!g.mull&&me.hand.some(c=>c.land)&&!me.landDone&&me.lands.length<3,"hand","t","🔀 Deux éléments, un terrain","Pose une énergie de chaque élément : dès que tu as deux énergies d’éléments différents, elles fusionnent en un terrain. Touche un terrain pour voir ce qu’il donne."],["mix",(g,me,en)=>!g.turn&&!g.mull&&new Set(me.lands.filter(l=>!l.t).map(l=>l.el)).size>1&&me.hand.some(c=>c.mo=="c"&&canPayC(me,c)),"hand","t","⚗️ Mélange tes énergies","Joue un Élémentaire en payant avec tes deux énergies… et observe ce qui se passe."],["hyb",(g,me,en)=>me.board.some(c=>c.els.length>1),"pb","b","🌟 Une créature hybride est née !","Chaque mélange donne naissance à un type différent, avec son propre pouvoir. À toi de tous les découvrir."],["hspell",(g,me,en)=>!g.turn&&!g.mull&&me.hand.some(c=>c.hyb&&canPayC(me,c)),"hand","t","✨ Sort hybride","Cette carte n’existe que si tu joues les deux éléments, et ses effets sont plus puissants. Touche-la, puis « Lancer »."],["pass2",(g,me,en)=>!g.turn&&!g.mull&&me.landDone&&!me.board.length&&!me.hand.some(c=>!c.land&&canPayC(me,c)),"side","t","⏭️ Prépare ta fusion","Rien à jouer ce tour ? Passe-le. Il te faut des énergies des deux éléments pour créer un élémentaire hybride : garde tes cartes, tu les joueras plus tard."]];
 const TUS0=[["goal",(g,me,en)=>!g.turn&&g.mt==1,"eh","c","🎯 Le but du jeu","En haut, ton adversaire. Fais tomber ses points de vie à 0 pour gagner. Pour cet entraînement, il n’en a que 2."],
 ["board",(g,me,en)=>!g.turn&&g.mt==1,"board","c","🟫 Le plateau","En haut, le camp de l’adversaire ; en bas, le tien. Chaque camp a une ligne d’énergies (au bord) et une ligne de créatures (vers le centre)."],
 ["hand",(g,me,en)=>!g.turn&&g.mt==1,"hand","c","🃏 Ta main","Ce sont tes cartes. Touche longuement une carte pour la voir en grand et lire son effet."],
@@ -2352,7 +2373,9 @@ function focus209(smooth=false){
 }
 function mapTools221(e){
  const tool=(action,label,icon,attrs="")=>"<button class='g' data-a='"+action+"' "+attrs+" aria-label='"+esc(tr(label))+"'>"+icon+"<span>"+tr(label)+"</span></button>";
- return (compF(e)?tool("advdk","Mon deck","🃏","data-e='"+e+"'"):"")+
+ return (fusionActive()?tool("regionHub","Destinations","↩"):"")+
+        (fusionExtras().length?tool("regionDeck","Échanger","⇄"):"")+
+        (compF(e)?tool("advdk","Mon deck","🃏","data-e='"+e+"'"):"")+
         (cdOk()?tool("ctv","Bibliothèque","📚"):"")
 }
 // Les quatre premiers duels précèdent le village pour tout élément découvert ensuite.
@@ -2423,7 +2446,176 @@ function dialog209(e,sl,d,tu){let h="";
  {const nL=newC(X,sl)||(sl==0?"n:pel":null),cL=nL&&cardById(nL),nm=bs?bossN(X,k).replace("👹 ",""):cL?(cL.mo?moName(nL.split(":")[1],X):cL.name):tr("Étape {0}",sl-o+1);
  const af=!bs&&ART[slug(nm)];if(H.bub)h+="<div class='abub' data-a='bubx'><div class='abc' data-a='bubin' style='--c:"+EL[X][2]+"'>"+(bs&&sl<9?bossPortrait209(X,sl):af?"<img src='art/"+af+"' alt=''>":"<div class='aem'>"+(bs?"👹":"⚔️")+"</div>")+"<b>"+tr(nm)+(sl<d?" <small>✔</small>":"")+"</b>"+(sl==0&&e==SV.ord[0]?"<p class='abt'>"+tr("Un Petit élémentaire bloque l’entrée de la carrière. Chasse-le pour permettre au prospecteur de continuer son chemin.")+"</p>":sl>=d?"<p class='abt'>"+(bs?tr("{0} t’attend sur le chemin. Commencer le combat ?",tr(nm)):cL&&!cL.sp?tr("{0} {1} est sur le chemin. Commencer le combat ?",/^Tempête/.test(nm)?tr("Une"):tr("Un"),tr(nm)):tr("Un adversaire est sur le chemin. Commencer le combat ?"))+"</p>":"")+"<button class='big' data-a='mgo' data-i='"+sl+"'>▶ "+(sl<d?tr("Rejouer"):tr("Jouer"))+"</button></div></div>"}
  return h}
+// La première région de fusion ne dépend pas de l'ordre des deux éléments.
+// Sauvegarde avec les decks d'aventure pour suivre les retours au premier carrefour.
+function fusionPair(){
+ const [a,b]=SV.ord;
+ return a&&b&&a!==b?key(a,b):null
+}
+function fusionState(){
+ const pair=fusionPair(),s=SV.adk?.region;
+ return pair&&s?.pair===pair?s:{pair,step:0}
+}
+function saveFusion(change){
+ if(!fusionPair())return;
+ SV.adk.region={...fusionState(),...change,stamp:Date.now()};
+ saveSV()
+}
+function fusionActive(){
+ if(SV.ord.length!==2||!SV.ord.every(e=>SV.ex[e]>=9))return false;
+ // Ne pas faire reculer les anciennes parties déjà engagées dans le chapitre 3.
+ return !!fusionState().visited||SV.ex[SV.ord[1]]===9
+}
+function fusionType(pair=fusionPair()){return Object.keys(TYP).find(t=>TYP[t].k===pair)}
+function fusionTitle(pair=fusionPair()){
+ return ({"air+eau":"de la Glace","air+feu":"de la Foudre","eau+feu":"de la Vapeur","feu+terre":"de la Lave","air+terre":"du Sable","eau+terre":"du Bois"})[pair]
+}
+function fusionPath(){
+ const t=fusionType();
+ return ["pel","pes","mrl","ele","esp","col","col","tmp","drg"].map((id,i)=>({
+  id:"n:"+id,name:i===2?"Gardien "+fusionTitle():i===5?"Sentinelle "+fusionTitle():moName(id,t),
+  boss:[2,5,8].includes(i),hp:[14,15,18,16,17,21,19,20,25][i]
+ }))
+}
+function usesFusionDeck(e,i=SV.ex[e]){
+ return SV.ord.length===2&&!!fusionState().deck&&((second207(e)&&i>=3&&i<9)||i===9)
+}
+function fusionDeck(){
+ const [a,b]=SV.ord,s=fusionState();
+ if(s.deck&&dkN(s.deck)===40&&s.deck["l:"+a]===8&&s.deck["l:"+b]===8)return {...s.deck};
+ // Garder les 24 cartes du deck d'aventure, adapter uniquement ses sources d'énergie.
+ const e=SV.ex[b]>=9?b:a,base=SV.adk[e];
+ const cards=advOk(base,e)?{...(base.cnt||base)}:deckAt(e,9);
+ for(const id in cards)if(id.startsWith("l:"))delete cards[id];
+ return {...(dkN(cards)===24?cards:Object.fromEntries(Object.entries(deckAt(e,9)).filter(([id])=>!id.startsWith("l:")))),["l:"+a]:8,["l:"+b]:8}
+}
+function fusionReserve(){
+ const pool={},s=fusionState();
+ const add=(id,q)=>{
+  if(!/^(n|s|hs):/.test(id)||lkOf(id))return;
+  const c=cardById(id);if(!c||c.land||c.tyc)return;
+  pool[id]=Math.max(pool[id]||0,Math.min(q,rarOf(c)>=4?1:MAXC))
+ };
+ for(const e of SV.ord.slice(0,2)){
+  const d=SV.ex[e]||0;
+  if(!d)continue;
+  for(const [id,q] of Object.entries(deckAt(e,d)))add(id,q);
+  for(const id of SV.sn)if(id.startsWith("s:"+e+":")||id.startsWith("n:"))add(id,1)
+ }
+ for(const [id,q] of Object.entries(fusionDeck()))add(id,q);
+ if(s.visited&&s.pair==="air+eau")add("hs:"+s.pair,1);
+ return pool
+}
+function fusionExtras(){
+ if(SV.ord.length!==2||SV.ex[SV.ord[0]]<9||!SV.ex[SV.ord[1]])return [];
+ const deck=fusionDeck(),pool=fusionReserve();
+ if(dkN(deck)!==40||dkN(pool)<25)return [];
+ return Object.keys(pool).filter(id=>pool[id]>(deck[id]||0))
+}
+function fusionSwap(incoming){
+ const extras=fusionExtras(),deck=fusionDeck(),choose=extras.includes(incoming);
+ const ids=choose?Object.keys(deck).filter(id=>!id.startsWith("l:")):extras;
+ $("ov").className="";
+ $("ovb").innerHTML="<h2>Mon deck · "+CB[fusionPair()][0]+"</h2><p>16 énergies · 24 cartes</p><p>"+(choose?"Quelle carte remplacer par <b>"+esc(cardById(incoming).name)+"</b> ?":"Choisis une carte de ta réserve.")+"</p><div class='bt col'>"+
+ ids.map(id=>"<button class='g' data-a='regionSwap' data-id='"+id+"' data-in='"+(choose?incoming:"")+"'>"+esc(cardById(id).name)+(choose?" × "+deck[id]:"")+"</button>").join("")+
+ "</div><button data-a='regionClose'>Fermer</button>";
+ $("ovb").scrollTop=0;$("ov").style.display="flex"
+}
+function fusionTip(){
+ if(fusionState().told||!fusionExtras().length)return false;
+ saveFusion({told:true});
+ crossroads206("Tu as maintenant assez de cartes pour modifier ton deck. Garde tes 16 énergies et tes 24 autres cartes. Tu peux échanger une de ces 24 cartes contre une carte de ta réserve.","Veux-tu faire un échange ?",
+ "<button data-a='regionDeck'>Modifier mon deck</button><button class='g' data-a='regionClose'>Plus tard</button>");
+ return true
+}
+function fusionMap(){
+ const s=fusionState(),pair=s.pair,t=CB[pair],land=DL[pair][0],path=fusionPath(),finished=s.step===path.length;
+ const btn=(v,label,attr="")=>"<button data-a='region"+v+"' "+attr+">"+label+"</button>";
+ const village="Village "+fusionTitle();
+ const heading=finished?"Où souhaites-tu aller ?":!s.visited?village:path[s.step].name;
+ const words=!s.visited?"Bienvenue au village. Réunis les énergies "+SV.ord.map(e=>EL[e][0]).join(" et ")+" pour former un terrain, le "+land+". Utilise ses deux énergies pour invoquer ton "+moName("pes",fusionType())+" à partir du Petit esprit neutre."+(pair==="air+eau"?" Ici, tu apprendras Gel profond.":""):
+ finished?"Le Dragon est vaincu. Un nouvel élément t’attend. Tu peux aussi retrouver l’un des villages que tu connais déjà.":
+ (path[s.step].boss?"Boss · ":"")+"Duel "+(s.step+1)+" sur 9 · "+path[s.step].hp+" PV";
+ const paused=G&&!G.over&&G.map?.region===pair;
+ const controls=finished?btn("Next","Découvrir un nouvel élément")+SV.ord.map(e=>btn("Back","Retourner à "+VIL[e]+(SV.ex[e]<19?" · Chapitre 3":""),"data-e='"+e+"'")).join(""):
+ !s.visited?btn("Visit",pair==="air+eau"?"Apprendre Gel profond":"Entrer dans le village"):btn("Fight",paused?"Reprendre le duel":"Commencer le duel");
+ const rows=[village,...path.map(p=>p.name)].map((name,i)=>{
+  const cleared=i===0?s.visited:i<=s.step,here=!cleared&&i===(s.visited?s.step+1:0);
+  return "<li "+(here?"aria-current='step'":"")+"><b>"+(cleared?"✓":i===0?"⌂":path[i-1].boss?"♛":i)+"</b>"+name+"</li>"
+ }).join("");
+ return "<section class='regionMap' style='--region:"+t[2]+"'><small>"+t[1]+" RÉGION "+fusionTitle().toUpperCase()+" · "+s.step+"/9</small><h2>"+heading+"</h2><div class='regionStory'>"+(!s.visited||finished?portrait203:"")+"<p>"+words+"</p></div><div class='regionBtns'>"+controls+"</div><div class='regionTools'>"+(fusionExtras().length?btn("Deck","Mon deck"):"")+"<button data-a='ctv'>Bibliothèque</button></div><ol>"+rows+"</ol></section>"
+}
+function fusionStart(){
+ const s=fusionState();
+ if(!fusionActive()||!s.visited||s.step>=9)return;
+ const [a,b]=SV.ord,enc=fusionPath()[s.step],deck=fusionDeck();
+ const enemy={["l:"+a]:8,["l:"+b]:8,"n:pel":2,"n:pes":2,"n:ele":2,"n:esp":2,"n:col":1,"n:sag":2,"n:pro":2,"n:cri":2,"n:mrl":2};
+ enemy[enc.id]=Math.max(1,enemy[enc.id]||0);
+ init([a,b],deck,[a,b],enemy,true);
+ G.map={e:b,i:s.step,region:s.pair};G.eLrn=enc.id;G.nofat=false;
+ const en=G.p[1];en.hp=en.lifeStart=enc.hp;
+ // Préparer le véritable adversaire et ses deux énergies sans créer de cartes.
+ const pool=shuf(en.deck.concat(en.hand));
+ const take=id=>pool.splice(pool.findIndex(c=>c.cid===id),1)[0];
+ en.hand=[take("l:"+a),take("l:"+b),take(enc.id),take("l:"+a),take("l:"+b)];
+ const top=Array.from({length:Math.max(0,cardById(enc.id).cost-4)},(_,j)=>take("l:"+(j%2?b:a)));
+ while(en.hand.length<7)en.hand.push(pool.pop());
+ en.hsz=en.hand.length;en.deck=pool.concat(top.reverse());
+ if(enc.id==="n:tmp")G.eOnce=[enc.id];
+ r()
+}
+function fusionPayment(p,c){
+ if(!G?.map?.region||p!==G.p[1]||!c.mo)return null;
+ const [a,b]=G.map.region.split("+"),n=pairForm(c.id)?2:c.cost;
+ if(!avail(p,a)||!avail(p,b)||avail(p,a)+avail(p,b)<n)return null;
+ let x=Math.min(avail(p,a),n-1);
+ if(n>2&&2*x===n){if(avail(p,b)>x)x--;else return null}
+ return {[a]:x,[b]:n-x}
+}
+function fusionAction(v,a){
+ const s=fusionState(),d=a.dataset||{};
+ if(v==="regionClose"){$("ov").style.display="none";return}
+ if(v==="regionDeck"||v==="regionSwap"){
+  if(!fusionExtras().length)return;
+  if(!d.in)return fusionSwap(d.id);
+  const deck=fusionDeck();
+  if(!fusionExtras().includes(d.in)||!deck[d.id]||d.id.startsWith("l:"))return;
+  if(!--deck[d.id])delete deck[d.id];
+  deck[d.in]=(deck[d.in]||0)+1;
+  saveFusion({deck});homeR();return fusionSwap()
+ }
+ if(!fusionActive())return;
+ if(v==="regionVisit"&&!s.visited){
+  const id="hs:air+eau",gel=s.pair==="air+eau"&&!SV.sn.has(id);
+  if(gel)discover(id);
+  saveFusion({visited:true});showHome("map");
+  if(gel)rwShow(cardById(id),()=>{},"Village de la Glace",fusionTip);
+  else fusionTip();
+  return
+ }
+ if(v==="regionFight"&&s.visited&&s.step<9){
+  if(G&&!G.over){if(G.map?.region===s.pair)return act("resume",{});
+   if(!confirm("Remplacer le combat en pause ?"))return}
+  return fusionStart()
+ }
+ if(s.step!==9)return;
+ if(v==="regionNext")return fork3();
+ if(v==="regionBack"&&SV.ord.includes(d.e)){
+  saveFusion({back:d.e});H.me=d.e;H.mi=null;H.bub=0;
+  showHome("map");
+  const e=d.e;
+  $("ov").className="intro";
+  $("ovb").innerHTML="<div class='town209"+(e==="air"?" airTown":"")+"' style='"+paint209(e)+"'>"+(e==="air"?airVillage211(true):"")+"</div><h2>"+VIL[e]+"</h2><p>Tu es de retour à "+VIL[e]+".</p><button data-a='regionClose'>"+(SV.ex[e]<19?"Continuer le chapitre 3":"Voir le parcours")+"</button>";
+  $("ovb").scrollTop=0;$("ov").style.display="flex";return
+ }
+ if(v==="regionHub"){saveFusion({back:null});showHome("map")}
+}
 function mapTab(){
+ if(fusionActive()){
+  const s=fusionState();
+  if(s.step<9||!SV.ord.includes(s.back))return fusionMap();
+  H.me=s.back
+ }
  if(!SV.ord.length)return "<div class='pn'><h3>Aventure</h3><button data-a='tutr'>Commencer l’aventure</button></div>";
  const e=SV.ord.includes(H.me)?H.me:SV.ord.at(-1),d=Math.min(19,SV.ex[e]||0);
  if(d<9&&!crW(e)&&cdOk()&&!SV.ct)setTimeout(cdTip,600);
@@ -2439,7 +2631,7 @@ function mapGen(){const sd=mapSeed();if(MAPC&&MAPC.sd==sd)return MAPC.g;const R=
   [2,5,12,16].forEach((i,z)=>{const a=n[i],b=n[i+1],nx=-(b[1]-a[1]),ny=b[0]-a[0],L=Math.hypot(nx,ny)||1,sd=z%2?1:-1,q=[Math.round(a[0]+sd*nx/L*62),Math.round(a[1]+sd*ny/L*62)];if(dist(q,0)>=55)dc.push(q)});
   g.push({s:S,n,end:en.p[0],r:rd.p,dc});S=rd.p[2];H0=rd.h}
  MAPC={sd,g};return g}
-const brTo=x=>{const k=SV.ord.indexOf(x);return k>=0?SV.ord[k+1]:undefined},ch3Lk=x=>{const y=brTo(x),d=SV.ex[x]||0;return!!y&&(SV.ex[y]||0)<9&&d>=9&&d<19},forkOk=x=>x==SV.ord[SV.ord.length-1]&&SV.ord.length<4&&((SV.ex[x]||0)>=19||([9,10].includes(SV.ex[x])&&!powerChosen(x)));
+const brTo=x=>{const k=SV.ord.indexOf(x);return k>=0?SV.ord[k+1]:undefined},ch3Lk=x=>{const y=brTo(x),d=SV.ex[x]||0;return!!y&&(SV.ex[y]||0)<9&&d>=9&&d<19},forkOk=x=>!fusionActive()&&x==SV.ord[SV.ord.length-1]&&SV.ord.length<4&&((SV.ex[x]||0)>=19||([9,10].includes(SV.ex[x])&&!powerChosen(x)));
 function powerChosen(e){
  if(H.powerPath===e||localRead("power-"+e))return true;
  if(SV.ex[e]!==10)return false;
@@ -2451,7 +2643,7 @@ const oeName=k=>k.includes("+")?k.split("+").map(e=>EL[e][1]).join("")+" "+tr(CB
 function mapDeckL(e,L){const c=baseCounts([e]),E=[e];if(L>=5)upL(c,E,"n:tmp",2,12);
  if(L>=8){const lg=Object.keys(LK).find(i=>i.split(":")[1]==e&&LK[i]==8);if(lg)upL(c,E,lg,1,10)}if(L>=10)upL(c,E,"n:drg",1,10);return c}
 const colN=(c,x,n)=>{const q=(c["n:col"]||0)-n;if(q>0){c["n:col"]-=q;if(!c["n:col"])delete c["n:col"];c["l:"+x]=(c["l:"+x]||0)+q}return c},oppMap=(e,i)=>{const x=oppEl(e,i),c=mapDeckL(x,Math.min(10,lvAt(i)+(isBoss(i)&&i>=9?1:0)));return i<3?colN(c,x,0):i<9?colN(c,x,1):c};
-const advOk=(v,e)=>{if(!v||typeof v!="object")return false;const c=v.cnt||v,els=v.els||[e];if(els.length>1&&!els.every(x=>elv(x)>=5))return false;let t=0;for(const id in c){const cd=cardById(id);if(!cd||lkOf(id))return false;const ce=cd.land?[cd.el]:cd.neu?[]:(cd.els||[cd.el]);if(ce.some(x=>x&&!els.includes(x)))return false;t+=c[id]}return t==40},advDeck=(e,i)=>{const d=SV.ex[e]||0;if(i==null&&!d&&e==SV.ord[0])return introDk(e);if(!compF(e))return deckAt(e,i==null?d:i);const v=SV.adk[e];return advOk(v,e)?{...(v.cnt||v)}:deckAt(e,99)},advEls=e=>{if(!compF(e))return[e];const v=SV.adk[e];return advOk(v,e)&&v.els?v.els.slice():[e]},advIc=e=>advEls(e).map(x=>EL[x][1]).join("");
+const advOk=(v,e)=>{if(!v||typeof v!="object")return false;const c=v.cnt||v,els=v.els||[e];if(els.length>1&&!els.every(x=>elv(x)>=5))return false;let t=0;for(const id in c){const cd=cardById(id);if(!cd||lkOf(id))return false;const ce=cd.land?[cd.el]:cd.neu?[]:(cd.els||[cd.el]);if(ce.some(x=>x&&!els.includes(x)))return false;t+=c[id]}return t==40},advDeck=(e,i)=>{if(usesFusionDeck(e,i))return fusionDeck();const d=SV.ex[e]||0;if(i==null&&!d&&e==SV.ord[0])return introDk(e);if(!compF(e))return deckAt(e,i==null?d:i);const v=SV.adk[e];return advOk(v,e)?{...(v.cnt||v)}:deckAt(e,99)},advEls=e=>{if(usesFusionDeck(e))return SV.ord.slice();if(!compF(e))return[e];const v=SV.adk[e];return advOk(v,e)&&v.els?v.els.slice():[e]},advIc=e=>advEls(e).map(x=>EL[x][1]).join("");
 // Réserver la découverte et les énergies nécessaires lors de la première rencontre.
 function prepareDiscovery(e,i){
  if((SV.ex[G.map.e]||0)!==i||i===3)return;
@@ -2605,6 +2797,7 @@ function crossroads206(words,question,options,extra=""){
  $("ovb").scrollTop=0;$("ov").style.display="flex"
 }
 function fork0(){
+ if(fusionActive())return fusionAction("regionHub",{});
  const e=SV.ord.at(-1);
  if(!forkOk(e))return;
  if(SV.ex[e]>=19){act("fkn",{});return}
@@ -2623,7 +2816,7 @@ function fork0(){
 function fork3(){
  const paths=["air","feu","eau","terre"].filter(x=>!SV.ord.includes(x));
  if(!paths.length)return;
- const more=SV.ex[SV.ord.at(-1)]<19;
+ const more=!fusionActive()&&SV.ex[SV.ord.at(-1)]<19;
  const words=paths.length===3?"Le chemin se sépare à nouveau… Cette fois, trois sentiers s’offrent à nous. Écoute bien…":paths.length===2?"Deux sentiers s’ouvrent devant nous. Écoute bien…":"Il nous reste un dernier sentier à explorer…";
  crossroads206(words,paths.length===1?"On y va ?":"Quel chemin veux-tu emprunter ?",
  paths.map((x,k)=>"<button data-a='nel' data-e='"+x+"'><span class='trail206'>"+(k+1)+"</span>"+FKH[x]+"</button>").join(""),
@@ -2633,7 +2826,7 @@ function startIntro(e,practice=false){const l="l:"+e;init([e],deckAt(e,0),[e],de
  me.hand=mk(["n:pro","n:sag","n:cri"]).reverse();me.hand[0].cc={any:0};me.deck=mk([l,"n:cri",l,l,l,"n:pel","n:pel",l]);me.disc=[];me.hsz=3;
  en.hand=mk([l,"n:pel"]);en.deck=mk(Array(10).fill("n:sag"));en.disc=[];en.hsz=2;en.hp=en.lifeStart=EHP[0];
  G.map={e,i:0,x:e};G.intro=1;G.practice203=practice;G.nofat=1;G.easy=true;G.mt=0;G.tut=5;G.tt={};G.tcur=null;G.nodk=1;G.nd1=1;G.mull=false;G.opening202=true;G.busy=true;G.msg="";r();startHand()}
-function enNm(){const X=G.map.x||G.map.e,n=newC(X,G.map.i)||"n:pel",id=n.split(":")[1],c=cardById(n);return["pel","pes","esp","ele","col","tmp","mrl","drg"].includes(id)?moName(id,X):c&&!c.sp?c.name:"Adversaire"}
+function enNm(){if(G.map.region)return fusionPath()[G.map.i].name;const X=G.map.x||G.map.e,n=newC(X,G.map.i)||"n:pel",id=n.split(":")[1],c=cardById(n);return["pel","pes","esp","ele","col","tmp","mrl","drg"].includes(id)?moName(id,X):c&&!c.sp?c.name:"Adversaire"}
 function startHand(){const C=G.p[0].hand,d=document.createElement("div");d.id="shz";d.innerHTML="<h2>🎒 "+tr("Tes cartes de départ")+"</h2><div class='shc'>"+C.map(c=>cardH(mini(c),"",c.sp?"sp":"",c.land?"":boardCost252(costOf(c)))).join("")+"</div><button class='big'>"+tr("Commencer")+"</button>";d.querySelector("button").onclick=e=>{e.stopPropagation();d.remove();G.opening202=false;G.busy=false;endTurn()};document.body.appendChild(d)}
 function fusStart(){const pr=SV.ord.slice(0,2);M.sel=pr;init(pr);G.tut=2;G.tt={};r()}
 // ----- decks tab
@@ -2655,6 +2848,7 @@ function decksTab0(){const fo=fpOk(),sub=[["adv","Aventure"]].concat(fo?[["base"
  let h="<div class='chips'>"+sub.map(([k,n])=>"<button data-a='dtab' data-t='"+k+"' class='"+(H.dt==k?"on":"")+"'>"+tr(n)+"</button>").join("")+"</div>";
  const SUMM=cnt=>{const sm=dsum(cnt);return"<small>"+tr("Énergies : {0} · Créatures : {1} · Sorts : {2} · Neutres : {3}",sm.l,sm.c,sm.s,sm.n)+"</small>"},TL=(k,ic,nm,sub)=>"<button class='dt g"+(H.dopen==k?" on":"")+"' data-a='dopen' data-k='"+k+"'><span>"+ic+"</span><b>"+esc(nm)+"</b><small>"+sub+"</small></button>";
  if(H.dt=="adv"&&!(H.ed&&H.ed.adv)){h+="<div class='pn'><small>"+tr("Le deck que tu joues sur la carte de chaque élément. Modifie-le avec tes cartes de base et celles que tu découvres pendant l’aventure.")+"</small></div>";
+  if(fusionExtras().length)h+="<div class='pn'><b>Deck de fusion · "+CB[fusionPair()][0]+"</b><p>16 énergies et 24 cartes</p><button data-a='regionDeck'>Échanger une carte</button></div>";
   if(!SV.ord.length)h+="<div class='pn'><small>"+tr("Commence l’aventure pour recevoir ton premier deck.")+"</small></div>";
   h+="<div class='dgk'>"+SV.ord.map(e=>TL("a"+e,advIc(e),tr(EL[e][0]),dkN(advDeck(e))+(advEls(e).length>1?" · "+tr("fusion"):advOk(SV.adk[e],e)?" · "+tr("perso"):""))).join("")+"</div>";
   const e=SV.ord.find(x=>H.dopen=="a"+x);if(e){const cu=advOk(SV.adk[e],e),cnt=advDeck(e),els=advEls(e),ot=elv(e)>=5&&(SV.ex[e]||0)>=19?SV.ord.filter(x=>x!=e&&elv(x)>=5&&!els.includes(x)):[];
@@ -2739,7 +2933,7 @@ function openAvvaOverview(){
  if($("avvaScroll")||!SV.ord.length)return;
  const map=avvaOverview(),dlg=document.createElement("dialog");
  dlg.id="avvaScroll";dlg.setAttribute("aria-labelledby","avvaTitle");
- dlg.innerHTML="<header><div><h2 id='avvaTitle'>Le parchemin d’Avva</h2><small>La carte du narrateur</small></div><button data-close>Fermer</button></header>"+
+ dlg.innerHTML="<header><div><h2 id='avvaTitle'>Le parchemin d’Avva</h2><small>La carte du narrateur"+(fusionActive()?" · "+CB[fusionPair()][0]+" "+fusionState().step+"/9":"")+"</small></div><button data-close>Fermer</button></header>"+
  "<section tabindex='0' aria-label='Carte des chemins. Déplace la carte avec les flèches et utilise plus ou moins pour zoomer.'>"+map.svg+"</section>"+
  "<div class='keyAvva'>◎ Position actuelle · ◆ Carrefour · ? Région inconnue<br>Chemin parcouru en couleur · Suite en pointillés</div>"+
  "<nav aria-label='Agrandir une région'>"+map.nav+"</nav><footer><button data-zoom='0.7' aria-label='Réduire'>−</button><button data-fit>Vue d’ensemble</button><button data-zoom='1.45' aria-label='Agrandir'>+</button></footer>";
@@ -2838,6 +3032,7 @@ function restartDuel(button){
  $("shz")?.remove();
  if(mini)return startMini();
  if(practice203&&map)return startIntro(map.e,true);
+ if(map?.region)return fusionStart();
  if(map)return startMap(map.e,map.i);
  if(tut===2){
   const pair=G.p[0].els.slice();
@@ -3163,7 +3358,7 @@ function spellView254(c,q){
 async function spellCharge230(i,c,el){
  const g=G,p=g.p[i];
  if(!p.hand.includes(c)||g.over)return;
- const q=payment230(i,c,c.mo?(!i&&g.pp)||allocM(p,c.cost):null);
+ const q=payment230(i,c,c.mo?(!i&&g.pp)||fusionPayment(p,c)||allocM(p,c.cost):null);
  paid230.set(c,q);
  if(!q.spent.length)return;
  const art232=ART[slug(spellName230(c,q))];
@@ -3346,7 +3541,7 @@ function victory222(action,e,before,after){
  const move=gain>0&&motion204();
  const reward=action!=="home"&&G?.rwc;
  const next=reward?(G.arrivalRewards?.length>1?"Voir mes récompenses":"Voir ma récompense"):action==="wallgo"?"Voir mon deck":action==="home"?"Menu principal":H.fkq&&!firstFork(H.fkq)?"Choisir mon chemin":"Retour à la carte";
- const location=e?tr(EL[e][0])+" · "+tr("Combat {0}",(G?.map?.i??before)+1):tr("Duel remporté");
+ const location=G?.map?.region?CB[G.map.region][0]+" · "+fusionPath()[before].name:e?tr(EL[e][0])+" · "+tr("Combat {0}",(G?.map?.i??before)+1):tr("Duel remporté");
  const crest="<svg class='crest257' viewBox='0 0 158 68' aria-hidden='true'>"+
  "<defs><linearGradient id='gold257' x2='0' y2='1'><stop stop-color='#fff9ce'/><stop offset='1' stop-color='#e59f36'/></linearGradient>"+
  "<g id='leaf257'><path d='M64 60Q32 51 31 16' fill='none' stroke='currentColor' stroke-width='1.5'/>"+
@@ -3355,13 +3550,13 @@ function victory222(action,e,before,after){
  "<path d='M79 1L86 23L104 29L86 36L79 59L72 36L54 29L72 23Z'/></g>"+
  "<path fill='#b87428' d='M79 12L83 29L79 47L75 29Z'/><path fill='#fffde1' d='M79 12L79 29L75 29Z'/>"+
  "<path fill='currentColor' d='M6 22l2 5 5 2-5 2-2 5-2-5-4-2 4-2zm146 0 2 5 4 2-4 2-2 5-2-5-5-2 5-2z'/></svg>";
- const progress=to+" / "+total+" XP";
+ const progress=to+" / "+total+(G?.map?.region?" duels":" XP");
  $("ov").className="";
  $("ovb").innerHTML="<section class='win257' role='dialog' aria-modal='true' aria-labelledby='winTitle257' aria-describedby='winWhere257 track257'>"+
  crest+"<h2 id='winTitle257'>"+tr("Victoire")+"</h2><p class='where257' id='winWhere257'>"+esc(location)+"</p>"+
  "<div class='track257' id='track257'><div class='line257'><span>"+tr("Progression")+"</span><b>"+progress+"</b></div>"+
  "<span aria-hidden='true' class='xp222"+(move?" gain222":"")+"' style='--start:"+from/total*100+"%;--end:"+to/total*100+"%'><i></i></span>"+
- (gain>0?"<span class='gain257'>+"+gain+" XP</span>":"")+"</div>"+
+ (gain>0&&!G?.map?.region?"<span class='gain257'>+"+gain+" XP</span>":"")+"</div>"+
  "<button type='button' class='continue257' data-a='"+action+"'>"+tr(next)+
  "<svg width='20' height='20' viewBox='0 0 20 20' fill='none' aria-hidden='true'><path d='M2 10H17M11 4L17 10L11 16' stroke='currentColor' stroke-width='2.2' stroke-linejoin='round' stroke-linecap='round'/></svg></button></section>";
  $("ov").style.display="flex";
@@ -3374,6 +3569,10 @@ function check(){
   G.note=discoveryHint();
  }
  const a=G.p[0].hp<=0,b=G.p[1].hp<=0;if((a||b)&&!G.over){document.documentElement.classList.remove("duel256");G.over=true;forgetFight();if(G.tut)tutDone();disc();if(G.mini){result219(()=>miniEnd(!a));return}const w=!a,mp=G.map;
+ if(mp?.region&&w){
+  if(mp.region===fusionPair()&&mp.i===fusionState().step)saveFusion({step:mp.i+1});
+  result219(()=>victory222("tomap",mp.e,mp.i,mp.i+1));return
+ }
  const before=mp?(SV.ex[mp.e]||0):SV.xp;
  if(mp&&w&&SV.ex[mp.e]==mp.i){SV.ex[mp.e]=mp.i+1;saveXp();const earned207=newC(mp.e,mp.i),nc=second207(mp.e)&&mp.i<9&&earned207?.startsWith("n:")?null:earned207;G.rwc=nc?cardById(nc.slice(0,2)=="n:"?"fm:"+nc.slice(2)+":"+mp.e:nc)||cardById(nc):G.intro==1?cardById("fm:pel:"+mp.e)||cardById("n:pel"):null;["l:"+mp.e,"n:pel","n:pro","n:sag","n:cri"].forEach(discover);if(nc)discover(nc);if(mp.i==18){discover("n:tmp");discover("n:drg");Object.keys(LK).filter(x=>x.split(":")[1]==mp.e).forEach(discover)}
   if(mp.i===0&&G.arrivalUnknown){
@@ -3383,7 +3582,7 @@ function check(){
   if(SV.ex[mp.e]===9){
    H.powerPath=null;localWrite("power-"+mp.e,null);
    try{localStorage.removeItem("elfk3"+mp.e)}catch(_){}
-   if(forkOk(mp.e))H.fkq=mp.e;
+   if(fusionActive())H.fkq=null;else if(forkOk(mp.e))H.fkq=mp.e;
   }
  }
  if(G.tut==2&&w&&!SV.fu)SV.fu=1;
@@ -3528,7 +3727,7 @@ function boardCost252(pc){
 function cardH(c,k,cls,cost){let fx="",fl="";
  if(c.id!=null&&c.a!=null){if(c.lh!=null&&c.h<c.lh){fx+=" hit";fl="<span class='fl'>-"+(c.lh-c.h)+"</span>"}else if(c.lh!=null&&c.h>c.lh){fx+=" heal";fl="<span class='fl g'>+"+(c.h-c.lh)+"</span>"}if(c.fx)fx+=" "+c.fx;c.lh=c.h;c.fx=null}
  const r=rarOf(c),f=ART[slug(c.name)],dm=c.mh&&c.h<c.mh,els=c.els||[],hy=els.length>1;
- const ty=r>=4&&!c.land?(c.sp?"Rituel légendaire":"Créature légendaire"):c.land?"Énergie":c.sp?spellType238(c,hy):c.fus?"Fusion":(hy?"Hybride":"Créature");
+ const ty=r>=4&&!c.land?(c.sp?"Rituel légendaire":"Créature légendaire"):c.land?(c.dbl?"Terrain":"Énergie"):c.sp?spellType238(c,hy):c.fus?"Fusion":(hy?"Hybride":"Créature");
  const board=!c.neu&&c.a!=null&&!c.sp&&!c.land&&/^[be]\d+$/.test(k);
  if(board){
   const source=c.src?.[0],st=spiritType(c);
@@ -3563,7 +3762,7 @@ function zoom(k,pv,obj,asHtml){const c=obj||detail(k);if(!c)return;if(!pv&&!asHt
  if(k&&k.slice(0,2)=="dk"&&lkOf(k.slice(2)))tx+="<br>🔒 "+tr("Se débloque au niveau {0} de cet élément.",lkOf(k.slice(2)));
  const st=spiritType(c),co=st?spiritCost(st):airElementalCost(c)|| (c.pc?boardCost252(c.pc):c.tyc&&c.cid?fmCost(c.cid):c.src?.[0]?.mo&&c.ty?fmCost("fm:"+c.src[0].id+":"+c.ty):(isL||typeof c.id=="number"||(c.cost==null&&!c.cc))?"":boardCost252(costOf(c))),f=ART[slug(c.name)];
  if(isL){
-  const face="<div class='zc zen e227-"+els.slice().sort().join("-")+(hy?" dbl":"")+"' style='--c:"+colr+"'><span class='zn'>"+tr(c.name)+"</span><span class='zart'>"+icon+"</span><span class='ztx'>"+(hy?"<em>Énergie double</em>"+tr("Donne chaque tour 1 énergie {0} et 1 énergie {1}.",EL[els[0]][0],EL[els[1]][0]):"<em>Recyclage</em>Avec 5 énergies en jeu, défausse cette carte pour en piocher une.")+"</span></div>";
+  const face="<div class='zc zen e227-"+els.slice().sort().join("-")+(hy?" dbl":"")+"' style='--c:"+colr+"'><span class='zn'>"+tr(c.name)+"</span><span class='zart'>"+icon+"</span><span class='ztx'>"+(hy?"<em>Terrain</em>"+tr("Donne chaque tour 1 énergie {0} et 1 énergie {1}.",EL[els[0]][0],EL[els[1]][0]):"<em>Recyclage</em>Avec 5 énergies en jeu, défausse cette carte pour en piocher une.")+"</span></div>";
   if(asHtml)return face;
   if(pv){$("pv").innerHTML=face;$("pv").style.display="block";return}
   $("ov").className="";$("ovb").innerHTML=face+"<p class='bt'><button data-a='zclose'>"+tr("Fermer")+"</button></p>";$("ov").style.display="flex";return
@@ -3702,7 +3901,7 @@ function lifeBar225(i){
 }
 function r(){const me=G.p[0],en=G.p[1];$("mb").textContent="☰ "+tr("Menu");$("xp").innerHTML=barH();$("el").innerHTML=lh(en,1)+"<div class='pile dkb enemyDeck' id='enemyDeck' aria-label='Pioche adverse'><div class='stk'>"+(en.deck.length?MIR_BACK:"")+"</div><b>"+en.deck.length+"</b></div>";$("pl").innerHTML=lh(me,0)+"<div class='pile dkb' id='dkb' data-a='deckinfo'"+(G.nodk?" style='visibility:hidden'":"")+"><div class='stk'>"+(me.deck.length?MIR_BACK:"")+"</div><b>"+me.deck.length+"</b></div>";
  $("eh").className="hero"+((G.decl&&G.decl.size&&!G.over)||tgs()=="ech"&&G.intro!==4?" tg":"");$("ph").className="hero"+(SV.avatar==="f"?" f212":"")+(tgs()=="mch"?" tg":"");
- const boss210=G.map&&isBoss(G.map.i),x210=G.map&&(G.map.x||G.map.e)||en.els[0],name210=boss210?bossN(x210,bossK(G.map.i)).replace("👹 ",""):G.map?tr(enNm()):tr("Adversaire");
+ const boss210=G.map&&!G.map.region&&isBoss(G.map.i),x210=G.map&&(G.map.x||G.map.e)||en.els[0],name210=boss210?bossN(x210,bossK(G.map.i)).replace("👹 ",""):G.map?tr(enNm()):tr("Adversaire");
  const src210=ART[slug(name210)]||ART[slug(moName("pel",en.els[0]))]||portraits210["petit-elementaire-d-air"];
  const face210=boss210&&G.map.i<9?bossPortrait209(x210,G.map.i):"<img draggable='false' alt='' src='art/"+src210+"'>";
  $("eh").innerHTML="<button class='mn' data-a='pause' aria-label='Menu'>☰</button><button class='mn' data-a='lg' aria-label='Journal'>📜</button>"+lifeBar225(1)+"<div class='face210'>"+face210+"</div><span class='enm'>"+esc(name210)+"</span><small><div class='mana210'>"+mn(en)+"</div><i class='handBack' aria-label='Cartes en main'>"+MIR_BACK+"</i>"+en.hand.length+"</small>";
@@ -3774,7 +3973,7 @@ const TYP={feu:{d:"de feu",els:["feu"],cf:"etn",em:"💥",cl:"Colosse de flammes
  foudre:{d:"de foudre",k:"air+feu",maj:"air",ab:"cha",em:"⚡"},lave:{d:"de lave",k:"feu+terre",maj:"feu",ab:"mag",em:"🌋",tp:"Tempête de cendres"},bois:{d:"de bois",k:"eau+terre",maj:"terre",ab:"veg",em:"🪵",tp:"Tempête de boue"}};
 Object.keys(TYP).forEach(t=>{const T=TYP[t];if(T.k)T.els=T.k.split("+")});
 function typeOf(al){const es=Object.keys(al||{}).filter(e=>al[e]>0);if(es.length==1)return es[0];if(es.length!=2)return null;const k=key(es[0],es[1]),mj=al[es[0]]>al[es[1]]?es[0]:al[es[1]]>al[es[0]]?es[1]:null;if(!mj&&al[es[0]]!==1)return null;return Object.keys(TYP).find(t=>TYP[t].k==k)||null}
-function tyHow(t,id){const T=TYP[t];if(id==="esp"&&!T.k)return tr("Une énergie {0} et deux énergies au choix.",EL[t][1]);if(!T.k)return tr("Obtenu en payant uniquement avec de l’énergie {0}.",EL[t][1]);const [a,b]=T.els;if(pairForm(id))return tr("Fusion pour 2 énergies, une de chaque élément ({0} + {1}).",EL[a][1],EL[b][1]);return tr("Obtenu en payant avec les énergies {0} et {1}, l’une majoritaire : par exemple {2} ou {3}.",EL[a][1],EL[b][1],EL[a][1]+EL[a][1]+EL[b][1],EL[b][1]+EL[b][1]+EL[a][1])}
+function tyHow(t,id){const T=TYP[t];if(id==="esp"&&!T.k)return tr("Une énergie {0} et deux énergies au choix.",EL[t][1]);if(!T.k)return tr("Obtenu en payant uniquement avec de l’énergie {0}.",EL[t][1]);const [a,b]=T.els;if(pairForm(id))return tr("Fusion avec le terrain {0} ({1} + {2}).",DL[T.k][0],EL[a][1],EL[b][1]);return tr("Obtenu en payant avec les énergies {0} et {1}, l’une majoritaire : par exemple {2} ou {3}.",EL[a][1],EL[b][1],EL[a][1]+EL[a][1]+EL[b][1],EL[b][1]+EL[b][1]+EL[a][1])}
 function moName(id,t){const T=TYP[t];if(id=="mrl")return({feu:"Mur de feu",eau:"Mur d’eau",terre:"Mur de pierre",air:"Mur de vent"})[t]||"Mur "+T.d;if(id=="drg")return CREA[t]?CREA[t][2][0]:"Dragon "+T.d;if(id=="pes")return({feu:"Petit esprit du feu",eau:"Petit esprit de l’eau",terre:"Petit esprit de la terre",air:"Petit esprit de l’air"})[t]||"Petit esprit "+T.d;if(id=="esp")return ESPN[t]||"Esprit "+T.d;if(id=="pel")return"Petit élémentaire "+T.d;if(id=="ele")return"Élémentaire "+T.d;if(id=="col")return T.cl||"Colosse "+T.d;return T.tp||"Tempête "+T.d}
 function pairForm(id){return id==="pes"||id==="pel"||id==="mrl"}
 function formCost(c,t){return TYP[t].k&&pairForm(c.id)?2:c.cost}
@@ -3805,8 +4004,10 @@ function formChoices(p,c){
  return options
 }
 const canPayM=(p,n)=>{const F={};p.lands.filter(l=>!l.t).forEach(l=>F[l.el]=(F[l.el]||0)+1);const v=Object.values(F).sort((a,b)=>b-a);return (v[0]||0)+(v[1]||0)>=n};
-const canPayC=(p,c)=>c.id==="esp"?p.lands.filter(l=>!l.t&&EL[l.el]).length>=3:c.mo?canPayM(p,c.cost):canPay(p,costOf(c));
+const canPayC=(p,c)=>G?.map?.region&&G.p[1]===p&&c.mo&&G.eLrn===c.cid?!!fusionPayment(p,c):c.id==="esp"?p.lands.filter(l=>!l.t&&EL[l.el]).length>=3:c.mo?canPayM(p,c.cost):canPay(p,costOf(c));
 function autoFormPayment(p,c){
+ const mixed=fusionPayment(p,c);
+ if(mixed)return mixed;
  const al=allocM(p,c.cost);
  if(c.id==="esp"&&Object.values(al).reduce((a,b)=>a+b,0)<3){
   const pay={};
@@ -3827,7 +4028,7 @@ function doCast(i,idx,t){
   if(!lessonCard(idx)||G.p[0].hand[idx].cid!==G.lsp||!t||t!==fourthTarget())return;
   G.intro=0;G.tut=0;G.allow=null;G.tcur=null;G.note="À toi de jouer librement !"
  }
- if(i==0&&G.intro&&(!lessonCard(idx)||!G.p[0].hand[idx].sp))return;const p=G.p[i],c=p.hand[idx],q=paid230.get(c);if(q){paid230.delete(c);if(c.mo)c.ty=q.ty;c.name=spellName230(c,q);p.hand.splice(idx,1);p.disc.push(c);eff(i,c,t,q);cleanup();return}if(c.mo){const al=(i==0&&G.pp)?G.pp:allocM(p,c.cost);G.pp=null;c.ty=typeOf(al)||Object.keys(al)[0];c.name=moName(c.id,c.ty);p.hand.splice(idx,1);p.disc.push(c);payAl(p,al);eff(i,c,t);cleanup();return}p.hand.splice(idx,1);p.disc.push(c);const fr=p.lands.map(l=>l.t);pay(p,costOf(c));if(c.id=="sag"){const es=[...new Set(p.lands.filter((l,j)=>l.t&&!fr[j]).map(l=>l.el))].sort();c.name=PNM[es.join("+")]||"Parchemin"}eff(i,c,t);cleanup()}
+ if(i==0&&G.intro&&(!lessonCard(idx)||!G.p[0].hand[idx].sp))return;const p=G.p[i],c=p.hand[idx],q=paid230.get(c);if(q){paid230.delete(c);if(c.mo)c.ty=q.ty;c.name=spellName230(c,q);p.hand.splice(idx,1);p.disc.push(c);eff(i,c,t,q);cleanup();return}if(c.mo){const al=(i==0&&G.pp)?G.pp:fusionPayment(p,c)||allocM(p,c.cost);G.pp=null;c.ty=typeOf(al)||Object.keys(al)[0];c.name=moName(c.id,c.ty);p.hand.splice(idx,1);p.disc.push(c);payAl(p,al);eff(i,c,t);cleanup();return}p.hand.splice(idx,1);p.disc.push(c);const fr=p.lands.map(l=>l.t);pay(p,costOf(c));if(c.id=="sag"){const es=[...new Set(p.lands.filter((l,j)=>l.t&&!fr[j]).map(l=>l.el))].sort();c.name=PNM[es.join("+")]||"Parchemin"}eff(i,c,t);cleanup()}
 function endTemp(i){G.p.forEach(p=>p.board.forEach(c=>{if(c.kw=="reg"&&c.h>0&&c.h<c.mh)c.h=c.mh}));G.p[i].board.forEach(c=>{delete c.tini;if(c.tb){c.a-=c.tb;c.tb=0}if(c.bln){c.a+=c.bln;c.bln=0}});G.p[1-i].board.forEach(c=>{if(c.nob){c.nob--;if(!c.nob)delete c.nob}})}
 function castStart(){if(G.intro&&!lessonCard(G.sel[0])){tip("Joue d’abord la carte éclairée.","h"+G.sel[0]);G.sel=[];r();return}const me=G.p[0],idx=G.sel[0],c=me.hand[idx];G.sel=[];if(!c||!c.sp||!canPayC(me,c))return;const nu=noUse(me,c);if(nu){G.msg=tr("{0} : rien à faire pour l’instant.",tr(c.name))+" "+tr(nu);return}
  if(!c.tg){const go=()=>{const h0=me.hand.length;doCast(0,idx,null);G.msg=tr("Tu lances {0}.",tr(c.name))+(c.id=="sei"?" X = "+G.lx:"")+drawTxt(me.hand.length-(h0-1))};{const g=G;G.busy=true;spellFx(0,c,null).then(()=>{if(G!==g)return;G.busy=false;go();r()});return}}
@@ -3955,7 +4156,7 @@ function chooseForm217(c,v){
  $("ovb").innerHTML="<h2>"+tr(c.name)+"</h2><p>Choisis la forme à invoquer.</p><div class='forms217'>"+options.map(({t},i)=>{
   const T=TYP[t],price=T.k?T.els.map(e=>EL[e][1]).join(" + "):EL[t][1].repeat(c.cost);
   return "<button data-a='pkform' data-i='"+i+"'><span>"+moName(c.id,t)+"</span><b>"+price+"</b></button>"
- }).join("")+"</div><p><small>Fusion · 2 énergies différentes</small></p><button class='g' data-a='pkno'>Annuler</button>";
+ }).join("")+"</div><p><small>Fusion · 1 terrain formé de 2 énergies différentes</small></p><button class='g' data-a='pkno'>Annuler</button>";
  $("ov").style.display="flex"
 }
 function pickUI(cost,v,c){if(c&&pairForm(c.id))return chooseForm217(c,v);const F=pkFree(G.p[0],cost),al={};let n=cost.any;for(const e of Object.keys(F).sort((a,b)=>F[b]-F[a])){if(n<=0)break;const k=Math.min(n,F[e]);al[e]=k;n-=k}PK={cost,v,F,al,n:cost.any,c};pickR()}
@@ -3977,6 +4178,8 @@ function pickR(){const{F,al,n,c}=PK,sm=Object.values(al).reduce((a,b)=>a+b,0),mt
  $("ov").style.display="flex"
 }
 function act(v,a){
+ if(v.startsWith("region"))return fusionAction(v,a);
+ if(fusionActive()&&fusionState().step<9&&["mgo","mgo3","mfork","fk3","fkn","nel","npick"].includes(v))return showHome("map");
  if(v==='avvaOverview'){openAvvaOverview();return}
  if(v==="rewindFork"){rewindFork();return}
  if(v==="villageGift"){learnVillageSpell(a.dataset.e);return}
@@ -4000,7 +4203,7 @@ function act(v,a){
    ()=>i+1<cards.length?reveal(i+1):after());
   reveal(0);return
  }
- if(H.fkq)rwShow(c,()=>{},undefined,after);else rwShow(c,after);return}
+ if(H.fkq||fusionActive()||(!fusionState().told&&fusionExtras().length))rwShow(c,()=>{},undefined,after);else rwShow(c,after);return}
  if(v=="pkm"||v=="pkp"){const e=a.dataset.e,sm=Object.values(PK.al).reduce((x,y)=>x+y,0);if(v=="pkm"&&(PK.al[e]||0)>0)PK.al[e]--;else if(v=="pkp"&&(PK.al[e]||0)<PK.F[e]&&sm<PK.n)PK.al[e]=(PK.al[e]||0)+1;pickR();return}
  if(v=="lg"){if(G){G.lgo=!G.lgo;lgR()}return}
  if(v=="pkno"){PK=null;$("ov").style.display="none";return}
@@ -4125,8 +4328,8 @@ else if(v=="cfam"){H.fam=a.dataset.k;homeR()}
  else if(v=="zclose"){$("ov").style.display="none"}
  else if(v=="resume"&&G&&!G.over){document.documentElement.classList.add("duel256");H.bub=0;$("ov").className="";$("ov").style.display="none";$("home").style.display="none";if(G.restart202){delete G.restart202;endTurn();return}r();if(G.opening202)startHand()}
  else if(v=="home"){checkpoint();showHome("map")}
- else if(v=="replay"){if(G&&G.tut==2)fusStart();else if(G&&G.map)startMap(G.map.e,G.map.i);else showHome("map")}
- else if(v=="mel"){H.me=a.dataset.e;H.mi=null;H.bub=0;homeR()}
+ else if(v=="replay"){if(G&&G.tut==2)fusStart();else if(G?.map?.region)fusionStart();else if(G&&G.map)startMap(G.map.e,G.map.i);else showHome("map")}
+ else if(v=="mel"){if(fusionActive()&&fusionState().step===9&&SV.ord.includes(a.dataset.e))saveFusion({back:a.dataset.e});H.me=a.dataset.e;H.mi=null;H.bub=0;homeR()}
 
  else if(v=="bubx"){H.bub=0;homeR()} else if(v=="mnode"){if(+a.dataset.i===9&&firstFork(a.dataset.e)){fork0();return}H.bub=1;H.mi=+a.dataset.i;if(a.dataset.e)H.me=a.dataset.e;homeR()}
 
@@ -4149,7 +4352,8 @@ else if(v=="cfam"){H.fam=a.dataset.k;homeR()}
   const fork=H.fkq;H.fkq=null;
   
   showHome("map");
-  if(fork&&!firstFork(fork))fork0()
+  if(fork&&!firstFork(fork))fork0();
+  else if(!G?.map?.region)fusionTip()
  }
  else if(v=="fk3"){
  const e=SV.ord.at(-1);H.powerPath=e;localWrite("power-"+e,true);
