@@ -1,6 +1,12 @@
 # Miravva — Mises à jour en attente
 
-Aucune modification en attente dans ce lot.
+Aucune mise à jour validée en attente.
+
+## Alpha 0.5.3 · Build 268
+
+- [x] Coûts des cartes — même coût de référence en main, sur le plateau des deux joueurs, en collection et au zoom. Les transformations affichent le coût de la forme obtenue indépendamment des énergies dépensées.
+- [x] Lisibilité en combat — médaillons harmonisés, place réservée pour le nom des cartes illustrées et maintien du coût pendant la transformation des sorts. Règles de paiement inchangées.
+- [x] Petit élémentaire de glace — silhouette B, teinte turquoise et glacier de la proposition A.
 
 ## Alpha 0.5.2 · Build 267
 
