@@ -2708,7 +2708,7 @@ function twistP(x,P,dt,cx,by,Ht,R0,t,n){while(P.length<n){const k=Math.random();
   else{x.fillStyle=q.z>0?"#5e4630":"#3e2f20";x.save();x.translate(q.x,q.y);x.rotate(p.a*2);x.fillRect(-2.5*p.s,-1.5*p.s,5*p.s,3*p.s);x.restore()}});
  const g=x.createRadialGradient(cx,by,0,cx,by,R0);g.addColorStop(0,"rgba(170,150,120,.55)");g.addColorStop(1,"rgba(170,150,120,0)");x.fillStyle=g;x.beginPath();x.ellipse(cx,by,R0,R0*.3,0,0,6.283);x.fill()}
 async function spellFx(i,c,t){let cd=null;try{cd=await cardOn(i,c)}catch(e){}try{await spellFx0(i,c,t)}catch(e){}try{if(cd)await cardOff(i,cd)}catch(e){}if(G&&G.dh)G.dh.delete(c)}
-// The neutral face stays on the table until the last paid energy arrives.
+// Track the energy actually spent for each animation.
 const paid230=new WeakMap();
 function payment230(i,c,al){
  const p=G.p[i],before=p.lands.map(l=>l.t);
@@ -2800,8 +2800,9 @@ async function place230(i,ix){
  if(!t)return false;
  const row=$(i?"eb":"pb"),hand=i?$("eh"):document.querySelector('#hand .c[data-k="h'+ix+'"]');
  const box=hand?.getBoundingClientRect(),busy=g.busy;
- const find=()=>row.querySelector('[data-k="x230"]');
- const stage=cardH(mini(c),"x230","",costTxt(costOf(c)));
+ const m=morphC(c,t,al),key=(i?"e":"b")+m.id;
+ const find=()=>row.querySelector('[data-k="'+key+'"]');
+ const stage=arrivalFace255(i,m);
  g.busy=true;
  const active=()=>G===g&&!g.over&&p.hand[ix]===c;
  try{
@@ -2811,13 +2812,14 @@ async function place230(i,ix){
   if(box)flyIn(find(),{x:box.left+box.width/2,y:box.top+box.height/2,w:box.width});
   await sleep(400);
   if(!active())return false;
-  const receipt=payment230(i,c,al),m=morphC(c,t,al);
-  const art=ART[slug(m.name)];if(art&&typeof Image==="function")new Image().src="art/"+art;
+  const receipt=payment230(i,c,al);
+  m.fx=null;
   try{
    await charge230(i,find,receipt);
-   if(active()&&motion204()){
-    await reveal230(i,find(),arrivalFace255(i,m),receipt.els);
-    m.fx=null
+   if(active()&&motion204()&&receipt.spent.length){
+    // Let the energy finish its orbit and flash on the same board face.
+    const {pure,orbit,lapMs}=manaTiming236(receipt.spent.length-1,receipt.spent);
+    await sleep(pure?1140:orbit+lapMs+320)
    }
   }catch(err){console.warn("Animation de la créature",err)}
   if(!active())return false;
