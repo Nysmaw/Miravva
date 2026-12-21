@@ -876,7 +876,7 @@ html:not(.dvoff) .hero209{animation:walk209 .55s ease-out}
 .atlas209 .abc{max-height:88dvh;overflow-y:auto;touch-action:pan-y}
 .atlas209 .abc img{max-height:38dvh;object-fit:contain}
 #goal209 .villagePin{position:absolute;inset:0;border-radius:50%;background:var(--atlas) var(--side) 90%/200% auto no-repeat}
-#adv.air #goal209 .villagePin{background:url(art/air211.webp) right 49%/155% auto no-repeat}
+#adv.air #goal209 .villagePin{background:url(art/brisevent-fixe.webp) right 49%/155% auto no-repeat}
 .town209{height:min(32dvh,245px);background-size:200% auto;background-position:var(--side) 90%;margin:0 auto 8px;border-radius:10px;border:2px solid #985420}
 html:not(.dvoff) .town209{animation:town209 .8s ease-out}
 @keyframes town209{from{filter:sepia(1);transform:scale(.89)}}
@@ -907,7 +907,9 @@ html:not(.dvoff) .atlas209:not(.air) .scene209:after{content:"";position:absolut
 }
 .air .scene209{bottom:25%;background:url(art/brisevent.webp) center/100% 100% no-repeat}
 .air .scene209>.wind210{clip-path:inset(0 0 33.4% 0)}
-.isles211,.town209.airTown{background:url(art/air211.webp) center/100% 100% no-repeat;overflow:hidden}
+.isles211,.town209.airTown{background:url(art/brisevent-village.webp) center/100% 100% no-repeat;overflow:hidden}
+html.dvoff .isles211,html.dvoff .town209.airTown{background-image:url(art/brisevent-fixe.webp)}
+html.dvoff .mouvementAir{display:none}
 .isles211{position:absolute;inset:50% 0 0;--blend:linear-gradient(transparent,#000 6%);mask-image:var(--blend);-webkit-mask-image:var(--blend)}
 .air .enter209{top:64%;height:20%;left:44%;width:55%}
 .air .compass209{top:84%;width:11%}
@@ -2347,25 +2349,25 @@ function windVillage(e,market=false){
 // Les positions suivent les axes des moulins sur le parchemin de 887 × 1774.
 function airVillage211(market=false){
  const id=market?"market211":"atlas211";
- const mills=[[703,215,55,12],[796,179,60,10],[678,510,74,14],[644,721,97,13],[792,919,118,16]];
+ const mills=[[703,216,40,12],[795,181,43,10],[675,510,55,14],[461,765,48,11],[642,708,83,13],[792,921,95,16],[775,1149,48,12]];
  const blade="<path d='M1 -94L27 -89 15 -31 1 -21Z' fill='#ffedcd' stroke='#613d28' stroke-width='1.5'/><path d='M1 -81L25 -77M1 -65L22 -61M1 -48L18 -46M1 -32L15 -31M13 -91L6 -28' fill='none' stroke='#92623d' stroke-width='.9'/><path d='M0 0V-100M-4 -94H30' stroke='#5b321a' stroke-width='3'/>";
  const vanes=[0,90,180,270].map(a=>"<g transform='rotate("+a+")'>"+blade+"</g>").join("");
  const rotor=([x,y,r,d],i)=>"<g transform='translate("+x+" "+y+") scale("+r/100+") rotate("+(34+i*3)+")'><g class='sails210' style='--turn:"+d+"s'><use href='#"+id+"'/></g><circle r='8' fill='#c28f50' stroke='#512d19' stroke-width='3'/><circle r='3' fill='#482919'/></g>";
- const flags=[[152,901,1],[200,944,.9],[584,496,.78],[520,718,.82],[615,593,-1.6],[558,847,-1.65],[711,1080,-1.85]];
+ // Fanions blancs à deux pointes, attachés aux mâts du décor.
+ const flags=[[580,492,-1],[519,676,-.85],[155,898,1],[430,1223,-.72],[634,1223,.72],[250,1475,-1.38]];
  const flag=([x,y,s],i)=>{
-  const strip=(offset,width,ink,outline)=>{
-   const frames=Array.from({length:DVOFF?1:9},(_,j)=>{
-    const edge=(n,b)=>{const u=n/12,phase=j*Math.PI/4+i*.9;
-     const wave=7*Math.sin(10*u-phase)+5*Math.sin(4*u-phase)+(s<0?35:7);
-     return (u*94).toFixed(1)+" "+(u*wave+(offset+b*width)*(19-14*u)).toFixed(1)};
-    return "M"+Array.from({length:13},(_,n)=>edge(n,0)).join(" L")+" L"+Array.from({length:13},(_,n)=>edge(12-n,1)).join(" L")+" Z"
-   });
-   return "<path fill='"+ink+"' stroke='#513929' stroke-width='"+outline+"' d='"+frames[0]+"'>"+(DVOFF?"":"<animate attributeName='d' values='"+frames.join(";")+"' dur='2.6s' begin='-"+(.32*i)+"s' repeatCount='indefinite'/>")+"</path>"
-  };
-  return "<g transform='translate("+x+" "+y+") scale("+s+" "+Math.abs(s)+")'>"+strip(0,1,"#89959e",1.3)+strip(.48,.41,"#f2dfbe",.6)+strip(.15,.06,"#b8b8ac",.25)+"</g>"
+  const frames=Array.from({length:DVOFF?1:9},(_,j)=>{
+   const edge=(n,h)=>{
+    const u=n/12,phase=j*Math.PI/4+i*.9;
+    const wave=u*(7*Math.sin(10*u-phase)+5*Math.sin(4*u-phase)+6);
+    return (u*94).toFixed(1)+" "+(wave+h*30).toFixed(1)
+   };
+   return "M"+Array.from({length:13},(_,n)=>edge(n,0)).join(" L")+" Q"+edge(10,.12)+" "+edge(8,.5)+" Q"+edge(10,.88)+" "+edge(12,1)+" L"+Array.from({length:12},(_,n)=>edge(11-n,1)).join(" L")+" Z"
+  });
+  return "<g transform='translate("+x+" "+y+") scale("+s+" "+Math.abs(s)+")'><path fill='#fffaf0' stroke='#806044' stroke-width='1.5' d='"+frames[0]+"'>"+(DVOFF?"":"<animate attributeName='d' values='"+frames.join(";")+"' dur='2.6s' begin='-"+(.32*i)+"s' repeatCount='indefinite'/>")+"</path></g>"
  };
  const birds=[[200,824,1],[237,793,.8],[272,833,1.1],[430,805,1],[470,769,1.3],[590,196,.6],[615,173,.5]].map(([x,y,k],i)=>"<path transform='translate("+x+" "+y+") scale("+k+") rotate("+(i%2?10:-12)+")' d='M-18 -6Q-8 -7 0 0Q7 -8 18 -6Q7 -4 0 4Q-7 -3 -18 -6Z' fill='#67472e' stroke='#432c19'/>").join("");
- return "<svg class='wind210' viewBox='0 0 887 1774' aria-hidden='true'><defs><g id='"+id+"'>"+vanes+"</g></defs>"+mills.map(rotor).join("")+flags.map(flag).join("")+"<g class='flock211'>"+birds+"</g><path d='M288 993Q424 1048 656 935Q448 1045 288 993' fill='#fffdf2' opacity='.82'/></svg>"
+ return "<svg class='wind210' viewBox='0 0 887 1774' aria-hidden='true'><defs><g id='"+id+"'>"+vanes+"</g></defs><g class='mouvementAir'>"+mills.map(rotor).join("")+flags.map(flag).join("")+"</g><g class='flock211'>"+birds+"</g><path d='M288 993Q424 1048 656 935Q448 1045 288 993' fill='#fffdf2' opacity='.82'/></svg>"
 }
 function paint209(e){
  return "--atlas:url(art/atlas-"+(["feu","eau"].includes(e)?"87c728":"2e70a")+".webp);--side:"+(["eau","air"].includes(e)?"100%":"0%")+";--tone:"+EL[e][2]
@@ -2443,7 +2445,7 @@ function mapTools221(e){
         (cdOk()?tool("ctv","Bibliothèque","📚"):"")
 }
 function atlas209(e,d,dialog){
- const village=crW(e)&&!SV.cr,prospector=crW(e)&&!!SV.cr,road=routes209[e],air=e==="air",goal=village?(air?[58,75]:[50,77]):prospector?(air?[27,81]:[50,69]):road[d];
+ const village=crW(e)&&!SV.cr,prospector=crW(e)&&!!SV.cr,road=routes209[e],air=e==="air",goal=village?(air?[60,84]:[50,77]):prospector?(air?[27,81]:[50,69]):road[d];
  const pos=([x,y])=>"left:"+x+"%;top:"+y+"%";
  const lesson=villageStep(e,d);
  const quest=lesson?"Visite "+villagePlace(e):village?"Visite le marché de "+VIL[e]:prospector?"Rejoins le prospecteur":encounter209(e,d).name;
@@ -2458,7 +2460,7 @@ function atlas209(e,d,dialog){
  const {art}=encounter209(e,d);
  const face=lesson?"<i class='villagePin'></i>":village||prospector?"!":isBoss(d)?bossPortrait209(e,d):art?"<img alt='' src='art/"+art+"'>":crest209(oppEl(e,d));
  const mark=lesson?"!":village||prospector?"":isBoss(d)?"♛":"⚔";
- const hero=air&&(village||prospector)?[21,93]:village||prospector?[50,90]:d?[(road[d-1][0]+goal[0])/2,(road[d-1][1]+goal[1])/2+1]:({feu:[49,68],eau:[61,68],air:[22,79],terre:[42,71]})[e];
+ const hero=air&&(village||prospector)?[19,94]:village||prospector?[50,90]:d?[(road[d-1][0]+goal[0])/2,(road[d-1][1]+goal[1])/2+1]:({feu:[49,68],eau:[61,68],air:[22,79],terre:[42,71]})[e];
  const choices=SV.ord.map(x=>"<button aria-label='"+EL[x][0]+" niveau "+elv(x)+"' aria-pressed='"+(x===e)+"' data-a='mel' data-e='"+x+"' style='--tone:"+EL[x][2]+"'>"+crest209(x)+(x===e?"Niv. "+elv(x):"")+"</button>").join("");
  const arrival=d===0;
  const fog=arrival?(air?69:village?73:prospector?65:goal[1]-5):d===8?0:goal[1]-(village?4:5);
