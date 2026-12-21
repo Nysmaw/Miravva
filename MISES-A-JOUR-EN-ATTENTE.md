@@ -1,6 +1,7 @@
 # Miravva — Mises à jour en attente
 
 - [ ] Petit élémentaire de bois (Eau + Terre) — version B avec une enveloppe d’eau plus fine autour du noyau rocheux.
+- [ ] Petit élémentaire de foudre (Feu + Air) — tornade électrique, flammes et arcs dorés dans la vallée sous l’orage.
 
 ## Alpha 0.5.4 · Build 269
 
