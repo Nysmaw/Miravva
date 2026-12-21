@@ -797,6 +797,10 @@ body:has(#pv[style*="block"],#ov[style*="flex"],#home[style*="flex"]) .tip203{di
 .nav209>div:first-child{min-width:0;flex:1}
 .nav209 .tools209{flex:none;flex-wrap:nowrap}
 .tools209 button span{display:none}
+.atlas209 .sign263{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;padding:7px 10px;background:linear-gradient(#fff0ba,#dea256);color:#4b260d;border:2px solid #663a1e;border-radius:6px;box-shadow:0 2px 4px #40200888,inset 0 0 0 2px #ffdc8c;font:bold clamp(12px,3.8vw,19px) Georgia}
+.atlas209 button.sign263{min-height:44px;z-index:2}
+.world263{position:absolute;inset:0 0 auto;height:calc(var(--w)*3);overflow:hidden}
+.air .world263{height:calc(var(--w)*4)}
 .paper209.past262{margin-top:0;border-top:4px solid #ae773a}
 .extra262{position:absolute;bottom:calc(100px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);z-index:3;display:flex;gap:6px}
 .extra262 button{white-space:nowrap;padding:9px 12px;border:2px solid #dfb55d;background:#462710;color:#ffe9b7;font-size:14px}
@@ -1216,7 +1220,7 @@ html:not(.dvoff) #eh.hit .face210{animation:recoil210 .48s ease-out}
   <div id="actions204">
    <button id="play204">Jouer</button>
    <button id="account204">Retrouver ma progression</button>
-   <small id="gameVersion">Alpha 0.3.0 · Build 262</small>
+   <small id="gameVersion">Alpha 0.3.0 · Build 263</small>
   </div>
  </div>
 </dialog>
@@ -2362,10 +2366,52 @@ function mapTools221(e){
  return (compF(e)?tool("advdk","Mon deck","🃏","data-e='"+e+"'"):"")+
         (cdOk()?tool("ctv","Bibliothèque","📚"):"")
 }
+function scenery263(e,late,active){
+ const air=e==="air",h=air?400:300,depth=late?200:0;
+ const [sky,haze,far,near,ink]={
+  air:["#80b3cc","#fff2d6","#98acb5","#687f80","#483627"],
+  eau:["#68bbca","#ffefbf","#639d98","#3c786d","#493728"],
+  terre:["#cfa169","#fae2ad","#ae8256","#805839","#462e21"],
+  feu:["#dc7950","#ffd69b","#ac5640","#70362e","#481d17"]
+ }[e];
+ const id="vista"+e;
+ const road=(d,rope=false)=>"<g fill='none' stroke-linejoin='round' stroke-linecap='round'>"+
+ [ [ink,rope?7:9,""],["#cd9458",rope?6:8,""],["#ffe3a3",rope?4.7:6.5,""],["#a26635",rope?5:0.6,rope?"0.28 1.65":"0.4 2.4"] ].map(([c,w,a])=>"<path d='"+d+"' stroke='"+c+"' stroke-width='"+w+"' stroke-linecap='"+(a?"butt":"round")+"' stroke-dasharray='"+(a||"none")+"'/>").join("")+"</g>";
+ const hills=(y,c,flip)=>"<g transform='translate("+(flip?100:0)+" "+y+") scale("+(flip?-1:1)+" 1)'><path fill='"+c+"' d='M0 0L10 6 19 -3 25 4 29 5 41 16 53 10 60 14 67 11 76 2 81 4 93 -10 100 -6V86H0Z'/><path fill='#ffedb9' opacity='.46' d='M10 6L19 -3 25 4 19 1 16 5 17 2ZM76 2L81 4 93 -10 100 -6 92 -6 90 -2 89 -3 83 5Z'/></g>";
+ const cloud=(x,y,k)=>"<g transform='translate("+x+" "+y+") scale("+k+")' opacity='.72'><path fill='#fff4db' stroke='#bf9c70' stroke-width='.22' d='M0 0Q-2 -5 5 -4Q8 -12 15 -8Q24 -21 33 -8Q41 -10 42 -5Q49 -6 51 0Q29 4 0 0'/></g>";
+ const island=(x,y,k)=>"<g transform='translate("+x+" "+y+") scale("+k+")' stroke='"+ink+"' stroke-width='.42'><path fill='#ad8159' d='M-17 1L-12 11 -9 9 -5 22 -2 20 1 34 6 17 8 19 11 8 14 9 17 0Z'/><path fill='#725147' d='M0 1L1 34 6 17 8 19 11 8 14 9 17 0Z'/><path fill='none' d='M-11 0L-5 17 -6 5M5 4L2 22M10 3L8 13'/><ellipse rx='17' ry='4.4' fill='#9a984f'/><path fill='#d8b15e' d='M-14 -1Q-9 -5 1 -3L13 0 2 3Z'/><path fill='#62673c' d='M-12 0v-5l-4 1 3 -4h-1l3 -6 3 6h-1l3 4 -5 -1v5Z'/><path d='M11 0v-11l6 2 -6 2' fill='#ffe9b6'/></g>";
+ const skyfield=(y,n)=>"<rect y='"+y+"' width='100' height='"+n+"' fill='url(#"+id+")'/>"+Array.from({length:Math.floor(n/18)},(_,i)=>cloud(i%2?66:-13,y+15+i*18,.6+i%3*.28)).join("");
+ const end={feu:[44,51],eau:[38,54],terre:[64,66],air:[35,56]}[e];
+ let art=skyfield(0,air?230:end[1]+6)+(!air?hills(11,far,false)+hills(27,near,true):"");
+ if(air){
+  art+=cloud(8,152,1.4)+cloud(50,191,1.2)+island(71,184,1.1)+island(30,139,.86)+island(66,86,.88)+island(35,56,.66)+island(50,29,.92);
+  art+=road("M87 238 Q76 212 71 184 Q49 183 30 139 Q56 127 66 86 Q46 83 35 56 Q47 47 50 29",true);
+ }else art+=road("M"+end.join(" ")+" Q50 44 50 29");
+ art+=road("M50 29 Q36 26 23 10 L14 -3",air)+road("M50 29 C72 24 83 33 104 48",air);
+ if(late){
+  art+="<g transform='translate(0 "+h+")'>"+skyfield(-7,207)+hills(105,far,true)+hills(124,near,false)+"<path fill='#a69357' d='M0 136Q36 151 100 124V201H0Z'/>"+hills(164,far,true);
+  if(air)art+=island(66,74,1.3)+road("M72 141 Q88 105 66 74 Q33 65 21 -5",true);
+  else art+=hills(36,far,false)+hills(66,near,true)+hills(94,far,false)+hills(120,near,true)+hills(161,far,false)+road("M72 141 C71 113 12 122 28 91 S94 67 67 43 Q48 26 50 -7");
+  const grove=(x,y,k)=>"<g transform='translate("+x+" "+y+") scale("+k+")'>"+[[-5,2],[5,1],[0,0]].map(([u,v])=>"<path transform='translate("+u+" "+v+")' d='M0 0v-3h-5l3 -4h-2l3 -4h-1l2 -6 3 6h-1l3 4h-2l3 4h-5v3Z' fill='#435844' stroke='#362f22' stroke-width='.45'/>").join("")+"</g>";
+  art+=grove(14,150,1.3)+grove(25,149,.8)+grove(91,167,1.2)+grove(79,180,.75)+grove(6,185,.88);
+  if(!air)art+=grove(81,112,1.3)+grove(15,73,.92)+grove(31,65,.66)+grove(90,47,1.1);
+  art+=road("M36 202 C3 161 82 176 72 141")+"</g>";
+ }
+ const top=air?221:end[1],all=h+depth;
+ const mask="linear-gradient(to bottom,#000 "+(top-6)/all*100+"%,transparent "+(top+6)/all*100+"%,transparent "+(h-5)/all*100+"%,#000 "+h/all*100+"%)";
+ const sign=(x,y,label,action)=>"<"+(active?"button data-a='"+action+"'":"span")+" class='sign263' style='left:"+x+"%;top:"+y/all*100+"%'>"+label+"</"+(active?"button":"span")+">";
+ return "<svg aria-hidden='true' style='position:absolute;inset:0;width:100%;height:100%;pointer-events:none;mask-image:"+mask+";-webkit-mask-image:"+mask+"' viewBox='0 0 100 "+all+"' preserveAspectRatio='none'><defs><linearGradient id='"+id+"' x2='0' y2='1'><stop stop-color='"+sky+"'/><stop offset='1' stop-color='"+haze+"'/></linearGradient></defs>"+art+"</svg>"+
+ sign(23,11,"↖ Chapitre 3","fk3")+sign(78,39,air?"Terre ferme ↘":"Autre élément ↘","fkn")+
+ (late?"<div class='place209' style='top:"+((h+183)/all*100)+"%'>Terre ferme</div>":"")
+}
 function atlas209(e,d,dialog){
  const fork=d===9&&forkOk(e),locked=d>=9&&ch3Lk(e),done=d===19,upper=d>9||d===9&&!fork&&!locked;
- const cross={feu:[64,9],eau:[59,10],terre:[44,14],air:[56,8]}[e];
- const trail=routes209[e].concat([e==="air"?[29,87]:[54,75]],routes209[e],[cross]);
+ const late=SV.ord.indexOf(e)>0,h=e==="air"?400:300,total=h+(late?200:0);
+ const cross=[50,2900/total],normal=routes209[e];
+ const ascent=[[39,316],[53,276],[78,226],[71,184],[44,170],[30,139],[56,115],[66,86],[35,56]];
+ const approach=e==="air"?[[72,141],[71,110],[66,74],[42,50]]:[[72,141],[43,118],[28,91],[67,43]];
+ const lower=late?approach.map(([x,y])=>[x,h+y]).concat(e==="air"?[[60,338],[78,226],[71,184],[30,139],[35,56]]:[[50,262],...[0,3,6,8].map(i=>[normal[i][0],normal[i][1]*3])]):e==="air"?ascent:normal.map(([x,y])=>[x,y*3]);
+ const trail=lower.map(([x,y])=>[x,y*100/total]).concat([e==="air"?[29,87]:[54,75]],normal,[{feu:[64,9],eau:[59,10],terre:[44,14],air:[56,8]}[e]]);
  const other=brTo(e),more=done&&forkOk(e);
  const village=crW(e)&&!SV.cr,prospector=crW(e)&&!!SV.cr,road=trail,air=e==="air",goal=village?(air?[60,84]:[50,77]):prospector?(air?[27,81]:[50,69]):upper?road[d]:fork||locked?cross:road[d];
  const pos=([x,y])=>"left:"+x+"%;top:"+y+"%";
@@ -2383,15 +2429,16 @@ function atlas209(e,d,dialog){
  const {art}=fork||locked||done?{}:encounter209(e,d);
  const face=locked?"🔒":done?"🐉":fork?"<svg viewBox='0 0 40 40' fill='none' stroke='currentColor' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'><path d='M20 34V22L7 9M7 18V9h9M20 22L33 9M24 9h9v9'/></svg>":lesson?"<i class='villagePin'></i>":village||prospector?"!":isBoss(d)?(d<9?bossPortrait209(e,d):crest209(e)):art?"<img alt='' src='art/"+art+"'>":crest209(oppEl(e,d));
  const mark=fork||locked||done?"":lesson?"!":village||prospector?"":isBoss(d)?"♛":"⚔";
- const hero=upper&&d===9?[goal[0],goal[1]+8]:air&&(village||prospector)?[19,94]:village||prospector?[50,90]:d?[(road[d-1][0]+goal[0])/2,(road[d-1][1]+goal[1])/2+1]:({feu:[49,68],eau:[61,68],air:[22,79],terre:[42,71]})[e];
+ const hero=late&&!d?[36,(h+169)*100/total]:upper&&d===9?[goal[0],goal[1]+8]:air&&(village||prospector)?[19,94]:village||prospector?[50,90]:d?[(road[d-1][0]+goal[0])/2,(road[d-1][1]+goal[1])/2+1]:({feu:[49,68],eau:[61,68],air:[22,79],terre:[42,71]})[e];
  const choices=SV.ord.map(x=>"<button aria-label='"+EL[x][0]+" niveau "+elv(x)+"' aria-pressed='"+(x===e)+"' data-a='mel' data-e='"+x+"' style='--tone:"+EL[x][2]+"'>"+crest209(x)+(x===e?"Niv. "+elv(x):"")+"</button>").join("");
- const arrival=d===0;
- const fog=upper&&!done&&d<17?goal[1]-6:arrival?(air?69:village?73:prospector?65:goal[1]-5):d>=8?0:goal[1]-(village?4:5);
- const offset=upper?"margin-bottom:0;margin-top:calc(38dvh - var(--w)*"+(fog*(air ? .04 : .03))+")":arrival?"":"margin-top:calc(38dvh - var(--w)*"+(fog*(air ? .04 : .03))+")";
- const villageName="<div class='place209' style='top:"+(air?95:village||prospector?94:91)+"%'>"+VIL[e]+"</div>";
+ const arrival=d===0&&!late;
+ const fog=!upper&&d>=8?0:late&&!upper?goal[1]-900/total:upper&&!done&&d<17?goal[1]-6:arrival?(air?69:village?73:prospector?65:goal[1]-5):d>=8?0:goal[1]-(village?4:5);
+ const size="height:calc(var(--w)*"+total/100+");";
+ const offset=upper?"margin-bottom:0;margin-top:calc(38dvh - var(--w)*"+(fog*h/10000)+")":size+(arrival?"":"margin-top:calc(38dvh - var(--w)*"+(fog*total/10000)+")");
+ const villageName=late&&d<4?"":"<div class='place209' style='top:"+(late?(h-7)*100/total:air?95:village||prospector?94:91)+"%'>"+VIL[e]+"</div>";
  const where=upper?"<div class='place209' style='top:96%'>Chapitre 3</div>":villageName;
- const landscape="<div class='scene209'>"+windVillage(e)+"</div>"+(air?"<div class='isles211'>"+airVillage211()+"</div>":"");
- const previous=upper?"<div class='paper209 past262'>"+landscape+villageName+earlier+"</div>":"";
+ const landscape="<div class='world263'><div class='scene209'></div>"+(air?"<div class='isles211'>"+airVillage211()+"</div>":"")+"</div>"+scenery263(e,late,fork);
+ const previous=upper?"<div class='paper209 past262' style='"+size+"'>"+landscape+villageName+earlier+"</div>":"";
  const extra=(SV.ord.length>=2&&!SV.fu&&d>=9?"<button data-a='fus'>Apprendre la fusion</button>":"")+
   (d===10&&forkOk(e)?"<button data-a='npick'>Carrefour</button>":"");
  const nav="<div class='tools209'>"+mapTools221(e)+"</div>";
