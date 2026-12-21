@@ -1453,6 +1453,9 @@ async function loadProfile(){
  if(x._avatar==="f"||x._avatar==="m"){SV.avatar=x._avatar;localWrite("avatar",SV.avatar)}
  LANDS.forEach(e=>{{let v=+x[e]||0;if(x._v!=2&&v>1)v++;if(v<=19)SV.ex[e]=Math.max(SV.ex[e]||0,v)}});if(Array.isArray(x._o))x._o.forEach(e=>{if(LANDS.includes(e)&&!SV.ord.includes(e))SV.ord.push(e)});if(x._f)SV.fu=1;
  for(const k of ["cr","pr","ct"])if(x["_"+k]===1){SV[k]=1;try{localStorage.setItem("el"+k,"1")}catch(e){}}
+ if(Array.isArray(x._a?.terrainSeen)){
+  SV.adk.terrainSeen=Object.keys(DL).filter(k=>SV.adk.terrainSeen?.includes(k)||x._a.terrainSeen.includes(k))
+ }
  const remoteRegion=x._a?.region;
  if(SV.ord.length>=2&&remoteRegion?.pair===fusionPair()&&Number.isInteger(remoteRegion.step)&&remoteRegion.step>=0&&remoteRegion.step<=9){
   const cur=fusionState();
@@ -3059,13 +3062,34 @@ const costTxt=c=>{const es=Object.keys(c).filter(e=>e!="any"),fi=0;return es.len
 const mn=energyMeter;
 function recycle(i,ix){if(!i&&G.intro)return false;const p=G.p[i],c=p.hand[ix];if(!c||!c.land||p.landDone)return false;p.hand.splice(ix,1);p.disc.push(c);p.landDone=true;draw(i);return true}
 function landAsk(ix){const c=G.p[0].hand[ix];if(!c)return;G.lrc=c;$("ov").className="";$("ovb").innerHTML="<h2>"+EL[c.el][1]+" "+tr(c.name)+"</h2><p>"+tr("Tu as déjà 5 énergies en jeu. Joue-la, ou recycle-la : elle part à la défausse et tu pioches 1 carte.")+"</p><p class='bt'><button class='g' data-a='lcan'>"+tr("Annuler")+"</button><button class='g' data-a='lrec'>♻️ "+tr("Recycler")+"</button><button data-a='lply'>"+tr("Jouer")+"</button></p>";$("ov").style.display="flex"}
+function announceTerrain(g,i,terrain){
+ if(i!==0||G!==g||g.over||!terrain?.dbl)return;
+ const pair=terrain.els.slice().sort().join("+");
+ if(!DL[pair]||SV.adk.terrainSeen?.includes(pair))return;
+ const line={
+  "air+eau":"Regarde ces cristaux ! L’Air a figé l’Eau. Tu viens de former ton premier Glacier !",
+  "eau+feu":"Un peu de recul ! Le Feu a chauffé l’Eau sous nos pieds. Voilà ton premier Geyser !",
+  "feu+terre":"Tu sens la terre trembler ? Le Feu et la Terre viennent de former ton premier Volcan !",
+  "air+feu":"Tu entends ce grondement ? Le Feu et l’Air ont formé ton premier Nuage !",
+  "eau+terre":"Des pousses, déjà ! Avec un peu d’Eau et de Terre, tu as fait naître ta première Forêt !",
+  "air+terre":"Du sable jusque dans mes bottes ! L’Air et la Terre ont formé ton premier Désert !"
+ }[pair];
+ const [a,b]=terrain.els;
+ $("ov").className="intro";
+ $("ovb").innerHTML="<h2>"+DL[pair][1]+" "+tr(terrain.name)+"</h2><div id='terrainTalk'></div><p>"+tr("Ce terrain fournit chaque tour 1 énergie {0} et 1 énergie {1}.",EL[a][1]+" "+tr(EL[a][0]),EL[b][1]+" "+tr(EL[b][0]))+"</p><p class='bt'><button class='big' data-a='resume'>"+tr("Continuer")+"</button></p>";
+ $("ov").style.display="flex";
+ speak242($("terrainTalk"),"« "+tr(line)+" »");
+ SV.adk.terrainSeen=[...(SV.adk.terrainSeen||[]),pair];
+ saveSV()
+}
 // The two resources are already paired by playLand. Animate only the new pair.
 async function placeTerrain(i,ix){
  const g=G,p=g.p[i],busy=g.busy;
  if(!playLand(i,ix)){if(!i)g.sel=[];r();return}
  if(!i){g.sel=[];g.msg=tr("Énergie posée.")}
  const fresh=p.lands[p.lands.length-1];
- if(!fresh.g||!motion204()||!document.body.animate){r();return}
+ if(!fresh.g){r();return}
+ if(!motion204()||!document.body.animate){r();announceTerrain(g,i,landCard(p,p.lands.length-1));return}
  const j=p.lands.findIndex(l=>l!==fresh&&l.g===fresh.g),first=p.lands[j];
  const row=$(i?"el":"pl"),slot=()=>row.querySelector('.lstack[data-ixs*=",'+j+',"] .c');
  const origin=slot()?.getBoundingClientRect();
@@ -3130,7 +3154,7 @@ async function placeTerrain(i,ix){
  }catch(err){console.warn("Fusion des énergies",err)}
  finally{
   layer.remove();g.busy=busy;
-  if(G===g){if(!g.over)g.msg=tr(terrain.name);r()}
+  if(G===g){if(!g.over)g.msg=tr(terrain.name);r();announceTerrain(g,i,terrain)}
  }
 }
 function playLand(i,ix){if(i==0&&(!iOK("land")||!lessonCard(ix)))return false;const p=G.p[i],c=p.hand[ix];if(!c||!c.land||p.landDone)return false;p.hand.splice(ix,1);const nl={el:c.el,t:false};p.lands.push(nl);p.landDone=true;const pa=p.lands.find(l=>l!==nl&&!l.g&&l.el!=nl.el);if(!nl.g&&pa){p.gn=(p.gn||0)+1;nl.g=pa.g=p.gn}return true}
