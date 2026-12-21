@@ -755,7 +755,7 @@ body:has(#pv[style*="block"],#ov[style*="flex"],#home[style*="flex"]) .tip203{di
 #play204:not(.long212):before,#play204:not(.long212):after{content:"◆";color:#aa6410;font-size:.45em;margin:0 .9em;vertical-align:middle}
 #launch204 #play204.long212{font-size:clamp(16px,min(6vw,4dvh),42px);white-space:nowrap}
 #launch204 #account204{min-height:44px;background:transparent;text-underline-offset:4px;text-decoration:underline;text-decoration-thickness:1px;font-size:clamp(15px,min(4.6vw,2.4dvh),23px);text-shadow:0 1px #ffeac1}
-#launch204 small{position:absolute;bottom:calc(3px + var(--safeB));left:6px;font:10px system-ui;color:#764625;pointer-events:none}
+#gameVersion{font:11px/1.2 system-ui;color:#634021;pointer-events:none}
 #launch204.leaving204{pointer-events:none;animation:open212 .4s ease-in both}
 #scene204 #party212{--size:min(24dvh,53vw);--foot:82%}
 @keyframes open212{to{opacity:0}}
@@ -1190,7 +1190,7 @@ html:not(.dvoff) #eh.hit .face210{animation:recoil210 .48s ease-out}
  #avvaScroll section{box-sizing:border-box}
 }
 </style></head><body><div id="amb1" class="amb"></div><div id="amb0" class="amb"></div>
-<div id="vr" style="position:fixed;left:4px;bottom:1px;font-size:8px;color:#8a93a5;z-index:1;pointer-events:none">v262</div><div id="top"><button class="g" data-a="pause" id="mb"></button><div id="xp"></div></div>
+<div id="vr" style="position:fixed;left:4px;bottom:1px;font-size:8px;color:#8a93a5;z-index:1;pointer-events:none"></div><div id="top"><button class="g" data-a="pause" id="mb"></button><div id="xp"></div></div>
 <div id="eh" class="hero" data-k="eh"></div>
 <div id="board"><div id="el" class="ln"></div>
 <div id="eb" class="row"></div>
@@ -1216,11 +1216,12 @@ html:not(.dvoff) #eh.hit .face210{animation:recoil210 .48s ease-out}
   <div id="actions204">
    <button id="play204">Jouer</button>
    <button id="account204">Retrouver ma progression</button>
+   <small id="gameVersion">Alpha 0.3.0 · Build 262</small>
   </div>
-  <small>v262</small>
  </div>
 </dialog>
 <script>
+document.getElementById("vr").textContent=document.getElementById("gameVersion").textContent;
 const LANDS=["feu","eau","terre","air"];
 const systemReduced208=()=>window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches===true;
 let DVOFF=false,mode208="auto";
