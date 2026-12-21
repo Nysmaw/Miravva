@@ -3059,6 +3059,80 @@ const costTxt=c=>{const es=Object.keys(c).filter(e=>e!="any"),fi=0;return es.len
 const mn=energyMeter;
 function recycle(i,ix){if(!i&&G.intro)return false;const p=G.p[i],c=p.hand[ix];if(!c||!c.land||p.landDone)return false;p.hand.splice(ix,1);p.disc.push(c);p.landDone=true;draw(i);return true}
 function landAsk(ix){const c=G.p[0].hand[ix];if(!c)return;G.lrc=c;$("ov").className="";$("ovb").innerHTML="<h2>"+EL[c.el][1]+" "+tr(c.name)+"</h2><p>"+tr("Tu as déjà 5 énergies en jeu. Joue-la, ou recycle-la : elle part à la défausse et tu pioches 1 carte.")+"</p><p class='bt'><button class='g' data-a='lcan'>"+tr("Annuler")+"</button><button class='g' data-a='lrec'>♻️ "+tr("Recycler")+"</button><button data-a='lply'>"+tr("Jouer")+"</button></p>";$("ov").style.display="flex"}
+// The two resources are already paired by playLand. Animate only the new pair.
+async function placeTerrain(i,ix){
+ const g=G,p=g.p[i],busy=g.busy;
+ if(!playLand(i,ix)){if(!i)g.sel=[];r();return}
+ if(!i){g.sel=[];g.msg=tr("Énergie posée.")}
+ const fresh=p.lands[p.lands.length-1];
+ if(!fresh.g||!motion204()||!document.body.animate){r();return}
+ const j=p.lands.findIndex(l=>l!==fresh&&l.g===fresh.g),first=p.lands[j];
+ const row=$(i?"el":"pl"),slot=()=>row.querySelector('.lstack[data-ixs*=",'+j+',"] .c');
+ const origin=slot()?.getBoundingClientRect();
+ const source=(i?$("eh"):$("gh")||document.querySelector('#hand .c[data-k="h'+ix+'"]'))?.getBoundingClientRect();
+ const terrain=landCard(p,j);
+ const layer=document.createElement("div");
+ layer.setAttribute("aria-hidden","true");
+ layer.style.cssText="position:fixed;inset:0;pointer-events:none;z-index:110;overflow:hidden";
+ g.busy=true;
+ try{
+  r();
+  const target=slot(),box=target?.getBoundingClientRect();
+  if(!box?.width||!box.height)return;
+  const w=box.width,h=box.height,cx=box.left+w/2,cy=box.top+h/2;
+  const scale=Math.min(1.65,110/w,innerWidth/(3*w),innerHeight/(3*h));
+  const pad=w*scale*1.14,py=h*scale*.58+20;
+  const x=Math.max(pad,Math.min(innerWidth-pad,cx)),y=Math.max(py,Math.min(innerHeight-py,cy+(i?1:-1)*h*.56));
+  const duration=SPD?850:1450,colors=[spendTint[first.el],spendTint[fresh.el]];
+  const pose=(X,Y,k,a=0)=>"translate("+X+"px,"+Y+"px) rotate("+a+"deg) scale("+k+")";
+  const animate=(el,frames)=>el.animate(frames,{duration,fill:"both",easing:"linear"});
+  const face=c=>{
+   const wrap=document.createElement("div");
+   wrap.innerHTML=cardH(c,"","ld le-"+(c.dbl?"d-":"s-")+c.els.slice().sort().join("-"),"");
+   const el=wrap.firstElementChild;
+   el.removeAttribute("data-k");
+   el.style.cssText+=";position:absolute;left:"+(-w/2)+"px;top:"+(-h/2)+"px;width:"+w+"px;height:"+h+"px;max-width:none;margin:0";
+   layer.appendChild(el);return el
+  };
+  document.body.appendChild(layer);
+  target.style.visibility="hidden";
+  for(const [k,l] of [first,fresh].entries()){
+   const start=k?source:origin,dir=k?1:-1;
+   const sx=start?.width?start.left+start.width/2:cx,sy=start?.height?start.top+start.height/2:cy;
+   const el=face({name:LN[l.el],els:[l.el],land:1,rar:0});
+   animate(el,[
+    {offset:0,transform:pose(sx,sy,k ? .88 : 1),easing:"cubic-bezier(.2,.8,.25,1)"},
+    {offset:.29,transform:pose(x+dir*w*scale*.56,y,scale,dir*5),filter:"drop-shadow(0 0 7px "+colors[k]+")",easing:"ease-in"},
+    {offset:.47,transform:pose(x,y,scale*.86),opacity:1,filter:"brightness(2)"},
+    {offset:.51,transform:pose(x,y,scale*.7),opacity:0},{offset:1,opacity:0}
+   ])
+  }
+  const result=face(terrain);
+  const reveal=animate(result,[
+   {offset:0,transform:pose(x,y,scale*.65),opacity:0},
+   {offset:.45,transform:pose(x,y,scale*.65),opacity:0,filter:"brightness(2.4)",easing:"ease-out"},
+   {offset:.59,transform:pose(x,y,scale*1.06),opacity:1,filter:"brightness(1.15)"},
+   {offset:.78,transform:pose(x,y,scale),opacity:1,filter:"none",easing:"ease-in-out"},
+   {transform:pose(cx,cy,1),opacity:1}
+  ]);
+  const title=document.createElement("strong");
+  title.textContent=tr(terrain.name);
+  title.style.cssText="position:absolute;left:"+x+"px;top:"+(y+h*scale*.54+3)+"px;transform:translateX(-50%);font:700 15px system-ui;color:#fff4ce;text-shadow:0 2px 4px #000,0 0 6px #000";
+  layer.appendChild(title);
+  animate(title,[{opacity:0,offset:0},{opacity:0,offset:.49},{opacity:1,offset:.59},{opacity:1,offset:.77},{opacity:0,offset:.86},{offset:1,opacity:0}]);
+  for(let n=0;n<16;n++){
+   const spark=document.createElement("i"),a=n*Math.PI/8,d=w*scale*(.78+.22*(n%3));
+   spark.style.cssText="position:absolute;left:-2px;top:-2px;width:4px;height:4px;border-radius:50%;background:white;box-shadow:0 0 6px 2px "+colors[n%2];
+   layer.appendChild(spark);
+   animate(spark,[{opacity:0,offset:0},{offset:.46,opacity:1,transform:pose(x,y,1),easing:"ease-out"},{offset:.75,opacity:0,transform:pose(x+Math.cos(a)*d,y+Math.sin(a)*d,.2)},{offset:1,opacity:0}])
+  }
+  await Promise.race([reveal.finished.catch(()=>{}),sleep(duration+120)])
+ }catch(err){console.warn("Fusion des énergies",err)}
+ finally{
+  layer.remove();g.busy=busy;
+  if(G===g){if(!g.over)g.msg=tr(terrain.name);r()}
+ }
+}
 function playLand(i,ix){if(i==0&&(!iOK("land")||!lessonCard(ix)))return false;const p=G.p[i],c=p.hand[ix];if(!c||!c.land||p.landDone)return false;p.hand.splice(ix,1);const nl={el:c.el,t:false};p.lands.push(nl);p.landDone=true;const pa=p.lands.find(l=>l!==nl&&!l.g&&l.el!=nl.el);if(!nl.g&&pa){p.gn=(p.gn||0)+1;nl.g=pa.g=p.gn}return true}
 function dealHand(p){p.deck.push(...p.hand);p.hand=[];shuf(p.deck);for(let k=0;k<p.hsz;k++){const c=p.deck.pop();c.fx="drw";p.hand.push(c)}}
 function mulligan(p){if(G&&p===G.p[1]&&!p.fm){p.fm=1;dealHand(p);return}p.hsz--;dealHand(p)}
@@ -4119,7 +4193,7 @@ function flyDraw(c,many){return new Promise(res=>{try{if(G.over||$("home").style
 
 async function reveal(c,cap,ms){drawFace(c);document.body.classList.add("rvl");const v=$("pv");v.classList.add("rv");v.insertAdjacentHTML("beforeend","<div class='pvc'>"+cap+"</div>");await sleepA(ms);document.body.classList.remove("rvl");if(typeof pvHide=="function")pvHide()}
 async function ai(){const g=G,p=G.p[1],dead=()=>G!==g||g.over;
- {const L=p.hand.map((c,i)=>({c,i})).filter(x=>x.c.land);if(L.length){L.sort((x,y)=>p.lands.filter(l=>l.el==x.c.el).length-p.lands.filter(l=>l.el==y.c.el).length);const rc=!G.discovery&&p.lands.length>=5&&p.hand.filter(c=>!c.land).every(c=>(c.cost||0)<=p.lands.length);{const lc=p.hand[L[0].i],mt=tr(rc?"L’adversaire recycle une énergie et pioche 1 carte.":"L’adversaire pose une énergie.");G.msg=mt;r();await reveal(lc,mt,2000);if(dead())return}if(rc)recycle(1,L[0].i);else playLand(1,L[0].i);r();await sleepA(700);if(dead())return}}
+ {const L=p.hand.map((c,i)=>({c,i})).filter(x=>x.c.land);if(L.length){L.sort((x,y)=>p.lands.filter(l=>l.el==x.c.el).length-p.lands.filter(l=>l.el==y.c.el).length);const rc=!G.discovery&&p.lands.length>=5&&p.hand.filter(c=>!c.land).every(c=>(c.cost||0)<=p.lands.length);{const lc=p.hand[L[0].i],mt=tr(rc?"L’adversaire recycle une énergie et pioche 1 carte.":"L’adversaire pose une énergie.");G.msg=mt;r();await reveal(lc,mt,2000);if(dead())return}if(rc){recycle(1,L[0].i);r()}else await placeTerrain(1,L[0].i);if(dead())return;await sleepA(700);if(dead())return}}
  {const L=(G.ecast&&G.ecast[G.mt])||[],O=G.eOnce||[];for(const id of L.concat(O)){const ix=p.hand.findIndex(c=>c.cid==id);if(ix<0||!canPayC(p,p.hand[ix]))continue;const c=p.hand[ix];let tg;if(c.tg){const me=G.p[0],k=(c.tg[0]=="m"?p:me).board.filter(x=>x.h>0).sort((a,b)=>(b.a+b.h)-(a.a+a.h))[0];tg=k||(c.tg=="ech"?"foe":null);if(!tg)continue}const mt=tr("L’adversaire lance {0}.",tr(c.name));G.msg=mt;r();await reveal(c,mt,2500);if(dead())return;{await spellFx(1,c,tg);if(dead())return}doCast(1,ix,tg);if(O.includes(id)){G.eOnce=O.filter(x=>x!=id);G.eCast=id;G.spellHero208=tg==="foe"}r();await sleepA(700);if(dead())return}}
  for(let n=0;n<8&&!G.over;n++){let best=null;if(G.discovery&&cardById(G.discovery).tg==="mc"&&!p.board.length){
   const k=p.hand.findIndex(c=>c.cid==="n:pel"&&canPayC(p,c));
@@ -4215,7 +4289,7 @@ function act(v,a){
  if(v=="pkok"){if(PK.c?.id==="esp"&&(PK.options?.length!==1||!affordableForm(G.p[0],PK.c,PK.al)))return;const al=PK.al,vv=PK.v;PK=null;$("ov").style.display="none";G.pp=al;act(vv,a);return}
  if(G&&!G.turn&&!G.over&&!G.pp&&(v=="play"||v=="cast"||v=="fuse")){const me=G.p[0];let cs=null;if(v=="fuse"){const f=fprev(me.hand[G.sel[0]],me.hand[G.sel[1]]);cs=f&&f.cc}else{const c=me.hand[G.sel[0]];if(c&&c.mo){if(canPayC(me,c)&&!(c.sp&&noUse(me,c))&&new Set(me.lands.filter(l=>!l.t).map(l=>l.el)).size>1){pickUI(costOf(c),v,c);return}}else cs=c?.neu&&c.sp?costOf(c):null}if(cs&&canPay(me,cs)&&needPick(me,cs)){pickUI(cs,v);return}}
  if(v=="stgno"){if(G){G.stg=null;G.msg=tr("Effet passé.");r()}return}
- if(v=="lply"||v=="lrec"||v=="lcan"){$("ov").style.display="none";if(G&&!G.turn&&!G.over){const me=G.p[0],ix=me.hand.indexOf(G.lrc);G.lrc=null;if(ix>=0&&!me.landDone){if(v=="lply"){if(playLand(0,ix))G.msg=tr("Énergie posée.")}else if(v=="lrec"&&recycle(0,ix))G.msg=tr("Énergie recyclée.")+" "+tr("Tu pioches 1 carte.")}r()}return}
+ if(v=="lply"||v=="lrec"||v=="lcan"){$("ov").style.display="none";if(G&&!G.turn&&!G.over){const me=G.p[0],ix=me.hand.indexOf(G.lrc);G.lrc=null;if(ix>=0&&!me.landDone){if(v=="lply")return placeTerrain(0,ix);else if(v=="lrec"&&recycle(0,ix))G.msg=tr("Énergie recyclée.")+" "+tr("Tu pioches 1 carte.")}r()}return}
  if(v=="cok"||v=="cno"){$("ov").style.display="none";if(G){const tk=G.ctk;G.ctk=null;if(v=="cok"&&G.cast&&tk)click(tk);else{G.cast=null;G.pp=null;G.msg=tr("Sort annulé.");r()}}return}
  if(v=="noblock"&&!iOK("noblock"))return;if(v=="bok"&&(!iOK("block")||G?.intro&&!Object.keys(G.block?.by||{}).length))return;
  if(v=="noblock"){if(G&&G.block)endBlocks(false);else endBlock(null)}
@@ -4379,7 +4453,7 @@ else if(v=="cfam"){H.fam=a.dataset.k;homeR()}
   if(false&&["land","play","cast","fuse"].includes(v)){G.msg=tr("Pas pendant la phase d’attaque. Touche « Fin de l’attaque ».")}
   else if(v=="atkph"){G.phase=1;G.sel=[];G.cast=null;G.att=null;G.msg=tr("Phase d’attaque : touche une créature prête (bord vert), puis le héros adverse.")}
   else if(v=="atkend"){G.phase=2;G.att=null;G.msg=tr("Phase principale 2 : tu peux encore jouer des cartes.")}
-  else if(v=="land"){const me=G.p[0],lc=me.hand[G.sel[0]];if(lc&&lc.land&&!me.landDone&&me.lands.length>=5){const ix=G.sel[0];G.sel=[];r();landAsk(ix);return}if(playLand(0,G.sel[0]))G.msg=tr("Énergie posée.");G.sel=[]}
+  else if(v=="land"){const me=G.p[0],lc=me.hand[G.sel[0]];if(lc&&lc.land&&!me.landDone&&me.lands.length>=5){const ix=G.sel[0];G.sel=[];r();landAsk(ix);return}return placeTerrain(0,G.sel[0])}
   else if(v=="play"){const g=G,h0=g.p[0].hand.length,ix=g.sel[0];if(g.p[0].hand[ix]?.neu&&motion204()&&document.body.animate){g.sel=[];place230(0,ix).then(ok=>{if(G!==g)return;if(ok)G.msg=G.stg?stgTxt():tr("Créature invoquée.")+drawTxt(G.p[0].hand.length-(h0-1));r()});return}if(play(0,ix))G.msg=G.stg?stgTxt():tr("Créature invoquée.")+drawTxt(G.p[0].hand.length-(h0-1));G.sel=[]}
   else if(v=="cast"){castStart()}
   else if(v=="hwtog"){HW=!HW;try{localStorage.setItem("elhw",HW?"1":"0")}catch(e){}refreshSettings209(a);return}
@@ -4443,7 +4517,7 @@ const dDrop=e=>{const d=D,hand=d.k[0]=="h",me=G.p[0],en=G.p[1],t=dragTarget210(e
   if(!d.no&&!lessonCard(i))d.no="Suis d’abord l’action éclairée sur le plateau.";
   if(d.no){G.msg=d.no;r();tip(d.no,d.k);return}
   const gh=document.getElementById("gh"),gr=gh?gh.getBoundingClientRect():null,fr=gr?{x:gr.x+gr.width/2,y:gr.y+gr.height/2,w:gr.width}:null,nl=me.lands.length,nb=me.board.length;
-  setTimeout(()=>{if(!G)return;if(c.land&&me.lands.length>nl){flyIn(document.querySelector('#pl .lstack[data-ixs*=",'+(me.lands.length-1)+',"] .c'),fr)}else if(!c.sp&&me.board.length>nb){flyIn(document.querySelector("#pb .c.fxin")||document.querySelector("#pb .c:last-child"),fr)}},0);
+  setTimeout(()=>{if(!G)return;if(c.land&&me.lands.length>nl&&!me.lands[nl].g){flyIn(document.querySelector('#pl .lstack[data-ixs*=",'+(me.lands.length-1)+',"] .c'),fr)}else if(!c.sp&&me.board.length>nb){flyIn(document.querySelector("#pb .c.fxin")||document.querySelector("#pb .c:last-child"),fr)}},0);
   G.sel=[i];G.att=null;
   if(c.land){if(me.landDone){G.sel=[];G.msg=tr("Impossible pour l’instant.");r()}else act("land")}
   else if(c.sp){if(!canPayC(me,c)){G.sel=[];G.msg=tr("Impossible pour l’instant.");r();return}act("cast");if(G.cast&&tk&&tk!=d.k&&tk[0]!="h"&&t&&t.classList&&t.classList.contains("vt"))castConfirm(tk)}
