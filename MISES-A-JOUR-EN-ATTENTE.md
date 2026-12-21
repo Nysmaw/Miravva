@@ -2,6 +2,8 @@
 
 - [ ] Brisevent — retirer le panneau indiquant la région de fusion à la fin du parcours quand l’Air est le deuxième élément. Conserver le passage direct au village et les indications du premier carrefour.
 
+- [ ] Glace — remplacer la liste par le parcours sur parchemin. Le village fortifié abrite la carrière, la grue et le marché couvert. Le chemin dessert les neuf combats jusqu’à la grotte du Dragon. Conserver Gel profond, la reprise des duels et les destinations finales.
+
 ## Alpha 0.5.0 · Build 265
 
 - [x] Six régions de fusion après le deuxième élément, villages, Gel profond, neuf duels jusqu’au Dragon et choix du retour au chapitre 3 ou d’un nouvel élément.

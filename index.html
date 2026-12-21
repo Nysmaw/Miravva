@@ -1201,6 +1201,13 @@ html:not(.dvoff) #eh.hit .face210{animation:recoil210 .48s ease-out}
  #avvaScroll .keyAvva{font-size:12px}
  #avvaScroll section{box-sizing:border-box}
 }
+#adv.glaceMap .paper209{height:calc(var(--w)*2);margin:auto auto calc(74px + env(safe-area-inset-bottom,0px));background:url(art/glace-village.webp) center/100% 100% no-repeat}
+.glaceMap .paper209:after{display:none}
+.glaceMap .nav209 strong{padding:9px 12px;color:#422818;background:#ffedc8;border:2px solid #9a6a39;border-radius:20px}
+.glaceMap .won209{width:30px;height:30px;font-size:17px;display:grid;place-items:center;pointer-events:none}
+#adv.glaceMap #goal209{width:clamp(46px,15%,76px);font-size:26px}
+.glaceMap .hero209{width:10%}
+.glaceMap .scrollBar209 i{color:#fff;background:#296884;box-shadow:inset 0 0 0 2px #afedff}
 #hb .regionMap{--ink:#392817;max-width:510px;margin:auto;padding:17px 14px;border:4px double #815832;border-radius:16px;background:var(--grain243) 0 0/90px,radial-gradient(ellipse at 90% 0%,color-mix(in srgb,var(--region) 48%,#fff5dc),transparent 50%),linear-gradient(130deg,#fff1ce,#dfbc7d);color:var(--ink);font:16px/1.35 Georgia,serif;text-align:center;box-shadow:inset 0 0 22px #603c1540}
 #hb .regionMap small{font:bold 12px Georgia,serif;letter-spacing:1.5px;color:#563a1c}
 #hb .regionMap h2{color:inherit;margin:7px 0;font:700 25px Georgia,serif}
@@ -2544,6 +2551,23 @@ function fusionTip(){
  "<button data-a='regionDeck'>Modifier mon deck</button><button class='g' data-a='regionClose'>Plus tard</button>");
  return true
 }
+function glacierMap(s,path,heading,words,controls,paused){
+ const stops=[[54,77],[62,66],[21,58],[76,49],[35,43],[17,38],[58,33],[82,30],[31,22],[59,13]];
+ const walk=[[44,87],[56,73],[50,54],[52,53],[60,45],[28,42],[33,35],[74,33],[55,26],[77,16]];
+ const end=s.step===path.length,n=!s.visited?0:end?9:s.step+1;
+ const pos=([x,y])=>"left:"+x+"%;top:"+y+"%";
+ const action=!s.visited||end?"regionIceInfo":"regionFight";
+ const label=end?"Choisir la suite":!s.visited?"Visiter le village":paused?"Reprendre le duel":words;
+ const symbol=end?"✓":!s.visited?"⌂":path[s.step].boss?"♛":n;
+ const pins=stops.slice(0,n).map(p=>"<span aria-hidden='true' class='won209' style='"+pos(p)+"'>✓</span>").join("");
+ const tools=(fusionExtras().length?"<button data-a='regionDeck' aria-label='Mon deck'>🃏</button>":"")+"<button data-a='ctv' aria-label='Bibliothèque'>📚</button>";
+ const info=action==="regionIceInfo"?"<div id='iceInfo' class='abub' style='display:none'><section role='dialog' aria-modal='true' aria-labelledby='iceTitle' class='regionMap' style='--region:#80cce8;max-height:85dvh;overflow:auto'><h2 id='iceTitle'>"+heading+"</h2><div class='regionStory'>"+portrait203+"<p>"+words+"</p></div><div class='regionBtns'>"+controls+"<button data-a='regionIceClose'>Retour à la carte</button></div></section></div>":"";
+ setTimeout(()=>focus209(),0);
+ return "<div id='adv' class='atlas209 glaceMap' style='--tone:#71c5df'><div id='scroll209'><div class='paper209'>"+pins+
+ "<img class='hero209' src='"+walker212()+"' alt='' style='"+pos(walk[n])+"'><button id='goal209' data-a='"+action+"' aria-label='"+esc(heading)+"' style='"+pos(stops[n])+"'>"+symbol+"</button></div></div>"+
+ "<div class='nav209'><div><strong>Glace · "+s.step+"/9</strong></div><div class='tools209'>"+tools+"</div></div>"+
+ "<div class='scrollBar209'><button data-a='"+action+"'><i>❄</i><span>"+heading+"<br>"+label+"</span></button><button data-a='locate209' aria-label='Recentrer la carte'>⌖</button></div>"+info+"</div>"
+}
 function fusionMap(){
  const s=fusionState(),pair=s.pair,t=CB[pair],land=DL[pair][0],path=fusionPath(),finished=s.step===path.length;
  const btn=(v,label,attr="")=>"<button data-a='region"+v+"' "+attr+">"+label+"</button>";
@@ -2555,6 +2579,7 @@ function fusionMap(){
  const paused=G&&!G.over&&G.map?.region===pair;
  const controls=finished?btn("Next","Découvrir un nouvel élément")+SV.ord.map(e=>btn("Back","Retourner à "+VIL[e]+(SV.ex[e]<19?" · Chapitre 3":""),"data-e='"+e+"'")).join(""):
  !s.visited?btn("Visit",pair==="air+eau"?"Apprendre Gel profond":"Entrer dans le village"):btn("Fight",paused?"Reprendre le duel":"Commencer le duel");
+ if(pair==="air+eau")return glacierMap(s,path,heading,words,controls,paused);
  const rows=[village,...path.map(p=>p.name)].map((name,i)=>{
   const cleared=i===0?s.visited:i<=s.step,here=!cleared&&i===(s.visited?s.step+1:0);
   return "<li "+(here?"aria-current='step'":"")+"><b>"+(cleared?"✓":i===0?"⌂":path[i-1].boss?"♛":i)+"</b>"+name+"</li>"
@@ -2589,6 +2614,11 @@ function fusionPayment(p,c){
  return {[a]:x,[b]:n-x}
 }
 function fusionAction(v,a){
+ if(v==="regionIceInfo"||v==="regionIceClose"){
+  const panel=$("iceInfo");if(!panel)return;
+  const open=v==="regionIceInfo";panel.style.display=open?"flex":"none";
+  (open?panel.querySelector("button"):$("goal209"))?.focus({preventScroll:true});return
+ }
  const s=fusionState(),d=a.dataset||{};
  if(v==="regionClose"){$("ov").style.display="none";return}
  if(v==="regionDeck"||v==="regionSwap"){
