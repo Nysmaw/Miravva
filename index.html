@@ -799,7 +799,11 @@ body:has(#pv[style*="block"],#ov[style*="flex"],#home[style*="flex"]) .tip203{di
 #ov.fork206 #ovb .words206{font:18px/1.35 Georgia,serif;text-wrap:balance;margin:12px auto}
 #ov.fork206 #ovb .bt button{position:relative;line-height:1.25;padding:11px 9px;background:#334665;color:#fff}
 #ov.fork206 .trail206{display:inline-block;margin-right:8px}
-#ov.fork206 #ovb .bt small{margin-top:4px;font-weight:400;color:#fff4d5}
+#ast .forkInvite{display:flex;align-items:center;gap:12px;width:min(342px,85vw);max-width:100%;margin-top:6px;padding:10px 12px;border:2px solid #c9a24c;border-radius:20px;background:linear-gradient(150deg,#fff3cb,#edce91);color:#462409;text-align:left;white-space:normal;font:17px/1.26 Georgia,serif}
+#ast .forkInvite .sage203{width:50px;height:50px}
+#ast .forkInvite b{display:block;color:#73400f;font-size:14px;margin-top:4px}
+#ast .forkInvite:focus-visible{outline:3px solid white;outline-offset:-5px}
+@media(prefers-reduced-motion:no-preference){html:not(.dvoff) #ast .forkInvite{animation:meet206 .36s .55s backwards}}
 html:not(.dvoff) #ov.fork206 #ovb .sage203{animation:meet206 .45s ease-out both}
 @keyframes meet206{from{transform:translateY(10px) scale(.93);opacity:0}to{transform:none;opacity:1}}
 #adv.atlas209{--w:min(100vw, max(440px,65dvh),640px);touch-action:pan-y;background:radial-gradient(ellipse,#905628,#25150e);font-family:Georgia,serif;color:#3c1a08}
@@ -2117,10 +2121,14 @@ const MPT=[[22,84],[72,58],[46,16]],MPTB=[[16,88],[52,80],[82,62],[48,46],[18,30
 function deRev(a,cb){const e=a.dataset.e,s=a.querySelector('span'),pa=a.parentNode;if(!s||!s.animate){cb();return}pa.style.pointerEvents='none';a.style.zIndex=5;s.animate([{transform:'scale(1) rotate(0)',opacity:1},{transform:'scale(0) rotate(180deg)',opacity:0}],{duration:380,easing:'ease-in',fill:'forwards'}).onfinish=()=>{s.innerHTML=icoS(e);s.animate([{transform:'scale(0)',opacity:0},{transform:'scale(1.4)',opacity:1,offset:.6},{transform:'scale(1)',opacity:1}],{duration:480,easing:'ease-out',fill:'forwards'});a.style.borderColor=LZC[e];a.animate([{boxShadow:'0 0 0 0 '+LZC[e]},{boxShadow:'0 0 26px 8px '+LZC[e]},{boxShadow:'0 3px 8px #0004'}],{duration:900});const r=document.createElement('div');r.className='lzr';r.style.borderColor=LZC[e];a.appendChild(r);setTimeout(()=>r.remove(),700)};setTimeout(()=>{pa.style.pointerEvents='';cb()},1250)}
 function elPick(act){const P={eau:[50,13],feu:[87,50],air:[50,87],terre:[13,50]},R=36,pt=g=>(50+R*Math.cos(g*Math.PI/180)).toFixed(1)+" "+(50+R*Math.sin(g*Math.PI/180)).toFixed(1),arc=(a,b)=>"<path d='M"+pt(a)+" A"+R+" "+R+" 0 0 1 "+pt(b)+"' fill='none' stroke='#9a6a2a' stroke-width='2.2' marker-end='url(#ah)'/>";
  return"<div class='dia'><svg viewBox='0 0 100 100'><defs><marker id='ah' viewBox='0 0 10 10' refX='6' refY='5' markerWidth='4' markerHeight='4' orient='auto'><path d='M0 0L10 5L0 10z' fill='#9a6a2a'/></marker></defs>"+arc(-66,-24)+arc(24,66)+arc(114,156)+arc(204,246)+"</svg><small class='dl'>"+tr("La flèche part de l’élément qui domine.")+"</small>"+LANDS.map(e=>{const q=P[e],dn=SV.ord.includes(e)&&act!="tel";return"<button class='g de' data-a='"+act+"' data-e='"+e+"'"+(dn?" disabled":"")+" style='left:"+q[0]+"%;top:"+q[1]+"%'><span>"+(dn?icoS(e):unkI([e]))+"</span><b>"+tr(EL[e][0])+"</b>"+(dn?"<i>✔</i>":"")+"</button>"}).join("")+"</div>"}
+function firstFork(e){
+ return SV.ord.length===1&&SV.ord[0]===e&&SV.ex[e]===9&&forkOk(e)
+}
 function nextStep(){const last=SV.ord[SV.ord.length-1];if(!last||(SV.ex[last]||0)<9)return"";
+ if(firstFork(last))return "<button class='forkInvite' data-a='npick'>"+portrait203+"<span>« Regarde, le chemin se sépare en deux… »<b>Écouter le narrateur ›</b></span></button>";
  if(SV.ord.length>=2&&!SV.fu)return"<div class='pn pb'><b>⚗️ "+tr("Tu maîtrises deux éléments !")+"</b><br><small>"+tr("Apprends à les fusionner pour créer des créatures hybrides.")+"</small><p class='bt'><button class='big' data-a='fus'>"+tr("Apprendre la fusion")+"</button></p></div>";
  if(SV.ord.length<4){const dl=SV.ex[last]||0;if(dl<19&&!forkOk(last))return"<div class='pn'><small>🔀 "+tr("Tu as choisi le chapitre 3 : tu pourras apprendre un nouvel élément quand tu l’auras terminé.")+"</small></div>";
-  return"<div class='pn pb'><b>🔀 "+tr("Le carrefour")+"</b><br><small>"+tr(dl>=19?"Choisis ton prochain élément à maîtriser.":SV.ord.length==1?"Continue tout droit vers le chapitre 3 et les cartes légendaires, ou bifurque pour apprendre un deuxième élément et la fusion.":"Continue tout droit vers le chapitre 3 et les cartes légendaires, ou bifurque pour apprendre un nouvel élément.")+"</small><p class='bt'><button class='big' data-a='npick'>"+tr(dl>=19?"Choisir mon prochain élément":"Écouter le narrateur")+"</button></p></div>"}
+  return"<div class='pn pb'><b>🔀 "+tr("Le carrefour")+"</b><p class='bt'><button class='big' data-a='npick'>"+tr(dl>=19?"Choisir mon prochain élément":"Écouter le narrateur")+"</button></p></div>"}
  return"<div class='pn pb'><b>🏆 "+tr("Tu maîtrises les quatre éléments !")+"</b><br><small>"+tr("La suite de l’aventure arrive bientôt.")+"</small></div>"}
 function airRelief(g,sd,el,lim,br){el=el||"air";if(lim==null)lim=99;const R=rngM(sd),T=el=="terre",F=el=="feu",W=el=="eau",MC=W?["#8fb3cf","#7a9fbe","#5f84a6","#fbfdff"]:F?["#b5523a","#9c3f2c","#7a2e20","#f08a2a"]:T?["#a7825a","#946f49","#77583a","#c4a273"]:["#b3a58f","#a49580","#8a7b67","#fbfdff"],pts=[g.s,...g.n,g.end,...g.r],o=[],segs=[];for(let i=0;i<pts.length-1;i++)if(i!=g.n.length+1)segs.push([pts[i],pts[i+1],i<g.n.length?i<=lim:i==g.n.length?lim>=18:!!br]);
  const dS=(q)=>{let m=1e9;for(const[a,b]of segs){const vx=b[0]-a[0],vy=b[1]-a[1],L=vx*vx+vy*vy||1,t=Math.max(0,Math.min(1,((q[0]-a[0])*vx+(q[1]-a[1])*vy)/L));m=Math.min(m,Math.hypot(q[0]-a[0]-t*vx,q[1]-a[1]-t*vy))}return m},used=[],f=n=>Math.round(n*10)/10,fl=(x,y,s)=>{let t="";for(let z=-1;z<=1;z++){const fx=x+z*s*.6,h=s*(z?.55:.8);t+="<path d='M"+f(fx-s*.22)+","+f(y)+" Q"+f(fx-s*.3)+","+f(y-h*.5)+" "+f(fx)+","+f(y-h)+" Q"+f(fx+s*.3)+","+f(y-h*.5)+" "+f(fx+s*.22)+","+f(y)+" Z' fill='#f08a2a' stroke='#b3361a' stroke-width='1'/><path d='M"+f(fx-s*.1)+","+f(y)+" Q"+f(fx-s*.12)+","+f(y-h*.35)+" "+f(fx)+","+f(y-h*.6)+" Q"+f(fx+s*.12)+","+f(y-h*.35)+" "+f(fx+s*.1)+","+f(y)+" Z' fill='#ffd25a'/>"}return t};
@@ -2318,7 +2326,7 @@ function mapTab(){setTimeout(bmRaster,60);if(!SV.ord.length)return"<div class='p
   +"<svg class='bmf' "+vb+"><defs><filter id='bmb'><feGaussianBlur stdDeviation='22'/></filter><mask id='bmk' maskUnits='userSpaceOnUse' x='"+(-mX)+"' y='"+(-mY)+"' width='"+W+"' height='"+Hh+"'><rect x='"+(-mX)+"' y='"+(-mY)+"' width='"+W+"' height='"+Hh+"' fill='white'/><g filter='url(#bmb)'>"+holes.map(q=>"<circle cx='"+q[0]+"' cy='"+q[1]+"' r='135' fill='black'/>").join("")+"</g></mask></defs><rect x='"+(-mX)+"' y='"+(-mY)+"' width='"+W+"' height='"+Hh+"' fill='#1c140d' fill-opacity='.78' mask='url(#bmk)'/><g mask='url(#bmk)'>"+fogC(-mX,-mY,W,Hh)+"</g></svg>"
   +sh(nodes.join(""))+"</div>";
 
- if(crW(e))return advOut(e,h,mh,"");if(cdOk()&&!SV.ct)setTimeout(cdTip,600);
+ if(crW(e))return advOut(e,h,mh,"");if(!firstFork(e)&&cdOk()&&!SV.ct)setTimeout(cdTip,600);
  if(d>=19&&H.mi==null)return advOut(e,h,mh,"<div class='pn'><b>🐉 "+tr("Parcours terminé !")+"</b><small> "+tr("Tu as atteint le niveau 10 avec cet élément.")+"</small></div>"+nextStep());
  if(sl==d&&ch3Lk(e)){const y=brTo(e);return advOut(e,h,mh,"<div class='pn pb'><small>"+EL[e][1]+" "+tr("Chapitre {0}",3)+"</small><br><b>🔒 "+tr("Chemin fermé")+"</b><br><small>"+tr("Au carrefour, tu as choisi d’apprendre {0}. Atteins le niveau 5 en {0} pour rouvrir le chapitre 3.",EL[y][1]+" "+tr(EL[y][0]))+"</small><p class='bt'><button class='big' data-a='mel' data-e='"+y+"'>"+EL[y][1]+" "+tr("Aller au chemin {0}",tr(EL[y][0]))+"</button></p></div>")}
  h+=dialog209(e,sl,d,tu);
@@ -2513,10 +2521,10 @@ function fork0(){
  const e=SV.ord.at(-1);
  if(!forkOk(e))return;
  if(SV.ex[e]>=19){act("fkn",{});return}
- crossroads206("Regarde, le chemin se sépare en deux. D’un côté, je sens une grande puissance… De l’autre, le chemin a l’air différent.",
+ crossroads206((firstFork(e)?"":"Regarde, le chemin se sépare en deux. ")+"D’un côté, je sens une grande puissance… De l’autre, le chemin a l’air différent.",
  "Où souhaites-tu aller ?",
- "<button data-a='fk3'>Vers la grande puissance<small>Entrer au chapitre 3 avec ton élément actuel</small></button>"+
- "<button data-a='fkn'>Vers la nouveauté<small>Découvrir un nouvel élément</small></button>")
+ "<button data-a='fk3'>Vers la grande puissance</button>"+
+ "<button data-a='fkn'>Vers la nouveauté</button>")
 }
 function fork3(){
  const paths=["air","feu","eau","terre"].filter(x=>!SV.ord.includes(x));
@@ -2525,7 +2533,6 @@ function fork3(){
  const words=paths.length===3?"Le chemin se sépare à nouveau… Cette fois, trois sentiers s’offrent à nous. Écoute bien…":paths.length===2?"Deux sentiers s’ouvrent devant nous. Écoute bien…":"Il nous reste un dernier sentier à explorer…";
  crossroads206(words,paths.length===1?"On y va ?":"Quel chemin veux-tu emprunter ?",
  paths.map((x,k)=>"<button data-a='nel' data-e='"+x+"'><span class='trail206'>"+(k+1)+"</span>"+FKH[x]+"</button>").join(""),
- (more?"<small>Le chapitre 3 de ton élément actuel se rouvrira quand ton nouvel élément atteindra le niveau 5.</small>":"")+
  "<p class='bt'><button class='g' data-a='"+(more?"mfork":"close")+"'>"+(more?"Retour au carrefour":"Plus tard")+"</button></p>")
 }
 function startIntro(e,practice=false){const l="l:"+e;init([e],deckAt(e,0),[e],deckAt(e,0),true);const me=G.p[0],en=G.p[1],mk=L=>L.map(id=>cardById(id)).reverse();
@@ -3099,7 +3106,7 @@ function victory222(action,e,before,after){
  const from=value(before),to=value(after),gain=to-from;
  const move=gain>0&&motion204();
  const reward=action!=="home"&&G?.rwc;
- const next=reward?"Voir ma récompense":action==="wallgo"?"Voir mon deck":action==="home"?"Menu principal":H.fkq?"Choisir mon chemin":"Retour à la carte";
+ const next=reward?"Voir ma récompense":action==="wallgo"?"Voir mon deck":action==="home"?"Menu principal":H.fkq&&!firstFork(H.fkq)?"Choisir mon chemin":"Retour à la carte";
  const location=e?tr(EL[e][0])+" · "+tr("Combat {0}",(G?.map?.i??before)+1):tr("Duel remporté");
  const crest="<svg class='crest257' viewBox='0 0 158 68' aria-hidden='true'>"+
  "<defs><linearGradient id='gold257' x2='0' y2='1'><stop stop-color='#fff9ce'/><stop offset='1' stop-color='#e59f36'/></linearGradient>"+
@@ -3815,7 +3822,7 @@ else if(v=="cfam"){H.fam=a.dataset.k;homeR()}
  else if(v=="replay"){if(G&&G.tut==2)fusStart();else if(G&&G.map)startMap(G.map.e,G.map.i);else showHome("map")}
  else if(v=="mel"){H.me=a.dataset.e;H.mi=null;H.ch=null;homeR()}
 else if(v=="mchp"){H.ch=+a.dataset.c;H.mi=null;homeR()}
- else if(v=="bubx"){H.bub=0;homeR()} else if(v=="mnode"){H.bub=1;H.mi=+a.dataset.i;if(a.dataset.e)H.me=a.dataset.e;H.mfull=false;homeR()}
+ else if(v=="bubx"){H.bub=0;homeR()} else if(v=="mnode"){if(+a.dataset.i===9&&firstFork(a.dataset.e)){fork0();return}H.bub=1;H.mi=+a.dataset.i;if(a.dataset.e)H.me=a.dataset.e;H.mfull=false;homeR()}
 else if(v=="mfull"){H.mfull=true;homeR()}
 else if(v=="mfoff"){H.mfull=false;homeR()}
  else if(v=="mgo"||v=="mgo3"){H.bub=0;const e=SV.ord.includes(H.me)?H.me:SV.ord[SV.ord.length-1],i=+a.dataset.i;if(ch3Lk(e)&&i>=SV.ex[e])return;
@@ -3830,7 +3837,14 @@ else if(v=="mfoff"){H.mfull=false;homeR()}
  else if(v=="fgo")fusStart();
  else if(v=="wallgo"){const e=G&&G.map?G.map.e:SV.ord[0];H.me=e;H.mi=null;H.ed={adv:e,id:null,name:"",els:advEls(e),cnt:advDeck(e)};H.df="neu";H.dt="adv";H.wtip=e;showHome("decks");window.scrollTo&&window.scrollTo(0,0)}
  else if(v=="wcont"){const ed=H.ed;if(ed&&ed.adv){if(dsum(ed.cnt).tot!=40){H.wmsg=1;homeR();return}SV.adk[ed.adv]=ed.els.length>1?{els:ed.els.slice(),cnt:{...ed.cnt}}:{...ed.cnt};saveSV()}H.ed=null;H.wtip=null;H.wmsg=null;H.mi=null;showHome("map")}
- else if(v=="tomap"){if(G&&G.map)H.me=G.map.e;H.mi=null;showHome("map");if(H.fkq){H.fkq=null;fork0()}}
+ else if(v=="tomap"){
+  if(G?.map)H.me=G.map.e;
+  H.mi=null;H.bub=0;
+  const fork=H.fkq;H.fkq=null;
+  if(firstFork(H.me))H.pan=null;
+  showHome("map");
+  if(fork&&!firstFork(fork))fork0()
+ }
  else if(v=="fk3"){
  const e=SV.ord.at(-1);H.powerPath=e;localWrite("power-"+e,true);
  H.me=e;H.mi=null;H.bub=0;$("ov").style.display="none";$("ov").className="";homeR()
