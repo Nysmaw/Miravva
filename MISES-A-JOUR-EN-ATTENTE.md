@@ -2,6 +2,15 @@
 
 Aucune modification en attente dans ce lot.
 
+## Alpha 0.5.2 · Build 267
+
+- [x] Petits esprits de fusion — les six formes passent à 2/2. Description actualisée, coût et pioche inchangés.
+- [x] Glacier — tirage équiprobable entre B, C et E à la fusion Eau + Air. Illustration conservée en duel et à la reprise. Variante E en collection et pour les anciennes sauvegardes.
+- [x] Rocaille — ouverture à 5 PV sans pioche, Éboulement à partir de la quatrième énergie dès qu’une cible est disponible. Conseils non bloquants et conservation des duels en cours.
+- [x] Esprits — 11 illustrations validées. Neutre B (lac étoilé), Feu A, Eau A, Air A, Terre C, Glace A, Vapeur B (geysers et source chaude), Forêt A, Foudre A, Lave B (décor C) et Sable B.
+- [x] Suppression des anciens portraits Eau, Air et Terre et du recours aux portraits des Petits Esprits en combat.
+- [x] Renommage de l’Esprit de bois en Esprit de la forêt.
+
 ## Alpha 0.5.1 · Build 266
 
 - [x] Brisevent — retirer le panneau indiquant la région de fusion à la fin du parcours quand l’Air est le deuxième élément. Conserver le passage direct au village et les indications du premier carrefour.

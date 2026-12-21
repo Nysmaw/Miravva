@@ -1223,6 +1223,24 @@ html:not(.dvoff) #eh.hit .face210{animation:recoil210 .48s ease-out}
 .regionMap li b{display:grid;place-items:center;min-width:32px;height:32px;background:#ffecc3;border-radius:50%;border:2px solid #775128}
 .regionMap li[aria-current]{background:#fff3cdba;border-radius:12px;font-weight:bold}
 .regionMap li[aria-current] b{background:#402715;color:white;box-shadow:0 0 0 3px var(--region)}
+
+/* Glacier — illustration tirée à la fusion. Les symboles restent animés. */
+.ice267-b{--ice-art:url("art/glacier-b.webp")}
+.ice267-c{--ice-art:url("art/glacier-c.webp")}
+.ice267-e{--ice-art:url("art/glacier-e.webp")}
+.c.en.dbl.glacier267,:is(#ov,#pv,#tu,#rwk) .zc.zen.glacier267{
+ background:linear-gradient(#041531a8,transparent 23% 64%,#031833e6),var(--ice-art) center/cover no-repeat,#225373!important;
+ container-type:inline-size;text-shadow:0 1px 3px #00112f}
+.c.en.dbl.glacier267 .hd{display:flex;position:absolute;inset:4% 0 auto;min-height:0;padding:0;z-index:1}
+.c.en.dbl.glacier267 .hd .n{font:700 13cqw/1 Georgia,serif!important;color:white}
+.c.en.dbl.glacier267 .art{position:absolute;inset:69% 0 11%;width:100%;height:auto;overflow:visible}
+.c.en.dbl.glacier267::after{content:"Terrain";position:absolute;inset:auto 0 3%;color:white;text-align:center;font:700 9cqw/1 Georgia,serif;pointer-events:none}
+.c.en.dbl.glacier267 .esy svg,:is(#ov,#pv,#tu,#rwk) .zc.zen.glacier267 .esy svg{width:18%;max-height:100%}
+:is(#ov,#pv,#tu,#rwk) .zc.zen.glacier267 .zn{font-family:Georgia,serif;padding-top:4cqw}
+:is(#ov,#pv,#tu,#rwk) .zc.zen.glacier267 .zart{align-items:end}
+:is(#ov,#pv,#tu,#rwk) .zc.zen.glacier267 .esy{height:16cqw}
+:is(#ov,#pv,#tu,#rwk) .zc.zen.glacier267 .ztx{padding:1cqw 4cqw 4cqw;text-shadow:0 1px 4px #001128}
+:is(#ov,#pv,#tu,#rwk) .zc.zen.glacier267 .ztx em{margin-bottom:1cqw}
 </style></head><body><div id="amb1" class="amb"></div><div id="amb0" class="amb"></div>
 <div id="vr" style="position:fixed;left:4px;bottom:1px;font-size:8px;color:#8a93a5;z-index:1;pointer-events:none"></div><div id="top"><button class="g" data-a="pause" id="mb"></button><div id="xp"></div></div>
 <div id="eh" class="hero" data-k="eh"></div>
@@ -1250,7 +1268,7 @@ html:not(.dvoff) #eh.hit .face210{animation:recoil210 .48s ease-out}
   <div id="actions204">
    <button id="play204">Jouer</button>
    <button id="account204">Retrouver ma progression</button>
-   <small id="gameVersion">Alpha 0.5.1 · Build 266</small>
+   <small id="gameVersion">Alpha 0.5.2 · Build 267</small>
   </div>
  </div>
 </dialog>
@@ -1315,9 +1333,9 @@ let uid=1,G,HB=null;
 const $=i=>document.getElementById(i),sleep=t=>new Promise(r=>setTimeout(r,t));
 const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const tr=(s,...a)=>{let x=s;a.forEach((v,i)=>{x=x.split("{"+i+"}").join(v)});return x};
-const NEU=[["pes","Petit esprit",1,null,"Pioche 1 carte à l’invocation. Prend l’élément payé : 🔥☁️ 1/1 · 💧🪨 1/2. Fusion 1/1 pour 2 énergies différentes.","Pioche 1, prend l’élément payé","🌱","c"],["pel","Petit élémentaire",1,null,"Prend l’élément payé : 🔥☁️ 2/1 · 💧🪨 1/3. Fusion 1/1 pour 2 énergies différentes.","🔥☁️ 2/1 · 💧🪨 1/3","✨","c"],["ele","Élémentaire",3,null,"","","🌟","c"],["esp","Esprit",3,null,"pioche 1 carte à l’invocation","Pioche 1 carte","💫","c"],["col","Colosse",5,null,"","","🗿","c"],["mrl","Mur",2,null,"Défenseur : ne peut pas attaquer. Portée : peut bloquer les créatures qui volent. Coûte 2 énergies identiques ou 2 différentes pour la fusion.","Défenseur · Portée","🧱","c"],["drg","Dragon",7,null,"Légendaire. Vol. Prend la forme de l’énergie dépensée : un dragon pur, ou un dragon hybride si tu mélanges deux énergies.","Dragon de l’énergie payée","🐉","c"],["tmp","Tempête",5,null,"Inflige 4 dégâts à toutes les créatures adverses.","4 dégâts à tous les ennemis","⛈️"],["cri","Cristal d’appel",1,null,"pioche une créature de coût 1 ou 2 de ton deck","Pioche une petite créature","🔮"],["sag","Parchemin",2,null,"pioche 2 cartes","Pioche 2 cartes","📜"],["pro","Prospecteur",1,null,"pioche une énergie de ton deck","Pioche une énergie","⛏️"]];
+const NEU=[["pes","Petit esprit",1,null,"Pioche 1 carte à l’invocation. Prend l’élément payé : 🔥☁️ 1/1 · 💧🪨 1/2. Fusion 2/2 pour 2 énergies différentes.","Pioche 1, prend l’élément payé","🌱","c"],["pel","Petit élémentaire",1,null,"Prend l’élément payé : 🔥☁️ 2/1 · 💧🪨 1/3. Fusion 1/1 pour 2 énergies différentes.","🔥☁️ 2/1 · 💧🪨 1/3","✨","c"],["ele","Élémentaire",3,null,"","","🌟","c"],["esp","Esprit",3,null,"pioche 1 carte à l’invocation","Pioche 1 carte","💫","c"],["col","Colosse",5,null,"","","🗿","c"],["mrl","Mur",2,null,"Défenseur : ne peut pas attaquer. Portée : peut bloquer les créatures qui volent. Coûte 2 énergies identiques ou 2 différentes pour la fusion.","Défenseur · Portée","🧱","c"],["drg","Dragon",7,null,"Légendaire. Vol. Prend la forme de l’énergie dépensée : un dragon pur, ou un dragon hybride si tu mélanges deux énergies.","Dragon de l’énergie payée","🐉","c"],["tmp","Tempête",5,null,"Inflige 4 dégâts à toutes les créatures adverses.","4 dégâts à tous les ennemis","⛈️"],["cri","Cristal d’appel",1,null,"pioche une créature de coût 1 ou 2 de ton deck","Pioche une petite créature","🔮"],["sag","Parchemin",2,null,"pioche 2 cartes","Pioche 2 cartes","📜"],["pro","Prospecteur",1,null,"pioche une énergie de ton deck","Pioche une énergie","⛏️"]];
 const HY={"air+eau": ["gel", "Gel profond", {"eau": 1, "air": 1, "any": 1}, null, "gèle toutes les créatures adverses : elles sautent leur prochain tour", "Gèle toutes les créatures ennemies"], "eau+feu": ["bro", "Brouillard brûlant", {"eau": 1, "feu": 1, "any": 1}, null, "2 dégâts à toutes les créatures, puis tu pioches 1 carte", "2 dégâts à toutes les créatures, pioche 1"], "feu+terre": ["eru", "Éruption", {"feu": 1, "terre": 1, "any": 2}, "ec", "5 dégâts à une créature adverse et 2 dégâts au héros adverse", "5 dégâts à une créature + 2 au héros"], "air+feu": ["ecl", "Éclair", {"air": 1, "feu": 1, "any": 1}, "ech", "3 dégâts à une cible, et une de tes créatures gagne Initiative ce tour", "3 dégâts + Initiative à une créature"], "eau+terre": ["ren", "Floraison", {"eau": 1, "terre": 1, "any": 1}, null, "soigne 4 PV à toutes tes créatures et à ton héros", "Soigne 4 PV à toi et tes créatures"], "air+terre": ["tem", "Rempart de sable", {"air": 1, "terre": 1, "any": 1}, null, "+3 PV permanents à toutes tes créatures", "+3 PV permanents à tes alliés"]};
-const HC={"air+eau": [["Esprit de glace", 3, 3, 3], ["Colosse de glace", 5, 5, 6], ["Petit élémentaire de glace", 2, 2, 2]], "eau+feu": [["Esprit de vapeur", 3, 3, 3], ["Colosse de vapeur", 5, 5, 6], ["Petit élémentaire de vapeur", 2, 1, 3]], "feu+terre": [["Esprit de lave", 3, 3, 4], ["Colosse de lave", 5, 6, 5], ["Petit élémentaire de lave", 2, 2, 2]], "air+feu": [["Esprit de foudre", 3, 4, 2], ["Colosse de foudre", 5, 6, 5], ["Petit élémentaire de foudre", 2, 3, 1]], "eau+terre": [["Esprit de bois", 3, 3, 4], ["Colosse de bois", 5, 5, 7], ["Petit élémentaire de bois", 2, 1, 3]], "air+terre": [["Esprit de sable", 3, 3, 4], ["Colosse de sable", 5, 4, 7], ["Petit élémentaire de sable", 2, 1, 4]]};
+const HC={"air+eau": [["Esprit de glace", 3, 3, 3], ["Colosse de glace", 5, 5, 6], ["Petit élémentaire de glace", 2, 2, 2]], "eau+feu": [["Esprit de vapeur", 3, 3, 3], ["Colosse de vapeur", 5, 5, 6], ["Petit élémentaire de vapeur", 2, 1, 3]], "feu+terre": [["Esprit de lave", 3, 3, 4], ["Colosse de lave", 5, 6, 5], ["Petit élémentaire de lave", 2, 2, 2]], "air+feu": [["Esprit de foudre", 3, 4, 2], ["Colosse de foudre", 5, 6, 5], ["Petit élémentaire de foudre", 2, 3, 1]], "eau+terre": [["Esprit de la forêt", 3, 3, 4], ["Colosse de bois", 5, 5, 7], ["Petit élémentaire de bois", 2, 1, 3]], "air+terre": [["Esprit de sable", 3, 3, 4], ["Colosse de sable", 5, 4, 7], ["Petit élémentaire de sable", 2, 1, 4]]};
 const hyc=(k,m)=>{const [nm,co,a,h]=HC[k][m],e=k.split("+");return{hyb:true,name:nm,els:e,cc:{[e[0]]:1,[e[1]]:1,...(co>2?{any:co-2}:{})},cost:co,a,h,ab:CB[k][4]}};
 function cardById(id){let c=null;try{c=cardById0(id)}catch(e){}if(c)c.cid=id;return c}
 const FX={"air+eau":["Blizzard","Neige"],"eau+feu":["Dissolution","Brume acide"],"eau+terre":["Pluie de boue","Croissance"],"air+feu":["Orage","Fumée"],"feu+terre":["Coulée de lave","Pluie de cendres"],"air+terre":["Sables mouvants","Nuage de poussière"]};
@@ -1415,6 +1433,8 @@ function restoreFight(){
  if(!g.map&&!g.tut)return;
  if(g.map&&!SV.ord.includes(g.map.e))return;
  if(g.map?.region&&(!fusionActive()||g.map.region!==fusionPair()||g.map.i!==fusionState().step))return;
+ // Les sauvegardes du premier duel de Rocaille conservent le tour et les cartes en cours.
+ if(g.intro===3&&g.map?.e==="terre"&&g.map.i===2){g.rocaille=true;g.intro=0;g.allow=null;g.tcur=null}
  G=g;uid=Math.max(uid,rec.uid);M.els=rec.els;M.cnt=rec.cnt;H.me=g.map?g.map.e:H.me;
 }
 // Seuls les badges des cartes non consultées restent dans le stockage local.
@@ -1526,7 +1546,13 @@ const lkOf=id=>{if(id=="n:tmp")return fpOk()?0:5;if(id=="n:drg")return SV.ord.so
 function elBars(els){return"<div class='ebs'>"+els.map(e=>{const L=elv(e),x=SV.ex[e]||0,d=x<9?x/9*8:Math.min(8,(x-9)/10*8);return"<div class='eb' style='--c:"+EL[e][2]+"'><span class='ei'>"+EL[e][1]+"</span><div class='er'><b>"+tr("Niv. {0}",L)+"</b><i><b style='width:"+Math.round(d/8*100)+"%'></b></i></div></div>"}).join("")+"</div>"}
 const FUSN={"air+eau":"Élémentaire de glace","eau+feu":"Élémentaire de vapeur","feu+terre":"Élémentaire de lave","air+feu":"Élémentaire de foudre","eau+terre":"Élémentaire de bois","air+terre":"Élémentaire de sable"};
 const DL={"air+eau":["Glacier","🧊"],"eau+feu":["Geyser","♨️"],"feu+terre":["Volcan","🌋"],"air+feu":["Nuage","⛈️"],"eau+terre":["Forêt","🌲"],"air+terre":["Désert","🏜️"]};
-const landCard=(p,ix)=>{const l=p.lands[ix];if(!l)return null;if(l.g){const m=p.lands.filter(x=>x.g==l.g),d=DL[m.map(x=>x.el).sort().join("+")];return{name:d[0],els:m.map(x=>x.el),land:1,dbl:1,ico:d[1],rar:0,tapped:m.every(x=>x.t)}}return{name:LN[l.el],els:[l.el],land:1,rar:0,tapped:!!l.t}};
+const glacierArts=["b","c","e"];
+function glacierClass(c){
+ if(!c.land||!c.dbl||c.els?.slice().sort().join("+")!=="air+eau")return "";
+ // Collection and older saves without a recorded draw use a stable cover.
+ return " glacier267 ice267-"+(glacierArts.includes(c.glacierArt)?c.glacierArt:"e")
+}
+const landCard=(p,ix)=>{const l=p.lands[ix];if(!l)return null;if(l.g){const m=p.lands.filter(x=>x.g==l.g),d=DL[m.map(x=>x.el).sort().join("+")];return{name:d[0],els:m.map(x=>x.el),land:1,dbl:1,ico:d[1],rar:0,glacierArt:l.glacierArt,tapped:m.every(x=>x.t)}}return{name:LN[l.el],els:[l.el],land:1,rar:0,tapped:!!l.t}};
 // Paiement immédiat. La pulsation visuelle survit aux rendus successifs du plateau.
 const energyFlashes=new WeakMap();
 function spendEnergy(l){
@@ -2138,7 +2164,7 @@ function speak242(host,text,help=""){
 }
 function tut(){resetGuide();const bx=$("tu");document.querySelectorAll(".hl,.hlg").forEach(x=>x.classList.remove("hl","hlg"));
  if(!G||!G.tut||G.over||$("ov").style.display=="flex"||$("home").style.display=="flex"||(guidanceOff()&&!G.intro)){bx.style.display="none";return}
- const me=G.p[0],en=G.p[1];G.tt=G.tt||{};const TL=G.intro===207?routeLesson207(G,me):G.intro===4?fourthLesson(G,me):G.intro===3?thirdSteps:G.tut==10?TUS10.concat(TUS):G.tut==8?TUS8.concat(TUS):G.tut==9?TUS9.concat(TUS):G.tut==7?TUS7:G.tut==6?TUS6.concat(TUS):G.tut==5?TUS5:G.tut==4?TUS0:G.tut==2?TUS2:G.tut==3?TUS3:TUS;
+ const me=G.p[0],en=G.p[1];G.tt=G.tt||{};const TL=G.rocaille?[TUS8[0],thirdSteps[0]]:G.intro===207?routeLesson207(G,me):G.intro===4?fourthLesson(G,me):G.intro===3?thirdSteps:G.tut==10?TUS10.concat(TUS):G.tut==8?TUS8.concat(TUS):G.tut==9?TUS9.concat(TUS):G.tut==7?TUS7:G.tut==6?TUS6.concat(TUS):G.tut==5?TUS5:G.tut==4?TUS0:G.tut==2?TUS2:G.tut==3?TUS3:TUS;
  if(G.tcur){const c0=TL.find(s=>s[0]==G.tcur);if(c0&&c0[6]=="a"&&!c0[1](G,me,en))G.tt[G.tcur]=1}
  // Sans bulles, avancer uniquement les explications. Le scénario et les actions attendues restent identiques.
  const silent=guidanceOff();
@@ -2779,7 +2805,7 @@ function routeLesson207(g,p){
 }
 function startMap(e,i){if(villageStep(e,i)){visitVillage(e);return}const t3=i==0&&e==SV.ord[2],X=oppEl(e,i);if(e===SV.ord[0]&&i<3&&(SV.ex[e]||0)===i){
  if(i===0){startIntro(e);return}
- init([e],deckAt(e,i),[e],oppAt(e,i));G.map={e,i,x:e};G.easy=true;G.nofat=1;
+ init([e],deckAt(e,i),[e],oppAt(e,i),i===2&&e==="terre");G.map={e,i,x:e};G.easy=true;G.nofat=1;
  if(i===1){G.learn="n:pes";scr2(e)}else scr3(e);
  return
 }const dk=advDeck(e,i),arrival=i===0&&e!==SV.ord[0]&&!SV.ex[e];init(advEls(e),dk,[X],oppAt(X,i,e),arrival);G.map={e,i,x:X};G.easy=i<3&&!second207(e);G.p[1].hp=G.p[1].lifeStart=enemyHP207(e,i);G.nofat=dkN(dk)<40;{const n=newC(X,i)||(i==0?"n:pel":null),en=G.p[1];if(n){const c0=cardById(n);if(c0&&!c0.sp&&!c0.land&&c0.cost<=2)G.learn=n;const dx=en.deck.findIndex(c=>c.cid==n),hx=en.hand.findIndex(c=>!c.land&&c.cid!=n);if(dx>=0&&hx>=0&&!en.hand.some(c=>c.cid==n)){const t=en.hand[hx];en.hand[hx]=en.deck[dx];en.deck[dx]=t}{const k=Math.min(c0?c0.cost:0,5);let nl=en.hand.filter(c=>c.land).length;for(let z=0;z<en.hand.length&&nl<k;z++){const c=en.hand[z];if(c.land||c.cid==n)continue;const d=en.deck.findIndex(q=>q.land);if(d<0)break;en.hand[z]=en.deck[d];en.deck[d]=c;nl++}}if(c0&&c0.sp)G.eOnce=[n];else G.eLrn=n}}prepareDiscovery(X,i);if(arrival)return arrival207(e);if(!second207(e)&&(SV.ex[e]||0)===i&&i===3){G.tut=9;G.tt={land:1,stats:1,attack:1,block:1,neu:1,hurt:1,cost:1,morph:1};G.lsp=newC(e,2);return scrFourth(e)}if(t3){G.tut=3;G.tt={}}r()}
@@ -2821,9 +2847,17 @@ function scr3(e){
  me.hand=mk([l,l,"n:pel","n:pes","n:sag"]);
  me.deck=mk([l,"n:pel",l,"n:pes",l,l,l,l,"n:cri","n:cri","n:pro","n:pro","n:sag"]).reverse();
  me.hsz=5;me.disc=[];
- en.hand=mk([l,"n:pel",l,l]);en.deck=mk([...Array(e==="terre"?3:2).fill(l),S,...Array(14).fill(l)]).reverse();
+ en.hand=mk([l,"n:pel",l,l]);en.deck=mk([...Array(2).fill(l),S,...Array(14).fill(l)]).reverse();
  en.disc=[];en.hp=en.lifeStart=3;G.eOnce=[S];G.lsp=S;G.boost=1;
- G.intro=3;G.mt=0;G.tut=8;G.tt={};G.tcur=null;keepHand()
+ G.mt=0;G.tut=8;G.tt={};G.tcur=null;
+ if(e==="terre"){
+  // Rocaille ouvre sans piocher, puis pioche deux énergies et Éboulement.
+  // Les 5 PV annoncés suffisent même si les quatre premières attaques passent.
+  en.hp=en.lifeStart=enemyHP207(e,2);
+  G.rocaille=true;G.intro=0;G.mull=false;G.busy=false;G.lhp=null;
+  return endTurn()
+ }
+ G.intro=3;keepHand()
 }
 function scr2(e){const l="l:"+e,me=G.p[0],en=G.p[1],mk=L=>L.map(id=>cardById(id)).reverse(),
  rest=(c,u)=>{const o=[];for(const id in c)for(let k=0;k<c[id];k++)o.push(id);u.forEach(x=>{const j=o.indexOf(x);if(j>=0)o.splice(j,1)});return o},
@@ -2921,7 +2955,7 @@ const ICO={eau:p=>"<path d='M50,8 C64,30 80,46 80,64 A30,30 0 0 1 20,64 C20,46 3
 const nrgI=()=>"<svg class='ico' viewBox='0 0 100 100'><path d='M50,4 C54,40 60,46 96,50 C60,54 54,60 50,96 C46,60 40,54 4,50 C40,46 46,40 50,4Z' fill='#ffd23d'/><path d='M50,4 C54,40 60,46 96,50 H50Z M50,96 C46,60 40,54 4,50 H50Z' fill='#ffb300'/></svg>";
 const unkI=els=>{const o=[...new Set(els)].sort((x,y)=>DBO.indexOf(x)-DBO.indexOf(y)),k=[...o].sort().join("+"),S=o.length>1?DBS[k]||[DBK[o[0]],DBK[o[1]]]:[LZC[o[0]],LZC[o[0]]],id="uk"+(ICU++);return"<svg class='ico' viewBox='0 0 100 100'><defs><linearGradient id='"+id+"' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='"+S[0]+"'/><stop offset='1' stop-color='"+S[1]+"'/></linearGradient></defs>"+o.map(e=>"<path d='"+ENS[e]+"' fill='none' stroke='url(#"+id+")' stroke-width='9' stroke-linejoin='round' stroke-linecap='round'/>").join("")+"</svg>"};
 const elI=e=>SV.ord.includes(e)?icoS(e):unkI([e]);
-const ARTP={"elementaire-air-colibri.webp":"50% 49%","elementaire-feu-salamandre.webp":"42% 82%","petit-elementaire-232.webp":"50% 34%","prospecteur-228.webp":"65% 72%","esprit-de-la-terre.jpg":"50% 14%","esprit-de-l-air.jpg":"50% 15%"};
+const ARTP={"elementaire-air-colibri.webp":"50% 49%","elementaire-feu-salamandre.webp":"42% 82%","petit-elementaire-232.webp":"50% 34%","prospecteur-228.webp":"65% 72%"};
 const icoS=k=>ICO[k]?"<svg class='ico' viewBox='0 0 100 100'>"+ICO[k]("ic"+(ICU++))+"</svg>":(EL[k]?EL[k][1]:TYP[k]?TYP[k].em:"");
 let LZX=1,LZO=0;const lzArcs=()=>{const R=36,pr=[["eau","feu"],["feu","air"],["air","terre"],["terre","eau"]];return LZO==2?"<circle cx='50' cy='50' r='36' fill='none' stroke='#b9bec8' stroke-width='1.6'/>":"<defs>"+pr.map(([a,b],i)=>"<linearGradient id='lza"+i+"' gradientUnits='userSpaceOnUse' x1='"+LZP[a][0]+"' y1='"+LZP[a][1]+"' x2='"+LZP[b][0]+"' y2='"+LZP[b][1]+"'><stop offset='0' stop-color='"+LZC[a]+"'/><stop offset='1' stop-color='"+LZC[b]+"'/></linearGradient>").join("")+"</defs>"+pr.map(([a,b],i)=>"<path d='M"+LZP[a][0]+","+LZP[a][1]+" A"+R+","+R+" 0 0 1 "+LZP[b][0]+","+LZP[b][1]+"' fill='none' stroke='url(#lza"+i+")' stroke-width='1.8' stroke-linecap='round'/>").join("")};
 const lzLines=()=>{if(LZO)return lzArcs()+lzL0();return lzL0()},lzL0=()=>{const pr=[["eau","feu"],["feu","air"],["air","terre"],["terre","eau"]].concat(LZX?[["eau","air"],["terre","feu"]]:[]);return"<defs>"+pr.map(([a,b],i)=>"<linearGradient id='lzg"+i+"' gradientUnits='userSpaceOnUse' x1='"+LZP[a][0]+"' y1='"+LZP[a][1]+"' x2='"+LZP[b][0]+"' y2='"+LZP[b][1]+"'><stop offset='0' stop-color='"+LZC[a]+"'/><stop offset='1' stop-color='"+LZC[b]+"'/></linearGradient>").join("")+"</defs>"+pr.map(([a,b],i)=>"<line x1='"+LZP[a][0]+"' y1='"+LZP[a][1]+"' x2='"+LZP[b][0]+"' y2='"+LZP[b][1]+"' stroke='url(#lzg"+i+")' stroke-width='"+(i>3?1.8:2.4)+"' stroke-linecap='round'/>").join("")};
@@ -3200,7 +3234,11 @@ async function placeTerrain(i,ix){
   if(G===g){if(!g.over)g.msg=tr(terrain.name);r();announceTerrain(g,i,terrain)}
  }
 }
-function playLand(i,ix){if(i==0&&(!iOK("land")||!lessonCard(ix)))return false;const p=G.p[i],c=p.hand[ix];if(!c||!c.land||p.landDone)return false;p.hand.splice(ix,1);const nl={el:c.el,t:false};p.lands.push(nl);p.landDone=true;const pa=p.lands.find(l=>l!==nl&&!l.g&&l.el!=nl.el);if(!nl.g&&pa){p.gn=(p.gn||0)+1;nl.g=pa.g=p.gn}return true}
+function playLand(i,ix){if(i==0&&(!iOK("land")||!lessonCard(ix)))return false;const p=G.p[i],c=p.hand[ix];if(!c||!c.land||p.landDone)return false;p.hand.splice(ix,1);const nl={el:c.el,t:false};p.lands.push(nl);p.landDone=true;const pa=p.lands.find(l=>l!==nl&&!l.g&&l.el!=nl.el);if(!nl.g&&pa){p.gn=(p.gn||0)+1;nl.g=pa.g=p.gn;
+ if([pa.el,nl.el].sort().join("+")==="air+eau"){
+  pa.glacierArt=nl.glacierArt=glacierArts[Math.floor(Math.random()*glacierArts.length)]
+ }
+}return true}
 function dealHand(p){p.deck.push(...p.hand);p.hand=[];shuf(p.deck);for(let k=0;k<p.hsz;k++){const c=p.deck.pop();c.fx="drw";p.hand.push(c)}}
 function mulligan(p){if(G&&p===G.p[1]&&!p.fm){p.fm=1;dealHand(p);return}p.hsz--;dealHand(p)}
 function keepHand(){G.mull=false;G.busy=false;G.lhp=null;banner(tr("Ton tour"));G.msg=tr("À toi ! Pose d’abord une énergie, puis invoque avec l’énergie de son élément.");startTurn(0,true);r()}
@@ -3210,7 +3248,7 @@ function init(els,cnt,oe,ocnt,deferRender=false){forgetFight();PK=null;ambClear(
  document.documentElement.classList.add("duel256");$("home").style.display="none";$("ov").className="";$("ov").style.display="none";if(!deferRender)r()}
 function draw(i){const p=G.p[i];
  if(!p.deck.length){if(G.intro||G.nofat)return;p.hp-=1;if(i==0)G.note=tr("Ta pioche est vide : tu perds 1 PV.");return}const c=p.deck.pop();if(p.hand.length<8){if(i==0){(G.dq=G.dq||[]).push(c);(G.dh=G.dh||new Set()).add(c)}p.hand.push(c)}else{p.disc.push(c);if(i==0){c._burn=1;(G.dq=G.dq||[]).push(c)}G.note=i==0?tr("Main pleine (8 cartes) : {0} part à la défausse.",tr(c.name)):tr("L’adversaire a la main pleine : une carte part à sa défausse.")}}
-function startTurn(i,nd){const p=G.p[i];if(i===1&&G.discovery)prepareDraw(p);if(i==0&&!nd&&G.tut==8&&G.eCast&&!G.boost){G.boost=1;["n:pes","n:pel","n:pel"].forEach(id=>{const k=p.deck.findIndex(c=>c.cid==id);if(k>=0)p.deck.push(p.deck.splice(k,1)[0])})}if(i==0&&!nd&&(G.tut==8||G.tut==9)&&!p.board.length&&!p.hand.some(c=>!c.land&&!c.sp)){const k=p.deck.map(c=>!c.land&&!c.sp&&c.cid!=G.lsp).lastIndexOf(true);if(k>=0)p.deck.push(p.deck.splice(k,1)[0])}if(i==0&&G.intro!==4&&G.tut==9&&G.lsp&&!G.svh&&!nd&&G.p[1].board.some(c=>(c.src||[]).some(z=>z.cid=="n:ele"))){G.svq=G.lsp;const k=p.deck.findIndex(c=>c.cid==G.svq);if(k>=0){p.deck.push(p.deck.splice(k,1)[0]);G.svh=1}else if(p.hand.some(c=>c.cid==G.svq))G.svh=1}p.unb=false;if(i==0)G.hwa=0;if(i==0&&(G.mini||G.intro))G.mt=(G.mt||0)+1;if(i==0){G.phase=0;G.atkd=false;G.aa=0}p.lands.forEach(l=>{if(l.t)renewed.set(l,Date.now());l.t=false;energyFlashes.delete(l)});p.landDone=false;if(!nd&&!(G.nd1&&i==0&&G.mt==1))draw(i);p.board.forEach(c=>{freshCharge237.delete(c);c.can=!c.fz&&!c.def;if(c.resting&&c.can)awakened.set(c,Date.now());c.resting=false;c.fz=false;c.tp=false});G.p[1-i].board.forEach(c=>c.bk=false);check()}
+function startTurn(i,nd){const p=G.p[i];if(i===1&&G.discovery)prepareDraw(p);if(i==0&&!nd&&G.tut==8&&G.eCast&&!G.boost){G.boost=1;["n:pes","n:pel","n:pel"].forEach(id=>{const k=p.deck.findIndex(c=>c.cid==id);if(k>=0)p.deck.push(p.deck.splice(k,1)[0])})}if(i==0&&!nd&&(G.tut==8||G.tut==9)&&!p.board.length&&!p.hand.some(c=>!c.land&&!c.sp)){const k=p.deck.map(c=>!c.land&&!c.sp&&c.cid!=G.lsp).lastIndexOf(true);if(k>=0)p.deck.push(p.deck.splice(k,1)[0])}if(i==0&&G.intro!==4&&G.tut==9&&G.lsp&&!G.svh&&!nd&&G.p[1].board.some(c=>(c.src||[]).some(z=>z.cid=="n:ele"))){G.svq=G.lsp;const k=p.deck.findIndex(c=>c.cid==G.svq);if(k>=0){p.deck.push(p.deck.splice(k,1)[0]);G.svh=1}else if(p.hand.some(c=>c.cid==G.svq))G.svh=1}p.unb=false;if(i==0)G.hwa=0;if(i==0&&(G.mini||G.intro||G.rocaille))G.mt=(G.mt||0)+1;if(i==0){G.phase=0;G.atkd=false;G.aa=0}p.lands.forEach(l=>{if(l.t)renewed.set(l,Date.now());l.t=false;energyFlashes.delete(l)});p.landDone=false;if(!nd&&!(G.nd1&&i==0&&G.mt==1))draw(i);p.board.forEach(c=>{freshCharge237.delete(c);c.can=!c.fz&&!c.def;if(c.resting&&c.can)awakened.set(c,Date.now());c.resting=false;c.fz=false;c.tp=false});G.p[1-i].board.forEach(c=>c.bk=false);check()}
 function key(a,b){return[a,b].sort().join("+")}
 const freshCharge237=new WeakSet();
 function arrivalCharge255(c){
@@ -3770,7 +3808,21 @@ for(const [payment,name] of Object.entries(PNM)){
  portraits210[slug(name)]=theme==="eau"?"parchemin-eau-229.webp":"parchemin-"+theme+"-232.webp";
 }
 // Load the existing Spirit artwork immediately, even before the art manifest arrives.
-let ART={"esprit-de-l-eau":"esprit-de-l-eau.jpg","esprit-de-la-terre":"esprit-de-la-terre.jpg","esprit-de-l-air":"esprit-de-l-air.jpg",...portraits210};
+Object.assign(portraits210,{
+ "esprit": "esprit-neutre.webp",
+ "esprit-du-feu": "esprit-feu.webp",
+ "esprit-de-l-eau": "esprit-eau.webp",
+ "esprit-de-l-air": "esprit-air.webp",
+ "esprit-de-la-terre": "esprit-terre.webp",
+ "esprit-de-glace": "esprit-glace.webp",
+ "esprit-de-vapeur": "esprit-vapeur.webp",
+ "esprit-de-la-foret": "esprit-foret.webp",
+ "esprit-de-foudre": "esprit-foudre.webp",
+ "esprit-de-lave": "esprit-lave.webp",
+ "esprit-de-sable": "esprit-sable.webp",
+ "esprit-de-bois": "esprit-foret.webp"
+});
+let ART={...portraits210};
 const RARN={"Flammèche":0,"Petit élémentaire de feu":0,"Esprit du feu":1,"Élémentaire de feu":1,"Colosse de flammes":2,"Fournaise":0,"Boule de feu":1,"Braises du savoir":1,"Pluie de feu":2,"Incendie":4,
 "Écume":0,"Petit élémentaire d’eau":0,"Esprit de l’eau":1,"Élémentaire d’eau":1,"Colosse des abysses":2,"Pluie fine":0,"Source de vie":1,"Eaux claires":1,"Pluie":2,"Raz de marée":4,
 "Gravillon":0,"Petit élémentaire de terre":0,"Esprit de la terre":1,"Élémentaire de terre":1,"Colosse de granit":2,"Carapace":0,"Muraille":1,"Racines profondes":1,"Éboulement":2,"Séisme":4,
@@ -3793,8 +3845,7 @@ function spiritType(c){
  return t&&TYP[t]&&moName("esp",t)===c.name?t:null
 }
 function battlefieldArt(c){
- const own=ART[slug(c.name)],t=spiritType(c);
- return own||(t&&ART[slug(moName("pes",t))])
+ return ART[slug(c.name)]
 }
 function spiritFace(c){
  if(c.a==null||c.neu||c.fus||c.sp||c.land||!battlefieldArt(c))return false;
@@ -3879,8 +3930,8 @@ function cardH(c,k,cls,cost){let fx="",fl="";
  const spirit=board&&spiritFace(c);
  const pel=elementalFace213(c),noText=!c.land&&!c.sp&&!String(txt).trim();
  if(spirit)cls+=" pel213 spirit247";else if(pel)cls+=" pel213";else if(!c.land)cls+=paperClass223(c,els,noText&&!(board&&(c.ab||c.kw||c.dg)));
- return"<div class='c "+cls+fx+(c.land?" en"+(dblSt(els)?" dbl":""):"")+(noText?" nt":"")+" r"+r+(c.land?" e227-"+els.slice().sort().join("-"):"")+"' data-k='"+k+"' style='--c:"+(c.land&&els.length==1&&els[0]=="feu"?"#e0281c":col(c))+";--r:"+RC[r]+";--d:"+(c.d||0)+"s"+(c.land?dblSt(els):"")+"'>" + (pel||spirit?face213(c,pel||els[0],txt,!!spirit)+(c.fz?"<span class='ab'>❄️</span>":""):"<div class='hd'>"+(cost?"<b class='cost'>"+cost+"</b>":"")+"<span class='n'>"+(tr(c.name).length>16?"<i class='sm'>"+tr(c.name)+"</i>":tr(c.name))+"</span></div>"+(c.fz?"<span class='ab'>❄️</span>":"")+
- "<div class='art'>"+(c.land?enSym(c.els&&c.els.length?c.els:[c.el],cls.startsWith("ld ")):"<i>"+ico(c)+"</i>")+(f?"<img class='im' src='art/"+f+"'"+(ARTP[f]?" style='object-position:"+ARTP[f]+"'":"")+" alt=''>":"")+"</div><div class='ty'>"+(!c.land&&!c.sp?creatureType(c,els):(c.neu?"":elIc(els)+" ")+tr(ty))+"</div><div class='bx'>"+(c.land?"":markedText(c.neu?[]:els.length?els:[c.el],txt))+"</div>"+
+ return"<div class='c "+cls+fx+(c.land?" en"+(dblSt(els)?" dbl":"")+glacierClass(c):"")+(noText?" nt":"")+" r"+r+(c.land?" e227-"+els.slice().sort().join("-"):"")+"' data-k='"+k+"' style='--c:"+(c.land&&els.length==1&&els[0]=="feu"?"#e0281c":col(c))+";--r:"+RC[r]+";--d:"+(c.d||0)+"s"+(c.land?dblSt(els):"")+"'>" + (pel||spirit?face213(c,pel||els[0],txt,!!spirit)+(c.fz?"<span class='ab'>❄️</span>":""):"<div class='hd'>"+(cost?"<b class='cost'>"+cost+"</b>":"")+"<span class='n'>"+(tr(c.name).length>16?"<i class='sm'>"+tr(c.name)+"</i>":tr(c.name))+"</span></div>"+(c.fz?"<span class='ab'>❄️</span>":"")+
+ "<div class='art'>"+(c.land?enSym(glacierClass(c)?["eau","air"]:c.els&&c.els.length?c.els:[c.el],cls.startsWith("ld ")):"<i>"+ico(c)+"</i>")+(f?"<img class='im' src='art/"+f+"'"+(ARTP[f]?" style='object-position:"+ARTP[f]+"'":"")+" alt=''>":"")+"</div><div class='ty'>"+(!c.land&&!c.sp?creatureType(c,els):(c.neu?"":elIc(els)+" ")+tr(ty))+"</div><div class='bx'>"+(c.land?"":markedText(c.neu?[]:els.length?els:[c.el],txt))+"</div>"+
  (c.sp||c.land||(c.mo&&!c.ty)?"":(dm?"<span class='hpb'><b style='width:"+Math.max(8,Math.round(c.h/c.mh*100))+"%;background:"+(c.h/c.mh>.6?"var(--ok)":c.h/c.mh>.3?"#e0a030":"var(--bad)")+"'></b></span>":"")+cardStats(c)))+(c.nob||c.bln||c.sh?"<span class='cst'>"+(c.sh?"🛡️":"")+(c.nob?"💨":"")+(c.bln?"🙈":"")+"</span>":"")+fl+"</div>"}
 function detail(k){if(k.slice(0,2)=="dk")return cardById(k.slice(2));if(k.slice(0,2)=="xd"&&G){const [sd,ix]=k.slice(2).split("_");return G.p[+sd].disc[+ix]||null}if(k.slice(0,2)=="cc")return cardById(k.slice(2));if(k[0]=="l"&&G){const q=k.slice(1).split("_");return landCard(G.p[+q[0]],+q[1])}if(!G)return null;const me=G.p[0],en=G.p[1];
  if(k[0]=="h")return me.hand[+k.slice(1)]||null;if(k[0]=="b")return me.board.find(x=>x.id==k.slice(1))||null;if(k[0]=="e"&&k!="eh")return en.board.find(x=>x.id==k.slice(1))||null;return null}
@@ -3903,7 +3954,7 @@ function zoom(k,pv,obj,asHtml){const c=obj||detail(k);if(!c)return;if(!pv&&!asHt
  if(k&&k.slice(0,2)=="dk"&&lkOf(k.slice(2)))tx+="<br>🔒 "+tr("Se débloque au niveau {0} de cet élément.",lkOf(k.slice(2)));
  const st=spiritType(c),co=st?spiritCost(st):airElementalCost(c)|| (c.pc?boardCost252(c.pc):c.tyc&&c.cid?fmCost(c.cid):c.src?.[0]?.mo&&c.ty?fmCost("fm:"+c.src[0].id+":"+c.ty):(isL||typeof c.id=="number"||(c.cost==null&&!c.cc))?"":boardCost252(costOf(c))),f=ART[slug(c.name)];
  if(isL){
-  const face="<div class='zc zen e227-"+els.slice().sort().join("-")+(hy?" dbl":"")+"' style='--c:"+colr+"'><span class='zn'>"+tr(c.name)+"</span><span class='zart'>"+icon+"</span><span class='ztx'>"+(hy?"<em>Terrain</em>"+tr("Donne chaque tour 1 énergie {0} et 1 énergie {1}.",EL[els[0]][0],EL[els[1]][0]):"<em>Recyclage</em>Avec 5 énergies en jeu, défausse cette carte pour en piocher une.")+"</span></div>";
+  const face="<div class='zc zen e227-"+els.slice().sort().join("-")+(hy?" dbl":"")+glacierClass(c)+"' style='--c:"+colr+"'><span class='zn'>"+tr(c.name)+"</span><span class='zart'>"+(glacierClass(c)?enSym(["eau","air"]):icon)+"</span><span class='ztx'>"+(hy?"<em>Terrain</em>"+tr("Donne chaque tour 1 énergie {0} et 1 énergie {1}.",EL[els[0]][0],EL[els[1]][0]):"<em>Recyclage</em>Avec 5 énergies en jeu, défausse cette carte pour en piocher une.")+"</span></div>";
   if(asHtml)return face;
   if(pv){$("pv").innerHTML=face;$("pv").style.display="block";return}
   $("ov").className="";$("ovb").innerHTML=face+"<p class='bt'><button data-a='zclose'>"+tr("Fermer")+"</button></p>";$("ov").style.display="flex";return
@@ -4108,7 +4159,7 @@ function eff(i,c,t,receipt){const me=G.p[i],o=G.p[1-i],hero=x=>x=="foe"?o:me;
  case"sag":draw(i);draw(i);break;
  case"pro":{const ix=me.deck.findIndex(x=>x.land);if(ix>=0){const cd=me.deck.splice(ix,1)[0];if(me.hand.length<8){if(i==0){firstEnergy215(me,cd);(G.dq=G.dq||[]).push(cd);(G.dh=G.dh||new Set()).add(cd)}me.hand.push(cd)}}break}}}
 const DGK={feu:"dgf",eau:"dge",terre:"dgt",air:"dga"};
-const MST={mrl:[1,5],drg:[7,7],pes:[1,1],pel:[1,1],ele:[3,3],col:[5,5],esp:[3,3]},ESPN={feu:"Esprit du feu",eau:"Esprit de l’eau",terre:"Esprit de la terre",air:"Esprit de l’air"};
+const MST={mrl:[1,5],drg:[7,7],pes:[1,1],pel:[1,1],ele:[3,3],col:[5,5],esp:[3,3]},ESPN={bois:"Esprit de la forêt",feu:"Esprit du feu",eau:"Esprit de l’eau",terre:"Esprit de la terre",air:"Esprit de l’air"};
 const TYP={feu:{d:"de feu",els:["feu"],cf:"etn",em:"💥",cl:"Colosse de flammes",tp:"Tempête de feu"},eau:{d:"d’eau",els:["eau"],cf:"res",em:"🌊",cl:"Colosse des abysses",tp:"Tempête des eaux"},terre:{d:"de terre",els:["terre"],cf:"rac",em:"🗿",cl:"Colosse de granit",tp:"Tempête de terre"},air:{d:"d’air",els:["air"],cf:"raf",em:"🌀",cl:"Colosse des vents",tp:"Tempête des vents"},
  glace:{d:"de glace",k:"air+eau",maj:"eau",ab:"gel",em:"🧊",tp:"Tempête de neige"},vapeur:{d:"de vapeur",k:"eau+feu",maj:"feu",ab:"vap",em:"♨️"},sable:{d:"de sable",k:"air+terre",maj:"terre",ab:null,cf:"ave",em:"⏳"},
  foudre:{d:"de foudre",k:"air+feu",maj:"air",ab:"cha",em:"⚡"},lave:{d:"de lave",k:"feu+terre",maj:"feu",ab:"mag",em:"🌋",tp:"Tempête de cendres"},bois:{d:"de bois",k:"eau+terre",maj:"terre",ab:"veg",em:"🪵",tp:"Tempête de boue"}};
@@ -4159,7 +4210,7 @@ function autoFormPayment(p,c){
 }
 function allocM(p,n){const F={};p.lands.filter(l=>!l.t).forEach(l=>F[l.el]=(F[l.el]||0)+1);const es=Object.keys(F).sort((a,b)=>F[b]-F[a]),al={};for(const e of es){if(n<=0)break;const k=Math.min(n,F[e]);al[e]=k;n-=k;if(Object.keys(al).length>=2)break}return al}
 function payAl(p,al){for(const e in al){let k=al[e];for(const l of p.lands)if(k>0&&l.el==e&&!l.t){spendEnergy(l);k--}}}
-const PESI={feu:"🕯️",eau:"🫧",terre:"🥌",air:"🍃"},PST={feu:[1,1],air:[1,1],eau:[1,2],terre:[1,2]},PLT={feu:[2,1],air:[2,1],eau:[1,3],terre:[1,3]},pesSt=t=>PST[t]||MST.pes,pelSt=t=>PLT[t]||MST.pel,KW={feu:"cha",air:"vol",terre:"pie",eau:"vdv"},FKW={"air+feu":"ini","eau+terre":"reg"},FP={"air+eau":"gel","eau+feu":"cam","air+terre":"bcl","feu+terre":"tox"},kwOf=t=>{const T=TYP[t];return T?(T.k?FKW[T.k]||null:KW[t]):null},fpOf=t=>{const T=TYP[t];return T&&T.k?FP[T.k]:null},shield=c=>{let h=c.h;c.sh=true;Object.defineProperty(c,"h",{get:()=>h,set:v=>{if(v<h&&c.sh){c.sh=false;return}h=v},enumerable:true,configurable:true});return c},kwAdj=(k,a,h)=>[a,h],kwSet=(m,t)=>{m.kw=kwOf(t);const q=kwAdj(m.kw,m.a,m.h);m.a=q[0];m.h=m.mh=m.lh=q[1];if(m.ab=="bcl")shield(m);return m};
+const PESI={feu:"🕯️",eau:"🫧",terre:"🥌",air:"🍃"},PST={feu:[1,1],air:[1,1],eau:[1,2],terre:[1,2]},PLT={feu:[2,1],air:[2,1],eau:[1,3],terre:[1,3]},pesSt=t=>TYP[t]?.k?[2,2]:PST[t]||MST.pes,pelSt=t=>PLT[t]||MST.pel,KW={feu:"cha",air:"vol",terre:"pie",eau:"vdv"},FKW={"air+feu":"ini","eau+terre":"reg"},FP={"air+eau":"gel","eau+feu":"cam","air+terre":"bcl","feu+terre":"tox"},kwOf=t=>{const T=TYP[t];return T?(T.k?FKW[T.k]||null:KW[t]):null},fpOf=t=>{const T=TYP[t];return T&&T.k?FP[T.k]:null},shield=c=>{let h=c.h;c.sh=true;Object.defineProperty(c,"h",{get:()=>h,set:v=>{if(v<h&&c.sh){c.sh=false;return}h=v},enumerable:true,configurable:true});return c},kwAdj=(k,a,h)=>[a,h],kwSet=(m,t)=>{m.kw=kwOf(t);const q=kwAdj(m.kw,m.a,m.h);m.a=q[0];m.h=m.mh=m.lh=q[1];if(m.ab=="bcl")shield(m);return m};
 const drgAb=t=>({ab:fpOf(t),dg:kwOf(t)=="vol"?undefined:"vol",kw:kwOf(t)});
 function morphC(c,t,al){if(c.id=="mrl"){const T=TYP[t],m=mkC(moName("mrl",t),T.els,1,5,"def",[c],{...al});m.def=true;m.kw="por";m.ico="🧱";m.ty=t;m.rar=1;return m}if(c.id=="drg"){const T=TYP[t],nm=moName("drg",t),x=drgAb(t),m=mkC(nm,T.els,7,7,x.ab,[c],{...al});m.dg=x.dg;m.ico=CE[nm]||"🐉";m.ty=t;m.rar=4;return kwSet(m,t)}if(c.id=="pes"){const T=TYP[t],st=pesSt(t),m=mkC(moName("pes",t),T.els,st[0],st[1],"dra",[c],{...al});m.ico=PESI[t]||T.em;m.ty=t;m.rar=0;return m}if(c.id=="esp"){const T=TYP[t],nm=moName("esp",t),m=mkC(nm,T.els,3,3,"dra",[c],{...al});m.ico=CE[nm]||T.em;m.ty=t;m.rar=1;return m}const T=TYP[t],pl=c.id=="pel",st=pl?pelSt(t):MST[c.id],m=mkC(moName(c.id,t),T.els,st[0],st[1],pl?null:fpOf(t),[c],{...al});m.ico=T.em;m.ty=t;m.rar=pl?0:c.id=="ele"?1:2;return pl?m:kwSet(m,t)}
 
@@ -4230,7 +4281,7 @@ function click(k){if(G.stg){const S=G.stg;if(S.ks.includes(k)){G.stg=null;if(S.a
  else if(G.decl&&k=="eh"){playerAttack();return}
  r()}
 const abTxt=c=>{if(c.ab=="dra")return"pioche 1 carte à l’invocation";if(ABS[c.ab]&&!/^dg/.test(c.ab)&&!Object.keys(CB).some(k=>CB[k][4]==c.ab))return ABS[c.ab];if(/^dg/.test(c.ab||""))return ABS[c.ab];for(const k in CB)if(CB[k][4]==c.ab)return CB[k][3];return""};
-async function endTurn(){if(G?.intro&&G.mt&&(!iOK("end")||G.turn||G.busy))return;const g=G;G.pp=null;G.decl=null;endTemp(0);G.cast=null;G.sel=[];G.att=null;G.turn=1;G.msg=tr("Tour de l’adversaire…");banner(tr("Tour adverse"));r();await sleepA(900);if(G!==g||g.over)return;startTurn(1);r();await sleepA(500);await ai();if(G!==g)return;endTemp(1);if(g.over)return;G.turn=0;banner(tr("Ton tour"));startTurn(0);G.msg=tr("À toi !");r()}
+async function endTurn(){if(G?.intro&&G.mt&&(!iOK("end")||G.turn||G.busy))return;const g=G;G.pp=null;G.decl=null;endTemp(0);G.cast=null;G.sel=[];G.att=null;G.turn=1;G.msg=tr("Tour de l’adversaire…");banner(tr("Tour adverse"));r();await sleepA(900);if(G!==g||g.over)return;startTurn(1,!!g.rocaille&&g.mt===0);r();await sleepA(500);if(G!==g||g.over)return;await ai();if(G!==g)return;endTemp(1);if(g.over)return;G.turn=0;banner(tr("Ton tour"));startTurn(0);G.msg=tr("À toi !");r()}
 const SPD=false;
 function syncMotion208(){
  DVOFF=mode208==="0"||(mode208==="auto"&&systemReduced208());
@@ -4279,7 +4330,7 @@ async function ai(){const g=G,p=G.p[1],dead=()=>G!==g||g.over;
   }
  }
  if(!dead()&&!G.intro)await aiCast();
- {const me=G.p[0],bls=p.unb?[]:me.board.filter(canBlk),tot=p.board.filter(x=>x.can&&x.h>0).reduce((u,x)=>u+x.a,0),att=p.board.filter(c=>c.can&&c.h>0&&!(me.hp>tot&&bls.some(b=>dmg(b,c)>=c.h&&dmg(c,b)<b.h)));if(G.intro&&!(G.intro==1&&(G.mt==2||G.nd1)))att.length=0;if(G.nd1&&G.p[0].board.length&&p.board.some(c=>c.h<=1))att.length=0;if(G.bs1)att.length=0;
+ {const me=G.p[0],bls=p.unb?[]:me.board.filter(canBlk),tot=p.board.filter(x=>x.can&&x.h>0).reduce((u,x)=>u+x.a,0),att=p.board.filter(c=>c.can&&c.h>0&&!(me.hp>tot&&bls.some(b=>dmg(b,c)>=c.h&&dmg(c,b)<b.h)));if((G.rocaille&&!G.eCast)||(G.intro&&!(G.intro==1&&(G.mt==2||G.nd1))))att.length=0;if(G.nd1&&G.p[0].board.length&&p.board.some(c=>c.h<=1))att.length=0;if(G.bs1)att.length=0;
   if(att.length&&!dead()){G.atkE=new Set(att.map(c=>c.id));G.msg=tr("L’adversaire déclare ses attaquants : {0}.",att.map(c=>tr(c.name)).join(", "));r();await sleepA(1300);if(dead())return;
    const bla=att.filter(c=>me.board.some(b=>canBlkA(b,c))),asg=!p.unb&&bla.length?await askBlocks(bla):{};if(dead())return;G.atkE=null;
    await resolveCombat(1,att.map(a=>({a,bs:asg[a.id]||[]})))}}}
