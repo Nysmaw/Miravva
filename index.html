@@ -2874,8 +2874,8 @@ async function place230(i,ix){
  const box=hand?.getBoundingClientRect(),busy=g.busy;
  const m=morphC(c,t,al),key=(i?"e":"b")+m.id;
  const find=()=>row.querySelector('[data-k="'+key+'"]');
- const neutral=c.id==="pel";
- const stage=neutral?cardH(mini(c),key,"",boardCost252(costOf(c))):arrivalFace255(i,m);
+ // Use the hand face until the energy reaches this neutral creature.
+ const stage=cardH(mini(c),key,"",boardCost252(costOf(c)));
  g.busy=true;
  const active=()=>G===g&&!g.over&&p.hand[ix]===c;
  try{
@@ -2890,14 +2890,9 @@ async function place230(i,ix){
   try{
    await charge230(i,find,receipt);
    if(active()&&motion204()&&receipt.spent.length){
-    if(neutral){
-     const face=arrivalFace255(i,m);
-     await reveal230(i,find(),face,receipt.els);
-     if(active())g.stage230.stage=face
-    }else{
-     const {pure,orbit,lapMs}=manaTiming236(receipt.spent.length-1,receipt.spent);
-     await sleep(pure?1140:orbit+lapMs+320)
-    }
+    const face=arrivalFace255(i,m);
+    await reveal230(i,find(),face,receipt.els);
+    if(active())g.stage230.stage=face
    }
   }catch(err){console.warn("Animation de la créature",err)}
   if(!active())return false;
@@ -3254,7 +3249,7 @@ function cardH(c,k,cls,cost){let fx="",fl="";
  if(c.id!=null&&c.a!=null){if(c.lh!=null&&c.h<c.lh){fx+=" hit";fl="<span class='fl'>-"+(c.lh-c.h)+"</span>"}else if(c.lh!=null&&c.h>c.lh){fx+=" heal";fl="<span class='fl g'>+"+(c.h-c.lh)+"</span>"}if(c.fx)fx+=" "+c.fx;c.lh=c.h;c.fx=null}
  const r=rarOf(c),f=ART[slug(c.name)],dm=c.mh&&c.h<c.mh,els=c.els||[],hy=els.length>1;
  const ty=r>=4&&!c.land?(c.sp?"Rituel légendaire":"Créature légendaire"):c.land?"Énergie":c.sp?spellType238(c,hy):c.fus?"Fusion":(hy?"Hybride":"Créature");
- const board=c.a!=null&&!c.sp&&!c.land&&/^[be]\d+$/.test(k);
+ const board=!c.neu&&c.a!=null&&!c.sp&&!c.land&&/^[be]\d+$/.test(k);
  if(board){
   const source=c.src?.[0];
   const form=source?.mo&&c.ty?"fm:"+source.id+":"+c.ty:null;
