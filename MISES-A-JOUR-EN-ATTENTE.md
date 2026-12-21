@@ -1,5 +1,6 @@
 # Miravva — Mises à jour en attente
 
+- [ ] Coûts en mana — retirer les cercles et les fonds ajoutés aux symboles élémentaires, y compris pour les fusions. Conserver les cercles des chiffres et du X. Paiement inchangé.
 - [ ] Terrains de fusion — superposer les triangles d’origine sur un même centre et conserver l’illumination de chaque énergie lors du paiement.
 - [ ] Esprit neutre — montrer le haut du portrait en petit format, sans changer le zoom.
 - [ ] Esprits de fusion — supprimer le double cadrage du portrait en combat et au zoom pour Glace, Vapeur, Lave, Foudre, Forêt et Sable.
