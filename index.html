@@ -1351,7 +1351,7 @@ function cardById0(id){const [t,a,b]=id.split(":");if(t=="fx"){const n=(FX[a]||[
  if(t=="ty"){const T=TYP[a];if(!T)return null;return{tyc:1,ty:a,name:"Élémentaire "+T.d,els:T.els,a:kwAdj(kwOf(a),3,3)[0],h:kwAdj(kwOf(a),3,3)[1],kw:kwOf(a),ab:fpOf(a),ico:T.em,rar:1,tyd:tyHow(a)}}
  // Les récompenses fm:ele et les fiches ty partagent les mêmes capacités.
  if(t=="fm"&&a=="ele")return cardById0("ty:"+b);
- if(t=="fm"){const T=TYP[b];if(!T||!MST[a]&&a!="tmp")return null;const nm=moName(a,b);if(a=="tmp"){const tx="4 dégâts à toutes les créatures adverses";return{tyc:1,sp:true,ty:b,name:nm,els:T.els,ico:T.em,rar:3,txt:tx,short:tx,tyd:tyHow(b,a)}}if(a=="mrl")return{tyc:1,ty:b,name:nm,els:T.els,a:1,h:5,ab:"def",kw:"por",ico:"🧱",rar:1,tyd:tyHow(b,a)};if(a=="drg"){const x=drgAb(b),q=kwAdj(x.kw,7,7);return{tyc:1,ty:b,name:nm,els:T.els,a:q[0],h:q[1],ab:x.ab,dg:x.dg,kw:x.kw,ico:CE[nm]||"🐉",rar:4,tyd:tyHow(b,a)}}const st0=a=="pes"?pesSt(b):a=="pel"?pelSt(b):MST[a],st=a=="col"?kwAdj(kwOf(b),st0[0],st0[1]):st0;return{tyc:1,ty:b,name:nm,els:T.els,a:st[0],h:st[1],kw:a=="col"?kwOf(b):null,ab:a=="pes"||a=="esp"?"dra":a=="pel"?null:fpOf(b),ico:a=="pes"?(PESI[b]||T.em):a=="esp"?(CE[nm]||T.em):T.em,rar:{pes:0,pel:0,esp:1,col:2}[a],tyd:tyHow(b,a)}}
+ if(t=="fm"){const T=TYP[b];if(!T||!MST[a]&&a!="tmp")return null;const nm=moName(a,b);if(a=="tmp"){const tx="4 dégâts à toutes les créatures adverses";return{tyc:1,sp:true,ty:b,name:nm,els:T.els,ico:T.em,rar:3,txt:tx,short:tx,tyd:tyHow(b,a)}}if(a=="mrl")return{tyc:1,ty:b,name:nm,els:T.els,a:1,h:5,ab:"def",kw:"por",ico:"🧱",rar:1,tyd:tyHow(b,a)};if(a=="drg"){const x=drgAb(b),q=kwAdj(x.kw,7,7);return{tyc:1,ty:b,name:nm,els:T.els,a:q[0],h:q[1],ab:x.ab,dg:x.dg,kw:x.kw,ico:CE[nm]||"🐉",rar:4,tyd:tyHow(b,a)}}const st0=a=="pes"?pesSt(b):a=="pel"?pelSt(b):MST[a],st=a=="col"?kwAdj(kwOf(b),st0[0],st0[1]):st0;return{tyc:1,ty:b,name:nm,els:T.els,a:st[0],h:st[1],kw:a=="col"||a==="pel"&&T.k?kwOf(b):null,ab:a=="pes"||a=="esp"?"dra":fpOf(b),ico:a=="pes"?(PESI[b]||T.em):a=="esp"?(CE[nm]||T.em):T.em,rar:{pes:0,pel:0,esp:1,col:2}[a],tyd:tyHow(b,a)}}
  if(t=="hs"){const h=HY[a];return{sp:true,hyb:true,id:h[0],name:h[1],els:a.split("+"),cc:h[2],cost:Object.values(h[2]).reduce((u,v)=>u+v,0),tg:h[3],txt:h[4],short:h[5]}}
  if(t=="hc")return hyc(a,+b);
  if(t=="fc")return{fus:1,name:FUSN[a],els:a.split("+"),a:"?",h:"?",ab:CB[a][4],rar:2};
@@ -1438,6 +1438,13 @@ function restoreFight(){
  if(g.map?.region&&(!fusionActive()||g.map.region!==fusionPair()||g.map.i!==fusionState().step))return;
  // Les sauvegardes du premier duel de Rocaille conservent le tour et les cartes en cours.
  if(g.intro===3&&g.map?.e==="terre"&&g.map.i===2){g.rocaille=true;g.intro=0;g.allow=null;g.tcur=null}
+ // Rétablir les capacités des anciennes invocations et le bouclier après désérialisation.
+ for(const p of g.p)for(const m of p.board){
+  if(m.src?.[0]?.id==="pel"&&TYP[m.ty]?.k){
+   m.ab=fpOf(m.ty);m.kw=kwOf(m.ty)
+  }
+  if(m.ab==="bcl"&&m.sh!==false)shield(m)
+ }
  G=g;uid=Math.max(uid,rec.uid);M.els=rec.els;M.cnt=rec.cnt;H.me=g.map?g.map.e:H.me;
 }
 // Seuls les badges des cartes non consultées restent dans le stockage local.
@@ -3948,7 +3955,7 @@ function zoom(k,pv,obj,asHtml){const c=obj||detail(k);if(!c)return;if(!pv&&!asHt
  const els=c.neu?[]:c.els||(c.el?[c.el]:[]),hy=els.length>1,k2=hy?key(els[0],els[1]):null,isL=c.land||c.t=="e",isSp=c.sp||c.t=="s",r=rarOf(c);
  const colr=c.neu?"#8a93a5":hy?CB[k2][2]:EL[els[0]][2],icon=isL?enSym(els):c.ico||(!isL&&!isSp&&CE[c.name])||(c.neu?c.ic:hy?CB[k2][1]:EL[els[0]][1]);
  const ty=r>=4&&!isL?tr(isSp?"Rituel légendaire":"Créature légendaire"):isL?tr("Énergie"):isSp?tr(spellType238(c,c.hyb)):c.fus?tr("Créature de fusion"):(hy?tr("Créature hybride"):tr("Créature"));
- let tx="";if(isL)tx="";else if(isSp)tx=tr(c.txt||c.sx||"");else if(c.ab&&ABS[c.ab]&&!(hy&&CB[k2][4]==c.ab))tx=tr(ABS[c.ab]);else if(hy)tx=tr(CB[k2][3]);else tx=c.mo?tr(c.txt):c.ab&&ABS[c.ab]?tr(ABS[c.ab]):"";
+ let tx="";if(isL)tx="";else if(isSp)tx=tr(c.txt||c.sx||"");else if(c.ab&&ABS[c.ab])tx=tr(ABS[c.ab]);else if(hy)tx=tr(CB[k2][3]);else tx=c.mo?tr(c.txt):c.ab&&ABS[c.ab]?tr(ABS[c.ab]):"";
  const waterBoard254=els.length===1&&els[0]==="eau"&&!c.neu&&(/^[be]\d+$/.test(k)||G?.p?.some(p=>p.board?.includes(c)));
  const spiritZoom=spiritFace(c)&&(/^[be]\d+$/.test(k)||G?.p?.some(p=>p.board?.includes(c)));
  if((spiritZoom||waterBoard254)&&c.ab==="dra")tx="";
@@ -4221,7 +4228,7 @@ function allocM(p,n){const F={};p.lands.filter(l=>!l.t).forEach(l=>F[l.el]=(F[l.
 function payAl(p,al){for(const e in al){let k=al[e];for(const l of p.lands)if(k>0&&l.el==e&&!l.t){spendEnergy(l);k--}}}
 const PESI={feu:"🕯️",eau:"🫧",terre:"🥌",air:"🍃"},PST={feu:[1,1],air:[1,1],eau:[1,2],terre:[1,2]},PLT={feu:[2,1],air:[2,1],eau:[1,3],terre:[1,3]},pesSt=t=>TYP[t]?.k?[2,2]:PST[t]||MST.pes,pelSt=t=>PLT[t]||MST.pel,KW={feu:"cha",air:"vol",terre:"pie",eau:"vdv"},FKW={"air+feu":"ini","eau+terre":"reg"},FP={"air+eau":"gel","eau+feu":"cam","air+terre":"bcl","feu+terre":"tox"},kwOf=t=>{const T=TYP[t];return T?(T.k?FKW[T.k]||null:KW[t]):null},fpOf=t=>{const T=TYP[t];return T&&T.k?FP[T.k]:null},shield=c=>{let h=c.h;c.sh=true;Object.defineProperty(c,"h",{get:()=>h,set:v=>{if(v<h&&c.sh){c.sh=false;return}h=v},enumerable:true,configurable:true});return c},kwAdj=(k,a,h)=>[a,h],kwSet=(m,t)=>{m.kw=kwOf(t);const q=kwAdj(m.kw,m.a,m.h);m.a=q[0];m.h=m.mh=m.lh=q[1];if(m.ab=="bcl")shield(m);return m};
 const drgAb=t=>({ab:fpOf(t),dg:kwOf(t)=="vol"?undefined:"vol",kw:kwOf(t)});
-function morphC(c,t,al){if(c.id=="mrl"){const T=TYP[t],m=mkC(moName("mrl",t),T.els,1,5,"def",[c],{...al});m.def=true;m.kw="por";m.ico="🧱";m.ty=t;m.rar=1;return m}if(c.id=="drg"){const T=TYP[t],nm=moName("drg",t),x=drgAb(t),m=mkC(nm,T.els,7,7,x.ab,[c],{...al});m.dg=x.dg;m.ico=CE[nm]||"🐉";m.ty=t;m.rar=4;return kwSet(m,t)}if(c.id=="pes"){const T=TYP[t],st=pesSt(t),m=mkC(moName("pes",t),T.els,st[0],st[1],"dra",[c],{...al});m.ico=PESI[t]||T.em;m.ty=t;m.rar=0;return m}if(c.id=="esp"){const T=TYP[t],nm=moName("esp",t),m=mkC(nm,T.els,3,3,"dra",[c],{...al});m.ico=CE[nm]||T.em;m.ty=t;m.rar=1;return m}const T=TYP[t],pl=c.id=="pel",st=pl?pelSt(t):MST[c.id],m=mkC(moName(c.id,t),T.els,st[0],st[1],pl?null:fpOf(t),[c],{...al});m.ico=T.em;m.ty=t;m.rar=pl?0:c.id=="ele"?1:2;return pl?m:kwSet(m,t)}
+function morphC(c,t,al){if(c.id=="mrl"){const T=TYP[t],m=mkC(moName("mrl",t),T.els,1,5,"def",[c],{...al});m.def=true;m.kw="por";m.ico="🧱";m.ty=t;m.rar=1;return m}if(c.id=="drg"){const T=TYP[t],nm=moName("drg",t),x=drgAb(t),m=mkC(nm,T.els,7,7,x.ab,[c],{...al});m.dg=x.dg;m.ico=CE[nm]||"🐉";m.ty=t;m.rar=4;return kwSet(m,t)}if(c.id=="pes"){const T=TYP[t],st=pesSt(t),m=mkC(moName("pes",t),T.els,st[0],st[1],"dra",[c],{...al});m.ico=PESI[t]||T.em;m.ty=t;m.rar=0;return m}if(c.id=="esp"){const T=TYP[t],nm=moName("esp",t),m=mkC(nm,T.els,3,3,"dra",[c],{...al});m.ico=CE[nm]||T.em;m.ty=t;m.rar=1;return m}const T=TYP[t],pl=c.id=="pel",st=pl?pelSt(t):MST[c.id],m=mkC(moName(c.id,t),T.els,st[0],st[1],fpOf(t),[c],{...al});m.ico=T.em;m.ty=t;m.rar=pl?0:c.id=="ele"?1:2;return pl&&!T.k?m:kwSet(m,t)}
 
 function doCast(i,idx,t){
  if(i===1&&G.discovery&&G.p[1].hand[idx]?.cid===G.discovery)delete G.discovery;
