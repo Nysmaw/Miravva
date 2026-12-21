@@ -1,6 +1,8 @@
 # Miravva — Mises à jour en attente
 
-Aucune modification en attente dans ce lot.
+- [ ] Esprits — 11 illustrations validées. Neutre B (lac étoilé), Feu A, Eau A, Air A, Terre C, Glace A, Vapeur B (geysers et source chaude), Forêt A, Foudre A, Lave B (décor C) et Sable B.
+- [ ] Suppression des anciens portraits Eau, Air et Terre et du recours aux portraits des Petits Esprits en combat.
+- [ ] Renommage de l’Esprit de bois en Esprit de la forêt.
 
 ## Alpha 0.5.1 · Build 266
 

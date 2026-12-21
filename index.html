@@ -1317,7 +1317,7 @@ const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i
 const tr=(s,...a)=>{let x=s;a.forEach((v,i)=>{x=x.split("{"+i+"}").join(v)});return x};
 const NEU=[["pes","Petit esprit",1,null,"Pioche 1 carte à l’invocation. Prend l’élément payé : 🔥☁️ 1/1 · 💧🪨 1/2. Fusion 1/1 pour 2 énergies différentes.","Pioche 1, prend l’élément payé","🌱","c"],["pel","Petit élémentaire",1,null,"Prend l’élément payé : 🔥☁️ 2/1 · 💧🪨 1/3. Fusion 1/1 pour 2 énergies différentes.","🔥☁️ 2/1 · 💧🪨 1/3","✨","c"],["ele","Élémentaire",3,null,"","","🌟","c"],["esp","Esprit",3,null,"pioche 1 carte à l’invocation","Pioche 1 carte","💫","c"],["col","Colosse",5,null,"","","🗿","c"],["mrl","Mur",2,null,"Défenseur : ne peut pas attaquer. Portée : peut bloquer les créatures qui volent. Coûte 2 énergies identiques ou 2 différentes pour la fusion.","Défenseur · Portée","🧱","c"],["drg","Dragon",7,null,"Légendaire. Vol. Prend la forme de l’énergie dépensée : un dragon pur, ou un dragon hybride si tu mélanges deux énergies.","Dragon de l’énergie payée","🐉","c"],["tmp","Tempête",5,null,"Inflige 4 dégâts à toutes les créatures adverses.","4 dégâts à tous les ennemis","⛈️"],["cri","Cristal d’appel",1,null,"pioche une créature de coût 1 ou 2 de ton deck","Pioche une petite créature","🔮"],["sag","Parchemin",2,null,"pioche 2 cartes","Pioche 2 cartes","📜"],["pro","Prospecteur",1,null,"pioche une énergie de ton deck","Pioche une énergie","⛏️"]];
 const HY={"air+eau": ["gel", "Gel profond", {"eau": 1, "air": 1, "any": 1}, null, "gèle toutes les créatures adverses : elles sautent leur prochain tour", "Gèle toutes les créatures ennemies"], "eau+feu": ["bro", "Brouillard brûlant", {"eau": 1, "feu": 1, "any": 1}, null, "2 dégâts à toutes les créatures, puis tu pioches 1 carte", "2 dégâts à toutes les créatures, pioche 1"], "feu+terre": ["eru", "Éruption", {"feu": 1, "terre": 1, "any": 2}, "ec", "5 dégâts à une créature adverse et 2 dégâts au héros adverse", "5 dégâts à une créature + 2 au héros"], "air+feu": ["ecl", "Éclair", {"air": 1, "feu": 1, "any": 1}, "ech", "3 dégâts à une cible, et une de tes créatures gagne Initiative ce tour", "3 dégâts + Initiative à une créature"], "eau+terre": ["ren", "Floraison", {"eau": 1, "terre": 1, "any": 1}, null, "soigne 4 PV à toutes tes créatures et à ton héros", "Soigne 4 PV à toi et tes créatures"], "air+terre": ["tem", "Rempart de sable", {"air": 1, "terre": 1, "any": 1}, null, "+3 PV permanents à toutes tes créatures", "+3 PV permanents à tes alliés"]};
-const HC={"air+eau": [["Esprit de glace", 3, 3, 3], ["Colosse de glace", 5, 5, 6], ["Petit élémentaire de glace", 2, 2, 2]], "eau+feu": [["Esprit de vapeur", 3, 3, 3], ["Colosse de vapeur", 5, 5, 6], ["Petit élémentaire de vapeur", 2, 1, 3]], "feu+terre": [["Esprit de lave", 3, 3, 4], ["Colosse de lave", 5, 6, 5], ["Petit élémentaire de lave", 2, 2, 2]], "air+feu": [["Esprit de foudre", 3, 4, 2], ["Colosse de foudre", 5, 6, 5], ["Petit élémentaire de foudre", 2, 3, 1]], "eau+terre": [["Esprit de bois", 3, 3, 4], ["Colosse de bois", 5, 5, 7], ["Petit élémentaire de bois", 2, 1, 3]], "air+terre": [["Esprit de sable", 3, 3, 4], ["Colosse de sable", 5, 4, 7], ["Petit élémentaire de sable", 2, 1, 4]]};
+const HC={"air+eau": [["Esprit de glace", 3, 3, 3], ["Colosse de glace", 5, 5, 6], ["Petit élémentaire de glace", 2, 2, 2]], "eau+feu": [["Esprit de vapeur", 3, 3, 3], ["Colosse de vapeur", 5, 5, 6], ["Petit élémentaire de vapeur", 2, 1, 3]], "feu+terre": [["Esprit de lave", 3, 3, 4], ["Colosse de lave", 5, 6, 5], ["Petit élémentaire de lave", 2, 2, 2]], "air+feu": [["Esprit de foudre", 3, 4, 2], ["Colosse de foudre", 5, 6, 5], ["Petit élémentaire de foudre", 2, 3, 1]], "eau+terre": [["Esprit de la forêt", 3, 3, 4], ["Colosse de bois", 5, 5, 7], ["Petit élémentaire de bois", 2, 1, 3]], "air+terre": [["Esprit de sable", 3, 3, 4], ["Colosse de sable", 5, 4, 7], ["Petit élémentaire de sable", 2, 1, 4]]};
 const hyc=(k,m)=>{const [nm,co,a,h]=HC[k][m],e=k.split("+");return{hyb:true,name:nm,els:e,cc:{[e[0]]:1,[e[1]]:1,...(co>2?{any:co-2}:{})},cost:co,a,h,ab:CB[k][4]}};
 function cardById(id){let c=null;try{c=cardById0(id)}catch(e){}if(c)c.cid=id;return c}
 const FX={"air+eau":["Blizzard","Neige"],"eau+feu":["Dissolution","Brume acide"],"eau+terre":["Pluie de boue","Croissance"],"air+feu":["Orage","Fumée"],"feu+terre":["Coulée de lave","Pluie de cendres"],"air+terre":["Sables mouvants","Nuage de poussière"]};
@@ -2921,7 +2921,7 @@ const ICO={eau:p=>"<path d='M50,8 C64,30 80,46 80,64 A30,30 0 0 1 20,64 C20,46 3
 const nrgI=()=>"<svg class='ico' viewBox='0 0 100 100'><path d='M50,4 C54,40 60,46 96,50 C60,54 54,60 50,96 C46,60 40,54 4,50 C40,46 46,40 50,4Z' fill='#ffd23d'/><path d='M50,4 C54,40 60,46 96,50 H50Z M50,96 C46,60 40,54 4,50 H50Z' fill='#ffb300'/></svg>";
 const unkI=els=>{const o=[...new Set(els)].sort((x,y)=>DBO.indexOf(x)-DBO.indexOf(y)),k=[...o].sort().join("+"),S=o.length>1?DBS[k]||[DBK[o[0]],DBK[o[1]]]:[LZC[o[0]],LZC[o[0]]],id="uk"+(ICU++);return"<svg class='ico' viewBox='0 0 100 100'><defs><linearGradient id='"+id+"' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='"+S[0]+"'/><stop offset='1' stop-color='"+S[1]+"'/></linearGradient></defs>"+o.map(e=>"<path d='"+ENS[e]+"' fill='none' stroke='url(#"+id+")' stroke-width='9' stroke-linejoin='round' stroke-linecap='round'/>").join("")+"</svg>"};
 const elI=e=>SV.ord.includes(e)?icoS(e):unkI([e]);
-const ARTP={"elementaire-air-colibri.webp":"50% 49%","elementaire-feu-salamandre.webp":"42% 82%","petit-elementaire-232.webp":"50% 34%","prospecteur-228.webp":"65% 72%","esprit-de-la-terre.jpg":"50% 14%","esprit-de-l-air.jpg":"50% 15%"};
+const ARTP={"elementaire-air-colibri.webp":"50% 49%","elementaire-feu-salamandre.webp":"42% 82%","petit-elementaire-232.webp":"50% 34%","prospecteur-228.webp":"65% 72%"};
 const icoS=k=>ICO[k]?"<svg class='ico' viewBox='0 0 100 100'>"+ICO[k]("ic"+(ICU++))+"</svg>":(EL[k]?EL[k][1]:TYP[k]?TYP[k].em:"");
 let LZX=1,LZO=0;const lzArcs=()=>{const R=36,pr=[["eau","feu"],["feu","air"],["air","terre"],["terre","eau"]];return LZO==2?"<circle cx='50' cy='50' r='36' fill='none' stroke='#b9bec8' stroke-width='1.6'/>":"<defs>"+pr.map(([a,b],i)=>"<linearGradient id='lza"+i+"' gradientUnits='userSpaceOnUse' x1='"+LZP[a][0]+"' y1='"+LZP[a][1]+"' x2='"+LZP[b][0]+"' y2='"+LZP[b][1]+"'><stop offset='0' stop-color='"+LZC[a]+"'/><stop offset='1' stop-color='"+LZC[b]+"'/></linearGradient>").join("")+"</defs>"+pr.map(([a,b],i)=>"<path d='M"+LZP[a][0]+","+LZP[a][1]+" A"+R+","+R+" 0 0 1 "+LZP[b][0]+","+LZP[b][1]+"' fill='none' stroke='url(#lza"+i+")' stroke-width='1.8' stroke-linecap='round'/>").join("")};
 const lzLines=()=>{if(LZO)return lzArcs()+lzL0();return lzL0()},lzL0=()=>{const pr=[["eau","feu"],["feu","air"],["air","terre"],["terre","eau"]].concat(LZX?[["eau","air"],["terre","feu"]]:[]);return"<defs>"+pr.map(([a,b],i)=>"<linearGradient id='lzg"+i+"' gradientUnits='userSpaceOnUse' x1='"+LZP[a][0]+"' y1='"+LZP[a][1]+"' x2='"+LZP[b][0]+"' y2='"+LZP[b][1]+"'><stop offset='0' stop-color='"+LZC[a]+"'/><stop offset='1' stop-color='"+LZC[b]+"'/></linearGradient>").join("")+"</defs>"+pr.map(([a,b],i)=>"<line x1='"+LZP[a][0]+"' y1='"+LZP[a][1]+"' x2='"+LZP[b][0]+"' y2='"+LZP[b][1]+"' stroke='url(#lzg"+i+")' stroke-width='"+(i>3?1.8:2.4)+"' stroke-linecap='round'/>").join("")};
@@ -3770,7 +3770,21 @@ for(const [payment,name] of Object.entries(PNM)){
  portraits210[slug(name)]=theme==="eau"?"parchemin-eau-229.webp":"parchemin-"+theme+"-232.webp";
 }
 // Load the existing Spirit artwork immediately, even before the art manifest arrives.
-let ART={"esprit-de-l-eau":"esprit-de-l-eau.jpg","esprit-de-la-terre":"esprit-de-la-terre.jpg","esprit-de-l-air":"esprit-de-l-air.jpg",...portraits210};
+Object.assign(portraits210,{
+ "esprit": "esprit-neutre.webp",
+ "esprit-du-feu": "esprit-feu.webp",
+ "esprit-de-l-eau": "esprit-eau.webp",
+ "esprit-de-l-air": "esprit-air.webp",
+ "esprit-de-la-terre": "esprit-terre.webp",
+ "esprit-de-glace": "esprit-glace.webp",
+ "esprit-de-vapeur": "esprit-vapeur.webp",
+ "esprit-de-la-foret": "esprit-foret.webp",
+ "esprit-de-foudre": "esprit-foudre.webp",
+ "esprit-de-lave": "esprit-lave.webp",
+ "esprit-de-sable": "esprit-sable.webp",
+ "esprit-de-bois": "esprit-foret.webp"
+});
+let ART={...portraits210};
 const RARN={"Flammèche":0,"Petit élémentaire de feu":0,"Esprit du feu":1,"Élémentaire de feu":1,"Colosse de flammes":2,"Fournaise":0,"Boule de feu":1,"Braises du savoir":1,"Pluie de feu":2,"Incendie":4,
 "Écume":0,"Petit élémentaire d’eau":0,"Esprit de l’eau":1,"Élémentaire d’eau":1,"Colosse des abysses":2,"Pluie fine":0,"Source de vie":1,"Eaux claires":1,"Pluie":2,"Raz de marée":4,
 "Gravillon":0,"Petit élémentaire de terre":0,"Esprit de la terre":1,"Élémentaire de terre":1,"Colosse de granit":2,"Carapace":0,"Muraille":1,"Racines profondes":1,"Éboulement":2,"Séisme":4,
@@ -3793,8 +3807,7 @@ function spiritType(c){
  return t&&TYP[t]&&moName("esp",t)===c.name?t:null
 }
 function battlefieldArt(c){
- const own=ART[slug(c.name)],t=spiritType(c);
- return own||(t&&ART[slug(moName("pes",t))])
+ return ART[slug(c.name)]
 }
 function spiritFace(c){
  if(c.a==null||c.neu||c.fus||c.sp||c.land||!battlefieldArt(c))return false;
@@ -4108,7 +4121,7 @@ function eff(i,c,t,receipt){const me=G.p[i],o=G.p[1-i],hero=x=>x=="foe"?o:me;
  case"sag":draw(i);draw(i);break;
  case"pro":{const ix=me.deck.findIndex(x=>x.land);if(ix>=0){const cd=me.deck.splice(ix,1)[0];if(me.hand.length<8){if(i==0){firstEnergy215(me,cd);(G.dq=G.dq||[]).push(cd);(G.dh=G.dh||new Set()).add(cd)}me.hand.push(cd)}}break}}}
 const DGK={feu:"dgf",eau:"dge",terre:"dgt",air:"dga"};
-const MST={mrl:[1,5],drg:[7,7],pes:[1,1],pel:[1,1],ele:[3,3],col:[5,5],esp:[3,3]},ESPN={feu:"Esprit du feu",eau:"Esprit de l’eau",terre:"Esprit de la terre",air:"Esprit de l’air"};
+const MST={mrl:[1,5],drg:[7,7],pes:[1,1],pel:[1,1],ele:[3,3],col:[5,5],esp:[3,3]},ESPN={bois:"Esprit de la forêt",feu:"Esprit du feu",eau:"Esprit de l’eau",terre:"Esprit de la terre",air:"Esprit de l’air"};
 const TYP={feu:{d:"de feu",els:["feu"],cf:"etn",em:"💥",cl:"Colosse de flammes",tp:"Tempête de feu"},eau:{d:"d’eau",els:["eau"],cf:"res",em:"🌊",cl:"Colosse des abysses",tp:"Tempête des eaux"},terre:{d:"de terre",els:["terre"],cf:"rac",em:"🗿",cl:"Colosse de granit",tp:"Tempête de terre"},air:{d:"d’air",els:["air"],cf:"raf",em:"🌀",cl:"Colosse des vents",tp:"Tempête des vents"},
  glace:{d:"de glace",k:"air+eau",maj:"eau",ab:"gel",em:"🧊",tp:"Tempête de neige"},vapeur:{d:"de vapeur",k:"eau+feu",maj:"feu",ab:"vap",em:"♨️"},sable:{d:"de sable",k:"air+terre",maj:"terre",ab:null,cf:"ave",em:"⏳"},
  foudre:{d:"de foudre",k:"air+feu",maj:"air",ab:"cha",em:"⚡"},lave:{d:"de lave",k:"feu+terre",maj:"feu",ab:"mag",em:"🌋",tp:"Tempête de cendres"},bois:{d:"de bois",k:"eau+terre",maj:"terre",ab:"veg",em:"🪵",tp:"Tempête de boue"}};
