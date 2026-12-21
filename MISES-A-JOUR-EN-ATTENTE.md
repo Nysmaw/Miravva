@@ -1,6 +1,6 @@
 # Miravva — Mises à jour en attente
 
-Aucune modification en attente dans ce lot.
+- [ ] Brisevent — retirer le panneau indiquant la région de fusion à la fin du parcours quand l’Air est le deuxième élément. Conserver le passage direct au village et les indications du premier carrefour.
 
 ## Alpha 0.5.0 · Build 265
 
