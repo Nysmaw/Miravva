@@ -751,19 +751,26 @@ body:has(#pv[style*="block"],#ov[style*="flex"],#home[style*="flex"]) .tip203{di
 #scene204,#land204{position:absolute;inset:0;overflow:hidden}
 #land204{background:#e8c78b url(art/accueil-212.webp) center 52%/cover no-repeat;filter:saturate(.76) sepia(.13)}
 #scene204{--foot:82%;--size:24dvh;--wide:min(82vw,41dvh);--top:9%}
-/* Le fond et le film partagent le même cadrage. Les commandes restent natives. */
-#avvaView{position:absolute;inset:0;margin:auto;width:min(100%,55dvh);height:100%;pointer-events:none;
- background:#edcf94 url(art/accueil-212.webp) center/100% 100% no-repeat}
-#avvaSky{position:absolute;left:0;top:var(--safeT);width:100%;height:calc(59.21% - var(--safeT));object-fit:fill;
- background:url(art/avva-10.webp) center/100% 100% no-repeat;
- -webkit-mask-image:linear-gradient(black 98%,transparent);mask-image:linear-gradient(black 98%,transparent)}
-#land204{filter:blur(14px) brightness(.66);transform:scale(1.09)}
-@media(min-aspect-ratio:11/20){#avvaView{box-shadow:0 0 30px #331e0c88}}
+/* Le film et son affiche gardent le cadrage d'origine, y compris avec la barre du navigateur. */
+#avvaView{position:absolute;inset:0;pointer-events:none;display:flex;flex-direction:column;
+ padding-top:max(0px,calc(var(--safeT) - 3vw));background:#edcf94 url(art/accueil-212.webp) center top/100% auto no-repeat}
+#avvaFrame{position:relative;flex:none;width:100%;aspect-ratio:512/656;
+ background:url(art/avva-10.webp) center/contain no-repeat}
+#avvaSky{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+#avvaFrame::after{content:"";position:absolute;inset:0;background:url(art/avva-10.webp) center/contain no-repeat}
+#avvaFrame.running::after{display:none}
+/* Seul le terrain sous la rivière s'adapte à la place disponible. */
+#avvaView::after{content:"";flex:1;min-height:0;margin-top:-1px;
+ background:url(art/accueil-212.webp) center bottom/100% 245.13% no-repeat}
+@media(min-aspect-ratio:3/4){
+ #avvaView{background:none;align-items:center}
+ #avvaFrame{position:relative;width:min(100%,65dvh);background:none;-webkit-mask-image:linear-gradient(to right,transparent,#000 9% 91%,transparent);mask-image:linear-gradient(to right,transparent,#000 9% 91%,transparent)}
+ #avvaSky,#avvaFrame::after{-webkit-mask-image:linear-gradient(black 74%,transparent);mask-image:linear-gradient(black 74%,transparent)}
+ #avvaView::after{display:none}
+}
 #party212{position:absolute;height:var(--size);width:var(--size);left:50%;top:min(var(--foot),calc(100% - var(--safeB) - max(94px,15dvh)));transform:translate(-54%,-100%);filter:drop-shadow(0 3px 2px #53290199)}
 #walker212{height:100%;width:70%;object-fit:contain;object-position:bottom right}
 #launch204 button{cursor:pointer;touch-action:manipulation;color:#391907;font-family:Georgia,serif;padding:0;border:none;box-shadow:none;margin:0}
-#launch204 #animateSky{position:absolute;top:47%;left:50%;transform:translateX(-50%);white-space:nowrap;background:#fff0cddd;border:1px solid #895224;border-radius:20px;padding:8px 12px;font-size:14px;min-height:40px}
-#launch204 #animateSky[hidden]{display:none}
 #launch204 button:focus-visible{outline:3px solid #165475;outline-offset:2px}
 #pet204{position:absolute;left:71%;bottom:4%;height:43%;width:32%;background:transparent url(art/feu-212.webp) center/contain no-repeat;filter:drop-shadow(0 0 7px #ffae21);animation:float212 2.9s ease-in-out infinite alternate}
 #pet204.sleep204:before{content:"Z z";position:absolute;top:-15%;left:76%;color:#512503;text-shadow:0 1px 3px #fff;font-size:18px;white-space:nowrap}
@@ -1182,13 +1189,12 @@ html:not(.dvoff) #eh.hit .face210{animation:recoil210 .48s ease-out}
  <div id="scene204" tabindex="-1" autofocus style="outline:none">
   <div id="land204" aria-hidden="true"></div>
   <div id="avvaView" aria-hidden="true">
-   <video id="avvaSky" poster="art/avva-10.webp" muted loop playsinline preload="none" disablepictureinpicture></video>
+   <div id="avvaFrame"><video id="avvaSky" poster="art/avva-10.webp" muted loop playsinline preload="auto" disablepictureinpicture></video></div>
   </div>
   <div id="party212">
    <img id="walker212" alt="">
    <button id="pet204" aria-label="Saluer le petit élémentaire de feu"></button>
   </div>
-  <button type="button" id="animateSky" hidden>Animer le décor</button>
   <div id="actions204">
    <button id="play204">Jouer</button>
    <button id="account204">Retrouver ma progression</button>
@@ -1196,6 +1202,20 @@ html:not(.dvoff) #eh.hit .face210{animation:recoil210 .48s ease-out}
   <small>v260</small>
  </div>
 </dialog>
+<script>
+const systemReduced208=()=>window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches===true;
+let DVOFF=false,mode208="auto";
+try{
+ const saved=localStorage.getItem("elAnimations");
+ if(saved==="0"||saved==="1")mode208=saved;
+ else if(saved===null&&localStorage.getItem("eldv")==="0"){mode208="0";localStorage.setItem("elAnimations","0")}
+}catch(e){}
+if(mode208==="1"||(mode208==="auto"&&!systemReduced208())){
+ const sky=document.getElementById("avvaSky");
+ sky.muted=true;
+ sky.src="art/avva-10.mp4"
+}
+</script>
 <script>
 (()=>{const d=document.documentElement,f=()=>{let pw=false;try{pw=navigator.standalone||matchMedia("(display-mode: standalone)").matches}catch(e){}if(!pw)return;d.classList.add("pwa");const h=Math.max(innerHeight,innerWidth<innerHeight?screen.height:screen.width);d.style.setProperty("--fh",h+"px")};f();addEventListener("resize",f);addEventListener("orientationchange",()=>setTimeout(f,300))})();
 const EL={feu:["Feu","🔥","#e5533d"],eau:["Eau","💧","#3b8fe0"],terre:["Terre","🪨","#9a7440"],air:["Air","☁️","#5fb5bd"]};
@@ -3599,13 +3619,6 @@ function click(k){if(G.stg){const S=G.stg;if(S.ks.includes(k)){G.stg=null;if(S.a
 const abTxt=c=>{if(c.ab=="dra")return"pioche 1 carte à l’invocation";if(ABS[c.ab]&&!/^dg/.test(c.ab)&&!Object.keys(CB).some(k=>CB[k][4]==c.ab))return ABS[c.ab];if(/^dg/.test(c.ab||""))return ABS[c.ab];for(const k in CB)if(CB[k][4]==c.ab)return CB[k][3];return""};
 async function endTurn(){if(G?.intro&&G.mt&&(!iOK("end")||G.turn||G.busy))return;const g=G;G.pp=null;G.decl=null;endTemp(0);G.cast=null;G.sel=[];G.att=null;G.turn=1;G.msg=tr("Tour de l’adversaire…");banner(tr("Tour adverse"));r();await sleepA(900);if(G!==g||g.over)return;startTurn(1);r();await sleepA(500);await ai();if(G!==g)return;endTemp(1);if(g.over)return;G.turn=0;banner(tr("Ton tour"));startTurn(0);G.msg=tr("À toi !");r()}
 const SPD=false;
-const systemReduced208=()=>window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches===true;
-let DVOFF=false,mode208="auto";
-try{
- const saved=localStorage.getItem("elAnimations");
- if(saved==="0"||saved==="1")mode208=saved;
- else if(saved===null&&localStorage.getItem("eldv")==="0"){mode208="0";localStorage.setItem("elAnimations","0")}
-}catch(e){}
 function syncMotion208(){
  DVOFF=mode208==="0"||(mode208==="auto"&&systemReduced208());
  document.documentElement.classList.toggle("dvoff",DVOFF);
@@ -3968,53 +3981,51 @@ SV.avatar=localRead("avatar")==="f"?"f":localRead("avatar")==="m"?"m":null;
 const title204=$("launch204"),play204=$("play204"),account204=$("account204"),pet204=$("pet204");
 let departing204=false,nap204;
 const motion204=()=>!DVOFF&&(mode208==="1"||!systemReduced208());
-const avvaSky=$("avvaSky"),animateSky=$("animateSky");
-let skyOverride=false,skyTimer,skyAttempt=0;
-const skyVisible=()=>title204.open&&!document.hidden&&!departing204;
-function skyPrompt(label="Animer le décor"){
- clearTimeout(skyTimer);
- animateSky.textContent=label;
- animateSky.hidden=!skyVisible();
+const avvaSky=$("avvaSky"),avvaFrame=$("avvaFrame");
+const skyActive=()=>title204.open&&!departing204&&!document.hidden&&motion204();
+let skyAttempt=0;
+function stopSky(){
+ ++skyAttempt;
+ avvaSky.autoplay=false;
+ avvaSky.pause();
+ avvaFrame.classList.remove("running")
 }
-function syncAvvaSky(){
- const attempt=++skyAttempt;
- clearTimeout(skyTimer);
- animateSky.hidden=true;
- if(!skyVisible()||(!motion204()&&!skyOverride)){
-  avvaSky.autoplay=false;
-  avvaSky.pause();
-  skyPrompt();
-  return
- }
- avvaSky.defaultMuted=true;
+function syncAvvaSky(gesture=false){
+ if(!skyActive()){stopSky();return}
  avvaSky.muted=true;
+ avvaSky.defaultMuted=true;
  avvaSky.playsInline=true;
  avvaSky.autoplay=true;
- if(!avvaSky.hasAttribute("src")||avvaSky.error){
-  avvaSky.preload="auto";
-  avvaSky.src="art/avva-10.mp4";
- }
- const start=avvaSky.currentTime;
- skyTimer=setTimeout(()=>{
-  if(attempt===skyAttempt&&avvaSky.currentTime===start)skyPrompt("Relancer le décor")
- },4500);
+ if(!avvaSky.hasAttribute("src"))avvaSky.src="art/avva-10.mp4";
+ if(avvaSky.paused===false&&!avvaSky.error&&(gesture!==true||avvaFrame.classList.contains("running")))return;
+ const attempt=++skyAttempt;
  avvaSky.play()?.catch(err=>{
-  if(attempt===skyAttempt)skyPrompt(err.name==="NotAllowedError"?"Animer le décor":"Relancer le décor")
- });
+  if(attempt!==skyAttempt||!skyActive())return;
+  avvaFrame.classList.remove("running");
+  if(err.name!=="NotAllowedError"&&err.name!=="AbortError")console.warn("Lecture de l’accueil",err.name)
+ })
 }
-avvaSky.addEventListener("playing",()=>{
- clearTimeout(skyTimer);
- animateSky.hidden=true
+function showSky(){
+ if(skyActive()&&!avvaSky.paused&&avvaSky.readyState>=2)avvaFrame.classList.add("running")
+}
+avvaSky.addEventListener("playing",showSky);
+avvaSky.addEventListener("timeupdate",showSky);
+avvaSky.addEventListener("error",()=>{
+ avvaFrame.classList.remove("running");
+ console.warn("Chargement de l’accueil",avvaSky.error?.code)
 });
-avvaSky.addEventListener("pause",()=>{if(avvaSky.paused&&skyVisible())skyPrompt()});
-avvaSky.addEventListener("error",()=>skyPrompt("Relancer le décor"));
-animateSky.onclick=()=>{skyOverride=true;syncAvvaSky()};
-title204.addEventListener("click",e=>{
- if(!e.target.closest("button")&&skyVisible()&&(motion204()||skyOverride)&&(avvaSky.paused||!animateSky.hidden))syncAvvaSky()
-});
+avvaSky.addEventListener("canplay",()=>{if(skyActive()&&avvaSky.paused)syncAvvaSky()});
+// Appeler play directement dans le geste, sans retarder les commandes du jeu.
+function retrySky(){
+ if(!skyActive())return;
+ if(avvaSky.error)avvaSky.load();
+ syncAvvaSky(true)
+}
+for(const event of ["touchend","click","keydown"])title204.addEventListener(event,retrySky,{capture:true,passive:true});
 document.addEventListener("visibilitychange",syncAvvaSky);
-title204.addEventListener("close",()=>{skyOverride=false;syncAvvaSky()});
-window.matchMedia?.("(prefers-reduced-motion: reduce)")?.addEventListener?.("change",()=>{skyOverride=false;syncAvvaSky()});
+title204.addEventListener("close",syncAvvaSky);
+addEventListener("pagehide",stopSky);
+window.matchMedia?.("(prefers-reduced-motion: reduce)")?.addEventListener?.("change",syncAvvaSky);
 function refresh204(){
  $("walker212").src=walker212();
  play204.textContent=G&&!G.over?"Reprendre le duel":SV.ord.length||AC?"Continuer":"Jouer";
@@ -4032,7 +4043,7 @@ function welcome204(){
 }
 function enter204(action){
  if(departing204)return;
- departing204=true;avvaSky.pause();clearTimeout(nap204);title204.classList.add("leaving204");
+ departing204=true;stopSky();clearTimeout(nap204);title204.classList.add("leaving204");
  const finish=()=>{
   if(title204.close)title204.close();else title204.removeAttribute("open");
   title204.classList.remove("leaving204");
@@ -4062,5 +4073,5 @@ pet204.onclick=()=>{
 };
 welcome204();
 if(AC&&SV.ord.length)pull().then(()=>{if($("home").style.display==="flex")homeR();refresh204()}).catch(()=>{});
-addEventListener("pageshow",e=>{if(e.persisted){if(!title204.open)welcome204();else syncAvvaSky()}});
+addEventListener("pageshow",e=>{if(e.persisted&&!title204.open)welcome204();else syncAvvaSky()});
 </script></body></html>
