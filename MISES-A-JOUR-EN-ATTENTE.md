@@ -2,6 +2,15 @@
 
 Aucune modification en attente dans ce lot.
 
+## Alpha 0.5.0 · Build 265
+
+- [x] Six régions de fusion après le deuxième élément, villages, Gel profond, neuf duels jusqu’au Dragon et choix du retour au chapitre 3 ou d’un nouvel élément.
+- [x] Deck de fusion, échanges avec la réserve et sauvegarde de la progression.
+- [x] Animation de fusion des énergies et annonce du Prospecteur à la première découverte de chaque terrain par le joueur.
+- [x] Un Colosse adverse dans les trois premiers duels des parcours 2 à 4. Défausse séparée de la pioche pour les deux camps.
+
+- [x] Air choisi en deuxième position — à la fin du chapitre 2, un seul pont mène à la région de fusion. Après l’Eau, entrer directement au village de la Glace. Après le Feu ou la Terre, rejoindre respectivement la Foudre ou le Sable. Conserver le carrefour de Brisevent quand l’Air est le premier choix.
+
 ## Alpha 0.4.0 · Build 264 — Design général
 
 
