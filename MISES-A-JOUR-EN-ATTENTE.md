@@ -1,6 +1,7 @@
 # Miravva — Mises à jour en attente
 
 - [ ] Petit élémentaire de glace — silhouette B, teinte turquoise et glacier de la proposition A.
+- [ ] Petit élémentaire de vapeur — goutte et flamme B avec les volutes de vapeur de C.
 
 ## Alpha 0.5.2 · Build 267
 
