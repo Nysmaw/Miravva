@@ -2,6 +2,10 @@
 
 Aucune mise à jour validée en attente.
 
+## Alpha 0.5.4 · Build 269
+
+- [x] Petit élémentaire de vapeur — goutte et flamme B avec les volutes de vapeur de C.
+
 ## Alpha 0.5.3 · Build 268
 
 - [x] Coûts des cartes — même coût de référence en main, sur le plateau des deux joueurs, en collection et au zoom. Les transformations affichent le coût de la forme obtenue indépendamment des énergies dépensées.
