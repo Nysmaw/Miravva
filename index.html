@@ -2558,6 +2558,9 @@ function firstEnergy215(me,cd){
  showProspector215();if(AC)push()
 }
 function arrival207(e){
+ // Les découvertes sont inscrites dans la collection dès le combat.
+ // Garder les cartes encore inconnues au départ, y compris après une reprise.
+ G.arrivalUnknown=["l:"+e,...FMS(e)].filter(id=>!SV.sn.has(id));
  const p=G.p[0],pool=shuf(p.hand.concat(p.deck));
  const take=id=>pool.splice(pool.findIndex(c=>c.cid===id),1)[0];
  // La première pioche est le Prospecteur lui-même. Il doit pouvoir agir sans énergie.
@@ -3334,7 +3337,7 @@ function victory222(action,e,before,after){
  const from=value(before),to=value(after),gain=to-from;
  const move=gain>0&&motion204();
  const reward=action!=="home"&&G?.rwc;
- const next=reward?"Voir ma récompense":action==="wallgo"?"Voir mon deck":action==="home"?"Menu principal":H.fkq&&!firstFork(H.fkq)?"Choisir mon chemin":"Retour à la carte";
+ const next=reward?(G.arrivalRewards?.length>1?"Voir mes récompenses":"Voir ma récompense"):action==="wallgo"?"Voir mon deck":action==="home"?"Menu principal":H.fkq&&!firstFork(H.fkq)?"Choisir mon chemin":"Retour à la carte";
  const location=e?tr(EL[e][0])+" · "+tr("Combat {0}",(G?.map?.i??before)+1):tr("Duel remporté");
  const crest="<svg class='crest257' viewBox='0 0 158 68' aria-hidden='true'>"+
  "<defs><linearGradient id='gold257' x2='0' y2='1'><stop stop-color='#fff9ce'/><stop offset='1' stop-color='#e59f36'/></linearGradient>"+
@@ -3365,6 +3368,10 @@ function check(){
  const a=G.p[0].hp<=0,b=G.p[1].hp<=0;if((a||b)&&!G.over){document.documentElement.classList.remove("duel256");G.over=true;forgetFight();if(G.tut)tutDone();disc();if(G.mini){result219(()=>miniEnd(!a));return}const w=!a,mp=G.map;
  const before=mp?(SV.ex[mp.e]||0):SV.xp;
  if(mp&&w&&SV.ex[mp.e]==mp.i){SV.ex[mp.e]=mp.i+1;saveXp();const earned207=newC(mp.e,mp.i),nc=second207(mp.e)&&mp.i<9&&earned207?.startsWith("n:")?null:earned207;G.rwc=nc?cardById(nc.slice(0,2)=="n:"?"fm:"+nc.slice(2)+":"+mp.e:nc)||cardById(nc):G.intro==1?cardById("fm:pel:"+mp.e)||cardById("n:pel"):null;["l:"+mp.e,"n:pel","n:pro","n:sag","n:cri"].forEach(discover);if(nc)discover(nc);if(mp.i==18){discover("n:tmp");discover("n:drg");Object.keys(LK).filter(x=>x.split(":")[1]==mp.e).forEach(discover)}
+  if(mp.i===0&&G.arrivalUnknown){
+   G.arrivalRewards=G.arrivalUnknown.filter(id=>SV.sn.has(id)).map(cardById).filter(Boolean);
+   G.rwc=G.arrivalRewards[0]||null;
+  }
   if(SV.ex[mp.e]===9){
    H.powerPath=null;localWrite("power-"+mp.e,null);
    try{localStorage.removeItem("elfk3"+mp.e)}catch(_){}
@@ -3447,6 +3454,10 @@ function spiritFace(c){
  return !!(spiritType(c)||c.src?.[0]?.id==="ele")&&
   ![c.kw,c.ab,c.dg,c.tini&&"ini"].some(code=>ability237(c,code,true))
 }
+function airElementalCost(c){
+ // La carte indique le coût de référence, même après paiement avec trois Air.
+ return c.ty==="air"&&c.src?.[0]?.id==="ele"?fmCost("ty:air"):""
+}
 function spiritCost(t){
  const T=TYP[t];
  return T.k?boardCost252({[T.els[0]]:1,[T.els[1]]:1,any:1}):boardCost252({any:2})+boardCost252({[t]:1})
@@ -3497,7 +3508,7 @@ function ability237(c,code,board){
  return ABSS[code]||ABS[code]
 }
 function spellType238(c,hybrid){
- if(c.neu)return c.name==="Cristal d’appel"?"Sort":"Neutre";
+ if(c.neu)return "Sort";
  return hybrid?"Sort hybride":"Sort"
 }
 function boardCost252(pc){
@@ -3514,14 +3525,14 @@ function cardH(c,k,cls,cost){let fx="",fl="";
  if(board){
   const source=c.src?.[0],st=spiritType(c);
   const form=source?.mo&&c.ty?"fm:"+source.id+":"+c.ty:null;
-  cost=st?spiritCost(st):c.pc?boardCost252(c.pc):form?fmCost(form):""
+  cost=st?spiritCost(st):airElementalCost(c)|| (c.pc?boardCost252(c.pc):form?fmCost(form):"")
  }
  const txt=c.sp?tr(c.sx||""):c.land?"":c.mo?tr(c.sx||""):[c.kw,c.ab,c.dg,c.tini&&"ini"].map(code=>ability237(c,code,board)).filter(Boolean).map(x=>tr(x)).join(" · ");
  const spirit=board&&spiritFace(c);
  const pel=elementalFace213(c),noText=!c.land&&!c.sp&&!String(txt).trim();
  if(spirit)cls+=" pel213 spirit247";else if(pel)cls+=" pel213";else if(!c.land)cls+=paperClass223(c,els,noText&&!(board&&(c.ab||c.kw||c.dg)));
  return"<div class='c "+cls+fx+(c.land?" en"+(dblSt(els)?" dbl":""):"")+(noText?" nt":"")+" r"+r+(c.land?" e227-"+els.slice().sort().join("-"):"")+"' data-k='"+k+"' style='--c:"+(c.land&&els.length==1&&els[0]=="feu"?"#e0281c":col(c))+";--r:"+RC[r]+";--d:"+(c.d||0)+"s"+(c.land?dblSt(els):"")+"'>" + (pel||spirit?face213(c,pel||els[0],txt,!!spirit)+(c.fz?"<span class='ab'>❄️</span>":""):"<div class='hd'>"+(cost?"<b class='cost'>"+cost+"</b>":"")+"<span class='n'>"+(tr(c.name).length>16?"<i class='sm'>"+tr(c.name)+"</i>":tr(c.name))+"</span></div>"+(c.fz?"<span class='ab'>❄️</span>":"")+
- "<div class='art'>"+(c.land?enSym(c.els&&c.els.length?c.els:[c.el],cls.startsWith("ld ")):"<i>"+ico(c)+"</i>")+(f?"<img class='im' src='art/"+f+"'"+(ARTP[f]?" style='object-position:"+ARTP[f]+"'":"")+" alt=''>":"")+"</div><div class='ty'>"+(!c.land&&!c.sp?creatureType(c,els):(c.neu?c.ic:elIc(els))+" "+tr(ty))+"</div><div class='bx'>"+(c.land?"":markedText(c.neu?[]:els.length?els:[c.el],txt))+"</div>"+
+ "<div class='art'>"+(c.land?enSym(c.els&&c.els.length?c.els:[c.el],cls.startsWith("ld ")):"<i>"+ico(c)+"</i>")+(f?"<img class='im' src='art/"+f+"'"+(ARTP[f]?" style='object-position:"+ARTP[f]+"'":"")+" alt=''>":"")+"</div><div class='ty'>"+(!c.land&&!c.sp?creatureType(c,els):(c.neu?"":elIc(els)+" ")+tr(ty))+"</div><div class='bx'>"+(c.land?"":markedText(c.neu?[]:els.length?els:[c.el],txt))+"</div>"+
  (c.sp||c.land||(c.mo&&!c.ty)?"":(dm?"<span class='hpb'><b style='width:"+Math.max(8,Math.round(c.h/c.mh*100))+"%;background:"+(c.h/c.mh>.6?"var(--ok)":c.h/c.mh>.3?"#e0a030":"var(--bad)")+"'></b></span>":"")+cardStats(c)))+(c.nob||c.bln||c.sh?"<span class='cst'>"+(c.sh?"🛡️":"")+(c.nob?"💨":"")+(c.bln?"🙈":"")+"</span>":"")+fl+"</div>"}
 function detail(k){if(k.slice(0,2)=="dk")return cardById(k.slice(2));if(k.slice(0,2)=="xd"&&G){const [sd,ix]=k.slice(2).split("_");return G.p[+sd].disc[+ix]||null}if(k.slice(0,2)=="cc")return cardById(k.slice(2));if(k[0]=="l"&&G){const q=k.slice(1).split("_");return landCard(G.p[+q[0]],+q[1])}if(!G)return null;const me=G.p[0],en=G.p[1];
  if(k[0]=="h")return me.hand[+k.slice(1)]||null;if(k[0]=="b")return me.board.find(x=>x.id==k.slice(1))||null;if(k[0]=="e"&&k!="eh")return en.board.find(x=>x.id==k.slice(1))||null;return null}
@@ -3542,7 +3553,7 @@ function zoom(k,pv,obj,asHtml){const c=obj||detail(k);if(!c)return;if(!pv&&!asHt
  if(c.nob)tx+="<br>💨 "+tr("Rafale : ne peut pas bloquer pour l’instant");
  if(c.fus)tx+="<br><small>"+tr("Naît de la fusion de 2 créatures de ta main ({0} + {1}) : attaque et PV = somme des deux − 1.",EL[els[0]][1],EL[els[1]][1])+"</small>";
  if(k&&k.slice(0,2)=="dk"&&lkOf(k.slice(2)))tx+="<br>🔒 "+tr("Se débloque au niveau {0} de cet élément.",lkOf(k.slice(2)));
- const st=spiritType(c),co=st?spiritCost(st):c.pc?boardCost252(c.pc):c.tyc&&c.cid?fmCost(c.cid):c.src?.[0]?.mo&&c.ty?fmCost("fm:"+c.src[0].id+":"+c.ty):(isL||typeof c.id=="number"||(c.cost==null&&!c.cc))?"":boardCost252(costOf(c)),f=ART[slug(c.name)];
+ const st=spiritType(c),co=st?spiritCost(st):airElementalCost(c)|| (c.pc?boardCost252(c.pc):c.tyc&&c.cid?fmCost(c.cid):c.src?.[0]?.mo&&c.ty?fmCost("fm:"+c.src[0].id+":"+c.ty):(isL||typeof c.id=="number"||(c.cost==null&&!c.cc))?"":boardCost252(costOf(c))),f=ART[slug(c.name)];
  if(isL){
   const face="<div class='zc zen e227-"+els.slice().sort().join("-")+(hy?" dbl":"")+"' style='--c:"+colr+"'><span class='zn'>"+tr(c.name)+"</span><span class='zart'>"+icon+"</span><span class='ztx'>"+(hy?"<em>Énergie double</em>"+tr("Donne chaque tour 1 énergie {0} et 1 énergie {1}.",EL[els[0]][0],EL[els[1]][0]):"<em>Recyclage</em>Avec 5 énergies en jeu, défausse cette carte pour en piocher une.")+"</span></div>";
   if(asHtml)return face;
@@ -3571,7 +3582,7 @@ function showDisc(sd){if(!G)return;const L=G.p[sd].disc;$("ov").className="";
 /* ===== plateau vivant : chaque énergie Feu, Air, Terre, Eau ajoute sa couche ; deux éléments fusionnent (désert, orage, terre brûlée, vapeur, givre, forêt). ===== */
 const fitN=()=>{document.querySelectorAll(".c .hd .n").forEach(n=>{if(n.dataset.fw===n.textContent+"|"+n.clientWidth)return;n.style.fontSize="";const w=n.clientWidth;if(!w)return;const b=parseFloat(getComputedStyle(n).fontSize);let f=b;if(n.scrollWidth>w){f=Math.max(b*.5,b*w/n.scrollWidth*.98);n.style.fontSize=f+"px";while(n.scrollWidth>w&&f>b*.5){f-=.25;n.style.fontSize=f+"px"}}n.dataset.fw=n.textContent+"|"+n.clientWidth})};
 let fitQ=0;new MutationObserver(()=>{if(fitQ)return;fitQ=requestAnimationFrame(()=>{fitQ=0;try{fitN()}catch(e){}})}).observe(document.documentElement,{childList:true,subtree:true});addEventListener("resize",()=>requestAnimationFrame(fitN));
-const fmCost=id=>{const p=String(id).split(":"),src=p[0]=="ty"?"ele":p[0]=="fm"?p[1]:null,t=p[0]=="ty"?p[1]:p[2],n=src&&cardById("n:"+src),T=TYP[t];if(!n||!T)return"";if(src==="esp")return spiritCost(t);const k=formCost(n,t)||0;if(!T.k)return boardCost252({[t]:k});const o=T.k?{[T.maj]:1,[T.els.find(e=>e!=T.maj)]:1}:{[t]:1},r=k-Object.keys(o).length;if(r>0)o.any=r;return boardCost252(o)};
+const fmCost=id=>{const p=String(id).split(":"),src=p[0]=="ty"?"ele":p[0]=="fm"?p[1]:null,t=p[0]=="ty"?p[1]:p[2],n=src&&cardById("n:"+src),T=TYP[t];if(!n||!T)return"";if(src==="esp"||(src==="ele"&&t==="air"))return spiritCost(t);const k=formCost(n,t)||0;if(!T.k)return boardCost252({[t]:k});const o=T.k?{[T.maj]:1,[T.els.find(e=>e!=T.maj)]:1}:{[t]:1},r=k-Object.keys(o).length;if(r>0)o.any=r;return boardCost252(o)};
 const ENS={feu:"M50,14 L88,82 L12,82Z",eau:"M12,18 L88,18 L50,86Z",air:"M50,14 L88,82 L12,82Z M22,56 H78",terre:"M12,18 L88,18 L50,86Z M22,44 H78"};
 const DBK={feu:"#ff6a3d",eau:"#3aa6ff",terre:"#b5793f",air:"#e9f1fa"},DBO=["feu","eau","terre","air"],DBM={"eau+feu":"#b66ad6","feu+terre":"#d8502c","air+feu":"#ffd60a","eau+terre":"#7ea548","air+eau":"#97dcf7","air+terre":"#c9a15a"},DBN={"eau+feu":"#7a3a8c","feu+terre":"#8a3018","air+feu":"#ffd000","eau+terre":"#46602a","air+eau":"#4f9cc0","air+terre":"#a8823f"};
 const dblSt=els=>{if(!els||els.length<2||els[0]==els[1])return"";const o=[...els].sort((x,y)=>DBO.indexOf(x)-DBO.indexOf(y));return";--x:"+DBK[o[0]]+";--y:"+DBK[o[1]]+";--m:"+(DBM[[...els].sort().join("+")]||"#fff")+";--n:"+(DBN[[...els].sort().join("+")]||"#4a4258")+([...els].sort().join("+")=="air+feu"?";--k1:75%;--k2:40%":"")};
@@ -3974,6 +3985,13 @@ function act(v,a){
  if(G&&!G.over&&["mgo","go","mini","tel2"].includes(v)&&!confirm("Un combat est en pause. Le remplacer par une nouvelle partie ?"))return;
 
  if((v=="tomap"||v=="wallgo")&&G&&G.rwc){const c=G.rwc;G.rwc=null;$("ov").style.display="none";const after=()=>act(v,a);
+ if(G.arrivalRewards?.length){
+  const cards=G.arrivalRewards;delete G.arrivalRewards;
+  // Le premier rappel prépare la suite avant la révélation. Attendre la fin du vol.
+  const reveal=i=>rwShow(cards[i],()=>{},"Découverte · "+(i+1)+" / "+cards.length,
+   ()=>i+1<cards.length?reveal(i+1):after());
+  reveal(0);return
+ }
  if(H.fkq)rwShow(c,()=>{},undefined,after);else rwShow(c,after);return}
  if(v=="pkm"||v=="pkp"){const e=a.dataset.e,sm=Object.values(PK.al).reduce((x,y)=>x+y,0);if(v=="pkm"&&(PK.al[e]||0)>0)PK.al[e]--;else if(v=="pkp"&&(PK.al[e]||0)<PK.F[e]&&sm<PK.n)PK.al[e]=(PK.al[e]||0)+1;pickR();return}
  if(v=="lg"){if(G){G.lgo=!G.lgo;lgR()}return}
