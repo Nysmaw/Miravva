@@ -938,6 +938,7 @@ html:not(.dvoff) #eh.hit .face210{animation:recoil210 .48s ease-out}
 .c.pel213,.zc.pel213{border-color:#b58742!important;border-width:1px!important}
 .full213{position:absolute;inset:0;overflow:hidden;border-radius:inherit;pointer-events:none;container-type:inline-size;background:#10212c center/cover no-repeat;color:#fff4d2;text-shadow:0 1px 3px #000;text-align:center}
 .full213 .pic213{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;mask-image:linear-gradient(transparent 15%,black 24% 76%,transparent 85%)}
+.full213 .vortexArt{position:absolute;inset:3% 0 0;width:100%;height:97%;object-fit:cover;object-position:center top}
 .full213 .shade213{position:absolute;inset:0;background:linear-gradient(#071520 2%,#091822db 11%,transparent 29%,transparent 70%,#071520cf 89%,#06111a 99%)}
 .full213 .title213,.full213 .kind213{position:absolute;white-space:nowrap;letter-spacing:0;font:700 6.1cqw/1 Georgia,serif;top:6%;left:16%;right:3%}
 .full213 .kind213{top:auto;bottom:5%;left:20%;right:20%;font-size:6cqw}
@@ -2832,38 +2833,27 @@ async function reveal230(i,el,face,els){
  el.replaceChildren(old,next);
  fitN();
  old.style.cssText="max-width:none;min-width:0;position:absolute;inset:0;width:100%;height:100%;margin:0";
- const from=i?"inset(0 0 100% 0)":"inset(100% 0 0 0)";
- const line=document.createElement("div");
- line.style.cssText="position:absolute;left:0;right:0;height:5%;z-index:9;pointer-events:none;background:linear-gradient(90deg,"+tone+",white,"+other+");box-shadow:0 0 14px "+tone;
- el.appendChild(line);
- if(els.length===1&&els[0]==="eau"){
-  const timing={delay:490,duration:470,fill:"both",easing:"ease-in-out"};
-  const masks=[],waves=[];
-  for(let n=0;n<=20;n++){
-   const k=n/20,front=[],back=[];
-   for(let j=0;j<=24;j++){
-    const x=j/24,h=-8+116*k+2.7*Math.sin(x*9+k*7)+1.6*Math.cos(x*16-k*6),y=i?h:100-h;
-    front.push((100*x)+"% "+y+"%");back.unshift((100*x)+"% "+(y+2)+"%")
-   }
-   const side=i?"0%":"100%";
-   masks.push({clipPath:"polygon("+front.join(",")+",100% "+side+",0% "+side+")"});
-   waves.push({clipPath:"polygon("+front.concat(back).join(",")+")"})
+ // The new face dissolves over the opaque original. Both sides use the same timeline.
+ const timing={duration:1320,fill:"both",easing:"ease-in-out"};
+ const light=document.createElement("div");
+ light.style.cssText="position:absolute;inset:0;pointer-events:none;border-radius:inherit;z-index:10;opacity:0;"+
+  "background:radial-gradient(ellipse at 50% 44%,#ffffffa6,transparent 71%),linear-gradient(115deg,"+tone+"80,"+other+"70);"+
+  "box-shadow:-4px 0 15px "+tone+",4px 0 15px "+other;
+ el.appendChild(light);
+ const labels=".hd,.ty,.bx,.stats237,.title213,.kind213,.mana213,.disc213,.note213";
+ try{
+  if(motion204()&&next.animate){
+   light.animate([{opacity:0},{opacity:1,offset:.5},{opacity:0}],timing);
+   for(const node of old.querySelectorAll(labels))
+    node.animate([{opacity:1},{opacity:0,offset:.45},{opacity:0}],timing);
+   for(const node of next.querySelectorAll(labels))
+    node.animate([{opacity:0},{opacity:0,offset:.52},{opacity:1}],timing);
+   await next.animate([{opacity:0},{opacity:1}],timing).finished
   }
-  line.style.cssText="position:absolute;inset:0;z-index:9;pointer-events:none;background:#d6ffff";
-  if(motion204())el.animate?.([{translate:"0 0"},{translate:i?"0 6%":"0 -6%",offset:.14},{translate:i?"0 6%":"0 -6%",offset:.69},{translate:"0 0"}],{duration:1140,easing:"ease-in-out"});
-  try{
-   line.animate(waves,timing);
-   await next.animate(masks,timing).finished
-  }finally{line.remove();old.remove()}
-  if(motion204())await sleep(180);
-  return
+ }finally{
+  light.remove();old.remove()
  }
- const timing={duration:860,easing:"ease-in-out",fill:"both"};
- line.animate([{top:i?"-5%":"100%"},{top:i?"100%":"-5%"}],timing);
- try{await next.animate([{clipPath:from},{clipPath:"inset(0 0 0 0)"}],timing).finished}
- finally{line.remove();old.remove()}
- // Keep the new face mounted through the orbit and final flash.
- if(motion204())await sleep(740)
+ if(motion204())await sleep(250)
 }
 // Render the board face without summoning, drawing or running effects early.
 function arrivalFace255(i,m){
@@ -3153,7 +3143,7 @@ const RN=["Commune","Intermédiaire","Rare","Épique","Légendaire"],RC=["#b0703
 const slug=n=>String(n).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
 const portraits210=Object.fromEntries(["de-feu","de-terre","d-air","d-eau"].map(e=>{const k="petit-elementaire-"+e;return [k,k+".jpg?v=210"]}));
 portraits210["petit-esprit"]="petit-esprit-216.webp";
-portraits210["petit-esprit-de-l-eau"]="petit-esprit-eau-216.webp";
+portraits210["petit-esprit-de-l-eau"]="petit-esprit-eau-grotte.webp";
 Object.assign(portraits210,{
  "petit-esprit-de-la-terre": "petit-esprit-terre-217.webp",
  "petit-esprit-de-l-air": "petit-esprit-air-217.webp",
@@ -3222,10 +3212,10 @@ function face213(c,e,txt,spirit=false){
  const fire=!spirit&&e==='feu',src=fire?'feu213.webp':ART[slug(c.name)];
  const label=esc(c.name+' · Créature — '+type[0]+' · Attaque '+c.a+' · PV '+c.h);
  const mana=neutral?boardCost252(costOf(c.cost!=null?c:cardById("n:ele"))):boardCost252(c.pc||Object.fromEntries((c.els||[e]).map(el=>[el,1])));
- let body=fire?"<div class='foot213'></div>":"<img class='pic213' alt='' src='art/"+src+"'><div class='shade213'></div><div class='mana213'>"+mana+"</div><div class='title213'>"+esc(c.name)+"</div>";
+ let body=fire?"<div class='foot213'></div>":"<img class='"+(neutral?"vortexArt":"pic213")+"' alt='' src='art/"+src+"'><div class='shade213'></div><div class='mana213'>"+mana+"</div><div class='title213'>"+esc(c.name)+"</div>";
  body+=stat237(c,true)+"<div class='kind213'>"+creatureType(c,neutral?[]:c.els||[e])+"</div>"+stat237(c,false)
  if(txt)body+="<div class='note213'>"+markedText([e],txt.replace(/^(<br>)+/,""))+"</div>";
- return "<div class='full213' role='img' aria-label='"+label+"' style='background-image:url(art/"+src+");"+(fire?"background-size:100% 100%":"")+"'>"+body+"</div>"
+ return "<div class='full213' role='img' aria-label='"+label+"' style='"+(neutral?"":"background-image:url(art/"+src+");")+(fire?"background-size:100% 100%":"")+"'>"+body+"</div>"
 }
 function paperClass223(c,els,fullArt){
  const finish=fullArt||c.fus||c.hyb||els.length>1?"":" finish243";
