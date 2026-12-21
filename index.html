@@ -1121,6 +1121,7 @@ html:not(.dvoff) #eh.hit .face210{animation:recoil210 .48s ease-out}
 :is(#ov,#pv,#tu,#rwk) .zc.paper219 .cost{top:6cqw;left:6cqw;font-size:7cqw}
 :is(#ov,#pv,#tu,#rwk) .zc.paper219 .cost:has(> :nth-child(2))+.zn{padding-left:29cqw}
 :is(#ov,#pv,#tu,#rwk) .zc.paper219 .cost:has(> :nth-child(3))+.zn{padding-left:37cqw}
+.full213 .mana213 .amount252{display:grid;place-items:center;width:12cqw;aspect-ratio:1;border-radius:50%;background:#664523;border:.7cqw solid #edc77a;color:white;font:700 8cqw/1 Georgia,serif}
 .paper219 .cost .amount252{
  display:inline-grid!important;place-items:center;width:1.55em;height:1.55em;
  border-radius:50%;background:var(--edge);color:white;letter-spacing:0;text-shadow:none}
@@ -3019,7 +3020,7 @@ function cleanup(){for(let i=0;i<2;i++){const p=G.p[i];p.board=p.board.filter(c=
 function rewardFace(c){
  const cost=c.tyc?fmCost(c.cid):"";
  const face=zoom(null,false,{...c,tyd:null},true);
- return cost&&!pel213(c)&&!face.includes("class='cost'")?face.replace("<span class='zn'>","<b class='cost'>"+cost+"</b><span class='zn'>"):face
+ return cost&&!elementalFace213(c)&&!face.includes("class='cost'")?face.replace("<span class='zn'>","<b class='cost'>"+cost+"</b><span class='zn'>"):face
 }
 // Dos commun aux pioches, à la main adverse, aux récompenses et à la Bibliothèque.
 const MIR_BACK='<span class="mirBack"><img src="art/dos-mir-gravure.webp" alt="MIR" draggable="false"></span>';
@@ -3192,7 +3193,8 @@ function spiritFace(c){
  return c.a!=null&&!c.neu&&!c.fus&&!c.sp&&!c.land&&!!ART[slug(c.name)]&&
   (c.src?.[0]?.cid==="n:pes"||Object.keys(TYP).some(t=>moName("pes",t)===c.name))
 }
-function pel213(c){
+function elementalFace213(c){
+ if(c.neu&&c.a!=null&&!c.sp&&slug(c.name)==="elementaire")return "neutre";
  return c.a!=null&&!c.sp&&!c.land&&({'petit-elementaire-de-feu':'feu','petit-elementaire-d-air':'air','petit-elementaire-d-eau':'eau','petit-elementaire-de-terre':'terre'})[slug(c.name)]
 }
 function stat237(c,attack){
@@ -3208,12 +3210,13 @@ function creatureType(c,els){
  return tr(kind)+(element?" — "+tr(element):c.neu?" — "+tr("Neutre"):"")
 }
 function face213(c,e,txt,spirit=false){
- const type=spirit&&c.els?.length>1?CB[key(...c.els)]:EL[e];
+ const neutral=e==="neutre";
+ const type=neutral?["Neutre"]:spirit&&c.els?.length>1?CB[key(...c.els)]:EL[e];
  const fire=!spirit&&e==='feu',src=fire?'feu213.webp':ART[slug(c.name)];
  const label=esc(c.name+' · Créature — '+type[0]+' · Attaque '+c.a+' · PV '+c.h);
- const mana=boardCost252(c.pc||Object.fromEntries((c.els||[e]).map(el=>[el,1])));
+ const mana=neutral?boardCost252(costOf(c.cost!=null?c:cardById("n:ele"))):boardCost252(c.pc||Object.fromEntries((c.els||[e]).map(el=>[el,1])));
  let body=fire?"<div class='foot213'></div>":"<img class='pic213' alt='' src='art/"+src+"'><div class='shade213'></div><div class='mana213'>"+mana+"</div><div class='title213'>"+esc(c.name)+"</div>";
- body+=stat237(c,true)+"<div class='kind213'>"+creatureType(c,c.els||[e])+"</div>"+stat237(c,false)
+ body+=stat237(c,true)+"<div class='kind213'>"+creatureType(c,neutral?[]:c.els||[e])+"</div>"+stat237(c,false)
  if(txt)body+="<div class='note213'>"+markedText([e],txt.replace(/^(<br>)+/,""))+"</div>";
  return "<div class='full213' role='img' aria-label='"+label+"' style='background-image:url(art/"+src+");"+(fire?"background-size:100% 100%":"")+"'>"+body+"</div>"
 }
@@ -3256,7 +3259,7 @@ function cardH(c,k,cls,cost){let fx="",fl="";
  }
  const txt=c.sp?tr(c.sx||""):c.land?"":c.mo?tr(c.sx||""):[c.kw,c.ab,c.dg,c.tini&&"ini"].map(code=>ability237(c,code,board)).filter(Boolean).map(x=>tr(x)).join(" · ");
  const spirit=board&&spiritFace(c);
- const pel=pel213(c),noText=!c.land&&!c.sp&&!String(txt).trim();
+ const pel=elementalFace213(c),noText=!c.land&&!c.sp&&!String(txt).trim();
  if(spirit)cls+=" pel213 spirit247";else if(pel)cls+=" pel213";else if(!c.land)cls+=paperClass223(c,els,noText&&!(board&&(c.ab||c.kw||c.dg)));
  return"<div class='c "+cls+fx+(c.land?" en"+(dblSt(els)?" dbl":""):"")+(noText?" nt":"")+" r"+r+(c.land?" e227-"+els.slice().sort().join("-"):"")+"' data-k='"+k+"' style='--c:"+(c.land&&els.length==1&&els[0]=="feu"?"#e0281c":col(c))+";--r:"+RC[r]+";--d:"+(c.d||0)+"s"+(c.land?dblSt(els):"")+"'>" + (pel||spirit?face213(c,pel||els[0],txt,!!spirit)+(c.fz?"<span class='ab'>❄️</span>":""):"<div class='hd'>"+(cost?"<b class='cost'>"+cost+"</b>":"")+"<span class='n'>"+(tr(c.name).length>16?"<i class='sm'>"+tr(c.name)+"</i>":tr(c.name))+"</span></div>"+(c.fz?"<span class='ab'>❄️</span>":"")+
  "<div class='art'>"+(c.land?enSym(c.els&&c.els.length?c.els:[c.el],cls.startsWith("ld ")):"<i>"+ico(c)+"</i>")+(f?"<img class='im' src='art/"+f+"'"+(ARTP[f]?" style='object-position:"+ARTP[f]+"'":"")+" alt=''>":"")+"</div><div class='ty'>"+(!c.land&&!c.sp?creatureType(c,els):(c.neu?c.ic:elIc(els))+" "+tr(ty))+"</div><div class='bx'>"+(c.land?"":markedText(c.neu?[]:els.length?els:[c.el],txt))+"</div>"+
@@ -3286,7 +3289,7 @@ function zoom(k,pv,obj,asHtml){const c=obj||detail(k);if(!c)return;if(!pv&&!asHt
   if(pv){$("pv").innerHTML=face;$("pv").style.display="block";return}
   $("ov").className="";$("ovb").innerHTML=face+"<p class='bt'><button data-a='zclose'>"+tr("Fermer")+"</button></p>";$("ov").style.display="flex";return
  }
- let h0="<div class='zc"+(isL?"":paperClass223(c,els,fa))+(fa?" fa":"")+(isL?(dblSt(els)?" dbl":" zen"):"")+"' style='--c:"+(isL&&els.length==1&&els[0]=="feu"?"#e0281c":colr)+";--r:"+(r>=4?RC[4]:"rgba(0,0,0,.45)")+(isL?dblSt(els):"")+"'>"+(co?"<b class='cost'>"+co+"</b>":"")+"<span class='zn'>"+tr(c.name)+"</span><span class='zart'>"+icon+(f?"<img src='art/"+f+"'"+(ARTP[f]?" style='object-position:"+ARTP[f]+"'":"")+" alt=''>":"")+"</span><span class='zty'>"+(isSp?ty+(els.length?" · "+els.map(e=>EL[e][1]+" "+tr(EL[e][0])).join(" + "):""):creatureType(c,els))+"</span>"+(fa&&!String(tx).replace(/^(<br>)+/,"").trim()?"":"<span class='ztx'>"+markedText(els,tx)+"</span>")+(c.a!=null&&!isSp&&!(c.neu&&c.mo)?cardStats(c):"")+"</div><p class='bt'><button data-a='zclose'>"+tr("Fermer")+"</button></p>";const pel=pel213(c);
+ let h0="<div class='zc"+(isL?"":paperClass223(c,els,fa))+(fa?" fa":"")+(isL?(dblSt(els)?" dbl":" zen"):"")+"' style='--c:"+(isL&&els.length==1&&els[0]=="feu"?"#e0281c":colr)+";--r:"+(r>=4?RC[4]:"rgba(0,0,0,.45)")+(isL?dblSt(els):"")+"'>"+(co?"<b class='cost'>"+co+"</b>":"")+"<span class='zn'>"+tr(c.name)+"</span><span class='zart'>"+icon+(f?"<img src='art/"+f+"'"+(ARTP[f]?" style='object-position:"+ARTP[f]+"'":"")+" alt=''>":"")+"</span><span class='zty'>"+(isSp?ty+(els.length?" · "+els.map(e=>EL[e][1]+" "+tr(EL[e][0])).join(" + "):""):creatureType(c,els))+"</span>"+(fa&&!String(tx).replace(/^(<br>)+/,"").trim()?"":"<span class='ztx'>"+markedText(els,tx)+"</span>")+(c.a!=null&&!isSp&&!(c.neu&&c.mo)?cardStats(c):"")+"</div><p class='bt'><button data-a='zclose'>"+tr("Fermer")+"</button></p>";const pel=elementalFace213(c);
  if(spiritZoom)h0="<div class='zc fa pel213 spirit247' style='--c:"+colr+"'>"+face213(c,els[0],tx,true)+"</div>"+h0.slice(h0.indexOf("<p class='bt'>"));
  else if(pel)h0="<div class='zc fa pel213' style='--c:"+colr+"'>"+face213(c,pel,tx)+"</div>"+h0.slice(h0.indexOf("<p class='bt'>"));
  if(asHtml)return h0.split("<p class='bt'>")[0];if(pv){$("pv").innerHTML=h0.slice(0,h0.indexOf("<p class='bt'>"));$("pv").style.display="block";return}$("ov").className="";$("ovb").innerHTML=h0;$("ov").style.display="flex"}
