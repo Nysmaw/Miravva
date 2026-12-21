@@ -1,6 +1,6 @@
 # Miravva — Mises à jour en attente
 
-Aucune mise à jour validée en attente.
+- [ ] Petit élémentaire de bois (Eau + Terre) — version B avec une enveloppe d’eau plus fine autour du noyau rocheux.
 
 ## Alpha 0.5.4 · Build 269
 
