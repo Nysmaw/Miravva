@@ -866,6 +866,7 @@ html:not(.dvoff) .hero209{animation:walk209 .55s ease-out}
 @keyframes walk209{from{translate:0 14px;opacity:.5}}
 .atlas209 .abc{max-height:88dvh;overflow-y:auto;touch-action:pan-y}
 .atlas209 .abc img{max-height:38dvh;object-fit:contain}
+#goal209 .forgePin{position:absolute;inset:0;border-radius:50%;background:var(--atlas) var(--side) 90%/200% auto no-repeat}
 .town209{height:min(32dvh,245px);background-size:200% auto;background-position:var(--side) 90%;margin:0 auto 8px;border-radius:10px;border:2px solid #985420}
 html:not(.dvoff) .town209{animation:town209 .8s ease-out}
 @keyframes town209{from{filter:sepia(1);transform:scale(.89)}}
@@ -1376,6 +1377,7 @@ function objective(e){
  if(i>=19)return SV.ord.length<4?"Parcours terminé · Explore un autre élément.":"Parcours terminé · Rejoue un duel.";
  if(ch3Lk(e))return "Atteins le niveau 5 en "+EL[brTo(e)][0]+".";
  if(!i&&e==SV.ord[0])return "Touche les épées dans le cercle doré pour libérer la carrière.";
+ if(forgeStep(e,i))return "Visite la forge de Braiseval.";
  if(i===9&&forkOk(e))return "Choisis ta voie au carrefour.";
  if(i===1&&e===SV.ord[0])return "Duel 2 · Touche le cercle doré ⚔️, puis « Jouer » pour continuer l’aventure.";
  if(isBoss(i))return "Touche le cercle doré pour affronter "+bossN(oppEl(e,i),bossK(i)).replace("👹 ","")+".";
@@ -2302,7 +2304,33 @@ function paint209(e){
 function crest209(e){
  return "<svg viewBox='0 0 100 100' aria-hidden='true'><path d='"+ENS[e]+"' stroke='currentColor' stroke-width='10' stroke-linejoin='round' stroke-linecap='round' fill='none'/></svg>"
 }
+// Le marché sert déjà d'introduction quand l'aventure commence avec le Feu.
+function forgeStep(e,i){
+ return e==="feu"&&SV.ord.indexOf(e)>0&&i===4
+}
+function visitBraiseval(){
+ if(!forgeStep("feu",4)||SV.ex.feu<4)return;
+ const visited=SV.ex.feu>4;
+ H.bub=0;
+ $("ov").className="intro";
+ $("ovb").innerHTML="<div class='town209' style='"+paint209("feu")+"'></div>"+
+  "<h2>La forge de Braiseval</h2>"+
+  (visited?"<p>Le forgeron te salue. Dans le foyer, les braises dessinent encore les signes de ton sort.</p>":
+  "<p>Le forgeron écarte les cendres avec sa pince. Des signes apparaissent sur les braises.</p>"+
+  "<p>« Approche. Ici, on apprend à lire dans le feu. Suis ces signes du doigt et laisse la chaleur te rendre tes forces. »</p>")+
+  "<p class='bt'><button class='big' data-a='"+(visited?"close":"forgeGift")+"'>"+(visited?"Retour à la carte":"Lire les braises")+"</button></p>";
+ $("ovb").scrollTop=0;$("ov").style.display="flex"
+}
+function learnBraises(){
+ if(!forgeStep("feu",4)||SV.ex.feu!==4)return;
+ const id=svI("feu"),spell=cardById(id);
+ SV.ex.feu=5;discover(id);saveXp(false);saveSV();
+ H.me="feu";H.mi=null;H.bub=0;
+ $("ov").style.display="none";$("ov").className="";
+ rwShow(spell,()=>showHome("map"),"Appris à la forge de Braiseval")
+}
 function encounter209(e,i){
+ if(forgeStep(e,i))return {name:"La forge de Braiseval",art:null};
  const x=oppEl(e,i),id=newC(x,i)||"n:pel",c=cardById(id);
  const name=isBoss(i)?BN[x][bossK(i)]:c.mo?moName(id.split(":")[1],x):c.name;
  return {name,art:!isBoss(i)&&ART[slug(name)]}
@@ -2322,18 +2350,19 @@ function mapTools221(e){
 function atlas209(e,d,dialog){
  const village=crW(e)&&!SV.cr,prospector=crW(e)&&!!SV.cr,road=routes209[e],air=e==="air",goal=village?(air?[58,75]:[50,77]):prospector?(air?[27,81]:[50,69]):road[d];
  const pos=([x,y])=>"left:"+x+"%;top:"+y+"%";
- const quest=village?"Visite le marché de "+VIL[e]:prospector?"Rejoins le prospecteur":encounter209(e,d).name;
- const badge=village||prospector?"Chapitre 1":"Duel "+(d+1)+(isBoss(d)?" · Boss":"");
+ const forge=forgeStep(e,d);
+ const quest=forge?"Visite la forge de Braiseval":village?"Visite le marché de "+VIL[e]:prospector?"Rejoins le prospecteur":encounter209(e,d).name;
+ const badge=forge?"Chapitre 2":village||prospector?"Chapitre 1":"Duel "+(d+1)+(isBoss(d)?" · Boss":"");
  const attrs=village?"data-a='mvil'":prospector?"data-a='mvil2'":"data-a='mnode' data-e='"+e+"' data-i='"+d+"'";
  const paused=G&&!G.over;
  let pins="";
  for(let i=0;i<d;i++){
-  const label="Rejouer le duel "+(i+1)+" · "+encounter209(e,i).name;
+  const label=forgeStep(e,i)?"Retour à la forge de Braiseval":"Rejouer le duel "+(i+1)+" · "+encounter209(e,i).name;
   pins+="<button class='won209' style='"+pos(road[i])+"' data-a='mnode' data-i='"+i+"' data-e='"+e+"' aria-label='"+esc(label)+"'>✓</button>"
  }
  const {art}=encounter209(e,d);
- const face=village||prospector?"!":isBoss(d)?bossPortrait209(e,d):art?"<img alt='' src='art/"+art+"'>":crest209(oppEl(e,d));
- const mark=village||prospector?"":isBoss(d)?"♛":"⚔";
+ const face=forge?"<i class='forgePin'></i>":village||prospector?"!":isBoss(d)?bossPortrait209(e,d):art?"<img alt='' src='art/"+art+"'>":crest209(oppEl(e,d));
+ const mark=forge?"!":village||prospector?"":isBoss(d)?"♛":"⚔";
  const hero=air&&(village||prospector)?[21,93]:village||prospector?[50,90]:d?[(road[d-1][0]+goal[0])/2,(road[d-1][1]+goal[1])/2+1]:({feu:[49,68],eau:[61,68],air:[22,79],terre:[42,71]})[e];
  const choices=SV.ord.map(x=>"<button aria-label='"+EL[x][0]+" niveau "+elv(x)+"' aria-pressed='"+(x===e)+"' data-a='mel' data-e='"+x+"' style='--tone:"+EL[x][2]+"'>"+crest209(x)+(x===e?"Niv. "+elv(x):"")+"</button>").join("");
  const arrival=d===0;
@@ -2376,7 +2405,7 @@ function mapTab(){setTimeout(bmRaster,60);if(!SV.ord.length)return"<div class='p
   if(x=="air"||x=="terre"||x=="feu"||x=="eau")rel.push(airRelief(g,mapSeed()+k*7919,x,Math.min(dx,18),y||fk));else g.dc.forEach((q,z)=>deco.push("<span class='dc' style='left:"+q[0]+"px;top:"+q[1]+"px'>"+MDC[x][z%3]+"</span>"));
   holes.push(g.s);const vg=crW(x)&&!SV.cr;nodes.push("<span class='bms"+(vg?" vg":"")+"'"+(vg?" data-a='mvil'":"")+" style='left:"+g.s[0]+"px;top:"+g.s[1]+"px;--c:"+EL[x][2]+"'>"+EL[x][1]+"<small>"+tr(VIL[x])+"</small>"+"</span>");
   if(dx>=18){holes.push(g.end);nodes.push("<span class='bms' style='left:"+g.end[0]+"px;top:"+g.end[1]+"px;--c:"+EL[x][2]+"'>🐉<small>"+tr("Sanctuaire du dragon")+"</small></span>")}
-  for(let i=0;i<=Math.min(dx,18);i++){if(i==0&&crW(x)){if(SV.cr){const q=[Math.round((g.s[0]+g.n[0][0])/2),Math.round((g.s[1]+g.n[0][1])/2)];holes.push(q);nodes.push("<button class='mn cu sl hal' data-a='mvil2' style='left:"+q[0]+"px;top:"+q[1]+"px;width:42px;height:42px;--c:"+EL[x][2]+"'>👤<small>"+tr("Une silhouette sur le chemin")+"</small></button>")}continue}const q=g.n[i],bs=isBoss(i),fin=i==2||i==8||i==18,sz=i==dx&&x==e?48:bs?46:36;holes.push(q);
+  for(let i=0;i<=Math.min(dx,18);i++){if(i==0&&crW(x)){if(SV.cr){const q=[Math.round((g.s[0]+g.n[0][0])/2),Math.round((g.s[1]+g.n[0][1])/2)];holes.push(q);nodes.push("<button class='mn cu sl hal' data-a='mvil2' style='left:"+q[0]+"px;top:"+q[1]+"px;width:42px;height:42px;--c:"+EL[x][2]+"'>👤<small>"+tr("Une silhouette sur le chemin")+"</small></button>")}continue}const q=g.n[i],bs=isBoss(i)&&!forgeStep(x,i),fin=i==2||i==8||i==18,sz=i==dx&&x==e?48:bs?46:36;holes.push(q);
    const lk3=i==dx&&ch3Lk(x);nodes.push("<button class='mn "+(i<dx?"dn":"cu")+(lk3?" lk":x==e&&i==dx?" next203":"")+(x==e&&i==sl?" sl":"")+"' data-a='mnode' data-e='"+x+"' data-i='"+i+"' style='left:"+q[0]+"px;top:"+q[1]+"px;width:"+sz+"px;height:"+sz+"px;--c:"+EL[x][2]+"'>"+(i<dx?"✔":lk3?"🔒":bs?(fin?"👑":"👹"):"⚔️")+((i==3&&t1)||i==9?"<small>"+tr("Chapitre {0}",chOf(i))+"</small>":bs?"<small>"+(fin?tr(bossN(oppEl(x,i),bossK(i)).replace("👹 ","")):"Boss")+"</small>":"")+"</button>")}
   if(y||fk){const b=g.r[0];holes.push(b);if(y)g.r.forEach((q,z)=>z%2||holes.push(q));
    nodes.push("<button class='mn "+(y?"dn":"cu")+"' data-a='"+(y?"mel":"mfork")+"' data-e='"+(y||x)+"' style='left:"+b[0]+"px;top:"+b[1]+"px;width:42px;height:42px;--c:#c9a24c'>"+(y?EL[y][1]:"🔀")+"<small>"+tr(y?"Vers {0}":SV.ord.length==1?"Nouvel élément + fusion":"Nouvel élément",y?tr(EL[y][0]):"")+"</small></button>")}});
@@ -2511,7 +2540,7 @@ function routeLesson207(g,p){
  if(p.hand.some(c=>c.land))return [["localLand",()=>true,"hand","e","","","a",hL,"land"]];
  return [["localPro",()=>true,"hand","e","Le Prospecteur","","a",hC("n:pro"),"n:pro"]]
 }
-function startMap(e,i){const t3=i==0&&e==SV.ord[2],X=oppEl(e,i);if(e===SV.ord[0]&&i<3&&(SV.ex[e]||0)===i){
+function startMap(e,i){if(forgeStep(e,i)){visitBraiseval();return}const t3=i==0&&e==SV.ord[2],X=oppEl(e,i);if(e===SV.ord[0]&&i<3&&(SV.ex[e]||0)===i){
  if(i===0){startIntro(e);return}
  init([e],deckAt(e,i),[e],oppAt(e,i));G.map={e,i,x:e};G.easy=true;G.nofat=1;
  if(i===1){G.learn="n:pes";scr2(e)}else scr3(e);
@@ -3742,6 +3771,8 @@ function pickR(){const{F,al,n,c}=PK,sm=Object.values(al).reduce((a,b)=>a+b,0),mt
  $("ovb").innerHTML="<h2>"+tr("Choisis l’énergie à dépenser")+"</h2><p>"+tr("À payer : {0}",costTxt(PK.cost))+"</p>"+Object.keys(F).map(e=>"<div class='pk'><span class='pe'>"+EL[e][1]+"</span><small>"+tr(EL[e][0])+" ("+F[e]+")</small><button class='g' data-a='pkm' data-e='"+e+"'>−</button><b>"+(al[e]||0)+"</b><button class='g' data-a='pkp' data-e='"+e+"'>+</button></div>").join("")+(c&&c.mo&&sm==n?"<p>"+(mt?"→ <b>"+TYP[mt].em+" "+tr(moName(c.id,mt))+"</b>":"⚠️ "+tr("Deux éléments maximum, et l’un doit être majoritaire."))+"</p>":"")+"<p class='bt'><button data-a='pkok'"+(sm!=n||bad?" disabled":"")+">"+tr("Payer")+" ("+sm+"/"+n+")</button><button class='g' data-a='pkno'>"+tr("Annuler")+"</button></p>";$("ov").style.display="flex"}
 function act(v,a){
  if(v==="forkTest"){openForkTrial();return}
+ if(v==="forgeGift"){learnBraises();return}
+ if(v==="mnode"&&forgeStep(a.dataset.e,+a.dataset.i)){visitBraiseval();return}
  if(G?.busy&&["play","cast","land","fuse","end","atkph","atkend","pkok"].includes(v))return;
  if(v==="back204"){if(H.busy)return;H.gate=0;H.msg="";$("ovb").classList.remove("gq");showHome("map");welcome204();return}
  if(v==="guideYes"||v==="guideNo"){
