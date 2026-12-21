@@ -1,6 +1,8 @@
 # Miravva — Mises à jour en attente
 
-Aucune mise à jour validée en attente.
+- [ ] Terrains de fusion — superposer les triangles d’origine sur un même centre et conserver l’illumination de chaque énergie lors du paiement.
+- [ ] Esprit neutre — montrer le haut du portrait en petit format, sans changer le zoom.
+- [ ] Esprits de fusion — supprimer le double cadrage du portrait en combat et au zoom pour Glace, Vapeur, Lave, Foudre, Forêt et Sable.
 
 ## Alpha 0.5.4 · Build 269
 
