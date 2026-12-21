@@ -991,11 +991,16 @@ html:not(.dvoff) #eh.hit .face210{animation:recoil210 .48s ease-out}
 /* Les teintes et le sens des diagonales reprennent les anciens dos de fusion. */
 .paper219.glace223{--from:#3aa6ff;--to:#e9f1fa;--ink:#092644;--edge:#137496}
 .paper219.vapeur223{--from:#ff6a3d;--to:#3aa6ff;--ink:#251634;--edge:#62378b}
-.paper219.lave223{--ink:#381005;--edge:#8e2c0a;--paper:#f56b26;--panel:#ffb088;--band:#ff9354}
 .paper219.foudre223{--ink:#312000;--edge:#7e5300;--paper:#f9c313;--panel:#ffe88a;--band:#ffda46}
 .paper219.bois223{--from:#3aa6ff;--to:#b5793f;--ink:#10271d;--edge:#225d2b}
 .paper219.sable223{--from:#b5793f;--to:#e9f1fa;--ink:#352515;--edge:#784912}
 .paper219:not(.neutral219){--sheen:#ffffff24;--panel-fill:linear-gradient(125deg,#ffffff1a,transparent 58%,#00000009),var(--panel)}
+.paper219.lave223{
+ --ink:#301405;--edge:#8e2c0a;--card-wash:none;--sheen:transparent;
+ --paper:linear-gradient(to bottom right,#ca1315,#ac1d14 24%,#542418 68%,#24100c);
+ --panel-fill:linear-gradient(to bottom right,#ff9183,#ffc0ae 24%,#f3c5ac 68%,#c6a792);
+ --band:linear-gradient(to bottom right,#ff5044,#ff896e 24%,#e29a76 68%,#b28468);
+}
 .paper219:is(.glace223,.vapeur223,.bois223,.sable223){
  --card-wash:none;
  --fusion:linear-gradient(to bottom right,var(--from),var(--to));
