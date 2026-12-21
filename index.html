@@ -2249,8 +2249,7 @@ function focus209(smooth=false){
 function mapTools221(e){
  const tool=(action,label,icon,attrs="")=>"<button class='g' data-a='"+action+"' "+attrs+" aria-label='"+esc(tr(label))+"'>"+icon+"<span>"+tr(label)+"</span></button>";
  return (compF(e)?tool("advdk","Mon deck","🃏","data-e='"+e+"'"):"")+
-        (cdOk()?tool("ctv","Bibliothèque","📚"):"")+
-        tool("tab","Paramètres","⚙️","data-t='set'")
+        (cdOk()?tool("ctv","Bibliothèque","📚"):"")
 }
 function atlas209(e,d,dialog){
  const village=crW(e)&&!SV.cr,prospector=crW(e)&&!!SV.cr,road=routes209[e],air=e==="air",goal=village?(air?[58,75]:[50,77]):prospector?(air?[27,81]:[50,69]):road[d];
