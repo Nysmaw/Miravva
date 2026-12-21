@@ -1223,6 +1223,24 @@ html:not(.dvoff) #eh.hit .face210{animation:recoil210 .48s ease-out}
 .regionMap li b{display:grid;place-items:center;min-width:32px;height:32px;background:#ffecc3;border-radius:50%;border:2px solid #775128}
 .regionMap li[aria-current]{background:#fff3cdba;border-radius:12px;font-weight:bold}
 .regionMap li[aria-current] b{background:#402715;color:white;box-shadow:0 0 0 3px var(--region)}
+
+/* Glacier — illustration tirée à la fusion. Les symboles restent animés. */
+.ice267-b{--ice-art:url("art/glacier-b.webp")}
+.ice267-c{--ice-art:url("art/glacier-c.webp")}
+.ice267-e{--ice-art:url("art/glacier-e.webp")}
+.c.en.dbl.glacier267,:is(#ov,#pv,#tu,#rwk) .zc.zen.glacier267{
+ background:linear-gradient(#041531a8,transparent 23% 64%,#031833e6),var(--ice-art) center/cover no-repeat,#225373!important;
+ container-type:inline-size;text-shadow:0 1px 3px #00112f}
+.c.en.dbl.glacier267 .hd{display:flex;position:absolute;inset:4% 0 auto;min-height:0;padding:0;z-index:1}
+.c.en.dbl.glacier267 .hd .n{font:700 13cqw/1 Georgia,serif!important;color:white}
+.c.en.dbl.glacier267 .art{position:absolute;inset:69% 0 11%;width:100%;height:auto;overflow:visible}
+.c.en.dbl.glacier267::after{content:"Terrain";position:absolute;inset:auto 0 3%;color:white;text-align:center;font:700 9cqw/1 Georgia,serif;pointer-events:none}
+.c.en.dbl.glacier267 .esy svg,:is(#ov,#pv,#tu,#rwk) .zc.zen.glacier267 .esy svg{width:18%;max-height:100%}
+:is(#ov,#pv,#tu,#rwk) .zc.zen.glacier267 .zn{font-family:Georgia,serif;padding-top:4cqw}
+:is(#ov,#pv,#tu,#rwk) .zc.zen.glacier267 .zart{align-items:end}
+:is(#ov,#pv,#tu,#rwk) .zc.zen.glacier267 .esy{height:16cqw}
+:is(#ov,#pv,#tu,#rwk) .zc.zen.glacier267 .ztx{padding:1cqw 4cqw 4cqw;text-shadow:0 1px 4px #001128}
+:is(#ov,#pv,#tu,#rwk) .zc.zen.glacier267 .ztx em{margin-bottom:1cqw}
 </style></head><body><div id="amb1" class="amb"></div><div id="amb0" class="amb"></div>
 <div id="vr" style="position:fixed;left:4px;bottom:1px;font-size:8px;color:#8a93a5;z-index:1;pointer-events:none"></div><div id="top"><button class="g" data-a="pause" id="mb"></button><div id="xp"></div></div>
 <div id="eh" class="hero" data-k="eh"></div>
@@ -1526,7 +1544,13 @@ const lkOf=id=>{if(id=="n:tmp")return fpOk()?0:5;if(id=="n:drg")return SV.ord.so
 function elBars(els){return"<div class='ebs'>"+els.map(e=>{const L=elv(e),x=SV.ex[e]||0,d=x<9?x/9*8:Math.min(8,(x-9)/10*8);return"<div class='eb' style='--c:"+EL[e][2]+"'><span class='ei'>"+EL[e][1]+"</span><div class='er'><b>"+tr("Niv. {0}",L)+"</b><i><b style='width:"+Math.round(d/8*100)+"%'></b></i></div></div>"}).join("")+"</div>"}
 const FUSN={"air+eau":"Élémentaire de glace","eau+feu":"Élémentaire de vapeur","feu+terre":"Élémentaire de lave","air+feu":"Élémentaire de foudre","eau+terre":"Élémentaire de bois","air+terre":"Élémentaire de sable"};
 const DL={"air+eau":["Glacier","🧊"],"eau+feu":["Geyser","♨️"],"feu+terre":["Volcan","🌋"],"air+feu":["Nuage","⛈️"],"eau+terre":["Forêt","🌲"],"air+terre":["Désert","🏜️"]};
-const landCard=(p,ix)=>{const l=p.lands[ix];if(!l)return null;if(l.g){const m=p.lands.filter(x=>x.g==l.g),d=DL[m.map(x=>x.el).sort().join("+")];return{name:d[0],els:m.map(x=>x.el),land:1,dbl:1,ico:d[1],rar:0,tapped:m.every(x=>x.t)}}return{name:LN[l.el],els:[l.el],land:1,rar:0,tapped:!!l.t}};
+const glacierArts=["b","c","e"];
+function glacierClass(c){
+ if(!c.land||!c.dbl||c.els?.slice().sort().join("+")!=="air+eau")return "";
+ // Collection and older saves without a recorded draw use a stable cover.
+ return " glacier267 ice267-"+(glacierArts.includes(c.glacierArt)?c.glacierArt:"e")
+}
+const landCard=(p,ix)=>{const l=p.lands[ix];if(!l)return null;if(l.g){const m=p.lands.filter(x=>x.g==l.g),d=DL[m.map(x=>x.el).sort().join("+")];return{name:d[0],els:m.map(x=>x.el),land:1,dbl:1,ico:d[1],rar:0,glacierArt:l.glacierArt,tapped:m.every(x=>x.t)}}return{name:LN[l.el],els:[l.el],land:1,rar:0,tapped:!!l.t}};
 // Paiement immédiat. La pulsation visuelle survit aux rendus successifs du plateau.
 const energyFlashes=new WeakMap();
 function spendEnergy(l){
@@ -3200,7 +3224,11 @@ async function placeTerrain(i,ix){
   if(G===g){if(!g.over)g.msg=tr(terrain.name);r();announceTerrain(g,i,terrain)}
  }
 }
-function playLand(i,ix){if(i==0&&(!iOK("land")||!lessonCard(ix)))return false;const p=G.p[i],c=p.hand[ix];if(!c||!c.land||p.landDone)return false;p.hand.splice(ix,1);const nl={el:c.el,t:false};p.lands.push(nl);p.landDone=true;const pa=p.lands.find(l=>l!==nl&&!l.g&&l.el!=nl.el);if(!nl.g&&pa){p.gn=(p.gn||0)+1;nl.g=pa.g=p.gn}return true}
+function playLand(i,ix){if(i==0&&(!iOK("land")||!lessonCard(ix)))return false;const p=G.p[i],c=p.hand[ix];if(!c||!c.land||p.landDone)return false;p.hand.splice(ix,1);const nl={el:c.el,t:false};p.lands.push(nl);p.landDone=true;const pa=p.lands.find(l=>l!==nl&&!l.g&&l.el!=nl.el);if(!nl.g&&pa){p.gn=(p.gn||0)+1;nl.g=pa.g=p.gn;
+ if([pa.el,nl.el].sort().join("+")==="air+eau"){
+  pa.glacierArt=nl.glacierArt=glacierArts[Math.floor(Math.random()*glacierArts.length)]
+ }
+}return true}
 function dealHand(p){p.deck.push(...p.hand);p.hand=[];shuf(p.deck);for(let k=0;k<p.hsz;k++){const c=p.deck.pop();c.fx="drw";p.hand.push(c)}}
 function mulligan(p){if(G&&p===G.p[1]&&!p.fm){p.fm=1;dealHand(p);return}p.hsz--;dealHand(p)}
 function keepHand(){G.mull=false;G.busy=false;G.lhp=null;banner(tr("Ton tour"));G.msg=tr("À toi ! Pose d’abord une énergie, puis invoque avec l’énergie de son élément.");startTurn(0,true);r()}
@@ -3879,8 +3907,8 @@ function cardH(c,k,cls,cost){let fx="",fl="";
  const spirit=board&&spiritFace(c);
  const pel=elementalFace213(c),noText=!c.land&&!c.sp&&!String(txt).trim();
  if(spirit)cls+=" pel213 spirit247";else if(pel)cls+=" pel213";else if(!c.land)cls+=paperClass223(c,els,noText&&!(board&&(c.ab||c.kw||c.dg)));
- return"<div class='c "+cls+fx+(c.land?" en"+(dblSt(els)?" dbl":""):"")+(noText?" nt":"")+" r"+r+(c.land?" e227-"+els.slice().sort().join("-"):"")+"' data-k='"+k+"' style='--c:"+(c.land&&els.length==1&&els[0]=="feu"?"#e0281c":col(c))+";--r:"+RC[r]+";--d:"+(c.d||0)+"s"+(c.land?dblSt(els):"")+"'>" + (pel||spirit?face213(c,pel||els[0],txt,!!spirit)+(c.fz?"<span class='ab'>❄️</span>":""):"<div class='hd'>"+(cost?"<b class='cost'>"+cost+"</b>":"")+"<span class='n'>"+(tr(c.name).length>16?"<i class='sm'>"+tr(c.name)+"</i>":tr(c.name))+"</span></div>"+(c.fz?"<span class='ab'>❄️</span>":"")+
- "<div class='art'>"+(c.land?enSym(c.els&&c.els.length?c.els:[c.el],cls.startsWith("ld ")):"<i>"+ico(c)+"</i>")+(f?"<img class='im' src='art/"+f+"'"+(ARTP[f]?" style='object-position:"+ARTP[f]+"'":"")+" alt=''>":"")+"</div><div class='ty'>"+(!c.land&&!c.sp?creatureType(c,els):(c.neu?"":elIc(els)+" ")+tr(ty))+"</div><div class='bx'>"+(c.land?"":markedText(c.neu?[]:els.length?els:[c.el],txt))+"</div>"+
+ return"<div class='c "+cls+fx+(c.land?" en"+(dblSt(els)?" dbl":"")+glacierClass(c):"")+(noText?" nt":"")+" r"+r+(c.land?" e227-"+els.slice().sort().join("-"):"")+"' data-k='"+k+"' style='--c:"+(c.land&&els.length==1&&els[0]=="feu"?"#e0281c":col(c))+";--r:"+RC[r]+";--d:"+(c.d||0)+"s"+(c.land?dblSt(els):"")+"'>" + (pel||spirit?face213(c,pel||els[0],txt,!!spirit)+(c.fz?"<span class='ab'>❄️</span>":""):"<div class='hd'>"+(cost?"<b class='cost'>"+cost+"</b>":"")+"<span class='n'>"+(tr(c.name).length>16?"<i class='sm'>"+tr(c.name)+"</i>":tr(c.name))+"</span></div>"+(c.fz?"<span class='ab'>❄️</span>":"")+
+ "<div class='art'>"+(c.land?enSym(glacierClass(c)?["eau","air"]:c.els&&c.els.length?c.els:[c.el],cls.startsWith("ld ")):"<i>"+ico(c)+"</i>")+(f?"<img class='im' src='art/"+f+"'"+(ARTP[f]?" style='object-position:"+ARTP[f]+"'":"")+" alt=''>":"")+"</div><div class='ty'>"+(!c.land&&!c.sp?creatureType(c,els):(c.neu?"":elIc(els)+" ")+tr(ty))+"</div><div class='bx'>"+(c.land?"":markedText(c.neu?[]:els.length?els:[c.el],txt))+"</div>"+
  (c.sp||c.land||(c.mo&&!c.ty)?"":(dm?"<span class='hpb'><b style='width:"+Math.max(8,Math.round(c.h/c.mh*100))+"%;background:"+(c.h/c.mh>.6?"var(--ok)":c.h/c.mh>.3?"#e0a030":"var(--bad)")+"'></b></span>":"")+cardStats(c)))+(c.nob||c.bln||c.sh?"<span class='cst'>"+(c.sh?"🛡️":"")+(c.nob?"💨":"")+(c.bln?"🙈":"")+"</span>":"")+fl+"</div>"}
 function detail(k){if(k.slice(0,2)=="dk")return cardById(k.slice(2));if(k.slice(0,2)=="xd"&&G){const [sd,ix]=k.slice(2).split("_");return G.p[+sd].disc[+ix]||null}if(k.slice(0,2)=="cc")return cardById(k.slice(2));if(k[0]=="l"&&G){const q=k.slice(1).split("_");return landCard(G.p[+q[0]],+q[1])}if(!G)return null;const me=G.p[0],en=G.p[1];
  if(k[0]=="h")return me.hand[+k.slice(1)]||null;if(k[0]=="b")return me.board.find(x=>x.id==k.slice(1))||null;if(k[0]=="e"&&k!="eh")return en.board.find(x=>x.id==k.slice(1))||null;return null}
@@ -3903,7 +3931,7 @@ function zoom(k,pv,obj,asHtml){const c=obj||detail(k);if(!c)return;if(!pv&&!asHt
  if(k&&k.slice(0,2)=="dk"&&lkOf(k.slice(2)))tx+="<br>🔒 "+tr("Se débloque au niveau {0} de cet élément.",lkOf(k.slice(2)));
  const st=spiritType(c),co=st?spiritCost(st):airElementalCost(c)|| (c.pc?boardCost252(c.pc):c.tyc&&c.cid?fmCost(c.cid):c.src?.[0]?.mo&&c.ty?fmCost("fm:"+c.src[0].id+":"+c.ty):(isL||typeof c.id=="number"||(c.cost==null&&!c.cc))?"":boardCost252(costOf(c))),f=ART[slug(c.name)];
  if(isL){
-  const face="<div class='zc zen e227-"+els.slice().sort().join("-")+(hy?" dbl":"")+"' style='--c:"+colr+"'><span class='zn'>"+tr(c.name)+"</span><span class='zart'>"+icon+"</span><span class='ztx'>"+(hy?"<em>Terrain</em>"+tr("Donne chaque tour 1 énergie {0} et 1 énergie {1}.",EL[els[0]][0],EL[els[1]][0]):"<em>Recyclage</em>Avec 5 énergies en jeu, défausse cette carte pour en piocher une.")+"</span></div>";
+  const face="<div class='zc zen e227-"+els.slice().sort().join("-")+(hy?" dbl":"")+glacierClass(c)+"' style='--c:"+colr+"'><span class='zn'>"+tr(c.name)+"</span><span class='zart'>"+(glacierClass(c)?enSym(["eau","air"]):icon)+"</span><span class='ztx'>"+(hy?"<em>Terrain</em>"+tr("Donne chaque tour 1 énergie {0} et 1 énergie {1}.",EL[els[0]][0],EL[els[1]][0]):"<em>Recyclage</em>Avec 5 énergies en jeu, défausse cette carte pour en piocher une.")+"</span></div>";
   if(asHtml)return face;
   if(pv){$("pv").innerHTML=face;$("pv").style.display="block";return}
   $("ov").className="";$("ovb").innerHTML=face+"<p class='bt'><button data-a='zclose'>"+tr("Fermer")+"</button></p>";$("ov").style.display="flex";return
