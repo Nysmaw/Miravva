@@ -815,13 +815,6 @@ body:has(#pv[style*="block"],#ov[style*="flex"],#home[style*="flex"]) .tip203{di
 @media(prefers-reduced-motion:no-preference){html:not(.dvoff) #ast .forkInvite{animation:meet206 .36s .55s backwards}}
 html:not(.dvoff) #ov.fork206 #ovb .sage203{animation:meet206 .45s ease-out both}
 @keyframes meet206{from{transform:translateY(10px) scale(.93);opacity:0}to{transform:none;opacity:1}}
-.trialPick{display:flex;align-items:center;justify-content:center;gap:12px;margin:12px auto}
-.trialPick select{font:inherit;padding:8px 12px;border:1px solid #81541d;border-radius:8px;color:#422705;background:#fff2cb}
-#forkTrial{margin:0;padding:0;inset:0;width:100%;height:100dvh;max-width:none;max-height:none;border:0;background:#23180f;color:#ffe9b7}
-#forkTrial[open]{display:flex;flex-direction:column}
-#forkTrial>div{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;padding:calc(4px + env(safe-area-inset-top,0px)) 4px 4px;font:700 14px Georgia,serif}
-#forkTrial button{min-height:40px;padding:6px 9px;margin:0;font-size:13px;border:1px solid #b58738;color:#ffedc1;background:#49351e}
-#forkTrialGame{border:0;width:100%;min-height:0;flex:1;background:#23180f}
 #adv.atlas209{--w:min(100vw, max(440px,65dvh),640px);touch-action:pan-y;background:radial-gradient(ellipse,#905628,#25150e);font-family:Georgia,serif;color:#3c1a08}
 #scroll209{position:absolute;inset:0;overflow:auto;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:none;display:flex;flex-direction:column;align-items:center}
 #scroll209::-webkit-scrollbar{display:none}
@@ -1261,22 +1254,6 @@ html:not(.dvoff) #eh.hit .face210{animation:recoil210 .48s ease-out}
 </dialog>
 <script>
 const LANDS=["feu","eau","terre","air"];
-// Le test s'exécute dans une autre instance du jeu. Aucun accès au profil de la partie principale.
-const forkTrial=(()=>{
- const frame=window.frameElement;
- if(frame?.id!=="forkTrialGame")return null;
- const e=frame.dataset.element;
- if(!LANDS.includes(e))throw Error("Élément de test invalide");
- return frame.dataset
-})();
-const localStorage=(()=>{
- if(!forkTrial){
-  try{return window.localStorage}catch(_){return null}
- }
- const values=new Map();
- return {getItem:k=>values.get(k)??null,setItem:(k,v)=>values.set(k,String(v)),removeItem:k=>values.delete(k)}
-})();
-if(forkTrial)localStorage.setItem("elAnimations",forkTrial.motion);
 const systemReduced208=()=>window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches===true;
 let DVOFF=false,mode208="auto";
 try{
@@ -1284,7 +1261,7 @@ try{
  if(saved==="0"||saved==="1")mode208=saved;
  else if(saved===null&&localStorage.getItem("eldv")==="0"){mode208="0";localStorage.setItem("elAnimations","0")}
 }catch(e){}
-if(!forkTrial&&(mode208==="1"||(mode208==="auto"&&!systemReduced208()))){
+if(mode208==="1"||(mode208==="auto"&&!systemReduced208())){
  const sky=document.getElementById("avvaSky");
  sky.muted=true;
  sky.src="art/avva-10.mp4"
@@ -1295,40 +1272,38 @@ if(!forkTrial&&(mode208==="1"||(mode208==="auto"&&!systemReduced208()))){
 const EL={feu:["Feu","🔥","#e5533d"],eau:["Eau","💧","#3b8fe0"],terre:["Terre","🪨","#9a7440"],air:["Air","☁️","#5fb5bd"]};
 const CB={"air+eau":["Glace","❄️","#5cc7ee","gèle la cible touchée (elle saute son prochain tour)","gel"],"eau+feu":["Vapeur","♨️","#a692d1","camouflage : ne peut pas être bloquée","cam"],"feu+terre":["Lave","🌋","#d6451f","toxique : toute créature qu’elle blesse meurt","tox"],"air+feu":["Foudre","⚡","#e6b800","initiative : frappe en premier","ini"],"eau+terre":["Bois","🌱","#3fae55","régénération : récupère tous ses PV à la fin de chaque tour","reg"],"air+terre":["Sable","🏜️","#c9a15a","bouclier : ignore les premiers dégâts qu’elle reçoit","bcl"]};
 const ADV={eau:"feu",feu:"air",air:"terre",terre:"eau"};
-function seedForkTrial(){
- const e=forkTrial.element;
- SV.ex[e]=9;SV.xp=9;SV.ord=[e];SV.cr=SV.pr=SV.ct=1;
- SV.avatar=forkTrial.avatar==="f"?"f":"m";
- SV.nt=Number(forkTrial.quiet==="1");SV.ms=Number(forkTrial.seed)||1;
- H.me=e;H.mi=null;H.helpAnswered=true;
- SV.sn=new Set([...Object.keys(deckAt(e,9)),"n:mrl","n:tmp",...FMS(e).filter(id=>!id.startsWith("fm:drg:"))]);
- localWrite("pro215",[e]);localWrite("avatar",SV.avatar);
- localWrite("helpChoice",SV.nt);
+function canRewind(){
+ const e=SV.ord[0];
+ return LANDS.includes(e)&&SV.ex[e]>=9&&(SV.ord.length>1||SV.ex[e]>9||powerChosen(e)||!!G?.map)
 }
-function forkTrialSettings(){
- if(forkTrial)return "";
- const e=SV.ord[0]||"eau";
- return "<div class='pn'><h3>Tester les chemins</h3><small>Repars juste après le boss du chapitre 2 avec l’élément de ton choix. Ta progression et ta collection restent intactes.</small>"+
- "<label class='trialPick'>Élément de départ <select id='trialElement'>"+LANDS.map(x=>"<option value='"+x+"'"+(x===e?" selected":"")+">"+EL[x][0]+"</option>").join("")+"</select></label>"+
- "<p class='bt'><button data-a='forkTest'>Retour au premier carrefour</button></p></div>"
+function rewindSettings(){
+ if(!canRewind())return "";
+ return "<div class='pn'><h3>Premier carrefour</h3><small>Reviens après le boss du chapitre 2 avec ton élément de départ ("+EL[SV.ord[0]][0]+").</small><p class='bt'><button data-a='rewindFork'>Revenir au carrefour</button></p></div>"
 }
-function openForkTrial(){
- if(forkTrial||$("forkTrial"))return;
- const e=$("trialElement")?.value;
- if(!LANDS.includes(e))return;
- const dialog=document.createElement("dialog");dialog.id="forkTrial";dialog.setAttribute("aria-label","Test du premier carrefour");
- dialog.innerHTML="<div><strong>Test · "+EL[e][0]+"</strong><button type='button'>↺ Carrefour</button><button type='button'>Quitter le test</button></div>";
- function restart(){
-  const view=document.createElement("iframe");view.id="forkTrialGame";view.title="Aventure de test";
-  Object.assign(view.dataset,{element:e,avatar:SV.avatar||"m",quiet:String(+!!SV.nt),seed:String(SV.ms||1),motion:mode208});
-  const url=new URL(location.href);url.searchParams.set("essai","carrefour");url.hash="";view.src=url.href;
-  dialog.querySelector("iframe")?.remove();dialog.appendChild(view)
+function clearLaterPaths(){
+ H.powerPath=null;H.fkq=null;H.pan=null;H.mi=null;H.bub=0;H.reset=false;
+ for(const x of LANDS){
+  localWrite("power-"+x,null);
+  try{localStorage.removeItem("elfk3"+x)}catch(_){}
  }
- const [again,leave]=dialog.querySelectorAll("button");
- again.onclick=restart;leave.onclick=()=>dialog.close();
- dialog.onclose=()=>dialog.remove();
- document.body.appendChild(dialog);dialog.showModal();restart()
+ if(G){G.over=true;endBlock(null);G=null;clearTimeout(AE);clearTimeout(AA)}
+ forgetFight();MAPC=null;M.sel=[];M.dk=null;PK=null;
+ unread.clear();saveUnread()
 }
+function rewindFork(){
+ if(!canRewind())return;
+ const e=SV.ord[0];
+ if(!window.confirm("Revenir au premier carrefour après le boss du chapitre 2 ? Ton élément de départ reste "+EL[e][0]+". Les choix, combats, cartes gagnées et modifications du deck d’aventure après ce point seront effacés de ta sauvegarde. Ce retour est définitif."))return;
+ const stamp=Math.max(Date.now(),rewindStamp()+1);
+ if(!localWrite("rewind",stamp)){window.alert("Sauvegarde indisponible. Retour annulé.");return}
+ clearLaterPaths();
+ SV.ord=[e];SV.ex=Object.fromEntries(LANDS.map(x=>[x,x===e?9:0]));
+ SV.fu=0;SV.adk={};H.me=e;H.el=e;
+ SV.sn=new Set([...Object.keys(deckAt(e,9)),"n:mrl","n:tmp",...FMS(e).filter(id=>!id.startsWith("fm:drg:"))]);
+ localWrite("pro215",[e]);
+ saveXp(false);saveSV();showHome("map")
+}
+function rewindStamp(){return Number(localRead("rewind"))||0}
 
 const CREA={feu:[["Flammèche",1,2,1],["Esprit du feu",3,3,3,"dra"],["Dragon de feu",7,7,7,"dgf"]],eau:[["Écume",1,1,3],["Esprit de l’eau",3,2,4,"dra"],["Dragon des eaux",7,7,7,"dge"]],terre:[["Gravillon",1,1,2],["Esprit de la terre",3,2,4,"dra"],["Dragon de terre",7,7,7,"dgt"]],air:[["Souffle",1,1,2],["Esprit de l’air",3,3,3,"dra"],["Dragon des vents",7,7,7,"dga"]]};
 const SP={feu:[["bdf","Boule de feu",2,"ech","3 dégâts à une créature ou au héros adverse","3 dégâts à une cible"],["fou","Fournaise",1,"mc","+2 attaque à une de tes créatures jusqu’à la fin du tour","+2 attaque ce tour"],["nue","Pluie de feu",3,null,"2 dégâts à toutes les créatures adverses","2 dégâts aux ennemis"],["inc","Incendie",8,null,"6 dégâts à toutes les créatures adverses et 4 dégâts au héros adverse","6 dégâts aux ennemis + 4 au héros"],["svf","Braises du savoir",2,null,"pioche 1 carte et gagne 2 PV","Pioche 1, +2 PV"]],eau:[["plu","Pluie",2,null,"1 dégât à toutes les créatures adverses et soigne 1 PV à toutes tes créatures","1 dégât aux ennemis, +1 PV aux alliés"],["sou","Source de vie",2,null,"+2 PV permanents à toutes tes créatures, et soigne 2 PV à ton héros","+2 PV permanents aux créatures alliées, soin de 2 PV au héros"],["mar","Tourbillon",3,"ech","3 dégâts à une créature ou au héros adverse","3 dégâts à une cible"],["tsu","Raz de marée",8,null,"4 dégâts à toutes les créatures adverses ; tes créatures sont entièrement soignées et tu regagnes 4 PV","4 dégâts aux ennemis, soin total"],["sve","Eaux claires",2,null,"pioche 1 carte et gagne 2 PV","Pioche 1, +2 PV"]],terre:[["car","Carapace",2,"mc","+4 PV permanents à une de tes créatures","+4 PV permanents à un allié"],["mur","Muraille",3,null,"+2 PV permanents à toutes tes créatures","+2 PV permanents à tes alliés"],["ebo","Éboulement",4,"ec","4 dégâts à une créature adverse","4 dégâts à un ennemi"],["sei","Séisme",3,null,"coûte 🪨🪨 + X : X dégâts à toutes les créatures adverses et au héros adverse. X = toute l’énergie qu’il te reste après avoir payé 🪨🪨","X dégâts aux ennemis et au héros",{terre:2,any:1}],["svt","Racines profondes",2,null,"pioche 1 carte et gagne 2 PV","Pioche 1, +2 PV"]],air:[["cou","Vent",2,null,"1 dégât à toutes les créatures adverses","1 dégât aux ennemis"],["bou","Bourrasque",4,"ec","renvoie une créature adverse dans sa main","Renvoie un ennemi en main"],["ven","Tornade",3,"ech","3 dégâts à une créature ou au héros adverse","3 dégâts à une cible"],["cyc","Cyclone",7,null,"toutes les créatures adverses retournent dans la main de l’adversaire","Ennemis renvoyés en main"],["sva","Souffle d’inspiration",2,null,"pioche 1 carte et gagne 2 PV","Pioche 1, +2 PV"]]};
@@ -1381,7 +1356,6 @@ async function ensure(){if(Date.now()>AC.exp){const j=await sb("/auth/v1/token?g
 // Les écritures sont ordonnées. Une lecture incomplète ne doit jamais écraser le profil.
 let syncQueue=Promise.resolve(), syncSeq=0, syncState="En attente", loadedProfile=null;
 function statusText(){
- if(forkTrial)return "Test · non enregistré";
  return AC?(navigator.onLine===false?"Hors ligne":syncState):"Sur cet appareil";
 }
 function paintStatus(){
@@ -1389,7 +1363,6 @@ function paintStatus(){
 }
 function syncLabel(){return "<span role='status' class='sync202' data-warn='"+(AC&&(syncState=="À synchroniser"||navigator.onLine===false)?1:0)+"'>"+statusText()+"</span>"}
 function syncJob(read,strict){
- if(forkTrial)return Promise.resolve();
  if(!AC)return Promise.resolve();
  const id=AC.id,seq=++syncSeq;
  syncState="Synchronisation…";paintStatus();
@@ -1402,7 +1375,7 @@ function syncJob(read,strict){
    loadedProfile=id;
   }
   if(!AC||AC.id!==id)return;
-  const ex={...SV.ex,_v:2,_avatar:SV.avatar||null,_pro215:localRead("pro215")||[],_o:SV.ord,_f:SV.fu?1:0,_s:[...SV.sn],_a:SV.adk||{},_m:SV.ms||0,
+  const ex={...SV.ex,_v:2,_rewind:rewindStamp(),_avatar:SV.avatar||null,_pro215:localRead("pro215")||[],_o:SV.ord,_f:SV.fu?1:0,_s:[...SV.sn],_a:SV.adk||{},_m:SV.ms||0,
    _cr:+!!SV.cr,_pr:+!!SV.pr,_ct:+!!SV.ct};
   await sb("/rest/v1/profiles",{method:"POST",headers:{Prefer:"resolution=merge-duplicates,return=minimal"},
    body:JSON.stringify({id,pseudo:AC.pseudo,xp:SV.xp,lang:"fr",ex})},AC.tok);
@@ -1485,15 +1458,24 @@ function fixOrd(){const o=SV.ord;if(o.length<2||o.slice(0,-1).every(e=>(SV.ex[e]
 function wipeSV(logout=false){SV.avatar=null;if(!logout){localWrite("avatar",null);localWrite("pro215",null)}H.powerPath=null;H.fkq=null;if(!logout)LANDS.forEach(e=>localWrite("power-"+e,null));H.helpElement=null;H.helpAnswered=false;if(!logout){localWrite("helpChoice",null);localWrite("lessons",null);forgetFight()}if(G){G.over=true;endBlock(null);G=null;clearTimeout(AE);clearTimeout(AA)}unread.clear();if(!logout)saveUnread();H.sgS=0;SV.cr=0;SV.pr=0;SV.ct=0;try{localStorage.removeItem("elcr");localStorage.removeItem("elpr");localStorage.removeItem("elct")}catch(x){}LANDS.forEach(e=>SV.ex[e]=0);SV.ord=[];SV.fu=0;SV.sn=new Set();SV.adk={};SV.ms=0;MAPC=null;try{localStorage.removeItem("elms")}catch(e){}saveXp();saveSV();H.reset=false;M.sel=[];M.dk=null;H.me=null;H.mi=null;try{localStorage.removeItem("ellv");localStorage.removeItem("elnt")}catch(e){}SV.nt=0;}
 function loginGate(){const rr=H.gate==1;H.gate=1;$("ovb").classList.toggle("gq",rr);$("ov").className="intro";$("ovb").innerHTML="<div class='ie'>🌌</div><h2>"+tr("Bienvenue dans Miravva")+"</h2><p>"+tr("Connecte-toi pour retrouver ta progression, ou commence une nouvelle aventure.")+"</p><div class='gpn'>"+accPanel().replace("<div class='pn'>","<div>")+"</div><p class='bt'><button class='g' data-a='back204'>"+tr("Retour à l’accueil")+"</button></p>";$("ov").style.display="flex"}
 async function loadProfile(){
+ const owner=AC.id;
  const r=await sb("/rest/v1/profiles?id=eq."+AC.id+"&select=xp,pseudo,ex",{},AC.tok);
+ if(AC?.id!==owner)throw Error("Compte modifié.");
  if(!Array.isArray(r)||r[0]&&(!r[0].ex&&r[0].xp>0||r[0].ex!=null&&(typeof r[0].ex!="object"||Array.isArray(r[0].ex))))throw Error("Profil incomplet, synchronisation suspendue.");
  if(r[0]){if(r[0].pseudo&&!AC.pseudo)AC.pseudo=r[0].pseudo;saveAc();const x=r[0].ex;if(x&&typeof x=="object"){
+ const remote=Number(x._rewind)||0;
+ if(remote<rewindStamp()&&SV.ord.length)return;
+ if(remote>rewindStamp()){
+  if(!Array.isArray(x._o)||!Array.isArray(x._s)||!localWrite("rewind",remote))throw Error("Retour au carrefour non synchronisé.");
+  clearLaterPaths();SV.ord=[];SV.ex={feu:0,eau:0,terre:0,air:0};SV.fu=0;SV.adk={};SV.sn.clear();
+  H.me=x._o[0]||null;H.el=H.me;localWrite("pro215",null)
+ }
  if(Array.isArray(x._pro215))localWrite("pro215",LANDS.filter(e=>x._pro215.includes(e)||seenProspector215(e)));
  if(x._avatar==="f"||x._avatar==="m"){SV.avatar=x._avatar;localWrite("avatar",SV.avatar)}
  LANDS.forEach(e=>{{let v=+x[e]||0;if(x._v!=2&&v>1)v++;if(v<=19)SV.ex[e]=Math.max(SV.ex[e]||0,v)}});if(Array.isArray(x._o))x._o.forEach(e=>{if(LANDS.includes(e)&&!SV.ord.includes(e))SV.ord.push(e)});if(x._f)SV.fu=1;
  for(const k of ["cr","pr","ct"])if(x["_"+k]===1){SV[k]=1;try{localStorage.setItem("el"+k,"1")}catch(e){}}
  if(+x._m){SV.ms=+x._m;try{localStorage.setItem("elms",SV.ms)}catch(e){}}if(Array.isArray(x._s))x._s.forEach(i=>SV.sn.add(M3(i)));if(x._a&&typeof x._a=="object")for(const e in x._a)if(LANDS.includes(e)&&!SV.adk[e]&&x._a[e]&&typeof x._a[e]=="object")SV.adk[e]=x._a[e].cnt?{els:x._a[e].els,cnt:M3c(x._a[e].cnt)}:M3c(x._a[e]);fixOrd();try{localStorage.setItem("eladk",JSON.stringify(SV.adk));localStorage.setItem("elord",JSON.stringify(SV.ord));localStorage.setItem("elfu",SV.fu?"1":"0")}catch(e){}saveSn()}saveXp(false)}}
-async function auth(mode){if(forkTrial||H.busy)return;const em=$("acm").value.trim(),pw=$("acp").value,ps=(($("acn")||{}).value||"").trim();H.em=em;if(!em||pw.length<6){H.msg=tr("E-mail et mot de passe (6 caractères min.) requis.");homeR();if(H.gate)loginGate();return}
+async function auth(mode){if(H.busy)return;const em=$("acm").value.trim(),pw=$("acp").value,ps=(($("acn")||{}).value||"").trim();H.em=em;if(!em||pw.length<6){H.msg=tr("E-mail et mot de passe (6 caractères min.) requis.");homeR();if(H.gate)loginGate();return}
  let go=false;H.busy=true;H.msg=tr("Connexion…");homeR();if(H.gate)loginGate();
  try{const j=mode=="up"?await sb("/auth/v1/signup",{method:"POST",body:JSON.stringify({email:em,password:pw,data:{pseudo:ps}})}):await sb("/auth/v1/token?grant_type=password",{method:"POST",body:JSON.stringify({email:em,password:pw})});
   if(!j.access_token)H.msg=tr("Compte créé. Confirme ton e-mail puis connecte-toi.");else{setSess(j,ps);loadedProfile=null;loadUnread();await pull();if(!G)restoreFight();else if(!G.over){checkpoint();if(!localError)try{localStorage.removeItem("elementia202:duel:guest")}catch(e){}};H.msg=tr("Connecté. Progression synchronisée.");if(mode=="up")go=true}}
@@ -2917,7 +2899,7 @@ function refreshSettings209(a){
  if($("ovb").contains(a))fightSettings209(true);
  else homeR()
 }
-function setTab(){if(forkTrial)return animationSettings207()+helpSettings209();return forkTrialSettings()+"<button class='g' data-a='back204'>← Écran de démarrage</button>"+animationSettings207()+"<div class='pn'><h3>"+tr("Nom du joueur")+"</h3><input id='pn' maxlength='16' value='"+esc((()=>{try{return localStorage.getItem("elpn")||""}catch(e){return""}})())+"' placeholder='"+esc(tr("Ton nom en partie"))+"'><p class='bt'><button data-a='nsave'>"+tr("Enregistrer")+"</button></p></div>"+accPanel()+helpSettings209()+"<div class='pn'><h3>"+tr("Progression")+"</h3>"+(H.reset?"<small>"+tr("Remettre le niveau à zéro ? Cette action est définitive.")+"</small><p class='bt'><button class='g' data-a='rno'>"+tr("Annuler")+"</button><button data-a='ryes'>"+tr("Réinitialiser")+"</button></p>":(dev202()?"<p class='bt'><button class='g' data-a='lv5'>"+nrgI()+" "+tr("Tout débloquer (test)")+"</button></p>":"")+"<p class='bt'><button class='g' data-a='rask'>"+tr("Réinitialiser la progression")+"</button></p>")+"</div>"}
+function setTab(){return rewindSettings()+"<button class='g' data-a='back204'>← Écran de démarrage</button>"+animationSettings207()+"<div class='pn'><h3>"+tr("Nom du joueur")+"</h3><input id='pn' maxlength='16' value='"+esc((()=>{try{return localStorage.getItem("elpn")||""}catch(e){return""}})())+"' placeholder='"+esc(tr("Ton nom en partie"))+"'><p class='bt'><button data-a='nsave'>"+tr("Enregistrer")+"</button></p></div>"+accPanel()+helpSettings209()+"<div class='pn'><h3>"+tr("Progression")+"</h3>"+(H.reset?"<small>"+tr("Remettre le niveau à zéro ? Cette action est définitive.")+"</small><p class='bt'><button class='g' data-a='rno'>"+tr("Annuler")+"</button><button data-a='ryes'>"+tr("Réinitialiser")+"</button></p>":(dev202()?"<p class='bt'><button class='g' data-a='lv5'>"+nrgI()+" "+tr("Tout débloquer (test)")+"</button></p>":"")+"<p class='bt'><button class='g' data-a='rask'>"+tr("Réinitialiser la progression")+"</button></p>")+"</div>"}
 function pauseMenu(){checkpoint();$("ov").className="";$("ovb").innerHTML="<h2>"+tr("Menu")+"</h2>"+syncLabel()+"<small>"+(localError?"Reprise locale indisponible.":G.mini?"Entraînement temporaire.":"Reprise sur cet appareil au dernier point de sauvegarde.")+"</small><p class='bt'><button data-a='resume'>"+tr("Reprendre")+"</button></p><p class='bt'><button class='g' data-a='fightSettings'>⚙ Paramètres</button></p><p class='bt'><button class='g' data-a='home'>"+tr("Menu principal")+"</button></p><p class='bt'><button class='g' data-a='regles2'>"+tr("Comment jouer")+"</button></p><p class='bt'><button class='g' data-a='quit'>"+tr("Abandonner")+"</button></p>";$("ov").style.display="flex"}
 function quitMenu(){$("ovb").innerHTML="<h2>"+tr("Abandonner ?")+"</h2><p>"+tr("La partie compte comme une défaite, sans XP.")+"</p><p class='bt'><button class='g' data-a='pause'>"+tr("Annuler")+"</button><button data-a='quit2'>"+tr("Abandonner")+"</button></p>"}
 const newP=(els,cnt)=>({hp:20,lifeStart:20,els,lands:[],landDone:false,deck:mkDeck(els,cnt),hand:[],board:[],disc:[],hsz:7});
@@ -3965,7 +3947,7 @@ function pickR(){const{F,al,n,c}=PK,sm=Object.values(al).reduce((a,b)=>a+b,0),mt
  $("ovb").innerHTML="<h2>"+tr("Choisis l’énergie à dépenser")+"</h2><p>"+tr("À payer : {0}",costTxt(PK.cost))+"</p>"+Object.keys(F).map(e=>"<div class='pk'><span class='pe'>"+EL[e][1]+"</span><small>"+tr(EL[e][0])+" ("+F[e]+")</small><button class='g' data-a='pkm' data-e='"+e+"'>−</button><b>"+(al[e]||0)+"</b><button class='g' data-a='pkp' data-e='"+e+"'>+</button></div>").join("")+(c&&c.mo&&sm==n?"<p>"+(mt?"→ <b>"+TYP[mt].em+" "+tr(moName(c.id,mt))+"</b>":"⚠️ "+tr("Deux éléments maximum, et l’un doit être majoritaire."))+"</p>":"")+"<p class='bt'><button data-a='pkok'"+(sm!=n||bad?" disabled":"")+">"+tr("Payer")+" ("+sm+"/"+n+")</button><button class='g' data-a='pkno'>"+tr("Annuler")+"</button></p>";$("ov").style.display="flex"}
 function act(v,a){
  if(v==='avvaOverview'){openAvvaOverview();return}
- if(v==="forkTest"){openForkTrial();return}
+ if(v==="rewindFork"){rewindFork();return}
  if(v==="villageGift"){learnVillageSpell(a.dataset.e);return}
  if(v==="mnode"&&villageStep(a.dataset.e,+a.dataset.i)){visitVillage(a.dataset.e);return}
  if(G?.busy&&["play","cast","land","fuse","end","atkph","atkend","pkok"].includes(v))return;
@@ -4260,7 +4242,6 @@ try{if(localStorage.getItem("eldv")=="2"){DK.forEach(d=>d.cnt=M3c(d.cnt));saveDk
 try{if(localStorage.getItem("eldv")=="3"){DK.forEach(d=>d.cnt=M3c(d.cnt));saveDk();for(const e in SV.adk){const v=SV.adk[e];if(v&&v.cnt)v.cnt=M3c(v.cnt);else SV.adk[e]=M3c(v)}SV.sn=new Set([...SV.sn].map(M3));localStorage.setItem("eladk",JSON.stringify(SV.adk));saveSn();localStorage.setItem("eldv","4")}}catch(e){}
 try{if(localStorage.getItem("eldv")=="4"){DK.forEach(d=>d.cnt=M3c(d.cnt));saveDk();for(const e in SV.adk){const v=SV.adk[e];if(v&&v.cnt)v.cnt=M3c(v.cnt);else SV.adk[e]=M3c(v)}const sn=[...SV.sn];if(sn.some(i=>/^c:\w+:2$|^dr:/.test(i))&&SV.ord.some(e=>elv(e)>=10))sn.push("n:drg");SV.sn=new Set(sn.map(M3s).filter(i=>i!="n:drg"||SV.ord.some(e=>elv(e)>=10)));localStorage.setItem("eladk",JSON.stringify(SV.adk));saveSn();localStorage.setItem("eldv","5")}}catch(e){}
 try{$("foot").insertBefore($("mid"),$("piles"))}catch(e){}
-if(forkTrial)seedForkTrial();
 loadUnread();if(fixOrd()){saveXp();saveSV()}restoreFight();showHome("map");
 SV.avatar=localRead("avatar")==="f"?"f":localRead("avatar")==="m"?"m":null;
 const title204=$("launch204"),play204=$("play204"),account204=$("account204"),pet204=$("pet204");
@@ -4356,7 +4337,7 @@ pet204.onclick=()=>{
   setTimeout(()=>el.remove(),850)
  }
 };
-if(!forkTrial)welcome204();
+welcome204();
 if(AC&&SV.ord.length)pull().then(()=>{if($("home").style.display==="flex")homeR();refresh204()}).catch(()=>{});
-addEventListener("pageshow",e=>{if(forkTrial)return;if(e.persisted&&!title204.open)welcome204();else syncAvvaSky()});
+addEventListener("pageshow",e=>{if(e.persisted&&!title204.open)welcome204();else syncAvvaSky()});
 </script></body></html>
