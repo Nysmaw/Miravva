@@ -2921,6 +2921,7 @@ const taunts=i=>G.p[i].board.filter(c=>c.ab=="pro"||c.tp);
 function legal(i,t){return t=="hero"}
 function risky(c){if(G.p[0].unb)return null;return G.p[1].board.filter(b=>canBlkA(b,c)).find(b=>dmg(b,c)>=c.h)}
 function wa(el,kf,o){return new Promise(res=>{let d=false;const f=()=>{if(!d){d=true;res()}};try{el.animate(kf,o).onfinish=f}catch(e){}setTimeout(f,(o.duration||0)+60)})}
+function firstStrike(c){return c.kw==="ini"||!!c.tini}
 async function creatureCombatFx(i,a,apply){
  const g=G,slow=g.intro&&!g.clash&&!guidanceOff(),hits=[];
  const D=ms=>Math.round(ms*(slow?1.65:SPD?.6:1));
@@ -2935,42 +2936,59 @@ async function creatureCombatFx(i,a,apply){
  try{apply((from,to,amount)=>{if(amount>0)hits.push({from,to,amount,lethal:to.h<=0})})}
  finally{resolving219.delete(g);g.kill=0}
  const compact=hits.length>2,charged=new Set();
+ const together=hits.length===2&&hits[0].from===hits[1].to&&hits[0].to===hits[1].from&&!firstStrike(a);
+ const rounds=together?[hits]:hits.map(hit=>[hit]);
+ const effects={"Petit élémentaire d’air":tornado,"Petit élémentaire de feu":flame,"Petit élémentaire d’eau":bubbles};
  board?.classList.add("cfx");
  clearTimeout(board?._cfx);
  try{
-  for(const {from,to,amount,lethal} of hits){
+  for(const round of rounds){
    if(G!==g)return;
-   const src=node(from),dst=node(to);
-   if(!src?.animate||!dst)continue;
-   const fx={"Petit élémentaire d’air":tornado,"Petit élémentaire de feu":flame,"Petit élémentaire d’eau":bubbles}[from.name];
-   if(fx&&!charged.has(from)){
+   const moves=round.map(hit=>({...hit,src:node(hit.from),dst:node(hit.to)}));
+   if(moves.some(m=>!m.src?.animate||!m.dst))continue;
+   await Promise.all(moves.map(({from,src,dst})=>{
+    const fx=effects[from.name];
+    if(!fx||charged.has(from))return;
     charged.add(from);
-    await fx(src,dst,D);
-    if(G!==g)return
-   }
-   const r=src.getBoundingClientRect(),t=dst.getBoundingClientRect();
-   const x=t.left-r.left+(t.width-r.width)/2,y=t.top-r.top+(t.height-r.height)/2;
-   const length=Math.hypot(x,y)||1,ux=x/length,uy=y/length;
-   // Stop at the near edge of the target so both faces remain visible.
-   const reach=Math.max(length*.38,length-.84*Math.min((r.width+t.width)/2/Math.abs(ux||.001),(r.height+t.height)/2/Math.abs(uy||.001)));
-   const pose=(d,k,angle)=>"translate("+ux*d+"px,"+uy*d+"px) scale("+k+") rotate("+angle+"deg)";
-   const tilt=ux*6+uy*3,contact=pose(reach,1.04,0),z=src.style.zIndex;
-   src.style.zIndex=45;
-   const duration=D((compact?185:270)+Math.min(85,length*.16));
-   let motion;
+    return fx(src,dst,D,together)
+   }));
+   if(G!==g)return;
+   // Measure both resting positions before either card starts to move.
+   const paths=moves.map(({src,dst})=>{
+    const r=src.getBoundingClientRect(),t=dst.getBoundingClientRect();
+    const x=t.left-r.left+(t.width-r.width)/2,y=t.top-r.top+(t.height-r.height)/2;
+    const length=Math.hypot(x,y)||1,ux=x/length,uy=y/length;
+    const edge=Math.min((r.width+t.width)/2/Math.abs(ux||.001),(r.height+t.height)/2/Math.abs(uy||.001));
+    const reach=together?Math.max(0,length-edge*.94)/2:Math.max(length*.38,length-edge*.84);
+    const pose=(d,k,angle)=>"translate("+ux*d+"px,"+uy*d+"px) scale("+k+") rotate("+angle+"deg)";
+    const tilt=ux*6+uy*3,contact=pose(reach,1.04,0);
+    return {src,t,length,reach,pose,tilt,contact,z:src.style.zIndex}
+   });
+   const duration=D((compact?185:270)+Math.min(85,paths[0].length*.16));
    try{
-    motion=src.animate([
-     {transform:"none"},
-     {offset:.4,transform:pose(-10,1.12,-tilt),filter:"drop-shadow(0 10px 7px #0008)",easing:"cubic-bezier(.58,0,.92,.57)"},
-     {transform:contact}
-    ],{duration,fill:"forwards"});
-    await Promise.race([motion.finished.catch(()=>{}),sleep(duration+80)]);
+    for(const path of paths){
+     const {src,pose,tilt,contact}=path;
+     src.style.zIndex=45;
+     path.motion=src.animate([
+      {transform:"none"},
+      {offset:.4,transform:pose(-10,1.12,-tilt),filter:"drop-shadow(0 10px 7px #0008)",easing:"cubic-bezier(.58,0,.92,.57)"},
+      {transform:contact}
+     ],{duration,fill:"forwards"})
+    }
+    await Promise.race([Promise.all(paths.map(p=>p.motion.finished.catch(()=>{}))),sleep(duration+80)]);
     if(G!==g)return;
-    impact(dst,lethal,false);
-    damageLabel(t,amount);
-    await wa(src,[{transform:contact},{offset:.22,transform:pose(reach*.85,1.01,tilt*.6)},{transform:"none"}],
-     {duration:Math.max(lethal?340:260,D(compact?215:310)),easing:"ease-out"});
-   }finally{motion?.cancel();src.style.zIndex=z}
+    const lethal=round.some(h=>h.lethal);
+    // One board impact. In a duel each recoil is part of the return motion.
+    impact(together?null:moves[0].dst,lethal,false);
+    moves.forEach(({dst,amount},j)=>damageLabel(together?dst.getBoundingClientRect():paths[j].t,amount));
+    await Promise.all(paths.map(({src,contact,pose,reach,tilt})=>wa(src,[
+     {transform:contact},
+     {offset:.22,transform:pose(together?reach*.7-6:reach*.85,1.01,tilt*.6),filter:together?"brightness(1.9)":"none"},
+     {transform:"none",filter:"none"}
+    ],{duration:Math.max(lethal?340:260,D(compact?215:310)),easing:"ease-out"})))
+   }finally{
+    for(const p of paths){p.motion?.cancel();p.src.style.zIndex=p.z}
+   }
   }
   if(slow)await sleep(550)
  }finally{
@@ -3216,7 +3234,7 @@ async function spellFx0(i,c,t){try{if(!SFX[c.id]||!document.body.animate)return;
   else if(id=="tmp"){foe.forEach((e,k)=>setTimeout(()=>{const d=rc(e);bolt(d.x+(Math.random()*40-20),0,d.x,d.y);shake(e,1.8,300);shake(bd,.8,200)},k*220));await sleep(foe.length*220+450)}
  }
  if(bd&&bd.classList)setTimeout(()=>bd.classList.remove("cfx"),400);if(G!==g)return}catch(e){}}
-function tornado(a,tg,D){return new Promise(res=>{try{const r1=a.getBoundingClientRect(),r2=tg.getBoundingClientRect(),w=66,h=92,x0=r1.x+r1.width/2-w/2,y0=r1.y+r1.height/2-h/2,dx=r2.x+r2.width/2-w/2-x0,dy=r2.y+r2.height/2-h/2-y0,t=document.createElement("div");t.className="tnd";t.style.left=x0+"px";t.style.top=y0+"px";let q="";for(let k=0;k<9;k++){const ww=64-k*6.2;q+="<i style='width:"+ww+"px;margin-left:"+(-ww/2)+"px;top:"+(k*9.5)+"px;animation-delay:-"+(k*.07)+"s'></i>"}t.innerHTML=q+"<b></b><b></b><b></b>";document.body.appendChild(t);const dur=D(720);t.animate([{transform:"translate(0,0) scale(.3)",opacity:0},{transform:"translate("+dx*.12+"px,"+dy*.12+"px) scale(1)",opacity:1,offset:.2},{transform:"translate("+(dx*.45+14)+"px,"+dy*.45+"px) scale(1.05) rotate(6deg)",offset:.5},{transform:"translate("+(dx*.8-12)+"px,"+dy*.8+"px) scale(1.15) rotate(-6deg)",opacity:1,offset:.82},{transform:"translate("+dx+"px,"+dy+"px) scale(1.5)",opacity:0}],{duration:dur,easing:"ease-in-out",fill:"forwards"});setTimeout(()=>{if(tg.animate)tg.animate([{transform:"none"},{transform:"rotate(-7deg) translateX(-4px)"},{transform:"rotate(6deg) translateX(4px)"},{transform:"none"}],{duration:300})},dur*.8);setTimeout(()=>{t.remove()},dur+40);setTimeout(res,dur*.62)}catch(e){res()}})}
+function tornado(a,tg,D,paired=false){return new Promise(res=>{try{const r1=a.getBoundingClientRect(),r2=tg.getBoundingClientRect(),w=66,h=92,x0=r1.x+r1.width/2-w/2,y0=r1.y+r1.height/2-h/2,dx=r2.x+r2.width/2-w/2-x0,dy=r2.y+r2.height/2-h/2-y0,t=document.createElement("div");t.className="tnd";t.style.left=x0+"px";t.style.top=y0+"px";let q="";for(let k=0;k<9;k++){const ww=64-k*6.2;q+="<i style='width:"+ww+"px;margin-left:"+(-ww/2)+"px;top:"+(k*9.5)+"px;animation-delay:-"+(k*.07)+"s'></i>"}t.innerHTML=q+"<b></b><b></b><b></b>";document.body.appendChild(t);const dur=D(720);t.animate([{transform:"translate(0,0) scale(.3)",opacity:0},{transform:"translate("+dx*.12+"px,"+dy*.12+"px) scale(1)",opacity:1,offset:.2},{transform:"translate("+(dx*.45+14)+"px,"+dy*.45+"px) scale(1.05) rotate(6deg)",offset:.5},{transform:"translate("+(dx*.8-12)+"px,"+dy*.8+"px) scale(1.15) rotate(-6deg)",opacity:1,offset:.82},{transform:"translate("+dx+"px,"+dy+"px) scale(1.5)",opacity:0}],{duration:dur,easing:"ease-in-out",fill:"forwards"});if(!paired)setTimeout(()=>{if(tg.animate)tg.animate([{transform:"none"},{transform:"rotate(-7deg) translateX(-4px)"},{transform:"rotate(6deg) translateX(4px)"},{transform:"none"}],{duration:300})},dur*.8);setTimeout(()=>{t.remove()},dur+40);setTimeout(res,dur*.62)}catch(e){res()}})}
 function fxGeo(a,tg){const r1=a.getBoundingClientRect(),r2=tg.getBoundingClientRect(),x0=r1.x+r1.width/2,y0=r1.y+r1.height/2;return{x0,y0,dx:r2.x+r2.width/2-x0,dy:r2.y+r2.height/2-y0}}
 function flame(a,tg,D){return new Promise(res=>{try{const{x0,y0,dx,dy}=fxGeo(a,tg),ang=Math.atan2(dy,dx)*180/Math.PI+90,dur=D(560),f=document.createElement("div");f.className="pfl";f.style.left=x0+"px";f.style.top=y0+"px";f.innerHTML="<i></i><i></i>";document.body.appendChild(f);f.animate([{transform:"translate(-50%,-50%) rotate("+ang+"deg) scale(.2)",opacity:0},{transform:"translate(-50%,-50%) rotate("+ang+"deg) scale(1)",opacity:1,offset:.25},{transform:"translate(calc(-50% + "+dx*.4+"px),calc(-50% + "+dy*.4+"px)) rotate("+ang+"deg) scale(1.05)",offset:.5},{transform:"translate(calc(-50% + "+dx+"px),calc(-50% + "+dy+"px)) rotate("+ang+"deg) scale(1.3)",opacity:1,offset:.9},{transform:"translate(calc(-50% + "+dx+"px),calc(-50% + "+dy+"px)) rotate("+ang+"deg) scale(2.2)",opacity:0}],{duration:dur,easing:"cubic-bezier(.5,0,.8,.6)",fill:"forwards"});
 for(let k=1;k<9;k++)setTimeout(()=>{const t=k/9,e=document.createElement("b");e.className="pem";const q=t<.25?0:(t-.25)/.65,ox=dx*(q<.5?q*.8:.4+(q-.5)*1.2),oy=dy*(q<.5?q*.8:.4+(q-.5)*1.2);e.style.left=(x0+ox+(Math.random()*14-7))+"px";e.style.top=(y0+oy+(Math.random()*14-7))+"px";document.body.appendChild(e);e.animate([{transform:"translate(-50%,-50%) scale(1)",opacity:1},{transform:"translate(-50%,calc(-50% - 14px)) scale(.2)",opacity:0}],{duration:D(420),fill:"forwards"});setTimeout(()=>e.remove(),D(460))},dur*k/9);
@@ -3233,7 +3251,7 @@ function aiBlocks(A){const en=G.p[1],pairs=A.map(a=>({a,bs:[]}));if(G.intro||G.b
 function bestDist(a,bs){const left={v:a.a},d=bs.map(()=>0),o=bs.map((b,j)=>j).sort((x,y)=>(bs[y].a+bs[y].h)-(bs[x].a+bs[x].h));for(const j of o){const bonus=dmg(a,bs[j])-a.a,need=Math.max(1,bs[j].h-bonus);if(left.v>=need){d[j]=need;left.v-=need}}if(left.v>0){const j=o.find(j=>d[j]<bs[j].h)??o[0];d[j]+=left.v}return d}
 function distUI(a,bs){return new Promise(res=>{const d=bestDist(a,bs);const draw=()=>{const sm=d.reduce((u,v)=>u+v,0);$("ov").className="dist";$("ovb").innerHTML="<h2>⚔️ "+tr("Répartis les dégâts")+"</h2><p>"+tr("{0} est bloqué par plusieurs créatures. Répartis ses {1} points de dégâts.",tr(a.name),a.a)+"</p>"+bs.map((b,j)=>"<div class='pk'><span class='pe'>"+ico(b)+"</span><small>"+tr(b.name)+" ("+b.h+" PV)</small><button class='g' data-dd='m"+j+"'>−</button><b>"+d[j]+"</b><button class='g' data-dd='p"+j+"'>+</button></div>").join("")+"<p class='bt'><button data-dd='ok'"+(sm!=a.a?" disabled":"")+">"+tr("Valider")+" ("+sm+"/"+a.a+")</button></p>";$("ov").style.display="flex"};
  const h=e=>{const t=e.target.closest&&e.target.closest("[data-dd]");if(!t)return;e.stopPropagation();const v=t.dataset.dd,sm=d.reduce((u,x)=>u+x,0);if(v=="ok"){if(sm!=a.a)return;document.removeEventListener("click",h,true);$("ov").style.display="none";$("ov").className="";res(d);return}const j=+v.slice(1);if(v[0]=="m"&&d[j]>0)d[j]--;else if(v[0]=="p"&&sm<a.a)d[j]++;draw()};document.addEventListener("click",h,true);draw()})}
-function attackMulti(i,a,bs,d,hit){a.can=false;if(i==0)G.atkd=true;const ai=a.kw=="ini"||a.tini,o=G.p[1-i];const heals=new Map();const alive=a.h>0;if(alive)bs.forEach((b,j)=>{const dl=d[j]>0?d[j]+(dmg(a,b)-a.a):0,h0=b.h,s0=b.sh;b.h-=dl;const dealt=h0-Math.max(0,b.h);onHit(a,b,dealt,heals);hit?.(a,b,h0-b.h);if(a.kw=="pie"&&!s0&&b.h<=0&&dl>h0)o.hp-=dl-h0;if(a.ab=="gel"&&dl>0&&b.h>0&&b.h<h0)b.fz=true});bs.forEach(b=>{if(!ai||b.h>0){const a0=a.h;const amount=dmg(b,a);a.h-=amount;onHit(b,a,a0-Math.max(0,a.h),heals);hit?.(b,a,a0-a.h)}});heals.forEach((n,c)=>lifeLink259(c,n));if(bs.some(b=>b.h<=0))G.kill=1;G.msg=tr("{0} ⚔ {1}",tr(a.name),bs.map((b,j)=>tr(b.name)+" ("+d[j]+")").join(", "));cleanup()}
+function attackMulti(i,a,bs,d,hit){a.can=false;if(i==0)G.atkd=true;const ai=firstStrike(a),o=G.p[1-i];const heals=new Map();const alive=a.h>0;if(alive)bs.forEach((b,j)=>{const dl=d[j]>0?d[j]+(dmg(a,b)-a.a):0,h0=b.h,s0=b.sh;b.h-=dl;const dealt=h0-Math.max(0,b.h);onHit(a,b,dealt,heals);hit?.(a,b,h0-b.h);if(a.kw=="pie"&&!s0&&b.h<=0&&dl>h0)o.hp-=dl-h0;if(a.ab=="gel"&&dl>0&&b.h>0&&b.h<h0)b.fz=true});bs.forEach(b=>{if(!ai||b.h>0){const a0=a.h;const amount=dmg(b,a);a.h-=amount;onHit(b,a,a0-Math.max(0,a.h),heals);hit?.(b,a,a0-a.h)}});heals.forEach((n,c)=>lifeLink259(c,n));if(bs.some(b=>b.h<=0))G.kill=1;G.msg=tr("{0} ⚔ {1}",tr(a.name),bs.map((b,j)=>tr(b.name)+" ("+d[j]+")").join(", "));cleanup()}
 async function resolveCombat(i,pairs){const g=G;G.busy=true;try{for(const pr of pairs){if(G!==g||g.over)return;const a=pr.a,me=G.p[i],o=G.p[1-i];if(!me.board.includes(a)||a.h<=0)continue;const bs=(pr.bs||[]).filter(b=>o.board.includes(b)&&b.h>0);
  if(bs.length>1){const d=i==0?await distUI(a,bs):bestDist(a,bs);if(G!==g||g.over)return;await combatFx(i,a,bs[0],hit=>{attackMulti(i,a,bs,d,hit);G.msg=tr("{0} bloquent !",bs.map(b=>tr(b.name)).join(" + "))+" "+G.msg})}
  else await combatFx(i,a,bs[0]||"hero",hit=>{attack(i,a,bs[0]||"hero",hit);if(bs[0])G.msg=tr("{0} bloque ! {1}",tr(bs[0].name),G.msg)});if(G!==g)return;r();await sleepA(750)}}finally{if(G===g){G.busy=false;G.show=null;G.fxd=null;r()}}}
@@ -3255,7 +3273,7 @@ function onHit(src,tgt,dl,heals){
  if(src.kw==="vdv")heals.set(src,(heals.get(src)||0)+dl);
  if(src.ab=="tox"&&tgt.h>0)tgt.h=0
 }
-function attack(i,c,t,hit){c.can=false;if(i==0)G.atkd=true;const o=G.p[1-i];if(t=="hero"){const dealt=Math.min(o.hp,c.a);o.hp-=c.a;lifeLink259(c,dealt);G.msg=tr(i?"{0} frappe ton héros : −{1} PV.":"{0} frappe le héros adverse : −{1} PV.",tr(c.name),c.a)}else{const d1=dmg(c,t),d2=dmg(t,c),h0=t.h,s0=t.sh,c0=c.h,ci=c.kw=="ini"||c.tini,ti=false;if(ci&&!ti){t.h-=d1;if(t.h>0)c.h-=d2}else if(ti&&!ci){c.h-=d2;if(c.h>0)t.h-=d1}else{t.h-=d1;c.h-=d2}const dealt=h0-t.h,returned=c0-c.h;const heals=new Map();onHit(c,t,Math.min(h0,dealt),heals);onHit(t,c,Math.min(c0,returned),heals);hit?.(c,t,dealt);hit?.(t,c,returned);heals.forEach((n,src)=>lifeLink259(src,n));if(c.kw=="pie"&&!s0&&t.h<=0&&d1>h0)o.hp-=d1-h0;if(G.intro&&!G.clash){G.firstDefence=!!i;G.clash=[[c0,c.h],[h0,t.h]];if(i)G.clash.reverse()}if(t.h<=0)G.kill=1;if(c.ab=="gel"&&t.h>0&&t.h<h0)t.fz=true;G.msg=tr("{0} ⚔ {1} ({2} dégâts{3}).",tr(c.name),tr(t.name),d1,d1>c.a?tr(", avantage élémentaire"):"")}cleanup()}
+function attack(i,c,t,hit){c.can=false;if(i==0)G.atkd=true;const o=G.p[1-i];if(t=="hero"){const dealt=Math.min(o.hp,c.a);o.hp-=c.a;lifeLink259(c,dealt);G.msg=tr(i?"{0} frappe ton héros : −{1} PV.":"{0} frappe le héros adverse : −{1} PV.",tr(c.name),c.a)}else{const d1=dmg(c,t),d2=dmg(t,c),h0=t.h,s0=t.sh,c0=c.h,ci=firstStrike(c),ti=false;if(ci&&!ti){t.h-=d1;if(t.h>0)c.h-=d2}else if(ti&&!ci){c.h-=d2;if(c.h>0)t.h-=d1}else{t.h-=d1;c.h-=d2}const dealt=h0-t.h,returned=c0-c.h;const heals=new Map();onHit(c,t,Math.min(h0,dealt),heals);onHit(t,c,Math.min(c0,returned),heals);hit?.(c,t,dealt);hit?.(t,c,returned);heals.forEach((n,src)=>lifeLink259(src,n));if(c.kw=="pie"&&!s0&&t.h<=0&&d1>h0)o.hp-=d1-h0;if(G.intro&&!G.clash){G.firstDefence=!!i;G.clash=[[c0,c.h],[h0,t.h]];if(i)G.clash.reverse()}if(t.h<=0)G.kill=1;if(c.ab=="gel"&&t.h>0&&t.h<h0)t.fz=true;G.msg=tr("{0} ⚔ {1} ({2} dégâts{3}).",tr(c.name),tr(t.name),d1,d1>c.a?tr(", avantage élémentaire"):"")}cleanup()}
 function fxR(){if(!G)return;const R=G.ret;G.ret=null;if(R){const el=document.querySelector('[data-k="'+R.k+'"]');if(R.tf!=="none"&&el&&el.animate){el.style.zIndex=40;el.animate([{transform:R.tf},{transform:"none"}],{duration:Math.round(420*(SPD?.6:1)),easing:"cubic-bezier(.45,.05,.35,1)"}).onfinish=()=>{el.style.zIndex=""}}present219(G,el)}}
 function cleanup(){for(let i=0;i<2;i++){const p=G.p[i];p.board=p.board.filter(c=>{if(c.h>0)return true;if(c.ab=="mag")G.p[1-i].hp-=3;{const el=document.querySelector&&document.querySelector('[data-k="'+(i?"e":"b")+c.id+'"]');(G.gh=G.gh||[]).push({i,c,el:el&&el.cloneNode?el.cloneNode(true):null,rc:el&&el.getBoundingClientRect?el.getBoundingClientRect():null})}(c.src||[]).forEach(z=>p.disc.push(z));return false})}check()}
 // Réserver la place du titre même avec un nom long ou un écran bas.
