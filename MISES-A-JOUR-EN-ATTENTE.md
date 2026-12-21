@@ -1,6 +1,6 @@
 # Miravva — Mises à jour en attente
 
-Aucune modification en attente dans ce lot.
+- [ ] Petit élémentaire de glace — silhouette B, teinte turquoise et glacier de la proposition A.
 
 ## Alpha 0.5.2 · Build 267
 
