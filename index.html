@@ -871,6 +871,7 @@ html:not(.dvoff) .atlas209:not(.air) .scene209:after{content:"";position:absolut
  #adv.arrival213{--w:min(100vw,57dvh)}
  .arrival213 .paper209{bottom:calc(84px + env(safe-area-inset-bottom,0px) - var(--w)*.2)}
 }
+.air .scene209.versFusion{background-image:url(art/brisevent-vers-fusion.webp)}
 .air .scene209{bottom:47%;background:url(art/brisevent-descente.webp) center top/100% 101.5% no-repeat;filter:none}
 .atlas209:not(.air):not(.eau) .scene209:before{content:"";position:absolute;inset:0 0 auto;height:20.96354%;background:url(art/carrefours.webp) var(--fork-x,0%) top/300% 100% no-repeat;--blend:linear-gradient(#000 78%,transparent);mask-image:var(--blend);-webkit-mask-image:var(--blend);pointer-events:none}
 .eau .scene209{background:url(art/port-ecume-carrefour.webp) center/100% 100% no-repeat}
@@ -2419,10 +2420,11 @@ function atlas209(e,d,dialog){
  const approaching=later&&d<4;
  const villageName=approaching?"":"<div class='place209' style='top:"+(air?95:village||prospector?94:91)+"%'>"+VIL[e]+"</div>";
  const where=upper?"<div class='place209' style='top:96%'>Chapitre 3</div>":villageName;
- const landscape=approaching?"":"<div class='scene209'></div>"+(air?"<div class='isles211'>"+airVillage211()+"</div>":"");
+ const versFusion=air&&SV.ord[1]===e;
+ const landscape=approaching?"":"<div class='scene209"+(versFusion?" versFusion":"")+"'></div>"+(air?"<div class='isles211'>"+airVillage211()+"</div>":"");
  const extension=later?"<div class='approachRoad' aria-hidden='true'></div>":"";
  const sign263=(x,y,label,action)=>"<"+(fork?"button data-a='"+action+"'":"span")+" class='sign263' style='left:"+x+"%;top:"+y+"%'>"+label+"</"+(fork?"button":"span")+">";
- const directions=(fork||locked)?sign263(23,air?9:6,"↖ Chapitre 3","fk3")+sign263(77,air?19:6,air?"Terre ferme ↘":"Autre élément ↗","fkn"):"";
+ const directions=versFusion&&!upper&&d===8?sign263(53,10,"↖ Région "+fusionTitle(),""):(fork||locked)?sign263(23,air?9:6,"↖ Chapitre 3","fk3")+sign263(77,air?19:6,air?"Terre ferme ↘":"Autre élément ↗","fkn"):"";
  const previous=upper?"<div class='paper209 past262"+(later?" withApproach":"")+"'>"+landscape+extension+villageName+earlier+"</div>":"";
  const extra=(SV.ord.length>=2&&!SV.fu&&d>=9?"<button data-a='fus'>Apprendre la fusion</button>":"")+
   (d===10&&forkOk(e)?"<button data-a='npick'>Carrefour</button>":"");

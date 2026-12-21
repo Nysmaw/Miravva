@@ -1,6 +1,8 @@
 # Miravva — Mises à jour en attente
 
-Aucune modification en attente dans ce lot.
+## En attente · Régions de fusion
+
+- [ ] Air choisi en deuxième position — à la fin du chapitre 2, un seul pont mène à la région de fusion. Après l’Eau, entrer directement au village de la Glace. Après le Feu ou la Terre, rejoindre respectivement la Foudre ou le Sable. Conserver le carrefour de Brisevent quand l’Air est le premier choix.
 
 ## Alpha 0.4.0 · Build 264 — Design général
 
