@@ -2874,7 +2874,8 @@ async function place230(i,ix){
  const box=hand?.getBoundingClientRect(),busy=g.busy;
  const m=morphC(c,t,al),key=(i?"e":"b")+m.id;
  const find=()=>row.querySelector('[data-k="'+key+'"]');
- const stage=arrivalFace255(i,m);
+ const neutral=c.id==="pel";
+ const stage=neutral?cardH(mini(c),key,"",boardCost252(costOf(c))):arrivalFace255(i,m);
  g.busy=true;
  const active=()=>G===g&&!g.over&&p.hand[ix]===c;
  try{
@@ -2889,9 +2890,14 @@ async function place230(i,ix){
   try{
    await charge230(i,find,receipt);
    if(active()&&motion204()&&receipt.spent.length){
-    // Let the energy finish its orbit and flash on the same board face.
-    const {pure,orbit,lapMs}=manaTiming236(receipt.spent.length-1,receipt.spent);
-    await sleep(pure?1140:orbit+lapMs+320)
+    if(neutral){
+     const face=arrivalFace255(i,m);
+     await reveal230(i,find(),face,receipt.els);
+     if(active())g.stage230.stage=face
+    }else{
+     const {pure,orbit,lapMs}=manaTiming236(receipt.spent.length-1,receipt.spent);
+     await sleep(pure?1140:orbit+lapMs+320)
+    }
    }
   }catch(err){console.warn("Animation de la créature",err)}
   if(!active())return false;
