@@ -380,7 +380,7 @@ body.rvl #msg{opacity:0!important}
 .c.atkE{transform:translateY(12px)!important;box-shadow:0 0 0 3px #ff4a5e,0 0 18px #ff4a5eaa!important;z-index:2}
 .c.blk,.c.blkE{box-shadow:0 0 0 3px #4ab0ff,0 0 16px #4ab0ffaa!important}
 .cbad{position:absolute;top:-9px;right:-6px;z-index:5;background:#2a190c;color:#fff;border:1.5px solid #ffd54a;border-radius:10px;padding:0 5px;font:800 11px/1.5 system-ui;white-space:nowrap;box-shadow:0 1px 3px #000a}
-#foot.mul #piles,#foot.mul #ph{display:none}#foot.mul #mid{flex:1}#foot.mul #side{flex:1;justify-content:center}#foot.mul #side button{max-width:none;flex:1;font-size:14px;padding:10px}
+#foot.mul #piles,#foot.mul #ph{display:none}#foot.mul #mid{flex:1}#foot.mul #side{flex:1;justify-content:center}
 #msg{top:calc(64px + env(safe-area-inset-top,0px))!important;transform:translateX(-50%)!important;font-size:13px;padding:6px 12px!important}
 #eh .mn{margin-right:2px;position:static;transform:none;width:auto;height:auto;border-radius:8px;box-shadow:none;display:inline-flex}
 #eh>span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -923,9 +923,10 @@ html:not(.dvoff) .sails210{animation:millTurn var(--turn) linear infinite;transf
 html:not(.dvoff) #eh.hit .face210{animation:recoil210 .48s ease-out}
 @keyframes recoil210{20%{transform:translate(-50%,-56%) scale(.82) rotate(-8deg);filter:sepia(1) saturate(7) hue-rotate(-45deg) brightness(1.7)}55%{transform:translate(-50%,-48%) scale(1.08)}}
 #foot.mul #mid,#foot.mul #side{min-width:0}
-#foot.mul #side:has([data-a="dgo"],[data-a="bok"]){gap:8px;align-items:stretch}
-#foot.mul #side:has([data-a="dgo"],[data-a="bok"]) button{flex:1 1 0;min-width:0;min-height:44px;padding:7px 5px;font-size:clamp(13px,3.8vw,16px);line-height:1.2;overflow-wrap:anywhere}
-@media(max-width:440px){#foot #side:has([data-a="keep"]){flex-direction:column;gap:1px}#foot #side:has([data-a="keep"]) button{padding:3px 6px;min-height:25px}#eh .meter i,#ph .meter i{display:none}}
+#foot.mul #side{gap:8px;align-items:stretch}
+#foot.mul #side button{max-width:none;flex:1 1 0;min-width:0;min-height:44px;padding:7px 5px;font-size:clamp(13px,3.8vw,16px);line-height:1.2;overflow-wrap:anywhere}
+#foot.mul #side button[data-a="mull"]{text-wrap:balance}
+@media(max-width:440px){#eh .meter i,#ph .meter i{display:none}}
 @media(max-width:360px){#foot,#eh{gap:2px}#foot #side button{max-width:80px;padding:4px;font-size:11px}#ph .meter,#eh .meter{font-size:10px}}
 
  .c .bx,.zc .ztx{position:relative}
