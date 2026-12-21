@@ -751,11 +751,14 @@ body:has(#pv[style*="block"],#ov[style*="flex"],#home[style*="flex"]) .tip203{di
 #scene204,#land204{position:absolute;inset:0;overflow:hidden}
 #land204{background:#e8c78b url(art/accueil-212.webp) center 52%/cover no-repeat;filter:saturate(.76) sepia(.13)}
 #scene204{--foot:82%;--size:24dvh;--wide:min(82vw,41dvh);--top:9%}
-/* Le paysage reste visible entre les lettres et les symboles. */
-#word212{position:absolute;left:50%;transform:translateX(-50%);top:max(1dvh,var(--safeT));width:min(85vw,38dvh);aspect-ratio:1.72;overflow:hidden;pointer-events:none;
- -webkit-mask-image:linear-gradient(to right,transparent,#000 6% 94%,transparent);mask-image:linear-gradient(to right,transparent,#000 6% 94%,transparent)}
-#word212 img,#word212 canvas{display:block;position:absolute;width:135%;height:auto;max-width:none;left:-17.5%;top:-23%;
- -webkit-mask-image:linear-gradient(transparent 15%,#000 19% 75%,transparent 79%);mask-image:linear-gradient(transparent 15%,#000 19% 75%,transparent 79%)}
+/* Le fond et le film partagent le même cadrage. Les commandes restent natives. */
+#avvaView{position:absolute;inset:0;margin:auto;width:min(100%,55dvh);height:100%;pointer-events:none;
+ background:#edcf94 url(art/accueil-212.webp) center/100% 100% no-repeat}
+#avvaSky{position:absolute;left:0;top:var(--safeT);width:100%;height:calc(59.21% - var(--safeT));object-fit:fill;
+ background:url(art/avva-10.webp) center/100% 100% no-repeat;
+ -webkit-mask-image:linear-gradient(black 98%,transparent);mask-image:linear-gradient(black 98%,transparent)}
+#land204{filter:blur(14px) brightness(.66);transform:scale(1.09)}
+@media(min-aspect-ratio:11/20){#avvaView{box-shadow:0 0 30px #331e0c88}}
 #party212{position:absolute;height:var(--size);width:var(--size);left:50%;top:min(var(--foot),calc(100% - var(--safeB) - max(94px,15dvh)));transform:translate(-54%,-100%);filter:drop-shadow(0 3px 2px #53290199)}
 #walker212{height:100%;width:70%;object-fit:contain;object-position:bottom right}
 #launch204 button{cursor:pointer;touch-action:manipulation;color:#391907;font-family:Georgia,serif;padding:0;border:none;box-shadow:none;margin:0}
@@ -770,6 +773,7 @@ body:has(#pv[style*="block"],#ov[style*="flex"],#home[style*="flex"]) .tip203{di
 #launch204 #account204{min-height:44px;background:transparent;text-underline-offset:4px;text-decoration:underline;text-decoration-thickness:1px;font-size:clamp(15px,min(4.6vw,2.4dvh),23px);text-shadow:0 1px #ffeac1}
 #launch204 small{position:absolute;bottom:calc(3px + var(--safeB));left:6px;font:10px system-ui;color:#764625;pointer-events:none}
 #launch204.leaving204{pointer-events:none;animation:open212 .4s ease-in both}
+#scene204 #party212{--size:min(24dvh,53vw);--foot:82%}
 @keyframes open212{to{opacity:0}}
 @keyframes float212{to{transform:translateY(-7%);filter:drop-shadow(0 0 12px #ffb528)}}
 @media(min-aspect-ratio: 11/20) and (max-aspect-ratio: 7/10){#land204{background-size:100% 100%}}
@@ -1121,6 +1125,7 @@ html:not(.dvoff) #eh.hit .face210{animation:recoil210 .48s ease-out}
 :is(#ov,#pv,#tu,#rwk) .zc.paper219 .cost{top:6cqw;left:6cqw;font-size:7cqw}
 :is(#ov,#pv,#tu,#rwk) .zc.paper219 .cost:has(> :nth-child(2))+.zn{padding-left:29cqw}
 :is(#ov,#pv,#tu,#rwk) .zc.paper219 .cost:has(> :nth-child(3))+.zn{padding-left:37cqw}
+.full213 .mana213 .amount252{display:grid;place-items:center;width:12cqw;aspect-ratio:1;border-radius:50%;background:#664523;border:.7cqw solid #edc77a;color:white;font:700 8cqw/1 Georgia,serif}
 .paper219 .cost .amount252{
  display:inline-grid!important;place-items:center;width:1.55em;height:1.55em;
  border-radius:50%;background:var(--edge);color:white;letter-spacing:0;text-shadow:none}
@@ -1129,10 +1134,10 @@ html:not(.dvoff) #eh.hit .face210{animation:recoil210 .48s ease-out}
 :is(#pb,#eb,#hand,.gc) .c.paper219 .hd .cost:has(> :nth-child(4)),
 :is(#ov,#pv,#tu,#rwk) .zc.paper219 .cost:has(> :nth-child(4)){font-size:6cqw}
 /* Les chiffres encadrent le bas de la carte, sans recouvrir son texte. */
-:is(#pb,#eb,#hand,.gc) .c.paper219:has(.stats237) .bx,.c.paper219:has(.stats237) .bx{
- padding:2cqw 3cqw 7cqw;min-height:28cqw;margin-bottom:12cqw;font:700 8cqw/1.1 Georgia,serif}
+:is(#pb,#eb,#hand,.gc) .c.paper219:not(.nt):has(.stats237) .bx,.c.paper219:not(.nt):has(.stats237) .bx{
+ padding:2cqw 3cqw 11cqw;min-height:36cqw;margin-bottom:4cqw;font:700 8cqw/1.1 Georgia,serif}
 :is(#pb,#eb,#hand,.gc) .c.paper219.nt:has(.stats237) .ty,.c.paper219.nt:has(.stats237) .ty{margin-bottom:22cqw}
-:is(#ov,#pv,#tu,#rwk) .zc.paper219:has(.stats237) .ztx{margin-bottom:12cqw;padding-bottom:7cqw}
+:is(#ov,#pv,#tu,#rwk) .zc.paper219:not(.fa):has(.stats237) .ztx{min-height:46cqw;margin-bottom:4cqw;padding-bottom:11cqw}
 :is(#ov,#pv,#tu,#rwk) .zc.paper219:has(.stats237):not(:has(.ztx)) .zty{margin-bottom:21cqw}
 :is(.c,.zc) :is(.stats237,.full213) .disc213:not(.mana213){bottom:1cqw;width:19%;font-size:13cqw;border-width:1cqw}
 :is(.c,.zc) :is(.stats237,.full213) .disc213.double237:not(.mana213){font-size:10cqw}
@@ -1158,7 +1163,7 @@ html:not(.dvoff) #eh.hit .face210{animation:recoil210 .48s ease-out}
 .lstack .edg.t{filter:none;background:none}
 .lstack .edg.t::before{content:"";position:absolute;inset:0;border-radius:inherit;background:color-mix(in srgb,var(--c) 70%,#000);filter:grayscale(.8) brightness(.6)}
 </style></head><body><div id="amb1" class="amb"></div><div id="amb0" class="amb"></div>
-<div id="vr" style="position:fixed;left:4px;bottom:1px;font-size:8px;color:#8a93a5;z-index:1;pointer-events:none">v259</div><div id="top"><button class="g" data-a="pause" id="mb"></button><div id="xp"></div></div>
+<div id="vr" style="position:fixed;left:4px;bottom:1px;font-size:8px;color:#8a93a5;z-index:1;pointer-events:none">v260</div><div id="top"><button class="g" data-a="pause" id="mb"></button><div id="xp"></div></div>
 <div id="eh" class="hero" data-k="eh"></div>
 <div id="board"><div id="el" class="ln"></div>
 <div id="eb" class="row"></div>
@@ -1174,7 +1179,9 @@ html:not(.dvoff) #eh.hit .face210{animation:recoil210 .48s ease-out}
 <dialog id="launch204" aria-label="Miravva">
  <div id="scene204" tabindex="-1" autofocus style="outline:none">
   <div id="land204" aria-hidden="true"></div>
-  <div id="word212"><img src="art/miravva-214.webp" alt="Miravva" fetchpriority="high"></div>
+  <div id="avvaView" aria-hidden="true">
+   <video id="avvaSky" poster="art/avva-10.webp" muted loop playsinline preload="none" disablepictureinpicture></video>
+  </div>
   <div id="party212">
    <img id="walker212" alt="">
    <button id="pet204" aria-label="Saluer le petit élémentaire de feu"></button>
@@ -1183,7 +1190,7 @@ html:not(.dvoff) #eh.hit .face210{animation:recoil210 .48s ease-out}
    <button id="play204">Jouer</button>
    <button id="account204">Retrouver ma progression</button>
   </div>
-  <small>v259</small>
+  <small>v260</small>
  </div>
 </dialog>
 <script>
@@ -2874,7 +2881,8 @@ async function place230(i,ix){
  const box=hand?.getBoundingClientRect(),busy=g.busy;
  const m=morphC(c,t,al),key=(i?"e":"b")+m.id;
  const find=()=>row.querySelector('[data-k="'+key+'"]');
- const stage=arrivalFace255(i,m);
+ // Use the hand face until the energy reaches this neutral creature.
+ const stage=cardH(mini(c),key,"",boardCost252(costOf(c)));
  g.busy=true;
  const active=()=>G===g&&!g.over&&p.hand[ix]===c;
  try{
@@ -2889,9 +2897,9 @@ async function place230(i,ix){
   try{
    await charge230(i,find,receipt);
    if(active()&&motion204()&&receipt.spent.length){
-    // Let the energy finish its orbit and flash on the same board face.
-    const {pure,orbit,lapMs}=manaTiming236(receipt.spent.length-1,receipt.spent);
-    await sleep(pure?1140:orbit+lapMs+320)
+    const face=arrivalFace255(i,m);
+    await reveal230(i,find(),face,receipt.els);
+    if(active())g.stage230.stage=face
    }
   }catch(err){console.warn("Animation de la créature",err)}
   if(!active())return false;
@@ -3019,7 +3027,7 @@ function cleanup(){for(let i=0;i<2;i++){const p=G.p[i];p.board=p.board.filter(c=
 function rewardFace(c){
  const cost=c.tyc?fmCost(c.cid):"";
  const face=zoom(null,false,{...c,tyd:null},true);
- return cost&&!pel213(c)&&!face.includes("class='cost'")?face.replace("<span class='zn'>","<b class='cost'>"+cost+"</b><span class='zn'>"):face
+ return cost&&!elementalFace213(c)&&!face.includes("class='cost'")?face.replace("<span class='zn'>","<b class='cost'>"+cost+"</b><span class='zn'>"):face
 }
 // Dos commun aux pioches, à la main adverse, aux récompenses et à la Bibliothèque.
 const MIR_BACK='<span class="mirBack"><img src="art/dos-mir-gravure.webp" alt="MIR" draggable="false"></span>';
@@ -3192,7 +3200,8 @@ function spiritFace(c){
  return c.a!=null&&!c.neu&&!c.fus&&!c.sp&&!c.land&&!!ART[slug(c.name)]&&
   (c.src?.[0]?.cid==="n:pes"||Object.keys(TYP).some(t=>moName("pes",t)===c.name))
 }
-function pel213(c){
+function elementalFace213(c){
+ if(c.neu&&c.a!=null&&!c.sp&&slug(c.name)==="elementaire")return "neutre";
  return c.a!=null&&!c.sp&&!c.land&&({'petit-elementaire-de-feu':'feu','petit-elementaire-d-air':'air','petit-elementaire-d-eau':'eau','petit-elementaire-de-terre':'terre'})[slug(c.name)]
 }
 function stat237(c,attack){
@@ -3208,12 +3217,13 @@ function creatureType(c,els){
  return tr(kind)+(element?" — "+tr(element):c.neu?" — "+tr("Neutre"):"")
 }
 function face213(c,e,txt,spirit=false){
- const type=spirit&&c.els?.length>1?CB[key(...c.els)]:EL[e];
+ const neutral=e==="neutre";
+ const type=neutral?["Neutre"]:spirit&&c.els?.length>1?CB[key(...c.els)]:EL[e];
  const fire=!spirit&&e==='feu',src=fire?'feu213.webp':ART[slug(c.name)];
  const label=esc(c.name+' · Créature — '+type[0]+' · Attaque '+c.a+' · PV '+c.h);
- const mana=boardCost252(c.pc||Object.fromEntries((c.els||[e]).map(el=>[el,1])));
+ const mana=neutral?boardCost252(costOf(c.cost!=null?c:cardById("n:ele"))):boardCost252(c.pc||Object.fromEntries((c.els||[e]).map(el=>[el,1])));
  let body=fire?"<div class='foot213'></div>":"<img class='pic213' alt='' src='art/"+src+"'><div class='shade213'></div><div class='mana213'>"+mana+"</div><div class='title213'>"+esc(c.name)+"</div>";
- body+=stat237(c,true)+"<div class='kind213'>"+creatureType(c,c.els||[e])+"</div>"+stat237(c,false)
+ body+=stat237(c,true)+"<div class='kind213'>"+creatureType(c,neutral?[]:c.els||[e])+"</div>"+stat237(c,false)
  if(txt)body+="<div class='note213'>"+markedText([e],txt.replace(/^(<br>)+/,""))+"</div>";
  return "<div class='full213' role='img' aria-label='"+label+"' style='background-image:url(art/"+src+");"+(fire?"background-size:100% 100%":"")+"'>"+body+"</div>"
 }
@@ -3248,7 +3258,7 @@ function cardH(c,k,cls,cost){let fx="",fl="";
  if(c.id!=null&&c.a!=null){if(c.lh!=null&&c.h<c.lh){fx+=" hit";fl="<span class='fl'>-"+(c.lh-c.h)+"</span>"}else if(c.lh!=null&&c.h>c.lh){fx+=" heal";fl="<span class='fl g'>+"+(c.h-c.lh)+"</span>"}if(c.fx)fx+=" "+c.fx;c.lh=c.h;c.fx=null}
  const r=rarOf(c),f=ART[slug(c.name)],dm=c.mh&&c.h<c.mh,els=c.els||[],hy=els.length>1;
  const ty=r>=4&&!c.land?(c.sp?"Rituel légendaire":"Créature légendaire"):c.land?"Énergie":c.sp?spellType238(c,hy):c.fus?"Fusion":(hy?"Hybride":"Créature");
- const board=c.a!=null&&!c.sp&&!c.land&&/^[be]\d+$/.test(k);
+ const board=!c.neu&&c.a!=null&&!c.sp&&!c.land&&/^[be]\d+$/.test(k);
  if(board){
   const source=c.src?.[0];
   const form=source?.mo&&c.ty?"fm:"+source.id+":"+c.ty:null;
@@ -3256,7 +3266,7 @@ function cardH(c,k,cls,cost){let fx="",fl="";
  }
  const txt=c.sp?tr(c.sx||""):c.land?"":c.mo?tr(c.sx||""):[c.kw,c.ab,c.dg,c.tini&&"ini"].map(code=>ability237(c,code,board)).filter(Boolean).map(x=>tr(x)).join(" · ");
  const spirit=board&&spiritFace(c);
- const pel=pel213(c),noText=!c.land&&!c.sp&&!String(txt).trim();
+ const pel=elementalFace213(c),noText=!c.land&&!c.sp&&!String(txt).trim();
  if(spirit)cls+=" pel213 spirit247";else if(pel)cls+=" pel213";else if(!c.land)cls+=paperClass223(c,els,noText&&!(board&&(c.ab||c.kw||c.dg)));
  return"<div class='c "+cls+fx+(c.land?" en"+(dblSt(els)?" dbl":""):"")+(noText?" nt":"")+" r"+r+(c.land?" e227-"+els.slice().sort().join("-"):"")+"' data-k='"+k+"' style='--c:"+(c.land&&els.length==1&&els[0]=="feu"?"#e0281c":col(c))+";--r:"+RC[r]+";--d:"+(c.d||0)+"s"+(c.land?dblSt(els):"")+"'>" + (pel||spirit?face213(c,pel||els[0],txt,!!spirit)+(c.fz?"<span class='ab'>❄️</span>":""):"<div class='hd'>"+(cost?"<b class='cost'>"+cost+"</b>":"")+"<span class='n'>"+(tr(c.name).length>16?"<i class='sm'>"+tr(c.name)+"</i>":tr(c.name))+"</span></div>"+(c.fz?"<span class='ab'>❄️</span>":"")+
  "<div class='art'>"+(c.land?enSym(c.els&&c.els.length?c.els:[c.el],cls.startsWith("ld ")):"<i>"+ico(c)+"</i>")+(f?"<img class='im' src='art/"+f+"'"+(ARTP[f]?" style='object-position:"+ARTP[f]+"'":"")+" alt=''>":"")+"</div><div class='ty'>"+(!c.land&&!c.sp?creatureType(c,els):(c.neu?c.ic:elIc(els))+" "+tr(ty))+"</div><div class='bx'>"+(c.land?"":markedText(c.neu?[]:els.length?els:[c.el],txt))+"</div>"+
@@ -3286,7 +3296,7 @@ function zoom(k,pv,obj,asHtml){const c=obj||detail(k);if(!c)return;if(!pv&&!asHt
   if(pv){$("pv").innerHTML=face;$("pv").style.display="block";return}
   $("ov").className="";$("ovb").innerHTML=face+"<p class='bt'><button data-a='zclose'>"+tr("Fermer")+"</button></p>";$("ov").style.display="flex";return
  }
- let h0="<div class='zc"+(isL?"":paperClass223(c,els,fa))+(fa?" fa":"")+(isL?(dblSt(els)?" dbl":" zen"):"")+"' style='--c:"+(isL&&els.length==1&&els[0]=="feu"?"#e0281c":colr)+";--r:"+(r>=4?RC[4]:"rgba(0,0,0,.45)")+(isL?dblSt(els):"")+"'>"+(co?"<b class='cost'>"+co+"</b>":"")+"<span class='zn'>"+tr(c.name)+"</span><span class='zart'>"+icon+(f?"<img src='art/"+f+"'"+(ARTP[f]?" style='object-position:"+ARTP[f]+"'":"")+" alt=''>":"")+"</span><span class='zty'>"+(isSp?ty+(els.length?" · "+els.map(e=>EL[e][1]+" "+tr(EL[e][0])).join(" + "):""):creatureType(c,els))+"</span>"+(fa&&!String(tx).replace(/^(<br>)+/,"").trim()?"":"<span class='ztx'>"+markedText(els,tx)+"</span>")+(c.a!=null&&!isSp&&!(c.neu&&c.mo)?cardStats(c):"")+"</div><p class='bt'><button data-a='zclose'>"+tr("Fermer")+"</button></p>";const pel=pel213(c);
+ let h0="<div class='zc"+(isL?"":paperClass223(c,els,fa))+(fa?" fa":"")+(isL?(dblSt(els)?" dbl":" zen"):"")+"' style='--c:"+(isL&&els.length==1&&els[0]=="feu"?"#e0281c":colr)+";--r:"+(r>=4?RC[4]:"rgba(0,0,0,.45)")+(isL?dblSt(els):"")+"'>"+(co?"<b class='cost'>"+co+"</b>":"")+"<span class='zn'>"+tr(c.name)+"</span><span class='zart'>"+icon+(f?"<img src='art/"+f+"'"+(ARTP[f]?" style='object-position:"+ARTP[f]+"'":"")+" alt=''>":"")+"</span><span class='zty'>"+(isSp?ty+(els.length?" · "+els.map(e=>EL[e][1]+" "+tr(EL[e][0])).join(" + "):""):creatureType(c,els))+"</span>"+(fa&&!String(tx).replace(/^(<br>)+/,"").trim()?"":"<span class='ztx'>"+markedText(els,tx)+"</span>")+(c.a!=null&&!isSp&&!(c.neu&&c.mo)?cardStats(c):"")+"</div><p class='bt'><button data-a='zclose'>"+tr("Fermer")+"</button></p>";const pel=elementalFace213(c);
  if(spiritZoom)h0="<div class='zc fa pel213 spirit247' style='--c:"+colr+"'>"+face213(c,els[0],tx,true)+"</div>"+h0.slice(h0.indexOf("<p class='bt'>"));
  else if(pel)h0="<div class='zc fa pel213' style='--c:"+colr+"'>"+face213(c,pel,tx)+"</div>"+h0.slice(h0.indexOf("<p class='bt'>"));
  if(asHtml)return h0.split("<p class='bt'>")[0];if(pv){$("pv").innerHTML=h0.slice(0,h0.indexOf("<p class='bt'>"));$("pv").style.display="block";return}$("ov").className="";$("ovb").innerHTML=h0;$("ov").style.display="flex"}
@@ -3952,32 +3962,21 @@ try{if(localStorage.getItem("eldv")=="4"){DK.forEach(d=>d.cnt=M3c(d.cnt));saveDk
 try{$("foot").insertBefore($("mid"),$("piles"))}catch(e){}
 loadUnread();if(fixOrd()){saveXp();saveSV()}restoreFight();showHome("map");
 SV.avatar=localRead("avatar")==="f"?"f":localRead("avatar")==="m"?"m":null;
-// Même découpage que dans la maquette d’accueil. Garder l’image initiale en secours.
-function logo215(img){
- if(!img.naturalWidth||!img.isConnected)return;
- const canvas=document.createElement("canvas");
- canvas.width=1536;canvas.height=1024;
- const ctx=canvas.getContext("2d");if(!ctx)return;
- ctx.drawImage(img,0,0,1536,1024);
- const pixels=ctx.getImageData(0,0,1536,1024),d=pixels.data;
- for(let y=0;y<1024;y++)for(let x=0;x<1536;x++){
-  const i=(y*1536+x)*4;
-  let a=0;
-  if(y>177&&y<576&&x>320&&x<1230)a=Math.max((191-d[i+1])/32,(142-d[i+2])/28);
-  if(y>=581&&y<793&&x>=250&&x<=1280)a=Math.max((188-d[i+1])/38,(229-d[i])/44,(d[i+2]-172)/35);
-  a=Math.min(1,Math.max(0,a));d[i+3]=255*a*a*(3-2*a)
- }
- ctx.putImageData(pixels,0,0);
- canvas.setAttribute("role","img");canvas.setAttribute("aria-label",img.alt);img.replaceWith(canvas)
-}
-const brand215=document.querySelector("#word212 img");
-if(brand215?.tagName==="IMG"){
- const paint=()=>{try{logo215(brand215)}catch(err){console.warn("Logo Miravva",err)}};
- if(brand215.complete)paint();else brand215.addEventListener("load",paint,{once:true})
-}
 const title204=$("launch204"),play204=$("play204"),account204=$("account204"),pet204=$("pet204");
 let departing204=false,nap204;
 const motion204=()=>!DVOFF&&(mode208==="1"||!systemReduced208());
+const avvaSky=$("avvaSky");
+function syncAvvaSky(){
+ if(!title204.open||document.hidden||departing204||!motion204()){
+  avvaSky.pause();return
+ }
+ if(!avvaSky.hasAttribute("src"))avvaSky.src="art/avva-10.mp4";
+ avvaSky.muted=true;
+ avvaSky.play()?.catch(()=>{}); // L'affiche reste visible si la lecture est bloquée.
+}
+document.addEventListener("visibilitychange",syncAvvaSky);
+title204.addEventListener("close",syncAvvaSky);
+window.matchMedia?.("(prefers-reduced-motion: reduce)")?.addEventListener?.("change",syncAvvaSky);
 function refresh204(){
  $("walker212").src=walker212();
  play204.textContent=G&&!G.over?"Reprendre le duel":SV.ord.length||AC?"Continuer":"Jouer";
@@ -3991,11 +3990,11 @@ function wake204(){
 function welcome204(){
  departing204=false;title204.classList.remove("leaving204");refresh204();
  if(!title204.open){if(title204.showModal)title204.showModal();else title204.setAttribute("open","")}
- $("scene204").focus?.({preventScroll:true});wake204()
+ $("scene204").focus?.({preventScroll:true});wake204();syncAvvaSky()
 }
 function enter204(action){
  if(departing204)return;
- departing204=true;clearTimeout(nap204);title204.classList.add("leaving204");
+ departing204=true;avvaSky.pause();clearTimeout(nap204);title204.classList.add("leaving204");
  const finish=()=>{
   if(title204.close)title204.close();else title204.removeAttribute("open");
   title204.classList.remove("leaving204");
