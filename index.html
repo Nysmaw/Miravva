@@ -751,11 +751,14 @@ body:has(#pv[style*="block"],#ov[style*="flex"],#home[style*="flex"]) .tip203{di
 #scene204,#land204{position:absolute;inset:0;overflow:hidden}
 #land204{background:#e8c78b url(art/accueil-212.webp) center 52%/cover no-repeat;filter:saturate(.76) sepia(.13)}
 #scene204{--foot:82%;--size:24dvh;--wide:min(82vw,41dvh);--top:9%}
-/* Le paysage reste visible entre les lettres et les symboles. */
-#word212{position:absolute;left:50%;transform:translateX(-50%);top:max(1dvh,var(--safeT));width:min(85vw,38dvh);aspect-ratio:1.72;overflow:hidden;pointer-events:none;
- -webkit-mask-image:linear-gradient(to right,transparent,#000 6% 94%,transparent);mask-image:linear-gradient(to right,transparent,#000 6% 94%,transparent)}
-#word212 img,#word212 canvas{display:block;position:absolute;width:135%;height:auto;max-width:none;left:-17.5%;top:-23%;
- -webkit-mask-image:linear-gradient(transparent 15%,#000 19% 75%,transparent 79%);mask-image:linear-gradient(transparent 15%,#000 19% 75%,transparent 79%)}
+/* Le fond et le film partagent le même cadrage. Les commandes restent natives. */
+#avvaView{position:absolute;inset:0;margin:auto;width:min(100%,55dvh);height:100%;pointer-events:none;
+ background:#edcf94 url(art/accueil-212.webp) center/100% 100% no-repeat}
+#avvaSky{position:absolute;left:0;top:var(--safeT);width:100%;height:calc(59.21% - var(--safeT));object-fit:fill;
+ background:url(art/avva-10.webp) center/100% 100% no-repeat;
+ -webkit-mask-image:linear-gradient(black 98%,transparent);mask-image:linear-gradient(black 98%,transparent)}
+#land204{filter:blur(14px) brightness(.66);transform:scale(1.09)}
+@media(min-aspect-ratio:11/20){#avvaView{box-shadow:0 0 30px #331e0c88}}
 #party212{position:absolute;height:var(--size);width:var(--size);left:50%;top:min(var(--foot),calc(100% - var(--safeB) - max(94px,15dvh)));transform:translate(-54%,-100%);filter:drop-shadow(0 3px 2px #53290199)}
 #walker212{height:100%;width:70%;object-fit:contain;object-position:bottom right}
 #launch204 button{cursor:pointer;touch-action:manipulation;color:#391907;font-family:Georgia,serif;padding:0;border:none;box-shadow:none;margin:0}
@@ -770,6 +773,7 @@ body:has(#pv[style*="block"],#ov[style*="flex"],#home[style*="flex"]) .tip203{di
 #launch204 #account204{min-height:44px;background:transparent;text-underline-offset:4px;text-decoration:underline;text-decoration-thickness:1px;font-size:clamp(15px,min(4.6vw,2.4dvh),23px);text-shadow:0 1px #ffeac1}
 #launch204 small{position:absolute;bottom:calc(3px + var(--safeB));left:6px;font:10px system-ui;color:#764625;pointer-events:none}
 #launch204.leaving204{pointer-events:none;animation:open212 .4s ease-in both}
+#scene204 #party212{--size:min(24dvh,53vw);--foot:82%}
 @keyframes open212{to{opacity:0}}
 @keyframes float212{to{transform:translateY(-7%);filter:drop-shadow(0 0 12px #ffb528)}}
 @media(min-aspect-ratio: 11/20) and (max-aspect-ratio: 7/10){#land204{background-size:100% 100%}}
@@ -1174,7 +1178,9 @@ html:not(.dvoff) #eh.hit .face210{animation:recoil210 .48s ease-out}
 <dialog id="launch204" aria-label="Miravva">
  <div id="scene204" tabindex="-1" autofocus style="outline:none">
   <div id="land204" aria-hidden="true"></div>
-  <div id="word212"><img src="art/miravva-214.webp" alt="Miravva" fetchpriority="high"></div>
+  <div id="avvaView" aria-hidden="true">
+   <video id="avvaSky" poster="art/avva-10.webp" muted loop playsinline preload="none" disablepictureinpicture></video>
+  </div>
   <div id="party212">
    <img id="walker212" alt="">
    <button id="pet204" aria-label="Saluer le petit élémentaire de feu"></button>
@@ -3952,32 +3958,21 @@ try{if(localStorage.getItem("eldv")=="4"){DK.forEach(d=>d.cnt=M3c(d.cnt));saveDk
 try{$("foot").insertBefore($("mid"),$("piles"))}catch(e){}
 loadUnread();if(fixOrd()){saveXp();saveSV()}restoreFight();showHome("map");
 SV.avatar=localRead("avatar")==="f"?"f":localRead("avatar")==="m"?"m":null;
-// Même découpage que dans la maquette d’accueil. Garder l’image initiale en secours.
-function logo215(img){
- if(!img.naturalWidth||!img.isConnected)return;
- const canvas=document.createElement("canvas");
- canvas.width=1536;canvas.height=1024;
- const ctx=canvas.getContext("2d");if(!ctx)return;
- ctx.drawImage(img,0,0,1536,1024);
- const pixels=ctx.getImageData(0,0,1536,1024),d=pixels.data;
- for(let y=0;y<1024;y++)for(let x=0;x<1536;x++){
-  const i=(y*1536+x)*4;
-  let a=0;
-  if(y>177&&y<576&&x>320&&x<1230)a=Math.max((191-d[i+1])/32,(142-d[i+2])/28);
-  if(y>=581&&y<793&&x>=250&&x<=1280)a=Math.max((188-d[i+1])/38,(229-d[i])/44,(d[i+2]-172)/35);
-  a=Math.min(1,Math.max(0,a));d[i+3]=255*a*a*(3-2*a)
- }
- ctx.putImageData(pixels,0,0);
- canvas.setAttribute("role","img");canvas.setAttribute("aria-label",img.alt);img.replaceWith(canvas)
-}
-const brand215=document.querySelector("#word212 img");
-if(brand215?.tagName==="IMG"){
- const paint=()=>{try{logo215(brand215)}catch(err){console.warn("Logo Miravva",err)}};
- if(brand215.complete)paint();else brand215.addEventListener("load",paint,{once:true})
-}
 const title204=$("launch204"),play204=$("play204"),account204=$("account204"),pet204=$("pet204");
 let departing204=false,nap204;
 const motion204=()=>!DVOFF&&(mode208==="1"||!systemReduced208());
+const avvaSky=$("avvaSky");
+function syncAvvaSky(){
+ if(!title204.open||document.hidden||departing204||!motion204()){
+  avvaSky.pause();return
+ }
+ if(!avvaSky.hasAttribute("src"))avvaSky.src="art/avva-10.mp4";
+ avvaSky.muted=true;
+ avvaSky.play()?.catch(()=>{}); // L'affiche reste visible si la lecture est bloquée.
+}
+document.addEventListener("visibilitychange",syncAvvaSky);
+title204.addEventListener("close",syncAvvaSky);
+window.matchMedia?.("(prefers-reduced-motion: reduce)")?.addEventListener?.("change",syncAvvaSky);
 function refresh204(){
  $("walker212").src=walker212();
  play204.textContent=G&&!G.over?"Reprendre le duel":SV.ord.length||AC?"Continuer":"Jouer";
@@ -3991,11 +3986,11 @@ function wake204(){
 function welcome204(){
  departing204=false;title204.classList.remove("leaving204");refresh204();
  if(!title204.open){if(title204.showModal)title204.showModal();else title204.setAttribute("open","")}
- $("scene204").focus?.({preventScroll:true});wake204()
+ $("scene204").focus?.({preventScroll:true});wake204();syncAvvaSky()
 }
 function enter204(action){
  if(departing204)return;
- departing204=true;clearTimeout(nap204);title204.classList.add("leaving204");
+ departing204=true;avvaSky.pause();clearTimeout(nap204);title204.classList.add("leaving204");
  const finish=()=>{
   if(title204.close)title204.close();else title204.removeAttribute("open");
   title204.classList.remove("leaving204");
