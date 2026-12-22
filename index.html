@@ -1266,6 +1266,61 @@ html:not(.dvoff) #eh.hit .face210{animation:recoil210 .48s ease-out}
 :is(#ov,#pv,#tu,#rwk) .zc.zen.glacier267 .esy{height:16cqw}
 :is(#ov,#pv,#tu,#rwk) .zc.zen.glacier267 .ztx{padding:1cqw 4cqw 4cqw;text-shadow:0 1px 4px #001128}
 :is(#ov,#pv,#tu,#rwk) .zc.zen.glacier267 .ztx em{margin-bottom:1cqw}
+/* Reliures et papier du menu, sans modifier les cartes ni la table de jeu. */
+#home.folio{
+ --tx:#39200f;--mu:#674326;--ln:#bc935b;--ac:#793f1f;--pn:#ffedc9;--gold:#ffdf91;
+ background:var(--grain243) 0 0/90px,radial-gradient(ellipse at 50% 30%,#fff0cc,#f1d39c 80%,#ca9350);
+ box-shadow:inset 0 0 18px #80411755;color:var(--tx);padding-inline:0;color-scheme:light}
+.folio #hh{padding:10px 18px 12px;display:flex;align-items:center;justify-content:space-between;gap:6px;border-bottom:1px solid #995a273d}
+.folio #hh small{display:block;color:#805230;letter-spacing:.19em;font:bold 10px system-ui;text-transform:uppercase}
+.folio h1{font:700 clamp(25px,7vw,32px)/1.16 Georgia,serif;margin:3px 0 0;letter-spacing:-.03em}
+.folio #hb{padding:0 14px 18px;min-height:0;scroll-padding-top:8px}
+.folio #tabs{background:linear-gradient(#492d1e,#2e1a10);margin:0;border-top:2px solid #b98342;padding-inline:4px;gap:0}
+.folio #tabs button{color:#f0d7b6;min-width:0;font:600 clamp(10px,2.8vw,13px) system-ui;padding-inline:0;position:relative}
+.folio #tabs button.on{color:var(--gold)}
+.folio #tabs button.on:before{content:"";position:absolute;inset:-8px 12% auto;height:3px;background:#ffcf77}
+.folio :is(#hb,#hh) button:not(.lze,.book,.openAvva,.blankBook,.textLink){
+ background:linear-gradient(#764320,#4a2716);border:1px solid #472512;color:#fff4d8;
+ box-shadow:inset 0 1px #ffdf9a66,0 2px 3px #4d270f24;min-height:42px}
+.folio :is(#hb,#hh) :is(button.g,.chips button):not(.on,.openAvva){
+ background:#fff0d0aa;border:1px solid #b58a54;color:#532d16}
+.folio #hb .pn{border:1px solid #b68b53;border-radius:12px;background:linear-gradient(115deg,#fff5dbde,#ffe3a97a);box-shadow:inset 0 1px #fff9eb,0 2px 4px #542a1012;overflow-wrap:anywhere}
+.folio #hb .pn h3{font-size:19px;color:#522b14}
+.folio #hb input{background:#fffaed;border:1px solid #a87b45;color:#352114}
+.folio #hb .chips{gap:5px}
+.folio #hb .chips button{font-size:13px;padding:8px 5px}
+.folio #hb .dr{color:#37200f;background:#fff2d6c9;border:1px solid #af814d;border-left:5px solid var(--c)}
+.folio #hb .dr button{min-width:34px;padding:4px}
+.folio #hb .bad{color:#92251b}
+.folio #hb .bt{flex-wrap:wrap}
+.folio #hb .bt button{flex:1 1 98px}
+.folio #hb .shelfNav{display:flex;border-bottom:1px solid #b88d53;margin-bottom:16px}
+.folio #hb .shelfNav button{flex:1;min-width:0;border:0;border-bottom:3px solid transparent;
+ background:none;color:#715134;padding:10px 2px;font:600 14px system-ui;border-radius:0;box-shadow:none}
+.folio #hb .shelfNav button.on{border-color:#86401d;color:#391b0a}
+.shelf{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 16px;padding:0 5px 8px 2px;max-width:392px;margin:auto}
+.shelf :is(.book,.blankBook){position:relative;width:100%;margin:0;aspect-ratio: .705;min-width:0;display:flex;flex-direction:column;align-items:stretch}
+.folio .book{color:#ffdc91;padding:5px 5px 0 10px;border:2px solid #2b180e;border-radius:7px 12px 12px 7px;
+ background:linear-gradient(90deg,#80441f,#2e170e 3%,#89532d 5%,#482718 8%,#613219 80%,#3b1b10);
+ box-shadow:inset 0 0 0 1px #c28c49,1px 2px #f7dd9f,2px 3px #80502b,3px 5px #bf864d,4px 6px #60381d,4px 8px 7px #532e1c4d}
+.bookArt{flex:1;position:relative;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;
+ background:#122234 var(--cover) 50% 25%/cover;border-radius:5px 8px 6px 5px;overflow:hidden;border:1px solid #e8ba70;padding:0 4px 8px;color:#fff3d3;text-shadow:0 2px 4px #000}
+.bookArt:before{content:"";position:absolute;inset:0;background:linear-gradient(transparent 35%,#08132866 58%,#070f20 100%);box-shadow:inset 0 0 9px #28170999}
+.bookArt>*{position:relative}
+.bookArt strong{font:700 clamp(16px,5vw,23px)/1.05 Georgia,serif;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.bookArt small{font-size:12px;margin-top:4px;color:#fff1d2}
+.bookArt em{position:absolute;top:7px;left:6px;color:#ffe4a0;background:#142034ed;font:700 9px system-ui;letter-spacing:.09em;border:1px solid #deb778;border-radius:4px;padding:4px 7px}
+.book>span:last-child{padding:10px 0;font:700 15px Georgia,serif}
+.blankBook{border:2px dashed #946534;color:#542b15;background:#ffedbd55;justify-content:center;gap:10px;padding:5px}
+.blankBook b{font:700 18px Georgia,serif}
+.blankBook span{display:grid;place-items:center;align-self:center;border-radius:50%;width:46px;height:46px;background:#693719;color:#fff2cb;font:26px Georgia,serif}
+.blankBook small{font-weight:500}
+.folio button.textLink{color:#642f15;background:none;display:block;padding:13px 5px;margin:6px auto;min-height:44px}
+.folio button:focus-visible{outline:3px solid #98631d;outline-offset:2px}
+.folio .shelf button:active{transform:translateY(2px)}
+.folio #hh button{flex:none;padding:9px 13px}
+@media(max-width:350px){.folio #hb{padding-inline:9px}.shelf{gap:14px 11px}.folio #hh{padding:6px 11px}.bookArt em{font-size:8px}}
+
 </style></head><body><div id="amb1" class="amb"></div><div id="amb0" class="amb"></div>
 <div id="vr" style="position:fixed;left:4px;bottom:1px;font-size:8px;color:#8a93a5;z-index:1;pointer-events:none"></div><div id="top"><button class="g" data-a="pause" id="mb"></button><div id="xp"></div></div>
 <div id="eh" class="hero" data-k="eh"></div>
@@ -2286,7 +2341,30 @@ function tutIntro2(){const s=T2[0];$("ov").className="";
  $("ovb").innerHTML="<h2>"+tr(s[0])+"</h2><p>"+tr(s[1])+"</p><p>"+tr(SV.nt?"Ta prochaine partie se joue avec tes deux éléments : {0}.":"Ta prochaine partie se joue avec tes deux éléments : {0}. Je te guide pas à pas.",SV.ord.slice(0,2).map(e=>EL[e][1]+" "+tr(EL[e][0])).join(" + "))+"</p><p class='bt'><button class='g' data-a='tskip'>"+tr("Plus tard")+"</button><button data-a='fgo'>"+tr("Commencer")+"</button></p>";
  $("ov").style.display="flex"}
 function showHome(tab){document.documentElement.classList.remove("duel256");resetGuide();tipNode?.remove();if(tab)H.tab=tab;ambClear();$("ov").style.display="none";$("home").style.display="flex";homeR()}
-function homeR(){if(H.tab==="play")H.tab="map";$("hh").innerHTML="<div class='ttl'>Miravva</div>"+lvCard();$("hb").innerHTML=H.tab=="cards"?cardsTab():H.tab=="map"?mapTab():H.tab=="set"?setTab():H.tab=="decks"?decksTab():mapTab();$("tabs").innerHTML=TABS.filter(([k])=>k=="map"||k=="set"||(k=="cards"&&cdOk())||(k=="decks"&&cdOk())).map(([k,i,n])=>"<button data-a='tab' data-t='"+k+"' class='"+(H.tab==k?"on":"")+"'><span>"+i+"</span>"+tr(n)+"</button>").join("")}
+function bookHeader(){
+ const editing=H.tab==="decks"&&H.dt==="new",draft=H.ed&&!H.ed.adv;
+ const label=H.tab==="cards"?"Bibliothèque":H.tab==="set"?"Paramètres":editing?(draft?"Modifier le deck":"Créer un deck"):"Mes decks";
+ const create=H.tab==="decks"&&fpOk()&&!editing?"<button data-a='dtab' data-t='new'>"+(draft?"Reprendre":"+ Créer")+"</button>":"";
+ return "<div><small>"+(H.tab==="decks"?"Bibliothèque":"Miravva")+"</small><h1>"+label+"</h1></div>"+create
+}
+function bookTile(action,els,name,total,tag,label){
+ const type=els.length===2?Object.keys(TYP).find(t=>TYP[t].k===key(...els)):els[0];
+ const file=type&&ART[slug(moName("esp",type))]||"dos-mir-gravure.webp";
+ return "<button class='book' "+action+"><span class='bookArt' style='--cover:url(art/"+file+")'>"+(tag?"<em>"+tag+"</em>":"")+"<strong>"+esc(name)+"</strong><small>"+total+(total===40?" cartes":" / 40 cartes")+"</small></span><span>"+label+" ›</span></button>"
+}
+function myShelf(){
+ const fusion=hasFusionDeck(),books=[];
+ if(fusion)books.push(bookTile("data-a='dopen' data-k='fusion'",SV.ord,CB[fusionPair()][0],dkN(fusionDeck()),"AVENTURE",fusionExtras().length?"Modifier":"Voir"));
+ for(const e of SV.ord){
+  if(fusion&&usesFusionDeck(e))continue;
+  books.push(bookTile("data-a='advdk' data-e='"+e+"'",advEls(e),EL[e][0],dkN(advDeck(e)),fusion?"":"AVENTURE",compF(e)?"Modifier":"Voir"))
+ }
+ for(const d of DK)books.push(bookTile("data-a='dopen' data-k='m"+d.id+"'",d.els,d.name,dsum(d.cnt).tot,"","Modifier"));
+ const resume=H.ed&&!H.ed.adv;
+ return "<div class='shelf'>"+books.join("")+"<button class='blankBook' data-a='dtab' data-t='new'><span>"+(resume?"↗":"+")+"</span><b>"+(resume?"Reprendre":"Créer un deck")+"</b><small>"+(resume?"Continuer la modification":"Choisir mes éléments")+"</small></button></div><button class='textLink' data-a='dtab' data-t='base'>Ou partir d’un modèle ›</button>"
+}
+
+function homeR(){if(H.tab==="play")H.tab="map";const paper=H.tab==="decks";$("home").classList.toggle("folio",paper);$("hh").innerHTML=paper?bookHeader():"<div class='ttl'>Miravva</div>"+lvCard();$("hb").innerHTML=H.tab=="cards"?cardsTab():H.tab=="map"?mapTab():H.tab=="set"?setTab():H.tab=="decks"?decksTab():mapTab();$("tabs").innerHTML=TABS.filter(([k])=>k=="map"||k=="set"||(k=="cards"&&cdOk())||(k=="decks"&&cdOk())).map(([k,i,n])=>"<button data-a='tab' data-t='"+k+"' class='"+(H.tab==k?"on":"")+"'><span>"+i+"</span>"+tr(n)+"</button>").join("")}
 function deckList(){const out=[];
  LANDS.forEach(e=>out.push({t:"base",k:e,name:tr("Deck")+" "+tr(EL[e][0]),els:[e]}));
  Object.keys(CB).forEach(k=>out.push({t:"base",k,name:tr("Deck")+" "+tr(CB[k][0]),els:k.split("+")}));
@@ -2454,7 +2532,7 @@ function focus209(smooth=false){
 function mapTools221(e){
  const tool=(action,label,icon,attrs="")=>"<button class='g' data-a='"+action+"' "+attrs+" aria-label='"+esc(tr(label))+"'>"+icon+"<span>"+tr(label)+"</span></button>";
  return (fusionActive()?tool("regionHub","Destinations","↩"):"")+
-        (fusionExtras().length?tool("regionDeck","Échanger","⇄"):"")+
+
         (compF(e)?tool("advdk","Mon deck","🃏","data-e='"+e+"'"):"")+
         (cdOk()?tool("ctv","Bibliothèque","📚"):"")
 }
@@ -2593,6 +2671,14 @@ function fusionExtras(){
  if(dkN(deck)!==40||dkN(pool)<25)return [];
  return Object.keys(pool).filter(id=>pool[id]>(deck[id]||0))
 }
+function hasFusionDeck(){
+ return SV.ord.length===2&&fpOk()&&!!(fusionActive()||fusionState().deck||fusionExtras().length)
+}
+function openDeckShelf(){
+ if(!fpOk())return;
+ H.dt="mine";H.dopen=null;H.ddel=null;H.card=null;H.reset=false;
+ $("ov").className="";showHome("decks");$("hb").scrollTop=0
+}
 function fusionSwap(incoming){
  const extras=fusionExtras(),deck=fusionDeck(),choose=extras.includes(incoming);
  const ids=choose?Object.keys(deck).filter(id=>!id.startsWith("l:")):extras;
@@ -2605,8 +2691,8 @@ function fusionSwap(incoming){
 function fusionTip(){
  if(fusionState().told||!fusionExtras().length)return false;
  saveFusion({told:true});
- crossroads206("Tu as maintenant assez de cartes pour modifier ton deck. Garde tes 16 énergies et tes 24 autres cartes. Tu peux échanger une de ces 24 cartes contre une carte de ta réserve.","Veux-tu faire un échange ?",
- "<button data-a='regionDeck'>Modifier mon deck</button><button class='g' data-a='regionClose'>Plus tard</button>");
+ crossroads206("Tu as maintenant assez de cartes pour modifier ton deck. Garde tes 16 énergies et tes 24 autres cartes. Dans la Bibliothèque, ouvre « Mes decks » pour échanger une de ces 24 cartes contre une carte de ta réserve.","Veux-tu voir ton deck de fusion ?",
+ "<button data-a='deckShelf'>Voir mon deck</button><button class='g' data-a='regionClose'>Plus tard</button>");
  return true
 }
 function glacierMap(s,path,heading,words,controls,paused){
@@ -2618,7 +2704,7 @@ function glacierMap(s,path,heading,words,controls,paused){
  const label=end?"Choisir la suite":!s.visited?"Visiter le village":paused?"Reprendre le duel":words;
  const symbol=end?"✓":!s.visited?"⌂":path[s.step].boss?"♛":n;
  const pins=stops.slice(0,n).map(p=>"<span aria-hidden='true' class='won209' style='"+pos(p)+"'>✓</span>").join("");
- const tools=(fusionExtras().length?"<button data-a='regionDeck' aria-label='Mon deck'>🃏</button>":"")+"<button data-a='ctv' aria-label='Bibliothèque'>📚</button>";
+ const tools="<button data-a='ctv' aria-label='Bibliothèque'>📚</button>";
  const info=action==="regionIceInfo"?"<div id='iceInfo' class='abub' style='display:none'><section role='dialog' aria-modal='true' aria-labelledby='iceTitle' class='regionMap' style='--region:#80cce8;max-height:85dvh;overflow:auto'><h2 id='iceTitle'>"+heading+"</h2><div class='regionStory'>"+portrait203+"<p>"+words+"</p></div><div class='regionBtns'>"+controls+"<button data-a='regionIceClose'>Retour à la carte</button></div></section></div>":"";
  setTimeout(()=>focus209(),0);
  return "<div id='adv' class='atlas209 glaceMap' style='--tone:#71c5df'><div id='scroll209'><div class='paper209'>"+pins+
@@ -2642,7 +2728,7 @@ function fusionMap(){
   const cleared=i===0?s.visited:i<=s.step,here=!cleared&&i===(s.visited?s.step+1:0);
   return "<li "+(here?"aria-current='step'":"")+"><b>"+(cleared?"✓":i===0?"⌂":path[i-1].boss?"♛":i)+"</b>"+name+"</li>"
  }).join("");
- return "<section class='regionMap' style='--region:"+t[2]+"'><small>"+t[1]+" RÉGION "+fusionTitle().toUpperCase()+" · "+s.step+"/9</small><h2>"+heading+"</h2><div class='regionStory'>"+(!s.visited||finished?portrait203:"")+"<p>"+words+"</p></div><div class='regionBtns'>"+controls+"</div><div class='regionTools'>"+(fusionExtras().length?btn("Deck","Mon deck"):"")+"<button data-a='ctv'>Bibliothèque</button></div><ol>"+rows+"</ol></section>"
+ return "<section class='regionMap' style='--region:"+t[2]+"'><small>"+t[1]+" RÉGION "+fusionTitle().toUpperCase()+" · "+s.step+"/9</small><h2>"+heading+"</h2><div class='regionStory'>"+(!s.visited||finished?portrait203:"")+"<p>"+words+"</p></div><div class='regionBtns'>"+controls+"</div><div class='regionTools'><button data-a='ctv'>Bibliothèque</button></div><ol>"+rows+"</ol></section>"
 }
 function fusionStart(){
  const s=fusionState();
@@ -2956,11 +3042,13 @@ function drow(id,q,ro){const c=cardById(id),r=rarOf(c),els=c.land?[c.el]:c.neu?[
  return"<div class='dr' style='--c:"+col2+"'><span class='dn' data-a='dkz' data-id='"+id+"'>"+ico2+" <b>"+tr(c.name)+"</b><small>"+(c.land||c.fus?"":inlineCost(printedCost(c))+" · ")+info+"</small></span>"+(ro?"<b class='dq1'>×"+q+"</b>":lk&&!q?"<span class='dq lk'>🔒 "+tr("Niv. {0}",lk)+"</span>":"<span class='dq'><button class='g' data-a='dkm' data-id='"+id+"'"+(q?"":" disabled")+">−</button><b>"+q+"</b><button class='g' data-a='dkp' data-id='"+id+"'"+(tot>=40||lk||(!c.land&&q>=(rarOf(c)>=4?1:MAXC))?" disabled":"")+">+</button></span>")+"</div>"}
 function dkList(cnt){const ids=Object.keys(cnt).sort((a,b)=>{const A=cardById(a),B=cardById(b),o=x=>x.mo=="c"?1:x.land?0:x.neu?3:x.sp?2:1;return o(A)-o(B)||(A.cost||0)-(B.cost||0)});return"<div class='gc dkg'>"+ids.map(i=>{const c=cardById(i);if(!c)return"";return cardH({...mini(c),tyc:c.tyc,els:c.els||(c.el?[c.el]:[]),ico:c.ico,dbl:c.dbl,fus:c.fus},"cc"+i,(c.sp?"sp":"")+(H.ctip&&i=="n:cri"?" hlg":""),printedCost(c)).replace(/<\/div>$/,"<b class='dqn'>×"+cnt[i]+"</b></div>")}).join("")+"</div>"}
 function decksTab(){const ct=H.ctip&&H.dt=="adv"?"<div class='pn wtip'><b>🔮 "+tr("Le Cristal d’appel rejoint ton deck !")+"</b><br><small>"+tr("Voici ton deck : tes énergies, le Prospecteur, le Parchemin… et maintenant le Cristal d’appel, entouré en vert. Tu pourras revoir ton deck à tout moment avec le bouton « Mon deck » sur la carte.")+"</small><p class='bt'><button class='big' data-a='ctgo'>"+tr("Continuer l’aventure")+"</button></p></div>":"";if(ct)return ct+decksTab0();const wt=H.wtip&&H.ed&&H.ed.adv?"<div class='pn wtip'><b>🧱 "+tr("Nouvelle carte : le Mur !")+"</b><br><small>"+tr("Il bloque très bien (1/5), mais ne peut jamais attaquer. Pour l’ajouter à ton deck, retire 2 cartes (par exemple tes 2 Petits élémentaires avec −) puis ajoute 2 Murs avec +. Tu peux aussi garder ton deck tel quel.")+"</small>"+(H.wmsg?"<br><small class='bad'>"+tr("Ton deck doit contenir exactement 40 cartes.")+"</small>":"")+"<p class='bt'><button class='big' data-a='wcont'>"+tr("Continuer l’aventure")+"</button></p></div>":"";return wt+decksTab0()}
-function decksTab0(){const fo=fpOk(),sub=[["adv","Aventure"]].concat(fo?[["base","Decks de base"],["mine","Mes decks"],["new",H.ed&&!H.ed.adv?"Éditeur":"Créer"]]:[]);if(!fo&&H.dt!="adv")H.dt="adv";
- let h="<div class='chips'>"+sub.map(([k,n])=>"<button data-a='dtab' data-t='"+k+"' class='"+(H.dt==k?"on":"")+"'>"+tr(n)+"</button>").join("")+"</div>";
+function decksTab0(){
+ const fo=fpOk(),sub=fo?[["adv","Aventure"],["mine","Mes decks"],["base","Modèles"]]:[["adv","Aventure"]];
+ if(!fo)H.dt="adv";
+ let h="<div class='shelfNav'>"+sub.map(([k,n])=>"<button data-a='dtab' data-t='"+k+"' aria-pressed='"+(H.dt===k)+"' class='"+(H.dt===k?"on":"")+"'>"+tr(n)+"</button>").join("")+"</div>";
  const SUMM=cnt=>{const sm=dsum(cnt);return"<small>"+tr("Énergies : {0} · Créatures : {1} · Sorts : {2} · Neutres : {3}",sm.l,sm.c,sm.s,sm.n)+"</small>"},TL=(k,ic,nm,sub)=>"<button class='dt g"+(H.dopen==k?" on":"")+"' data-a='dopen' data-k='"+k+"'><span>"+ic+"</span><b>"+esc(nm)+"</b><small>"+sub+"</small></button>";
  if(H.dt=="adv"&&!(H.ed&&H.ed.adv)){h+="<div class='pn'><small>"+tr("Le deck que tu joues sur la carte de chaque élément. Modifie-le avec tes cartes de base et celles que tu découvres pendant l’aventure.")+"</small></div>";
-  if(fusionExtras().length)h+="<div class='pn'><b>Deck de fusion · "+CB[fusionPair()][0]+"</b><p>16 énergies et 24 cartes</p><button data-a='regionDeck'>Échanger une carte</button></div>";
+
   if(!SV.ord.length)h+="<div class='pn'><small>"+tr("Commence l’aventure pour recevoir ton premier deck.")+"</small></div>";
   h+="<div class='dgk'>"+SV.ord.map(e=>TL("a"+e,advIc(e),tr(EL[e][0]),dkN(advDeck(e))+(advEls(e).length>1?" · "+tr("fusion"):advOk(SV.adk[e],e)?" · "+tr("perso"):""))).join("")+"</div>";
   const e=SV.ord.find(x=>H.dopen=="a"+x);if(e){const cu=advOk(SV.adk[e],e),cnt=advDeck(e),els=advEls(e),ot=elv(e)>=5&&(SV.ex[e]||0)>=19?SV.ord.filter(x=>x!=e&&elv(x)>=5&&!els.includes(x)):[];
@@ -2969,8 +3057,14 @@ function decksTab0(){const fo=fpOk(),sub=[["adv","Aventure"]].concat(fo?[["base"
   if(!fo)h+="<div class='pn'><small>🔒 "+tr("La création de decks se débloque après 9 victoires dans un même élément.")+"</small></div>"}
  else if(H.dt=="base"){const L=deckList().filter(d=>d.t=="base"&&!d.lock);h+="<div class='pn'><small>"+tr("16 énergies + 24 cartes. Touche un deck pour voir son contenu.")+"</small></div><div class='dgk'>"+L.map(d=>TL(d.k,d.ic,d.name.replace(tr("Deck")+" ",""),"40")).join("")+"</div>";
   const d=L.find(x=>H.dopen==x.k);if(d){const cnt=baseCounts(d.els);h+="<div class='pn'><b>"+d.ic+" "+esc(d.name)+"</b><br>"+SUMM(cnt)+"<p class='bt'><button data-a='dcopy' data-k='"+d.k+"'>"+tr("Copier pour modifier")+"</button></p>"+dkList(cnt)+"</div>"}}
- else if(H.dt=="mine"){if(!DK.length)h+="<div class='pn'><small>"+tr("Tu n’as pas encore de deck. Crée-en un, ou copie un deck de base.")+"</small></div>";
-  h+="<div class='dgk'>"+DK.map(d=>{const sm=dsum(d.cnt);return TL("m"+d.id,elIc(d.els),d.name,sm.tot+"/40"+(sm.tot==40?"":" ⚠️"))}).join("")+"<button class='dt g' data-a='dtab' data-t='new'><span>➕</span><b>"+tr("Créer un deck")+"</b></button></div>";
+ else if(H.dt=="mine"){const fusion=hasFusionDeck(),pair=fusion&&CB[fusionPair()];
+  if(!(fusion&&H.dopen==="fusion")&&!DK.some(d=>H.dopen==="m"+d.id))return h+myShelf();
+  h+="<button class='textLink' data-a='dtab' data-t='mine'>‹ Tous mes grimoires</button>";
+  if(fusion&&H.dopen==="fusion"){
+   const cnt=fusionDeck(),swap=fusionExtras().length>0;
+   h+="<div class='pn'><b>"+pair[1]+" Deck de fusion · "+pair[0]+"</b><br>"+SUMM(cnt)+
+    (swap?"<p class='bt'><button data-a='regionDeck'>Échanger une carte</button></p>":"<p><small>Aucune carte disponible dans ta réserve.</small></p>")+dkList(cnt)+"</div>"
+  }
   const d=DK.find(x=>H.dopen=="m"+x.id);if(d){const ok=dsum(d.cnt).tot==40;h+="<div class='pn'><b>"+elIc(d.els)+" "+esc(d.name)+"</b><br>"+SUMM(d.cnt)+(H.ddel==d.id?"<small>"+tr("Supprimer ce deck ?")+"</small><p class='bt'><button class='g' data-a='ddno'>"+tr("Annuler")+"</button><button data-a='ddyes' data-id='"+d.id+"'>"+tr("Supprimer")+"</button></p>":"<p class='bt'><button class='g' data-a='dedit' data-id='"+d.id+"'>"+tr("Modifier")+"</button><button class='g' data-a='ddel' data-id='"+d.id+"'>🗑</button></p>")+dkList(d.cnt)+"</div>"}}
  else if(!H.ed){H.nw=H.nw||{els:[],name:""};
   h+="<div class='pn'><h3>"+tr("Créer un deck")+"</h3><small>"+tr("Choisis ton élément. Les decks à deux éléments demandent le niveau 5 dans les deux éléments.")+"</small><div class='chips'>"+LANDS.filter(e=>deckOk([e])).map(e=>"<button data-a='dnel' data-e='"+e+"' class='"+(H.nw.els.includes(e)?"on":"")+"'>"+EL[e][1]+" "+tr(EL[e][0])+"</button>").join("")+"</div><small>"+tr("Le deck démarre avec la composition du deck de base : tu pourras tout modifier.")+"</small><p class='bt'><button class='big' data-a='dnew'"+(H.nw.els.length?"":" disabled")+">"+tr("Commencer")+"</button></p></div>"}
@@ -3106,6 +3200,7 @@ function openAvvaOverview(){
 function cardsTab(){lzSync();const S=H.sel,k2=S.length==2?[...S].sort().join("+"):null,t2=k2&&lzTy(k2);let h="<div id='lz'><svg viewBox='0 0 100 100'>"+lzLines()+(k2&&lzM(S)[0]==50&&lzM(S)[1]==50?"":"<circle cx='50' cy='50' r='3.3' fill='#e8ebf0' stroke='#1d2029' stroke-width='1.7'/>")+"</svg>"+LANDS.map(e=>"<button data-a='cel' data-e='"+e+"' class='lze"+(S.includes(e)?" on":"")+"' style='left:"+LZP[e][0]+"%;top:"+LZP[e][1]+"%;--c:"+LZC[e]+"'>"+elI(e)+"</button>").join("")+(S.length<2?"":"<div class='lzf' style='left:"+lzM(S)[0]+"%;top:"+lzM(S)[1]+"%'>"+(t2&&lzKn(k2)?icoS(t2):unkI(S))+"</div>")+"</div>";
  const it=id=>{if(!SV.sn.has(id)){return"<div class='c cbk bka'>"+MIR_BACK+"</div>"}const c=cardById(id),lk=lkOf(id);return cardH({...mini(c),tyc:c.tyc,els:c.els||(c.el?[c.el]:[]),ico:c.ico,dbl:c.dbl,fus:c.fus},"cc"+id,(unread.has(id)?"fresh202 ":"")+(c.sp?"sp ":"")+(lk?"lkd":""),printedCost(c))};
  h="<button class='openAvva' data-a='avvaOverview'>"+portrait203+"<span>Le parchemin d’Avva<small>Voir tout mon parcours</small></span><i aria-hidden='true'>›</i></button>"+h;
+ if(fpOk())h="<div class='chips'><button data-a='deckShelf'>📚 Mes decks</button></div>"+h;
  const AI=ALLIDS();h+="<div class='pn pb'><small><b>"+tr("Cartes découvertes : {0} / {1}",AI.filter(i=>SV.sn.has(i)).length,AI.length)+"</b> · "+tr("Touche une carte pour la voir en grand.")+"</small></div>";
  const fh=t=>{const ids=FMS(t),T=TYP[t];return"<div class='fh'><b>"+(ids.some(i=>SV.sn.has(i))?(T.k?icoS(t):T.em)+" "+tr(T.d.replace(/^d(e |’)/,"").replace(/^./,z=>z.toUpperCase())):unkI(T.els||T.k.split("+")))+"</b></div><div class='gc'>"+ids.map(it).join("")+"</div>"};
  if(H.el=="fus"){const ks=Object.keys(CB),fk=ks.includes(H.fam)?H.fam:ks[0],fam=k=>{const tys=Object.keys(TYP).filter(t=>TYP[t].k==k),ids=["hs:"+k,"dl:"+k,...tys.flatMap(FMS)];return{tys,ids,kn:ids.some(i=>SV.sn.has(i))}};
@@ -4417,6 +4512,7 @@ function pickR(){const{F,al,n,c}=PK,sm=Object.values(al).reduce((a,b)=>a+b,0),mt
  $("ov").style.display="flex"
 }
 function act(v,a){
+ if(v==="deckShelf")return openDeckShelf();
  if(v.startsWith("region"))return fusionAction(v,a);
  if(fusionActive()&&fusionState().step<9&&["mgo","mgo3","mfork","fk3","fkn","nel","npick"].includes(v))return showHome("map");
  if(v==='avvaOverview'){openAvvaOverview();return}
@@ -4462,21 +4558,21 @@ function act(v,a){
  else if(v=="dgo"){playerAttack()}
  else if(v=="dno"){if(G){G.decl=null;G.msg=tr("Attaque annulée.");r()}}
  else if(v=="atkok"||v=="atkno"||v=="atkoff"){$("ov").style.display="none";if(v=="atkoff"){NW=true;try{localStorage.setItem("elnw","1")}catch(e){}}const c=G&&G.p[0].board.find(x=>x.id==G.pa);G.pa=null;if(c&&c.can&&v!="atkno")doAtk(c);else if(v=="atkno")G.msg=tr("Tu gardes ta créature pour défendre.");r()}
- else if(v=="tab"){H.tab=a.dataset.t;H.card=null;H.reset=false;homeR()}
- else if(v=="dtab"){dkName();H.dt=a.dataset.t;if(H.ed&&H.ed.adv&&H.dt!="adv")H.ed=null;H.dopen=null;H.ddel=null;homeR()}
+ else if(v=="tab"){if(a.dataset.t==="decks"&&fpOk()&&!H.wtip&&!H.ctip&&!H.ed)return openDeckShelf();H.tab=a.dataset.t;H.card=null;H.reset=false;homeR();$("hb").scrollTop=0}
+ else if(v=="dtab"){dkName();H.dt=a.dataset.t;if(H.ed&&H.ed.adv&&H.dt!="adv")H.ed=null;H.dopen=null;H.ddel=null;homeR();$("hb").scrollTop=0}
  else if(v=="afus"){const e=a.dataset.e,o=a.dataset.o,c=baseCounts([e,o]);for(const id in c)if(lkOf(id))delete c[id];const n=40-dsum(c).tot;if(n>0)c["l:"+e]=(c["l:"+e]||0)+n;H.ed={adv:e,id:null,name:"",els:[e,o],cnt:c};H.df=null;H.dt="adv";homeR();window.scrollTo&&window.scrollTo(0,0)}
 else if(v=="aedit"){const e=a.dataset.e;H.ed={adv:e,id:null,name:"",els:advEls(e),cnt:advDeck(e)};H.df=null;H.dt="adv";homeR();window.scrollTo&&window.scrollTo(0,0)}
 else if(v=="areset"){delete SV.adk[a.dataset.e];saveSV();homeR()}
-else if(v=="advdk"){H.tab="decks";H.dt="adv";H.ed=null;H.dopen="a"+a.dataset.e;homeR()}
-else if(v=="dopen"){H.dopen=H.dopen==a.dataset.k?null:a.dataset.k;H.ddel=null;homeR()}
- else if(v=="dcopy"){const d=deckList().find(x=>x.t=="base"&&x.k==a.dataset.k);H.ed={id:null,name:tr("Copie de {0}",d.name),els:d.els.slice(),cnt:baseCounts(d.els)};H.df=null;H.dt="new";homeR()}
+else if(v=="advdk"){H.tab="decks";H.dt="adv";H.ed=null;H.dopen="a"+a.dataset.e;homeR();$("hb").scrollTop=0}
+else if(v=="dopen"){H.dopen=H.dopen==a.dataset.k?null:a.dataset.k;H.ddel=null;homeR();$("hb").scrollTop=0}
+ else if(v=="dcopy"){const d=deckList().find(x=>x.t=="base"&&x.k==a.dataset.k);H.ed={id:null,name:tr("Copie de {0}",d.name),els:d.els.slice(),cnt:baseCounts(d.els)};H.df=null;H.dt="new";homeR();$("hb").scrollTop=0}
  else if(v=="dnel"){const e=a.dataset.e,x=H.nw.els,i=x.indexOf(e);if(i>=0)x.splice(i,1);else{x.push(e);if(!deckOk(x))x.splice(0,x.length-1)}homeR()}
- else if(v=="dnew"){const els=H.nw.els.slice();H.ed={id:null,name:tr("Mon deck {0}",DK.length+1),els,cnt:baseCounts(els)};H.df=null;H.nw=null;homeR()}
- else if(v=="dedit"){const d=DK.find(x=>x.id==a.dataset.id);H.ed={id:d.id,name:d.name,els:d.els.slice(),cnt:{...d.cnt}};H.df=null;H.dt="new";homeR()}
+ else if(v=="dnew"){const els=H.nw.els.slice();H.ed={id:null,name:tr("Mon deck {0}",DK.length+1),els,cnt:baseCounts(els)};H.df=null;H.nw=null;homeR();$("hb").scrollTop=0}
+ else if(v=="dedit"){const d=DK.find(x=>x.id==a.dataset.id);H.ed={id:d.id,name:d.name,els:d.els.slice(),cnt:{...d.cnt}};H.df=null;H.dt="new";homeR();$("hb").scrollTop=0}
  else if(v=="dfl"){dkName();H.df=a.dataset.f;homeR()}
  else if(v=="dkp"||v=="dkm"){dkName();const id=a.dataset.id,c=H.ed.cnt,q=c[id]||0;if(v=="dkp"){if(dsum(c).tot<40&&!lkOf(id)&&SV.sn.has(id)&&(id[0]=="l"||q<(rarOf(cardById(id))>=4?1:MAXC)))c[id]=q+1}else if(q>0){c[id]=q-1;if(!c[id])delete c[id]}homeR()}
  else if(v=="dkz"){zoom("dk"+a.dataset.id);LPdone=false}
- else if(v=="dcancel"){H.dt=H.ed&&H.ed.adv?"adv":"mine";H.ed=null;homeR()}
+ else if(v=="dcancel"){H.dt=H.ed&&H.ed.adv?"adv":"mine";H.ed=null;homeR();$("hb").scrollTop=0}
  else if(v=="dsave"&&H.ed&&H.ed.adv){const ed=H.ed;if(dsum(ed.cnt).tot==40){SV.adk[ed.adv]=ed.els.length>1?{els:ed.els.slice(),cnt:{...ed.cnt}}:{...ed.cnt};saveSV();H.dopen="a"+ed.adv;H.ed=null;H.dt="adv"}homeR()}
 else if(v=="dsave"){dkName();const ed=H.ed;if(dsum(ed.cnt).tot==40){if(ed.id){const d=DK.find(x=>x.id==ed.id);d.name=ed.name||d.name;d.cnt=ed.cnt}else{DK.push({id:Date.now(),name:ed.name||tr("Mon deck {0}",DK.length+1),els:ed.els,cnt:ed.cnt})}saveDk();H.ed=null;H.dt="mine";H.dopen=null}homeR()}
  else if(v=="ddel"){H.ddel=+a.dataset.id;homeR()}

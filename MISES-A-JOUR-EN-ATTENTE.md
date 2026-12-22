@@ -1,6 +1,6 @@
 # Miravva — Mises à jour en attente
 
-Aucune mise à jour validée en attente.
+- [ ] Mes decks — galerie de grimoires (B), couvertures illustrées, création et modèles. Le deck de fusion rejoint Bibliothèque → Mes decks. Retrait des raccourcis de fusion sur les cartes et mise à jour du dialogue du Prospecteur.
 
 ## Alpha 0.5.5 · Build 270
 
