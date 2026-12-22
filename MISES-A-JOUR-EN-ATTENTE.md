@@ -1,6 +1,7 @@
 # Miravva — Mises à jour en attente
 
 - [ ] Éboulement — illustration B, avalanche rocheuse au-dessus de la vallée.
+- [ ] Muraille — illustration E, piliers de pierre et symbole de Terre lumineux au sol.
 
 ## Alpha 0.5.6 · Build 271
 
