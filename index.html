@@ -734,6 +734,11 @@ body:has(#pv[style*="block"],#ov[style*="flex"],#home[style*="flex"]) .tip203{di
  background:url(art/avva-10.webp) center/contain no-repeat}
 #avvaSky{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 #avvaFrame::after{content:"";position:absolute;inset:0;background:url(art/avva-10.webp) center/contain no-repeat}
+
+/* Le logo reste au-dessus de l’affiche et de la vidéo (cadre 512 × 656). */
+#avvaFrame::before{content:"";position:absolute;z-index:1;pointer-events:none;
+ left:17.1875%;top:1.52439%;width:65.625%;height:21.95122%;
+ background:url(art/mir-iii.webp) center/100% 100% no-repeat}
 #avvaFrame.running::after{display:none}
 /* Seul le terrain sous la rivière s'adapte à la place disponible. */
 #avvaView::after{content:"";flex:1;min-height:0;margin-top:-1px;
@@ -3684,7 +3689,7 @@ function rewardFace(c){
  return cost&&!elementalFace213(c)&&!face.includes("class='cost'")?face.replace("<span class='zn'>","<b class='cost'>"+cost+"</b><span class='zn'>"):face
 }
 // Dos commun aux pioches, à la main adverse, aux récompenses et à la Bibliothèque.
-const MIR_BACK='<span class="mirBack"><img src="art/dos-mir-gravure.webp" alt="MIR" draggable="false"></span>';
+const MIR_BACK='<span class="mirBack"><img src="art/dos-mir-iii.webp" alt="MIR" draggable="false"></span>';
 function rwShow(c0,done,sub,after,preview=false){
  const c={...mini(c0),els:c0.els||(c0.el?[c0.el]:[])};
  showReward205({preview,name:c0.name,color:col(c),front:rewardFace(c0),back:MIR_BACK,sub:sub||"Récompense du combat"},done,!motion204(),after)
