@@ -2,6 +2,11 @@
 
 - [ ] Mes decks — galerie de grimoires (B), couvertures illustrées, création et modèles. Le deck de fusion rejoint Bibliothèque → Mes decks. Retrait des raccourcis de fusion sur les cartes et mise à jour du dialogue du Prospecteur.
 
+- [ ] Bibliothèque et Paramètres — style parchemin, titres simplifiés, dégradés entre les éléments sans cercles et accès à Mes decks par la barre du bas.
+- [ ] Aventure — ouvrir le parchemin d’Avva depuis la mini-carte avec un repère de position et un zoom sur la région active.
+- [ ] Combat — signaler les cartes envoyées à la défausse quand la main est pleine, sans réglage à activer.
+- [ ] Accueil — réserver la gestion du compte à l’écran de démarrage. Conserver le nom du joueur dans les paramètres.
+
 ## Alpha 0.5.5 · Build 270
 
 - [x] Fonds des cartes de fusion — reprendre les dégradés diagonaux des anciens dos pour Glace (bleu et blanc), Vapeur (rouge orangé et bleu), Bois (bleu et marron) et Sable (marron et blanc).
