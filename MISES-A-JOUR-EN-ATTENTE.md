@@ -1,6 +1,7 @@
 # Miravva — Mises à jour en attente
 
 - [ ] Élémentaire de glace (Eau + Air) — ours en pleine charge devant le glacier au lever du soleil.
+- [ ] Élémentaire de bois (Eau + Terre) — cerf aux sabots noirs bordés d’or, ruisseau et papillons bleus.
 
 ## Alpha 0.5.5 · Build 270
 
