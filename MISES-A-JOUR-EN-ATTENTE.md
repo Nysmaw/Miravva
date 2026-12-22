@@ -4,6 +4,7 @@
 - [ ] Élémentaire de bois (Eau + Terre) — cerf aux sabots noirs bordés d’or, ruisseau et papillons bleus.
 - [ ] Élémentaire de foudre (Feu + Air) — aigle noir et or aux ailes d’éclairs, de face au-dessus des plaines, sans arbre au premier plan.
 - [ ] Élémentaire de lave (Feu + Terre) — dragon de Komodo en pleine charge sur la falaise, ciel bleu et rouge sans lune.
+- [ ] Élémentaire de sable (Terre + Air) — vipère de face aux petites cornes, écailles granuleuses et poussière légère.
 
 ## Alpha 0.5.5 · Build 270
 
