@@ -2,6 +2,28 @@
 
 Aucune mise à jour validée en attente.
 
+## Alpha 0.5.7 · Build 272
+
+- [x] Port-Écume V46 — nouvelle carte, village et positions des duels et du voyageur.
+- [x] Braiseval V89 — passage par la forge et repositionnement des duels du canyon jusqu’au Dragon-Roi.
+- [x] Grimoires — conserver les quantités de cartes lors de la migration des fusions.
+- [x] Combats — retour haptique sur les appareils compatibles, halo sur les cartes jouables et pulsation du bouton Fin de tour.
+- [x] Éboulement — illustration B, avalanche rocheuse au-dessus de la vallée.
+- [x] Muraille — illustration E, piliers de pierre et symbole de Terre lumineux au sol.
+- [x] Carapace — illustration N3, liserés dorés sur les plaques de la carapace, tête sans contour lumineux et symboles de Terre sur la carapace et au sol.
+- [x] Racines profondes devient Souffle de la terre. Illustration A avec le symbole de Terre au sol et un souffle doré qui soulève les pierres. Coût, rareté et effet inchangés.
+- [x] Séisme — illustration A, grande fracture à travers la plaine.
+- [x] Tourbillon — remplacement de l’ancienne illustration par la A, baie aux falaises blanches et phare.
+- [x] Pluie — illustration B originale, averse lumineuse sur la vallée.
+- [x] Source de vie — illustration B, triangle creux au halo turquoise au-dessus du bassin.
+- [x] Raz de marée — illustration C1, vue panoramique de Port-Écume.
+- [x] Eaux claires — illustration B1, ruban d’eau et spirale dorée devant la cascade.
+- [x] Boule de feu — illustration C12, projectile lancé depuis le sommet de la tour de Braiseval.
+- [x] Fournaise — illustration D, canyon sous un soleil brûlant.
+- [x] Pluie de feu — illustration A, vallée de Braiseval sans triangle sur la tour.
+- [x] Incendie — illustration B, cercle de feu autour de la forteresse en ruines.
+- [x] Mode test personnel — ajouter « Tout débloquer » dans Paramètres → Aventure → Progression pour le compte vérifié. Débloquer temporairement la collection, les quatre parcours et les fusions. Isoler la progression et les decks de test en mémoire. « Retrouver ma partie » recharge la sauvegarde normale.
+
 ## Alpha 0.5.6 · Build 271
 
 - [x] Soins des boss — plafonner les soins à la jauge de chaque héros, adapter le ciblage et la priorité de Ressac et éviter les sorts de soin sans effet. Lien de vie reste réservé aux créatures survivantes.
