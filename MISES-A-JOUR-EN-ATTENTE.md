@@ -1,6 +1,6 @@
 # Miravva — Mises à jour en attente
 
-Aucune mise à jour validée en attente.
+- [ ] Carte de progression — déplacer le bouton du parchemin d’Avva en bas à gauche. Ajouter une rose des vents discrète sous le repère rouge et garder le recentrage à droite.
 
 ## Alpha 0.5.7 · Build 272
 
