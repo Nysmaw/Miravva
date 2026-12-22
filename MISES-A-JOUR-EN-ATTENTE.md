@@ -11,6 +11,7 @@
 - [ ] Raz de marée — illustration C1, vue panoramique de Port-Écume.
 - [ ] Eaux claires — illustration B1, ruban d’eau et spirale dorée devant la cascade.
 - [ ] Boule de feu — illustration C12, projectile lancé depuis le sommet de la tour de Braiseval.
+- [ ] Fournaise — illustration D, canyon sous un soleil brûlant.
 
 ## Alpha 0.5.6 · Build 271
 
