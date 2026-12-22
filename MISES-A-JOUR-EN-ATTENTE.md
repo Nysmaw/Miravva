@@ -6,6 +6,7 @@
 - [ ] Racines profondes devient Souffle de la terre. Illustration A avec le symbole de Terre au sol et un souffle doré qui soulève les pierres. Coût, rareté et effet inchangés.
 - [ ] Séisme — illustration A, grande fracture à travers la plaine.
 - [ ] Tourbillon — remplacement de l’ancienne illustration par la A, baie aux falaises blanches et phare.
+- [ ] Pluie — illustration B originale, averse lumineuse sur la vallée.
 
 ## Alpha 0.5.6 · Build 271
 
