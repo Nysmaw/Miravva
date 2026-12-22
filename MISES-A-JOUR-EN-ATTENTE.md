@@ -3,6 +3,7 @@
 - [ ] Élémentaire de glace (Eau + Air) — ours en pleine charge devant le glacier au lever du soleil.
 - [ ] Élémentaire de bois (Eau + Terre) — cerf aux sabots noirs bordés d’or, ruisseau et papillons bleus.
 - [ ] Élémentaire de foudre (Feu + Air) — aigle noir et or aux ailes d’éclairs, de face au-dessus des plaines, sans arbre au premier plan.
+- [ ] Élémentaire de lave (Feu + Terre) — dragon de Komodo en pleine charge sur la falaise, ciel bleu et rouge sans lune.
 
 ## Alpha 0.5.5 · Build 270
 
