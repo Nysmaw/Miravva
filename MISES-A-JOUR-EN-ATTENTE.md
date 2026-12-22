@@ -1,5 +1,6 @@
 # Miravva — Mises à jour en attente
 
+- [ ] Tutoriel du Cristal d’appel — renforcer le contour jaune du coût puis du texte, assombrir le reste de la carte et nommer chaque zone expliquée.
 - [ ] Combat — masquer le dialogue du Prospecteur pendant le geste et la pioche, le rétablir en cas d’annulation et retirer le second portrait sur le plateau.
 - [ ] Carte de progression — déplacer le bouton du parchemin d’Avva en bas à gauche. Ajouter une rose des vents discrète sous le repère rouge et garder le recentrage à droite.
 

@@ -1400,6 +1400,14 @@ html:not(.dvoff) #eh.hit .face210{animation:recoil210 .48s ease-out}
 #home #hh:has(.testExit){flex-wrap:wrap}
 #home #hh button.testExit{display:block;width:100%;margin:3px 0;padding:7px 4px;font-size:13px}
 #ownerTool button{width:100%}
+/* Cristal d’appel : garder le projecteur à l’intérieur de la carte. */
+#tu.reading .crystalGuide:is(.focus-cost,.focus-ztx) .zc{overflow:hidden;isolation:isolate}
+#tu.reading .crystalGuide.focus-cost .zc .cost{border-radius:50%}
+#tu.reading .crystalGuide.focus-ztx .zc .ztx{position:relative}
+#tu.reading .crystalGuide.focus-cost .zc .cost,
+#tu.reading .crystalGuide.focus-ztx .zc .ztx{
+ z-index:12;outline:0;
+ box-shadow:0 0 0 1px #17111b,0 0 0 5px #ffe338,0 0 0 7px #17111b,0 0 0 150vmax #050a1bb8}
 </style></head><body><div id="amb1" class="amb"></div><div id="amb0" class="amb"></div>
 <div id="vr" style="position:fixed;left:4px;bottom:1px;font-size:8px;color:#8a93a5;z-index:1;pointer-events:none"></div><div id="top"><button class="g" data-a="pause" id="mb"></button><div id="xp"></div></div>
 <div id="eh" class="hero" data-k="eh"></div>
@@ -2263,7 +2271,7 @@ function readLesson(key,p,bx){
  const i=G.readPage<pages.length?G.readPage||0:0,[zone,msg]=pages[i];
  G.pageCount=pages.length;
  bx.classList.add("reading");bx.style.display="block";bx.style.pointerEvents="auto";
- bx.innerHTML="<b class='h'>Tutoriel · "+(i+1)+" / "+pages.length+"</b><div class='focus-"+zone+"'>"+zoom(null,false,c,true)+"</div><div>"+msg+"</div><button data-a='tuok'>"+(i+1===pages.length?"Compris":"Suite")+"</button>"+(i+1<pages.length?"<button class='g' data-a='skipRead'>Passer la fiche</button>":"");
+ bx.innerHTML="<b class='h'>Tutoriel · "+(i+1)+" / "+pages.length+(spell&&zone==="cost"?" · Coût du sort":spell&&zone==="ztx"?" · Effet du sort":"")+"</b><div class='"+(spell?"crystalGuide ":"")+"focus-"+zone+"'>"+zoom(null,false,c,true)+"</div><div>"+msg+"</div><button data-a='tuok'>"+(i+1===pages.length?"Compris":"Suite")+"</button>"+(i+1<pages.length?"<button class='g' data-a='skipRead'>Passer la fiche</button>":"");
  bx.scrollTop=0
 }
 function clashText(g){
