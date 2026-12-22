@@ -7,6 +7,7 @@
 - [ ] Séisme — illustration A, grande fracture à travers la plaine.
 - [ ] Tourbillon — remplacement de l’ancienne illustration par la A, baie aux falaises blanches et phare.
 - [ ] Pluie — illustration B originale, averse lumineuse sur la vallée.
+- [ ] Source de vie — illustration B, triangle creux au halo turquoise au-dessus du bassin.
 
 ## Alpha 0.5.6 · Build 271
 
