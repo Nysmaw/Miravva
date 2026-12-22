@@ -1904,7 +1904,7 @@ lesson("lookSpell",c=>c.cid==="n:cri"),
 lesson("lookCreature",c=>c.cid==="n:pel"),
 ["got",(g,me,en)=>!g.turn&&g.mt==1&&hasC(me,"n:pel"),"hand","e","✨ Un Petit élémentaire !","Le Cristal t’a donné un Petit élémentaire. Ton énergie est grisée car tu viens de la dépenser. Elle retrouvera sa couleur au début de ton prochain tour.",null,hC("n:pel")],
 ["end",(g,me,en)=>!g.turn&&g.mt==1,"#side [data-a=end]","e","⏭️ Fin du tour","Tu as tout fait pour ce tour. Touche « Fin de tour » : l’ennemi va jouer.","a",null,"end"],
-["hit2",(g,me,en)=>!g.turn&&g.mt==2&&me.hp<20,"ph","e","💥 Aïe !","Son élémentaire t’a attaqué. Sans créature pour bloquer, c’est toi qui prends les coups : tu as perdu des points de vie."],
+["hit2",(g,me,en)=>!g.turn&&g.mt==2&&me.hp<20,"ph","e","💥 Ton héros a perdu des points de vie","Tu n’avais pas de créature pour bloquer l’attaque. Ton héros a donc subi les dégâts."],
 ["drew",(g,me,en)=>!g.turn&&g.mt==2,"hand","e","🃏 Ta première pioche","Au début de ton tour, tu as pioché une carte."],
 ["land2",(g,me,en)=>!g.turn&&g.mt==2&&!me.landDone&&me.hand.some(c=>c.land),"hand","e","⚡ Une deuxième énergie","Pose ton Énergie : tu en auras 2 à dépenser ce tour.","a",hL,"land"],
 ["play",(g,me,en)=>!g.turn&&g.mt==2&&hasC(me,"n:pel",1),"hand","e","🐾 Invoque ta créature","Comme ton adversaire, tu peux invoquer un Petit élémentaire avec une énergie. C’est le coût d’invocation indiqué par ① en haut à gauche. Fais glisser le Petit élémentaire sur le plateau pour lui donner la forme de ton élément.","a",hC("n:pel"),"n:pel"],
@@ -2422,6 +2422,10 @@ function tut(){resetGuide();const bx=$("tu");document.querySelectorAll(".hl,.hlg
  if(st&&G.intro&&st[8]==="atk"&&G.decl?.size===me.board.filter(c=>c.can).length)st=st.map((v,i)=>i===2?"#side [data-a=dgo]":v);
  if(!st){bx.style.display="none";G.tcur=null;G.allow=null;markLesson();return}
  G.tcur=st[0];G.allow=st[6]=="a"?st[8]||null:null;syncProspectorGuide();markLesson();const h=/^[#.\[]/.test(st[2])?document.querySelector(st[2]):$(st[2]);if(h)h.classList.add("hl");if(st[7]){const z=st[7](G,me,en),ze=z&&document.querySelector(z);if(ze)ze.classList.add("hlg")}if(st[8]=="atk")me.board.filter(c=>c.can&&!(G.decl&&G.decl.has(c.id))).forEach(c=>{const ze=document.querySelector('#pb .c[data-k="b'+c.id+'"]');if(ze)ze.classList.add("hlg")})
+ // La pioche est d’abord en attente, puis en animation même quand la file est vide.
+ if((st[0]==="hit2"||st[0]==="drew")&&(G.dq?.length||DRW)){
+  bx.style.display="none";bx.innerHTML="";G.tcur=null;return
+ }
  if(G.intro===4&&(!st[5]||G.cast)){
   hintStep=silent?null:st;bx.style.display="none";bx.innerHTML="";
   if(h&&st[2]==="hand")h.classList.remove("hl");
@@ -4675,7 +4679,17 @@ function click(k){if(G.stg){const S=G.stg;if(S.ks.includes(k)){G.stg=null;if(S.a
  else if(G.decl&&k=="eh"){playerAttack();return}
  r()}
 const abTxt=c=>{if(c.ab=="dra")return"pioche 1 carte à l’invocation";if(ABS[c.ab]&&!/^dg/.test(c.ab)&&!Object.keys(CB).some(k=>CB[k][4]==c.ab))return ABS[c.ab];if(/^dg/.test(c.ab||""))return ABS[c.ab];for(const k in CB)if(CB[k][4]==c.ab)return CB[k][3];return""};
-async function endTurn(){if(G?.intro&&G.mt&&(!iOK("end")||G.turn||G.busy))return;const g=G;G.pp=null;G.decl=null;endTemp(0);G.cast=null;G.sel=[];G.att=null;G.turn=1;G.msg=tr("Tour de l’adversaire…");banner(tr("Tour adverse"));r();await sleepA(900);if(G!==g||g.over)return;startTurn(1,!!g.rocaille&&g.mt===0);r();await sleepA(500);if(G!==g||g.over)return;await ai();if(G!==g)return;endTemp(1);if(g.over)return;G.turn=0;banner(tr("Ton tour"));startTurn(0);G.msg=tr("À toi !");r()}
+async function endTurn(){if(G?.intro&&G.mt&&(!iOK("end")||G.turn||G.busy))return;const g=G;G.pp=null;G.decl=null;endTemp(0);G.cast=null;G.sel=[];G.att=null;G.turn=1;G.msg=tr("Tour de l’adversaire…");banner(tr("Tour adverse"));r();await sleepA(900);if(G!==g||g.over)return;startTurn(1,!!g.rocaille&&g.mt===0);r();await sleepA(500);if(G!==g||g.over)return;await ai();if(G!==g)return;endTemp(1);if(g.over)return;
+ const firstHit=g.tut===5&&g.mt===1&&g.p[0].hp<20&&!g.tt?.hit2&&!guidanceOff();
+ if(firstHit){
+  banner(tr("Aïe !"));
+  await sleep(1300);
+  if(G!==g||g.over)return
+ }
+ G.turn=0;
+ if(!firstHit)banner(tr("Ton tour"));
+ startTurn(0);G.msg=tr("À toi !");r()
+}
 const SPD=false;
 function syncMotion208(){
  DVOFF=mode208==="0"||(mode208==="auto"&&systemReduced208());
