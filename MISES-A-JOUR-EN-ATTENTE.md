@@ -3,6 +3,7 @@
 - [ ] Vent — illustration C14, rafale sur les blés de Brisevent et drapeau de l’Air.
 - [ ] Bourrasque — illustration K5, Brisevent repousse le petit élémentaire de glace.
 - [ ] Tornade — illustration B4, symbole de l’Air dans la prairie de Brisevent.
+- [ ] Cyclone — illustration E1 corrigée, symbole de l’Air devant le moulin et trois petits élémentaires distincts.
 
 ## Alpha 0.5.7 · Build 272
 
