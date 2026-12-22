@@ -1,6 +1,6 @@
 # Miravva — Mises à jour en attente
 
-Aucune mise à jour validée en attente.
+- [ ] Éboulement — illustration B, avalanche rocheuse au-dessus de la vallée.
 
 ## Alpha 0.5.6 · Build 271
 
