@@ -985,9 +985,7 @@ html:not(.dvoff) #eh.hit .face210{animation:recoil210 .48s ease-out}
 .c.spirit247 .kind213{font-size:4.7cqw}
 .c.spirit247 .note213{bottom:20%}
 
-#prospector215{position:absolute;left:1%;top:38%;width:clamp(68px,min(23vw,13dvh),115px);pointer-events:none;z-index:90;filter:drop-shadow(0 3px 4px #32190699)}
-#prospector215.enter{animation:pro215 1.65s both}
-@keyframes pro215{0%,100%{opacity:0;transform:translateY(8px)}16%,78%{opacity:1;transform:none}}
+#tu.proInUse{display:none!important}
 #tu:not(.story216){border-color:#86c9ee;background:#14243bf5;color:#fff}
 #tu:not(.story216) b.h{color:#ade4ff}
 #tu.story216{background:none;border:0;box-shadow:none;padding:0;backdrop-filter:none;-webkit-backdrop-filter:none}
@@ -2283,8 +2281,13 @@ function resetIdle(keepTip=false){
  idleSince=Date.now();hintLevel=0;clearArrow();if(keepTip!==true){tipNode?.remove();tipNode=null}
  document.querySelectorAll(".pulse203").forEach(el=>el.classList.remove("pulse203"))
 }
+// Masquer la réplique sans interrompre son texte si le geste est annulé.
+function syncProspectorGuide(){
+ const active=G?.allow==="n:pro"&&(D?.k[0]==="h"||G.busy);
+ $("tu").classList.toggle("proInUse",!!active)
+}
 function resetGuide(){
- resetIdle(true);hintStep=null;$("tu").classList.remove("reading");$("tu").classList.remove("story216");
+ resetIdle(true);hintStep=null;$("tu").classList.remove("reading");$("tu").classList.remove("story216","proInUse");
  for(const id of ["ph","eh"])$(id).classList.remove("spot203")
 }
 function tip(msg,k){
@@ -2410,7 +2413,7 @@ function tut(){resetGuide();const bx=$("tu");document.querySelectorAll(".hl,.hlg
  }
  if(st&&G.intro&&st[8]==="atk"&&G.decl?.size===me.board.filter(c=>c.can).length)st=st.map((v,i)=>i===2?"#side [data-a=dgo]":v);
  if(!st){bx.style.display="none";G.tcur=null;G.allow=null;markLesson();return}
- G.tcur=st[0];G.allow=st[6]=="a"?st[8]||null:null;markLesson();const h=/^[#.\[]/.test(st[2])?document.querySelector(st[2]):$(st[2]);if(h)h.classList.add("hl");if(st[7]){const z=st[7](G,me,en),ze=z&&document.querySelector(z);if(ze)ze.classList.add("hlg")}if(st[8]=="atk")me.board.filter(c=>c.can&&!(G.decl&&G.decl.has(c.id))).forEach(c=>{const ze=document.querySelector('#pb .c[data-k="b'+c.id+'"]');if(ze)ze.classList.add("hlg")})
+ G.tcur=st[0];G.allow=st[6]=="a"?st[8]||null:null;syncProspectorGuide();markLesson();const h=/^[#.\[]/.test(st[2])?document.querySelector(st[2]):$(st[2]);if(h)h.classList.add("hl");if(st[7]){const z=st[7](G,me,en),ze=z&&document.querySelector(z);if(ze)ze.classList.add("hlg")}if(st[8]=="atk")me.board.filter(c=>c.can&&!(G.decl&&G.decl.has(c.id))).forEach(c=>{const ze=document.querySelector('#pb .c[data-k="b'+c.id+'"]');if(ze)ze.classList.add("hlg")})
  if(G.intro===4&&(!st[5]||G.cast)){
   hintStep=silent?null:st;bx.style.display="none";bx.innerHTML="";
   if(h&&st[2]==="hand")h.classList.remove("hl");
@@ -3044,12 +3047,6 @@ function prepareDraw(p){
  }else p.deck.push(p.deck.splice(ix,1)[0])
 }
 function seenProspector215(e){return localRead("pro215")?.includes(e)}
-function showProspector215(){
- const img=document.createElement("img");
- img.id="prospector215";img.src="art/prospecteur-215.webp";img.alt="Le Prospecteur";
- if(motion204())img.className="enter";
- $("board").appendChild(img);setTimeout(()=>img.remove(),1650)
-}
 function awaitsEnergy221(me){
  const e=G.map?.e;
  return !G.practice203&&G.map?.i===0&&!SV.ex[e]&&[1,207].includes(G.intro)&&
@@ -3070,7 +3067,7 @@ function firstEnergy215(me,cd){
  if(cd.cid!=="l:"+e||!awaitsEnergy221(me))return;
  G.pro215=true;
  localWrite("pro215",LANDS.filter(x=>x===e||seenProspector215(x)));
- showProspector215();if(AC)push()
+ if(AC)push()
 }
 function arrival207(e){
  // Les découvertes sont inscrites dans la collection dès le combat.
@@ -4612,7 +4609,7 @@ function doCast(i,idx,t){
  if(i==0&&G.intro&&(!lessonCard(idx)||!G.p[0].hand[idx].sp))return;const p=G.p[i],c=p.hand[idx],q=paid230.get(c);if(q){paid230.delete(c);if(c.mo)c.ty=q.ty;c.name=spellName230(c,q);p.hand.splice(idx,1);p.disc.push(c);eff(i,c,t,q);cleanup();return}if(c.mo){const al=(i==0&&G.pp)?G.pp:fusionPayment(p,c)||allocM(p,c.cost);G.pp=null;c.ty=typeOf(al)||Object.keys(al)[0];c.name=moName(c.id,c.ty);p.hand.splice(idx,1);p.disc.push(c);payAl(p,al);eff(i,c,t);cleanup();return}p.hand.splice(idx,1);p.disc.push(c);const fr=p.lands.map(l=>l.t);pay(p,costOf(c));if(c.id=="sag"){const es=[...new Set(p.lands.filter((l,j)=>l.t&&!fr[j]).map(l=>l.el))].sort();c.name=PNM[es.join("+")]||"Parchemin"}eff(i,c,t);cleanup()}
 function endTemp(i){G.p.forEach(p=>p.board.forEach(c=>{if(c.kw=="reg"&&c.h>0&&c.h<c.mh)c.h=c.mh}));G.p[i].board.forEach(c=>{delete c.tini;if(c.tb){c.a-=c.tb;c.tb=0}if(c.bln){c.a+=c.bln;c.bln=0}});G.p[1-i].board.forEach(c=>{if(c.nob){c.nob--;if(!c.nob)delete c.nob}})}
 function castStart(){if(G.intro&&!lessonCard(G.sel[0])){tip("Joue d’abord la carte éclairée.","h"+G.sel[0]);G.sel=[];r();return}const me=G.p[0],idx=G.sel[0],c=me.hand[idx];G.sel=[];if(!c||!c.sp||!canPayC(me,c))return;const nu=noUse(me,c);if(nu){G.msg=tr("{0} : rien à faire pour l’instant.",tr(c.name))+" "+tr(nu);return}
- if(!c.tg){const go=()=>{const h0=me.hand.length;doCast(0,idx,null);G.msg=tr("Tu lances {0}.",tr(c.name))+(c.id=="sei"?" X = "+G.lx:"")+drawTxt(me.hand.length-(h0-1))};{const g=G;G.busy=true;spellFx(0,c,null).then(()=>{if(G!==g)return;G.busy=false;go();r()});return}}
+ if(!c.tg){const go=()=>{const h0=me.hand.length;doCast(0,idx,null);G.msg=tr("Tu lances {0}.",tr(c.name))+(c.id=="sei"?" X = "+G.lx:"")+drawTxt(me.hand.length-(h0-1))};{const g=G;G.busy=true;syncProspectorGuide();spellFx(0,c,null).then(()=>{if(G!==g)return;G.busy=false;go();r()});return}}
  const ok=c.tg=="ec"?G.p[1].board.length:c.tg=="mc"?me.board.length:1;if(!ok){G.msg=tr("Aucune cible pour {0}.",tr(c.name));return}
  G.cast={idx};G.msg=tr("Choisis la cible de {0} (cibles entourées).",tr(c.name))}
 function castConfirm(tk){if(fourthLocked()&&tk!=="e"+fourthTarget()?.id){tip("Vise l’Élémentaire 3/3.");return}const me=G.p[0],en=G.p[1],c=me.hand[G.cast.idx];if(!c)return;const tn=tk=="eh"?tr("le héros adverse"):tk=="ph"?tr("ton héros"):tr(((tk[0]=="e"?en:me).board.find(x=>x.id==+tk.slice(1))||{}).name||"");G.ctk=tk;
@@ -5004,9 +5001,9 @@ function flyIn(el,fr){try{if(!el||!el.animate||!fr)return;el.classList.remove("f
 function shakeCard(k){setTimeout(()=>{const el=document.querySelector('[data-k="'+k+'"]');if(el&&el.classList){el.classList.add("shk");setTimeout(()=>el.classList.remove("shk"),450)}},20)}
 const clearHt=()=>document.querySelectorAll(".ht").forEach(x=>x.classList.remove("ht"));
 const pvHide=()=>{const v=document.getElementById("pv");if(v){v.style.display="none";v.classList.remove("rv")}};
-const dEnd=()=>{if(!D)return;clearTimeout(D.pt);pvHide();const g=document.getElementById("gh");if(g)g.remove();const aw=document.getElementById("arw");if(aw)aw.remove();document.querySelectorAll(".vt,.dz").forEach(x=>x.classList.remove("vt","dz"));clearHt();document.querySelectorAll(".foc,.dg").forEach(x=>x.classList.remove("foc","dg"));D=null};
+const dEnd=()=>{if(!D)return;clearTimeout(D.pt);pvHide();const g=document.getElementById("gh");if(g)g.remove();const aw=document.getElementById("arw");if(aw)aw.remove();document.querySelectorAll(".vt,.dz").forEach(x=>x.classList.remove("vt","dz"));clearHt();document.querySelectorAll(".foc,.dg").forEach(x=>x.classList.remove("foc","dg"));D=null;syncProspectorGuide()};
 const gDown=e=>{if(G?.tcur?.startsWith("look")&&!guidanceOff())return;if(D||!G||!e.target.closest)return;if(HU&&!G.mull&&!e.target.closest("#hand,#bar,#mid,#pv,#ov")){HU=false;$("hand").classList.remove("up")}const el=e.target.closest("#hand .c[data-k],#pb .c[data-k]");if(!el)return;
- D={k:el.dataset.k,el:el,x0:e.clientX,y0:e.clientY,m:null,id:e.pointerId};if(D.k[0]=="h"){if(!HU){HU=true;D.raise=1;$("hand").classList.add("up")}el.classList.add("foc");D.pt=setTimeout(()=>{if(D&&D.m!="drag"&&G){D.pv=1;zoom(D.k,true)}},280)}};
+ D={k:el.dataset.k,el:el,x0:e.clientX,y0:e.clientY,m:null,id:e.pointerId};if(D.k[0]=="h"){syncProspectorGuide();if(!HU){HU=true;D.raise=1;$("hand").classList.add("up")}el.classList.add("foc");D.pt=setTimeout(()=>{if(D&&D.m!="drag"&&G){D.pv=1;zoom(D.k,true)}},280)}};
 const startDrag=()=>{D.m="drag";const f=document.querySelector("#hand .c.foc");if(D.k[0]=="h"&&f&&f!==D.el){D.el=f;D.k=f.dataset.k}document.querySelectorAll(".foc").forEach(x=>x.classList.remove("foc"));pvHide();
  dragMark();
  if(D.k[0]=="b"){const sv=document.createElementNS("http://www.w3.org/2000/svg","svg");sv.id="arw";sv.innerHTML="<defs><marker id='arh' viewBox='0 0 10 10' refX='5' refY='5' markerWidth='5' markerHeight='5' orient='auto'><path d='M0 0L10 5L0 10z' fill='#ffd54a'/></marker></defs><line id='arl' stroke='#ffd54a' stroke-width='6' stroke-linecap='round' stroke-dasharray='2 12' marker-end='url(#arh)'/>";document.body.appendChild(sv);arwUp();D.el.classList.add("dg");SKP=Date.now()+600;return}
