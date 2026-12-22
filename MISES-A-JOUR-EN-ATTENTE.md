@@ -5,6 +5,7 @@
 - [ ] Élémentaire de foudre (Feu + Air) — aigle noir et or aux ailes d’éclairs, de face au-dessus des plaines, sans arbre au premier plan.
 - [ ] Élémentaire de lave (Feu + Terre) — dragon de Komodo en pleine charge sur la falaise, ciel bleu et rouge sans lune.
 - [ ] Élémentaire de sable (Terre + Air) — vipère de face aux petites cornes, écailles granuleuses et poussière légère.
+- [ ] Élémentaire de vapeur (Feu + Eau) — baleine de vapeur aux nageoires et à la queue embrasées, ventre rouge incandescent.
 
 ## Alpha 0.5.5 · Build 270
 
