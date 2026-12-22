@@ -860,7 +860,14 @@ html:not(.dvoff) .town209{animation:town209 .8s ease-out}
 .atlas209 .compass209{position:absolute;top:88%;left:3%;width:14%;pointer-events:none;opacity:.86}
 .atlas209 .scene209{transition:filter .6s}
 html:not(.dvoff) .atlas209:not(.air) .scene209:after{content:"";position:absolute;inset:0;background:inherit;animation:swish209 3s ease-in-out infinite alternate;transform-origin:var(--origin);clip-path:var(--clip)}
-.feu .scene209{--origin:56% 75%;--clip:ellipse(7% 3% at 56% 72%)}
+.feu .scene209,.town209.braise89{background:url(art/braiseval-v89.webp) center/100% 100% no-repeat;filter:none}
+.town209.braise89{background-size:100% auto;background-position:center 87%}
+.feu .scene209{--origin:34% 83%;--clip:ellipse(3.2% .9% at 34% 82.4%)}
+.feu .hero209{width:9%}
+.feu .place209{left:76%;padding:3px 8px;font-size:16px}
+.feu #goal209{width:clamp(44px,15%,84px)}
+.feu #goal209[data-a="npick"],.feu #goal209[data-a="mel"]{width:clamp(38px,11%,68px)}
+.feu .won209{width:clamp(28px,9%,42px);height:auto;aspect-ratio:1;font-size:17px}
 .eau .scene209{--origin:20% 85%;--clip:ellipse(12% 2% at 20% 85%)}
 .terre .scene209{--origin:83% 70%;--clip:ellipse(9% 2.5% at 83% 68%)}
 .air .breeze209{display:none}
@@ -872,6 +879,7 @@ html:not(.dvoff) .atlas209:not(.air) .scene209:after{content:"";position:absolut
 .arrival213 #scroll209{overflow:hidden;overflow:clip;touch-action:none;overscroll-behavior:none}
 .arrival213 .paper209{position:absolute;bottom:calc(120px + env(safe-area-inset-bottom,0px) - var(--w)*.2);margin:0}
 .arrival213 .paper209:after{height:140px}
+#adv.feu.arrival213 .paper209{bottom:calc(min(106px,21dvh) + env(safe-area-inset-bottom,0px) - var(--w)*.03)}
 .arrival213 [data-a="locate209"]{display:none}
 @media(max-height:550px){
  #adv.arrival213{--w:min(100vw,57dvh)}
@@ -879,7 +887,7 @@ html:not(.dvoff) .atlas209:not(.air) .scene209:after{content:"";position:absolut
 }
 .air .scene209.versFusion{background-image:url(art/brisevent-vers-fusion.webp)}
 .air .scene209{bottom:47%;background:url(art/brisevent-descente.webp) center top/100% 101.5% no-repeat;filter:none}
-.atlas209:not(.air):not(.eau) .scene209:before{content:"";position:absolute;inset:0 0 auto;height:20.96354%;background:url(art/carrefours.webp) var(--fork-x,0%) top/300% 100% no-repeat;--blend:linear-gradient(#000 78%,transparent);mask-image:var(--blend);-webkit-mask-image:var(--blend);pointer-events:none}
+.atlas209:not(.air):not(.eau):not(.feu) .scene209:before{content:"";position:absolute;inset:0 0 auto;height:20.96354%;background:url(art/carrefours.webp) var(--fork-x,0%) top/300% 100% no-repeat;--blend:linear-gradient(#000 78%,transparent);mask-image:var(--blend);-webkit-mask-image:var(--blend);pointer-events:none}
 .eau .scene209,.town209.port46{background:url(art/port-ecume-v46.webp) center/100% 100% no-repeat}
 .town209.port46{background-size:100% auto;background-position:center 87%}
 .eau .hero209{width:9%}
@@ -2487,8 +2495,17 @@ const port46={
  later:[[73,75],[61,60],[55,45.4],[61,24.5],[49,16.9]],
  returnWalk:[[75,97],[59,70],[79,51],[23,29.8],[26,20]]
 };
+// Coordonnées de la V89 dans la grille 512 × 1536 de la carte annotée.
+const braise89=(()=>{
+ const point=(x,y)=>[x*100/512,y*100/1536];
+ const route=[[292,971],[205,858],[365,793],[463,687],[247,606],[196,503],[432,390],[99,304],[255,209]].map(([x,y])=>point(x,y));
+ const forge=point(186,1281),entry=point(104,1490),gate=point(249,1126);
+ const walk=[[202,1000],[344,934],[282,824],[350,753],[393,654],[61,548],[294,468],[255,344],[174,270]].map(([x,y])=>point(x,y));
+ return {route,forge,entry,gate,walk,prospector:point(183,1016),cross:point(244,263),exit:point(169,272),
+  later:[forge,route[0],route[2],route[6],route[8]],returnWalk:[entry,gate,walk[2],walk[6],walk[8]]};
+})();
 const routes209={
- feu:[[26,66],[78,59],[38,54],[75,48],[26,41],[72,34],[29,29],[73,24],[44,17]],
+ feu:braise89.route,
  eau:port46.route,
  terre:[[70,72],[35,66],[68,60],[32,53],[70,47],[33,41],[69,34],[34,28],[64,22]],
  air:[[39,79],[53,69],[51,58],[71,47],[25,44],[70,38],[21,31],[73,25],[22,20.5]]
@@ -2522,7 +2539,7 @@ function paint209(e){
 function crest209(e){
  return "<svg viewBox='0 0 100 100' aria-hidden='true'><path d='"+ENS[e]+"' stroke='currentColor' stroke-width='10' stroke-linejoin='round' stroke-linecap='round' fill='none'/></svg>"
 }
-// Le premier élément garde son marché et ses duels d'initiation.
+// Le premier élément garde sa visite et ses duels d'initiation.
 const villageLessons={
  feu:{
   place:"la forge",action:"Lire les braises",
@@ -2560,7 +2577,7 @@ function visitVillage(e){
  const visited=SV.ex[e]>4,lesson=villageLessons[e],place=villagePlace(e);
  H.bub=0;
  $("ov").className="intro";
- $("ovb").innerHTML="<div class='town209"+(e==="air"?" airTown":e==="eau"?" port46":"")+"' style='"+paint209(e)+"'>"+(e==="air"?airVillage211(true):"")+"</div>"+
+ $("ovb").innerHTML="<div class='town209"+(e==="air"?" airTown":e==="eau"?" port46":e==="feu"?" braise89":"")+"' style='"+paint209(e)+"'>"+(e==="air"?airVillage211(true):"")+"</div>"+
   "<h2>"+place[0].toUpperCase()+place.slice(1)+"</h2>"+
   (visited?"<p>"+lesson.again+"</p>":"<p>"+lesson.scene+"</p><p>« "+lesson.words+" »</p>")+
   "<p class='bt'><button class='big' data-e='"+e+"' data-a='"+(visited?"close":"villageGift")+"'>"+(visited?"Retour à la carte":lesson.action)+"</button></p>";
@@ -2618,17 +2635,17 @@ const approachRoutes={
 };
 function atlas209(e,d,dialog){
  const fork=d===9&&forkOk(e),locked=d>=9&&ch3Lk(e),done=d===19,upper=d>9||d===9&&!fork&&!locked;
- const cross={feu:[51,11.5],eau:[49,12.9],terre:[51,12],air:[49,15.8]}[e];
+ const cross={feu:braise89.cross,eau:[49,12.9],terre:[51,12],air:[49,15.8]}[e];
  const later=SV.ord.indexOf(e)>0,approach=approachRoutes[e];
  const onApproach=([x,y])=>[x,100+y*(e==="air"?.5:2/3)];
- const stops={air:[[60,88],[72,74],[80,51],[67,38],[22,20.5]],feu:[[50,83],[26,66],[75,48],[29,29],[44,17]],eau:port46.later,terre:[[50,83],[70,72],[32,53],[69,34],[64,22]]};
+ const stops={air:[[60,88],[72,74],[80,51],[67,38],[22,20.5]],feu:braise89.later,eau:port46.later,terre:[[50,83],[70,72],[32,53],[69,34],[64,22]]};
  const firstRoad=later?approach.steps.map(onApproach).concat(stops[e]):routes209[e];
- const trail=firstRoad.concat([e==="air"?[29,87]:e==="eau"?[73,75]:[54,75]],routes209[e],[cross]);
+ const trail=firstRoad.concat([e==="air"?[29,87]:e==="eau"?[73,75]:e==="feu"?braise89.forge:[54,75]],routes209[e],[cross]);
  const other=brTo(e),more=done&&forkOk(e);
- const village=crW(e)&&!SV.cr,prospector=crW(e)&&!!SV.cr,road=trail,air=e==="air",goal=e==="eau"&&village?[59,85]:e==="eau"&&prospector?[58,70]:village?(air?[60,84]:[50,77]):prospector?(air?[27,81]:[50,69]):upper?road[d]:fork||locked?cross:road[d];
+ const village=crW(e)&&!SV.cr,prospector=crW(e)&&!!SV.cr,road=trail,air=e==="air",goal=e==="feu"&&village?braise89.forge:e==="feu"&&prospector?braise89.prospector:e==="eau"&&village?[59,85]:e==="eau"&&prospector?[58,70]:village?(air?[60,84]:[50,77]):prospector?(air?[27,81]:[50,69]):upper?road[d]:fork||locked?cross:road[d];
  const pos=([x,y])=>"left:"+x+"%;top:"+y+"%";
  const lesson=villageStep(e,d);
- const quest=locked?"Atteindre le niveau 5 en "+EL[other][0]:done?(more?"Choisir un nouvel élément":other?"Poursuivre en "+EL[other][0]:"Rejouer le dernier duel"):fork?"Écouter le narrateur":lesson?"Visite "+villagePlace(e):village?"Visite le marché de "+VIL[e]:prospector?"Rejoins le prospecteur":encounter209(e,d).name;
+ const quest=locked?"Atteindre le niveau 5 en "+EL[other][0]:done?(more?"Choisir un nouvel élément":other?"Poursuivre en "+EL[other][0]:"Rejouer le dernier duel"):fork?"Écouter le narrateur":lesson?"Visite "+villagePlace(e):village?(e==="feu"?"Visite la forge de ":"Visite le marché de ")+VIL[e]:prospector?"Rejoins le prospecteur":encounter209(e,d).name;
  const badge=locked?"Chemin fermé":done?"Sanctuaire du dragon":fork?"Premier carrefour":lesson?"Chapitre 2":village||prospector?"Chapitre 1":"Duel "+(d+1)+(isBoss(d)?" · Boss":"");
  const attrs=locked||done&&other?"data-a='mel' data-e='"+other+"'":more?"data-a='npick'":done?"data-a='mnode' data-e='"+e+"' data-i='18'":fork?"data-a='npick'":village?"data-a='mvil'":prospector?"data-a='mvil2'":"data-a='mnode' data-e='"+e+"' data-i='"+d+"'";
  const paused=G&&!G.over;
@@ -2642,13 +2659,16 @@ function atlas209(e,d,dialog){
  const face=locked?"🔒":done?"🐉":fork?"<svg viewBox='0 0 40 40' fill='none' stroke='currentColor' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'><path d='M20 34V22L7 9M7 18V9h9M20 22L33 9M24 9h9v9'/></svg>":lesson?"<i class='villagePin'></i>":village||prospector?"!":isBoss(d)?(d<9?bossPortrait209(e,d):crest209(e)):art?"<img alt='' src='art/"+art+"'>":crest209(oppEl(e,d));
  const mark=fork||locked||done?"":lesson?"!":village||prospector?"":isBoss(d)?"♛":"⚔";
  const waterHero=e!=="eau"?null:village?[75,97]:prospector?[60,79]:fork||locked?[34,18.6]:d<9?(!later?port46.walk[d]:d>=4?port46.returnWalk[d-4]:null):d===9?[69,79]:d===10?[59,70]:d<19?port46.walk[d-10]:[34,18.6];
- const hero=waterHero||(later&&d<9?(d<4?onApproach(approach.walk[d]):approach.walk[d]):air&&(fork||locked||done)?[44,18.5]:upper&&d===9?[goal[0],goal[1]+8]:air&&(village||prospector)?[19,94]:village||prospector?[50,90]:d?[(road[d-1][0]+goal[0])/2,(road[d-1][1]+goal[1])/2+1]:({feu:[49,68],eau:[61,68],air:[22,79],terre:[42,71]})[e]);
+ const fireHero=e!=="feu"?null:village?braise89.entry:prospector?braise89.gate:fork||locked||done?braise89.exit:
+  d<9?(later?(d<4?onApproach(approach.walk[d]):braise89.returnWalk[d-4]):braise89.walk[d]):
+  d===9?braise89.entry:d===10?braise89.gate:braise89.walk[d-10];
+ const hero=fireHero||waterHero||(later&&d<9?(d<4?onApproach(approach.walk[d]):approach.walk[d]):air&&(fork||locked||done)?[44,18.5]:upper&&d===9?[goal[0],goal[1]+8]:air&&(village||prospector)?[19,94]:village||prospector?[50,90]:d?[(road[d-1][0]+goal[0])/2,(road[d-1][1]+goal[1])/2+1]:({feu:[49,68],eau:[61,68],air:[22,79],terre:[42,71]})[e]);
  const choices=SV.ord.map(x=>"<button aria-label='"+EL[x][0]+" niveau "+elv(x)+"' aria-pressed='"+(x===e)+"' data-a='mel' data-e='"+x+"' style='--tone:"+EL[x][2]+"'>"+crest209(x)+(x===e?"Niv. "+elv(x):"")+"</button>").join("");
  const arrival=d===0&&!later;
- const fog=upper&&!done&&d<17?goal[1]-6:arrival?(air?69:e==="eau"?goal[1]-6:village?73:prospector?65:goal[1]-5):d>=8?0:goal[1]-(village?4:5);
+ const fog=upper&&!done&&d<17?goal[1]-6:arrival?(air?69:(e==="eau"||e==="feu")?goal[1]-6:village?73:prospector?65:goal[1]-5):d>=8?0:goal[1]-(village?4:5);
  const offset=upper?"margin-bottom:0;margin-top:calc(38dvh - var(--w)*"+(fog*(air ? .04 : .03))+")":arrival?"":"margin-top:calc(38dvh - var(--w)*"+(fog*(air ? .04 : .03))+")";
  const approaching=later&&d<4;
- const villageName=approaching?"":"<div class='place209' style='top:"+(air?95:e==="eau"?96:village||prospector?94:91)+"%'>"+VIL[e]+"</div>";
+ const villageName=approaching?"":"<div class='place209' style='top:"+(air?95:(e==="eau"||e==="feu")?96:village||prospector?94:91)+"%'>"+VIL[e]+"</div>";
  const where=upper?"<div class='place209' style='top:96%'>Chapitre 3</div>":villageName;
  const versFusion=air&&SV.ord[1]===e;
  const landscape=approaching?"":"<div class='scene209"+(versFusion?" versFusion":"")+"'></div>"+(air?"<div class='isles211'>"+airVillage211()+"</div>":"");
@@ -2868,7 +2888,7 @@ function fusionAction(v,a){
   showHome("map");
   const e=d.e;
   $("ov").className="intro";
-  $("ovb").innerHTML="<div class='town209"+(e==="air"?" airTown":e==="eau"?" port46":"")+"' style='"+paint209(e)+"'>"+(e==="air"?airVillage211(true):"")+"</div><h2>"+VIL[e]+"</h2><p>Tu es de retour à "+VIL[e]+".</p><button data-a='regionClose'>"+(SV.ex[e]<19?"Continuer le chapitre 3":"Voir le parcours")+"</button>";
+  $("ovb").innerHTML="<div class='town209"+(e==="air"?" airTown":e==="eau"?" port46":e==="feu"?" braise89":"")+"' style='"+paint209(e)+"'>"+(e==="air"?airVillage211(true):"")+"</div><h2>"+VIL[e]+"</h2><p>Tu es de retour à "+VIL[e]+".</p><button data-a='regionClose'>"+(SV.ex[e]<19?"Continuer le chapitre 3":"Voir le parcours")+"</button>";
   $("ovb").scrollTop=0;$("ov").style.display="flex";return
  }
  if(v==="regionHub"){saveFusion({back:null});showHome("map")}
@@ -4760,8 +4780,8 @@ else if(v=="cfam"){H.fam=a.dataset.k;homeR()}
     if(SV.ord[0]!==e||SV.cr||SV.ex[e])return;
     $("ov").className="intro guide203";
     $("ovb").innerHTML=portrait203+"<span class='by203'>Le narrateur</span>"+
-     "<p>« Regarde, juste là, le village de <b>"+tr(VIL[e])+"</b> ! Allons faire un tour au marché avant de partir. »</p>"+
-     (SV.nt?"":"<p class='help216'><small><b>Tutoriel</b> · Fais glisser la carte pour l’explorer et touche le village pour entrer au marché.</small></p>")+
+     "<p>« Regarde, juste là, le village de <b>"+tr(VIL[e])+"</b> ! "+(e==="feu"?"Passons à la forge avant de partir.":"Allons faire un tour au marché avant de partir.")+" »</p>"+
+     (SV.nt?"":"<p class='help216'><small><b>Tutoriel</b> · Fais glisser la carte pour l’explorer et "+(e==="feu"?"touche la forge pour y entrer.":"touche le village pour entrer au marché.")+"</small></p>")+
      "<p class='bt'><button class='big' data-a='close'>Voir la carte</button></p>";
     $("ov").style.display="flex"
    });return
@@ -4769,9 +4789,9 @@ else if(v=="cfam"){H.fam=a.dataset.k;homeR()}
   openMap()
  }
  else if(v==="locate209")focus209(true);
- else if(v=="mvil"){const e0=SV.ord[0];$("ov").className="intro";$("ovb").innerHTML="<div class='town209"+(e0==="air"?" airTown":e0==="eau"?" port46":"")+"' style='"+paint209(e0)+"'>"+(e0==="air"?airVillage211(true):"")+"</div><h2>"+tr(VIL[e0])+"</h2><p>"+tr("Sur la place du marché, un étal poussiéreux attire ton regard. Au milieu de vieux bibelots, un cristal terne semble ne plus fonctionner.")+"</p><p>"+tr("Tu l’achètes pour quelques pièces.")+"</p><p><small>🔮 "+tr("Le Cristal d’appel rejoint ton deck.")+"</small></p><p>"+tr("Après avoir fait le tour du village, il est temps de continuer.")+"</p><p class='bt'><button class='big' data-a='mvc'>"+tr("Continuer")+"</button></p>";$("ov").style.display="flex"}
+ else if(v=="mvil"){const e0=SV.ord[0];$("ov").className="intro";$("ovb").innerHTML="<div class='town209"+(e0==="air"?" airTown":e0==="eau"?" port46":e0==="feu"?" braise89":"")+"' style='"+paint209(e0)+"'>"+(e0==="air"?airVillage211(true):"")+"</div><h2>"+tr(VIL[e0])+"</h2><p>"+tr(e0==="feu"?"Dans la forge, le forgeron te montre un cristal terne posé sur son établi. Il semble avoir perdu son pouvoir.":"Sur la place du marché, un étal poussiéreux attire ton regard. Au milieu de vieux bibelots, un cristal terne semble ne plus fonctionner.")+"</p><p>"+tr("Tu l’achètes pour quelques pièces.")+"</p><p><small>🔮 "+tr("Le Cristal d’appel rejoint ton deck.")+"</small></p><p>"+tr(e0==="feu"?"Le prospecteur t’attend au-delà de la porte haute, près de la carrière.":"Après avoir fait le tour du village, il est temps de continuer.")+"</p><p class='bt'><button class='big' data-a='mvc'>"+tr("Continuer")+"</button></p>";$("ov").style.display="flex"}
   else if(v=="ctv"){$("ov").style.display="none";$("ov").className="";if(SV.ord[0])H.el=SV.ord[0];showHome("cards")}
-  else if(v=="mvc"){SV.cr=1;try{localStorage.setItem("elcr","1")}catch(x){}saveSV();$("ov").style.display="none";$("ov").className="";rwShow(cardById("n:cri"),()=>{H.me=SV.ord[0];H.mi=null;showHome("map")},"Acheté au marché")}
+  else if(v=="mvc"){SV.cr=1;try{localStorage.setItem("elcr","1")}catch(x){}saveSV();$("ov").style.display="none";$("ov").className="";rwShow(cardById("n:cri"),()=>{H.me=SV.ord[0];H.mi=null;showHome("map")},SV.ord[0]==="feu"?"Acheté à la forge":"Acheté au marché")}
   else if(v=="mvil2"){$("ov").className="intro";$("ovb").innerHTML="<div class='ie'>⛏️</div><h2>"+tr("Une silhouette sur le chemin")+"</h2><p>"+tr("À la sortie du village, un prospecteur, assis sur un rocher, regarde le chemin avec inquiétude.")+"</p><div id='meet242'></div><p><small>⛏️ "+tr("Le Prospecteur rejoint ton deck.")+"</small></p><p class='bt'><button class='big' data-a='mvil3'>"+tr("En route !")+"</button></p>";$("ov").style.display="flex";speak242($("meet242"),tr("« Un élémentaire s’est installé plus loin, je ne peux plus aller creuser. Ton cristal a besoin d’énergie, et moi, je sais où en trouver. Je viens avec toi. »"))}
   else if(v=="mvil3"){SV.cr=1;SV.pr=1;try{localStorage.setItem("elcr","1");localStorage.setItem("elpr","1")}catch(x){}saveSV();$("ov").style.display="none";$("ov").className="";rwShow(cardById("n:pro"),()=>{H.me=SV.ord[0];H.mi=null;showHome("map")},"Le Prospecteur te rejoint")}
   else if(v=="mpro"){$("ov").className="intro";$("ovb").innerHTML="<div class='ie'>⛏️</div><h2>"+tr("Une silhouette sur le chemin")+"</h2><p>"+tr("Un vieux prospecteur fatigué lève les yeux vers toi.")+"</p><div id='meet242'></div><p><small>⛏️ "+tr("Le Prospecteur rejoint ton deck : il te fait piocher une Énergie.")+"</small></p><p class='bt'><button class='big' data-a='mprok'>"+tr("Continuer")+"</button></p>";$("ov").style.display="flex";speak242($("meet242"),tr("« Prends ma pioche, elle t’aidera à trouver de l’énergie. »"))}
