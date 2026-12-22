@@ -8,6 +8,7 @@
 - [ ] Tourbillon — remplacement de l’ancienne illustration par la A, baie aux falaises blanches et phare.
 - [ ] Pluie — illustration B originale, averse lumineuse sur la vallée.
 - [ ] Source de vie — illustration B, triangle creux au halo turquoise au-dessus du bassin.
+- [ ] Raz de marée — illustration C1, vue panoramique de Port-Écume.
 
 ## Alpha 0.5.6 · Build 271
 
