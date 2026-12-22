@@ -1,6 +1,7 @@
 # Miravva — Mises à jour en attente
 
 - [ ] Vent — illustration C14, rafale sur les blés de Brisevent et drapeau de l’Air.
+- [ ] Bourrasque — illustration K5, Brisevent repousse le petit élémentaire de glace.
 
 ## Alpha 0.5.7 · Build 272
 
