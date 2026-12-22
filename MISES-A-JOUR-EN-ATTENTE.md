@@ -10,6 +10,7 @@
 - [ ] Source de vie — illustration B, triangle creux au halo turquoise au-dessus du bassin.
 - [ ] Raz de marée — illustration C1, vue panoramique de Port-Écume.
 - [ ] Eaux claires — illustration B1, ruban d’eau et spirale dorée devant la cascade.
+- [ ] Boule de feu — illustration C12, projectile lancé depuis le sommet de la tour de Braiseval.
 
 ## Alpha 0.5.6 · Build 271
 
