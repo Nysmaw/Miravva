@@ -2,6 +2,26 @@
 
 Aucune mise à jour validée en attente.
 
+## Alpha 0.5.6 · Build 271
+
+- [x] Soins des boss — plafonner les soins à la jauge de chaque héros, adapter le ciblage et la priorité de Ressac et éviter les sorts de soin sans effet. Lien de vie reste réservé aux créatures survivantes.
+- [x] Éboulement — pour 4 énergies, infliger 4 dégâts à une créature adverse ou au héros adverse. Adapter Rocaille, le tutoriel et les duels sauvegardés.
+- [x] Accueil — logo MIR aux trois I sur l’image et la vidéo de démarrage.
+- [x] Dos de carte Bronze ancien — logo MIR en majuscules sans rose des vents, quatre éléments sur parchemin et contour bronze mat. Visuel commun aux pioches, à la main adverse, à la bibliothèque et aux récompenses.
+- [x] Esprits — garder le haut du portrait visible pendant la présentation adverse et le retournement des récompenses, y compris pour l’Esprit neutre. Conserver le cadrage centré des Petits Esprits.
+- [x] Mes decks — galerie de grimoires (B), couvertures illustrées, création et modèles. Le deck de fusion rejoint Bibliothèque → Mes decks. Retrait des raccourcis de fusion sur les cartes et mise à jour du dialogue du Prospecteur.
+
+- [x] Bibliothèque et Paramètres — style parchemin, titres simplifiés, dégradés entre les éléments sans cercles et accès à Mes decks par la barre du bas.
+- [x] Aventure — ouvrir le parchemin d’Avva depuis la mini-carte avec un repère de position et un zoom sur la région active.
+- [x] Combat — signaler les cartes envoyées à la défausse quand la main est pleine, sans réglage à activer.
+- [x] Accueil — réserver la gestion du compte à l’écran de démarrage. Conserver le nom du joueur dans les paramètres.
+- [x] Élémentaire de glace (Eau + Air) — ours en pleine charge devant le glacier au lever du soleil.
+- [x] Élémentaire de bois (Eau + Terre) — cerf aux sabots noirs bordés d’or, ruisseau et papillons bleus.
+- [x] Élémentaire de foudre (Feu + Air) — aigle noir et or aux ailes d’éclairs, de face au-dessus des plaines, sans arbre au premier plan.
+- [x] Élémentaire de lave (Feu + Terre) — dragon de Komodo en pleine charge sur la falaise, ciel bleu et rouge sans lune.
+- [x] Élémentaire de sable (Terre + Air) — vipère de face aux petites cornes, écailles granuleuses et poussière légère.
+- [x] Élémentaire de vapeur (Feu + Eau) — baleine de vapeur aux nageoires et à la queue embrasées, ventre rouge incandescent.
+
 ## Alpha 0.5.5 · Build 270
 
 - [x] Fonds des cartes de fusion — reprendre les dégradés diagonaux des anciens dos pour Glace (bleu et blanc), Vapeur (rouge orangé et bleu), Bois (bleu et marron) et Sable (marron et blanc).
