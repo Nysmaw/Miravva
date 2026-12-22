@@ -3,6 +3,7 @@
 - [ ] Petit élémentaire de bois (Eau + Terre) — version B avec une enveloppe d’eau plus fine autour du noyau rocheux.
 - [ ] Petit élémentaire de foudre (Feu + Air) — tornade électrique, flammes et arcs dorés dans la vallée sous l’orage.
 - [ ] Petit élémentaire de lave (Feu + Terre) — illustration C, magma et fragments rocheux au-dessus de la caldeira.
+- [ ] Petit élémentaire de sable (Terre + Air) — tourbillon B, dunes et arche A, écoulement de sable C.
 
 ## Alpha 0.5.4 · Build 269
 
