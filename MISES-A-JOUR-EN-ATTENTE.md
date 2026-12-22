@@ -2,6 +2,21 @@
 
 Aucune mise à jour validée en attente.
 
+## Alpha 0.5.5 · Build 270
+
+- [x] Fonds des cartes de fusion — reprendre les dégradés diagonaux des anciens dos pour Glace (bleu et blanc), Vapeur (rouge orangé et bleu), Bois (bleu et marron) et Sable (marron et blanc).
+- [x] Foudre — variante intermédiaire A–B validée. Dégradé diagonal rouge et blanc, sans jaune, avec transition de 19 % à 64 %.
+- [x] Lave — variante A « Rouge corail » validée. Dégradé diagonal du rouge corail au brun presque noir, encadrés clairs et bandeau corail. Illustrations et mise en page inchangées.
+- [x] Coûts en mana — retirer les cercles et les fonds ajoutés aux symboles élémentaires, y compris pour les fusions. Conserver les cercles des chiffres et du X. Paiement inchangé.
+- [x] Terrains de fusion — superposer les triangles d’origine sur un même centre et conserver l’illumination de chaque énergie lors du paiement.
+- [x] Esprit neutre — montrer le haut du portrait en petit format, sans changer le zoom.
+- [x] Esprits de fusion — supprimer le double cadrage du portrait en combat et au zoom pour Glace, Vapeur, Lave, Foudre, Forêt et Sable.
+- [x] Petit élémentaire de bois (Eau + Terre) — version B avec une enveloppe d’eau plus fine autour du noyau rocheux.
+- [x] Petit élémentaire de foudre (Feu + Air) — tornade électrique, flammes et arcs dorés dans la vallée sous l’orage.
+- [x] Petit élémentaire de lave (Feu + Terre) — illustration C, magma et fragments rocheux au-dessus de la caldeira.
+- [x] Petit élémentaire de sable (Terre + Air) — tourbillon B, dunes et arche A, écoulement de sable C.
+- [x] Cadres de texte et capacités des Petits élémentaires de fusion à l’invocation et à la reprise — Gel, Camouflage, Bouclier, Régénération, Toxique et Initiative d’attaque.
+
 ## Alpha 0.5.4 · Build 269
 
 - [x] Petit élémentaire de vapeur — goutte et flamme B avec les volutes de vapeur de C.

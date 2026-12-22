@@ -32,6 +32,7 @@ body{background:var(--bg);color:var(--tx);font:14px system-ui,-apple-system,sans
 .c.sp i{font-size:16px}
 .c .art{position:relative;flex:1;min-height:0;width:100%;display:grid;place-items:center;border-radius:6px;overflow:hidden;background:radial-gradient(circle at 50% 58%,color-mix(in srgb,var(--c) 60%,transparent),transparent 72%)}
 .c .art .im{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.c .art .im[src="art/esprit-neutre.webp"]{object-position:center top}
 .c .n{width:100%;background:rgba(0,0,0,.32);border-radius:3px;padding:1px 0;position:relative}
 .c .rg,.zc .rg{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--r);box-shadow:0 0 5px var(--r)}
 .c .rg{position:absolute;top:3px;right:3px;z-index:1}
@@ -550,8 +551,8 @@ html.dvoff .amb .dv-fx{display:none}html.dvoff .amb *{animation:none!important;t
 
 /* symboles des énergies (alchimie, contour) */
 .esy{display:flex;align-items:center;justify-content:center;gap:4%;width:100%;height:100%;filter:drop-shadow(0 2px 3px #0007)}
-.esy svg{width:62%;max-height:80%;height:auto}.esy svg+svg,.esy svg:nth-child(2){width:42%}.esy svg:first-child:nth-last-child(2){width:42%}
-.zc .zart .esy svg{width:46%}.zc .zart .esy svg:first-child:nth-last-child(2),.zc .zart .esy svg:nth-child(2){width:34%}
+.esy svg{width:62%;max-height:80%;height:auto}
+.zc .zart .esy svg{width:46%}
 #shz{position:fixed;inset:0;z-index:300;background:rgba(8,10,20,.72);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;animation:shf .4s both}@keyframes shf{from{opacity:0}}#shz h2{color:#f3e2b6;font-family:Georgia,serif;margin:0 0 6px}#shz .big{margin-top:10px;min-width:60%}
 #shz .shc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(5px,2vw,14px);width:100%;max-width:570px;max-width:min(570px,calc(200dvh - 260px));margin:14px 0;pointer-events:none}
 #shz .shc .c{width:100%;max-width:none;box-shadow:0 6px 16px #0007;animation:deal241 .45s both}
@@ -936,6 +937,7 @@ html:not(.dvoff) #eh.hit .face210{animation:recoil210 .48s ease-out}
 .c.pel213,.zc.pel213{border-color:#b58742!important;border-width:1px!important}
 .full213{position:absolute;inset:0;overflow:hidden;border-radius:inherit;pointer-events:none;container-type:inline-size;background:#10212c center/cover no-repeat;color:#fff4d2;text-shadow:0 1px 3px #000;text-align:center}
 .full213 .pic213{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;mask-image:linear-gradient(transparent 15%,black 24% 76%,transparent 85%)}
+.full213 .spiritArt{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center top}
 .full213 .vortexArt{position:absolute;inset:3% 0 0;width:100%;height:97%;object-fit:cover;object-position:center top}
 .full213 .shade213{position:absolute;inset:0;background:linear-gradient(#071520 2%,#091822db 11%,transparent 29%,transparent 70%,#071520cf 89%,#06111a 99%)}
 .full213 .title213,.full213 .kind213{position:absolute;white-space:nowrap;letter-spacing:0;font:700 6.1cqw/1 Georgia,serif;top:6%;left:16%;right:3%}
@@ -986,14 +988,34 @@ html:not(.dvoff) #eh.hit .face210{animation:recoil210 .48s ease-out}
 .paper219.feu223{--ink:#3b0809;--edge:#891522;--paper:#e44440;--panel:#ffaaa1;--band:#ff7f74}
 .paper219.terre223{--ink:#301805;--edge:#63340e;--paper:#b67536;--panel:#edc18b;--band:#dda35c}
 .paper219.air223{--ink:#003334;--edge:#076964;--paper:#48bdb6;--panel:#a2e8de;--band:#6fd6cf}
-.paper219.glace223{--ink:#002f49;--edge:#137496;--paper:#65d5fa;--panel:#b0efff;--band:#87e3ff}
-.paper219.vapeur223{--ink:#2c1145;--edge:#62378b;--paper:#aa80d5;--panel:#debcfa;--band:#c79bec}
-.paper219.lave223{--ink:#381005;--edge:#8e2c0a;--paper:#f56b26;--panel:#ffb088;--band:#ff9354}
-.paper219.foudre223{--ink:#312000;--edge:#7e5300;--paper:#f9c313;--panel:#ffe88a;--band:#ffda46}
-.paper219.bois223{--ink:#0a2b17;--edge:#225d2b;--paper:#49ab56;--panel:#aae59a;--band:#80d978}
-.paper219.sable223{--ink:#372000;--edge:#784912;--paper:#deaa4f;--panel:#f8d895;--band:#f6c369}
+/* Les teintes et le sens des diagonales reprennent les anciens dos de fusion. */
+.paper219.glace223{--from:#3aa6ff;--to:#e9f1fa;--ink:#092644;--edge:#137496}
+.paper219.vapeur223{--from:#ff6a3d;--to:#3aa6ff;--ink:#251634;--edge:#62378b}
+.paper219.bois223{--from:#3aa6ff;--to:#b5793f;--ink:#10271d;--edge:#225d2b}
+.paper219.sable223{--from:#b5793f;--to:#e9f1fa;--ink:#352515;--edge:#784912}
 .paper219:not(.neutral219){--sheen:#ffffff24;--panel-fill:linear-gradient(125deg,#ffffff1a,transparent 58%,#00000009),var(--panel)}
-:is(#ov,#pv,#tu,#rwk) .zc.paper219,.c.paper219{background:linear-gradient(120deg,var(--sheen),transparent 58%,#6636030e),var(--paper);color:var(--ink);border-color:var(--edge);text-shadow:none;gap:0;padding:0}
+.paper219.foudre223{
+ --ink:#312000;--edge:#a87500;--card-wash:none;--sheen:transparent;
+ --paper:linear-gradient(146.5deg,#bf0615 19%,#fafafa 64%);
+ --panel-fill:linear-gradient(117.5deg,#ff6965 19%,#ffffff 64%);
+ --band:linear-gradient(96deg,#fa4541 19%,#ffffff 64%);
+}
+.paper219.foudre223 :is(.hd,.zn){--panel-fill:linear-gradient(100deg,#ff6965 19%,#ffffff 64%)}
+.paper219.lave223{
+ --ink:#301405;--edge:#8e2c0a;--card-wash:none;--sheen:transparent;
+ --paper:linear-gradient(to bottom right,#ca1315,#ac1d14 24%,#542418 68%,#24100c);
+ --panel-fill:linear-gradient(to bottom right,#ff9183,#ffc0ae 24%,#f3c5ac 68%,#c6a792);
+ --band:linear-gradient(to bottom right,#ff5044,#ff896e 24%,#e29a76 68%,#b28468);
+}
+.paper219:is(.glace223,.vapeur223,.bois223,.sable223){
+ --card-wash:none;
+ --fusion:linear-gradient(to bottom right,var(--from),var(--to));
+ --paper:linear-gradient(#15171e8c,#15171e8c),var(--fusion);
+ --panel-fill:linear-gradient(#ffffff94,#ffffff94),var(--fusion);
+ --band:linear-gradient(#ffffff52,#ffffff52),var(--fusion);
+ --sheen:transparent;
+}
+:is(#ov,#pv,#tu,#rwk) .zc.paper219,.c.paper219{background:var(--card-wash,linear-gradient(120deg,var(--sheen),transparent 58%,#6636030e)),var(--paper);color:var(--ink);border-color:var(--edge);text-shadow:none;gap:0;padding:0}
 :is(#ov,#pv,#tu,#rwk) .zc.paper219{border-width:5px;border-radius:16px}
 #rwk .zc.paper219{width:100%;height:100%;margin:0}
 .paper219 :is(.zn,.zty,.ztx,.zart,.art,.hd,.ty,.bx){border:var(--line) solid var(--ink);border-radius:3cqw;color:var(--ink);background:#ffffff18}
@@ -1125,11 +1147,11 @@ html:not(.dvoff) #eh.hit .face210{animation:recoil210 .48s ease-out}
 :is(#pb,#eb,#hand,.gc) .c.paper219 .hd .cost{position:static;flex:none}
 :is(#ov,#pv,#tu,#rwk) .zc.paper219 .cost{top:6cqw;left:6cqw;font-size:7cqw}
 :is(#ov,#pv,#tu,#rwk) .zc.paper219 .cost:has(> :nth-child(2))+.zn{padding-left:31cqw}
-.full213 .mana213 :is(.amount252,.symbol252),.paper219 .cost :is(.amount252,.symbol252){
+.full213 .mana213 .amount252,.paper219 .cost .amount252{
  display:inline-grid;place-items:center;flex:none;box-sizing:border-box;width:1.55em;height:1.55em;
  border-radius:50%;background:#342119;border:.08em solid #edc77a;color:#fff;letter-spacing:0;
  font-family:Georgia,serif;font-weight:700;line-height:1;text-shadow:none}
-.full213 .mana213 .symbol252,.paper219 .cost .symbol252{background:#102237}
+.full213 .mana213 .symbol252,.paper219 .cost .symbol252{flex:none;font-size:1.2em;line-height:1;text-shadow:0 .4cqw 1cqw #0005}
 .full213 .mana213:has(> :nth-child(3)){font-size:7cqw}
 :is(#ov,#pv,#tu,#rwk) .zc.paper219 .cost:has(> :nth-child(3))+.zn{padding-left:42cqw}
 :is(#ov,#pv,#tu,#rwk) .zc.paper219 .cost:has(> :nth-child(4))+.zn{padding-left:47cqw}
@@ -1271,7 +1293,7 @@ html:not(.dvoff) #eh.hit .face210{animation:recoil210 .48s ease-out}
   <div id="actions204">
    <button id="play204">Jouer</button>
    <button id="account204">Retrouver ma progression</button>
-   <small id="gameVersion">Alpha 0.5.4 · Build 269</small>
+   <small id="gameVersion">Alpha 0.5.5 · Build 270</small>
   </div>
  </div>
 </dialog>
@@ -1351,7 +1373,7 @@ function cardById0(id){const [t,a,b]=id.split(":");if(t=="fx"){const n=(FX[a]||[
  if(t=="ty"){const T=TYP[a];if(!T)return null;return{tyc:1,ty:a,name:"Élémentaire "+T.d,els:T.els,a:kwAdj(kwOf(a),3,3)[0],h:kwAdj(kwOf(a),3,3)[1],kw:kwOf(a),ab:fpOf(a),ico:T.em,rar:1,tyd:tyHow(a)}}
  // Les récompenses fm:ele et les fiches ty partagent les mêmes capacités.
  if(t=="fm"&&a=="ele")return cardById0("ty:"+b);
- if(t=="fm"){const T=TYP[b];if(!T||!MST[a]&&a!="tmp")return null;const nm=moName(a,b);if(a=="tmp"){const tx="4 dégâts à toutes les créatures adverses";return{tyc:1,sp:true,ty:b,name:nm,els:T.els,ico:T.em,rar:3,txt:tx,short:tx,tyd:tyHow(b,a)}}if(a=="mrl")return{tyc:1,ty:b,name:nm,els:T.els,a:1,h:5,ab:"def",kw:"por",ico:"🧱",rar:1,tyd:tyHow(b,a)};if(a=="drg"){const x=drgAb(b),q=kwAdj(x.kw,7,7);return{tyc:1,ty:b,name:nm,els:T.els,a:q[0],h:q[1],ab:x.ab,dg:x.dg,kw:x.kw,ico:CE[nm]||"🐉",rar:4,tyd:tyHow(b,a)}}const st0=a=="pes"?pesSt(b):a=="pel"?pelSt(b):MST[a],st=a=="col"?kwAdj(kwOf(b),st0[0],st0[1]):st0;return{tyc:1,ty:b,name:nm,els:T.els,a:st[0],h:st[1],kw:a=="col"?kwOf(b):null,ab:a=="pes"||a=="esp"?"dra":a=="pel"?null:fpOf(b),ico:a=="pes"?(PESI[b]||T.em):a=="esp"?(CE[nm]||T.em):T.em,rar:{pes:0,pel:0,esp:1,col:2}[a],tyd:tyHow(b,a)}}
+ if(t=="fm"){const T=TYP[b];if(!T||!MST[a]&&a!="tmp")return null;const nm=moName(a,b);if(a=="tmp"){const tx="4 dégâts à toutes les créatures adverses";return{tyc:1,sp:true,ty:b,name:nm,els:T.els,ico:T.em,rar:3,txt:tx,short:tx,tyd:tyHow(b,a)}}if(a=="mrl")return{tyc:1,ty:b,name:nm,els:T.els,a:1,h:5,ab:"def",kw:"por",ico:"🧱",rar:1,tyd:tyHow(b,a)};if(a=="drg"){const x=drgAb(b),q=kwAdj(x.kw,7,7);return{tyc:1,ty:b,name:nm,els:T.els,a:q[0],h:q[1],ab:x.ab,dg:x.dg,kw:x.kw,ico:CE[nm]||"🐉",rar:4,tyd:tyHow(b,a)}}const st0=a=="pes"?pesSt(b):a=="pel"?pelSt(b):MST[a],st=a=="col"?kwAdj(kwOf(b),st0[0],st0[1]):st0;return{tyc:1,ty:b,name:nm,els:T.els,a:st[0],h:st[1],kw:a=="col"||a==="pel"&&T.k?kwOf(b):null,ab:a=="pes"||a=="esp"?"dra":fpOf(b),ico:a=="pes"?(PESI[b]||T.em):a=="esp"?(CE[nm]||T.em):T.em,rar:{pes:0,pel:0,esp:1,col:2}[a],tyd:tyHow(b,a)}}
  if(t=="hs"){const h=HY[a];return{sp:true,hyb:true,id:h[0],name:h[1],els:a.split("+"),cc:h[2],cost:Object.values(h[2]).reduce((u,v)=>u+v,0),tg:h[3],txt:h[4],short:h[5]}}
  if(t=="hc")return hyc(a,+b);
  if(t=="fc")return{fus:1,name:FUSN[a],els:a.split("+"),a:"?",h:"?",ab:CB[a][4],rar:2};
@@ -1438,6 +1460,13 @@ function restoreFight(){
  if(g.map?.region&&(!fusionActive()||g.map.region!==fusionPair()||g.map.i!==fusionState().step))return;
  // Les sauvegardes du premier duel de Rocaille conservent le tour et les cartes en cours.
  if(g.intro===3&&g.map?.e==="terre"&&g.map.i===2){g.rocaille=true;g.intro=0;g.allow=null;g.tcur=null}
+ // Rétablir les capacités des anciennes invocations et le bouclier après désérialisation.
+ for(const p of g.p)for(const m of p.board){
+  if(m.src?.[0]?.id==="pel"&&TYP[m.ty]?.k){
+   m.ab=fpOf(m.ty);m.kw=kwOf(m.ty)
+  }
+  if(m.ab==="bcl"&&m.sh!==false)shield(m)
+ }
  G=g;uid=Math.max(uid,rec.uid);M.els=rec.els;M.cnt=rec.cnt;H.me=g.map?g.map.e:H.me;
 }
 // Seuls les badges des cartes non consultées restent dans le stockage local.
@@ -3790,6 +3819,10 @@ portraits210["petit-esprit-de-l-eau"]="petit-esprit-eau-grotte.webp";
 Object.assign(portraits210,{
  "petit-elementaire-de-glace": "petit-elementaire-de-glace.webp",
  "petit-elementaire-de-vapeur": "petit-elementaire-de-vapeur.webp",
+ "petit-elementaire-de-bois": "petit-elementaire-de-bois.webp",
+ "petit-elementaire-de-foudre": "petit-elementaire-de-foudre.webp",
+ "petit-elementaire-de-lave": "petit-elementaire-de-lave.webp",
+ "petit-elementaire-de-sable": "petit-elementaire-de-sable.webp",
  "petit-esprit-de-la-terre": "petit-esprit-terre-217.webp",
  "petit-esprit-de-l-air": "petit-esprit-air-217.webp",
  "petit-esprit-du-feu": "petit-esprit-feu-217.webp",
@@ -3894,12 +3927,13 @@ function creatureType(c,els){
 function face213(c,e,txt,spirit,mana){
  const neutral=e==="neutre";
  const type=neutral?["Neutre"]:spirit&&c.els?.length>1?CB[key(...c.els)]:EL[e];
+ const portrait=spirit&&!!spiritType(c);
  const fire=!spirit&&e==='feu',src=fire?'feu213.webp':battlefieldArt(c);
  const label=esc(c.name+' · Créature — '+type[0]+' · Attaque '+c.a+' · PV '+c.h);
- let body=fire?"<div class='foot213'></div>":"<img class='"+(neutral?"vortexArt":"pic213")+"' alt='' src='art/"+src+"'><div class='shade213'></div><div class='faceHead'><div class='mana213'>"+mana+"</div><div class='title213'>"+esc(c.name)+"</div></div>";
+ let body=fire?"<div class='foot213'></div>":"<img class='"+(neutral?"vortexArt":portrait?"spiritArt":"pic213")+"' alt='' src='art/"+src+"'><div class='shade213'></div><div class='faceHead'><div class='mana213'>"+mana+"</div><div class='title213'>"+esc(c.name)+"</div></div>";
  body+=stat237(c,true)+"<div class='kind213'>"+creatureType(c,neutral?[]:c.els||[e])+"</div>"+stat237(c,false)
- if(txt)body+="<div class='note213'>"+markedText([e],txt.replace(/^(<br>)+/,""))+"</div>";
- return "<div class='full213' role='img' aria-label='"+label+"' style='"+(neutral?"":"background-image:url(art/"+src+");")+(fire?"background-size:100% 100%":"")+"'>"+body+"</div>"
+ if(txt)body+="<div class='note213'>"+markedText(c.els||[e],txt.replace(/^(<br>)+/,""))+"</div>";
+ return "<div class='full213' role='img' aria-label='"+label+"' style='"+(neutral||portrait?"":"background-image:url(art/"+src+");")+(fire?"background-size:100% 100%":"")+"'>"+body+"</div>"
 }
 function paperClass223(c,els,fullArt){
  const finish=fullArt||c.fus||c.hyb||els.length>1?"":" finish243";
@@ -3948,7 +3982,7 @@ function zoom(k,pv,obj,asHtml){const c=obj||detail(k);if(!c)return;if(!pv&&!asHt
  const els=c.neu?[]:c.els||(c.el?[c.el]:[]),hy=els.length>1,k2=hy?key(els[0],els[1]):null,isL=c.land||c.t=="e",isSp=c.sp||c.t=="s",r=rarOf(c);
  const colr=c.neu?"#8a93a5":hy?CB[k2][2]:EL[els[0]][2],icon=isL?enSym(els):c.ico||(!isL&&!isSp&&CE[c.name])||(c.neu?c.ic:hy?CB[k2][1]:EL[els[0]][1]);
  const ty=r>=4&&!isL?tr(isSp?"Rituel légendaire":"Créature légendaire"):isL?tr("Énergie"):isSp?tr(spellType238(c,c.hyb)):c.fus?tr("Créature de fusion"):(hy?tr("Créature hybride"):tr("Créature"));
- let tx="";if(isL)tx="";else if(isSp)tx=tr(c.txt||c.sx||"");else if(c.ab&&ABS[c.ab]&&!(hy&&CB[k2][4]==c.ab))tx=tr(ABS[c.ab]);else if(hy)tx=tr(CB[k2][3]);else tx=c.mo?tr(c.txt):c.ab&&ABS[c.ab]?tr(ABS[c.ab]):"";
+ let tx="";if(isL)tx="";else if(isSp)tx=tr(c.txt||c.sx||"");else if(c.ab&&ABS[c.ab])tx=tr(ABS[c.ab]);else if(hy)tx=tr(CB[k2][3]);else tx=c.mo?tr(c.txt):c.ab&&ABS[c.ab]?tr(ABS[c.ab]):"";
  const waterBoard254=els.length===1&&els[0]==="eau"&&!c.neu&&(/^[be]\d+$/.test(k)||G?.p?.some(p=>p.board?.includes(c)));
  const spiritZoom=spiritFace(c)&&(/^[be]\d+$/.test(k)||G?.p?.some(p=>p.board?.includes(c)));
  if((spiritZoom||waterBoard254)&&c.ab==="dra")tx="";
@@ -3994,10 +4028,14 @@ const fmCost=id=>{const p=String(id).split(":"),src=p[0]=="ty"?"ele":p[0]=="fm"?
 const ENS={feu:"M50,14 L88,82 L12,82Z",eau:"M12,18 L88,18 L50,86Z",air:"M50,14 L88,82 L12,82Z M22,56 H78",terre:"M12,18 L88,18 L50,86Z M22,44 H78"};
 const DBK={feu:"#ff6a3d",eau:"#3aa6ff",terre:"#b5793f",air:"#e9f1fa"},DBO=["feu","eau","terre","air"],DBM={"eau+feu":"#b66ad6","feu+terre":"#d8502c","air+feu":"#ffd60a","eau+terre":"#7ea548","air+eau":"#97dcf7","air+terre":"#c9a15a"},DBN={"eau+feu":"#7a3a8c","feu+terre":"#8a3018","air+feu":"#ffd000","eau+terre":"#46602a","air+eau":"#4f9cc0","air+terre":"#a8823f"};
 const dblSt=els=>{if(!els||els.length<2||els[0]==els[1])return"";const o=[...els].sort((x,y)=>DBO.indexOf(x)-DBO.indexOf(y));return";--x:"+DBK[o[0]]+";--y:"+DBK[o[1]]+";--m:"+(DBM[[...els].sort().join("+")]||"#fff")+";--n:"+(DBN[[...els].sort().join("+")]||"#4a4258")+([...els].sort().join("+")=="air+feu"?";--k1:75%;--k2:40%":"")};
-const enSym=(els,board=false)=>"<span class='esy'>"+[...new Set(els)].filter(e=>ENS[e]).map(e=>{
- const shape=" d='"+ENS[e]+"' fill='none' stroke-width='"+(els.length>1?8:9)+"' stroke-linejoin='round' stroke-linecap='round'/>";
- return "<svg viewBox='0 0 100 100'><path data-energy='"+e+"' stroke='#f7f9ff'"+shape+(board?"<path class='pulse227 "+e+"' pathLength='1' style='stroke:"+spendTint[e]+"'"+shape:"")+"</svg>"
-}).join("")+"</span>";
+function enSym(els,board=false){
+ const elements=DBO.filter(e=>els.includes(e));
+ // Les deux tracés partagent le même repère. Les animations passent devant les deux contours.
+ const shape=e=>" d='"+ENS[e]+"' fill='none' stroke-width='"+(elements.length>1?8:9)+"' stroke-linejoin='round' stroke-linecap='round'/>";
+ const contours=elements.map(e=>"<path data-energy='"+e+"' stroke='#f7f9ff'"+shape(e)).join("");
+ const pulses=board?elements.map(e=>"<path class='pulse227 "+e+"' pathLength='1' style='stroke:"+spendTint[e]+"'"+shape(e)).join(""):"";
+ return "<span class='esy'><svg viewBox='0 0 100 100' preserveAspectRatio='xMidYMid meet'>"+contours+pulses+"</svg></span>"
+}
 const DVB=(()=>{const R=(a,b)=>a+Math.random()*(b-a),F=(x,d=1)=>x.toFixed(d);
 const EC={terre:"#b08a4a",air:"#cfe6ff",feu:"#ff6a2a",eau:"#3aa6ff"},IC={terre:"🪨",air:"☁️",feu:"🔥",eau:"💧"};
 const dur=(a,b)=>{const d=R(a,b);return"animation-duration:"+F(d)+"s;animation-delay:-"+F(R(0,d))+"s;"};
@@ -4221,7 +4259,7 @@ function allocM(p,n){const F={};p.lands.filter(l=>!l.t).forEach(l=>F[l.el]=(F[l.
 function payAl(p,al){for(const e in al){let k=al[e];for(const l of p.lands)if(k>0&&l.el==e&&!l.t){spendEnergy(l);k--}}}
 const PESI={feu:"🕯️",eau:"🫧",terre:"🥌",air:"🍃"},PST={feu:[1,1],air:[1,1],eau:[1,2],terre:[1,2]},PLT={feu:[2,1],air:[2,1],eau:[1,3],terre:[1,3]},pesSt=t=>TYP[t]?.k?[2,2]:PST[t]||MST.pes,pelSt=t=>PLT[t]||MST.pel,KW={feu:"cha",air:"vol",terre:"pie",eau:"vdv"},FKW={"air+feu":"ini","eau+terre":"reg"},FP={"air+eau":"gel","eau+feu":"cam","air+terre":"bcl","feu+terre":"tox"},kwOf=t=>{const T=TYP[t];return T?(T.k?FKW[T.k]||null:KW[t]):null},fpOf=t=>{const T=TYP[t];return T&&T.k?FP[T.k]:null},shield=c=>{let h=c.h;c.sh=true;Object.defineProperty(c,"h",{get:()=>h,set:v=>{if(v<h&&c.sh){c.sh=false;return}h=v},enumerable:true,configurable:true});return c},kwAdj=(k,a,h)=>[a,h],kwSet=(m,t)=>{m.kw=kwOf(t);const q=kwAdj(m.kw,m.a,m.h);m.a=q[0];m.h=m.mh=m.lh=q[1];if(m.ab=="bcl")shield(m);return m};
 const drgAb=t=>({ab:fpOf(t),dg:kwOf(t)=="vol"?undefined:"vol",kw:kwOf(t)});
-function morphC(c,t,al){if(c.id=="mrl"){const T=TYP[t],m=mkC(moName("mrl",t),T.els,1,5,"def",[c],{...al});m.def=true;m.kw="por";m.ico="🧱";m.ty=t;m.rar=1;return m}if(c.id=="drg"){const T=TYP[t],nm=moName("drg",t),x=drgAb(t),m=mkC(nm,T.els,7,7,x.ab,[c],{...al});m.dg=x.dg;m.ico=CE[nm]||"🐉";m.ty=t;m.rar=4;return kwSet(m,t)}if(c.id=="pes"){const T=TYP[t],st=pesSt(t),m=mkC(moName("pes",t),T.els,st[0],st[1],"dra",[c],{...al});m.ico=PESI[t]||T.em;m.ty=t;m.rar=0;return m}if(c.id=="esp"){const T=TYP[t],nm=moName("esp",t),m=mkC(nm,T.els,3,3,"dra",[c],{...al});m.ico=CE[nm]||T.em;m.ty=t;m.rar=1;return m}const T=TYP[t],pl=c.id=="pel",st=pl?pelSt(t):MST[c.id],m=mkC(moName(c.id,t),T.els,st[0],st[1],pl?null:fpOf(t),[c],{...al});m.ico=T.em;m.ty=t;m.rar=pl?0:c.id=="ele"?1:2;return pl?m:kwSet(m,t)}
+function morphC(c,t,al){if(c.id=="mrl"){const T=TYP[t],m=mkC(moName("mrl",t),T.els,1,5,"def",[c],{...al});m.def=true;m.kw="por";m.ico="🧱";m.ty=t;m.rar=1;return m}if(c.id=="drg"){const T=TYP[t],nm=moName("drg",t),x=drgAb(t),m=mkC(nm,T.els,7,7,x.ab,[c],{...al});m.dg=x.dg;m.ico=CE[nm]||"🐉";m.ty=t;m.rar=4;return kwSet(m,t)}if(c.id=="pes"){const T=TYP[t],st=pesSt(t),m=mkC(moName("pes",t),T.els,st[0],st[1],"dra",[c],{...al});m.ico=PESI[t]||T.em;m.ty=t;m.rar=0;return m}if(c.id=="esp"){const T=TYP[t],nm=moName("esp",t),m=mkC(nm,T.els,3,3,"dra",[c],{...al});m.ico=CE[nm]||T.em;m.ty=t;m.rar=1;return m}const T=TYP[t],pl=c.id=="pel",st=pl?pelSt(t):MST[c.id],m=mkC(moName(c.id,t),T.els,st[0],st[1],fpOf(t),[c],{...al});m.ico=T.em;m.ty=t;m.rar=pl?0:c.id=="ele"?1:2;return pl&&!T.k?m:kwSet(m,t)}
 
 function doCast(i,idx,t){
  if(i===1&&G.discovery&&G.p[1].hand[idx]?.cid===G.discovery)delete G.discovery;
