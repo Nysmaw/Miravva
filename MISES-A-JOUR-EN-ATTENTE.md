@@ -1,6 +1,6 @@
 # Miravva — Mises à jour en attente
 
-Aucune mise à jour validée en attente.
+- [ ] Élémentaire de glace (Eau + Air) — ours en pleine charge devant le glacier au lever du soleil.
 
 ## Alpha 0.5.5 · Build 270
 
