@@ -1,5 +1,6 @@
 # Miravva — Mises à jour en attente
 
+- [ ] Esprits — garder le haut du portrait visible pendant la présentation adverse et le retournement des récompenses, y compris pour l’Esprit neutre. Conserver le cadrage centré des Petits Esprits.
 - [ ] Mes decks — galerie de grimoires (B), couvertures illustrées, création et modèles. Le deck de fusion rejoint Bibliothèque → Mes decks. Retrait des raccourcis de fusion sur les cartes et mise à jour du dialogue du Prospecteur.
 
 - [ ] Bibliothèque et Paramètres — style parchemin, titres simplifiés, dégradés entre les éléments sans cercles et accès à Mes decks par la barre du bas.
