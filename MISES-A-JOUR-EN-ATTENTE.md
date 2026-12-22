@@ -9,6 +9,7 @@
 - [ ] Pluie — illustration B originale, averse lumineuse sur la vallée.
 - [ ] Source de vie — illustration B, triangle creux au halo turquoise au-dessus du bassin.
 - [ ] Raz de marée — illustration C1, vue panoramique de Port-Écume.
+- [ ] Eaux claires — illustration B1, ruban d’eau et spirale dorée devant la cascade.
 
 ## Alpha 0.5.6 · Build 271
 
