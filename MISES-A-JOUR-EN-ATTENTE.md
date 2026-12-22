@@ -1,6 +1,6 @@
 # Miravva — Mises à jour en attente
 
-Aucune mise à jour validée en attente.
+- [ ] Braises du savoir — illustration F3, plume de feu traçant le triangle sur les deux pages du grimoire.
 
 ## Alpha 0.5.7 · Build 272
 
