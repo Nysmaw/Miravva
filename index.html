@@ -593,10 +593,12 @@ body:has(#ov[style*="flex"] .zc) #tu{visibility:hidden}
 #rwstage{position:relative;width:100%;height:100%;display:grid;place-items:center;container-type:size}
 #rwc{position:relative;aspect-ratio:2/3;perspective:1200px;container-type:inline-size}
 #rwb,#rwk{position:absolute;inset:0;transform-origin:center;backface-visibility:hidden;-webkit-backface-visibility:hidden}
-.mirBack{display:block;overflow:hidden;border-radius:4%;pointer-events:none}
-/* Le noir du support remplace la bande brune extérieure de la gravure. */
-.mirBack>img{display:block;width:100%;height:100%;object-fit:fill;clip-path:inset(.9% 1.4% round 4.5% / 3%)}
-.mirBack{box-sizing:border-box;border:2px solid #000;background:#000}
+.mirBack{display:block;overflow:hidden;border-radius:9% / 6%;pointer-events:none}
+/* Cadre bronze mat sous le liseré de combat ou de collection. */
+.mirBack>img{display:block;width:100%;height:100%;object-fit:cover;object-position:center;border-radius:inherit}
+.mirBack{position:relative}
+.mirBack::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1px #743819}
+.mirBack{box-sizing:border-box;border:2px solid #000;background:#743819}
 .c.cbk.bka .mirBack{border-radius:inherit}
 #rwb .mirBack{border-width:clamp(2px,2cqw,5px)}
 .handBack .mirBack,#rwd .mirBack,.pile .stk .mirBack{border-width:1px}
@@ -1177,7 +1179,9 @@ html:not(.dvoff) #eh.hit .face210{animation:recoil210 .48s ease-out}
 #home,#rw{--card-rim:#000}
 .c:not(.cbk):not(:has(> .c)),.zc,:is(#ov,#pv,#tu,#rwk) .zc:is(.zen,.paper219,.pel213),
 .mirBack,.lstack .edg{border-color:var(--card-rim)!important}
-.pile.dkb .stk .mirBack{border-width:2px}
+.pile.dkb .stk .mirBack{border-width:2px;box-shadow:1px 1px 0 #231c16,2px 2px 0 #cbbda7,3px 3px 0 #211c17}
+.pile.dkb .stk{filter:drop-shadow(0 2px 2px #0008)}
+.handBack .mirBack::after,#rwd .mirBack::after{display:none}
 /* Assombrir le contenu des cartes indisponibles sans atténuer leur bord. */
 #hand .c.off,.c.lkd{opacity:1}
 #hand .c.off::after,.c.lkd::before{
@@ -2382,7 +2386,7 @@ function bookHeader(){
 }
 function bookTile(action,els,name,total,tag,label){
  const type=els.length===2?Object.keys(TYP).find(t=>TYP[t].k===key(...els)):els[0];
- const file=type&&ART[slug(moName("esp",type))]||"dos-mir-gravure.webp";
+ const file=type&&ART[slug(moName("esp",type))]||"dos-mir-bronze.webp";
  return "<button class='book' "+action+"><span class='bookArt' style='--cover:url(art/"+file+")'>"+(tag?"<em>"+tag+"</em>":"")+"<strong>"+esc(name)+"</strong><small>"+total+(total===40?" cartes":" / 40 cartes")+"</small></span><span>"+label+" ›</span></button>"
 }
 function myShelf(){
@@ -3862,7 +3866,7 @@ function rewardFace(c){
  return cost&&!elementalFace213(c)&&!face.includes("class='cost'")?face.replace("<span class='zn'>","<b class='cost'>"+cost+"</b><span class='zn'>"):face
 }
 // Dos commun aux pioches, à la main adverse, aux récompenses et à la Bibliothèque.
-const MIR_BACK='<span class="mirBack"><img src="art/dos-mir-gravure.webp" alt="MIR" draggable="false"></span>';
+const MIR_BACK='<span class="mirBack"><img src="art/dos-mir-bronze.webp" alt="MIR" draggable="false"></span>';
 function rwShow(c0,done,sub,after,preview=false){
  const c={...mini(c0),els:c0.els||(c0.el?[c0.el]:[])};
  showReward205({preview,name:c0.name,color:col(c),front:rewardFace(c0),back:MIR_BACK,sub:sub||"Récompense du combat"},done,!motion204(),after)
