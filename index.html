@@ -991,10 +991,16 @@ html:not(.dvoff) #eh.hit .face210{animation:recoil210 .48s ease-out}
 /* Les teintes et le sens des diagonales reprennent les anciens dos de fusion. */
 .paper219.glace223{--from:#3aa6ff;--to:#e9f1fa;--ink:#092644;--edge:#137496}
 .paper219.vapeur223{--from:#ff6a3d;--to:#3aa6ff;--ink:#251634;--edge:#62378b}
-.paper219.foudre223{--ink:#312000;--edge:#7e5300;--paper:#f9c313;--panel:#ffe88a;--band:#ffda46}
 .paper219.bois223{--from:#3aa6ff;--to:#b5793f;--ink:#10271d;--edge:#225d2b}
 .paper219.sable223{--from:#b5793f;--to:#e9f1fa;--ink:#352515;--edge:#784912}
 .paper219:not(.neutral219){--sheen:#ffffff24;--panel-fill:linear-gradient(125deg,#ffffff1a,transparent 58%,#00000009),var(--panel)}
+.paper219.foudre223{
+ --ink:#312000;--edge:#a87500;--card-wash:none;--sheen:transparent;
+ --paper:linear-gradient(146.5deg,#bf0615 19%,#fafafa 64%);
+ --panel-fill:linear-gradient(117.5deg,#ff6965 19%,#ffffff 64%);
+ --band:linear-gradient(96deg,#fa4541 19%,#ffffff 64%);
+}
+.paper219.foudre223 :is(.hd,.zn){--panel-fill:linear-gradient(100deg,#ff6965 19%,#ffffff 64%)}
 .paper219.lave223{
  --ink:#301405;--edge:#8e2c0a;--card-wash:none;--sheen:transparent;
  --paper:linear-gradient(to bottom right,#ca1315,#ac1d14 24%,#542418 68%,#24100c);

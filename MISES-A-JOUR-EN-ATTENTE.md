@@ -1,6 +1,7 @@
 # Miravva — Mises à jour en attente
 
-- [ ] Fonds des cartes de fusion — reprendre les dégradés diagonaux des anciens dos pour Glace (bleu et blanc), Vapeur (rouge orangé et bleu), Bois (bleu et marron) et Sable (marron et blanc). Conserver les couleurs existantes de Foudre.
+- [ ] Fonds des cartes de fusion — reprendre les dégradés diagonaux des anciens dos pour Glace (bleu et blanc), Vapeur (rouge orangé et bleu), Bois (bleu et marron) et Sable (marron et blanc).
+- [ ] Foudre — variante intermédiaire A–B validée. Dégradé diagonal rouge et blanc, sans jaune, avec transition de 19 % à 64 %.
 - [ ] Lave — variante A « Rouge corail » validée. Dégradé diagonal du rouge corail au brun presque noir, encadrés clairs et bandeau corail. Illustrations et mise en page inchangées.
 - [ ] Coûts en mana — retirer les cercles et les fonds ajoutés aux symboles élémentaires, y compris pour les fusions. Conserver les cercles des chiffres et du X. Paiement inchangé.
 - [ ] Terrains de fusion — superposer les triangles d’origine sur un même centre et conserver l’illumination de chaque énergie lors du paiement.
