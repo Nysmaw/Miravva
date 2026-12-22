@@ -3,6 +3,7 @@
 - [ ] Éboulement — illustration B, avalanche rocheuse au-dessus de la vallée.
 - [ ] Muraille — illustration E, piliers de pierre et symbole de Terre lumineux au sol.
 - [ ] Carapace — illustration N3, liserés dorés sur les plaques de la carapace, tête sans contour lumineux et symboles de Terre sur la carapace et au sol.
+- [ ] Racines profondes devient Souffle de la terre. Coût, rareté et effet inchangés.
 
 ## Alpha 0.5.6 · Build 271
 
