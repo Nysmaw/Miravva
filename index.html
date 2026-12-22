@@ -761,6 +761,10 @@ body:has(#pv[style*="block"],#ov[style*="flex"],#home[style*="flex"]) .tip203{di
 #party212{position:absolute;height:var(--size);width:var(--size);left:50%;top:min(var(--foot),calc(100% - var(--safeB) - max(94px,15dvh)));transform:translate(-54%,-100%);filter:drop-shadow(0 3px 2px #53290199)}
 #walker212{height:100%;width:70%;object-fit:contain;object-position:bottom right}
 #launch204 button{cursor:pointer;touch-action:manipulation;color:#391907;font-family:Georgia,serif;padding:0;border:none;box-shadow:none;margin:0}
+#launch204 #skipMir{position:absolute;inset:0;z-index:5;width:100%;height:100%;border-radius:0;background:transparent;overflow:hidden}
+#launch204 #skipMir[hidden]{display:none}
+#launch204 #skipMir:focus-visible{outline-offset:-4px}
+#mirIntro{display:block;width:100%;height:100%;pointer-events:none}
 #launch204 button:focus-visible{outline:3px solid #165475;outline-offset:2px}
 #pet204{position:absolute;left:71%;bottom:4%;height:43%;width:32%;background:transparent url(art/feu-212.webp) center/contain no-repeat;filter:drop-shadow(0 0 7px #ffae21);animation:float212 2.9s ease-in-out infinite alternate}
 #pet204.sleep204:before{content:"Z z";position:absolute;top:-15%;left:76%;color:#512503;text-shadow:0 1px 3px #fff;font-size:18px;white-space:nowrap}
@@ -1403,6 +1407,7 @@ html:not(.dvoff) #eh.hit .face210{animation:recoil210 .48s ease-out}
 <div id="lossNotice" role="alert" hidden></div><div id="home"><div id="hh"></div><div id="hb"></div><div id="tabs"></div></div>
 <dialog id="launch204" aria-label="Miravva">
  <div id="scene204" tabindex="-1" autofocus style="outline:none">
+  <button id="skipMir" type="button" aria-label="Passer l’introduction" hidden><canvas id="mirIntro" width="1" height="1" aria-hidden="true"></canvas></button>
   <div id="land204" aria-hidden="true"></div>
   <div id="avvaView" aria-hidden="true">
    <div id="avvaFrame"><video id="avvaSky" poster="art/avva-10.webp" muted loop playsinline preload="auto" disablepictureinpicture></video></div>
@@ -5153,7 +5158,124 @@ pet204.onclick=()=>{
   setTimeout(()=>el.remove(),850)
  }
 };
+// Prologue V03. Les coordonnées suivent celles de l'accueil animé (512 × 656).
+function startMirIntro(){
+ const skip=$("skipMir"),canvas=$("mirIntro"),actions=$("actions204"),party=$("party212");
+ if(!title204.open||!motion204()||!canvas.getContext)return;
+ const ctx=canvas.getContext("2d");
+ if(!ctx)return;
+ let active=true,started=false,raf=0,elapsed=0,last=null,limit;
+ const paper=new Image(),rose=new Image(),logo=new Image(),spark=document.createElement("canvas");
+ spark.width=spark.height=64;
+ const light=spark.getContext("2d"),halo=light.createRadialGradient(32,32,0,32,32,32);
+ halo.addColorStop(0,"#fff9ce");halo.addColorStop(.24,"#ffdd8aa0");halo.addColorStop(1,"#ffcb5400");
+ light.fillStyle=halo;light.fillRect(0,0,64,64);
+ const clamp=x=>Math.max(0,Math.min(1,x)),smooth=x=>clamp(x)**2*(3-2*clamp(x));
+ const dust=Array.from({length:68},()=>[Math.random(),Math.random(),Math.random()*6.28,6+17*Math.random()]);
+ const symbols=[[96,163,222,39,"#790f06","#cc2914"],[202,223,168,36,"#431e10","#895123"],
+  [310,223,168,36,"#102657","#1852bc"],[416,163,222,38,"#7e756d","#b0aaa2"]];
+ function finish(){
+  if(!active)return;
+  active=false;clearTimeout(limit);cancelAnimationFrame(raf);
+  skip.hidden=true;party.inert=actions.inert=false;
+  skip.removeEventListener("click",finish);
+  title204.removeEventListener("cancel",finish);
+  title204.removeEventListener("close",finish);
+  document.removeEventListener("visibilitychange",visibility);
+  window.removeEventListener("pagehide",finish);
+  canvas.width=canvas.height=1;
+  if(title204.open&&!departing204){$("scene204").focus({preventScroll:true});syncAvvaSky()}
+ }
+ function visibility(){last=null}
+ function glint(x,y,r,a){
+  ctx.globalAlpha=clamp(a);ctx.drawImage(spark,x-r,y-r,2*r,2*r);
+  ctx.fillStyle="#fff8d5";ctx.fillRect(x-.45,y-r*.36,.9,r*.72);ctx.fillRect(x-r*.25,y-.45,r*.50,.9);
+  ctx.globalAlpha=1
+ }
+ const gold=document.createElement("canvas");
+ gold.width=504;gold.height=216;
+ const ink=gold.getContext("2d");
+ function gild(t){
+  ink.clearRect(0,0,504,216);ink.drawImage(logo,0,0,504,216);
+  const x=525*(t-1.40);
+  const sheen=ink.createLinearGradient(x-48,0,x+48,31);
+  sheen.addColorStop(0,"#fff4aa00");sheen.addColorStop(.5,"#fff4aa99");sheen.addColorStop(1,"#fff4aa00");
+  ink.globalCompositeOperation="source-atop";ink.fillStyle=sheen;ink.fillRect(0,0,504,216);
+  ink.globalCompositeOperation="source-over";return gold
+ }
+ function paint(t){
+  const w=skip.clientWidth,h=skip.clientHeight,b=avvaFrame.getBoundingClientRect(),box=skip.getBoundingClientRect();
+  if(!w||!h||!b.width)return;
+  const scale=Math.min(devicePixelRatio||1,2,1920/Math.max(w,h)),k=b.width/512;
+  if(canvas.width!==Math.round(w*scale)||canvas.height!==Math.round(h*scale)){
+   canvas.width=Math.round(w*scale);canvas.height=Math.round(h*scale)
+  }
+  ctx.setTransform(scale,0,0,scale,0,0);
+  ctx.drawImage(paper,0,0,w,h);
+  const diameter=Math.min(w*402/512,h*402/1108);
+  if(rose.naturalWidth)ctx.drawImage(rose,(w-diameter)/2,h*608/1108-diameter/2,diameter,diameter);
+  ctx.save();ctx.translate(b.left-box.left,b.top-box.top);ctx.scale(k,k);
+  for(const [x,y,phase,speed] of dust){
+   const f=.5+.5*Math.sin(phase+t*2.7);
+   ctx.globalAlpha=f*.55;
+   ctx.drawImage(spark,(x*w-b.left+box.left)/k+7*Math.sin(phase+t),y*h/k-t*speed,5,5)
+  }
+  ctx.globalAlpha=1;
+  ctx.save();
+  ctx.beginPath();ctx.rect(88,10,336,144*clamp((t-.3)/2.1));ctx.clip();
+  ctx.shadowColor="#43180099";ctx.shadowBlur=5;ctx.shadowOffsetY=3;
+  ctx.drawImage(t>1.3&&t<2.65?gild(t):logo,88,10,336,144);ctx.restore();
+  glint(247,38,28,Math.exp(-(((t-2.02)/.24)**2)));
+  for(const [x,tip,edge,r,dark,bright] of symbols){
+   function draw(x1,y1,x2,y2,begin,duration){
+    if(t<begin)return;
+    const a=clamp((t-begin)/duration),px=x1+a*(x2-x1),py=y1+a*(y2-y1);
+    ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(px,py);
+    ctx.lineWidth=3.2;ctx.strokeStyle=dark;ctx.stroke();
+    ctx.lineWidth=1.6;ctx.strokeStyle=bright;ctx.stroke();
+    if(a<1)glint(px,py,14,Math.min(1,(t-2.4)*5,(7.5-t)*4))
+   }
+   draw(x-r,edge,x,tip,2.4,1.7);
+   draw(x,tip,x+r,edge,4.1,1.7);
+   draw(x+r,edge,x-r,edge,5.8,1.7);
+   if(x===202||x===416){const y=x===202?193:194;draw(x+22,y,x-22,y,6.2,1.3)}
+  }
+  ctx.restore();
+  if(t<.51){ctx.fillStyle="rgba(22,13,8,"+(.76*(1-smooth(t/.51)))+")";ctx.fillRect(0,0,w,h)}
+  if(t>7.5){
+   const fade=ctx.createLinearGradient(0,0,0,h);
+   for(let j=0;j<=12;j++)fade.addColorStop(j/12,"rgba(0,0,0,"+smooth((t-7.5-1.35*j/12)/4.65)+")");
+   ctx.globalCompositeOperation="destination-out";ctx.fillStyle=fade;ctx.fillRect(0,0,w,h);ctx.globalCompositeOperation="source-over"
+  }
+ }
+ function tick(now){
+  if(!active)return;
+  if(!motion204()||!title204.open||departing204)return finish();
+  if(!document.hidden){
+   if(last!==null)elapsed+=(now-last)/1000;
+   last=now;
+   if(elapsed>=13.5)return finish();
+   try{paint(elapsed);canvas.style.background="transparent"}catch(error){console.warn("Introduction",error);return finish()}
+  }
+  raf=requestAnimationFrame(tick)
+ }
+ function ready(){
+  if(!active||started||!paper.naturalWidth||!logo.naturalWidth)return;
+  started=true;clearTimeout(limit);raf=requestAnimationFrame(tick)
+ }
+ party.inert=actions.inert=true;skip.hidden=false;
+ skip.addEventListener("click",finish);
+ title204.addEventListener("cancel",finish);
+ title204.addEventListener("close",finish);
+ document.addEventListener("visibilitychange",visibility);
+ window.addEventListener("pagehide",finish);
+ canvas.style.background="#27160c";
+ limit=setTimeout(finish,3500);
+ paper.onload=logo.onload=ready;paper.onerror=logo.onerror=finish;
+ rose.src="art/intro-v03-rose.webp";paper.src="art/intro-v03-parchemin.webp";logo.src="art/intro-v03-mir.webp"
+}
 welcome204();
+startMirIntro();
 if(AC&&SV.ord.length)pull().then(()=>{if($("home").style.display==="flex")homeR();refresh204()}).catch(()=>{});
 addEventListener("pageshow",e=>{if(e.persisted&&!title204.open)welcome204();else syncAvvaSky()});
 </script></body></html>
