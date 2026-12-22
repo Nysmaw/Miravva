@@ -12,6 +12,7 @@
 - [ ] Eaux claires — illustration B1, ruban d’eau et spirale dorée devant la cascade.
 - [ ] Boule de feu — illustration C12, projectile lancé depuis le sommet de la tour de Braiseval.
 - [ ] Fournaise — illustration D, canyon sous un soleil brûlant.
+- [ ] Pluie de feu — illustration A, vallée de Braiseval sans triangle sur la tour.
 
 ## Alpha 0.5.6 · Build 271
 
