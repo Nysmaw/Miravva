@@ -1,6 +1,6 @@
 # Miravva — Mises à jour en attente
 
-Aucune mise à jour validée en attente.
+- [ ] Brisevent — carte avec carrière et porte arrière à deux tours, visite du grand moulin, animations et repositionnement des rencontres sur les quatre parcours.
 
 ## Alpha 0.5.7 · Build 272
 
