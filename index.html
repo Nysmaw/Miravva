@@ -1362,6 +1362,9 @@ html:not(.dvoff) #eh.hit .face210{animation:recoil210 .48s ease-out}
 .folio .startLink{width:100%;margin-top:12px}
 @media(max-width:359px){.folio .compass{gap:7px;padding:6px}.folio .compass b{font-size:16px}.folio .compass small{font-size:12px}}
 
+#home #hh:has(.testExit){flex-wrap:wrap}
+#home #hh button.testExit{display:block;width:100%;margin:3px 0;padding:7px 4px;font-size:13px}
+#ownerTool button{width:100%}
 </style></head><body><div id="amb1" class="amb"></div><div id="amb0" class="amb"></div>
 <div id="vr" style="position:fixed;left:4px;bottom:1px;font-size:8px;color:#8a93a5;z-index:1;pointer-events:none"></div><div id="top"><button class="g" data-a="pause" id="mb"></button><div id="xp"></div></div>
 <div id="eh" class="hero" data-k="eh"></div>
@@ -1395,13 +1398,70 @@ html:not(.dvoff) #eh.hit .face210{animation:recoil210 .48s ease-out}
 </dialog>
 <script>
 document.getElementById("vr").textContent=document.getElementById("gameVersion").textContent;
+let testMode=false,checkingUnlock=false;
+const ownerDigest="ba82924a3edcc26c82e991aa1bf1df270a2ac7488b464ebe8b7b8a93606c5976";
+const sandboxData=new Map();
+const gameStore={
+ getItem(k){return testMode?(sandboxData.get(k)??null):localStorage.getItem(k)},
+ setItem(k,v){if(testMode)sandboxData.set(k,String(v));else localStorage.setItem(k,v)},
+ removeItem(k){if(testMode)sandboxData.delete(k);else localStorage.removeItem(k)}
+};
+async function matchesOwner(email){
+ if(!email||typeof email!=="string")return false;
+ const bytes=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("miravva/unlock/"+email.trim().toLowerCase()));
+ return Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,"0")).join("")===ownerDigest
+}
+async function ownerSession(){
+ const session=AC;
+ try{
+  if(testMode||!session?.id||!session.tok||!await matchesOwner(session.email))return null;
+  await syncQueue;
+  if(AC!==session||testMode)return null;
+  if(Date.now()>=AC.exp)await ensure();
+  const current=AC;
+  if(current?.id!==session.id||!current.tok)return null;
+  const token=current.tok;
+  const u=await sb("/auth/v1/user",{cache:"no-store"},token);
+  if(!u?.email_confirmed_at||u.id!==current.id||!await matchesOwner(u.email))return null;
+  return AC===current&&AC.tok===token&&Date.now()<AC.exp?current:null
+ }catch{return null}
+}
+async function showOwnerTool(){
+ if(testMode||!AC||H.tab!=="set")return;
+ const slot=$("ownerTool");
+ if(!slot||!await ownerSession()||slot!==$("ownerTool")||H.tab!=="set")return;
+ slot.innerHTML="<p class='bt'><button data-a='unlockAccount'>Tout débloquer</button></p><small>Mode test temporaire · Ta sauvegarde reste intacte.</small>"
+}
+async function startOwnerTest(){
+ const slot=$("ownerTool");
+ if(checkingUnlock||testMode||H.busy||!AC||H.tab!=="set"||!slot)return;
+ checkingUnlock=true;
+ try{
+  const owner=await ownerSession();
+  if(H.tab!=="set"||slot!==$("ownerTool"))return;
+  if(!owner||owner!==AC){slot.textContent="Session non vérifiée. Reconnecte-toi pour réessayer.";return}
+  if(!confirm("Ouvrir une partie de test avec toutes les cartes et les quatre parcours terminés ? Les changements du test seront perdus en quittant ce mode."))return;
+  if(G&&!G.over)checkpoint();
+  const nickname=gameStore.getItem("elpn")||owner.pseudo||"";
+  testMode=true;
+  AC=null;loadedProfile=null;G=null;
+  gameStore.setItem("elpn",nickname);
+  SV.ord=[...new Set([...SV.ord,...LANDS])];
+  SV.ex=Object.fromEntries(LANDS.map(e=>[e,19]));
+  SV.xp=76;SV.fu=1;SV.cr=1;SV.pr=1;SV.ct=1;
+  SV.sn=new Set(ALLIDS());SV.adk={};unread.clear();
+  Object.assign(H,{me:SV.ord[0],mi:null,bub:0,card:null,reset:false,ed:null,dopen:null,dt:"mine",gate:0});
+  showHome("cards");$("hb").scrollTop=0
+ }finally{checkingUnlock=false}
+}
+
 const LANDS=["feu","eau","terre","air"];
 const systemReduced208=()=>window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches===true;
 let DVOFF=false,mode208="auto";
 try{
- const saved=localStorage.getItem("elAnimations");
+ const saved=gameStore.getItem("elAnimations");
  if(saved==="0"||saved==="1")mode208=saved;
- else if(saved===null&&localStorage.getItem("eldv")==="0"){mode208="0";localStorage.setItem("elAnimations","0")}
+ else if(saved===null&&gameStore.getItem("eldv")==="0"){mode208="0";gameStore.setItem("elAnimations","0")}
 }catch(e){}
 if(mode208==="1"||(mode208==="auto"&&!systemReduced208())){
  const sky=document.getElementById("avvaSky");
@@ -1426,7 +1486,7 @@ function clearLaterPaths(){
  H.powerPath=null;H.fkq=null;H.mi=null;H.bub=0;H.reset=false;
  for(const x of LANDS){
   localWrite("power-"+x,null);
-  try{localStorage.removeItem("elfk3"+x)}catch(_){}
+  try{gameStore.removeItem("elfk3"+x)}catch(_){}
  }
  if(G){G.over=true;endBlock(null);G=null;clearTimeout(AE);clearTimeout(AA)}
  forgetFight();MAPC=null;M.sel=[];M.dk=null;PK=null;
@@ -1481,30 +1541,30 @@ function baseCounts(els){const n=els.length,cnt={},add=(id,k)=>{cnt[id]=(cnt[id]
 function upL(c,els,id,k,fl){const ls=els.map(e=>"l:"+e);let t=0;while(t<k){const tot=ls.reduce((a,l)=>a+(c[l]||0),0);if(tot<=fl)break;const l=ls.slice().sort((x,y)=>(c[y]||0)-(c[x]||0))[0];c[l]--;if(!c[l])delete c[l];t++}if(t)c[id]=(c[id]||0)+t;return c}
 function buildDeck(cnt){const out=[];for(const id in cnt)for(let k=0;k<cnt[id];k++){const c=cardById(id);if(c)out.push(c)}return shuf(out)}
 const mkDeck=(els,cnt)=>buildDeck(cnt||baseCounts(els));
-let DK=[];try{DK=JSON.parse(localStorage.getItem("eld"))||[]}catch(e){}
+let DK=[];try{DK=JSON.parse(gameStore.getItem("eld"))||[]}catch(e){}
 {const FU6={neige:"glace",brume:"vapeur",poussiere:"sable",fumee:"foudre",metal:"lave",boue:"bois"};DK.forEach(d=>{if(!d||!d.cnt)return;const n={};for(const id in d.cnt){const p=id.split(":");const t=p[p.length-1];if((p[0]=="dr"||p[0]=="ty"||p[0]=="fm")&&FU6[t])p[p.length-1]=FU6[t];const k=p.join(":");n[k]=Math.min((n[k]||0)+d.cnt[id],3)}d.cnt=n})}
-const saveDk=()=>{try{localStorage.setItem("eld",JSON.stringify(DK))}catch(e){}};
-let SV={xp:0,ex:{feu:0,eau:0,terre:0,air:0},ord:[],fu:0,sn:new Set(),nt:0,adk:{}};try{SV.nt=localStorage.getItem("elnt")=="1"?1:0;SV.ms=+localStorage.getItem("elms")||0}catch(e){}try{SV.xp=+localStorage.getItem("elx")||0;Object.assign(SV.ex,JSON.parse(localStorage.getItem("elxm"))||{})}catch(e){}try{if(localStorage.getItem("elxv")!="2"){for(const e in SV.ex){const v=+SV.ex[e]||0;SV.ex[e]=v>1?Math.min(19,v+1):v}localStorage.setItem("elxm",JSON.stringify(SV.ex));localStorage.setItem("elxv","2")}}catch(e){}
-const TH=[0,100,250,450,700];for(let i=5;i<100;i++)TH.push(TH[i-1]+Math.min(100+50*(i-1),600));const maxEl=L=>L>=5?2:1,M={oe:(()=>{try{return localStorage.getItem("eloe")||null}catch(e){return null}})(),sel:[],els:["feu"],dk:null,cnt:null},H={tab:"play",df:null,ed:null,dt:"base",dopen:null,ddel:null,el:"feu",card:null,reset:false,msg:"",em:"",busy:false};
-const pname=()=>{let n="";try{n=localStorage.getItem("elpn")||""}catch(e){}return n||(AC&&(AC.pseudo||(AC.email||"").split("@")[0]))||tr("Toi")};
+const saveDk=()=>{try{gameStore.setItem("eld",JSON.stringify(DK))}catch(e){}};
+let SV={xp:0,ex:{feu:0,eau:0,terre:0,air:0},ord:[],fu:0,sn:new Set(),nt:0,adk:{}};try{SV.nt=gameStore.getItem("elnt")=="1"?1:0;SV.ms=+gameStore.getItem("elms")||0}catch(e){}try{SV.xp=+gameStore.getItem("elx")||0;Object.assign(SV.ex,JSON.parse(gameStore.getItem("elxm"))||{})}catch(e){}try{if(gameStore.getItem("elxv")!="2"){for(const e in SV.ex){const v=+SV.ex[e]||0;SV.ex[e]=v>1?Math.min(19,v+1):v}gameStore.setItem("elxm",JSON.stringify(SV.ex));gameStore.setItem("elxv","2")}}catch(e){}
+const TH=[0,100,250,450,700];for(let i=5;i<100;i++)TH.push(TH[i-1]+Math.min(100+50*(i-1),600));const maxEl=L=>L>=5?2:1,M={oe:(()=>{try{return gameStore.getItem("eloe")||null}catch(e){return null}})(),sel:[],els:["feu"],dk:null,cnt:null},H={tab:"play",df:null,ed:null,dt:"base",dopen:null,ddel:null,el:"feu",card:null,reset:false,msg:"",em:"",busy:false};
+const pname=()=>{let n="";try{n=gameStore.getItem("elpn")||""}catch(e){}return n||(AC&&(AC.pseudo||(AC.email||"").split("@")[0]))||tr("Toi")};
 const lvl=x=>TH.filter(t=>x>=t).length;
 const SB="https://zxixmcclmloiqwkteygy.supabase.co",SK="sb_publishable_YLhgJXdBKcdg6McrPVQLIg_TvjHfVv5";
-let AC=null;try{AC=JSON.parse(localStorage.getItem("elac"))}catch(e){}
-const saveAc=()=>{try{if(AC)localStorage.setItem("elac",JSON.stringify(AC));else localStorage.removeItem("elac")}catch(e){}};
+let AC=null;try{AC=JSON.parse(gameStore.getItem("elac"))}catch(e){}
+const saveAc=()=>{try{if(AC)gameStore.setItem("elac",JSON.stringify(AC));else gameStore.removeItem("elac")}catch(e){}};
 const esc=t=>String(t==null?"":t).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
-async function sb(p,o,tok){const r=await fetch(SB+p,{...o,headers:{apikey:SK,"Content-Type":"application/json",Authorization:"Bearer "+(tok||SK),...((o&&o.headers)||{})}});let j={};try{j=await r.json()}catch(e){}if(!r.ok)throw new Error(j.msg||j.error_description||j.message||j.error||"HTTP "+r.status);return j}
+async function sb(p,o,tok){if(testMode)throw Error("Mode test");const r=await fetch(SB+p,{...o,headers:{apikey:SK,"Content-Type":"application/json",Authorization:"Bearer "+(tok||SK),...((o&&o.headers)||{})}});let j={};try{j=await r.json()}catch(e){}if(!r.ok)throw new Error(j.msg||j.error_description||j.message||j.error||"HTTP "+r.status);return j}
 function setSess(j,ps){AC={tok:j.access_token,rt:j.refresh_token,id:j.user.id,email:j.user.email,pseudo:ps||(j.user.user_metadata&&j.user.user_metadata.pseudo)||(AC&&AC.pseudo)||"",exp:Date.now()+(j.expires_in||3600)*1000-60000};saveAc()}
 async function ensure(){if(Date.now()>AC.exp){const j=await sb("/auth/v1/token?grant_type=refresh_token",{method:"POST",body:JSON.stringify({refresh_token:AC.rt})});setSess(j)}}
 // Les écritures sont ordonnées. Une lecture incomplète ne doit jamais écraser le profil.
 let syncQueue=Promise.resolve(), syncSeq=0, syncState="En attente", loadedProfile=null;
-function statusText(){
+function statusText(){if(testMode)return "Mode test · Sans sauvegarde";
  return AC?(navigator.onLine===false?"Hors ligne":syncState):"Sur cet appareil";
 }
 function paintStatus(){
  document.querySelectorAll(".sync202").forEach(n=>{n.textContent=statusText();n.dataset.warn=AC&&(syncState=="À synchroniser"||navigator.onLine===false)?"1":"0"});
 }
 function syncLabel(){return "<span role='status' class='sync202' data-warn='"+(AC&&(syncState=="À synchroniser"||navigator.onLine===false)?1:0)+"'>"+statusText()+"</span>"}
-function syncJob(read,strict){
+function syncJob(read,strict){if(testMode)return Promise.resolve();
  if(!AC)return Promise.resolve();
  const id=AC.id,seq=++syncSeq;
  syncState="Synchronisation…";paintStatus();
@@ -1533,10 +1593,10 @@ addEventListener("online",()=>{paintStatus();if(AC&&syncState=="À synchroniser"
 const localKey=kind=>"elementia202:"+kind+":"+(AC?AC.id:"guest");
 let localError=false;
 function localRead(kind){
- try{return JSON.parse(localStorage.getItem(localKey(kind))||"null")}catch(e){return null}
+ try{return JSON.parse(gameStore.getItem(localKey(kind))||"null")}catch(e){return null}
 }
 function localWrite(kind,obj){
- try{if(obj==null)localStorage.removeItem(localKey(kind));else localStorage.setItem(localKey(kind),JSON.stringify(obj));return true}
+ try{if(obj==null)gameStore.removeItem(localKey(kind));else gameStore.setItem(localKey(kind),JSON.stringify(obj));return true}
  catch(e){return false}
 }
 function forgetFight(){localWrite("duel",null);localError=false}
@@ -1594,7 +1654,7 @@ function readCard(id){
  zoom("dk"+id);LPdone=false;
 }
 function fixOrd(){const o=SV.ord;if(o.length<2||o.slice(0,-1).every(e=>(SV.ex[e]||0)>=9))return false;const k=o.reduce((a,e)=>(SV.ex[e]||0)>(SV.ex[a]||0)?e:a,o[0]);o.forEach(e=>{if(e!=k){SV.ex[e]=0;if(SV.adk)delete SV.adk[e]}});SV.ord=[k];if(H.me!=k)H.me=k;H.mi=null;return true}
-function wipeSV(logout=false){SV.avatar=null;if(!logout){localWrite("avatar",null);localWrite("pro215",null)}H.powerPath=null;H.fkq=null;if(!logout)LANDS.forEach(e=>localWrite("power-"+e,null));H.helpElement=null;H.helpAnswered=false;if(!logout){localWrite("helpChoice",null);localWrite("lessons",null);forgetFight()}if(G){G.over=true;endBlock(null);G=null;clearTimeout(AE);clearTimeout(AA)}unread.clear();if(!logout)saveUnread();H.sgS=0;SV.cr=0;SV.pr=0;SV.ct=0;try{localStorage.removeItem("elcr");localStorage.removeItem("elpr");localStorage.removeItem("elct")}catch(x){}LANDS.forEach(e=>SV.ex[e]=0);SV.ord=[];SV.fu=0;SV.sn=new Set();SV.adk={};SV.ms=0;MAPC=null;try{localStorage.removeItem("elms")}catch(e){}saveXp();saveSV();H.reset=false;M.sel=[];M.dk=null;H.me=null;H.mi=null;try{localStorage.removeItem("ellv");localStorage.removeItem("elnt")}catch(e){}SV.nt=0;}
+function wipeSV(logout=false){SV.avatar=null;if(!logout){localWrite("avatar",null);localWrite("pro215",null)}H.powerPath=null;H.fkq=null;if(!logout)LANDS.forEach(e=>localWrite("power-"+e,null));H.helpElement=null;H.helpAnswered=false;if(!logout){localWrite("helpChoice",null);localWrite("lessons",null);forgetFight()}if(G){G.over=true;endBlock(null);G=null;clearTimeout(AE);clearTimeout(AA)}unread.clear();if(!logout)saveUnread();H.sgS=0;SV.cr=0;SV.pr=0;SV.ct=0;try{gameStore.removeItem("elcr");gameStore.removeItem("elpr");gameStore.removeItem("elct")}catch(x){}LANDS.forEach(e=>SV.ex[e]=0);SV.ord=[];SV.fu=0;SV.sn=new Set();SV.adk={};SV.ms=0;MAPC=null;try{gameStore.removeItem("elms")}catch(e){}saveXp();saveSV();H.reset=false;M.sel=[];M.dk=null;H.me=null;H.mi=null;try{gameStore.removeItem("ellv");gameStore.removeItem("elnt")}catch(e){}SV.nt=0;}
 function loginGate(){const rr=H.gate==1;H.gate=1;$("ovb").classList.toggle("gq",rr);$("ov").className="intro";$("ovb").innerHTML="<h2>"+tr(AC?"Mon compte":"Retrouver ma progression")+"</h2>"+(AC?"":"<p>Connecte-toi ou crée un compte pour sauvegarder ta progression.</p>")+"<div class='gpn'>"+accPanel().replace("<div class='pn'>","<div>")+"</div><p class='bt'><button class='g' data-a='back204'>"+tr("Retour à l’accueil")+"</button></p>";if(H.busy)$("ovb").querySelectorAll("button,input").forEach(el=>el.disabled=true);$("ov").style.display="flex"}
 async function loadProfile(){
  const owner=AC.id;
@@ -1612,7 +1672,7 @@ async function loadProfile(){
  if(Array.isArray(x._pro215))localWrite("pro215",LANDS.filter(e=>x._pro215.includes(e)||seenProspector215(e)));
  if(x._avatar==="f"||x._avatar==="m"){SV.avatar=x._avatar;localWrite("avatar",SV.avatar)}
  LANDS.forEach(e=>{{let v=+x[e]||0;if(x._v!=2&&v>1)v++;if(v<=19)SV.ex[e]=Math.max(SV.ex[e]||0,v)}});if(Array.isArray(x._o))x._o.forEach(e=>{if(LANDS.includes(e)&&!SV.ord.includes(e))SV.ord.push(e)});if(x._f)SV.fu=1;
- for(const k of ["cr","pr","ct"])if(x["_"+k]===1){SV[k]=1;try{localStorage.setItem("el"+k,"1")}catch(e){}}
+ for(const k of ["cr","pr","ct"])if(x["_"+k]===1){SV[k]=1;try{gameStore.setItem("el"+k,"1")}catch(e){}}
  if(Array.isArray(x._a?.terrainSeen)){
   SV.adk.terrainSeen=Object.keys(DL).filter(k=>SV.adk.terrainSeen?.includes(k)||x._a.terrainSeen.includes(k))
  }
@@ -1621,22 +1681,22 @@ async function loadProfile(){
   const cur=fusionState();
   if(remoteRegion.step>cur.step||remoteRegion.step===cur.step&&remoteRegion.stamp>(cur.stamp||0))SV.adk.region=remoteRegion
  }
- if(+x._m){SV.ms=+x._m;try{localStorage.setItem("elms",SV.ms)}catch(e){}}if(Array.isArray(x._s))x._s.forEach(i=>SV.sn.add(M3(i)));if(x._a&&typeof x._a=="object")for(const e in x._a)if(LANDS.includes(e)&&!SV.adk[e]&&x._a[e]&&typeof x._a[e]=="object")SV.adk[e]=x._a[e].cnt?{els:x._a[e].els,cnt:M3c(x._a[e].cnt)}:M3c(x._a[e]);fixOrd();try{localStorage.setItem("eladk",JSON.stringify(SV.adk));localStorage.setItem("elord",JSON.stringify(SV.ord));localStorage.setItem("elfu",SV.fu?"1":"0")}catch(e){}saveSn()}saveXp(false)}}
+ if(+x._m){SV.ms=+x._m;try{gameStore.setItem("elms",SV.ms)}catch(e){}}if(Array.isArray(x._s))x._s.forEach(i=>SV.sn.add(M3(i)));if(x._a&&typeof x._a=="object")for(const e in x._a)if(LANDS.includes(e)&&!SV.adk[e]&&x._a[e]&&typeof x._a[e]=="object")SV.adk[e]=x._a[e].cnt?{els:x._a[e].els,cnt:M3c(x._a[e].cnt)}:M3c(x._a[e]);fixOrd();try{gameStore.setItem("eladk",JSON.stringify(SV.adk));gameStore.setItem("elord",JSON.stringify(SV.ord));gameStore.setItem("elfu",SV.fu?"1":"0")}catch(e){}saveSn()}saveXp(false)}}
 async function auth(mode){if(H.busy)return;const em=$("acm").value.trim(),pw=$("acp").value,ps=(($("acn")||{}).value||"").trim();H.em=em;if(!em||pw.length<6){H.msg=tr("E-mail et mot de passe (6 caractères min.) requis.");homeR();if(H.gate)loginGate();return}
  let go=false;H.busy=true;H.msg=tr("Connexion…");homeR();if(H.gate)loginGate();
  try{const j=mode=="up"?await sb("/auth/v1/signup",{method:"POST",body:JSON.stringify({email:em,password:pw,data:{pseudo:ps}})}):await sb("/auth/v1/token?grant_type=password",{method:"POST",body:JSON.stringify({email:em,password:pw})});
-  if(!j.access_token)H.msg=tr("Compte créé. Confirme ton e-mail puis connecte-toi.");else{setSess(j,ps);loadedProfile=null;loadUnread();await pull();if(!G)restoreFight();else if(!G.over){checkpoint();if(!localError)try{localStorage.removeItem("elementia202:duel:guest")}catch(e){}};H.msg=tr("Connecté. Progression synchronisée.");if(mode=="up")go=true}}
+  if(!j.access_token)H.msg=tr("Compte créé. Confirme ton e-mail puis connecte-toi.");else{setSess(j,ps);loadedProfile=null;loadUnread();await pull();if(!G)restoreFight();else if(!G.over){checkpoint();if(!localError)try{gameStore.removeItem("elementia202:duel:guest")}catch(e){}};H.msg=tr("Connecté. Progression synchronisée.");if(mode=="up")go=true}}
  catch(e){H.msg=tr("Erreur : {0}",e.message)+(/fetch|network/i.test(e.message)?" "+tr("(connexion bloquée ou hors ligne)"):"")}
  H.busy=false;if(H.gate&&AC&&syncState=="À synchroniser"){loginGate();return}if(H.gate){if(AC){H.gate=0;$("ovb").classList.remove("gq");H.msg="";$("ov").style.display="none";$("ov").className="";homeR();if(!SV.ord.length&&!G)tutIntro(0)}else loginGate();return}homeR();if(go&&!SV.ord.length)tutIntro(0)}
 function accPanel(){let h="<div class='pn'><h3>"+tr("Compte")+"</h3>";
  if(AC)h+=syncLabel()+"<small>"+tr("Connecté : {0}",esc(AC.pseudo||AC.email))+"</small><p class='bt'><button class='g' data-a='lout'>"+tr("Se déconnecter")+"</button><button data-a='sync'>"+tr("Synchroniser")+"</button></p>";
  else h+="<small>"+tr("Crée un compte pour sauvegarder ta progression sur tous tes appareils.")+"</small><input id='acn' autocomplete='nickname' placeholder='"+esc(tr("Pseudo (à la création)"))+"'><input id='acm' type='email' autocomplete='email' value='"+esc(H.em)+"' placeholder='"+esc(tr("E-mail"))+"'><input id='acp' type='password' autocomplete='current-password' placeholder='"+esc(tr("Mot de passe"))+"'><p class='bt'><button data-a='lin'>"+tr("Se connecter")+"</button><button class='g' data-a='lup'>"+tr("Créer un compte")+"</button></p>";
  if(H.msg)h+="<small>"+esc(H.msg)+"</small>";return h+"</div>"}
-const saveXp=(send=true)=>{SV.xp=Object.values(SV.ex).reduce((a,b)=>a+b,0);try{localStorage.setItem("elx",SV.xp);localStorage.setItem("elxm",JSON.stringify(SV.ex))}catch(e){}if(send)push()};
+const saveXp=(send=true)=>{SV.xp=Object.values(SV.ex).reduce((a,b)=>a+b,0);try{gameStore.setItem("elx",SV.xp);gameStore.setItem("elxm",JSON.stringify(SV.ex))}catch(e){}if(send)push()};
 const lvAt=x=>{x=Math.min(19,x||0);return x<3?1:x<9?2+((x-3)>>1):Math.min(10,5+((x-9)>>1))},elv=e=>lvAt(SV.ex[e]),isBoss=i=>i>=2&&i%2==0,bossK=i=>(i-2)/2,chOf=i=>i<3?1:i<9?2:3,CHO=[0,0,3,9],CHN=[0,3,6,10],elW=e=>ADV[e],elS=e=>Object.keys(ADV).find(k=>ADV[k]==e),elN=e=>LANDS.find(x=>x!=e&&x!=ADV[e]&&x!=elS(e)),oppEl=(e,i)=>i==0&&e==SV.ord[2]?elW(e):e,BN={feu:["Cendrelle","Pyros","Magmar","Dragon-Roi","Salamandre","Brasier","Ignis","Phénix","Seigneur des flammes"],eau:["Marée","Maëlstrom","Abyssia","Léviathan","Ondine","Kraken","Néréide","Hydre","Reine des marées"],terre:["Rocaille","Granitor","Gaïa-Mère","Titan ancien","Golem","Basalte","Gargouille","Béhémoth","Cœur de la montagne"],air:["Zéphyr","Éole","Cyclona","Roc suprême","Sylphe","Harpie","Griffon","Oiseau-tonnerre","Souverain des vents"]},BH=[20,26,28,28,32,34,36,38,40];
 const bossN=(e,k)=>"👹 "+tr(BN[e][k]),rewOf=(e,k)=>{const id=Object.keys(LK).filter(i=>i.split(":")[1]==e&&LK[i]==k+2)[0];return"🏆 "+tr("Niveau {0}",k+2)+(id?" · 🔓 "+tr(cardById(id).name):"")+(k==3?" · 🔓 "+tr("Tempête"):"")+(k==0?" · 🔓 "+tr("Mur"):"")+(k==8?" · 🔓 "+tr("Dragon"):"")};
 const LK={"s:feu:inc":8,"s:eau:tsu":8,"s:terre:sei":8,"s:air:cyc":8};
-SV.cr=(()=>{try{return localStorage.getItem("elcr")=="1"?1:0}catch(e){return 0}})();SV.ct=(()=>{try{return localStorage.getItem("elct")=="1"?1:0}catch(e){return 0}})();SV.pr=(()=>{try{return localStorage.getItem("elpr")=="1"?1:0}catch(e){return 0}})();const crW=x=>x==SV.ord[0]&&!(SV.ex[x]||0)&&(!SV.cr||!SV.pr),VIL={air:"Brisevent",eau:"Port-Écume",terre:"Rochemine",feu:"Braiseval"},introDk=e=>{const c={["l:"+e]:4,"n:sag":1};if(SV.pr)c["n:pro"]=1;if(SV.cr)c["n:cri"]=1;return c};
+SV.cr=(()=>{try{return gameStore.getItem("elcr")=="1"?1:0}catch(e){return 0}})();SV.ct=(()=>{try{return gameStore.getItem("elct")=="1"?1:0}catch(e){return 0}})();SV.pr=(()=>{try{return gameStore.getItem("elpr")=="1"?1:0}catch(e){return 0}})();const crW=x=>x==SV.ord[0]&&!(SV.ex[x]||0)&&(!SV.cr||!SV.pr),VIL={air:"Brisevent",eau:"Port-Écume",terre:"Rochemine",feu:"Braiseval"},introDk=e=>{const c={["l:"+e]:4,"n:sag":1};if(SV.pr)c["n:pro"]=1;if(SV.cr)c["n:cri"]=1;return c};
 const LSP={feu:["bdf","fou","nue"],eau:["mar","sou","plu"],terre:["ebo","car","mur"],air:["ven","bou","cou"]},svI=e=>"s:"+e+":sv"+e[0],RW=e=>{const A="s:"+e+":"+LSP[e][0],S=svI(e);return["n:pes",A,"n:ele",S,"n:esp","s:"+e+":"+LSP[e][1],"n:col","s:"+e+":"+LSP[e][2],"n:tmp"]},newC=(e,i)=>i>=1&&i<=9?RW(e)[i-1]:null,cpM=n=>n=="n:drg"?1:2,
  // Les neutres du premier parcours restent disponibles sur les trois branches du carrefour.
  second207=e=>!!e&&e===SV.ord[1],
@@ -1666,8 +1726,8 @@ const LSP={feu:["bdf","fou","nue"],eau:["mar","sou","plu"],terre:["ebo","car","m
  mpInf=(e,i,bs,t0)=>{if(t0&&e==SV.ord[0])return tr("Un Petit élémentaire bloque l’entrée de la carrière. Chasse-le pour permettre au prospecteur de continuer son chemin.");const n=newC(e,i),nm=n?tr(cardById(n).name):"";let s=(t0?tr("Affronte l’élément que le tien domine et découvre l’avantage élémentaire.")+"<br>":"")+tr(bs?"PV du boss : {0}":"PV de l’adversaire : {0}",enemyHP207(e,i));if(n&&!(second207(e)&&n.startsWith("n:")&&i<9))s+=" · "+tr("Carte à apprendre : {0}",nm)+(n=="n:tmp"?" · "+tr("ouvre « Mon deck »"):"");if(!compF(e))s+="<br>"+tr("Ton deck : {0} cartes",dkN(deckAt(e,i)));return s};
 const fpOk=()=>SV.ord.some(e=>(SV.ex[e]||0)>=9),deckOk=els=>els.every(e=>(SV.ex[e]||0)>=9);
 const M3=id=>/^c:\w+:1$/.test(id)?"n:esp":/^c:\w+:0$/.test(id)?"n:pes":/^c:\w+:2$/.test(id)||/^dr:/.test(id)?"n:drg":id,M3s=id=>/^c:\w+:2$/.test(id)?"fm:drg:"+id.split(":")[1]:/^dr:/.test(id)?"fm:drg:"+id.slice(3):M3(id),M3c=c=>{const n={};let t0=0;for(const id in c){t0+=c[id];const k=M3(id),cd=cardById(k);if(!cd)continue;n[k]=Math.min((n[k]||0)+c[id],k[0]=="l"?99:rarOf(cd)>=4?1:2)}const ls=Object.keys(n).filter(k=>k[0]=="l");let t=Object.values(n).reduce((a,b)=>a+b,0),q=0;while(ls.length&&t<Math.min(40,t0)){n[ls[q++%ls.length]]++;t++}return n};
-const saveSn=()=>{try{localStorage.setItem("elsn",JSON.stringify([...SV.sn]))}catch(e){}};
-const saveSV=()=>{try{localStorage.setItem("elord",JSON.stringify(SV.ord));localStorage.setItem("eladk",JSON.stringify(SV.adk||{}));localStorage.setItem("elfu",SV.fu?"1":"0")}catch(e){}saveSn();push()};
+const saveSn=()=>{try{gameStore.setItem("elsn",JSON.stringify([...SV.sn]))}catch(e){}};
+const saveSV=()=>{try{gameStore.setItem("elord",JSON.stringify(SV.ord));gameStore.setItem("eladk",JSON.stringify(SV.adk||{}));gameStore.setItem("elfu",SV.fu?"1":"0")}catch(e){}saveSn();push()};
 const FMS=t=>["fm:pes:"+t,"fm:pel:"+t,"ty:"+t,"fm:esp:"+t,"fm:col:"+t,"fm:tmp:"+t,"fm:mrl:"+t,"fm:drg:"+t];
 const ALLIDS=()=>{const a=[];LANDS.forEach(e=>{a.push(...FMS(e));SP[e].forEach(r=>a.push("s:"+e+":"+r[0]));a.push("l:"+e)});NEU.forEach(x=>a.push("n:"+x[0]));Object.keys(CB).forEach(k=>{Object.keys(TYP).filter(t=>TYP[t].k==k).forEach(t=>a.push(...FMS(t)));a.push("hs:"+k,"dl:"+k)});return a};
 const ELD={feu:"Attaque rapide et dégâts directs.",eau:"Soins et résistance.",terre:"Créatures robustes et protection.",air:"Agilité, pioche et renvoi en main."};
@@ -1898,7 +1958,7 @@ function chooseHelp(e){
 }
 function setHelp(disabled){
  SV.nt=disabled?1:0;
- try{localStorage.setItem("elnt",String(SV.nt))}catch(e){}
+ try{gameStore.setItem("elnt",String(SV.nt))}catch(e){}
 }
 function guidanceOff(){return !!SV.nt&&!G?.practice203&&!G?.mini}
 let arrowEpoch=0;
@@ -2354,7 +2414,7 @@ function askAvatar212(){
  $("ov").style.display="flex"
 }
 function tutIntro(n,e0){const nm=esc(pname()==tr("Toi")?tr("voyageur"):pname()),e=e0||SV.ord[0];let h="";
- if(n==0){let v="";try{v=localStorage.getItem("elpn")||""}catch(x){}if(!v&&AC)v=AC.pseudo||"";
+ if(n==0){let v="";try{v=gameStore.getItem("elpn")||""}catch(x){}if(!v&&AC)v=AC.pseudo||"";
   h=portrait203+"<p>"+tr("Approche. Je t’attendais.")+"</p><p>"+tr("Mais dis-moi d’abord… comment t’appelles-tu ?")+"</p><input id='inm' maxlength='16' autocomplete='given-name' value='"+esc(v)+"' placeholder='"+esc(tr("Ton prénom"))+"'><p class='bt'><button data-a='inx'>"+tr("Continuer")+"</button></p>"}
  else if(n==1)h="<div class='ie ie4'>"+["feu","eau","terre","air"].map(e=>unkI([e])).join("")+"</div><h2>"+tr("Bienvenue sur le continent d’Avva, {0}.",nm)+"</h2><p>"+tr("Il y a bien longtemps, quatre forces ont façonné ce monde : le Feu, l’Eau, la Terre et l’Air. Aujourd’hui, leur équilibre vacille.")+"</p><p>"+tr("Une quête t’attend. Pour l’accomplir, tu devras apprendre à maîtriser les éléments.")+"</p><p class='bt'><button data-a='tnext' data-n='2'>"+tr("En avant !")+"</button></p>";
  else if(n==2)h=portrait203+"<h2>"+tr("Dis-moi, {0}… quel est ton élément ?",nm)+"</h2><p>"+tr("Choisis celui qui t’appelle. Tu apprendras les autres plus tard.")+"</p>"+elPick("tel");
@@ -2379,7 +2439,7 @@ function startMini(){$("ov").style.display="none";init(["feu"],null,["air"]);con
  en.hand=mk(["l:air","l:air","n:pes","n:pes"]);en.deck=mk(["l:air","n:pes","l:air","n:pel","n:pes","l:air","n:pel","l:air","n:pes","l:air","l:air","n:esp","l:air"]);en.hsz=4;en.disc=[];en.hp=en.lifeStart=2;
  G.mini=1;G.mt=0;G.tut=4;G.tt={};G.tcur=null;keepHand()}
 function miniEnd(w){$("ov").className="intro";$("ovb").innerHTML="<div class='ie'>"+(w?"🎉":"🌱")+"</div><h2>"+tr(w?"Bravo !":"Pas grave !")+"</h2><p>"+tr(w?"Tu connais maintenant les bases : le plateau, la pioche, les énergies, les créatures, les sorts, la défausse et l’attaque.":"L’important, c’est d’avoir vu les bases : énergies, créatures, attaques, blocages et sorts.")+"</p><p class='bt col'><button class='big' data-a='minidone'>"+tr("Partir à l’aventure")+"</button><button class='g' data-a='mini'>"+tr("Recommencer l’entraînement")+"</button></p>";$("ov").style.display="flex"}
-const tutDone=()=>{try{localStorage.setItem("elt","1")}catch(e){}};
+const tutDone=()=>{try{gameStore.setItem("elt","1")}catch(e){}};
 const T2=[["⚗️ L’art de la fusion", "Tu maîtrises maintenant deux éléments. Une fusion combine deux créatures compatibles de ta main en une seule créature. À toi de découvrir ce qui naît de ces mélanges…", ""]];
 const FAM=[["air+eau","❄️ Glace"],["eau+feu","♨️ Vapeur"],["feu+terre","🌋 Lave"],["air+feu","⚡ Foudre"],["eau+terre","🌱 Bois"],["air+terre","🏜️ Sable"]];
 function tutIntro2(){const s=T2[0];$("ov").className="";
@@ -2409,7 +2469,7 @@ function myShelf(){
  return "<div class='shelf'>"+books.join("")+"<button class='blankBook' data-a='dtab' data-t='new'><span>"+(resume?"↗":"+")+"</span><b>"+(resume?"Reprendre":"Créer un deck")+"</b><small>"+(resume?"Continuer la modification":"Choisir mes éléments")+"</small></button></div><button class='textLink' data-a='dtab' data-t='base'>Ou partir d’un modèle ›</button>"
 }
 
-function homeR(){if(H.tab==="play")H.tab="map";const paper=["cards","set","decks"].includes(H.tab);$("home").classList.toggle("folio",paper);$("hh").innerHTML=paper?bookHeader():lvCard();$("hb").innerHTML=H.tab=="cards"?cardsTab():H.tab=="map"?mapTab():H.tab=="set"?setTab():H.tab=="decks"?decksTab():mapTab();$("tabs").innerHTML=TABS.filter(([k])=>k=="map"||k=="set"||(k=="cards"&&cdOk())||(k=="decks"&&cdOk())).map(([k,i,n])=>"<button data-a='tab' data-t='"+k+"' class='"+(H.tab==k?"on":"")+"'><span>"+i+"</span>"+tr(n)+"</button>").join("")}
+function homeR(){if(H.tab==="play")H.tab="map";const paper=["cards","set","decks"].includes(H.tab);$("home").classList.toggle("folio",paper);$("hh").innerHTML=paper?bookHeader():lvCard();$("hb").innerHTML=H.tab=="cards"?cardsTab():H.tab=="map"?mapTab():H.tab=="set"?setTab():H.tab=="decks"?decksTab():mapTab();$("tabs").innerHTML=TABS.filter(([k])=>k=="map"||k=="set"||(k=="cards"&&cdOk())||(k=="decks"&&cdOk())).map(([k,i,n])=>"<button data-a='tab' data-t='"+k+"' class='"+(H.tab==k?"on":"")+"'><span>"+i+"</span>"+tr(n)+"</button>").join("");if(testMode&&H.tab!=="set")$("hh").insertAdjacentHTML("beforeend",testExit());else if(H.tab==="set")showOwnerTool()}
 function deckList(){const out=[];
  LANDS.forEach(e=>out.push({t:"base",k:e,name:tr("Deck")+" "+tr(EL[e][0]),els:[e]}));
  Object.keys(CB).forEach(k=>out.push({t:"base",k,name:tr("Deck")+" "+tr(CB[k][0]),els:k.split("+")}));
@@ -2873,7 +2933,7 @@ function mapTab(){
  return atlas209(e,d,H.bub&&!crW(e)&&sl>=0&&sl<=d&&sl<19?dialog209(e,sl,d,e===SV.ord[0]||e===SV.ord[2]):"")
 }
 const rngM=a=>()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};let MAPC=null;
-const mapSeed=()=>{if(!SV.ms){SV.ms=1+Math.floor(Math.random()*2e9);try{localStorage.setItem("elms",SV.ms)}catch(e){}}return SV.ms};
+const mapSeed=()=>{if(!SV.ms){SV.ms=1+Math.floor(Math.random()*2e9);try{gameStore.setItem("elms",SV.ms)}catch(e){}}return SV.ms};
 function mapGen(){const sd=mapSeed();if(MAPC&&MAPC.sd==sd)return MAPC.g;const R=rngM(sd),all=[],dist=(q,ex)=>{let m=1e9;for(let i=0;i<all.length-ex;i++)m=Math.min(m,Math.hypot(q[0]-all[i][0],q[1]-all[i][1]));return m},
  walk=(p,h,n,L)=>{const out=[];let cur=p,hd=h;for(let s=0;s<n;s++){const tg=hd+(h-hd)*.35+(R()-.5)*50;let best=null,bm=-1;for(const dt of[0,15,-15,30,-30,45,-45,60,-60,80,-80,100,-100,130,-130]){const a=tg+dt,q=[Math.round(cur[0]+L*Math.cos(a*Math.PI/180)),Math.round(cur[1]+L*Math.sin(a*Math.PI/180))],m=dist(q,s?2:1);if(m>=125){best=[q,a];break}if(m>bm){bm=m;best=[q,a]}}cur=best[0];hd=best[1];out.push(cur);all.push(cur)}return{p:out,h:hd}};
  const g=[];let S=[0,0],H0=R()*360;all.push(S);
@@ -2885,7 +2945,7 @@ const brTo=x=>{const k=SV.ord.indexOf(x);return k>=0?SV.ord[k+1]:undefined},ch3L
 function powerChosen(e){
  if(H.powerPath===e||localRead("power-"+e))return true;
  if(SV.ex[e]!==10)return false;
- try{return localStorage.getItem("elfk3"+e)==="1"}catch(_){return false}
+ try{return gameStore.getItem("elfk3"+e)==="1"}catch(_){return false}
 }
 function mapDeck(e){return mapDeckL(e,elv(e))}
 function oppDeck(els){const L=1+Math.floor(Math.random()*5);if(els.length<2)return mapDeckL(els[0],L);const c=baseCounts(els);if(L>=5)upL(c,els,"n:tmp",2,12);return c}
@@ -3136,7 +3196,7 @@ function decksTab0(){
   h+=dpool(ed,f).filter(i=>SV.sn.has(i)||ed.cnt[i]).map(i=>drow(i,ed.cnt[i]||0,false)).join("");
   h+="<p class='bt'><button class='g' data-a='dcancel'>"+tr("Annuler")+"</button><button data-a='dsave'"+(sm.tot==40?"":" disabled")+">"+tr("Enregistrer")+"</button></p>"+(sm.tot==40?"":"<small>"+tr("Il faut exactement 40 cartes pour enregistrer.")+"</small>")}
  return h}
-function cdTip(){if(SV.nt)return;if(document.getElementById("rw")){setTimeout(cdTip,800);return}if(SV.ct||$("ov").style.display=="flex"||H.tab!="map")return;SV.ct=1;try{localStorage.setItem("elct","1")}catch(x){}saveSV();$("ov").className="intro";$("ovb").innerHTML="<div class='ie'>🃏</div><h2>"+tr("Tes cartes")+"</h2><p>"+tr("« Bravo ! Un nouveau bouton est apparu en haut de la carte : « Bibliothèque ». Tu y retrouves toutes les cartes que tu as débloquées, avec leurs effets. »")+"</p><p class='bt'><button class='g' data-a='close'>"+tr("Plus tard")+"</button><button class='big' data-a='ctv'>🃏 "+tr("Voir mes cartes")+"</button></p>";$("ov").style.display="flex"}
+function cdTip(){if(SV.nt)return;if(document.getElementById("rw")){setTimeout(cdTip,800);return}if(SV.ct||$("ov").style.display=="flex"||H.tab!="map")return;SV.ct=1;try{gameStore.setItem("elct","1")}catch(x){}saveSV();$("ov").className="intro";$("ovb").innerHTML="<div class='ie'>🃏</div><h2>"+tr("Tes cartes")+"</h2><p>"+tr("« Bravo ! Un nouveau bouton est apparu en haut de la carte : « Bibliothèque ». Tu y retrouves toutes les cartes que tu as débloquées, avec leurs effets. »")+"</p><p class='bt'><button class='g' data-a='close'>"+tr("Plus tard")+"</button><button class='big' data-a='ctv'>🃏 "+tr("Voir mes cartes")+"</button></p>";$("ov").style.display="flex"}
 let LZK=.6;const lzM=S=>{const x=(LZP[S[0]][0]+LZP[S[1]][0])/2,y=(LZP[S[0]][1]+LZP[S[1]][1])/2;return[x+(x-50)*LZK,y+(y-50)*LZK]},LZP={eau:[50,14],feu:[86,50],air:[50,86],terre:[14,50]},LZC={feu:"#ff6a3d",eau:"#3aa6ff",terre:"#b5793f",air:"#9fb8d6"},lzEl=S=>!S.length?"neu":S.length==1?S[0]:"fus",lzTy=k=>Object.keys(TYP).find(t=>TYP[t].k==k),lzKn=k=>{const t=lzTy(k);return["hs:"+k,"dl:"+k,...(t?FMS(t):[])].some(i=>SV.sn.has(i))};
 let ICU=0;const icG=(p,a,b,x2,y2)=>"<linearGradient id='"+p+"' x1='0' y1='0' x2='"+(x2||0)+"' y2='"+(y2==null?1:y2)+"'><stop offset='0' stop-color='"+a+"'/><stop offset='1' stop-color='"+b+"'/></linearGradient>",icH=(cx,cy,rx,ry,r)=>"<ellipse cx='"+cx+"' cy='"+cy+"' rx='"+rx+"' ry='"+ry+"' transform='rotate("+r+" "+cx+" "+cy+")' fill='#fff' opacity='.55'/>";
 const ICO={eau:p=>"<path d='M50,8 C64,30 80,46 80,64 A30,30 0 0 1 20,64 C20,46 36,30 50,8Z' fill='#1f86e0'/><path d='M50,8 C36,30 20,46 20,64 A30,30 0 0 0 50,94Z' fill='#6cc4ff'/>",air:p=>"<circle cx='32' cy='58' r='20' fill='#e4edf8'/><circle cx='54' cy='42' r='28' fill='#e4edf8'/><circle cx='74' cy='60' r='18' fill='#9fb8d6'/><rect x='12' y='62' width='80' height='18' rx='9' fill='#9fb8d6'/>",terre:p=>"<g transform='translate(50 50) scale(.95) translate(-50 -56)'><path d='M10,84 L22,50 L46,28 L74,34 L90,84Z' fill='#8a6648'/><path d='M22,50 L46,28 L74,34 L60,58 L34,62Z' fill='#c9a982'/></g>",feu:p=>"<path d='M50,6 C60,26 82,38 80,62 A30,30 0 0 1 20,62 C18,46 32,38 34,22 C42,30 44,38 48,42 C52,30 52,18 50,6Z' fill='#ef4a24'/><path d='M50,48 C58,58 66,62 64,72 A14,14 0 0 1 36,72 C35,64 44,60 50,48Z' fill='#ffc23d'/>",glace:p=>"<g stroke-width='9' stroke-linecap='round'><path d='M50,10 V90' stroke='#4fb3f0'/><path d='M15,30 L85,70 M15,70 L85,30' stroke='#a9dcff'/></g>",vapeur:p=>"<g stroke-width='9' stroke-linecap='round' fill='none'><path d='M30,86 C18,72 42,60 30,46 C20,32 38,24 32,14' stroke='#ff7a4d'/><path d='M50,86 C38,72 62,60 50,46 C40,32 58,24 52,14' stroke='#b48fd0'/><path d='M70,86 C58,72 82,60 70,46 C60,32 78,24 72,14' stroke='#3aa6ff'/></g>",bois:p=>"<path d='M47,90 V50 H53 V90Z' fill='#2f8f3a'/><path d='M50,56 C26,58 12,42 14,20 C38,18 52,34 50,56Z' fill='#2f8f3a'/><path d='M50,48 C64,48 84,38 86,18 C66,16 52,28 50,48Z' fill='#8fdc5f'/>",foudre:p=>"<path d='M60,6 L22,56 H50 Z' fill='#ffe14d'/><path d='M50,56 L36,94 L80,40 H52Z' fill='#ffb300'/><path d='M60,6 L50,56 H52 L56,40Z' fill='#ffe14d'/>",lave:p=>"<path d='M10,88 L38,34 H62 L90,88Z' fill='#6e5a50'/><path d='M38,34 H62 L50,62Z' fill='#ef4a24'/>",sable:p=>"<path d='M24,12 H76 L50,46Z' fill='#ecd3a0'/><path d='M50,54 L76,88 H24Z' fill='#c9954f'/><rect x='18' y='4' width='64' height='6' rx='3' fill='#8a6a4a'/><rect x='18' y='90' width='64' height='6' rx='3' fill='#8a6a4a'/>"};
@@ -3283,7 +3343,7 @@ function cardsTab(){lzSync();const S=H.sel,k2=S.length==2?[...S].sort().join("+"
   return h}
  const e=H.el,ids=e=="neu"?NEU.map(x=>"n:"+x[0]):[...[...SP[e]].sort((u,v)=>u[2]-v[2]).map(r=>"s:"+e+":"+r[0]),"l:"+e];
  return h+"<div class='gc'>"+ids.map(it).join("")+"</div>"+(e=="neu"?"":"<div class='fh'><b>"+tr("Formes")+"</b> <small>"+tr("Ce que deviennent les cartes neutres payées avec cette énergie.")+"</small></div><div class='gc'>"+FMS(e).map(it).join("")+"</div>")}
-const dev202=()=>!AC&&["localhost","127.0.0.1","[::1]"].includes(location.hostname);
+
 function motionText208(){
  if(mode208==="0")return "Mouvements réduits. Les repères et les effets lumineux restent visibles.";
  if(mode208==="1")return "Animations complètes dans Miravva, même si ton appareil limite les mouvements.";
@@ -3325,14 +3385,16 @@ function refreshSettings209(a){
  if($("ovb").contains(a))fightSettings209(true);
  else homeR()
 }
+function testExit(){return "<button class='testExit' data-a='exitOwnerTest'>Mode test · Retrouver ma partie</button>"}
 function setTab(){
+ if(testMode)return "<div class='pn'><h3>Mode test</h3><p>Toutes les cartes sont disponibles. La progression et les decks de test disparaîtront à la fermeture.</p>"+testExit()+"</div>"+animationSettings207()+helpSettings209();
  const group=(title,body)=>"<section class='prefGroup'><h2>"+tr(title)+"</h2>"+body+"</section>";
  return group("Préférences",animationSettings207()+helpSettings209())+
- group("Mon profil",""+"<div class='pn'><h3>"+tr("Nom du joueur")+"</h3><input id='pn' maxlength='16' value='"+esc((()=>{try{return localStorage.getItem("elpn")||""}catch(e){return""}})())+"' placeholder='"+esc(tr("Ton nom en partie"))+"'><p class='bt'><button data-a='nsave'>"+tr("Enregistrer")+"</button></p>"+(H.nameSaved?"<small role='status'>Nom enregistré.</small>":"")+"</div>")+
- group("Aventure",rewindSettings()+"<div class='pn'><h3>"+tr("Progression")+"</h3>"+(H.reset?"<small>"+tr("Remettre le niveau à zéro ? Cette action est définitive.")+"</small><p class='bt'><button class='g' data-a='rno'>"+tr("Annuler")+"</button><button data-a='ryes'>"+tr("Réinitialiser")+"</button></p>":(dev202()?"<p class='bt'><button class='g' data-a='lv5'>"+nrgI()+" "+tr("Tout débloquer (test)")+"</button></p>":"")+"<p class='bt'><button class='g' data-a='rask'>"+tr("Réinitialiser la progression")+"</button></p>")+"</div>")+
+ group("Mon profil",""+"<div class='pn'><h3>"+tr("Nom du joueur")+"</h3><input id='pn' maxlength='16' value='"+esc((()=>{try{return gameStore.getItem("elpn")||""}catch(e){return""}})())+"' placeholder='"+esc(tr("Ton nom en partie"))+"'><p class='bt'><button data-a='nsave'>"+tr("Enregistrer")+"</button></p>"+(H.nameSaved?"<small role='status'>Nom enregistré.</small>":"")+"</div>")+
+ group("Aventure",rewindSettings()+"<div class='pn'><h3>"+tr("Progression")+"</h3>"+(H.reset?"<small>"+tr("Remettre le niveau à zéro ? Cette action est définitive.")+"</small><p class='bt'><button class='g' data-a='rno'>"+tr("Annuler")+"</button><button data-a='ryes'>"+tr("Réinitialiser")+"</button></p>":"<div id='ownerTool'></div>"+"<p class='bt'><button class='g' data-a='rask'>"+tr("Réinitialiser la progression")+"</button></p>")+"</div>")+
  "<button class='g startLink' data-a='back204'>← Écran de démarrage</button>"
 }
-function pauseMenu(){checkpoint();$("ov").className="";$("ovb").innerHTML="<h2>"+tr("Menu")+"</h2>"+syncLabel()+"<small>"+(localError?"Reprise locale indisponible.":G.mini?"Entraînement temporaire.":"Reprise sur cet appareil au dernier point de sauvegarde.")+"</small><p class='bt'><button data-a='resume'>"+tr("Reprendre")+"</button></p><p class='bt'><button class='g' data-a='fightSettings'>⚙ Paramètres</button></p><p class='bt'><button class='g' data-a='home'>"+tr("Menu principal")+"</button></p><p class='bt'><button class='g' data-a='regles2'>"+tr("Comment jouer")+"</button></p><p class='bt'><button class='g' data-a='quit'>"+tr("Abandonner")+"</button></p>";$("ov").style.display="flex"}
+function pauseMenu(){checkpoint();$("ov").className="";$("ovb").innerHTML="<h2>"+tr("Menu")+"</h2>"+syncLabel()+(testMode?testExit():"<small>"+(localError?"Reprise locale indisponible.":G.mini?"Entraînement temporaire.":"Reprise sur cet appareil au dernier point de sauvegarde.")+"</small>")+"<p class='bt'><button data-a='resume'>"+tr("Reprendre")+"</button></p><p class='bt'><button class='g' data-a='fightSettings'>⚙ Paramètres</button></p><p class='bt'><button class='g' data-a='home'>"+tr("Menu principal")+"</button></p><p class='bt'><button class='g' data-a='regles2'>"+tr("Comment jouer")+"</button></p><p class='bt'><button class='g' data-a='quit'>"+tr("Abandonner")+"</button></p>";$("ov").style.display="flex"}
 function quitMenu(){$("ovb").innerHTML="<h2>"+tr("Abandonner ?")+"</h2><p>"+tr("La partie compte comme une défaite, sans XP.")+"</p><p class='bt'><button class='g' data-a='pause'>"+tr("Annuler")+"</button><button data-a='quit2'>"+tr("Abandonner")+"</button></p>"}
 const newP=(els,cnt)=>({hp:20,lifeStart:20,els,lands:[],landDone:false,deck:mkDeck(els,cnt),hand:[],board:[],disc:[],hsz:7});
 const avail=(p,e)=>p.lands.filter(l=>l.el==e&&!l.t).length;
@@ -3855,7 +3917,7 @@ async function playerAttack(){if(!G||G.turn||G.busy||!G.decl)return;if(G.intro&&
 function askBlocks(att){G.block={att:att.map(c=>c.id),by:{},sel:null};G.msg=att.length===1?"Touche une créature en vert pour bloquer, puis « Valider ».":"Touche une de tes créatures, puis un attaquant en rouge. Termine avec « Valider ».";r();return new Promise(res=>{G.blockRes=res})}
 function endBlocks(ok){if(!G||!G.block)return;const B=G.block,f=G.blockRes,res={};if(ok)for(const bid in B.by){const b=G.p[0].board.find(x=>x.id==+bid);if(b){b.bk=true;(res[B.by[bid]]=res[B.by[bid]]||[]).push(b)}}G.block=null;G.blockRes=null;if(f)f(res)}
 async function doAtk(c){const bl=aiBlock(c,"hero");if(bl)bl.bk=true;G.att=null;G.busy=true;const g=G;await combatFx(0,c,bl||"hero",hit=>{attack(0,c,bl||"hero",hit);if(bl)G.msg=tr("{0} bloque ! {1}",tr(bl.name),G.msg)});if(G!==g)return;G.busy=false;r()}
-let NW=false;try{NW=localStorage.getItem("elnw")=="1"}catch(e){}
+let NW=false;try{NW=gameStore.getItem("elnw")=="1"}catch(e){}
 function tryAtk(c){const b=NW?null:risky(c);if(!b){doAtk(c);return}G.pa=c.id;G.att=null;$("ov").className="";$("ovb").innerHTML="<h2>⚠️ "+tr("Attaque risquée")+"</h2><p>"+tr("{0} peut bloquer {1} : ta créature rejoindrait la pile de défausse.",tr(b.name),tr(c.name))+"</p><p>"+tr("Tu peux aussi la garder pour défendre ton héros. À toi de choisir !")+"</p><p class='bt'><button class='g' data-a='atkno'>"+tr("Ne pas attaquer")+"</button><button data-a='atkok'>"+tr("Attaquer quand même")+"</button></p><p class='bt'><button class='g' data-a='atkoff'>"+tr("Ne plus me prévenir")+"</button></p>";$("ov").style.display="flex"}
 function lifeLink259(c,n){
  if(c.kw==="vdv"&&c.h>0&&c.h<c.mh&&n>0)c.h=Math.min(c.mh,c.h+n)
@@ -3986,7 +4048,7 @@ function check(){
   }
   if(SV.ex[mp.e]===9){
    H.powerPath=null;localWrite("power-"+mp.e,null);
-   try{localStorage.removeItem("elfk3"+mp.e)}catch(_){}
+   try{gameStore.removeItem("elfk3"+mp.e)}catch(_){}
    if(fusionActive())H.fkq=null;else if(forkOk(mp.e))H.fkq=mp.e;
   }
  }
@@ -4627,6 +4689,9 @@ function pickR(){const{F,al,n,c}=PK,sm=Object.values(al).reduce((a,b)=>a+b,0),mt
  $("ov").style.display="flex"
 }
 function act(v,a){
+ if(v==="unlockAccount")return startOwnerTest();
+ if(testMode&&["exitOwnerTest","back204"].includes(v)){location.reload();return}
+ if(testMode&&["lin","lup","lout","sync"].includes(v))return;
  if(v==="deckShelf")return openDeckShelf();
  if(v.startsWith("region"))return fusionAction(v,a);
  if(fusionActive()&&fusionState().step<9&&["mgo","mgo3","mfork","fk3","fkn","nel","npick"].includes(v))return showHome("map");
@@ -4672,7 +4737,7 @@ function act(v,a){
  else if(v=="bok"){endBlocks(true)}
  else if(v=="dgo"){playerAttack()}
  else if(v=="dno"){if(G){G.decl=null;G.msg=tr("Attaque annulée.");r()}}
- else if(v=="atkok"||v=="atkno"||v=="atkoff"){$("ov").style.display="none";if(v=="atkoff"){NW=true;try{localStorage.setItem("elnw","1")}catch(e){}}const c=G&&G.p[0].board.find(x=>x.id==G.pa);G.pa=null;if(c&&c.can&&v!="atkno")doAtk(c);else if(v=="atkno")G.msg=tr("Tu gardes ta créature pour défendre.");r()}
+ else if(v=="atkok"||v=="atkno"||v=="atkoff"){$("ov").style.display="none";if(v=="atkoff"){NW=true;try{gameStore.setItem("elnw","1")}catch(e){}}const c=G&&G.p[0].board.find(x=>x.id==G.pa);G.pa=null;if(c&&c.can&&v!="atkno")doAtk(c);else if(v=="atkno")G.msg=tr("Tu gardes ta créature pour défendre.");r()}
  else if(v=="tab"){if(a.dataset.t==="decks"&&fpOk()&&!H.wtip&&!H.ctip&&!H.ed)return openDeckShelf();H.tab=a.dataset.t;H.card=null;H.reset=false;homeR();$("hb").scrollTop=0}
  else if(v=="dtab"){dkName();H.dt=a.dataset.t;if(H.ed&&H.ed.adv&&H.dt!="adv")H.ed=null;H.dopen=null;H.ddel=null;homeR();$("hb").scrollTop=0}
  else if(v=="afus"){const e=a.dataset.e,o=a.dataset.o,c=baseCounts([e,o]);for(const id in c)if(lkOf(id))delete c[id];const n=40-dsum(c).tot;if(n>0)c["l:"+e]=(c["l:"+e]||0)+n;H.ed={adv:e,id:null,name:"",els:[e,o],cnt:c};H.df=null;H.dt="adv";homeR();window.scrollTo&&window.scrollTo(0,0)}
@@ -4696,9 +4761,9 @@ else if(v=="dsave"){dkName();const ed=H.ed;if(dsum(ed.cnt).tot==40){if(ed.id){co
  else if(v=="pick"){const e=a.dataset.e,i=M.sel.indexOf(e);if(i>=0)M.sel.splice(i,1);else{M.sel.push(e);if(!deckOk(M.sel))M.sel.splice(0,M.sel.length-1)}homeR()}
  else if(v=="cel"){lzTap(a.dataset.e)}
 else if(v=="cfam"){H.fam=a.dataset.k;homeR()}
- else if(v=="lin")auth("in");else if(v=="gnew"){H.gate=0;$("ovb").classList.remove("gq");H.msg="";if(SV.ord.length){$("ov").style.display="none";$("ov").className="";homeR()}else tutIntro(0)}else if(v=="lup")auth("up");else if(v=="lout"){if(H.busy)return;H.busy=true;H.msg=tr("Sauvegarde…");clearTimeout(syncDiscoveries);loginGate();push(1).then(()=>{H.busy=false;AC=null;loadedProfile=null;saveAc();wipeSV(true);loadUnread();try{localStorage.removeItem("elpn")}catch(e){}H.msg="";showHome("map");loginGate()}).catch(e=>{H.busy=false;H.msg=tr("Erreur : {0}",e.message)+" "+tr("Ta progression n’a pas pu être sauvegardée : tu restes connecté.");loginGate()})}
+ else if(v=="lin")auth("in");else if(v=="gnew"){H.gate=0;$("ovb").classList.remove("gq");H.msg="";if(SV.ord.length){$("ov").style.display="none";$("ov").className="";homeR()}else tutIntro(0)}else if(v=="lup")auth("up");else if(v=="lout"){if(H.busy)return;H.busy=true;H.msg=tr("Sauvegarde…");clearTimeout(syncDiscoveries);loginGate();push(1).then(()=>{H.busy=false;AC=null;loadedProfile=null;saveAc();wipeSV(true);loadUnread();try{gameStore.removeItem("elpn")}catch(e){}H.msg="";showHome("map");loginGate()}).catch(e=>{H.busy=false;H.msg=tr("Erreur : {0}",e.message)+" "+tr("Ta progression n’a pas pu être sauvegardée : tu restes connecté.");loginGate()})}
  else if(v=="sync"){if(H.busy)return;H.busy=true;H.msg=tr("Synchronisation…");loginGate();pull().then(()=>{H.busy=false;if(!G)restoreFight();H.msg=tr("Synchronisé : {0} XP enregistrés.",SV.xp);loginGate()}).catch(e=>{H.busy=false;H.msg=tr("Erreur : {0}",e.message);loginGate()})}
- else if(v=="lv5"&&dev202()){LANDS.forEach(e=>{SV.ex[e]=19;if(!SV.ord.includes(e))SV.ord.push(e)});SV.fu=1;ALLIDS().forEach(i=>SV.sn.add(i));saveXp();saveSV();homeR()}
+
  else if(v=="rask"){H.reset=true;homeR()}
  else if(v=="rno"){H.reset=false;homeR()}
  else if(v=="ryes"){wipeSV();showHome("map");tutIntro(0)}
@@ -4712,17 +4777,17 @@ else if(v=="cfam"){H.fam=a.dataset.k;homeR()}
  localWrite("lessons",{...localRead("lessons"),[G.tcur]:1});G.readPage=0}
  G.tt[G.tcur]=1;tut()}}
  else if(v=="tnext")tutIntro(+a.dataset.n);
- else if(v=="lvq"){const n=+a.dataset.n;try{localStorage.setItem("ellv",["","deb","not","exp"][n])}catch(e){}lvlQ(n)}
+ else if(v=="lvq"){const n=+a.dataset.n;try{gameStore.setItem("ellv",["","deb","not","exp"][n])}catch(e){}lvlQ(n)}
  else if(v=="mini"){if(SV.ord[0])startIntro(SV.ord[0],true);else startMini()}
  else if(v=="minidone"){$("ov").style.display="none";$("ov").className="";if(G)G.over=true;showHome("map");if(!SV.ord.length)tutIntro(0)}
  else if(v=="advgo")tutIntro(0);
- else if(v=="advnt"){SV.nt=1;try{localStorage.setItem("elnt","1")}catch(e){}tutIntro(0)}
+ else if(v=="advnt"){SV.nt=1;try{gameStore.setItem("elnt","1")}catch(e){}tutIntro(0)}
  else if(v==="preview208"){
   rwShow(cardById("n:sag"),()=>{},"Aperçu · Aucune carte ajoutée",()=>a.focus?.({preventScroll:true}),true)
  }
  else if(v=="dvt"){
   if(!["auto","0","1"].includes(a.dataset.v))return;
-  mode208=a.dataset.v;try{localStorage.setItem("elAnimations",mode208)}catch(e){}syncMotion208();
+  mode208=a.dataset.v;try{gameStore.setItem("elAnimations",mode208)}catch(e){}syncMotion208();
   for(const btn of document.querySelectorAll("[data-a='dvt']")){
    const chosen=btn.dataset.v===a.dataset.v;btn.classList.toggle("on",chosen);btn.setAttribute("aria-pressed",String(chosen))
   }}
@@ -4737,7 +4802,7 @@ else if(v=="cfam"){H.fam=a.dataset.k;homeR()}
   if(!["m","f"].includes(H.pick212))return;
   SV.avatar=H.pick212;H.pick212=null;localWrite("avatar",SV.avatar);push();refresh204();tutIntro(1)
  }
- else if(v=="inx"){const v2=(($("inm")||{}).value||"").trim().slice(0,16);try{if(v2)localStorage.setItem("elpn",v2)}catch(e){}if(SV.ord.length)tutIntro(1);else askAvatar212()}
+ else if(v=="inx"){const v2=(($("inm")||{}).value||"").trim().slice(0,16);try{if(v2)gameStore.setItem("elpn",v2)}catch(e){}if(SV.ord.length)tutIntro(1);else askAvatar212()}
  else if(v=="igo"){
   const e=SV.ord[0];
   const openMap=()=>{if(SV.ord.length===1)H.me=e;H.mi=null;showHome("map")};
@@ -4758,13 +4823,13 @@ else if(v=="cfam"){H.fam=a.dataset.k;homeR()}
  else if(v==="locate209")focus209(true);
  else if(v=="mvil"){const e0=SV.ord[0];$("ov").className="intro";$("ovb").innerHTML="<div class='town209"+(e0==="air"?" airTown":"")+"' style='"+paint209(e0)+"'>"+(e0==="air"?airVillage211(true):"")+"</div><h2>"+tr(VIL[e0])+"</h2><p>"+tr("Sur la place du marché, un étal poussiéreux attire ton regard. Au milieu de vieux bibelots, un cristal terne semble ne plus fonctionner.")+"</p><p>"+tr("Tu l’achètes pour quelques pièces.")+"</p><p><small>🔮 "+tr("Le Cristal d’appel rejoint ton deck.")+"</small></p><p>"+tr("Après avoir fait le tour du village, il est temps de continuer.")+"</p><p class='bt'><button class='big' data-a='mvc'>"+tr("Continuer")+"</button></p>";$("ov").style.display="flex"}
   else if(v=="ctv"){$("ov").style.display="none";$("ov").className="";if(SV.ord[0])H.el=SV.ord[0];showHome("cards")}
-  else if(v=="mvc"){SV.cr=1;try{localStorage.setItem("elcr","1")}catch(x){}saveSV();$("ov").style.display="none";$("ov").className="";rwShow(cardById("n:cri"),()=>{H.me=SV.ord[0];H.mi=null;showHome("map")},"Acheté au marché")}
+  else if(v=="mvc"){SV.cr=1;try{gameStore.setItem("elcr","1")}catch(x){}saveSV();$("ov").style.display="none";$("ov").className="";rwShow(cardById("n:cri"),()=>{H.me=SV.ord[0];H.mi=null;showHome("map")},"Acheté au marché")}
   else if(v=="mvil2"){$("ov").className="intro";$("ovb").innerHTML="<div class='ie'>⛏️</div><h2>"+tr("Une silhouette sur le chemin")+"</h2><p>"+tr("À la sortie du village, un prospecteur, assis sur un rocher, regarde le chemin avec inquiétude.")+"</p><div id='meet242'></div><p><small>⛏️ "+tr("Le Prospecteur rejoint ton deck.")+"</small></p><p class='bt'><button class='big' data-a='mvil3'>"+tr("En route !")+"</button></p>";$("ov").style.display="flex";speak242($("meet242"),tr("« Un élémentaire s’est installé plus loin, je ne peux plus aller creuser. Ton cristal a besoin d’énergie, et moi, je sais où en trouver. Je viens avec toi. »"))}
-  else if(v=="mvil3"){SV.cr=1;SV.pr=1;try{localStorage.setItem("elcr","1");localStorage.setItem("elpr","1")}catch(x){}saveSV();$("ov").style.display="none";$("ov").className="";rwShow(cardById("n:pro"),()=>{H.me=SV.ord[0];H.mi=null;showHome("map")},"Le Prospecteur te rejoint")}
+  else if(v=="mvil3"){SV.cr=1;SV.pr=1;try{gameStore.setItem("elcr","1");gameStore.setItem("elpr","1")}catch(x){}saveSV();$("ov").style.display="none";$("ov").className="";rwShow(cardById("n:pro"),()=>{H.me=SV.ord[0];H.mi=null;showHome("map")},"Le Prospecteur te rejoint")}
   else if(v=="mpro"){$("ov").className="intro";$("ovb").innerHTML="<div class='ie'>⛏️</div><h2>"+tr("Une silhouette sur le chemin")+"</h2><p>"+tr("Un vieux prospecteur fatigué lève les yeux vers toi.")+"</p><div id='meet242'></div><p><small>⛏️ "+tr("Le Prospecteur rejoint ton deck : il te fait piocher une Énergie.")+"</small></p><p class='bt'><button class='big' data-a='mprok'>"+tr("Continuer")+"</button></p>";$("ov").style.display="flex";speak242($("meet242"),tr("« Prends ma pioche, elle t’aidera à trouver de l’énergie. »"))}
- else if(v=="mprok"){SV.pr=1;try{localStorage.setItem("elpr","1")}catch(x){}saveSV();$("ov").style.display="none";$("ov").className="";homeR()}
+ else if(v=="mprok"){SV.pr=1;try{gameStore.setItem("elpr","1")}catch(x){}saveSV();$("ov").style.display="none";$("ov").className="";homeR()}
  else if(v=="mcr"){$("ov").className="intro";$("ovb").innerHTML="<div class='ie'>🔮</div><h2>"+tr("Un cristal étrange")+"</h2><p>"+tr("Tu as trouvé un cristal étrange sur le chemin.")+"</p><p class='bt'><button class='big' data-a='mcrdk'>"+tr("Continuer")+"</button></p>";$("ov").style.display="flex"}
- else if(v=="mcrdk"){SV.cr=1;try{localStorage.setItem("elcr","1")}catch(x){}saveSV();$("ov").style.display="none";$("ov").className="";H.me=SV.ord[0];H.mi=null;showHome("map")}
+ else if(v=="mcrdk"){SV.cr=1;try{gameStore.setItem("elcr","1")}catch(x){}saveSV();$("ov").style.display="none";$("ov").className="";H.me=SV.ord[0];H.mi=null;showHome("map")}
  else if(v=="ctgo"){H.ctip=0;H.me=SV.ord[0];H.mi=null;showHome("map")}
  else if(v=="tskip"){tutDone();if(!SV.ord.length)tutIntro(2);else{$("ov").style.display="none";showHome("map")}}
  else if(v=="tut2"||v=="tutr2")tutIntro2();
@@ -4774,7 +4839,7 @@ else if(v=="cfam"){H.fam=a.dataset.k;homeR()}
  else if(v=="deckinfo"){if(G){G.msg=tr("Pioche : {0} cartes.",G.p[0].deck.length);r()}}
  else if(v=="disc"){showDisc(0)}
  else if(v=="discs"){showDisc(+a.dataset.s)}
- else if(v=="nsave"){const v2=($("pn").value||"").trim().slice(0,16);try{if(v2)localStorage.setItem("elpn",v2);else localStorage.removeItem("elpn")}catch(e){}H.nameSaved=true;homeR();H.nameSaved=false}
+ else if(v=="nsave"){const v2=($("pn").value||"").trim().slice(0,16);try{if(v2)gameStore.setItem("elpn",v2);else gameStore.removeItem("elpn")}catch(e){}H.nameSaved=true;homeR();H.nameSaved=false}
  else if(v=="zclose"){$("ov").style.display="none"}
  else if(v=="resume"&&G&&!G.over){document.documentElement.classList.add("duel256");H.bub=0;$("ov").className="";$("ov").style.display="none";$("home").style.display="none";if(G.restart202){delete G.restart202;endTurn();return}r();if(G.opening202)startHand()}
  else if(v=="home"){checkpoint();showHome("map")}
@@ -4927,11 +4992,11 @@ function msgR(){const m=$("msg");if(!m||!m.classList)return;if(G?.discovery&&!G.
 r=(f=>function(){if(G&&G.note){G.msg=(G.msg&&G.msg!=tr("À toi !")?G.msg+" ":"")+G.note;G.note=null}if(G&&!G.turn)G.phase=G.decl||G.show?1:G.atkd?2:0;if(idleNow()&&!G.mini&&!G.intro){const IDL=tr("Plus rien à jouer : ton tour se termine.");if(!(G.msg||"").includes(IDL))G.msg=(G.msg&&G.msg!=tr("À toi !")?G.msg+" ":"")+IDL}f();settleEnergy();fxPost();sideR();pilesR();msgR();logR();tut();disc();autoEnd();autoAtk();ambR();fxR();if(G&&G.dq&&G.dq.length&&!DRW)drawFx();checkpoint()})(r);
 try{fetch("art/list.json").then(x=>x.json()).then(j=>{ART={...(j||{}),...portraits210};if(G&&!G.over)r();else homeR()}).catch(()=>{})}catch(e){}
 const MIG=id=>{const m=id.match(/^c:(\w+):(\d)$/);if(m){const i=+m[2];return i==0?id:i==1?"n:pel":i==2?"c:"+m[1]+":1":i==3?"n:ele":"n:col"}if(/^(hc|fc):/.test(id))return null;return id};
-try{const dv0=localStorage.getItem("eldv");if(!dv0||+dv0<2){DK.forEach(d=>{const n={};for(const id in d.cnt){const k=MIG(id);if(k&&cardById(k))n[k]=Math.min((n[k]||0)+d.cnt[id],k[0]=="l"?99:3)}d.cnt=n});saveDk();const sn=JSON.parse(localStorage.getItem("elsn"));if(Array.isArray(sn))localStorage.setItem("elsn",JSON.stringify(sn.map(MIG).filter(Boolean)));localStorage.setItem("eldv","2")}}catch(e){}
-try{const o=JSON.parse(localStorage.getItem("elord"));if(Array.isArray(o))SV.ord=o.filter(e=>LANDS.includes(e));else SV.ord=LANDS.filter(e=>SV.ex[e]>0).sort((a,b)=>SV.ex[b]-SV.ex[a]);SV.fu=localStorage.getItem("elfu")=="1"?1:0;{const ad=JSON.parse(localStorage.getItem("eladk"));if(ad&&typeof ad=="object")SV.adk=ad}const sn=JSON.parse(localStorage.getItem("elsn"));if(Array.isArray(sn))SV.sn=new Set(sn);else{SV.ord.forEach(e=>{Object.keys(mapDeck(e)).forEach(i=>SV.sn.add(i));Object.keys(LK).filter(i=>i.split(":")[1]==e&&!lkOf(i)).forEach(i=>SV.sn.add(i))});if(!lkOf("n:esp"))SV.sn.add("n:esp");saveSn()}}catch(e){}
-try{if(localStorage.getItem("eldv")=="2"){DK.forEach(d=>d.cnt=M3c(d.cnt));saveDk();for(const e in SV.adk)SV.adk[e]=M3c(SV.adk[e]);SV.sn=new Set([...SV.sn].map(M3));if(SV.ord.some(e=>elv(e)>=2))SV.sn.add("n:esp");localStorage.setItem("eladk",JSON.stringify(SV.adk));saveSn();localStorage.setItem("eldv","3")}}catch(e){}
-try{if(localStorage.getItem("eldv")=="3"){DK.forEach(d=>d.cnt=M3c(d.cnt));saveDk();for(const e in SV.adk){const v=SV.adk[e];if(v&&v.cnt)v.cnt=M3c(v.cnt);else SV.adk[e]=M3c(v)}SV.sn=new Set([...SV.sn].map(M3));localStorage.setItem("eladk",JSON.stringify(SV.adk));saveSn();localStorage.setItem("eldv","4")}}catch(e){}
-try{if(localStorage.getItem("eldv")=="4"){DK.forEach(d=>d.cnt=M3c(d.cnt));saveDk();for(const e in SV.adk){const v=SV.adk[e];if(v&&v.cnt)v.cnt=M3c(v.cnt);else SV.adk[e]=M3c(v)}const sn=[...SV.sn];if(sn.some(i=>/^c:\w+:2$|^dr:/.test(i))&&SV.ord.some(e=>elv(e)>=10))sn.push("n:drg");SV.sn=new Set(sn.map(M3s).filter(i=>i!="n:drg"||SV.ord.some(e=>elv(e)>=10)));localStorage.setItem("eladk",JSON.stringify(SV.adk));saveSn();localStorage.setItem("eldv","5")}}catch(e){}
+try{const dv0=gameStore.getItem("eldv");if(!dv0||+dv0<2){DK.forEach(d=>{const n={};for(const id in d.cnt){const k=MIG(id);if(k&&cardById(k))n[k]=Math.min((n[k]||0)+d.cnt[id],k[0]=="l"?99:3)}d.cnt=n});saveDk();const sn=JSON.parse(gameStore.getItem("elsn"));if(Array.isArray(sn))gameStore.setItem("elsn",JSON.stringify(sn.map(MIG).filter(Boolean)));gameStore.setItem("eldv","2")}}catch(e){}
+try{const o=JSON.parse(gameStore.getItem("elord"));if(Array.isArray(o))SV.ord=o.filter(e=>LANDS.includes(e));else SV.ord=LANDS.filter(e=>SV.ex[e]>0).sort((a,b)=>SV.ex[b]-SV.ex[a]);SV.fu=gameStore.getItem("elfu")=="1"?1:0;{const ad=JSON.parse(gameStore.getItem("eladk"));if(ad&&typeof ad=="object")SV.adk=ad}const sn=JSON.parse(gameStore.getItem("elsn"));if(Array.isArray(sn))SV.sn=new Set(sn);else{SV.ord.forEach(e=>{Object.keys(mapDeck(e)).forEach(i=>SV.sn.add(i));Object.keys(LK).filter(i=>i.split(":")[1]==e&&!lkOf(i)).forEach(i=>SV.sn.add(i))});if(!lkOf("n:esp"))SV.sn.add("n:esp");saveSn()}}catch(e){}
+try{if(gameStore.getItem("eldv")=="2"){DK.forEach(d=>d.cnt=M3c(d.cnt));saveDk();for(const e in SV.adk)SV.adk[e]=M3c(SV.adk[e]);SV.sn=new Set([...SV.sn].map(M3));if(SV.ord.some(e=>elv(e)>=2))SV.sn.add("n:esp");gameStore.setItem("eladk",JSON.stringify(SV.adk));saveSn();gameStore.setItem("eldv","3")}}catch(e){}
+try{if(gameStore.getItem("eldv")=="3"){DK.forEach(d=>d.cnt=M3c(d.cnt));saveDk();for(const e in SV.adk){const v=SV.adk[e];if(v&&v.cnt)v.cnt=M3c(v.cnt);else SV.adk[e]=M3c(v)}SV.sn=new Set([...SV.sn].map(M3));gameStore.setItem("eladk",JSON.stringify(SV.adk));saveSn();gameStore.setItem("eldv","4")}}catch(e){}
+try{if(gameStore.getItem("eldv")=="4"){DK.forEach(d=>d.cnt=M3c(d.cnt));saveDk();for(const e in SV.adk){const v=SV.adk[e];if(v&&v.cnt)v.cnt=M3c(v.cnt);else SV.adk[e]=M3c(v)}const sn=[...SV.sn];if(sn.some(i=>/^c:\w+:2$|^dr:/.test(i))&&SV.ord.some(e=>elv(e)>=10))sn.push("n:drg");SV.sn=new Set(sn.map(M3s).filter(i=>i!="n:drg"||SV.ord.some(e=>elv(e)>=10)));gameStore.setItem("eladk",JSON.stringify(SV.adk));saveSn();gameStore.setItem("eldv","5")}}catch(e){}
 try{$("foot").insertBefore($("mid"),$("piles"))}catch(e){}
 loadUnread();if(fixOrd()){saveXp();saveSV()}restoreFight();showHome("map");
 SV.avatar=localRead("avatar")==="f"?"f":localRead("avatar")==="m"?"m":null;
@@ -4993,7 +5058,7 @@ function wake204(){
  clearTimeout(nap204);pet204.classList.remove("sleep204");
  nap204=setTimeout(()=>{if(title204.open&&motion204())pet204.classList.add("sleep204")},30000)
 }
-function welcome204(){
+function welcome204(){if(testMode)return;
  departing204=false;title204.classList.remove("leaving204");refresh204();
  if(!title204.open){if(title204.showModal)title204.showModal();else title204.setAttribute("open","")}
  $("scene204").focus?.({preventScroll:true});wake204();syncAvvaSky()

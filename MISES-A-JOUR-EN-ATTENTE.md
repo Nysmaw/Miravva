@@ -1,6 +1,6 @@
 # Miravva — Mises à jour en attente
 
-Aucune mise à jour validée en attente.
+- [ ] Mode test personnel — ajouter « Tout débloquer » dans Paramètres → Aventure → Progression pour le compte vérifié. Débloquer temporairement la collection, les quatre parcours et les fusions. Isoler la progression et les decks de test en mémoire. « Retrouver ma partie » recharge la sauvegarde normale.
 
 ## Alpha 0.5.6 · Build 271
 
