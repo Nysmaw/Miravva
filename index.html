@@ -1486,7 +1486,7 @@ html:not(.dvoff) #eh.hit .face210{animation:recoil210 .48s ease-out}
   <div id="actions204">
    <button id="play204">Jouer</button>
    <button id="account204">Retrouver ma progression</button>
-   <small id="gameVersion">Alpha 0.5.16 · Build 281</small>
+   <small id="gameVersion">Alpha 0.5.17 · Build 282</small>
   </div>
  </div>
 </dialog>
@@ -1602,7 +1602,7 @@ function rewindFork(){
 function rewindStamp(){return Number(localRead("rewind"))||0}
 
 const CREA={feu:[["Flammèche",1,2,1],["Esprit du feu",3,3,3,"dra"],["Dragon de feu",7,7,7,"dgf"]],eau:[["Écume",1,1,3],["Esprit de l’eau",3,2,4,"dra"],["Dragon des eaux",7,7,7,"dge"]],terre:[["Gravillon",1,1,2],["Esprit de la terre",3,2,4,"dra"],["Dragon de terre",7,7,7,"dgt"]],air:[["Souffle",1,1,2],["Esprit de l’air",3,3,3,"dra"],["Dragon des vents",7,7,7,"dga"]]};
-const SP={feu:[["bdf","Boule de feu",2,"ech","3 dégâts à une créature ou au héros adverse","3 dégâts à une cible"],["fou","Fournaise",1,"mc","+2 attaque à une de tes créatures jusqu’à la fin du tour","+2 attaque ce tour"],["nue","Pluie de feu",3,null,"2 dégâts à toutes les créatures adverses","2 dégâts aux ennemis"],["inc","Incendie",8,null,"6 dégâts à toutes les créatures adverses et 4 dégâts au héros adverse","6 dégâts aux ennemis + 4 au héros"],["svf","Braises du savoir",2,null,"pioche 1 carte et gagne 2 PV","Pioche 1, +2 PV"]],eau:[["plu","Pluie",2,null,"1 dégât à toutes les créatures adverses et soigne 1 PV à toutes tes créatures","1 dégât aux ennemis, +1 PV aux alliés"],["sou","Source de vie",2,null,"+2 PV permanents à toutes tes créatures, et soigne 2 PV à ton héros","+2 PV permanents aux créatures alliées, soin de 2 PV au héros"],["mar","Tourbillon",3,"ech","3 dégâts à une créature ou au héros adverse","3 dégâts à une cible"],["tsu","Raz de marée",8,null,"4 dégâts à toutes les créatures adverses ; tes créatures sont entièrement soignées et tu regagnes 4 PV","4 dégâts aux ennemis, soin total"],["sve","Eaux claires",2,null,"pioche 1 carte et gagne 2 PV","Pioche 1, +2 PV"]],terre:[["car","Carapace",2,"mc","+4 PV permanents à une de tes créatures","+4 PV permanents à un allié"],["mur","Bénédiction de la terre",3,null,"+2 PV permanents à toutes tes créatures","+2 PV permanents à tes alliés"],["ebo","Éboulement",4,"ech","4 dégâts à une créature adverse ou au héros adverse","4 dégâts à une cible adverse"],["sei","Séisme",3,null,"coûte 🪨🪨 + X : X dégâts à toutes les créatures adverses et au héros adverse. X = toute l’énergie qu’il te reste après avoir payé 🪨🪨","X dégâts aux ennemis et au héros",{terre:2,any:1}],["svt","Souffle de la terre",2,null,"pioche 1 carte et gagne 2 PV","Pioche 1, +2 PV"]],air:[["cou","Vent",2,null,"1 dégât à toutes les créatures adverses","1 dégât aux ennemis"],["bou","Bourrasque",4,"ec","renvoie une créature adverse dans sa main","Renvoie un ennemi en main"],["ven","Tornade",3,"ech","3 dégâts à une créature ou au héros adverse","3 dégâts à une cible"],["cyc","Cyclone",7,null,"toutes les créatures adverses retournent dans la main de l’adversaire","Ennemis renvoyés en main"],["sva","Souffle d’inspiration",2,null,"pioche 1 carte et gagne 2 PV","Pioche 1, +2 PV"]]};
+const SP={feu:[["bdf","Boule de feu",2,"ech","3 dégâts à une créature ou au héros adverse","3 dégâts à une cible"],["fou","Fournaise",1,"mc","+2 attaque à une de tes créatures jusqu’à la fin du tour","+2 attaque ce tour"],["nue","Pluie de feu",3,null,"2 dégâts à toutes les créatures adverses","2 dégâts aux ennemis"],["inc","Incendie",8,null,"6 dégâts à toutes les créatures adverses et 4 dégâts au héros adverse","6 dégâts aux ennemis + 4 au héros"],["svf","Braises du savoir",2,null,"pioche 1 carte et gagne 2 PV","Pioche 1, +2 PV"]],eau:[["plu","Pluie",2,null,"1 dégât à toutes les créatures adverses et soigne 1 PV à toutes tes créatures","1 dégât aux ennemis, +1 PV aux alliés"],["sou","Source de vie",2,null,"+2 PV permanents à toutes tes créatures, et soigne 2 PV à ton héros","+2 PV permanents aux créatures alliées, soin de 2 PV au héros"],["mar","Tourbillon",3,"ech","3 dégâts à une créature ou au héros adverse","3 dégâts à une cible"],["tsu","Raz de marée",8,null,"4 dégâts à toutes les créatures adverses ; tes créatures sont entièrement soignées et tu regagnes 4 PV","4 dégâts aux ennemis, soin total"],["sve","Eaux claires",2,null,"pioche 1 carte et gagne 2 PV","Pioche 1, +2 PV"]],terre:[["car","Carapace",2,"mc","+4 PV permanents à une de tes créatures","+4 PV permanents à un allié"],["mur","Bénédiction de la terre",3,null,"+2 PV permanents à toutes tes créatures","+2 PV permanents à tes alliés"],["ebo","Éboulement",4,"ech","5 dégâts à une créature adverse ou au héros adverse","5 dégâts à une cible adverse"],["sei","Séisme",3,null,"coûte 🪨🪨 + X : X dégâts à toutes les créatures adverses et au héros adverse. X = toute l’énergie qu’il te reste après avoir payé 🪨🪨","X dégâts aux ennemis et au héros",{terre:2,any:1}],["svt","Souffle de la terre",2,null,"pioche 1 carte et gagne 2 PV","Pioche 1, +2 PV"]],air:[["cou","Vent",2,null,"1 dégât à toutes les créatures adverses","1 dégât aux ennemis"],["bou","Bourrasque",4,"ec","renvoie une créature adverse dans sa main","Renvoie un ennemi en main"],["ven","Tornade",3,"ech","3 dégâts à une créature ou au héros adverse","3 dégâts à une cible"],["cyc","Cyclone",7,null,"toutes les créatures adverses retournent dans la main de l’adversaire","Ennemis renvoyés en main"],["sva","Souffle d’inspiration",2,null,"pioche 1 carte et gagne 2 PV","Pioche 1, +2 PV"]]};
 const LN={feu:"Énergie feu",eau:"Énergie eau",terre:"Énergie terre",air:"Énergie air"},OPP={feu:"terre",terre:"feu",eau:"air",air:"eau"};
 let uid=1,G,HB=null;
 const $=i=>document.getElementById(i),sleep=t=>new Promise(r=>setTimeout(r,t));
@@ -2152,7 +2152,7 @@ function firstSpell208(g){
  const spell=cardById(g.eCast);
  const action={ebo:"provoquer un <b>éboulement</b>",bdf:"lancer une <b>boule de feu</b>",mar:"créer un <b>tourbillon</b>",ven:"déclencher une <b>tornade</b>"}[spell.id];
  const target=g.spellHero208?"ton héros":"ta créature";
- return "L’ennemi vient de "+action+", ce qui a infligé "+(spell.id==="ebo"?4:3)+" dégâts à "+target+"."
+ return "L’ennemi vient de "+action+", ce qui a infligé "+(spell.id==="ebo"?5:3)+" dégâts à "+target+"."
 }
 const thirdSteps=[
  ["spell3",g=>!g.turn&&!!g.eCast,"eh","e","✨ Le premier sort",g=>firstSpell208(g)+" Remporte ce duel pour obtenir ce sort et l’essayer au duel suivant."],
@@ -3488,7 +3488,7 @@ function fourthLesson(g,p){
   if(hasC(p,id,1))return step(id,hC(id))
  }
  if(n<3||!canPayC(p,c))return step("end",null);
- if(c.id==="ebo")return step(S,hC(S),"✨ Éboulement","Inflige 4 dégâts à une créature adverse ou au héros adverse. Choisis ta cible.");
+ if(c.id==="ebo")return step(S,hC(S),"✨ Éboulement","Inflige 5 dégâts à une créature adverse ou au héros adverse. Choisis ta cible.");
  const damage=3;
  return step(S,hC(S),"✨ "+tr(c.name),"Ce sort inflige "+damage+" dégâts. Fais-le glisser sur l’Élémentaire 3/3 et confirme pour l’éliminer.")
 }
@@ -4906,7 +4906,7 @@ function eff(i,c,t,receipt){const me=G.p[i],o=G.p[1-i],hero=x=>x=="foe"?o:me;
  case"tmp":{o.board.forEach(x=>x.h-=4);break}
  case"car":t.h+=4;t.mh+=4;break;
  case"mur":me.board.forEach(x=>{x.h+=2;x.mh+=2});break;
- case"ebo":if(t==="foe")o.hp-=4;else t.h-=4;break;
+ case"ebo":if(t==="foe")o.hp-=5;else t.h-=5;break;
  case"cou":o.board.forEach(x=>x.h-=1);break;
  case"svf":case"sve":case"svt":case"sva":draw(i);healHero(me,2);break;
  case"bou":o.board=o.board.filter(x=>x!==t);(t.src||[]).forEach(s=>{receiveCard(1-i,s,true)});break;
@@ -5003,7 +5003,7 @@ async function aiCast(){const g=G,p=G.p[1],me=G.p[0],val=(a,b)=>(b.a+b.h)-(a.a+a
    const hurt=p.board.filter(x=>x.h<x.mh),att=p.board.filter(x=>x.can&&x.h>0);
    switch(c.id){
    case"bdf":{const k=pc.filter(x=>x.h<=3).sort(val)[0];if(k)pick={i,t:k};else if(me.hp<=3)pick={i,t:"foe"};break}
-   case"ebo":{const k=pc.filter(x=>x.h<=4).sort(val)[0];pick={i,t:me.hp<=4?"foe":k||"foe"};break}
+   case"ebo":{const k=pc.filter(x=>x.h<=5).sort(val)[0];pick={i,t:me.hp<=5?"foe":k||"foe"};break}
    case"nue":if(pc.filter(x=>x.h<=2).length>=1||pc.length>=2)pick={i,t:null};break;
    case"plu":if(hurt.length>=2||pc.filter(x=>x.h<=1).length)pick={i,t:null};break;
    case"sou":if(p.board.length>=2||p.hp<=14)pick={i,t:null};break;

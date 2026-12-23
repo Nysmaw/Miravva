@@ -2,6 +2,10 @@
 
 - [ ] Quêtes — récompense au retour de la denrée, à décider avec Pierre.
 
+## Alpha 0.5.17 · Build 282
+
+- [x] Éboulement — 5 dégâts au lieu de 4, toujours pour 4 énergies, afin de remonter la Terre au niveau des autres éléments. Carte, leçon, message du premier boss et adversaires adaptés.
+
 ## Alpha 0.5.16 · Build 281
 
 - [x] Troisième duel (premier boss du premier élément) — le boss a son sort en main et le lance toujours avant de mourir. Eau, Air et Terre : le boss commence. Le joueur choisit l’ordre de ses actions, mais « Fin de tour » est refusée tant qu’il peut poser son énergie, invoquer ou attaquer. Une créature prête peut toujours attaquer.
