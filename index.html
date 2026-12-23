@@ -794,7 +794,7 @@ body:has(#pv[style*="block"],#ov[style*="flex"],#home[style*="flex"]) .tip203{di
 .pair212 span{display:block;padding:7px 0;background:#392412;font:bold 15px Georgia}
 .pair212 [aria-pressed=true] span:before{content:"✓ "}
 .dvoff #launch204 *,.dvoff #launch204 *:after{animation:none!important}
-#hand .c.lessonWait{opacity:.52}#side button:disabled{opacity:.38}
+#hand .c.lessonWait{opacity:.52}#side button:disabled,#side button.wait3{opacity:.38}
 /* Conserver le format, la main en éventail et la vue agrandie. */
 #hand .c:not(.en):not(.nt) .art{flex:1 1 32%;max-height:32%;min-height:8px}
 #hand .c:not(.en):not(.nt) .art i{font-size:14px}
@@ -2165,9 +2165,19 @@ const thirdSteps=[
  if(n<5)steps.push(["end3_"+n,turn,"#side [data-a=end]","e","Fin de tour",n===4?"Ton Petit esprit pourra attaquer au prochain tour. Touche « Fin de tour ».":"Touche « Fin de tour » et observe ton adversaire.","a",null,"end"]);
  return steps
  })];
-// Conseils du duel libre contre Cendrelle, valables quel que soit l’ordre des actions du joueur.
+// Premier sort : le joueur choisit l’ordre de ses actions, mais il ne peut pas finir son tour sans avoir joué et attaqué.
+const freeAlly=(p,c)=>!c.land&&!c.sp&&canPayC(p,c);
+function mustPlay(){
+ if(!G||!(G.libre||G.rocaille)||G.turn||G.over)return "";
+ const p=G.p[0];
+ if(!p.landDone&&p.hand.some(c=>c.land))return "Pose d’abord ton énergie.";
+ if(p.board.length<5&&p.hand.some(c=>freeAlly(p,c)))return "Invoque d’abord ta créature.";
+ if(!G.atkd&&rdy(p))return "Attaque avant de finir ton tour.";
+ return ""
+}
+// Bulles du même duel, valables quel que soit l’ordre des actions.
 function freeSteps(g){
- const n=g.mt,turn=x=>!x.turn&&!x.busy&&!x.mull,ally=c=>!c.land&&!c.sp&&canPayC(g.p[0],c);
+ const n=g.mt,turn=x=>!x.turn&&!x.busy&&!x.mull,ally=c=>freeAlly(g.p[0],c);
  return [thirdSteps[0],
  ["energyL_"+n,(x,p)=>turn(x)&&!p.landDone&&p.hand.some(c=>c.land),"hand","e","⚡ Pose ton énergie","Fais glisser l’énergie éclairée sur le plateau.","a",hL,"land"],
  ["allyL_"+n+"_"+g.p[0].board.length,(x,p)=>turn(x)&&p.board.length<5&&p.hand.some(ally),"hand","e","Renforce ton équipe","Invoque la créature éclairée.","a",(x,p)=>hS(p,ally),"ally"],
@@ -2501,8 +2511,8 @@ function resetGuide(){
  resetIdle(true);hintStep=null;$("tu").classList.remove("reading");$("tu").classList.remove("story216","proInUse");
  for(const id of ["ph","eh"])$(id).classList.remove("spot203")
 }
-function tip(msg,k){
- if(!G||G.over||guidanceOff())return;
+function tip(msg,k,force){
+ if(!G||G.over||!force&&guidanceOff())return;
  if(k)shakeCard(k);
  tipNode?.remove();const el=tipNode=document.createElement("div");el.className="tip203";el.setAttribute("role","status");el.textContent=msg;document.body.appendChild(el);
  setTimeout(()=>el.remove(),4200)
@@ -2607,7 +2617,7 @@ function speak242(host,text,help=""){
 }
 function tut(){resetGuide();const bx=$("tu");document.querySelectorAll(".hl,.hlg").forEach(x=>x.classList.remove("hl","hlg"));
  if(!G||!G.tut||G.over||$("ov").style.display=="flex"||$("home").style.display=="flex"||(guidanceOff()&&!G.intro)){bx.style.display="none";return}
- const me=G.p[0],en=G.p[1];G.tt=G.tt||{};const TL=G.rocaille?[TUS8[0],thirdSteps[0]]:G.libre?freeSteps(G):G.intro===207?routeLesson207(G,me):G.intro===4?fourthLesson(G,me):G.intro===3?thirdSteps:G.tut==10?TUS10.concat(TUS):G.tut==8?TUS8.concat(TUS):G.tut==9?TUS9.concat(TUS):G.tut==7?TUS7:G.tut==6?TUS6.concat(TUS):G.tut==5?TUS5:G.tut==4?TUS0:G.tut==2?TUS2:G.tut==3?TUS3:TUS;
+ const me=G.p[0],en=G.p[1];G.tt=G.tt||{};const TL=G.rocaille||G.libre?freeSteps(G):G.intro===207?routeLesson207(G,me):G.intro===4?fourthLesson(G,me):G.intro===3?thirdSteps:G.tut==10?TUS10.concat(TUS):G.tut==8?TUS8.concat(TUS):G.tut==9?TUS9.concat(TUS):G.tut==7?TUS7:G.tut==6?TUS6.concat(TUS):G.tut==5?TUS5:G.tut==4?TUS0:G.tut==2?TUS2:G.tut==3?TUS3:TUS;
  if(G.tcur){const c0=TL.find(s=>s[0]==G.tcur);if(c0&&c0[6]=="a"&&!c0[1](G,me,en))G.tt[G.tcur]=1}
  // Sans bulles, avancer uniquement les explications. Le scénario et les actions attendues restent identiques.
  const silent=guidanceOff();
@@ -2622,7 +2632,7 @@ function tut(){resetGuide();const bx=$("tu");document.querySelectorAll(".hl,.hlg
     TUS5.find(s=>s[0]==="blk").slice();
   if(!ready)st[7]=()=>{const c=me.board.find(canBlk);return c?'#pb .c[data-k="b'+c.id+'"]':null};
  }
- if(st&&(G.intro||G.libre)&&st[8]==="atk"&&G.decl?.size===me.board.filter(c=>c.can).length)st=st.map((v,i)=>i===2?"#side [data-a=dgo]":v);
+ if(st&&(G.intro||G.libre||G.rocaille)&&st[8]==="atk"&&G.decl?.size===me.board.filter(c=>c.can).length)st=st.map((v,i)=>i===2?"#side [data-a=dgo]":v);
  if(!st){bx.style.display="none";G.tcur=null;G.allow=null;markLesson();return}
  G.tcur=st[0];G.allow=st[6]=="a"?st[8]||null:null;syncProspectorGuide();markLesson();const h=/^[#.\[]/.test(st[2])?document.querySelector(st[2]):$(st[2]);if(h)h.classList.add("hl");if(st[7]){const z=st[7](G,me,en),ze=z&&document.querySelector(z);if(ze)ze.classList.add("hlg")}if(st[8]=="atk")me.board.filter(c=>c.can&&!(G.decl&&G.decl.has(c.id))).forEach(c=>{const ze=document.querySelector('#pb .c[data-k="b'+c.id+'"]');if(ze)ze.classList.add("hlg")})
  // La pioche est d’abord en attente, puis en animation même quand la file est vide.
@@ -4706,7 +4716,7 @@ function sideR(){if(!G)return;const me=G.p[0];
  if(G.block&&!G.over){const n=Object.keys(G.block.by).length;if(!(G.intro&&G.tut===5))b+="<button class='g' data-a='noblock'>"+tr("Ne pas bloquer")+"</button>";b+="<button data-a='bok'"+(n?"":" disabled")+">🛡️ "+tr("Valider ({0})",n)+"</button>"}
  else if(G.decl&&G.decl.size&&!G.turn&&!G.over){if(!G.intro)b+="<button class='g' data-a='dno'>"+tr("Annuler")+"</button>";b+="<button data-a='dgo'>⚔️ "+tr("Attaquer ({0})",G.decl.size)+"</button>"}
  else if(G.stg&&!G.over){b+="<button class='g' data-a='stgno'>"+tr("Passer l’effet")+"</button>"}
- else if(!G.turn&&!G.over&&!G.mull&&!G.cast&&!G.busy){b+="<button data-a='end'"+(idleNow()?" class='endp'":"")+">"+tr("Fin de tour")+"</button>"}
+ else if(!G.turn&&!G.over&&!G.mull&&!G.cast&&!G.busy){b+="<button data-a='end'"+(mustPlay()?" class='wait3' aria-disabled='true'":idleNow()?" class='endp'":"")+">"+tr("Fin de tour")+"</button>"}
  if(G.mull&&!G.over)b+="<button data-a='keep'>"+tr("Garder la main")+"</button><button class='g' data-a='mull'"+(me.hsz<=3?" disabled":"")+">"+tr("Reprendre {0} cartes",me.hsz-1)+"</button>";$("side").innerHTML=b;{const ft=$("foot");if(ft&&ft.classList)ft.classList.toggle("mul",!!((G.mull||wide)&&!G.over))}{const big=!G.turn&&!G.over&&!G.att&&!G.block&&!G.cast,hn=me.hand.length,w=big?68:44,av=($("hand").clientWidth||364)-42,ov=hn>1?Math.min(0,(av-hn*w-(hn-1)*4)/(hn-1)):0;if(G.cast||G.att||G.turn||G.block||G.over||G.stg)HU=false;$("hand").className="row"+(big?" big":"")+(HU||G.mull?" up":"");$("hand").style.cssText="--ov:"+ov.toFixed(1)+"px";[...($("hand").children||[])].forEach((ch,i)=>{if(!ch.style||!ch.style.setProperty)return;const o=i-(hn-1)/2,stp=hn>1?Math.min(4,26/(hn-1)):0;ch.style.setProperty("--rt",(o*stp).toFixed(1)+"deg");ch.style.setProperty("--ty",(o*o*1.5).toFixed(1)+"px")});{const m=Math.max(3,G.p[0].board.length,G.p[1].board.length),bd=$("board"),W=(bd.clientWidth||360)-6;
  const setC=c=>{window.CWV=c;if(bd.style&&bd.style.setProperty)bd.style.setProperty("--cw",c+"px");["el","pl"].forEach(id=>{const e=$(id),n=[...(e.children||[])].filter(x=>x.id!="dkb"&&x.id!="enemyDeck").length+(id=="pl"?1:2);e.style.cssText="--lw:"+Math.min(Math.round(c*.74),Math.floor(((e.clientWidth||360)-10-(n-1)*3)/Math.max(n,1)))+"px"})};
  let c=Math.max(40,Math.min(120,Math.floor((W-(m-1)*3)/m)));setC(c);
@@ -5354,6 +5364,7 @@ else if(v=="cfam"){H.fam=a.dataset.k;homeR()}
   else if(v=="desel"){G.sel=[]}
   else if(v=="fuse"&&!G.intro){const h0=G.p[0].hand.length;if(fuse(0,G.sel[0],G.sel[1]))G.msg=tr("Fusion réussie !")+drawTxt(G.p[0].hand.length-(h0-2));G.sel=[]}
   else if(v=="end"&&!iOK("end")){tip("Termine d’abord l’action indiquée.");return}
+  else if(v=="end"&&mustPlay()){tip(mustPlay(),null,true);return}
   else if(v=="end"){endTurn();return}
   r()}}
 let SKP=0,LPt=null,LPdone=false,LPx=0,LPy=0;
