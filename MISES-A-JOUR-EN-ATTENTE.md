@@ -2,6 +2,10 @@
 
 - [ ] Quêtes — récompense au retour de la denrée, à décider avec Pierre.
 
+## Alpha 0.5.21 · Build 286
+
+- [x] Petit esprit neutre — texte court « Pioche 1 carte » sur la petite carte (main, decks, Bibliothèque). La fiche en grand garde l’explication complète.
+
 ## Alpha 0.5.20 · Build 285
 
 - [x] Narrateur — après « Non, sans les explications », il dit : « Je te laisse découvrir, mais je reste à côté de toi au cas où. »
