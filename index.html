@@ -2835,7 +2835,7 @@ function questNext(e){
  return SV.q[e]?null:{kind:"ask",quest:e}
 }
 function questLines(lines){
- return lines.map(t=>"<p"+(t[0]==="«"?"":" class='stage277'")+">"+t.replace(/« | (?=[»?!])/g,x=>x.replace(" ","\u00a0"))+"</p>").join("")
+ return lines.map(t=>"<p"+(t[0]==="«"?"":" class='stage277'")+">"+t.replace(/« | (?=[»?!])/g,x=>x.replace(" ","\u00a0")).replace(/-(?=le |moi )/g,"\u2011")+"</p>").join("")
 }
 function townView(e){
  return "<div class='town209"+(e==="air"?" airTown":e==="eau"?" port46":e==="feu"?" braise89":"")+"' style='"+paint209(e)+"'>"+(e==="air"?airVillage211():"")+"</div>"
