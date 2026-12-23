@@ -2,6 +2,8 @@
 
 - [ ] Quêtes — récompense au retour de la denrée, à décider avec Pierre.
 
+- [ ] Éclair — illustration I, foudre dorée au-dessus de la prairie sous l’orage.
+
 ## Alpha 0.5.15 · Build 280
 
 - [x] Bibliothèque — cartes et dos sans bord noir, dans la grille comme en grand. Le combat et les decks gardent leur bord.
