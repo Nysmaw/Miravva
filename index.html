@@ -895,7 +895,7 @@ html:not(.dvoff) .atlas209:not(.air) .scene209:after{content:"";position:absolut
 .arrival213 #scroll209{overflow:hidden;overflow:clip;touch-action:none;overscroll-behavior:none}
 .arrival213 .paper209{position:absolute;bottom:calc(120px + env(safe-area-inset-bottom,0px) - var(--w)*.2);margin:0}
 .arrival213 .paper209:after{height:140px}
-#adv.air.arrival213 .paper209,#adv.feu.arrival213 .paper209{bottom:calc(min(106px,21dvh) + env(safe-area-inset-bottom,0px) - var(--w)*.03)}
+#adv.terre.arrival213 .paper209,#adv.air.arrival213 .paper209,#adv.feu.arrival213 .paper209{bottom:calc(min(106px,21dvh) + env(safe-area-inset-bottom,0px) - var(--w)*.03)}
 .arrival213 [data-a="locate209"]{display:none}
 @media(max-height:550px){
  #adv.arrival213{--w:min(100vw,57dvh)}
@@ -914,7 +914,15 @@ html:not(.dvoff) .atlas209:not(.air) .scene209:after{content:"";position:absolut
 .eau .place209{left:28%;padding:3px 8px;font-size:16px}
 .eau #goal209{width:clamp(44px,15%,84px)}
 .eau .won209{width:clamp(30px,10%,44px);height:auto;aspect-ratio:1;font-size:18px}
-.terre .scene209{--fork-x:100%}
+.terre .scene209,.town209.rochemine{background:url(art/rochemine-c14b.webp) center/100% 100% no-repeat;filter:none}
+.town209.rochemine{background-size:100% auto;background-position:center 79%}
+#adv.terre .scene209:before,html:not(.dvoff) #adv.terre .scene209:after,.terre .breeze209{display:none}
+#adv.terre #goal209 .villagePin{background:url(art/rochemine-c14b.webp) 44% 78%/360% auto no-repeat}
+.terre .hero209{width:9%}
+.terre .place209{left:25%;padding:3px 8px;font-size:16px}
+#adv.terre #goal209{width:clamp(44px,14%,78px)}
+.terre .won209{width:clamp(28px,9%,42px);height:auto;aspect-ratio:1;font-size:17px}
+.terre .enter209{top:59%;left:9%;width:74%;height:24%}
 .air .enter209{top:60%;height:30%;left:10%;width:80%}
 .town209.airTown{position:relative;overflow:hidden;background-size:100% auto;background-position:center 73%}
 .wind210{display:block;width:100%;height:auto;pointer-events:none;position:absolute;left:0;top:0}
@@ -2806,10 +2814,19 @@ const briseVent=(()=>{
  return {route,walk,mill,entry,gate,prospector:pt([338,1262]),cross:pt([368,337]),exit:pt([261,394]),
   later:[mill,route[0],route[2],route[6],route[8]],returnWalk:[entry,gate,walk[2],walk[6],walk[8]]};
 })();
+// Repères de Rochemine mesurés sur une réduction de 520 × 1560 de la carte C14-B.
+const rochemine=(()=>{
+ const pt=(x,y)=>[x/5.2,y/15.6],points=list=>list.map(([x,y])=>pt(x,y));
+ const route=points([[155,793],[329,726],[185,675],[128,550],[316,519],[193,480],[56,343],[155,278],[260,218]]);
+ const walk=points([[255,820],[240,752],[265,697],[195,605],[238,545],[260,490],[106,397],[98,300],[216,277]]);
+ const mine=pt(248,1126),entry=pt(344,1480),gate=pt(265,894);
+ return {route,walk,mine,entry,gate,prospector:pt(218,818),cross:route[8],exit:walk[8],replay:pt(350,237),
+ later:[mine,route[0],route[2],route[5],route[8]],returnWalk:[entry,gate,walk[2],walk[5],walk[8]]};
+})();
 const routes209={
  feu:braise89.route,
  eau:port46.route,
- terre:[[70,72],[35,66],[68,60],[32,53],[70,47],[33,41],[69,34],[34,28],[64,22]],
+ terre:rochemine.route,
  air:briseVent.route
 };
 function airVillage211(){
@@ -2933,7 +2950,7 @@ function questLines(lines){
  return lines.map(t=>"<p"+(t[0]==="«"?"":" class='stage277'")+">"+t.replace(/{(.*?)\|(.*?)}/g,SV.avatar==="f"?"$2":"$1").replace(/« | (?=[»?!])/g,x=>x.replace(" ","\u00a0")).replace(/-(?=(le|la|moi|nous|en)\b)/g,"\u2011")+"</p>").join("")
 }
 function townView(e){
- return "<div class='town209"+(e==="air"?" airTown":e==="eau"?" port46":e==="feu"?" braise89":"")+"' style='"+paint209(e)+"'>"+(e==="air"?airVillage211():"")+"</div>"
+ return "<div class='town209"+(e==="air"?" airTown":e==="eau"?" port46":e==="feu"?" braise89":e==="terre"?" rochemine":"")+"' style='"+paint209(e)+"'>"+(e==="air"?airVillage211():"")+"</div>"
 }
 function questScene(e){
  const next=questNext(e),q=QUESTS[e];
@@ -3049,29 +3066,30 @@ const approachRoutes={
 };
 function atlas209(e,d,dialog){
  const fork=d===9&&forkOk(e),locked=d>=9&&ch3Lk(e),done=d===19,upper=d>9||d===9&&!fork&&!locked;
- const cross={feu:braise89.cross,eau:[49,12.9],terre:[51,12],air:briseVent.cross}[e];
+ const cross={feu:braise89.cross,eau:[49,12.9],terre:rochemine.cross,air:briseVent.cross}[e];
  const later=SV.ord.indexOf(e)>0,approach=approachRoutes[e];
  const onApproach=([x,y])=>[x,100+y*2/3];
- const stops={air:briseVent.later,feu:braise89.later,eau:port46.later,terre:[[50,83],[70,72],[32,53],[69,34],[64,22]]};
+ const stops={air:briseVent.later,feu:braise89.later,eau:port46.later,terre:rochemine.later};
  const firstRoad=later?approach.steps.map(onApproach).concat(stops[e]):routes209[e];
- const trail=firstRoad.concat([e==="air"?briseVent.mill:e==="eau"?[73,75]:e==="feu"?braise89.forge:[54,75]],routes209[e],[cross]);
+ const trail=firstRoad.concat([e==="air"?briseVent.mill:e==="eau"?[73,75]:e==="feu"?braise89.forge:rochemine.mine],routes209[e],[cross]);
  const other=brTo(e),more=done&&forkOk(e);
- const village=crW(e)&&!SV.cr,prospector=crW(e)&&!!SV.cr,road=trail,air=e==="air",goal=e==="feu"&&village?braise89.forge:e==="feu"&&prospector?braise89.prospector:e==="eau"&&village?[59,85]:e==="eau"&&prospector?[58,70]:village?(air?briseVent.mill:[50,77]):prospector?(air?briseVent.prospector:[50,69]):upper?road[d]:fork||locked?cross:road[d];
+ const village=crW(e)&&!SV.cr,prospector=crW(e)&&!!SV.cr,road=trail,air=e==="air",goal=e==="feu"&&village?braise89.forge:e==="feu"&&prospector?braise89.prospector:e==="eau"&&village?[59,85]:e==="eau"&&prospector?[58,70]:village?(air?briseVent.mill:rochemine.mine):prospector?(air?briseVent.prospector:rochemine.prospector):upper?road[d]:fork||locked?cross:road[d];
  const pos=([x,y])=>"left:"+x+"%;top:"+y+"%";
  const lesson=villageStep(e,d);
  const quest=locked?"Atteindre le niveau 5 en "+EL[other][0]:done?(more?"Choisir un nouvel élément":other?"Poursuivre en "+EL[other][0]:"Rejouer le dernier duel"):fork?"Écouter le narrateur":lesson?"Visite "+villagePlace(e):village?"Visite "+QUESTS[e].place+" de "+VIL[e]:prospector?"Rejoins le prospecteur":encounter209(e,d).name;
- const badge=locked?"Chemin fermé":done?"Sanctuaire du dragon":fork?"Premier carrefour":lesson?"Chapitre 2":village||prospector?"Chapitre 1":"Duel "+(d+1)+(isBoss(d)?" · Boss":"");
+ const badge=locked?"Chemin fermé":done?(e==="terre"?"Sommet de Rochemine":"Sanctuaire du dragon"):fork?"Premier carrefour":lesson?"Chapitre 2":village||prospector?"Chapitre 1":"Duel "+(d+1)+(isBoss(d)?" · Boss":"");
  const attrs=locked||done&&other?"data-a='mel' data-e='"+other+"'":more?"data-a='npick'":done?"data-a='mnode' data-e='"+e+"' data-i='18'":fork?"data-a='npick'":village?"data-a='mvil'":prospector?"data-a='mvil2'":"data-a='mnode' data-e='"+e+"' data-i='"+d+"'";
  const paused=G&&!G.over;
  let pins="",earlier="";
  for(let i=0;i<d;i++){
   const label=villageStep(e,i)?"Retour à "+villagePlace(e):"Rejouer le duel "+(i+1)+" · "+encounter209(e,i).name;
-  const pin=villageStep(e,i)&&questNext(e)?questPin(e,pos(road[i])):"<button class='won209' style='"+pos(road[i])+"' data-a='mnode' data-i='"+i+"' data-e='"+e+"' aria-label='"+esc(label)+"'>✓</button>";
+  const replay=e==="terre"&&(fork||locked||done)&&i===d-1?rochemine.replay:road[i];
+ const pin=villageStep(e,i)&&questNext(e)?questPin(e,pos(replay)):"<button class='won209' style='"+pos(replay)+"' data-a='mnode' data-i='"+i+"' data-e='"+e+"' aria-label='"+esc(label)+"'>✓</button>";
   if(upper&&i<9)earlier+=pin;else pins+=pin
  }
  // Le premier village reste ouvert après le départ.
  if(!later&&questOpen(e)){
-  const pin=questPin(e,pos(air?briseVent.mill:e==="feu"?braise89.forge:e==="eau"?[59,85]:[50,77]));
+  const pin=questPin(e,pos(air?briseVent.mill:e==="feu"?braise89.forge:e==="eau"?[59,85]:rochemine.mine));
   if(upper)earlier+=pin;else pins+=pin
  }
  const {art}=fork||locked||done?{}:encounter209(e,d);
@@ -3084,19 +3102,23 @@ function atlas209(e,d,dialog){
  const airHero=!air?null:village?briseVent.entry:prospector?briseVent.gate:fork||locked||done?briseVent.exit:
   d<9?(later?(d<4?onApproach(approach.walk[d]):briseVent.returnWalk[d-4]):briseVent.walk[d]):
   d===9?briseVent.entry:d===10?briseVent.gate:briseVent.walk[d-10];
- const hero=airHero||fireHero||waterHero||(later&&d<9?(d<4?onApproach(approach.walk[d]):approach.walk[d]):upper&&d===9?[goal[0],goal[1]+8]:village||prospector?[50,90]:d?[(road[d-1][0]+goal[0])/2,(road[d-1][1]+goal[1])/2+1]:({feu:[49,68],eau:[61,68],air:[22,79],terre:[42,71]})[e]);
+ const earthHero=e!=="terre"?null:village?rochemine.entry:prospector?rochemine.gate:fork||locked||done?rochemine.exit:
+  d<9?(later?(d<4?onApproach(approach.walk[d]):rochemine.returnWalk[d-4]):rochemine.walk[d]):
+  d===9?rochemine.entry:d===10?rochemine.gate:rochemine.walk[d-10];
+ const hero=earthHero||airHero||fireHero||waterHero||(later&&d<9?(d<4?onApproach(approach.walk[d]):approach.walk[d]):upper&&d===9?[goal[0],goal[1]+8]:village||prospector?[50,90]:d?[(road[d-1][0]+goal[0])/2,(road[d-1][1]+goal[1])/2+1]:({feu:[49,68],eau:[61,68],air:[22,79],terre:[42,71]})[e]);
  const choices=SV.ord.map(x=>"<button aria-label='"+EL[x][0]+" niveau "+elv(x)+"' aria-pressed='"+(x===e)+"' data-a='mel' data-e='"+x+"' style='--tone:"+EL[x][2]+"'>"+crest209(x)+(x===e?"Niv. "+elv(x):"")+(questNext(x)?"<b class='due277' aria-label='On t’attend au village'>!</b>":"")+"</button>").join("");
- const arrival=d===0&&!later;
- const fog=upper&&!done&&d<17?goal[1]-6:arrival?((air||e==="eau"||e==="feu")?goal[1]-6:village?73:prospector?65:goal[1]-5):d>=8?0:goal[1]-(village?4:5);
+ const arrival=d===0&&!later&&(e!=="terre"||village);
+ const fog=upper&&!done&&d<17?goal[1]-6:arrival?goal[1]-6:d>=8?0:goal[1]-(village?4:5);
  const offset=upper?"margin-bottom:0;margin-top:calc(38dvh - var(--w)*"+(fog*.03)+")":arrival?"":"margin-top:calc(38dvh - var(--w)*"+(fog*.03)+")";
  const approaching=later&&d<4;
- const villageName=approaching?"":"<div class='place209' style='top:"+((air||e==="eau"||e==="feu")?96:village||prospector?94:91)+"%'>"+VIL[e]+"</div>";
+ const villageName=approaching?"":"<div class='place209' style='top:"+(e==="terre"?92:96)+"%'>"+VIL[e]+"</div>";
  const where=upper?"<div class='place209' style='top:96%'>Chapitre 3</div>":villageName;
  const scene="<div class='scene209'>"+(air?airVillage211():"")+"</div>";
  const landscape=approaching?"":scene;
  const extension=later?"<div class='approachRoad' aria-hidden='true'></div>":"";
  const sign263=(x,y,label,action)=>"<"+(fork?"button data-a='"+action+"'":"span")+" class='sign263' style='left:"+x+"%;top:"+y+"%'>"+label+"</"+(fork?"button":"span")+">";
- const directions=(fork||locked)?sign263(23,air?10:6,"↖ Chapitre 3","fk3")+sign263(77,air?10:6,air?"Terre ferme ↗":"Autre élément ↗","fkn"):"";
+ const forkHeight=e==="terre"?10.6:air?10:6;
+ const directions=(fork||locked)?sign263(23,forkHeight,"↖ Chapitre 3","fk3")+sign263(77,forkHeight,air?"Terre ferme ↗":"Autre élément ↗","fkn"):"";
  const previous=upper?"<div class='paper209 past262"+(later?" withApproach":"")+"'>"+landscape+extension+villageName+earlier+"</div>":"";
  const extra=(SV.ord.length>=2&&!fusionLearned()&&d>=9?"<button data-a='fus'>Apprendre la fusion</button>":"")+
   (d===10&&forkOk(e)?"<button data-a='npick'>Carrefour</button>":"");
@@ -3312,7 +3334,7 @@ function fusionAction(v,a){
   showHome("map");
   const e=d.e;
   $("ov").className="intro";
-  $("ovb").innerHTML="<div class='town209"+(e==="air"?" airTown":e==="eau"?" port46":e==="feu"?" braise89":"")+"' style='"+paint209(e)+"'>"+(e==="air"?airVillage211():"")+"</div><h2>"+VIL[e]+"</h2><p>Tu es de retour à "+VIL[e]+".</p><button data-a='regionClose'>"+(SV.ex[e]<19?"Continuer le chapitre 3":"Voir le parcours")+"</button>";
+  $("ovb").innerHTML="<div class='town209"+(e==="air"?" airTown":e==="eau"?" port46":e==="feu"?" braise89":e==="terre"?" rochemine":"")+"' style='"+paint209(e)+"'>"+(e==="air"?airVillage211():"")+"</div><h2>"+VIL[e]+"</h2><p>Tu es de retour à "+VIL[e]+".</p><button data-a='regionClose'>"+(SV.ex[e]<19?"Continuer le chapitre 3":"Voir le parcours")+"</button>";
   $("ovb").scrollTop=0;$("ov").style.display="flex";return
  }
  if(v==="regionHub"){saveFusion({back:null});showHome("map")}
