@@ -29,7 +29,7 @@ innerWidth=390;innerHeight=844;document.hidden=false;
 let queue=new Map(),seq=0,now=1,keys={};window.addEventListener=(k,f)=>keys[k]=f;
 requestAnimationFrame=f=>{queue.set(++seq,f);return seq};cancelAnimationFrame=id=>queue.delete(id);
 MutationObserver=class{observe(){}disconnect(){}};
-document.createElement=()=>({setAttribute:noop,style:{},firstElementChild:{style:{}},remove:noop});
+document.createElement=()=>({dataset:{},setAttribute:noop,style:{},firstElementChild:{style:{}},remove:noop});
 function frames(n){for(let i=0;i<n;i++){now+=16;const tasks=[...queue.values()];queue.clear();tasks.forEach(f=>f(now))}}
 function rig(step,w=390,h=844){
  const hero={style:{}},listeners={},root={querySelector:()=>null,append:noop};
@@ -62,4 +62,21 @@ a.event("pointerdown",ty,x);a.event("pointerup",ty,x);frames(120);assert.equal(a
 a.panel.coastWalk();frames(12);keys.blur();assert.equal(queue.size,0);
 a.panel.coastWalk();frames(300);assert.equal(a.hits(),1);
 console.log("OK · Vitesse, retour, relâchement, annulation, clavier, toucher, interruption et marche automatique.");
+`)
+session(noop)(`
+let visual=null;const hero={style:{left:"50%",top:"100%"},isConnected:true,after:s=>visual=s};
+document.createElement=()=>({dataset:{},setAttribute:noop,style:{}});
+globalThis.Image=class{set src(s){this.naturalWidth=960;this.naturalHeight=1200;this.onload()}};
+SV.avatar="m";DVOFF=false;
+const showPose=coastAnimator(hero);
+showPose(0,0);assert.equal(visual.dataset.gait,"idle");
+for(const [gait,rate,length] of [["walk",43,40],["run",90,61]]){
+ const frames=new Set();
+ for(let i=0;i<8;i++){showPose(length/8,rate);frames.add(visual.style.backgroundPosition);assert.equal(visual.dataset.gait,gait)}
+ assert.equal(frames.size,8)
+}
+showPose(0,0);assert.equal(visual.dataset.gait,"idle");
+DVOFF=true;showPose(0,0);assert(visual.hidden);assert.equal(hero.style.opacity,"");
+SV.avatar="f";assert.equal(coastAnimator(hero),null);
+console.log("OK · Repos, 8 poses par allure, retour au repos, mouvement réduit, second avatar");
 `)

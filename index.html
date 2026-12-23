@@ -713,18 +713,17 @@ body:has(#pv[style*="block"],#ov[style*="flex"],#home[style*="flex"]) .tip203{di
 .eau .withApproach .scene209{filter:none}
 .eau .approachRoad{top:84.375%;background:url(art/approche-port-ecume.webp) center/100% 100% no-repeat}
 /* La côte de Port-Écume, uniquement pendant les quatre duels d’approche. */
-#scroll209[data-coast]{touch-action:none;overflow:hidden;overflow-anchor:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:grab}
+#scroll209[data-coast] .coastBoy{position:absolute;width:14%;aspect-ratio:1;pointer-events:none;z-index:2;transform:translate(-62%,-93%);background-size:400% 500%;background-repeat:no-repeat;filter:drop-shadow(0 1px 1px #461b1560)}
+.coastBoy:before{content:"";position:absolute;bottom:4%;left:44%;width:36%;height:5%;border-radius:50%;background:#56261636}
+#scroll209[data-coast] .coastBoy[data-gait="idle"]{transform:translate(-62%,-96%);animation:coastBreathe 2.4s steps(1,end) infinite}
+@keyframes coastBreathe{0%{background-position:0 0}25%{background-position:33.333333% 0}50%{background-position:66.666667% 0}75%{background-position:100% 0}}
+#scroll209[data-coast]{touch-action:none;overflow:hidden;overflow-anchor:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:default}
 #scroll209[data-coast] .hero209{width:7.3%;z-index:2;animation:none;transform-origin:50% 100%;will-change:top,left;transition:none}
 #scroll209[data-coast] #goal209{width:clamp(36px,11%,70px);z-index:3}
 #scroll209[data-coast] #goal209 span{top:0;transform:translate(-50%,-80%);pointer-events:none}
 #scroll209[data-coast] .paper209{margin-bottom:calc(var(--coast) + min(33dvh,165px) + env(safe-area-inset-bottom,0px))}
 #scroll209[data-coast] .paper209:after{height:calc(min(33dvh,165px) + env(safe-area-inset-bottom,0px))}
 #scroll209[data-coast] .won209{z-index:1}
-.coastPad{position:fixed;width:96px;height:96px;box-sizing:border-box;border:2px solid #e6b771;border-radius:50%;background:radial-gradient(#38231440,#24180e80);box-shadow:0 0 0 2px #56351899,inset 0 0 0 4px #fff3cc33,0 3px 12px #25160a55;pointer-events:none;z-index:6;transform:translate(-50%,-50%);display:grid;place-items:center}
-.coastPad[hidden]{display:none}
-.coastPad:before,.coastPad:after{content:"";position:absolute;top:8px;width:9px;height:9px;border:solid #fff1c8;border-width:2px 2px 0 0;transform:rotate(-45deg)}
-.coastPad:after{top:auto;bottom:8px;transform:rotate(135deg)}
-.coastPad i{width:33px;height:33px;border-radius:50%;border:2px solid #794621;background:radial-gradient(circle at 38% 30%,#fff5ce,#e7bd77 67%,#865123);box-shadow:0 2px 6px #24170c77,0 0 0 1px #ffdf97}
 .coastGuide{position:absolute;bottom:calc(94px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);padding:7px 13px;border:1px solid #dfb871;border-radius:20px;white-space:nowrap;pointer-events:none;font:14px Georgia,serif;color:#fff4d0;background:#372118ed;z-index:3}
 @media(max-height:490px){.coastGuide{display:none}}
 .terre .approachRoad{--fork-x:100%}
@@ -1450,7 +1449,7 @@ html.duel256 body::before{background:#693b20 var(--avva-paper) center/100% 100% 
   <div id="actions204">
    <button id="play204">Jouer</button>
    <button id="account204">Retrouver ma progression</button>
-   <small id="gameVersion">Alpha 0.5.33 · Build 298</small>
+   <small id="gameVersion">Alpha 0.5.34 · Build 299</small>
   </div>
  </div>
 </dialog>
@@ -3021,6 +3020,37 @@ function coastPoint(y){
 }
 function coastLimit(step){return step<0?coastPath[0][1]:approachRoutes.eau.steps[step][1]*10.24+91}
 let coastMemory=null,coastHint=true;
+// Un cycle couvre la distance parcourue le long du sentier, virages compris.
+function coastGait(rate,previous){
+ if(rate<2)return "idle";
+ return rate>=94*(previous==="run"?.61:.65)?"run":"walk"
+}
+function coastAnimator(hero){
+ if(SV.avatar==="f")return null;
+ const sprite=document.createElement("span"),sheet=new Image();
+ sprite.className="coastBoy";sprite.setAttribute("aria-hidden","true");
+ let ready=false,gait="idle",phase=0;
+ function paint(){
+  const show=ready&&!DVOFF;
+  hero.style.opacity=show?"0":"";
+  sprite.hidden=!show;
+  sprite.style.left=hero.style.left;sprite.style.top=hero.style.top;
+  sprite.dataset.gait=gait;
+  const frame=gait==="idle"?0:(gait==="run"?12:4)+Math.floor(phase*8);
+  sprite.style.backgroundPosition=(frame%4*100/3)+"% "+Math.floor(frame/4)*25+"%"
+ }
+ sheet.onload=()=>{
+  if(!hero.isConnected||sheet.naturalWidth!==960||sheet.naturalHeight!==1200)return;
+  sprite.style.backgroundImage='url("'+sheet.src+'")';
+  ready=true;hero.after(sprite);paint()
+ };
+ sheet.src="art/pas-port.webp";
+ return (distance,rate)=>{
+  gait=coastGait(rate,gait);
+  phase=gait==="idle"?0:(phase+distance/(gait==="run"?61:40))%1;
+  paint()
+ }
+}
 function mountCoast(panel,pin){
  if(panel.coastFocus)return panel.coastFocus();
  const root=panel.parentNode,road=panel.querySelector(".approachRoad"),hero=panel.querySelector(".hero209");
@@ -3029,25 +3059,25 @@ function mountCoast(panel,pin){
  const key=SV.ord.join("/")+"-"+step+"-"+SV.avatar+"-"+(SV.ms||0);
  let y=coastMemory?.key===key?coastMemory.y:coastLimit(step-1);
  let pointer=null,axis=0,speed=0,target=null,raf=0,last=0,stride=0,face=1;
- const pad=document.createElement("div"),hint=document.createElement("div");
- pad.className="coastPad";pad.hidden=true;pad.setAttribute("aria-hidden","true");pad.innerHTML="<i></i>";
- hint.className="coastGuide";hint.textContent="Maintiens et glisse ↑ ↓ pour marcher";
- root.append(pad);
+ const hint=document.createElement("div");
+ hint.className="coastGuide";hint.textContent="Maintiens et glisse pour avancer";
  if(coastHint&&!root.querySelector(".abub"))root.append(hint);
  const blocked=()=>!panel.isConnected||!panel.clientHeight||document.hidden||!!document.querySelector("dialog[open]")||!!root.querySelector(".abub")||$("ov")?.style.display==="flex";
  const clip=(v,a,b)=>Math.max(a,Math.min(b,v));
- function draw(moving=false){
+ const animateBoy=coastAnimator(hero);
+ function draw(moving=false,distance=0,rate=0){
   const [x]=coastPoint(y),bounce=moving&&!DVOFF?Math.abs(Math.sin(stride))*2:0;
   hero.style.left=x/5.12+"%";
   hero.style.top=(approachRoutes.eau.top+y/15.36)+"%";
   hero.style.transform="translate(-50%,-100%) translateY(-"+bounce+"px) scaleX("+face+")";
+  if(animateBoy)animateBoy(distance,rate);
   const height=panel.clientHeight,foot=road.getBoundingClientRect().top-panel.getBoundingClientRect().top+y*road.offsetHeight/1024;
   const anchor=height*.61;
   panel.scrollTop+=foot-anchor;
  }
- function clearPad(){pointer=null;axis=0;pad.hidden=true}
+ function resetCoastGesture(){pointer=null;axis=0}
  function stop(){
-  clearPad();target=null;speed=0;last=0;cancelAnimationFrame(raf);raf=0;
+  resetCoastGesture();target=null;speed=0;last=0;cancelAnimationFrame(raf);raf=0;
   if(panel.isConnected)draw()
  }
  function tick(t){
@@ -3067,7 +3097,8 @@ function mountCoast(panel,pin){
    if(Math.abs(direction)>.4)face=direction*(before-y)>0?1:-1;
    coastMemory={key,y}
   }
-  draw(speed!==0);
+  const traveled=Math.hypot(y-before,coastPoint(y)[0]-coastPoint(before)[0]);
+  draw(speed!==0,traveled,speed&&dt>0?traveled/dt:0);
   if(y===end&&(before>end||demand>0)){
    stop();
    if(!root.querySelector('[data-a="resume"]'))pin.click();
@@ -3084,21 +3115,17 @@ function mountCoast(panel,pin){
   if(blocked()||pointer||!e.isPrimary||e.button!==0||e.target.closest("button,[data-a]"))return;
   stop();panel.setPointerCapture(e.pointerId);
   pointer={id:e.pointerId,x:e.clientX,y:e.clientY,drag:false};
-  pad.style.left=clip(e.clientX,50,innerWidth-50)+"px";pad.style.top=clip(e.clientY,50,innerHeight-50)+"px";
-  pad.firstElementChild.style.transform="none";pad.hidden=false;
  });
  panel.addEventListener("pointermove",e=>{
   if(e.pointerId!==pointer?.id)return;
   const dx=e.clientX-pointer.x,dy=e.clientY-pointer.y,len=Math.hypot(dx,dy);
   if(len>6)pointer.drag=true;
-  const k=31/Math.max(46,len);
-  pad.firstElementChild.style.transform="translate("+dx*k+"px,"+dy*k+"px)";
   axis=-Math.sign(dy)*clip((Math.abs(dy)-6)/42,0,1);
-  if(pointer.drag)run()
+  if(axis)run()
  });
  panel.addEventListener("pointerup",e=>{
   if(e.pointerId!==pointer?.id)return;
-  const tap=!pointer.drag;clearPad();
+  const tap=!pointer.drag;resetCoastGesture();
   if(tap){
    const b=road.getBoundingClientRect(),ty=(e.clientY-b.top)*1024/b.height;
    if(ty>=end-50&&ty<=start&&Math.abs((e.clientX-b.left)*512/b.width-coastPoint(ty)[0])<40){

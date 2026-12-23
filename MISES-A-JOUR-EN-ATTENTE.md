@@ -2,6 +2,10 @@
 
 - [ ] Quêtes — récompense au retour de la denrée, à décider avec Pierre.
 
+## Alpha 0.5.34 · Build 299
+
+- [x] Port-Écume — joystick invisible sur les quatre rencontres avant le village. Le voyageur de dos respire à l’arrêt, marche ou court selon la vitesse de déplacement. Les commandes de la voyageuse restent les mêmes.
+
 ## Alpha 0.5.33 · Build 298
 
 - [x] Port-Écume — joystick flottant sur le sentier des quatre combats avant le village, quand l’Eau est choisie en deuxième, troisième ou quatrième position. Maintenir et glisser vers le haut ou le bas pour marcher, ou toucher le sentier. Les flèches du clavier fonctionnent aussi.
