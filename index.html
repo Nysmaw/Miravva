@@ -1406,6 +1406,18 @@ html:not(.dvoff) #eh.hit .face210{animation:recoil210 .48s ease-out}
 #home #hh:has(.testExit){flex-wrap:wrap}
 #home #hh button.testExit{display:block;width:100%;margin:3px 0;padding:7px 4px;font-size:13px}
 #ownerTool button{width:100%}
+/* Carte de la collection qui tourne */
+#ov.spin279 #ovb{background:none;border:0;box-shadow:none;padding:0;overflow:visible;max-height:none;width:auto}
+.spinStage{--spin:min(76vw,310px,calc((100dvh - 170px)*.667));width:var(--spin);aspect-ratio:2/3;margin:0 auto;perspective:1100px;cursor:grab}
+.spinStage,.spinStage *{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-user-drag:none}
+.spinBody{position:relative;width:100%;height:100%;transform-style:preserve-3d;will-change:transform;outline-offset:8px}
+.spinBody:focus:not(:focus-visible){outline:0}
+.spinFace{position:absolute;inset:0}
+.spinBack{transform:rotateY(180deg)}
+#ov .spinFace>.zc{width:100%;height:100%;margin:0;box-sizing:border-box}
+.spinBack>.mirBack{width:100%;height:100%;border-width:5px;border-radius:16px}
+.spinShine{position:absolute;inset:0;border-radius:16px;pointer-events:none;z-index:5;opacity:var(--shine,0);background:linear-gradient(105deg,transparent 35%,#fff7 47%,#fffb 50%,#fff7 53%,transparent 65%) var(--glint,50%) 0/250% 100% no-repeat}
+#ov .spinHint{color:#f3dfb4;font:italic 15px Georgia,serif;text-align:center;margin:14px 0 8px}
 /* Quêtes des villages */
 #ov.quest277 .lines277 p{text-wrap:balance;margin:9px 4px;font-size:17px;line-height:1.4}
 #ov.quest277 .lines277 p.stage277{font-style:italic;font-size:15px;color:#6a4522}
@@ -1744,8 +1756,80 @@ function readCard(id){
   saveUnread();
   document.querySelectorAll(".fresh202").forEach(n=>{if(n.dataset.k==="cc"+id)n.classList.remove("fresh202")});
  }
- zoom("dk"+id);LPdone=false;
+ zoom("dk"+id);LPdone=false;spinCard(id)
 }
+// Carte de la collection en grand : elle tourne sous le doigt, sur un tour complet.
+function spinCard(id){
+ const c=cardById(id),face=$("ovb").querySelector(".zc");
+ if(!c||!face||$("home").style.display!=="flex")return;
+ const stage=document.createElement("div");
+ stage.className="spinStage";
+ stage.innerHTML="<div class='spinBody' tabindex='0' role='group' aria-label='"+esc(tr(c.name))+". Flèches gauche et droite pour retourner la carte.'><div class='spinFace'><i class='spinShine'></i></div><div class='spinFace spinBack'>"+backFor(c.els)+"<i class='spinShine'></i></div></div>";
+ face.replaceWith(stage);
+ const body=stage.firstElementChild,[front,back]=body.children;
+ front.prepend(face);
+ back.querySelector("svg")?.setAttribute("preserveAspectRatio","none");
+ stage.insertAdjacentHTML("afterend","<p class='spinHint'>Fais glisser pour tourner la carte</p>");
+ $("ov").className="spin279";
+ let angle=0,speed=0,target=0,frame=0,drag=null,moved=false;
+ // Une seule face est affichée à la fois : l'échange se fait quand la carte est de profil.
+ function paint(){
+  const rad=angle*Math.PI/180,recto=Math.cos(rad)>=0;
+  body.style.transform="rotateY("+angle+"deg)";
+  front.style.visibility=recto?"visible":"hidden";
+  back.style.visibility=recto?"hidden":"visible";
+  const side=Math.sin(rad)*(recto?1:-1);
+  body.style.setProperty("--glint",50-side*75+"%");
+  body.style.setProperty("--shine",Math.min(1,Math.abs(side)*1.8))
+ }
+ function settle(){
+  cancelAnimationFrame(frame);
+  if(!motion204()){angle=target;speed=0;paint();return}
+  let last=performance.now();
+  const step=now=>{
+   if(!stage.isConnected||$("ov").style.display==="none")return;
+   // Pas fixes : même mouvement à 60 et à 120 images par seconde.
+   for(let left=Math.min(.05,Math.max(0,now-last)/1000);left>0;left-=.004){
+    const dt=Math.min(.004,left);
+    speed+=(-60*(angle-target)-14*speed)*dt;angle+=speed*dt
+   }
+   last=now;
+   if(Math.abs(angle-target)<.1&&Math.abs(speed)<2){angle=target;speed=0;paint();return}
+   paint();frame=requestAnimationFrame(step)
+  };
+  frame=requestAnimationFrame(step)
+ }
+ stage.onpointerdown=e=>{
+  if(drag)return;
+  // Toucher une carte lancée l'arrête, sans la fermer.
+  moved=Math.abs(angle-target)>8;
+  cancelAnimationFrame(frame);
+  stage.setPointerCapture(e.pointerId);
+  drag={id:e.pointerId,x:e.clientX,start:e.clientX,time:e.timeStamp};speed=0
+ };
+ stage.onpointermove=e=>{
+  if(!drag||e.pointerId!==drag.id)return;
+  if(Math.abs(e.clientX-drag.start)>8)moved=true;
+  const turn=(e.clientX-drag.x)*.8,dt=Math.max(1,e.timeStamp-drag.time)/1000;
+  angle+=turn;speed=speed*.6+turn/dt*.4;
+  drag.x=e.clientX;drag.time=e.timeStamp;paint()
+ };
+ const release=e=>{
+  if(!drag||e.pointerId!==drag.id)return;
+  // Un doigt immobile avant de lâcher ne donne pas d'élan.
+  if(e.type==="pointercancel"||e.timeStamp-drag.time>90)speed=0;
+  speed=Math.max(-2200,Math.min(2200,speed));
+  drag=null;target=Math.round((angle+speed*.3)/180)*180;settle()
+ };
+ stage.onpointerup=stage.onpointercancel=release;
+ stage.onclick=()=>{if(!moved)closeZoom()};
+ body.onkeydown=e=>{
+  const way={ArrowLeft:-180,ArrowRight:180}[e.key];
+  if(way){e.preventDefault();target+=way;settle()}
+ };
+ paint()
+}
+function closeZoom(){$("ov").style.display="none";$("ov").classList.remove("spin279")}
 function fixOrd(){const o=SV.ord;if(o.length<2||o.slice(0,-1).every(e=>(SV.ex[e]||0)>=9))return false;const k=o.reduce((a,e)=>(SV.ex[e]||0)>(SV.ex[a]||0)?e:a,o[0]);o.forEach(e=>{if(e!=k){SV.ex[e]=0;if(SV.adk)delete SV.adk[e]}});SV.ord=[k];if(H.me!=k)H.me=k;H.mi=null;return true}
 function wipeSV(logout=false){SV.avatar=null;if(!logout){localWrite("avatar",null);localWrite("pro215",null)}H.powerPath=null;H.fkq=null;if(!logout)LANDS.forEach(e=>localWrite("power-"+e,null));H.helpElement=null;H.helpAnswered=false;if(!logout){localWrite("helpChoice",null);localWrite("lessons",null);forgetFight()}if(G){G.over=true;endBlock(null);G=null;clearTimeout(AE);clearTimeout(AA)}unread.clear();if(!logout)saveUnread();H.sgS=0;SV.cr=0;SV.pr=0;SV.ct=0;SV.q={};H.lib=null;try{gameStore.removeItem("elq");gameStore.removeItem("elcr");gameStore.removeItem("elpr");gameStore.removeItem("elct")}catch(x){}LANDS.forEach(e=>SV.ex[e]=0);SV.ord=[];SV.fu=0;SV.sn=new Set();SV.adk={};SV.ms=0;MAPC=null;try{gameStore.removeItem("elms")}catch(e){}saveXp();saveSV();H.reset=false;M.sel=[];M.dk=null;H.me=null;H.mi=null;try{gameStore.removeItem("ellv");gameStore.removeItem("elnt")}catch(e){}SV.nt=0;}
 function loginGate(){const rr=H.gate==1;H.gate=1;$("ovb").classList.toggle("gq",rr);$("ov").className="intro";$("ovb").innerHTML="<h2>"+tr(AC?"Mon compte":"Retrouver ma progression")+"</h2>"+(AC?"":"<p>Connecte-toi ou crée un compte pour sauvegarder ta progression.</p>")+"<div class='gpn'>"+accPanel().replace("<div class='pn'>","<div>")+"</div><p class='bt'><button class='g' data-a='back204'>"+tr("Retour à l’accueil")+"</button></p>";if(H.busy)$("ovb").querySelectorAll("button,input").forEach(el=>el.disabled=true);$("ov").style.display="flex"}
@@ -5186,7 +5270,7 @@ else if(v=="cfam"){H.fam=a.dataset.k;homeR()}
  else if(v=="disc"){showDisc(0)}
  else if(v=="discs"){showDisc(+a.dataset.s)}
  else if(v=="nsave"){const v2=($("pn").value||"").trim().slice(0,16);try{if(v2)gameStore.setItem("elpn",v2);else gameStore.removeItem("elpn")}catch(e){}H.nameSaved=true;homeR();H.nameSaved=false}
- else if(v=="zclose"){$("ov").style.display="none"}
+ else if(v=="zclose")closeZoom()
  else if(v=="resume"&&G&&!G.over){document.documentElement.classList.add("duel256");H.bub=0;$("ov").className="";$("ov").style.display="none";$("home").style.display="none";if(G.restart202){delete G.restart202;endTurn();return}r();if(G.opening202)startHand()}
  else if(v=="home"){checkpoint();showHome("map")}
  else if(v=="replay"){if(G&&G.tut==2)fusStart();else if(G?.map?.region)fusionStart();else if(G&&G.map)startMap(G.map.e,G.map.i);else showHome("map")}
@@ -5250,11 +5334,11 @@ else if(v=="cfam"){H.fam=a.dataset.k;homeR()}
   else if(v=="end"){endTurn();return}
   r()}}
 let SKP=0,LPt=null,LPdone=false,LPx=0,LPy=0;
-const lpStart=e=>{LPdone=false;const el=e.target.closest&&e.target.closest(".c[data-k]");if(!el||el.closest("#hand"))return;const t=e.touches?e.touches[0]:e;LPx=t.clientX;LPy=t.clientY;clearTimeout(LPt);const k=el.dataset.k;LPt=setTimeout(()=>zoom(k),450)};
+const lpStart=e=>{LPdone=false;const el=e.target.closest&&e.target.closest(".c[data-k]");if(!el||el.closest("#hand"))return;const t=e.touches?e.touches[0]:e;LPx=t.clientX;LPy=t.clientY;clearTimeout(LPt);const k=el.dataset.k;LPt=setTimeout(()=>{zoom(k);if(k.slice(0,2)==="cc")spinCard(k.slice(2))},450)};
 const lpEnd=()=>clearTimeout(LPt),lpMove=e=>{const t=e.touches?e.touches[0]:e;if(Math.abs(t.clientX-LPx)>10||Math.abs(t.clientY-LPy)>10)clearTimeout(LPt)};
 document.addEventListener("touchstart",lpStart,{passive:true});document.addEventListener("touchmove",lpMove,{passive:true});document.addEventListener("touchend",lpEnd);document.addEventListener("touchcancel",lpEnd);document.addEventListener("mousedown",lpStart);document.addEventListener("mouseup",lpEnd);
 document.addEventListener("contextmenu",e=>{if(e.target.closest&&e.target.closest(".c"))e.preventDefault()});
-document.addEventListener("click",e=>{if(Date.now()<SKP)return;if(LPdone){LPdone=false;return}const a=e.target.closest("[data-a]");if(a){act(a.dataset.a,a);return}
+document.addEventListener("click",e=>{if(Date.now()<SKP)return;if(LPdone){LPdone=false;return}if(e.target===$("ov")&&$("ov").classList.contains("spin279")){closeZoom();return}const a=e.target.closest("[data-a]");if(a){act(a.dataset.a,a);return}
  const k=e.target.closest("[data-k]");if(!k)return;const kk=k.dataset.k;if(kk[0]=="x"||kk[0]=="g")return;
  if(kk[0]=="l"){if(G){zoom(kk);LPdone=false}return}if(kk.slice(0,2)=="cc"){readCard(kk.slice(2))}else if(G)click(kk)});
 /* ===== gestes : zoom au glissement, glisser-déposer ===== */
