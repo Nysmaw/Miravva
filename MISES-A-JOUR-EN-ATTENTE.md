@@ -1,5 +1,6 @@
 # Miravva — Mises à jour en attente
 
+- [ ] Premier carrefour des quatre éléments — panneaux retirés, bulle repliable du narrateur sur la carte et deux choix accessibles sans masquer le décor.
 - [ ] Quêtes — récompense au retour de la denrée, à décider avec Pierre.
 
 ## Alpha 0.5.30 · Build 295
