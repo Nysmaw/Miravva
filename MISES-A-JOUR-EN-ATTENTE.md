@@ -2,6 +2,10 @@
 
 - [ ] Quêtes — récompense au retour de la denrée, à décider avec Pierre.
 
+## Alpha 0.5.25 · Build 290
+
+- [x] Vent — petite carte : « 1 dégât aux créatures ennemies ». Effet inchangé.
+
 ## Alpha 0.5.24 · Build 289
 
 - [x] Séisme — petite carte : « X dégâts à tous les adversaires ». Effet inchangé.
