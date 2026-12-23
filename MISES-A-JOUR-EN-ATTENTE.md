@@ -2,6 +2,10 @@
 
 - [ ] Quêtes — récompense au retour de la denrée, à décider avec Pierre.
 
+## Alpha 0.5.29 · Build 294
+
+- [x] Dos de cartes — contour marron au dos MIR en combat et sur l’écran de récompense, comme dans la Bibliothèque. Les dos de fusion gardent leur liseré en dégradé, sans contour blanc ni coins noirs. Le devant des cartes ne change pas.
+
 ## Alpha 0.5.28 · Build 293
 
 - [x] Cartes Full Art — illustrations verticales dédiées, retrait des bandes sombres et ombres des textes renforcées. Les cartes classiques conservent leurs illustrations.
