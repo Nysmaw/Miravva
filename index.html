@@ -1452,7 +1452,7 @@ html.duel256 body::before{background:#693b20 var(--avva-paper) center/100% 100% 
   <div id="actions204">
    <button id="play204">Jouer</button>
    <button id="account204">Retrouver ma progression</button>
-   <small id="gameVersion">Alpha 0.5.39 · Build 304</small>
+   <small id="gameVersion">Alpha 0.5.40 · Build 305</small>
   </div>
  </div>
 </dialog>
@@ -3576,9 +3576,16 @@ function fusionPath(){
 function usesFusionDeck(e,i=SV.ex[e]){
  return SV.ord.length===2&&!!fusionState().deck&&((second207(e)&&i>=3&&i<9)||i===9)
 }
+function withinAdventureLimits(cards){
+ return Object.entries(cards).every(([id,n])=>{
+  if(!Number.isInteger(n)||n<0)return false;
+  const c=cardById(id);
+  return !!c&&(c.land||n<=(rarOf(c)>=4?1:MAXC))
+ })
+}
 function fusionDeck(){
  const [a,b]=SV.ord,s=fusionState();
- if(s.deck&&dkN(s.deck)===40&&s.deck["l:"+a]===8&&s.deck["l:"+b]===8)return {...s.deck};
+ if(s.deck&&withinAdventureLimits(s.deck)&&dkN(s.deck)===40&&s.deck["l:"+a]===8&&s.deck["l:"+b]===8)return {...s.deck};
  // Garder les 24 cartes du deck d'aventure, adapter uniquement ses sources d'énergie.
  const e=SV.ex[b]>=9?b:a,base=SV.adk[e];
  const cards=advOk(base,e)?{...(base.cnt||base)}:deckAt(e,9);
@@ -3770,7 +3777,7 @@ const oeName=k=>k.includes("+")?k.split("+").map(e=>EL[e][1]).join("")+" "+tr(CB
 function mapDeckL(e,L){const c=baseCounts([e]),E=[e];if(L>=5)upL(c,E,"n:tmp",2,12);
  if(L>=8){const lg=Object.keys(LK).find(i=>i.split(":")[1]==e&&LK[i]==8);if(lg)upL(c,E,lg,1,10)}if(L>=10)upL(c,E,"n:drg",1,10);return c}
 const colN=(c,x,n)=>{const q=(c["n:col"]||0)-n;if(q>0){c["n:col"]-=q;if(!c["n:col"])delete c["n:col"];c["l:"+x]=(c["l:"+x]||0)+q}return c},oppMap=(e,i)=>{const x=oppEl(e,i),c=mapDeckL(x,Math.min(10,lvAt(i)+(isBoss(i)&&i>=9?1:0)));return i<3?colN(c,x,0):i<9?colN(c,x,1):c};
-const advOk=(v,e)=>{if(!v||typeof v!="object")return false;const c=v.cnt||v,els=v.els||[e];if(els.length>1&&!els.every(x=>elv(x)>=5))return false;let t=0;for(const id in c){const cd=cardById(id);if(!cd||lkOf(id))return false;const ce=cd.land?[cd.el]:cd.neu?[]:(cd.els||[cd.el]);if(ce.some(x=>x&&!els.includes(x)))return false;t+=c[id]}return t==40},advDeck=(e,i)=>{if(usesFusionDeck(e,i))return fusionDeck();const d=SV.ex[e]||0;if(i==null&&!d&&e==SV.ord[0])return introDk(e);if(!compF(e))return deckAt(e,i==null?d:i);const v=SV.adk[e];return advOk(v,e)?{...(v.cnt||v)}:deckAt(e,99)},advEls=e=>{if(usesFusionDeck(e))return SV.ord.slice();if(!compF(e))return[e];const v=SV.adk[e];return advOk(v,e)&&v.els?v.els.slice():[e]},advIc=e=>advEls(e).map(x=>EL[x][1]).join("");
+const advOk=(v,e)=>{if(!v||typeof v!="object")return false;const c=v.cnt||v,els=v.els||[e];if(SV.ord.length>=2&&!withinAdventureLimits(c))return false;if(els.length>1&&!els.every(x=>elv(x)>=5))return false;let t=0;for(const id in c){const cd=cardById(id);if(!cd||lkOf(id))return false;const ce=cd.land?[cd.el]:cd.neu?[]:(cd.els||[cd.el]);if(ce.some(x=>x&&!els.includes(x)))return false;t+=c[id]}return t==40},advDeck=(e,i)=>{if(usesFusionDeck(e,i))return fusionDeck();const d=SV.ex[e]||0;if(i==null&&!d&&e==SV.ord[0])return introDk(e);if(!compF(e))return deckAt(e,i==null?d:i);const v=SV.adk[e];return advOk(v,e)?{...(v.cnt||v)}:deckAt(e,99)},advEls=e=>{if(usesFusionDeck(e))return SV.ord.slice();if(!compF(e))return[e];const v=SV.adk[e];return advOk(v,e)&&v.els?v.els.slice():[e]},advIc=e=>advEls(e).map(x=>EL[x][1]).join("");
 // Réserver la découverte et les énergies nécessaires lors de la première rencontre.
 function prepareDiscovery(e,i){
  if((SV.ex[G.map.e]||0)!==i||i===3)return;
@@ -5384,7 +5391,19 @@ function eff(i,c,t,receipt){const me=G.p[i],o=G.p[1-i],hero=x=>x=="foe"?o:me;
  case"ecl":{if(typeof t=="string")hero(t).hp-=3;else t.h-=3;const ks=me.board.filter(x=>x.h>0).map(x=>(i?"e":"b")+x.id);if(i==1){const b=me.board.filter(x=>x.h>0&&x.can).sort((a,b)=>b.a-a.a)[0];if(b)b.tini=1}else if(ks.length==1)efxDo(0,"eini",ks[0]);else if(ks.length>1){G.stg={ab:"eini",ks};G.note=null}break}
  case"ren":me.board.forEach(x=>x.h=Math.min(x.mh,x.h+4));healHero(me,4);break;
  case"tem":me.board.forEach(x=>{x.h+=3;x.mh+=3});break;
- case"cri":{if(i==0&&G.learn&&!G.gotN&&seenN(G)){const cd=cardById(G.learn);G.gotN=1;receiveCard(i,cd);break}const ix=me.deck.findIndex(x=>!x.land&&!x.sp&&x.cost<=2);if(ix>=0)receiveCard(i,me.deck.splice(ix,1)[0]);break}
+ case"cri":{
+  let ix=-1;
+  if(i===0&&G.learn&&!G.gotN&&seenN(G)){
+   G.gotN=1;
+   // Au premier parcours, la leçon introduit une carte encore absente du deck.
+   if(SV.ord.indexOf(G.map?.e)<=0){receiveCard(i,cardById(G.learn));break}
+   // Ensuite, le Cristal ne peut rapporter qu'une carte de la pioche.
+   ix=me.deck.findIndex(x=>x.cid===G.learn&&!x.land&&!x.sp&&x.cost<=2)
+  }
+  if(ix<0)ix=me.deck.findIndex(x=>!x.land&&!x.sp&&x.cost<=2);
+  if(ix>=0)receiveCard(i,me.deck.splice(ix,1)[0]);
+  break
+ }
  case"sag":draw(i);draw(i);break;
  case"pro":{const ix=me.deck.findIndex(x=>x.land);if(ix>=0){const cd=me.deck.splice(ix,1)[0];if(!i&&me.hand.length<8)firstEnergy215(me,cd);receiveCard(i,cd)}break}}}
 const DGK={feu:"dgf",eau:"dge",terre:"dgt",air:"dga"};

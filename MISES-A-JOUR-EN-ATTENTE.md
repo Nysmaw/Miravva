@@ -2,6 +2,10 @@
 
 - [ ] Quêtes — récompense au retour de la denrée, à décider avec Pierre.
 
+## Alpha 0.5.40 · Build 305
+
+- [x] Dès la deuxième région, le Cristal d’appel prend une créature dans la pioche et ne crée plus de troisième Petit Esprit. Vérification des limites d’exemplaires des decks d’aventure personnalisés et de fusion.
+
 ## Alpha 0.5.39 · Build 304
 
 - [x] Coûts des cartes — chiffre centré aussi sur les cartes Full Art ouvertes en grand pendant un duel.
