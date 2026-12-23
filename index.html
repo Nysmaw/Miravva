@@ -1385,6 +1385,28 @@ html.duel256 body::before{background:#693b20 var(--avva-paper) center/100% 100% 
 .lookGrid .mirBack{width:80%;max-width:78px;aspect-ratio:2/3;border-width:1px}
 .looks [role=status]{min-height:1.5em;margin:12px auto;text-align:center;font-size:13px}
 @media(max-width:355px){.lookGrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+/* Le dialogue réserve sa place sous la carte, sans voile sur le paysage. */
+#adv.firstPaths{display:grid;grid-template-rows:auto minmax(0,1fr) auto;grid-template-columns:minmax(0,1fr)}
+.firstPaths #scroll209{position:relative;grid-area:2/1;min-height:0;min-width:0}
+.firstPaths .nav209{grid-area:1/1;position:static;transform:none;justify-self:center;padding:calc(6px + env(safe-area-inset-top,0px)) 0 5px}
+.firstPaths .avvaDock{grid-area:3/1;position:static;transform:none;justify-self:center;align-items:end;padding:5px 0 calc(20px + env(safe-area-inset-bottom,0px));max-width:100%}
+.firstPaths .forkTools{display:grid;justify-items:center;gap:8px}
+#adv .forkTools button[data-a=locate209]{width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;background:#44260f;color:#ffdea2;border:1px solid #dba55c;font-size:26px}
+.forkBubble{flex:1;min-width:0;max-height:46dvh;overflow:auto;overscroll-behavior:contain;touch-action:pan-y;color:#44240f;text-align:left;background:linear-gradient(110deg,#fff3d4,#f6dfb1);border:3px double #95632f;border-radius:18px 18px 18px 4px;padding:4px 10px 8px;box-shadow:0 2px 6px #270e0966}
+.forkBubble summary{display:flex;align-items:center;gap:9px;min-height:44px;font:bold 17px Georgia,serif;cursor:pointer;list-style:none}
+.forkBubble summary::-webkit-details-marker{display:none}
+.forkBubble summary:after{content:"＋";margin-left:auto}
+.forkBubble[open] summary:after{content:"−"}
+.forkBubble .sage203{width:39px;height:39px}
+.forkBubble blockquote{margin:5px 0 10px;font:clamp(15px,4vw,18px)/1.28 Georgia,serif}
+.forkBubble .forkAnswers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+#adv .forkAnswers button{min-height:44px;padding:7px 4px;border:1px solid #a47737;border-radius:9px;background:#573016;color:#fff4d8;font:bold 15px/1.18 Georgia,serif;overflow-wrap:anywhere;white-space:normal;margin:0}
+@media (orientation:landscape) and (max-height:540px){
+ #adv.firstPaths{--w:min(55vw,125dvh,440px);grid-template-columns:minmax(0,1fr) 44%;grid-template-rows:auto minmax(0,1fr)}
+ .firstPaths .avvaDock{grid-area:1/2/3/3;align-self:center;flex-direction:column-reverse;align-items:stretch;width:calc(100% - 12px);max-height:100%;padding:5px 0 18px}
+ .firstPaths .forkTools{display:flex;justify-content:space-between}
+ .firstPaths .forkBubble{flex:auto;min-height:0;max-height:none}
+}
 </style></head><body>
 <div id="vr" style="position:fixed;left:4px;bottom:1px;font-size:8px;color:#8a93a5;z-index:1;pointer-events:none"></div><div id="top"><button class="g" data-a="pause" id="mb"></button><div id="xp"></div></div>
 <div id="eh" class="hero" data-k="eh"></div>
@@ -1413,7 +1435,7 @@ html.duel256 body::before{background:#693b20 var(--avva-paper) center/100% 100% 
   <div id="actions204">
    <button id="play204">Jouer</button>
    <button id="account204">Retrouver ma progression</button>
-   <small id="gameVersion">Alpha 0.5.31 · Build 296</small>
+   <small id="gameVersion">Alpha 0.5.32 · Build 297</small>
   </div>
  </div>
 </dialog>
@@ -2976,6 +2998,10 @@ function encounter209(e,i){
 }
 function focus209(smooth=false){
  const panel=$("scroll209"),pin=$("goal209");
+ if(panel?.parentNode.classList.contains("firstPaths")){
+  if(smooth&&!DVOFF)panel.scrollTo({top:0,behavior:"smooth"});else panel.scrollTop=0;
+  return
+ }
  if(!panel||!pin||panel.parentNode.classList.contains("arrival213"))return;
  const y=pin.parentNode.offsetTop+pin.offsetTop-panel.clientHeight*(pin.dataset.a==="mvil" ? (panel.parentNode.classList.contains("air") ? .39 : .43) : pin.dataset.a==="mvil2" ? .31 : .38);
  if(smooth&&!DVOFF)panel.scrollTo({top:y,behavior:"smooth"});else panel.scrollTop=y
@@ -3006,8 +3032,21 @@ const approachRoutes={
  feu:{steps:[[20,75],[82,58],[16,43],[82,28]],walk:[[50,94],[45,67],[51,51],[48,36],[50,88],[55,70],[41,55],[67,40],[40,26]]},
  terre:{steps:[[20,75],[82,58],[16,43],[82,28]],walk:[[50,94],[46,67],[50,51],[49,36],[50,88],[57,74],[35,58],[66,44],[37,28]]}
 };
+function forkLines(e){
+ return e==="air"
+  ?["Le chemin de gauche continue vers les hauteurs de Brisevent. Celui de droite rejoint la terre ferme au-delà des nuages.","Quel chemin veux-tu prendre ?","Continuer vers le chapitre 3 du Vent","Redescendre sur la terre ferme"]
+  :["Regarde, le chemin se sépare en deux. D’un côté, je sens une grande puissance… De l’autre, le chemin a l’air différent.","Où souhaites-tu aller ?","Vers la grande puissance","Vers la nouveauté"]
+}
+function narratorDock(e){
+ const [words,question,left,right]=forkLines(e);
+ return "<div class='avvaDock'><div class='forkTools'><button data-a='locate209' aria-label='Recentrer la carte'>⌖</button>"+avvaGPS(e)+"</div>"+
+ "<details open class='forkBubble' id='forkStory'><summary>"+portrait203+"<span>Le narrateur</span></summary>"+
+ "<blockquote>« "+esc(tr(words))+" »</blockquote><div class='forkAnswers' role='group' aria-label='"+esc(tr(question))+"'>"+
+ "<button data-a='fk3'>"+esc(tr(left))+"</button><button data-a='fkn'>"+esc(tr(right))+"</button></div></details></div>"
+}
 function atlas209(e,d,dialog){
  const fork=d===9&&forkOk(e),locked=d>=9&&ch3Lk(e),done=d===19,upper=d>9||d===9&&!fork&&!locked;
+ const first=fork&&firstFork(e)&&!(G&&!G.over);
  const cross={feu:braise89.cross,eau:[49,12.9],terre:rochemine.cross,air:briseVent.cross}[e];
  const later=SV.ord.indexOf(e)>0,approach=approachRoutes[e];
  const onApproach=([x,y])=>[x,(approach.top??100)+y*2/3];
@@ -3051,7 +3090,7 @@ function atlas209(e,d,dialog){
  const choices=SV.ord.map(x=>"<button aria-label='"+EL[x][0]+" niveau "+elv(x)+"' aria-pressed='"+(x===e)+"' data-a='mel' data-e='"+x+"' style='--tone:"+EL[x][2]+"'>"+crest209(x)+(x===e?"Niv. "+elv(x):"")+(questNext(x)?"<b class='due277' aria-label='On t’attend au village'>!</b>":"")+"</button>").join("");
  const arrival=d===0&&!later&&(e!=="terre"||village);
  const fog=upper&&!done&&d<17?goal[1]-6:arrival?goal[1]-6:d>=8?0:goal[1]-(village?4:5);
- const offset=upper?"margin-bottom:0;margin-top:calc(38dvh - var(--w)*"+(fog*.03)+")":arrival?"":"margin-top:calc(38dvh - var(--w)*"+(fog*.03)+")";
+ const offset=first?"margin-top:0":upper?"margin-bottom:0;margin-top:calc(38dvh - var(--w)*"+(fog*.03)+")":arrival?"":"margin-top:calc(38dvh - var(--w)*"+(fog*.03)+")";
  const approaching=later&&d<4;
  const villageName=approaching?"":"<div class='place209' style='top:"+(e==="terre"?92:96)+"%'>"+VIL[e]+"</div>";
  const where=upper?"<div class='place209' style='top:96%'>Chapitre 3</div>":villageName;
@@ -3060,19 +3099,19 @@ function atlas209(e,d,dialog){
  const extension=later?"<div class='approachRoad' aria-hidden='true'></div>":"";
  const sign263=(x,y,label,action)=>"<"+(fork?"button data-a='"+action+"'":"span")+" class='sign263' style='left:"+x+"%;top:"+y+"%'>"+label+"</"+(fork?"button":"span")+">";
  const forkHeight=e==="terre"?10.6:air?10:6;
- const directions=(fork||locked)?sign263(23,forkHeight,"↖ Chapitre 3","fk3")+sign263(77,forkHeight,air?"Terre ferme ↗":"Autre élément ↗","fkn"):"";
+ const directions=SV.ord[0]!==e&&(fork||locked)?sign263(23,forkHeight,"↖ Chapitre 3","fk3")+sign263(77,forkHeight,air?"Terre ferme ↗":"Autre élément ↗","fkn"):"";
  const previous=upper?"<div class='paper209 past262"+(later?" withApproach":"")+"'>"+landscape+extension+villageName+earlier+"</div>":"";
  const extra=(SV.ord.length>=2&&!fusionLearned()&&d>=9?"<button data-a='fus'>Apprendre la fusion</button>":"")+
   (d===10&&forkOk(e)?"<button data-a='npick'>Carrefour</button>":"");
  const nav="<div class='tools209'>"+mapTools221(e)+"</div>";
  setTimeout(()=>focus209(),0);
- return "<div id='adv' class='atlas209 "+e+(arrival?" arrival213":"")+"' style='"+paint209(e)+"'><div id='scroll209'><div class='paper209"+(later&&!upper?" withApproach":"")+"' style='"+offset+"'>"+
+ return "<div id='adv' class='atlas209 "+e+(first?" firstPaths":"")+(arrival?" arrival213":"")+"' style='"+paint209(e)+"'><div id='scroll209'><div class='paper209"+(later&&!upper?" withApproach":"")+"' style='"+offset+"'>"+
  (upper?scene:landscape+extension)+"<div class='mist209' style='bottom:"+(100-fog)+"%'></div>"+
  "<div class='breeze209'></div>"+(village?"<button class='enter209' data-a='mvil' aria-label='Entrer à "+VIL[e]+"'></button>":"")+where+pins+
  "<img class='hero209' src='"+walker212()+"' alt='' style='"+pos(hero)+"'>"+
- "<button id='goal209' "+attrs+" class='"+(mark==="♛"?"royal209":mark?"":"quest209")+"' aria-label='"+esc(quest)+"' style='"+pos(goal)+"'>"+face+(mark?"<span>"+mark+"</span>":"")+"</button>"+directions+
+ (first?"":"<button id='goal209' "+attrs+" class='"+(mark==="♛"?"royal209":mark?"":"quest209")+"' aria-label='"+esc(quest)+"' style='"+pos(goal)+"'>"+face+(mark?"<span>"+mark+"</span>":"")+"</button>")+directions+
  "</div>"+previous+"</div>"+(extra?"<div class='extra262'>"+extra+"</div>":"")+"<div class='nav209'><div>"+choices+"</div>"+nav+"</div>"+
- "<div class='avvaDock'>"+avvaGPS(e)+"<div class='scrollBar209'><button "+(paused?"data-a='resume'":attrs)+"><i>"+crest209(e)+"</i><span>"+(paused?"Combat en pause<br>Reprendre":badge+"<br>"+esc(quest))+"</span></button><button data-a='locate209' aria-label='Recentrer la carte'>⌖</button></div></div>"+
+ (first?narratorDock(e):"<div class='avvaDock'>"+avvaGPS(e)+"<div class='scrollBar209'><button "+(paused?"data-a='resume'":attrs)+"><i>"+crest209(e)+"</i><span>"+(paused?"Combat en pause<br>Reprendre":badge+"<br>"+esc(quest))+"</span></button><button data-a='locate209' aria-label='Recentrer la carte'>⌖</button></div></div>")+
  syncLabel()+dialog+"</div>"
 }
 function bossPortrait209(e,i){
@@ -3482,17 +3521,14 @@ function fork0(){
  const e=SV.ord.at(-1);
  if(!forkOk(e))return;
  if(SV.ex[e]>=19){act("fkn",{});return}
- if(e==="air"){
-  crossroads206("Le chemin de gauche continue vers les hauteurs de Brisevent. Celui de droite rejoint la terre ferme au-delà des nuages.",
-   "Quel chemin veux-tu prendre ?",
-   "<button data-a='fk3'>Continuer vers le chapitre 3 du Vent</button>"+
-   "<button data-a='fkn'>Redescendre sur la terre ferme</button>");
-  return
+ const bubble=$("forkStory");
+ if(firstFork(e)&&bubble){
+  $("ov").style.display="none";$("ov").className="";
+  bubble.open=true;bubble.scrollTop=0;focus209(true);
+  bubble.querySelector("summary").focus({preventScroll:true});return
  }
- crossroads206((firstFork(e)?"":"Regarde, le chemin se sépare en deux. ")+"D’un côté, je sens une grande puissance… De l’autre, le chemin a l’air différent.",
- "Où souhaites-tu aller ?",
- "<button data-a='fk3'>Vers la grande puissance</button>"+
- "<button data-a='fkn'>Vers la nouveauté</button>")
+ const [words,question,left,right]=forkLines(e);
+ crossroads206(words,question,"<button data-a='fk3'>"+left+"</button><button data-a='fkn'>"+right+"</button>")
 }
 function fork3(){
  const paths=["air","feu","eau","terre"].filter(x=>!SV.ord.includes(x));

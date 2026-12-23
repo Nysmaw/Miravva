@@ -2,6 +2,10 @@
 
 - [ ] Quêtes — récompense au retour de la denrée, à décider avec Pierre.
 
+## Alpha 0.5.32 · Build 297
+
+- [x] Premier carrefour — le narrateur présente les deux chemins dans une bulle repliable, sans masquer le paysage. Les panneaux et le marqueur disparaissent au premier choix, quel que soit l’élément de départ.
+
 ## Alpha 0.5.31 · Build 296
 
 - [x] Port-Écume — lorsque l’Eau est choisie en deuxième, troisième ou quatrième position, le sentier traverse le hameau abandonné et passe au pied du vieux phare. Après le pont, la route dessert le moulin et les pêcheurs. Les quatre duels précèdent l’arrivée au village. Le départ avec l’Eau reste inchangé.
