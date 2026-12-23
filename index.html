@@ -857,10 +857,11 @@ html:not(.dvoff) #eh.hit .face210{animation:recoil210 .48s ease-out}
 .forms217 .amount252{display:inline-grid;place-items:center;min-width:1.45em;height:1.45em;border-radius:50%;background:#342119;color:white;margin:0 .2em}
 .c.pel213,.zc.pel213{border-color:#b58742!important;border-width:1px!important}
 .full213{position:absolute;inset:0;overflow:hidden;border-radius:inherit;pointer-events:none;container-type:inline-size;background:#10212c center/cover no-repeat;color:#fff4d2;text-shadow:0 1px 3px #000;text-align:center}
-.full213 .pic213{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;mask-image:linear-gradient(transparent 15%,black 24% 76%,transparent 85%)}
-.full213 .spiritArt{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center top}
-.full213 .vortexArt{position:absolute;inset:3% 0 0;width:100%;height:97%;object-fit:cover;object-position:center top}
-.full213 .shade213{position:absolute;inset:0;background:linear-gradient(#071520 2%,#091822db 11%,transparent 29%,transparent 70%,#071520cf 89%,#06111a 99%)}
+.full213 .pic213{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:var(--art-focus,center)}
+.full213 :is(.title213,.kind213){
+ text-shadow:0 0 max(.55px,.42cqw) #100905,0 max(.4px,.45cqw) max(.85px,.85cqw) #100905,0 0 max(1px,1.55cqw) #100905;
+}
+.full213 .mana213 .symbol252{filter:drop-shadow(0 .3cqw max(.4px,.5cqw) #120a04)}
 .full213 .title213,.full213 .kind213{position:absolute;white-space:nowrap;letter-spacing:0;font:700 6.1cqw/1 Georgia,serif;top:6%;left:16%;right:3%}
 .full213 .kind213{top:auto;bottom:5%;left:20%;right:20%;font-size:6cqw}
 :is(.full213,.stats237) .disc213{position:absolute;display:grid;place-items:center;box-sizing:border-box;width:15%;aspect-ratio:1;border:1cqw solid #edc77a;border-radius:50%;font:700 12cqw/1 Georgia,serif;box-shadow:0 0 0 .6cqw #41270e,0 1cqw 2cqw #0009;color:#fff6de}
@@ -872,7 +873,6 @@ html:not(.dvoff) #eh.hit .face210{animation:recoil210 .48s ease-out}
 :is(.full213,.stats237) .atk213{left:4%;bottom:2.5%;background:radial-gradient(at 40% 30%,#ee4035,#951212)}
 :is(.full213,.stats237) .hp213{right:4%;bottom:2.5%;background:radial-gradient(at 40% 30%,#42ad56,#12602e)}
 .full213 .note213{position:absolute;bottom:15%;left:3%;right:3%;padding:2%;border-radius:2cqw;background:#071420de;color:white;font:600 5cqw/1.15 system-ui}
-.full213 .foot213{position:absolute;inset:79% 0 0;background:linear-gradient(transparent,#071725 23%)}
 .c :is(.full213,.stats237) .disc213:not(.mana213){width:21%;font-size:16cqw;bottom:2%;border-width:1.3cqw}
 .c :is(.full213,.stats237) .atk213{left:2%}.c :is(.full213,.stats237) .hp213{right:2%}
 .c .full213 .kind213{font-size:5cqw;bottom:7%}
@@ -1402,7 +1402,7 @@ html.duel256 body::before{background:#693b20 var(--avva-paper) center/100% 100% 
   <div id="actions204">
    <button id="play204">Jouer</button>
    <button id="account204">Retrouver ma progression</button>
-   <small id="gameVersion">Alpha 0.5.27 · Build 292</small>
+   <small id="gameVersion">Alpha 0.5.28 · Build 293</small>
   </div>
  </div>
 </dialog>
@@ -4594,16 +4594,51 @@ function creatureType(c,els){
  const kind=c.fus?"Créature de fusion":rarOf(c)>=4?"Créature légendaire":"Créature";
  return tr(kind)+(element?" — "+tr(element):c.neu?" — "+tr("Neutre"):"")
 }
+// Les cartes classiques gardent leur illustration d’origine.
+const fullArtFiles={
+  "elementaire-terre-235.webp": "full-art/elementaire-terre-235.webp",
+  "elementaire-eau-233.webp": "full-art/elementaire-eau-233.webp",
+  "petit-elementaire-d-air.jpg": "full-art/petit-elementaire-d-air.webp",
+  "petit-elementaire-de-terre.jpg": "full-art/petit-elementaire-de-terre.webp",
+  "petit-elementaire-de-feu.jpg": "full-art/petit-elementaire-de-feu.webp",
+  "petit-elementaire-d-eau.jpg": "full-art/petit-elementaire-d-eau.webp",
+  "petit-esprit-eau-grotte.webp": "full-art/petit-esprit-eau-grotte.webp",
+  "petit-esprit-216.webp": "full-art/petit-esprit-216.webp",
+  "esprit-air.webp": "full-art/esprit-air.webp",
+  "esprit-eau.webp": "full-art/esprit-eau.webp",
+  "esprit-feu.webp": "full-art/esprit-feu.webp",
+  "esprit-terre.webp": "full-art/esprit-terre.webp",
+  "esprit-glace.webp": "full-art/esprit-glace.webp",
+  "esprit-lave.webp": "full-art/esprit-lave.webp",
+  "esprit-vapeur.webp": "full-art/esprit-vapeur.webp",
+  "esprit-foudre.webp": "full-art/esprit-foudre.webp",
+  "esprit-foret.webp": "full-art/esprit-foret.webp",
+  "esprit-sable.webp": "full-art/esprit-sable.webp",
+  "esprit-neutre.webp": "full-art/esprit-neutre.webp",
+  "petit-esprit-air-217.webp": "full-art/petit-esprit-air-217.webp",
+  "petit-esprit-bois-217.webp": "full-art/petit-esprit-bois-217.webp",
+  "petit-esprit-feu-217.webp": "full-art/petit-esprit-feu-217.webp",
+  "petit-esprit-foudre-217.webp": "full-art/petit-esprit-foudre-217.webp",
+  "petit-esprit-glace-217.webp": "full-art/petit-esprit-glace-217.webp",
+  "petit-esprit-lave-217.webp": "full-art/petit-esprit-lave-217.webp",
+  "petit-esprit-sable-217.webp": "full-art/petit-esprit-sable-217.webp",
+  "petit-esprit-terre-217.webp": "full-art/petit-esprit-terre-217.webp",
+  "petit-esprit-vapeur-217.webp": "full-art/petit-esprit-vapeur-217.webp",
+  "elementaire-air-colibri.webp": "full-art/elementaire-air-colibri.webp",
+  "elementaire-feu-salamandre.webp": "full-art/elementaire-feu-salamandre.webp",
+  "elementaire-neutre-vortex.webp": "full-art/elementaire-neutre-vortex.webp"
+};
 function face213(c,e,txt,spirit,mana){
  const neutral=e==="neutre";
  const type=neutral?["Neutre"]:spirit&&c.els?.length>1?CB[key(...c.els)]:EL[e];
- const portrait=spirit&&!!spiritType(c);
- const fire=!spirit&&e==='feu',src=fire?'feu213.webp':battlefieldArt(c);
+
+ const base=battlefieldArt(c);
+ const src=fullArtFiles[base?.split("?")[0]]||base;
  const label=esc(c.name+' · Créature — '+type[0]+' · Attaque '+c.a+' · PV '+c.h);
- let body=fire?"<div class='foot213'></div>":"<img class='"+(neutral?"vortexArt":portrait?"spiritArt":"pic213")+"' alt='' src='art/"+src+"'><div class='shade213'></div><div class='faceHead'><div class='mana213'>"+mana+"</div><div class='title213'>"+esc(c.name)+"</div></div>";
+ let body="<img class='pic213' alt='' src='art/"+src+"'><div class='faceHead'><div class='mana213'>"+mana+"</div><div class='title213'>"+esc(c.name)+"</div></div>";
  body+=stat237(c,true)+"<div class='kind213'>"+creatureType(c,neutral?[]:c.els||[e])+"</div>"+stat237(c,false)
  if(txt)body+="<div class='note213'>"+markedText(c.els||[e],txt.replace(/^(<br>)+/,""))+"</div>";
- return "<div class='full213' role='img' aria-label='"+label+"' style='"+(neutral||portrait?"":"background-image:url(art/"+src+");")+(fire?"background-size:100% 100%":"")+"'>"+body+"</div>"
+ return "<div class='full213' role='img' aria-label='"+label+"'>"+body+"</div>"
 }
 function paperClass223(c,els,fullArt){
  const finish=fullArt||c.fus||c.hyb||els.length>1?"":" finish243";

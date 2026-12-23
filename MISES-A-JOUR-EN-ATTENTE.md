@@ -2,6 +2,10 @@
 
 - [ ] Quêtes — récompense au retour de la denrée, à décider avec Pierre.
 
+## Alpha 0.5.28 · Build 293
+
+- [x] Cartes Full Art — illustrations verticales dédiées, retrait des bandes sombres et ombres des textes renforcées. Les cartes classiques conservent leurs illustrations.
+
 ## Alpha 0.5.27 · Build 292
 
 - [x] Bibliothèque — contour marron au dos des cartes, à la place du noir. Les faces retrouvent leur contour noir, retiré par erreur en Build 280.
