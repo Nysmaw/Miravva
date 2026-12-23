@@ -606,6 +606,9 @@ body:has(#ov[style*="flex"] .zc) #tu{visibility:hidden}
 /* Cadre bronze mat sous le liseré de combat ou de collection. */
 .mirBack>img{display:block;width:100%;height:100%;object-fit:cover;object-position:center;border-radius:inherit}
 .mirBack{position:relative}
+.fusionBack{background:#15171e}
+.fusionBack>svg{display:block;width:100%;height:100%}
+.fusionBack::after{display:none}
 .mirBack::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1px #743819}
 .mirBack{box-sizing:border-box;border:2px solid #000;background:#743819}
 .c.cbk.bka .mirBack{border-radius:inherit}
@@ -3626,7 +3629,7 @@ function openAvvaOverview(){
  document.body.appendChild(dlg);dlg.showModal();fit(fusionActive()?map.regions.length-1:SV.ord.indexOf(SV.ord.includes(H.me)?H.me:SV.ord.at(-1)));observer.observe(panel)
 }
 function cardsTab(){lzSync();const S=H.sel,k2=S.length==2?[...S].sort().join("+"):null,t2=k2&&lzTy(k2);let h="<div id='lz'><svg viewBox='0 0 100 100'>"+lzLines()+(k2&&lzM(S)[0]==50&&lzM(S)[1]==50?"":"<circle cx='50' cy='50' r='3.3' fill='#e8ebf0' stroke='#1d2029' stroke-width='1.7'/>")+"</svg>"+LANDS.map(e=>"<button aria-label='"+tr(EL[e][0])+"' aria-pressed='"+S.includes(e)+"' data-a='cel' data-e='"+e+"' class='lze"+(S.includes(e)?" on":"")+"' style='left:"+LZP[e][0]+"%;top:"+LZP[e][1]+"%;--c:"+LZC[e]+"'>"+elI(e)+"</button>").join("")+(S.length<2?"":"<div class='lzf' style='left:"+lzM(S)[0]+"%;top:"+lzM(S)[1]+"%'>"+(t2&&lzKn(k2)?icoS(t2):unkI(S))+"</div>")+"</div>";
- const it=id=>{if(!SV.sn.has(id)){return"<div class='c cbk bka'>"+MIR_BACK+"</div>"}const c=cardById(id),lk=lkOf(id);return cardH({...mini(c),tyc:c.tyc,els:c.els||(c.el?[c.el]:[]),ico:c.ico,dbl:c.dbl,fus:c.fus},"cc"+id,(unread.has(id)?"fresh202 ":"")+(c.sp?"sp ":"")+(lk?"lkd":""),printedCost(c))};
+ const it=id=>{if(!SV.sn.has(id)){return"<div class='c cbk bka'>"+backFor(cardById(id)?.els)+"</div>"}const c=cardById(id),lk=lkOf(id);return cardH({...mini(c),tyc:c.tyc,els:c.els||(c.el?[c.el]:[]),ico:c.ico,dbl:c.dbl,fus:c.fus},"cc"+id,(unread.has(id)?"fresh202 ":"")+(c.sp?"sp ":"")+(lk?"lkd":""),printedCost(c))};
 
  const all=ALLIDS(),seen=all.filter(i=>SV.sn.has(i)).length;
  const kind=k2?(lzKn(k2)?"Fusion":"Famille inconnue"):S.length?EL[S[0]][0]:"Cartes neutres";
@@ -3636,7 +3639,7 @@ function cardsTab(){lzSync();const S=H.sel,k2=S.length==2?[...S].sort().join("+"
  const fh=t=>{const ids=FMS(t),T=TYP[t];return"<div class='fh'><b>"+(ids.some(i=>SV.sn.has(i))?(T.k?icoS(t):T.em)+" "+tr(T.d.replace(/^d(e |’)/,"").replace(/^./,z=>z.toUpperCase())):unkI(T.els||T.k.split("+")))+"</b></div><div class='gc'>"+ids.map(it).join("")+"</div>"};
  if(H.el=="fus"){const ks=Object.keys(CB),fk=ks.includes(H.fam)?H.fam:ks[0],fam=k=>{const tys=Object.keys(TYP).filter(t=>TYP[t].k==k),ids=["hs:"+k,"dl:"+k,...tys.flatMap(FMS)];return{tys,ids,kn:ids.some(i=>SV.sn.has(i))}};
   const f=fam(fk),b=CB[fk],[x,y]=fk.split("+");
-  h+="<div class='fh'>"+(f.kn?"<b>"+elI(H.sel[0]||x)+" + "+elI(H.sel[1]||y)+" = "+f.tys.map(t=>icoS(t)+" "+tr(TYP[t].d.replace(/^d(e |’)/,"").replace(/^./,z=>z.toUpperCase()))).join(" / ")+"</b> <small>· "+tr(b[3])+"</small>":"<b>"+elI(H.sel[0]||x)+" + "+elI(H.sel[1]||y)+" = "+unkI(fk.split("+"))+" "+tr("Famille inconnue")+"</b>")+"</div><div class='gc'>"+["hs:"+fk,"dl:"+fk].map(it).join("")+(FX[fk]||[]).map((n,j)=>{const id="fx:"+fk+":"+j,c=cardById(id);return f.kn?cardH({...mini(c),els:c.els},"cc"+id,"sp",""):"<div class='c cbk bka'>"+MIR_BACK+"</div>"}).join("")+"</div><div class='fh'><b>"+tr("Formes")+"</b></div>"+f.tys.map(fh).join("");
+  h+="<div class='fh'>"+(f.kn?"<b>"+elI(H.sel[0]||x)+" + "+elI(H.sel[1]||y)+" = "+f.tys.map(t=>icoS(t)+" "+tr(TYP[t].d.replace(/^d(e |’)/,"").replace(/^./,z=>z.toUpperCase()))).join(" / ")+"</b> <small>· "+tr(b[3])+"</small>":"<b>"+elI(H.sel[0]||x)+" + "+elI(H.sel[1]||y)+" = "+unkI(fk.split("+"))+" "+tr("Famille inconnue")+"</b>")+"</div><div class='gc'>"+["hs:"+fk,"dl:"+fk].map(it).join("")+(FX[fk]||[]).map((n,j)=>{const id="fx:"+fk+":"+j,c=cardById(id);return f.kn?cardH({...mini(c),els:c.els},"cc"+id,"sp",""):"<div class='c cbk bka'>"+backFor(c.els)+"</div>"}).join("")+"</div><div class='fh'><b>"+tr("Formes")+"</b></div>"+f.tys.map(fh).join("");
   return h}
  const e=H.el,ids=e=="neu"?NEU.map(x=>"n:"+x[0]):[...[...SP[e]].sort((u,v)=>u[2]-v[2]).map(r=>"s:"+e+":"+r[0]),"l:"+e];
  return h+"<div class='gc'>"+ids.map(it).join("")+"</div>"+(e=="neu"?"":"<div class='fh'><b>"+tr("Formes")+"</b> <small>"+tr("Ce que deviennent les cartes neutres payées avec cette énergie.")+"</small></div><div class='gc'>"+FMS(e).map(it).join("")+"</div>")}
@@ -4016,7 +4019,7 @@ function payment230(i,c,al){
 }
 function refresh230(){
  const [me,en]=G.p;
- $("el").innerHTML=lh(en,1)+"<div class='pile dkb enemyDeck' id='enemyDeck' aria-label='Pioche adverse'><div class='stk'>"+(en.deck.length?MIR_BACK:"")+"</div><b>"+en.deck.length+"</b></div>";$("pl").innerHTML=lh(me,0)+"<div class='pile dkb' id='dkb' data-a='deckinfo'"+(G.nodk?" style='visibility:hidden'":"")+"><div class='stk'>"+(me.deck.length?MIR_BACK:"")+"</div><b>"+me.deck.length+"</b></div>";
+ $("el").innerHTML=lh(en,1)+"<div class='pile dkb enemyDeck' id='enemyDeck' aria-label='Pioche adverse'><div class='stk'>"+(en.deck.length?MIR_BACK:"")+"</div><b>"+en.deck.length+"</b></div>";$("pl").innerHTML=lh(me,0)+"<div class='pile dkb' id='dkb' data-a='deckinfo'"+(G.nodk?" style='visibility:hidden'":"")+"><div class='stk'>"+(me.deck.length?backFor(M.els):"")+"</div><b>"+me.deck.length+"</b></div>";
  settleEnergy()
 }
 async function charge230(i,find,receipt){
@@ -4238,7 +4241,7 @@ function rewardFace(c){
  const face=zoom(null,false,{...c,tyd:null},true);
  return cost&&!elementalFace213(c)&&!face.includes("class='cost'")?face.replace("<span class='zn'>","<b class='cost'>"+cost+"</b><span class='zn'>"):face
 }
-// Dos commun aux pioches, à la main adverse, aux récompenses et à la Bibliothèque.
+// Dos commun. Les cartes à deux éléments gardent leur propre dos, voir backFor.
 const MIR_BACK='<span class="mirBack"><img src="art/dos-mir-bronze.webp" alt="MIR" draggable="false"></span>';
 function rwShow(c0,done,sub,after,preview=false){
  const c={...mini(c0),els:c0.els||(c0.el?[c0.el]:[])};
@@ -4710,6 +4713,8 @@ function poseFx(){if(!G)return;const me=G.p[0],nl=me.lands.length,ids=me.board.m
 function fxPost(){if(!G)return;poseFx();if(!G.lhp||G.mull)G.lhp=[G.p[0].hp,G.p[1].hp];[["eh",1],["ph",0]].forEach(([id,i])=>{const hp=G.p[i].hp,d=hp-G.lhp[i];if(d<0){const el=$(id);if(el.classList)el.classList.add("hit");if(i==0){hurtV();HAP(2)}}if(d&&document.body.appendChild){const el=$(id),rc=el.getBoundingClientRect?el.getBoundingClientRect():null;if(rc&&rc.width){const f=document.createElement("span");f.className="hfl"+(d>0?" g":"");f.textContent=(d>0?"+":"")+d;f.style.left=(rc.x+rc.width*.3)+"px";f.style.top=(i==1?rc.y+rc.height-4:rc.y-30)+"px";document.body.appendChild(f);setTimeout(()=>f.remove(),1150)}}G.lhp[i]=hp});
  (G.gh||[]).forEach(g=>{try{if(!g.el||!g.rc||!g.rc.width||!document.body.appendChild)return;const n=g.el;n.removeAttribute("data-k");n.classList.remove("rdy","sel","tg","fxin","hit");n.style.cssText="position:fixed;left:"+g.rc.x+"px;top:"+g.rc.y+"px;width:"+g.rc.width+"px;height:"+g.rc.height+"px;margin:0;z-index:56;pointer-events:none";document.body.appendChild(n);const t=g.i==0?document.querySelector("#piles .dp"):$("eh"),tr2=t&&t.getBoundingClientRect?t.getBoundingClientRect():{x:innerWidth-40,y:g.i?0:innerHeight,width:30,height:30};const dx=tr2.x+tr2.width/2-(g.rc.x+g.rc.width/2),dy=tr2.y+tr2.height/2-(g.rc.y+g.rc.height/2);if(n.animate){n.animate([{transform:"none",filter:"none"},{transform:"translateY(-10px) scale(1.05) rotate(-4deg)",filter:"grayscale(.6) brightness(1.3)",offset:.25},{transform:"translate("+dx+"px,"+dy+"px) scale(.22) rotate(25deg)",opacity:.2,filter:"grayscale(1)"}],{duration:700,easing:"ease-in",fill:"forwards"});setTimeout(()=>n.remove(),720)}else n.remove()}catch(e){}});G.gh=[]}
 const mixH=(a,b,p)=>{const h=x=>[1,3,5].map(i=>parseInt(x.substr(i,2),16)),A=h(a),B=h(b);return"#"+A.map((v,i)=>Math.round(v*p+B[i]*(1-p)).toString(16).padStart(2,"0")).join("")};
+// Dos des cartes à deux éléments : dégradé diagonal et symbole de la fusion.
+const backFor=els=>{const u=[...new Set(els||[])];if(u.length!=2)return MIR_BACK;const o=u.sort((x,y)=>DBO.indexOf(x)-DBO.indexOf(y)),k=[...u].sort().join("+"),K="fb"+o.join(""),S=DBS[k]||[DBK[o[0]],DBK[o[1]]];const P=o.map(e=>"<path d='"+ENS[e]+"' transform='translate(10.5 21) scale(.19)' fill='none' stroke='url(#"+K+"s)' stroke-width='9' stroke-linejoin='round' stroke-linecap='round'/>").join("");return"<span class='mirBack fusionBack'><svg viewBox='0 0 40 56'><defs><linearGradient id='"+K+"g' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='"+DBK[o[0]]+"'/><stop offset='1' stop-color='"+DBK[o[1]]+"'/></linearGradient><linearGradient id='"+K+"r' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='"+mixH(DBK[o[0]],"#15171e",.45)+"'/><stop offset='1' stop-color='"+mixH(DBK[o[1]],"#15171e",.45)+"'/></linearGradient><linearGradient id='"+K+"s' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='"+S[0]+"'/><stop offset='1' stop-color='"+S[1]+"'/></linearGradient></defs><rect x='.9' y='.9' width='38.2' height='54.2' rx='5' fill='url(#"+K+"r)' stroke='url(#"+K+"g)' stroke-width='1.8'/><rect x='.3' y='.3' width='39.4' height='55.4' rx='5.5' fill='none' stroke='#00000040' stroke-width='.5'/>"+P+"<text x='20' y='10' font-size='5' text-anchor='middle' fill='#f3e3b0' font-family='Georgia'>MIR</text></svg></span>"};
 const DBS={"air+feu":["#fff27a","#ffb300"],"eau+terre":["#9be37a","#2f8f3a"]};
 function heroMaxHP(p){
  // Même référence pour les soins et la jauge, y compris les anciennes parties.
@@ -4730,7 +4735,7 @@ function lifeBar225(i){
  const label=i?"Points de vie adverses":"Tes points de vie";
  return "<b class='ehp"+(move?" lifeMove225":"")+"' role='meter' aria-label='"+label+"' aria-valuemin='0' aria-valuemax='"+max+"' aria-valuenow='"+hp+"' aria-valuetext='"+hp+" PV sur "+max+(shield?", protégé":"")+"' style='--life:"+color+";--old:"+Math.min(1,old/max)+";--ratio:"+ratio+"'>"+hp+(shield?" 🛡️":" PV")+"</b>"
 }
-function r(){const me=G.p[0],en=G.p[1];$("mb").textContent="☰ "+tr("Menu");$("xp").innerHTML=barH();$("el").innerHTML=lh(en,1)+"<div class='pile dkb enemyDeck' id='enemyDeck' aria-label='Pioche adverse'><div class='stk'>"+(en.deck.length?MIR_BACK:"")+"</div><b>"+en.deck.length+"</b></div>";$("pl").innerHTML=lh(me,0)+"<div class='pile dkb' id='dkb' data-a='deckinfo'"+(G.nodk?" style='visibility:hidden'":"")+"><div class='stk'>"+(me.deck.length?MIR_BACK:"")+"</div><b>"+me.deck.length+"</b></div>";
+function r(){const me=G.p[0],en=G.p[1];$("mb").textContent="☰ "+tr("Menu");$("xp").innerHTML=barH();$("el").innerHTML=lh(en,1)+"<div class='pile dkb enemyDeck' id='enemyDeck' aria-label='Pioche adverse'><div class='stk'>"+(en.deck.length?MIR_BACK:"")+"</div><b>"+en.deck.length+"</b></div>";$("pl").innerHTML=lh(me,0)+"<div class='pile dkb' id='dkb' data-a='deckinfo'"+(G.nodk?" style='visibility:hidden'":"")+"><div class='stk'>"+(me.deck.length?backFor(M.els):"")+"</div><b>"+me.deck.length+"</b></div>";
  $("eh").className="hero"+((G.decl&&G.decl.size&&!G.over)||tgs()=="ech"&&!fourthLocked()?" tg":"");$("ph").className="hero"+(SV.avatar==="f"?" f212":"")+(tgs()=="mch"?" tg":"");
  const boss210=G.map&&!G.map.region&&isBoss(G.map.i),x210=G.map&&(G.map.x||G.map.e)||en.els[0],name210=boss210?bossN(x210,bossK(G.map.i)).replace("👹 ",""):G.map?tr(enNm()):tr("Adversaire");
  const src210=ART[slug(name210)]||ART[slug(moName("pel",en.els[0]))]||portraits210["petit-elementaire-d-air"];
