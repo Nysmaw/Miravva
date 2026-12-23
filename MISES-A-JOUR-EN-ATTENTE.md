@@ -2,6 +2,10 @@
 
 Aucune mise à jour validée en attente.
 
+## Alpha 0.5.9 · Build 274
+
+- [x] Duels 8, 10 et 15 — l’adversaire commence, sans piocher, tant qu’il doit montrer sa nouvelle carte. Moins d’attente à 1 PV. Aide mise à jour.
+
 ## Alpha 0.5.8 · Build 273
 
 - [x] Compte — « Mot de passe oublié ? » : envoi d’un lien par e-mail, puis choix d’un nouveau mot de passe.
