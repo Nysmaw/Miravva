@@ -2,6 +2,10 @@
 
 - [ ] Quêtes — récompense au retour de la denrée, à décider avec Pierre.
 
+## Alpha 0.5.41 · Build 306
+
+- [x] Coûts des formes à un seul élément — le chiffre compte les énergies au choix, le symbole en compte une de plus. Mur ①, Élémentaire ②, Colosse et Tempête ④, Dragon ⑥, suivis du symbole. Remplace le ③ de l’Élémentaire d’air du Build 303. Paiement inchangé.
+
 ## Alpha 0.5.40 · Build 305
 
 - [x] Dès la deuxième région, le Cristal d’appel prend une créature dans la pioche et ne crée plus de troisième Petit Esprit. Vérification des limites d’exemplaires des decks d’aventure personnalisés et de fusion.
