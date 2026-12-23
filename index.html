@@ -1418,6 +1418,13 @@ html:not(.dvoff) #eh.hit .face210{animation:recoil210 .48s ease-out}
 .spinBack>.mirBack{width:100%;height:100%;border-width:5px;border-radius:16px}
 .spinShine{position:absolute;inset:0;border-radius:16px;pointer-events:none;z-index:5;opacity:var(--shine,0);background:linear-gradient(105deg,transparent 35%,#fff7 47%,#fffb 50%,#fff7 53%,transparent 65%) var(--glint,50%) 0/250% 100% no-repeat}
 #ov .spinHint{color:#f3dfb4;font:italic 15px Georgia,serif;text-align:center;margin:14px 0 8px}
+/* Bibliothèque : cartes sans bord noir, en petit comme en grand */
+#home :is(.c[data-k^="cc"],.c.cbk.bka>.mirBack),#ov .spinFace>.zc,.spinBack>.mirBack{border-width:0!important}
+#home .c.cbk.bka,#home .c[data-k^="cc"].en,#ov .spinFace>.zc{box-shadow:none!important}
+#home .c.cbk.bka{background:none}
+/* L'arrondi suit celui dessiné dans l'image, pour cacher ses coins sombres. */
+:is(#home .c.cbk.bka,.spinBack)>.mirBack{border-radius:7.5% / 5%}
+:is(#home .c.cbk.bka,.spinBack)>.fusionBack{background:none}
 /* Quêtes des villages */
 #ov.quest277 .lines277 p{text-wrap:balance;margin:9px 4px;font-size:17px;line-height:1.4}
 #ov.quest277 .lines277 p.stage277{font-style:italic;font-size:15px;color:#6a4522}
@@ -1479,7 +1486,7 @@ html:not(.dvoff) #eh.hit .face210{animation:recoil210 .48s ease-out}
   <div id="actions204">
    <button id="play204">Jouer</button>
    <button id="account204">Retrouver ma progression</button>
-   <small id="gameVersion">Alpha 0.5.14 · Build 279</small>
+   <small id="gameVersion">Alpha 0.5.15 · Build 280</small>
   </div>
  </div>
 </dialog>

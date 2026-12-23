@@ -2,6 +2,10 @@
 
 - [ ] Quêtes — récompense au retour de la denrée, à décider avec Pierre.
 
+## Alpha 0.5.15 · Build 280
+
+- [x] Bibliothèque — cartes et dos sans bord noir, dans la grille comme en grand. Le combat et les decks gardent leur bord.
+
 ## Alpha 0.5.14 · Build 279
 
 - [x] Bibliothèque — une carte ouverte en grand tourne à 360° sous le doigt, avec élan, reflet et dos MIR ou dos de fusion. Toucher la carte ou le fond la ferme.
