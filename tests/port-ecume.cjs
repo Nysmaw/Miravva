@@ -44,7 +44,7 @@ for(const [w,h] of [[320,568],[390,844],[640,900],[440,360]]){
  coastMemory=null;
  for(let d=0;d<4;d++){
   const a=rig(d,w,h);assert.equal(a.y(),Math.round(coastLimit(d-1)));
-  a.event("pointerdown",250);a.event("pointermove",180);frames(410);
+  a.event("pointerdown",250);a.event("pointermove",180);frames(560);
   assert.equal(a.hits(),1);assert.equal(a.y(),Math.round(coastLimit(d)));assert.equal(queue.size,0);
   assert(Math.abs(parseFloat(a.hero.style.left)*5.12-coastPoint(a.y())[0])<0.1)
  }
@@ -60,7 +60,7 @@ keys.keydown({key:"ArrowUp",preventDefault:noop,target:{closest:()=>false}});fra
 const dest=a.y()-32,x=coastPoint(dest)[0]*390/512,ty=a.road.getBoundingClientRect().top+dest*390/512;
 a.event("pointerdown",ty,x);a.event("pointerup",ty,x);frames(120);assert.equal(a.y(),dest);
 a.panel.coastWalk();frames(12);keys.blur();assert.equal(queue.size,0);
-a.panel.coastWalk();frames(300);assert.equal(a.hits(),1);
+a.panel.coastWalk();frames(680);assert.equal(a.hits(),1);
 console.log("OK · Vitesse, retour, relâchement, annulation, clavier, toucher, interruption et marche automatique.");
 `)
 session(noop)(`
@@ -70,7 +70,7 @@ globalThis.Image=class{set src(s){this.naturalWidth=960;this.naturalHeight=1200;
 SV.avatar="m";DVOFF=false;
 const showPose=coastAnimator(hero);
 showPose(0,0);assert.equal(visual.dataset.gait,"idle");
-for(const [gait,rate,length] of [["walk",43,40],["run",90,61]]){
+for(const [gait,rate,length] of [["walk",17,23],["run",32,34]]){
  const frames=new Set();
  for(let i=0;i<8;i++){showPose(length/8,rate);frames.add(visual.style.backgroundPosition);assert.equal(visual.dataset.gait,gait)}
  assert.equal(frames.size,8)

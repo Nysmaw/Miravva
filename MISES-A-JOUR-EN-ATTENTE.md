@@ -2,6 +2,10 @@
 
 - [ ] Quêtes — récompense au retour de la denrée, à décider avec Pierre.
 
+## Alpha 0.5.35 · Build 300
+
+- [x] Port-Écume — voyageur plus petit, marche et course ralenties sur les quatre rencontres avant le village.
+
 ## Alpha 0.5.34 · Build 299
 
 - [x] Port-Écume — joystick invisible sur les quatre rencontres avant le village. Le voyageur de dos respire à l’arrêt, marche ou court selon la vitesse de déplacement. Les commandes de la voyageuse restent les mêmes.
