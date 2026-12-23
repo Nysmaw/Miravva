@@ -2,6 +2,11 @@
 
 - [ ] Quêtes — récompense au retour de la denrée, à décider avec Pierre.
 
+## Alpha 0.5.46 · Build 311
+
+- [x] Villages de fusion — un habitant reçoit le joueur à l’endroit central, lui apprend le sort de la région et ouvre une quête. Les six villages donnent maintenant leur sort. La région s’affiche par son symbole, en attendant les illustrations.
+- [ ] Quêtes des villages de fusion — choisir le village d’où vient l’objet et ajouter le retour au village, à décider avec Pierre.
+
 ## Alpha 0.5.45 · Build 310
 
 - [x] Deck de fusion — il apparaît dans « Mes decks » et « Modèles » au lancement du premier duel du troisième village, sans message.

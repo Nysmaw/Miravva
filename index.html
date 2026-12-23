@@ -825,7 +825,6 @@ html:not(.dvoff) .atlas209:not(.air) .scene209:after{content:"";position:absolut
 .terre .won209{width:clamp(28px,9%,42px);height:auto;aspect-ratio:1;font-size:17px}
 .terre .enter209{top:59%;left:9%;width:74%;height:24%}
 .air .enter209{top:60%;height:30%;left:10%;width:80%}
-.town209.glace311{background:url(art/glace-village.webp) center 88%/100% auto no-repeat}
 .town209.craft311{height:min(18dvh,140px);display:grid;place-items:center;background:radial-gradient(circle,color-mix(in srgb,var(--region) 38%,#1c1424),#1c1424 85%)}
 .craft311 .ico{width:84px;height:84px;filter:drop-shadow(0 0 8px var(--region))}
 .town209.airTown{position:relative;overflow:hidden;background-size:100% auto;background-position:center 73%}
@@ -1465,7 +1464,7 @@ html.duel256 body::before{background:#693b20 var(--avva-paper) center/100% 100% 
   <div id="actions204">
    <button id="play204">Jouer</button>
    <button id="account204">Retrouver ma progression</button>
-   <small id="gameVersion">Alpha 0.5.45 · Build 310</small>
+   <small id="gameVersion">Alpha 0.5.46 · Build 311</small>
   </div>
  </div>
 </dialog>
@@ -3006,7 +3005,7 @@ function townView(e){
 }
 // En attendant leurs illustrations, les villages de fusion montrent le symbole de leur région.
 function craftView(pair){
- return pair==="air+eau"?"<div class='town209 glace311'></div>":"<div class='town209 craft311' style='--region:"+CB[pair][2]+"'>"+unkI(pair.split("+"))+"</div>"
+ return "<div class='town209 craft311' style='--region:"+CB[pair][2]+"'>"+unkI(pair.split("+"))+"</div>"
 }
 function questScene(e){
  const next=questNext(e),q=QUESTS[e];
