@@ -1,5 +1,6 @@
 # Miravva — Mises à jour en attente
 
+- [ ] Eau — « Littoral de Port-Écume » et « Pays de l’Eau » sur les quatre étapes avant le village, pour les choix 2 à 4.
 - [ ] Quêtes — récompense au retour de la denrée, à décider avec Pierre.
 
 ## Alpha 0.5.44 · Build 309

@@ -812,6 +812,9 @@ html:not(.dvoff) .atlas209:not(.air) .scene209:after{content:"";position:absolut
 .eau .scene209,.town209.port46{background:url(art/port-ecume-v46.webp) center/100% 100% no-repeat}
 .town209.port46{background-size:100% auto;background-position:center 87%}
 .eau .hero209{width:9%}
+.nav209 .coastTitle{position:absolute;top:calc(100% + 8px);left:50%;transform:translateX(-50%);white-space:nowrap;text-align:center;pointer-events:none;color:#40230e;font:bold 17px/1.2 Georgia,serif;text-shadow:0 0 4px #fff3ce,0 0 6px #fff3ce}
+.coastTitle small{display:block;font:italic 13px/1.25 Georgia,serif}
+@media(max-height:500px){.nav209 .coastTitle{top:calc(100% + 3px);font-size:14px}.coastTitle small{font-size:11px}}
 .eau .place209{left:28%;padding:3px 8px;font-size:16px}
 .eau #goal209{width:clamp(44px,15%,84px)}
 .eau .won209{width:clamp(30px,10%,44px);height:auto;aspect-ratio:1;font-size:18px}
@@ -3587,6 +3590,7 @@ function atlas209(e,d,dialog){
  const offset=first?"margin-top:0":upper?"margin-bottom:0;margin-top:calc(38dvh - var(--w)*"+(fog*.03)+")":arrival?"":"margin-top:calc(38dvh - var(--w)*"+(fog*.03)+")";
  const approaching=later&&d<4;
  const before=village||upper&&d===9?null:prospector?[59,85]:d?road[d-1]:later?null:[58,70];
+ const coastTitle=approaching&&e==="eau"?"<span class='coastTitle'>Littoral de Port-Écume<small>Pays de l’Eau</small></span>":"";
  const coastAttr=e!=="eau"||first?"":" data-coast='"+(approaching?d:"port")+"' data-later='"+(later?1:0)+"' data-goal='"+goal+"'"+(before?" data-from='"+before+"'":"");
  const villageName=approaching?"":"<div class='place209' style='top:"+(e==="terre"?92:96)+"%'>"+VIL[e]+"</div>";
  const where=upper?"<div class='place209' style='top:96%'>Chapitre 3</div>":villageName;
@@ -3606,7 +3610,7 @@ function atlas209(e,d,dialog){
  "<div class='breeze209'></div>"+(village?"<button class='enter209' data-a='mvil' aria-label='Entrer à "+VIL[e]+"'></button>":"")+where+pins+
  "<img class='hero209' src='"+walker212()+"' alt='' style='"+pos(hero)+"'>"+
  (first?"":"<button id='goal209' "+attrs+" class='"+(mark==="♛"?"royal209":mark?"":"quest209")+"' aria-label='"+esc(quest)+"' style='"+pos(goal)+"'>"+face+(mark?"<span>"+mark+"</span>":"")+"</button>")+directions+
- "</div>"+previous+"</div>"+(extra?"<div class='extra262'>"+extra+"</div>":"")+"<div class='nav209'><div>"+choices+"</div>"+nav+"</div>"+
+ "</div>"+previous+"</div>"+(extra?"<div class='extra262'>"+extra+"</div>":"")+"<div class='nav209'><div>"+choices+"</div>"+nav+coastTitle+"</div>"+
  (first?narratorDock(e):"<div class='avvaDock'>"+avvaGPS(e)+"<div class='scrollBar209'><button "+(paused?"data-a='resume'":attrs)+"><i>"+crest209(e)+"</i><span>"+(paused?"Combat en pause<br>Reprendre":badge+"<br>"+esc(quest))+"</span></button><button data-a='locate209' aria-label='Recentrer la carte'>⌖</button></div></div>")+
  syncLabel()+dialog+"</div>"
 }
