@@ -2,6 +2,10 @@
 
 - [ ] Quêtes — récompense au retour de la denrée, à décider avec Pierre.
 
+## Alpha 0.5.39 · Build 304
+
+- [x] Coûts des cartes — chiffre centré aussi sur les cartes Full Art ouvertes en grand pendant un duel.
+
 ## Alpha 0.5.38 · Build 303
 
 - [x] Coûts des cartes — chiffre et X centrés dans leur cercle sur la carte en grand, coût aligné à gauche sur le plateau pour les cartes encadrées.
