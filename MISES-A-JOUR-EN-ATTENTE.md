@@ -1,6 +1,7 @@
 # Miravva — Mises à jour en attente
 
 - [ ] Quêtes — récompense au retour de la denrée, à décider avec Pierre.
+- [ ] Brouillard brûlant — illustration B, rencontre des carpes d’eau et de feu.
 
 ## Alpha 0.5.12 · Build 277
 
