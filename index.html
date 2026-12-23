@@ -1465,7 +1465,7 @@ html.duel256 body::before{background:#693b20 var(--avva-paper) center/100% 100% 
   <div id="actions204">
    <button id="play204">Jouer</button>
    <button id="account204">Retrouver ma progression</button>
-   <small id="gameVersion">Alpha 0.5.44 · Build 309</small>
+   <small id="gameVersion">Alpha 0.5.45 · Build 310</small>
   </div>
  </div>
 </dialog>
@@ -1940,7 +1940,7 @@ const LSP={feu:["bdf","fou","nue"],eau:["mar","sou","plu"],terre:["ebo","car","m
   return c
  },
  mpInf=(e,i,bs,t0)=>{if(t0&&e==SV.ord[0])return tr("Un Petit élémentaire bloque l’entrée de la carrière. Chasse-le pour permettre au prospecteur de continuer son chemin.");const n=newC(e,i),nm=n?tr(cardById(n).name):"";let s=(t0?tr("Affronte l’élément que le tien domine et découvre l’avantage élémentaire.")+"<br>":"")+tr(bs?"PV du boss : {0}":"PV de l’adversaire : {0}",enemyHP207(e,i));if(n&&!(second207(e)&&n.startsWith("n:")&&i<9))s+=" · "+tr("Carte à apprendre : {0}",nm)+(n=="n:tmp"?" · "+tr("ouvre « Mon deck »"):"");if(!compF(e))s+="<br>"+tr("Ton deck : {0} cartes",dkN(deckAt(e,i)));return s};
-const fpOk=()=>SV.ord.some(e=>(SV.ex[e]||0)>=9),deckOk=els=>els.every(e=>(SV.ex[e]||0)>=9);
+const fpOk=()=>SV.ord.some(e=>(SV.ex[e]||0)>=9),deckOk=els=>els.every(e=>(SV.ex[e]||0)>=9)&&(els.length<2||SV.ord.length!==2||hasFusionDeck());
 const M3=id=>/^c:\w+:1$/.test(id)?"n:esp":/^c:\w+:0$/.test(id)?"n:pes":/^c:\w+:2$/.test(id)||/^dr:/.test(id)?"n:drg":id,M3s=id=>/^c:\w+:2$/.test(id)?"fm:drg:"+id.split(":")[1]:/^dr:/.test(id)?"fm:drg:"+id.slice(3):M3(id),M3c=c=>{const n={};let t0=0;for(const id in c){t0+=c[id];const k=M3(id),cd=cardById(k);if(!cd)continue;n[k]=Math.min((n[k]||0)+c[id],k[0]=="l"?99:rarOf(cd)>=4?1:2)}const ls=Object.keys(n).filter(k=>k[0]=="l");let t=Object.values(n).reduce((a,b)=>a+b,0),q=0;while(ls.length&&t<Math.min(40,t0)){n[ls[q++%ls.length]]++;t++}return n};
 const saveSn=()=>{try{gameStore.setItem("elsn",JSON.stringify([...SV.sn]))}catch(e){}};
 const saveSV=()=>{try{gameStore.setItem("elord",JSON.stringify(SV.ord));gameStore.setItem("eladk",JSON.stringify(SV.adk||{}));gameStore.setItem("elfu",SV.fu?"1":"0");gameStore.setItem("elq",JSON.stringify(SV.q))}catch(e){}saveSn();push()};
@@ -2555,7 +2555,8 @@ function lessonCard(ix){
  if(G.turn||G.over||G.busy||!G.allow||ix<0||!p.hand[ix])return false;
  if(G.intro===2&&G.allow==="n:cri"&&!seenN(G))return false;
  if(G.intro===1&&G.mt===1&&G.allow==="n:cri"&&!G.p[1].board.some(c=>c.src?.some(x=>x.cid==="n:pel")))return false;
- return ix===p.hand.findIndex(c=>c.land?G.allow==="land":c.cid===G.allow)
+ const other=G.union?.t===2&&G.union.b;
+ return ix===p.hand.findIndex(c=>c.land?G.allow==="land"&&(!other||c.el===other):c.cid===G.allow)
 }
 function fullAttack(){return G.allow==="atk"&&!!G.decl?.size&&G.p[0].board.every(c=>!c.can||G.decl.has(c.id))}
 function markLesson(){
@@ -2602,15 +2603,16 @@ function speak242(host,text,help=""){
 }
 function tut(){resetGuide();const bx=$("tu");document.querySelectorAll(".hl,.hlg").forEach(x=>x.classList.remove("hl","hlg"));
  if(!G||!G.tut||G.over||$("ov").style.display=="flex"||$("home").style.display=="flex"||(guidanceOff()&&!G.intro&&!G.libre&&!G.rocaille)){bx.style.display="none";return}
- const me=G.p[0],en=G.p[1];G.tt=G.tt||{};const TL=G.rocaille||G.libre?freeSteps(G):G.intro===207?routeLesson207(G,me):G.intro===4?fourthLesson(G,me):G.intro===3?thirdSteps:G.tut==10?TUS10.concat(TUS):G.tut==8?TUS8.concat(TUS):G.tut==9?TUS9.concat(TUS):G.tut==7?TUS7:G.tut==6?TUS6.concat(TUS):G.tut==5?TUS5:G.tut==4?TUS0:G.tut==2?TUS2:G.tut==3?TUS3:TUS;
+ if(G.union?.talk){unionBubble(bx);return}
+ const me=G.p[0],en=G.p[1];G.tt=G.tt||{};const TL=G.rocaille||G.libre?freeSteps(G):G.intro===310?unionSteps(G,me):G.intro===207?routeLesson207(G,me):G.intro===4?fourthLesson(G,me):G.intro===3?thirdSteps:G.tut==10?TUS10.concat(TUS):G.tut==8?TUS8.concat(TUS):G.tut==9?TUS9.concat(TUS):G.tut==7?TUS7:G.tut==6?TUS6.concat(TUS):G.tut==5?TUS5:G.tut==4?TUS0:G.tut==2?TUS2:G.tut==3?TUS3:TUS;
  if(G.tcur){const c0=TL.find(s=>s[0]==G.tcur);if(c0&&c0[6]=="a"&&!c0[1](G,me,en))G.tt[G.tcur]=1}
  // Sans tutoriel, passer les explications. Les bulles qui imposent une action restent affichées.
  const silent=guidanceOff();
  let st=TL.find(s=>{
   if(G.tt[s[0]]||!s[1](G,me,en))return false;
-  if(silent&&s[6]!=="a"){G.tt[s[0]]=1;return false}
+  if(silent&&s[6]!=="a"&&s[0]!=="unionDone"){G.tt[s[0]]=1;return false}
   return true;
- })||(G.intro&&G.intro!==207&&G.intro!==4?coach(G,me,en):null);
+ })||(G.intro&&![4,207,310].includes(G.intro)?coach(G,me,en):null);
  if(G.block&&G.tut===5&&G.block.att?.length===1){
   const ready=Object.keys(G.block.by).length>0;
   st=ready?["blk",null,"#side [data-a=bok]","e","🛡️ Blocage prêt","Le bouclier indique que ta créature protège ton héros. Touche « Valider » en bas à droite. Les deux créatures se frapperont en même temps.","a",null,"block"]:
@@ -3656,8 +3658,14 @@ function fusionPath(){
   boss:[2,5,8].includes(i),hp:[14,15,18,16,17,21,19,20,25][i]
  }))
 }
+// Le deck de fusion apparaît au lancement du premier duel du troisième village.
+// Avant, chaque région se joue avec son propre deck.
+function hasFusionDeck(){
+ const s=fusionState();
+ return SV.ord.length===2&&!!s.visited&&(!!s.started||s.step>0)
+}
 function usesFusionDeck(e,i=SV.ex[e]){
- return SV.ord.length===2&&!!fusionState().deck&&((second207(e)&&i>=3&&i<9)||i===9)
+ return hasFusionDeck()&&!!fusionState().deck&&((second207(e)&&i>=3&&i<9)||i===9)
 }
 function withinAdventureLimits(cards){
  return Object.entries(cards).every(([id,n])=>{
@@ -3693,13 +3701,10 @@ function fusionReserve(){
  return pool
 }
 function fusionExtras(){
- if(SV.ord.length!==2||SV.ex[SV.ord[0]]<9||!SV.ex[SV.ord[1]])return [];
+ if(!hasFusionDeck())return [];
  const deck=fusionDeck(),pool=fusionReserve();
  if(dkN(deck)!==40||dkN(pool)<25)return [];
  return Object.keys(pool).filter(id=>pool[id]>(deck[id]||0))
-}
-function hasFusionDeck(){
- return SV.ord.length===2&&fpOk()&&!!(fusionActive()||fusionState().deck||fusionExtras().length)
 }
 function openDeckShelf(){
  if(!fpOk())return;
@@ -3714,13 +3719,6 @@ function fusionSwap(incoming){
  ids.map(id=>"<button class='g' data-a='regionSwap' data-id='"+id+"' data-in='"+(choose?incoming:"")+"'>"+esc(cardById(id).name)+(choose?" × "+deck[id]:"")+"</button>").join("")+
  "</div><button data-a='regionClose'>Fermer</button>";
  $("ovb").scrollTop=0;$("ov").style.display="flex"
-}
-function fusionTip(){
- if(fusionState().told||!fusionExtras().length)return false;
- saveFusion({told:true});
- crossroads206("Tu as maintenant assez de cartes pour modifier ton deck. Garde tes 16 énergies et tes 24 autres cartes. Dans la Bibliothèque, ouvre « Mes decks » pour échanger une de ces 24 cartes contre une carte de ta réserve.","Veux-tu voir ton deck de fusion ?",
- "<button data-a='deckShelf'>Voir mon deck</button><button class='g' data-a='regionClose'>Plus tard</button>");
- return true
 }
 function glacierMap(s,path,heading,words,controls,paused){
  const stops=iceStopsGPS;
@@ -3740,16 +3738,16 @@ function glacierMap(s,path,heading,words,controls,paused){
  "<div class='avvaDock'>"+avvaGPS(SV.ord.at(-1))+"<div class='scrollBar209'><button data-a='"+action+"'><i>❄</i><span>"+heading+"<br>"+label+"</span></button><button data-a='locate209' aria-label='Recentrer la carte'>⌖</button></div></div>"+info+"</div>"
 }
 function fusionMap(){
- const s=fusionState(),pair=s.pair,t=CB[pair],land=DL[pair][0],path=fusionPath(),finished=s.step===path.length;
+ const s=fusionState(),pair=s.pair,t=CB[pair],path=fusionPath(),finished=s.step===path.length;
  const btn=(v,label,attr="")=>"<button data-a='region"+v+"' "+attr+">"+label+"</button>";
  const village="Village "+fusionTitle();
  const heading=finished?"Où souhaites-tu aller ?":!s.visited?village:path[s.step].name;
- const words=!s.visited?"Bienvenue au village. Réunis les énergies "+SV.ord.map(e=>EL[e][0]).join(" et ")+" pour former un terrain, le "+land+". Utilise ses deux énergies pour invoquer ton "+moName("pes",fusionType())+" à partir du Petit esprit neutre."+(pair==="air+eau"?" Ici, tu apprendras Gel profond.":""):
+ const words=!s.visited?"Bienvenue au village "+fusionTitle()+".":
  finished?"Le Dragon est vaincu. Un nouvel élément t’attend. Tu peux aussi retrouver l’un des villages que tu connais déjà.":
  (path[s.step].boss?"Boss · ":"")+"Duel "+(s.step+1)+" sur 9 · "+path[s.step].hp+" PV";
  const paused=G&&!G.over&&G.map?.region===pair;
  const controls=finished?btn("Next","Découvrir un nouvel élément")+SV.ord.map(e=>btn("Back","Retourner à "+VIL[e]+(SV.ex[e]<19?" · Chapitre 3":""),"data-e='"+e+"'")).join(""):
- !s.visited?btn("Visit",pair==="air+eau"?"Apprendre Gel profond":"Entrer dans le village"):btn("Fight",paused?"Reprendre le duel":"Commencer le duel");
+ !s.visited?btn("Visit","Entrer dans le village"):btn("Fight",paused?"Reprendre le duel":"Commencer le duel");
  if(pair==="air+eau")return glacierMap(s,path,heading,words,controls,paused);
  const rows=[village,...path.map(p=>p.name)].map((name,i)=>{
   const cleared=i===0?s.visited:i<=s.step,here=!cleared&&i===(s.visited?s.step+1:0);
@@ -3757,10 +3755,70 @@ function fusionMap(){
  }).join("");
  return "<section class='regionMap' style='--region:"+t[2]+"'><small>"+t[1]+" RÉGION "+fusionTitle().toUpperCase()+" · "+s.step+"/9</small><h2>"+heading+"</h2><div class='regionStory'>"+(!s.visited||finished?portrait203:"")+"<p>"+words+"</p></div><div class='regionBtns'>"+controls+"</div><div class='regionTools'><button data-a='ctv'>Bibliothèque</button></div><ol>"+rows+"</ol></section><div class='regionDock'>"+avvaGPS(SV.ord.at(-1))+"</div>"
 }
+// Premier duel de fusion : la main et les pioches du tour 1 ne donnent que l’énergie de la région
+// qui vient d’être terminée (a). Au tour 2, le Prospecteur apporte l’autre énergie (b).
+// tour 1 : pose obligatoire, puis jeu libre · tour 2 : Prospecteur, énergie, fusion, puis jeu libre.
+function unionDeck(){
+ const deck=fusionDeck();
+ if(deck["n:pro"])return deck;
+ const id=Object.keys(deck).filter(k=>!k.startsWith("l:")).sort((x,y)=>deck[y]-deck[x])[0];
+ if(!--deck[id])delete deck[id];
+ return {...deck,"n:pro":1}
+}
+function unionHidden(c){return c.cid==="n:pro"||!!c.land&&c.el!==G.union.a}
+function unionTop(p,ok){
+ const k=p.deck.map(ok).lastIndexOf(true);
+ if(k>=0)p.deck.push(p.deck.splice(k,1)[0])
+}
+function unionHand(p){
+ const swap=(k,ok)=>{
+  const j=p.deck.map(ok).lastIndexOf(true);
+  if(j<0)return;
+  [p.hand[k],p.deck[j]]=[p.deck[j],p.hand[k]];p.hand[k].fx="drw"
+ };
+ p.hand.forEach((c,k)=>{if(unionHidden(c))swap(k,x=>!unionHidden(x))});
+ if(!p.hand.some(c=>c.land))swap(Math.floor(Math.random()*p.hand.length),c=>!!c.land&&!unionHidden(c))
+}
+function unionTurn(p){
+ const u=G.union;
+ u.t++;G.intro=G.tut=310;G.tt={};G.tcur=null;
+ if(u.t===2)unionTop(p,c=>c.cid==="n:pro")
+}
+function unionFree(){G.intro=G.tut=0;G.allow=G.tcur=null}
+function unionSteps(g,p){
+ const u=g.union;
+ if(!u||g.turn||!g.busy&&g.dh?.size)return [];
+ const step=(id,title,text,target,allow)=>[[id,()=>true,"hand","e",title,text,"a",target,allow]];
+ if(u.t===1)return step("unionLand","⚡ Pose ton énergie","Fais glisser l’énergie éclairée sur le plateau.",hL,"land");
+ if(!u.got)return step("unionPro","⛏️ Joue le Prospecteur","Il va chercher une énergie dans ton deck.",hC("n:pro"),"n:pro");
+ if(!p.landDone)return step("unionLand2","⚡ Pose ta nouvelle énergie","Le Prospecteur t’a trouvé une énergie "+EL[u.b][0]+". Fais-la glisser sur le plateau.",(x,q)=>hS(q,c=>c.land&&c.el===u.b),"land");
+ if(g.busy)return [];
+ const t=landCard(p,p.lands.findIndex(l=>l.g));
+ return [["unionDone",()=>true,"pl","e",t.ico+" Un nouveau terrain","Tu as fusionné deux énergies et créé un terrain : "+(t.name==="Forêt"?"la ":"le ")+t.name+". À chaque tour, "+(t.name==="Forêt"?"elle":"il")+" te donne 1 énergie "+SV.ord.map(e=>EL[e][1]+" "+EL[e][0]).join(" et 1 énergie ")+"."]]
+}
+// Les deux énergies restent séparées pendant la réplique du Prospecteur. La fusion s’anime ensuite.
+let unionNext=null;
+async function unionTalk(g,fresh){
+ const id=fresh.g,pair=g.p[0].lands.filter(l=>l.g===id);
+ pair.forEach(l=>delete l.g);
+ g.busy=g.union.talk=true;r();
+ await new Promise(done=>{unionNext=done});
+ pair.forEach(l=>{l.g=id});
+ g.busy=g.union.talk=false;
+ return G===g&&!g.over
+}
+function unionBubble(bx){
+ bx.className="story216";
+ // Garder les deux énergies visibles sous la bulle.
+ bx.style.cssText="display:block;top:auto;bottom:"+Math.max(8,innerHeight-$("pl").getBoundingClientRect().top+8)+"px";
+ if(!$("unionTalk"))bx.innerHTML="<div id='unionTalk'></div><button data-a='unionGo'>Continuer</button>";
+ speak242($("unionTalk"),"« Tu as appris à maîtriser "+SV.ord.map(e=>ELA[e]).join(" et ")+". Regarde ce qui se passe quand les énergies fusionnent ! »")
+}
 function fusionStart(){
  const s=fusionState();
  if(!fusionActive()||!s.visited||s.step>=9)return;
- const [a,b]=SV.ord,enc=fusionPath()[s.step],deck=fusionDeck();
+ if(!s.started)saveFusion({started:true});
+ const [a,b]=SV.ord,enc=fusionPath()[s.step],deck=s.step?fusionDeck():unionDeck();
  const enemy={["l:"+a]:8,["l:"+b]:8,"n:pel":2,"n:pes":2,"n:ele":2,"n:esp":2,"n:col":1,"n:sag":2,"n:pro":2,"n:cri":2,"n:mrl":2};
  enemy[enc.id]=Math.max(1,enemy[enc.id]||0);
  init([a,b],deck,[a,b],enemy,true);
@@ -3774,6 +3832,7 @@ function fusionStart(){
  while(en.hand.length<7)en.hand.push(pool.pop());
  en.hsz=en.hand.length;en.deck=pool.concat(top.reverse());
  if(enc.id==="n:tmp")G.eOnce=[enc.id];
+ if(!s.step){G.union={a:b,b:a,t:0};unionHand(G.p[0])}
  r()
 }
 function fusionPayment(p,c){
@@ -3806,8 +3865,7 @@ function fusionAction(v,a){
   const id="hs:air+eau",gel=s.pair==="air+eau"&&!SV.sn.has(id);
   if(gel)discover(id);
   saveFusion({visited:true});showHome("map");
-  if(gel)rwShow(cardById(id),()=>{},"Village de la Glace",fusionTip);
-  else fusionTip();
+  if(gel)rwShow(cardById(id),()=>{},"Village de la Glace");
   return
  }
  if(v==="regionFight"&&s.visited&&s.step<9){
@@ -4121,7 +4179,8 @@ function avvaOverview(){
  const list=SV.ord.slice(),fusion=fusionActive();
  if(fusion)list.push(fusionPair());
  const active=fusion?fusionPair():list.includes(H.me)?H.me:list.at(-1);
- const name=e=>VIL[e]||CB[e][0];
+ const coast=e=>e==="eau"&&list.indexOf(e)>0&&(SV.ex[e]||0)<4;
+ const name=e=>coast(e)?"Littoral de Port-Écume":VIL[e]||CB[e][0];
  const positions=[[],[[195,352]],[[108,555],[284,164]],[[105,647],[199,368],[288,102]],[[105,647],[286,465],[106,283],[286,101]]][list.length];
  const current=positions[list.indexOf(active)];
  let svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 740" role="img" aria-label="Parcours : ${list.map(name).join(' → ')}. Région actuelle : ${name(active)}" text-anchor="middle" font-family="Georgia,serif" fill="#49250f">
@@ -4145,9 +4204,11 @@ function avvaOverview(){
  list.forEach((e,i)=>{
   const [x,y]=positions[i],ice=e==="air+eau";
   svg+=`<g transform="translate(${x} ${y})">`;
-  if(art[e])svg+=`<g mask="url(#avvaVignette)"><image href="art/${art[e]}.webp" x="-135" y="${ice?-389:e==="air"?-531:e==="eau"?-641:-603}" width="270" height="${ice?540:810}"/></g>`;
+  // Cadrage du littoral sur le vieux phare, le pont et le moulin.
+  if(coast(e))svg+='<g mask="url(#avvaVignette)"><image href="art/approche-port-ecume.webp" x="-130" y="-324" width="260" height="520"/></g>';
+  else if(art[e])svg+=`<g mask="url(#avvaVignette)"><image href="art/${art[e]}.webp" x="-135" y="${ice?-389:e==="air"?-531:e==="eau"?-641:-603}" width="270" height="${ice?540:810}"/></g>`;
   else svg+=`<circle r="55" fill="#fff0d2" stroke="${CB[e][2]}" stroke-width="4"/><text y="17" font-size="46">${CB[e][1]}</text>`;
-  svg+=`<g transform="translate(0 60)"><path d="M-75 -10H-94L-87 4 -94 19H94L87 4 94 -10H75" fill="#dca665" stroke="#75441e" stroke-width="2"/><rect x="-78" y="-21" width="156" height="38" rx="6" fill="url(#avvaRibbon)" stroke="#75441e" stroke-width="2"/><text font-weight="bold" font-size="24" y="6">${name(e)}</text></g>`;
+  svg+=`<g transform="translate(0 60)"><path d="M-75 -10H-94L-87 4 -94 19H94L87 4 94 -10H75" fill="#dca665" stroke="#75441e" stroke-width="2"/><rect x="-78" y="-21" width="156" height="38" rx="6" fill="url(#avvaRibbon)" stroke="#75441e" stroke-width="2"/>${coast(e)?'<text font-size="14" y="-6">Littoral de</text><text font-weight="bold" font-size="19" y="12">Port-Écume</text>':`<text font-weight="bold" font-size="24" y="6">${name(e)}</text>`}</g>`;
   if(VIL[e]&&questNext(e))svg+='<g transform="translate(-59 -20)"><circle r="17" fill="#ffd46a" stroke="#643614" stroke-width="3"/><text y="10" font-size="29" font-weight="bold">!</text></g>';
   if(e===active)svg+='<path d="M0 -33C-5 -43 -18 -54 -18 -66A18 18 0 1 1 18 -66C18 -54 5 -43 0 -33Z" fill="#b12f1c" stroke="#fff4d8" stroke-width="3"/><circle cy="-66" r="6" fill="#fff4d8"/>';
   svg+='</g>'
@@ -4351,7 +4412,10 @@ function landAsk(ix){const c=G.p[0].hand[ix];if(!c)return;G.lrc=c;$("ov").classN
 function announceTerrain(g,i,terrain){
  if(i!==0||G!==g||g.over||!terrain?.dbl)return;
  const pair=terrain.els.slice().sort().join("+");
- if(!DL[pair]||SV.adk.terrainSeen?.includes(pair))return;
+ if(!DL[pair])return;
+ // Pendant le premier duel de fusion, la bulle du tutoriel remplace cette présentation.
+ if(g.union){if(!SV.adk.terrainSeen?.includes(pair)){SV.adk.terrainSeen=[...(SV.adk.terrainSeen||[]),pair];saveSV()}return}
+ if(SV.adk.terrainSeen?.includes(pair))return;
  const line={
   "air+eau":"Regarde ces cristaux ! L’Air a figé l’Eau. Tu viens de former ton premier Glacier !",
   "eau+feu":"Un peu de recul ! Le Feu a chauffé l’Eau sous nos pieds. Voilà ton premier Geyser !",
@@ -4375,11 +4439,13 @@ async function placeTerrain(i,ix){
  if(!i){g.sel=[];g.msg=tr("Énergie posée.")}
  const fresh=p.lands[p.lands.length-1];
  if(!fresh.g){r();return}
+ const lesson=!i&&!!g.union;
+ if(lesson&&!await unionTalk(g,fresh))return;
  if(!motion204()||!document.body.animate){r();announceTerrain(g,i,landCard(p,p.lands.length-1));return}
  const j=p.lands.findIndex(l=>l!==fresh&&l.g===fresh.g),first=p.lands[j];
  const row=$(i?"el":"pl"),slot=()=>row.querySelector('.lstack[data-ixs*=",'+j+',"] .c');
  const origin=slot()?.getBoundingClientRect();
- const source=(i?$("eh"):$("gh")||document.querySelector('#hand .c[data-k="h'+ix+'"]'))?.getBoundingClientRect();
+ const source=(i?$("eh"):lesson?row.querySelector('.lstack[data-ixs*=",'+(p.lands.length-1)+',"] .c'):$("gh")||document.querySelector('#hand .c[data-k="h'+ix+'"]'))?.getBoundingClientRect();
  const terrain=landCard(p,j);
  const layer=document.createElement("div");
  layer.setAttribute("aria-hidden","true");
@@ -4443,13 +4509,13 @@ async function placeTerrain(i,ix){
   if(G===g){if(!g.over)g.msg=tr(terrain.name);r();announceTerrain(g,i,terrain)}
  }
 }
-function playLand(i,ix){if(i==0&&(!iOK("land")||!lessonCard(ix)))return false;const p=G.p[i],c=p.hand[ix];if(!c||!c.land||p.landDone)return false;p.hand.splice(ix,1);const nl={el:c.el,t:false};p.lands.push(nl);p.landDone=true;const pa=p.lands.find(l=>l!==nl&&!l.g&&l.el!=nl.el);if(!nl.g&&pa){p.gn=(p.gn||0)+1;nl.g=pa.g=p.gn;
+function playLand(i,ix){if(i==0&&(!iOK("land")||!lessonCard(ix)))return false;const p=G.p[i],c=p.hand[ix];if(!c||!c.land||p.landDone)return false;p.hand.splice(ix,1);const nl={el:c.el,t:false};p.lands.push(nl);p.landDone=true;if(!i&&G.union?.t===1)unionFree();const pa=p.lands.find(l=>l!==nl&&!l.g&&l.el!=nl.el);if(!nl.g&&pa){p.gn=(p.gn||0)+1;nl.g=pa.g=p.gn;
  if([pa.el,nl.el].sort().join("+")==="air+eau"){
   pa.glacierArt=nl.glacierArt=glacierArts[Math.floor(Math.random()*glacierArts.length)]
  }
 }return true}
 function dealHand(p){p.deck.push(...p.hand);p.hand=[];shuf(p.deck);for(let k=0;k<p.hsz;k++){const c=p.deck.pop();c.fx="drw";p.hand.push(c)}}
-function mulligan(p){if(G&&p===G.p[1]&&!p.fm){p.fm=1;dealHand(p);return}p.hsz--;dealHand(p)}
+function mulligan(p){if(G&&p===G.p[1]&&!p.fm){p.fm=1;dealHand(p);return}p.hsz--;dealHand(p);if(G?.union&&p===G.p[0])unionHand(p)}
 // Duels 8, 10 et 15 : l’adversaire qui doit montrer sa carte commence, sans piocher.
 function keepHand(){G.mull=false;G.busy=false;G.lhp=null;if(G.discovery&&!G.intro&&[7,9,14].includes(G.map?.i)){G.foeFirst=true;return endTurn()}banner(tr("Ton tour"));G.msg=tr("À toi ! Pose d’abord une énergie, puis invoque avec l’énergie de son élément.");startTurn(0,true);r()}
 function init(els,cnt,oe,ocnt,deferRender=false){forgetFight();PK=null;resetPairs();if(G){G.over=true;endBlock(null)}M.els=els;M.cnt=cnt||null;G={p:[newP(els,cnt),newP(oe||[...new Set(els.map(e=>OPP[e]))],ocnt)],turn:0,sel:[],att:null,over:false,msg:tr("Garde ta main de départ ou reprends-en une avec une carte de moins."),busy:true,mull:true};
@@ -4475,8 +4541,9 @@ function notifyLoss(g){
  lossTimer=setTimeout(()=>{box.hidden=true},5500)
 }
 function draw(i){const p=G.p[i];
+ if(!i&&G.union?.t===1)unionTop(p,c=>!unionHidden(c));
  if(!p.deck.length){if(G.intro||G.nofat)return;p.hp-=1;if(i==0)G.note=tr("Ta pioche est vide : tu perds 1 PV.");return}receiveCard(i,p.deck.pop())}
-function startTurn(i,nd){const p=G.p[i];if(i===1&&G.discovery)prepareDraw(p);if(i==0&&!nd&&G.tut==8&&G.eCast&&!G.boost){G.boost=1;["n:pes","n:pel","n:pel"].forEach(id=>{const k=p.deck.findIndex(c=>c.cid==id);if(k>=0)p.deck.push(p.deck.splice(k,1)[0])})}if(i==0&&!nd&&(G.tut==8||G.tut==9)&&!p.board.length&&!p.hand.some(c=>!c.land&&!c.sp)){const k=p.deck.map(c=>!c.land&&!c.sp&&c.cid!=G.lsp).lastIndexOf(true);if(k>=0)p.deck.push(p.deck.splice(k,1)[0])}if(i==0&&G.intro!==4&&G.tut==9&&G.lsp&&!G.svh&&!nd&&G.p[1].board.some(c=>(c.src||[]).some(z=>z.cid=="n:ele"))){G.svq=G.lsp;const k=p.deck.findIndex(c=>c.cid==G.svq);if(k>=0){p.deck.push(p.deck.splice(k,1)[0]);G.svh=1}else if(p.hand.some(c=>c.cid==G.svq))G.svh=1}p.unb=false;if(i==0&&(G.mini||G.intro||G.rocaille||G.libre))G.mt=(G.mt||0)+1;if(i==0){G.phase=0;G.atkd=false;G.aa=0}p.lands.forEach(l=>{if(l.t)renewed.set(l,Date.now());l.t=false;energyFlashes.delete(l)});p.landDone=false;if(!nd&&!(G.nd1&&i==0&&G.mt==1))draw(i);p.board.forEach(c=>{freshCharge237.delete(c);c.can=!c.fz&&!c.def;if(c.resting&&c.can)awakened.set(c,Date.now());c.resting=false;c.fz=false;c.tp=false});G.p[1-i].board.forEach(c=>c.bk=false);check()}
+function startTurn(i,nd){const p=G.p[i];if(!i&&G.union)unionTurn(p);if(i===1&&G.discovery)prepareDraw(p);if(i==0&&!nd&&G.tut==8&&G.eCast&&!G.boost){G.boost=1;["n:pes","n:pel","n:pel"].forEach(id=>{const k=p.deck.findIndex(c=>c.cid==id);if(k>=0)p.deck.push(p.deck.splice(k,1)[0])})}if(i==0&&!nd&&(G.tut==8||G.tut==9)&&!p.board.length&&!p.hand.some(c=>!c.land&&!c.sp)){const k=p.deck.map(c=>!c.land&&!c.sp&&c.cid!=G.lsp).lastIndexOf(true);if(k>=0)p.deck.push(p.deck.splice(k,1)[0])}if(i==0&&G.intro!==4&&G.tut==9&&G.lsp&&!G.svh&&!nd&&G.p[1].board.some(c=>(c.src||[]).some(z=>z.cid=="n:ele"))){G.svq=G.lsp;const k=p.deck.findIndex(c=>c.cid==G.svq);if(k>=0){p.deck.push(p.deck.splice(k,1)[0]);G.svh=1}else if(p.hand.some(c=>c.cid==G.svq))G.svh=1}p.unb=false;if(i==0&&(G.mini||G.intro||G.rocaille||G.libre))G.mt=(G.mt||0)+1;if(i==0){G.phase=0;G.atkd=false;G.aa=0}p.lands.forEach(l=>{if(l.t)renewed.set(l,Date.now());l.t=false;energyFlashes.delete(l)});p.landDone=false;if(!nd&&!(G.nd1&&i==0&&G.mt==1))draw(i);p.board.forEach(c=>{freshCharge237.delete(c);c.can=!c.fz&&!c.def;if(c.resting&&c.can)awakened.set(c,Date.now());c.resting=false;c.fz=false;c.tp=false});G.p[1-i].board.forEach(c=>c.bk=false);check()}
 function key(a,b){return[a,b].sort().join("+")}
 const freshCharge237=new WeakSet();
 function arrivalCharge255(c){
@@ -5375,6 +5442,7 @@ function updateFusionNotices(){
  if(!G)return;
  placeDivider();
  G.p.forEach((player,i)=>{
+  if(!i&&G.union?.talk)return; // L’annonce attend la fin de la réplique, comme l’animation.
   const elements=new Set(player.lands.map(l=>l.el));
   const [t,a,f,e]=["terre","air","feu","eau"].map(k=>elements.has(k));
   const now=[t&&a&&"TA",t&&f&&"TF",a&&f&&"AF",e&&f&&"EF",e&&a&&"EA",e&&t&&"ET"].filter(Boolean);
@@ -5491,7 +5559,7 @@ function eff(i,c,t,receipt){const me=G.p[i],o=G.p[1-i],hero=x=>x=="foe"?o:me;
   break
  }
  case"sag":draw(i);draw(i);break;
- case"pro":{const ix=me.deck.findIndex(x=>x.land);if(ix>=0){const cd=me.deck.splice(ix,1)[0];if(!i&&me.hand.length<8)firstEnergy215(me,cd);receiveCard(i,cd)}break}}}
+ case"pro":{const u=!i&&G.union,ix=me.deck.findIndex(x=>x.land&&(!u||x.el===u.b));if(u)u.got=true;if(ix>=0){const cd=me.deck.splice(ix,1)[0];if(!i&&me.hand.length<8)firstEnergy215(me,cd);receiveCard(i,cd)}break}}}
 const DGK={feu:"dgf",eau:"dge",terre:"dgt",air:"dga"};
 const MST={mrl:[1,5],drg:[7,7],pes:[1,1],pel:[1,1],ele:[3,3],col:[5,5],esp:[3,3]},ESPN={bois:"Esprit de la forêt",feu:"Esprit du feu",eau:"Esprit de l’eau",terre:"Esprit de la terre",air:"Esprit de l’air"};
 const TYP={feu:{d:"de feu",els:["feu"],cf:"etn",em:"💥",cl:"Colosse de flammes",tp:"Tempête de feu"},eau:{d:"d’eau",els:["eau"],cf:"res",em:"🌊",cl:"Colosse des abysses",tp:"Tempête des eaux"},terre:{d:"de terre",els:["terre"],cf:"rac",em:"🗿",cl:"Colosse de granit",tp:"Tempête de terre"},air:{d:"d’air",els:["air"],cf:"raf",em:"🌀",cl:"Colosse des vents",tp:"Tempête des vents"},
@@ -5756,7 +5824,7 @@ function act(v,a){
    ()=>i+1<cards.length?reveal(i+1):after());
   reveal(0);return
  }
- if(H.fkq||fusionActive()||(!fusionState().told&&fusionExtras().length))rwShow(c,()=>{},undefined,after);else rwShow(c,after);return}
+ if(H.fkq||fusionActive())rwShow(c,()=>{},undefined,after);else rwShow(c,after);return}
  if(v=="pkm"||v=="pkp"){const e=a.dataset.e,sm=Object.values(PK.al).reduce((x,y)=>x+y,0);if(v=="pkm"&&(PK.al[e]||0)>0)PK.al[e]--;else if(v=="pkp"&&(PK.al[e]||0)<PK.F[e]&&sm<PK.n)PK.al[e]=(PK.al[e]||0)+1;pickR();return}
  if(v=="lg"){if(G){G.lgo=!G.lgo;lgR()}return}
  if(v=="pkno"){PK=null;$("ov").style.display="none";return}
@@ -5813,7 +5881,9 @@ else if(v=="cfam"){H.fam=a.dataset.k;homeR()}
  if(G.tcur.startsWith("look")){
  if(v==="tuok"&&(G.readPage||0)+1<G.pageCount){G.readPage=(G.readPage||0)+1;tut();return}
  localWrite("lessons",{...localRead("lessons"),[G.tcur]:1});G.readPage=0}
+ if(G.tcur==="unionDone"){unionFree();delete G.union;r();return}
  G.tt[G.tcur]=1;tut()}}
+ else if(v=="unionGo"){const next=unionNext;unionNext=null;next?.()}
  else if(v=="tnext")tutIntro(+a.dataset.n);
  else if(v=="lvq"){const n=+a.dataset.n;try{gameStore.setItem("ellv",["","deb","not","exp"][n])}catch(e){}lvlQ(n)}
  else if(v=="mini"){if(SV.ord[0])startIntro(SV.ord[0],true);else startMini()}
@@ -5910,8 +5980,7 @@ else if(v=="cfam"){H.fam=a.dataset.k;homeR()}
   const fork=H.fkq;H.fkq=null;
   
   showHome("map");
-  if(fork&&!firstFork(fork))fork0();
-  else if(!G?.map?.region)fusionTip()
+  if(fork&&!firstFork(fork))fork0()
  }
  else if(v=="fk3"){
  const e=SV.ord.at(-1);H.powerPath=e;localWrite("power-"+e,true);

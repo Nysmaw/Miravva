@@ -1,7 +1,13 @@
 # Miravva — Mises à jour en attente
 
-- [ ] Eau — « Littoral de Port-Écume » et « Pays de l’Eau » sur les quatre étapes avant le village, pour les choix 2 à 4.
+- [ ] Eau — « Littoral de Port-Écume » et « Pays de l’Eau » sur les quatre étapes avant le village pour les choix 2 à 4. La mini-map montre le phare, le pont et le moulin puis le village à l’arrivée.
 - [ ] Quêtes — récompense au retour de la denrée, à décider avec Pierre.
+
+## Alpha 0.5.45 · Build 310
+
+- [x] Deck de fusion — il apparaît dans « Mes decks » et « Modèles » au lancement du premier duel du troisième village, sans message.
+- [x] Premier duel de fusion — une seule énergie et aucun Prospecteur au départ. Au tour 2, le Prospecteur, puis l’autre énergie sont obligatoires. La fusion s’anime après la réplique du Prospecteur, puis une bulle explique le terrain.
+- [x] Villages de fusion — texte d’accueil réduit à « Bienvenue au village… » et bouton « Entrer dans le village ».
 
 ## Alpha 0.5.44 · Build 309
 
