@@ -712,6 +712,21 @@ body:has(#pv[style*="block"],#ov[style*="flex"],#home[style*="flex"]) .tip203{di
 .eau .withApproach .mist209{height:calc(100% + var(--coast) + 40dvh)}
 .eau .withApproach .scene209{filter:none}
 .eau .approachRoad{top:84.375%;background:url(art/approche-port-ecume.webp) center/100% 100% no-repeat}
+/* La côte de Port-Écume, uniquement pendant les quatre duels d’approche. */
+#scroll209[data-coast]{touch-action:none;overflow:hidden;overflow-anchor:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:grab}
+#scroll209[data-coast] .hero209{width:7.3%;z-index:2;animation:none;transform-origin:50% 100%;will-change:top,left;transition:none}
+#scroll209[data-coast] #goal209{width:clamp(36px,11%,70px);z-index:3}
+#scroll209[data-coast] #goal209 span{top:0;transform:translate(-50%,-80%);pointer-events:none}
+#scroll209[data-coast] .paper209{margin-bottom:calc(var(--coast) + min(33dvh,165px) + env(safe-area-inset-bottom,0px))}
+#scroll209[data-coast] .paper209:after{height:calc(min(33dvh,165px) + env(safe-area-inset-bottom,0px))}
+#scroll209[data-coast] .won209{z-index:1}
+.coastPad{position:fixed;width:96px;height:96px;box-sizing:border-box;border:2px solid #e6b771;border-radius:50%;background:radial-gradient(#38231440,#24180e80);box-shadow:0 0 0 2px #56351899,inset 0 0 0 4px #fff3cc33,0 3px 12px #25160a55;pointer-events:none;z-index:6;transform:translate(-50%,-50%);display:grid;place-items:center}
+.coastPad[hidden]{display:none}
+.coastPad:before,.coastPad:after{content:"";position:absolute;top:8px;width:9px;height:9px;border:solid #fff1c8;border-width:2px 2px 0 0;transform:rotate(-45deg)}
+.coastPad:after{top:auto;bottom:8px;transform:rotate(135deg)}
+.coastPad i{width:33px;height:33px;border-radius:50%;border:2px solid #794621;background:radial-gradient(circle at 38% 30%,#fff5ce,#e7bd77 67%,#865123);box-shadow:0 2px 6px #24170c77,0 0 0 1px #ffdf97}
+.coastGuide{position:absolute;bottom:calc(94px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);padding:7px 13px;border:1px solid #dfb871;border-radius:20px;white-space:nowrap;pointer-events:none;font:14px Georgia,serif;color:#fff4d0;background:#372118ed;z-index:3}
+@media(max-height:490px){.coastGuide{display:none}}
 .terre .approachRoad{--fork-x:100%}
 .air .approachRoad{background:url(art/montee-brisevent.webp) center/100% 100% no-repeat}
 .paper209.past262{margin-top:0;border-top:4px solid #ae773a}
@@ -1435,7 +1450,7 @@ html.duel256 body::before{background:#693b20 var(--avva-paper) center/100% 100% 
   <div id="actions204">
    <button id="play204">Jouer</button>
    <button id="account204">Retrouver ma progression</button>
-   <small id="gameVersion">Alpha 0.5.32 · Build 297</small>
+   <small id="gameVersion">Alpha 0.5.33 · Build 298</small>
   </div>
  </div>
 </dialog>
@@ -2996,6 +3011,117 @@ function encounter209(e,i){
  const name=isBoss(i)?BN[x][bossK(i)]:c.mo?moName(id.split(":")[1],x):c.name;
  return {name,art:!isBoss(i)&&ART[slug(name)]}
 }
+// Pieds du voyageur dans le repère 512 × 1024 de la côte, du sud au nord.
+const coastPath=[[268,1013],[262,989],[247,969],[223,954],[169,933],[144,919],[133,903],[138,886],[166,857],[174,840],[171,824],[159,802],[164,786],[194,756],[202,738],[196,721],[180,703],[176,689],[184,673],[211,649],[221,638],[247,611],[262,572],[268,549],[260,515],[260,492],[268,470],[282,449],[320,405],[332,381],[337,351]];
+function coastPoint(y){
+ const j=coastPath.findIndex(p=>p[1]<=y);
+ if(j<=0)return j===0?coastPath[0]:coastPath.at(-1);
+ const [x0,y0]=coastPath[j-1],[x1,y1]=coastPath[j];
+ return [x0+(x1-x0)*(y-y0)/(y1-y0),y]
+}
+function coastLimit(step){return step<0?coastPath[0][1]:approachRoutes.eau.steps[step][1]*10.24+91}
+let coastMemory=null,coastHint=true;
+function mountCoast(panel,pin){
+ if(panel.coastFocus)return panel.coastFocus();
+ const root=panel.parentNode,road=panel.querySelector(".approachRoad"),hero=panel.querySelector(".hero209");
+ if(!road||!hero)return;
+ const step=Number(panel.dataset.coast),end=coastLimit(step),start=coastLimit(-1);
+ const key=SV.ord.join("/")+"-"+step+"-"+SV.avatar+"-"+(SV.ms||0);
+ let y=coastMemory?.key===key?coastMemory.y:coastLimit(step-1);
+ let pointer=null,axis=0,speed=0,target=null,raf=0,last=0,stride=0,face=1;
+ const pad=document.createElement("div"),hint=document.createElement("div");
+ pad.className="coastPad";pad.hidden=true;pad.setAttribute("aria-hidden","true");pad.innerHTML="<i></i>";
+ hint.className="coastGuide";hint.textContent="Maintiens et glisse ↑ ↓ pour marcher";
+ root.append(pad);
+ if(coastHint&&!root.querySelector(".abub"))root.append(hint);
+ const blocked=()=>!panel.isConnected||!panel.clientHeight||document.hidden||!!document.querySelector("dialog[open]")||!!root.querySelector(".abub")||$("ov")?.style.display==="flex";
+ const clip=(v,a,b)=>Math.max(a,Math.min(b,v));
+ function draw(moving=false){
+  const [x]=coastPoint(y),bounce=moving&&!DVOFF?Math.abs(Math.sin(stride))*2:0;
+  hero.style.left=x/5.12+"%";
+  hero.style.top=(approachRoutes.eau.top+y/15.36)+"%";
+  hero.style.transform="translate(-50%,-100%) translateY(-"+bounce+"px) scaleX("+face+")";
+  const height=panel.clientHeight,foot=road.getBoundingClientRect().top-panel.getBoundingClientRect().top+y*road.offsetHeight/1024;
+  const anchor=height*.61;
+  panel.scrollTop+=foot-anchor;
+ }
+ function clearPad(){pointer=null;axis=0;pad.hidden=true}
+ function stop(){
+  clearPad();target=null;speed=0;last=0;cancelAnimationFrame(raf);raf=0;
+  if(panel.isConnected)draw()
+ }
+ function tick(t){
+  raf=0;
+  if(blocked()){stop();return}
+  const dt=last?Math.min(.045,(t-last)/1000):.016;last=t;
+  const demand=target===null?axis:Math.sign(y-target)*.82;
+  const direction=coastPoint(y-3)[0]-coastPoint(y+3)[0];
+  const wanted=demand*94/Math.hypot(1,direction/6);
+  speed+= (wanted-speed)*(1-Math.exp(-dt*(demand?13:24)));
+  if(!demand&&Math.abs(speed)<1)speed=0;
+  const before=y;
+  y=clip(y-speed*dt,end,start);
+  if(target!==null&&(before-target)*(y-target)<=0){y=target;target=null;speed=0}
+  if(y!==before){
+   stride+=Math.abs(y-before)*.26;
+   if(Math.abs(direction)>.4)face=direction*(before-y)>0?1:-1;
+   coastMemory={key,y}
+  }
+  draw(speed!==0);
+  if(y===end&&(before>end||demand>0)){
+   stop();
+   if(!root.querySelector('[data-a="resume"]'))pin.click();
+   return
+  }
+  if(y===start&&speed<0)speed=0;
+  if(speed||target!==null||(axis&&!(y===start&&axis<0)))raf=requestAnimationFrame(tick);
+  else last=0
+ }
+ function run(){hint.remove();coastHint=false;if(!raf)raf=requestAnimationFrame(tick)}
+ panel.coastFocus=stop;
+ panel.coastWalk=()=>{if(blocked())return;stop();if(y<=end)return pin.click();target=end;run()};
+ panel.addEventListener("pointerdown",e=>{
+  if(blocked()||pointer||!e.isPrimary||e.button!==0||e.target.closest("button,[data-a]"))return;
+  stop();panel.setPointerCapture(e.pointerId);
+  pointer={id:e.pointerId,x:e.clientX,y:e.clientY,drag:false};
+  pad.style.left=clip(e.clientX,50,innerWidth-50)+"px";pad.style.top=clip(e.clientY,50,innerHeight-50)+"px";
+  pad.firstElementChild.style.transform="none";pad.hidden=false;
+ });
+ panel.addEventListener("pointermove",e=>{
+  if(e.pointerId!==pointer?.id)return;
+  const dx=e.clientX-pointer.x,dy=e.clientY-pointer.y,len=Math.hypot(dx,dy);
+  if(len>6)pointer.drag=true;
+  const k=31/Math.max(46,len);
+  pad.firstElementChild.style.transform="translate("+dx*k+"px,"+dy*k+"px)";
+  axis=-Math.sign(dy)*clip((Math.abs(dy)-6)/42,0,1);
+  if(pointer.drag)run()
+ });
+ panel.addEventListener("pointerup",e=>{
+  if(e.pointerId!==pointer?.id)return;
+  const tap=!pointer.drag;clearPad();
+  if(tap){
+   const b=road.getBoundingClientRect(),ty=(e.clientY-b.top)*1024/b.height;
+   if(ty>=end-50&&ty<=start&&Math.abs((e.clientX-b.left)*512/b.width-coastPoint(ty)[0])<40){
+    target=clip(ty,end,start);run()
+   }
+  }
+ });
+ for(const type of ["pointercancel","lostpointercapture"])panel.addEventListener(type,e=>{if(pointer?.id===e.pointerId)stop()});
+ const events=new AbortController(),opts={signal:events.signal};
+ window.addEventListener("blur",stop,opts);
+ window.addEventListener("resize",stop,opts);
+ document.addEventListener("visibilitychange",stop,opts);
+ window.addEventListener("keydown",e=>{
+  if(!["ArrowUp","ArrowDown"].includes(e.key)||blocked()||pointer||e.altKey||e.ctrlKey||e.metaKey||e.target.closest("input,textarea,select,[contenteditable]"))return;
+  e.preventDefault();target=null;axis=e.key==="ArrowUp"?1:-1;run()
+ },opts);
+ window.addEventListener("keyup",e=>{if(!pointer&&["ArrowUp","ArrowDown"].includes(e.key))axis=0},opts);
+ const observer=new MutationObserver(()=>{
+  if(!panel.isConnected){events.abort();observer.disconnect();cancelAnimationFrame(raf)}
+ });
+ observer.observe(document.body,{childList:true,subtree:true});
+ draw()
+}
 function focus209(smooth=false){
  const panel=$("scroll209"),pin=$("goal209");
  if(panel?.parentNode.classList.contains("firstPaths")){
@@ -3003,6 +3129,7 @@ function focus209(smooth=false){
   return
  }
  if(!panel||!pin||panel.parentNode.classList.contains("arrival213"))return;
+ if(panel.hasAttribute("data-coast"))return mountCoast(panel,pin);
  const y=pin.parentNode.offsetTop+pin.offsetTop-panel.clientHeight*(pin.dataset.a==="mvil" ? (panel.parentNode.classList.contains("air") ? .39 : .43) : pin.dataset.a==="mvil2" ? .31 : .38);
  if(smooth&&!DVOFF)panel.scrollTo({top:y,behavior:"smooth"});else panel.scrollTop=y
 }
@@ -3092,6 +3219,7 @@ function atlas209(e,d,dialog){
  const fog=upper&&!done&&d<17?goal[1]-6:arrival?goal[1]-6:d>=8?0:goal[1]-(village?4:5);
  const offset=first?"margin-top:0":upper?"margin-bottom:0;margin-top:calc(38dvh - var(--w)*"+(fog*.03)+")":arrival?"":"margin-top:calc(38dvh - var(--w)*"+(fog*.03)+")";
  const approaching=later&&d<4;
+ const coastAttr=e==="eau"&&approaching?" data-coast='"+d+"'":"";
  const villageName=approaching?"":"<div class='place209' style='top:"+(e==="terre"?92:96)+"%'>"+VIL[e]+"</div>";
  const where=upper?"<div class='place209' style='top:96%'>Chapitre 3</div>":villageName;
  const scene="<div class='scene209'>"+(air?airVillage211():"")+"</div>";
@@ -3105,7 +3233,7 @@ function atlas209(e,d,dialog){
   (d===10&&forkOk(e)?"<button data-a='npick'>Carrefour</button>":"");
  const nav="<div class='tools209'>"+mapTools221(e)+"</div>";
  setTimeout(()=>focus209(),0);
- return "<div id='adv' class='atlas209 "+e+(first?" firstPaths":"")+(arrival?" arrival213":"")+"' style='"+paint209(e)+"'><div id='scroll209'><div class='paper209"+(later&&!upper?" withApproach":"")+"' style='"+offset+"'>"+
+ return "<div id='adv' class='atlas209 "+e+(first?" firstPaths":"")+(arrival?" arrival213":"")+"' style='"+paint209(e)+"'><div id='scroll209'"+coastAttr+"><div class='paper209"+(later&&!upper?" withApproach":"")+"' style='"+offset+"'>"+
  (upper?scene:landscape+extension)+"<div class='mist209' style='bottom:"+(100-fog)+"%'></div>"+
  "<div class='breeze209'></div>"+(village?"<button class='enter209' data-a='mvil' aria-label='Entrer à "+VIL[e]+"'></button>":"")+where+pins+
  "<img class='hero209' src='"+walker212()+"' alt='' style='"+pos(hero)+"'>"+

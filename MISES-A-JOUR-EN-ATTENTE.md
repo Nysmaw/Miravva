@@ -2,6 +2,10 @@
 
 - [ ] Quêtes — récompense au retour de la denrée, à décider avec Pierre.
 
+## Alpha 0.5.33 · Build 298
+
+- [x] Port-Écume — joystick flottant sur le sentier des quatre combats avant le village, quand l’Eau est choisie en deuxième, troisième ou quatrième position. Maintenir et glisser vers le haut ou le bas pour marcher, ou toucher le sentier. Les flèches du clavier fonctionnent aussi.
+
 ## Alpha 0.5.32 · Build 297
 
 - [x] Premier carrefour — le narrateur présente les deux chemins dans une bulle repliable, sans masquer le paysage. Les panneaux et le marqueur disparaissent au premier choix, quel que soit l’élément de départ.
