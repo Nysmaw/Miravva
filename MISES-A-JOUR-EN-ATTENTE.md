@@ -1,5 +1,6 @@
 # Miravva — Mises à jour en attente
 
+- [ ] Éruption — illustration A, volcan et forteresse.
 - [ ] Quêtes — récompense au retour de la denrée, à décider avec Pierre.
 
 ## Alpha 0.5.13 · Build 278
