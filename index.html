@@ -2763,18 +2763,19 @@ const villageLessons={
 };
 // Quêtes des villages. Chaque villageois attend une denrée d'un autre village.
 // Les indices restent sans explication : ne jamais dire au joueur pourquoi les routes sont vides.
+// {x|y} : accord selon le personnage choisi, aventurier ou aventurière.
 // SV.q[e] : 0 inconnue, 1 promise, 2 denrée en poche, 3 rapportée.
 const QUESTS={
  feu:{
   place:"la forge",who:"Le forgeron",to:"au forgeron",gift:"Donné par le forgeron",
   from:"air",item:"Du blé",icon:"ble",
-  note:"« Brisevent, c’est loin, maintenant. »",
-  ask:["« Du blé ? Non, plus depuis longtemps. Brisevent, c’est loin, maintenant. »","Il regarde la porte du village. Elle est fermée.","« Tu irais, toi ? … »"],
-  crystal:["Il te tend un vieux cristal terne.","« Prends ça. On ne sait jamais. »"],
-  give:["« Une ancre ? Pour Port-Écume ? »","Il en décroche une du mur. Sa forme reste dessinée dans la poussière.","« Elle est prête depuis l’automne. »"],
-  back:["Il regarde le blé, puis toi, puis la route derrière toi.","« … Tu as croisé quelqu’un ? »"],
-  wait:["Il lève la tête au bruit de tes pas, puis se remet à l’ouvrage.","« Ah. C’est toi. »"],
-  done:["Un pain refroidit au bord de la forge.","« Sers-toi. J’en ai fait deux. »"]
+  note:"« Même les livraisons de blé mettent du temps à arriver. »",
+  ask:["« Salut {l’ami|l’amie} ! Tu voyages ? Par les temps qui courent, tu es bien {courageux|courageuse}… »","« Même les livraisons de blé mettent du temps à arriver. Si tu passes par les moulins, rapporte-nous-en. »"],
+  crystal:["« Tiens, prends ce petit cristal avec toi, il te sera utile dehors. »"],
+  give:["« Une ancre pour Port-Écume ? J’en ai une toute prête. Quelqu’un devait venir la chercher, mais personne n’est passé… »"],
+  back:["« Te revoilà, {l’ami|l’amie} ! Et avec le blé ! Tu n’as pas eu d’ennuis en route, au moins ? »"],
+  wait:["« Toujours sur les routes, {l’ami|l’amie} ? Fais bien attention à toi. »"],
+  done:["« Sers-toi, {l’ami|l’amie}, le pain est encore chaud ! »"]
  },
  air:{
   place:"le grand moulin",who:"La meunière",to:"à la meunière",gift:"Donné par la meunière",
@@ -2835,7 +2836,7 @@ function questNext(e){
  return SV.q[e]?null:{kind:"ask",quest:e}
 }
 function questLines(lines){
- return lines.map(t=>"<p"+(t[0]==="«"?"":" class='stage277'")+">"+t.replace(/« | (?=[»?!])/g,x=>x.replace(" ","\u00a0")).replace(/-(?=(le|moi)\b)/g,"\u2011")+"</p>").join("")
+ return lines.map(t=>"<p"+(t[0]==="«"?"":" class='stage277'")+">"+t.replace(/{(.*?)\|(.*?)}/g,SV.avatar==="f"?"$2":"$1").replace(/« | (?=[»?!])/g,x=>x.replace(" ","\u00a0")).replace(/-(?=(le|moi)\b)/g,"\u2011")+"</p>").join("")
 }
 function townView(e){
  return "<div class='town209"+(e==="air"?" airTown":e==="eau"?" port46":e==="feu"?" braise89":"")+"' style='"+paint209(e)+"'>"+(e==="air"?airVillage211():"")+"</div>"
