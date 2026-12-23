@@ -2,6 +2,10 @@
 
 - [ ] Quêtes — récompense au retour de la denrée, à décider avec Pierre.
 
+## Alpha 0.5.22 · Build 287
+
+- [x] Source de vie — sur la petite carte, « soin de 2 PV au héros » devient « +2 PV au héros ». Effet inchangé.
+
 ## Alpha 0.5.21 · Build 286
 
 - [x] Petit esprit neutre — texte court « Pioche 1 carte » sur la petite carte (main, decks, Bibliothèque). La fiche en grand garde l’explication complète.
