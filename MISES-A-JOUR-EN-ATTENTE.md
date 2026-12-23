@@ -1,6 +1,7 @@
 # Miravva — Mises à jour en attente
 
 - [ ] Souffle d’inspiration — illustration L sans drapeau, Brisevent surgit des pages du grimoire.
+- [ ] Gel profond — illustration F, trois petits élémentaires figés sous une aurore boréale.
 
 ## Alpha 0.5.11 · Build 276
 
