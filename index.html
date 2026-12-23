@@ -612,8 +612,8 @@ body:has(#ov[style*="flex"] .zc) #tu{visibility:hidden}
 .mirBack::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1px #743819}
 .mirBack{box-sizing:border-box;border:2px solid #000;background:#743819}
 .c.cbk.bka .mirBack{border-radius:inherit}
-#rwb .mirBack{border-width:clamp(2px,2cqw,5px)}
-.handBack .mirBack,#rwd .mirBack,.pile .stk .mirBack{border-width:1px}
+#rw .mirBack{border-width:0!important}
+.handBack .mirBack,.pile .stk .mirBack{border-width:1px}
 #rwb .mirBack{display:block;width:100%;height:100%}
 #rwb{animation:rwArrive .48s cubic-bezier(.15,.8,.25,1) both}
 #rwk{visibility:hidden}
@@ -1210,13 +1210,15 @@ html:not(.dvoff) #eh.hit .face210{animation:recoil210 .48s ease-out}
 :is(.c,.zc) .full213 .note213{bottom:22cqw}
 
 #tu .focus-ga .atk213,#tu .focus-gh .hp213,#tu .focus-cost .mana213{outline:3px solid #ffdc65}
-/* Le recto et le dos suivent le contexte, y compris pendant une animation. */
+/* Le cadre de combat est réservé aux rectos et aux tranches des terrains. */
 :root{--card-rim:#000}
 :root.duel256{--card-rim:#fff}
 #home,#rw{--card-rim:#000}
 .c:not(.cbk):not(:has(> .c)),.zc,:is(#ov,#pv,#tu,#rwk) .zc:is(.zen,.paper219,.pel213),
-.mirBack,.lstack .edg{border-color:var(--card-rim)!important}
-.pile.dkb .stk .mirBack{border-width:2px;box-shadow:1px 1px 0 #231c16,2px 2px 0 #cbbda7,3px 3px 0 #211c17}
+.lstack .edg{border-color:var(--card-rim)!important}
+/* MIR et les fusions ont déjà leur propre cadre dans l’illustration. */
+:root.duel256 .mirBack{border-width:0!important}
+.pile.dkb .stk .mirBack{border-width:2px;box-shadow:1px 1px 0 #231c16,2px 2px 0 #916138,3px 3px 0 #211c17}
 .pile.dkb .stk{filter:drop-shadow(0 2px 2px #0008)}
 .handBack .mirBack::after,#rwd .mirBack::after{display:none}
 /* Assombrir le contenu des cartes indisponibles sans atténuer leur bord. */
