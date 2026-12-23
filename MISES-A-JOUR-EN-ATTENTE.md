@@ -2,6 +2,10 @@
 
 - [ ] Quêtes — récompense au retour de la denrée, à décider avec Pierre.
 
+## Alpha 0.5.13 · Build 278
+
+- [x] Dos des fusions — chaque fusion retrouve son dos en dégradé avec son symbole, dans la Bibliothèque et pour la pioche d’un deck à deux éléments. Les autres cartes gardent le dos MIR Bronze ancien.
+
 ## Alpha 0.5.12 · Build 277
 
 - [x] Cristal d’appel — donné par un villageois du premier village (forge, grand moulin, mine ou port), plus d’achat au marché.
