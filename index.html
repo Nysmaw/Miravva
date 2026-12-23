@@ -1447,7 +1447,7 @@ html.duel256 body::before{background:#693b20 var(--avva-paper) center/100% 100% 
   <div id="actions204">
    <button id="play204">Jouer</button>
    <button id="account204">Retrouver ma progression</button>
-   <small id="gameVersion">Alpha 0.5.36 · Build 301</small>
+   <small id="gameVersion">Alpha 0.5.37 · Build 302</small>
   </div>
  </div>
 </dialog>
@@ -3099,7 +3099,14 @@ function coastCloth(s,dt){
   s.cloth+=h*s.clothSpeed
  }
 }
-function coastFigure(c,img,s){
+// Découpes du buste, sans les bras, que le code redessine. Vues : dos, face, trois quarts dos, trois quarts face.
+const girlBust=[
+ [[82,36],[81,48],[84,54],[88,69],[60,69],[62,50],[62,44]],
+ [[83,36],[82,48],[83,54],[87,69],[59,69],[62,54],[63,44]],
+ [[80,36],[79,48],[81,54],[84,69],[60,69],[62,50],[62,44]],
+ [[81,36],[80,48],[82,54],[84,69],[61,69],[64,52],[64,44]]
+];
+function coastFigure(c,img,s,girl=false){
  const {sin,cos,hypot,PI,atan2,sqrt,min,max,abs}=Math, tau=2*PI;
  const {r,p,w,front,turn}=s,f=front?1:-1;
  const U=turn/hypot(turn,1),V=1/hypot(turn,1),side=abs(U)>.47-.12*s.j;
@@ -3169,7 +3176,7 @@ function coastFigure(c,img,s){
    ankle[1]+=fold*.38
   }
   const draw=()=>{
-   const upper=()=>piece(74,64,15,25,H,K,15,'#774826',a);
+   const upper=()=>piece(74,girl?69:64,15,girl?20:25,H,K,15,'#774826',a);
    const lower=()=>piece(75,86,13,28,K,ankle,12.4,'#653817',a);
    const boot=()=>{
     c.save();c.translate(...ankle);
@@ -3217,7 +3224,7 @@ function coastFigure(c,img,s){
    sleeve(shoulder,elbow,4.7,['#443113','#837138','#a99952','#574829'],true);
    sleeve(elbow,hand,3.35,['#895130','#f1c38c','#ad7445'],false);
    oval(hand[0],hand[1],4,5,'#69371c',true);oval(hand[0]-1.15,hand[1]-1,1.8,2.1,'#a46b36');
-   c.drawImage(img,212,57,9,12,hand[0]-4,hand[1]-5,8,10);
+   c.drawImage(img,girl?214:212,57,9,12,hand[0]-4,hand[1]-5,8,10);
   }})
  }
  for(const arm of arms)if(!arm.near)arm.paint();
@@ -3232,7 +3239,10 @@ function coastFigure(c,img,s){
  if(k>=4)c.scale(-1,1);
  const id=k>=4?k-2:k;
  c.scale(1-.24*(1-peak),1-jog*V*(.085));c.translate(-72,-62);
- c.save();c.beginPath();c.moveTo(23,0);c.lineTo(100,0);c.lineTo(100,32);c.lineTo(85,33);c.lineTo(83,65);c.lineTo(61,65);c.lineTo(60,40);c.lineTo(53-2*jog,42);c.lineTo(49-9*jog,66-10*jog);c.lineTo(12,69-9*jog);c.closePath();c.clip();
+ c.save();c.beginPath();c.moveTo(23,0);c.lineTo(100,0);c.lineTo(100,32);
+ if(girl){for(const [x,y] of girlBust[id])c.lineTo(x,y);c.lineTo(53,44);c.lineTo(47,50);c.lineTo(44,69);c.lineTo(12,69)}
+ else{c.lineTo(85,33);c.lineTo(83,65);c.lineTo(61,65);c.lineTo(60,40);c.lineTo(53-2*jog,42);c.lineTo(49-9*jog,66-10*jog);c.lineTo(12,69-9*jog);}
+ c.closePath();c.clip();
  c.save();c.beginPath();c.rect(53,0,75,70);c.clip();c.drawImage(img,id*128,0,128,70,0,0,128,70);c.restore();
  if(k===facing){
  c.save();c.beginPath();c.rect(0,0,53.35,70);c.clip();
@@ -3247,7 +3257,7 @@ function coastFigure(c,img,s){
 }
 
 function coastAnimator(hero){
- if(SV.avatar==="f")return null;
+ const girl=SV.avatar==="f";
  const sprite=document.createElement("canvas"),sheet=new Image(),s=coastPose();
  sprite.width=sprite.height=160;
  const c=sprite.getContext("2d");
@@ -3263,13 +3273,13 @@ function coastAnimator(hero){
   sprite.dataset.view=s.front?"front":"back";
   if(!show)return;
   c.setTransform(1,0,0,1,16,16);c.clearRect(-16,-16,160,160);
-  coastFigure(c,sheet,s)
+  coastFigure(c,sheet,s,girl)
  }
  sheet.onload=()=>{
   if(!hero.isConnected||sheet.naturalWidth!==512||sheet.naturalHeight!==128)return;
   ready=true;hero.after(sprite);paint()
  };
- sheet.src="art/foulee.webp";
+ sheet.src=girl?"art/foulee-fille.webp":"art/foulee.webp";
  return (distance,rate,dy=0,slope=0,dt=0,dx=0,release=false)=>{
   if(!dt||DVOFF||!release)s.stopTime=0;
   if(release&&dt&&!DVOFF&&!s.stopTime&&s.j>.55){

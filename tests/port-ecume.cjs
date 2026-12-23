@@ -78,6 +78,9 @@ for(let i=0;i<240;i++){
 assert(contacts>100);assert(poses.size>120);
 assert.equal(state.front,false);coastStep(state,.4,20,.4,0,.02,0);assert.equal(state.front,true);
 coastStep(state,0,0,0,0,.02,0);assert.equal(state.front,true);
-SV.avatar="f";assert.equal(coastAnimator({}),null);
-console.log("OK · Appuis continus vérifiés",contacts,"positions. Demi-tour, arrêt et second avatar.")
+const sheets=[];Image=class{set src(v){sheets.push(v)}};
+document.createElement=()=>({dataset:{},style:{},setAttribute:noop,getContext:()=>({})});
+for(const avatar of ["m","f"]){SV.avatar=avatar;assert.equal(typeof coastAnimator({style:{}}),"function")}
+assert.equal(sheets.join(),"art/foulee.webp,art/foulee-fille.webp");
+console.log("OK · Appuis continus vérifiés",contacts,"positions. Demi-tour, arrêt et les deux voyageurs.")
 `)
