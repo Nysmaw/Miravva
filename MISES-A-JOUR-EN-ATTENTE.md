@@ -2,6 +2,13 @@
 
 - [ ] Quêtes — récompense au retour de la denrée, à décider avec Pierre.
 
+## Alpha 0.5.18 · Build 283
+
+- [x] Parchemin d’Avva — déplacement des quêtes de la Bibliothèque vers la mini-carte, compteur des livraisons en cours et accès aux villages.
+- [x] Rochemine — carte C14-B, traversée de la carrière, repères du parcours et des retours.
+- [x] Initiation — main préparée, explication du Prospecteur gratuit avec coût temporaire et message de fin de leçon.
+- [x] Illustrations — Souffle d’inspiration L, Gel profond F, Brouillard brûlant B, Éruption A, Éclair I, Floraison B2 et Rempart de sable B2.
+
 ## Alpha 0.5.17 · Build 282
 
 - [x] Éboulement — 5 dégâts au lieu de 4, toujours pour 4 énergies, afin de remonter la Terre au niveau des autres éléments. Carte, leçon, message du premier boss et adversaires adaptés.

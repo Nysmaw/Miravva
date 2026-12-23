@@ -895,7 +895,7 @@ html:not(.dvoff) .atlas209:not(.air) .scene209:after{content:"";position:absolut
 .arrival213 #scroll209{overflow:hidden;overflow:clip;touch-action:none;overscroll-behavior:none}
 .arrival213 .paper209{position:absolute;bottom:calc(120px + env(safe-area-inset-bottom,0px) - var(--w)*.2);margin:0}
 .arrival213 .paper209:after{height:140px}
-#adv.air.arrival213 .paper209,#adv.feu.arrival213 .paper209{bottom:calc(min(106px,21dvh) + env(safe-area-inset-bottom,0px) - var(--w)*.03)}
+#adv.terre.arrival213 .paper209,#adv.air.arrival213 .paper209,#adv.feu.arrival213 .paper209{bottom:calc(min(106px,21dvh) + env(safe-area-inset-bottom,0px) - var(--w)*.03)}
 .arrival213 [data-a="locate209"]{display:none}
 @media(max-height:550px){
  #adv.arrival213{--w:min(100vw,57dvh)}
@@ -914,7 +914,15 @@ html:not(.dvoff) .atlas209:not(.air) .scene209:after{content:"";position:absolut
 .eau .place209{left:28%;padding:3px 8px;font-size:16px}
 .eau #goal209{width:clamp(44px,15%,84px)}
 .eau .won209{width:clamp(30px,10%,44px);height:auto;aspect-ratio:1;font-size:18px}
-.terre .scene209{--fork-x:100%}
+.terre .scene209,.town209.rochemine{background:url(art/rochemine-c14b.webp) center/100% 100% no-repeat;filter:none}
+.town209.rochemine{background-size:100% auto;background-position:center 79%}
+#adv.terre .scene209:before,html:not(.dvoff) #adv.terre .scene209:after,.terre .breeze209{display:none}
+#adv.terre #goal209 .villagePin{background:url(art/rochemine-c14b.webp) 44% 78%/360% auto no-repeat}
+.terre .hero209{width:9%}
+.terre .place209{left:25%;padding:3px 8px;font-size:16px}
+#adv.terre #goal209{width:clamp(44px,14%,78px)}
+.terre .won209{width:clamp(28px,9%,42px);height:auto;aspect-ratio:1;font-size:17px}
+.terre .enter209{top:59%;left:9%;width:74%;height:24%}
 .air .enter209{top:60%;height:30%;left:10%;width:80%}
 .town209.airTown{position:relative;overflow:hidden;background-size:100% auto;background-position:center 73%}
 .wind210{display:block;width:100%;height:auto;pointer-events:none;position:absolute;left:0;top:0}
@@ -1425,6 +1433,27 @@ html:not(.dvoff) #eh.hit .face210{animation:recoil210 .48s ease-out}
 /* L'arrondi suit celui dessiné dans l'image, pour cacher ses coins sombres. */
 :is(#home .c.cbk.bka,.spinBack)>.mirBack{border-radius:7.5% / 5%}
 :is(#home .c.cbk.bka,.spinBack)>.fusionBack{background:none}
+#avvaScroll .avvaTop{grid-column:2}
+#avvaScroll .avvaTabs{display:flex;gap:6px;margin-top:6px}
+#avvaScroll .avvaTabs button{flex:1;white-space:nowrap;padding:4px}
+#avvaScroll .avvaTabs [aria-pressed=true]{background:#4b2916;color:#ffefb9}
+#avvaScroll.journal[open]{display:flex}
+#avvaScroll.journal>:is(section,nav,footer,.keyAvva){display:none}
+#avvaScroll .avvaQuests{min-height:0;flex:1;overflow:auto;touch-action:pan-y;overscroll-behavior:contain;padding:6px 2px}
+#avvaScroll .questCard{max-width:620px;margin:0 auto 12px;text-align:left}
+#avvaScroll .questCard header{flex-wrap:wrap}
+#avvaScroll .questCard header div{min-width:120px}
+#avvaScroll .questCard small{display:block}
+#avvaScroll .questCard button{margin-top:10px}
+#shz{overflow:auto;justify-content:safe center}
+#shz>*{flex:none}
+#shz .lesson283{font:clamp(15px,2.1vh,19px)/1.35 Georgia,serif;color:#fff4d5;max-width:32em;text-align:center;margin:4px auto;text-wrap:pretty}
+@media(max-height:500px){#shz .shc{max-width:calc(190dvh - 350px);margin:4px auto}#shz .lesson283{max-width:95%}}
+.paper219 .amount252.usual283{position:relative}
+.usual283:after{content:"";position:absolute;width:115%;height:.18em;background:#f68161;transform:rotate(-42deg)}
+.paper219 .cost .amount252.free283{background:#ffda65;border-color:#fff1b1;color:#412308}
+.paper219 .cost:has(.free283){font-size:7.6cqw!important}
+:is(#ov,#pv,#tu) .zc.paper219 .cost:has(.free283)+.zn{padding-left:34cqw}
 /* Quêtes des villages */
 #ov.quest277 .lines277 p{text-wrap:balance;margin:9px 4px;font-size:17px;line-height:1.4}
 #ov.quest277 .lines277 p.stage277{font-style:italic;font-size:15px;color:#6a4522}
@@ -1486,7 +1515,7 @@ html:not(.dvoff) #eh.hit .face210{animation:recoil210 .48s ease-out}
   <div id="actions204">
    <button id="play204">Jouer</button>
    <button id="account204">Retrouver ma progression</button>
-   <small id="gameVersion">Alpha 0.5.17 · Build 282</small>
+   <small id="gameVersion">Alpha 0.5.18 · Build 283</small>
   </div>
  </div>
 </dialog>
@@ -1838,7 +1867,7 @@ function spinCard(id){
 }
 function closeZoom(){$("ov").style.display="none";$("ov").classList.remove("spin279")}
 function fixOrd(){const o=SV.ord;if(o.length<2||o.slice(0,-1).every(e=>(SV.ex[e]||0)>=9))return false;const k=o.reduce((a,e)=>(SV.ex[e]||0)>(SV.ex[a]||0)?e:a,o[0]);o.forEach(e=>{if(e!=k){SV.ex[e]=0;if(SV.adk)delete SV.adk[e]}});SV.ord=[k];if(H.me!=k)H.me=k;H.mi=null;return true}
-function wipeSV(logout=false){SV.avatar=null;if(!logout){localWrite("avatar",null);localWrite("pro215",null)}H.powerPath=null;H.fkq=null;if(!logout)LANDS.forEach(e=>localWrite("power-"+e,null));H.helpElement=null;H.helpAnswered=false;if(!logout){localWrite("helpChoice",null);localWrite("lessons",null);forgetFight()}if(G){G.over=true;endBlock(null);G=null;clearTimeout(AE);clearTimeout(AA)}unread.clear();if(!logout)saveUnread();H.sgS=0;SV.cr=0;SV.pr=0;SV.ct=0;SV.q={};H.lib=null;try{gameStore.removeItem("elq");gameStore.removeItem("elcr");gameStore.removeItem("elpr");gameStore.removeItem("elct")}catch(x){}LANDS.forEach(e=>SV.ex[e]=0);SV.ord=[];SV.fu=0;SV.sn=new Set();SV.adk={};SV.ms=0;MAPC=null;try{gameStore.removeItem("elms")}catch(e){}saveXp();saveSV();H.reset=false;M.sel=[];M.dk=null;H.me=null;H.mi=null;try{gameStore.removeItem("ellv");gameStore.removeItem("elnt")}catch(e){}SV.nt=0;}
+function wipeSV(logout=false){SV.avatar=null;if(!logout){localWrite("avatar",null);localWrite("pro215",null)}H.powerPath=null;H.fkq=null;if(!logout)LANDS.forEach(e=>localWrite("power-"+e,null));H.helpElement=null;H.helpAnswered=false;if(!logout){localWrite("helpChoice",null);localWrite("lessons",null);forgetFight()}if(G){G.over=true;endBlock(null);G=null;clearTimeout(AE);clearTimeout(AA)}unread.clear();if(!logout)saveUnread();H.sgS=0;SV.cr=0;SV.pr=0;SV.ct=0;SV.q={};try{gameStore.removeItem("elq");gameStore.removeItem("elcr");gameStore.removeItem("elpr");gameStore.removeItem("elct")}catch(x){}LANDS.forEach(e=>SV.ex[e]=0);SV.ord=[];SV.fu=0;SV.sn=new Set();SV.adk={};SV.ms=0;MAPC=null;try{gameStore.removeItem("elms")}catch(e){}saveXp();saveSV();H.reset=false;M.sel=[];M.dk=null;H.me=null;H.mi=null;try{gameStore.removeItem("ellv");gameStore.removeItem("elnt")}catch(e){}SV.nt=0;}
 function loginGate(){const rr=H.gate==1;H.gate=1;$("ovb").classList.toggle("gq",rr);$("ov").className="intro";$("ovb").innerHTML="<h2>"+tr(AC?"Mon compte":"Retrouver ma progression")+"</h2>"+(AC?"":"<p>Connecte-toi ou crée un compte pour sauvegarder ta progression.</p>")+"<div class='gpn'>"+accPanel().replace("<div class='pn'>","<div>")+"</div><p class='bt'><button class='g' data-a='back204'>"+tr("Retour à l’accueil")+"</button></p>";if(H.busy)$("ovb").querySelectorAll("button,input").forEach(el=>el.disabled=true);$("ov").style.display="flex"}
 async function loadProfile(){
  const owner=AC.id;
@@ -2734,7 +2763,7 @@ function myShelf(){
  return "<div class='shelf'>"+books.join("")+"<button class='blankBook' data-a='dtab' data-t='new'><span>"+(resume?"↗":"+")+"</span><b>"+(resume?"Reprendre":"Créer un deck")+"</b><small>"+(resume?"Continuer la modification":"Choisir mes éléments")+"</small></button></div><button class='textLink' data-a='dtab' data-t='base'>Ou partir d’un modèle ›</button>"
 }
 
-function homeR(){if(H.tab==="play")H.tab="map";const paper=["cards","set","decks"].includes(H.tab);$("home").classList.toggle("folio",paper);$("hh").innerHTML=paper?bookHeader():lvCard();$("hb").innerHTML=H.tab=="cards"?libraryNav()+(H.lib==="quests"?questsTab():cardsTab()):H.tab=="map"?mapTab():H.tab=="set"?setTab():H.tab=="decks"?decksTab():mapTab();$("tabs").innerHTML=TABS.filter(([k])=>k=="map"||k=="set"||(k=="cards"&&cdOk())||(k=="decks"&&cdOk())).map(([k,i,n])=>"<button data-a='tab' data-t='"+k+"' class='"+(H.tab==k?"on":"")+"'><span>"+i+"</span>"+tr(n)+"</button>").join("");if(testMode&&H.tab!=="set")$("hh").insertAdjacentHTML("beforeend",testExit());else if(H.tab==="set")showOwnerTool()}
+function homeR(){if(H.tab==="play")H.tab="map";const paper=["cards","set","decks"].includes(H.tab);$("home").classList.toggle("folio",paper);$("hh").innerHTML=paper?bookHeader():lvCard();$("hb").innerHTML=H.tab=="cards"?cardsTab():H.tab=="map"?mapTab():H.tab=="set"?setTab():H.tab=="decks"?decksTab():mapTab();$("tabs").innerHTML=TABS.filter(([k])=>k=="map"||k=="set"||(k=="cards"&&cdOk())||(k=="decks"&&cdOk())).map(([k,i,n])=>"<button data-a='tab' data-t='"+k+"' class='"+(H.tab==k?"on":"")+"'><span>"+i+"</span>"+tr(n)+"</button>").join("");if(testMode&&H.tab!=="set")$("hh").insertAdjacentHTML("beforeend",testExit());else if(H.tab==="set")showOwnerTool()}
 function deckList(){const out=[];
  LANDS.forEach(e=>out.push({t:"base",k:e,name:tr("Deck")+" "+tr(EL[e][0]),els:[e]}));
  Object.keys(CB).forEach(k=>out.push({t:"base",k,name:tr("Deck")+" "+tr(CB[k][0]),els:k.split("+")}));
@@ -2825,10 +2854,19 @@ const briseVent=(()=>{
  return {route,walk,mill,entry,gate,prospector:pt([338,1262]),cross:pt([368,337]),exit:pt([261,394]),
   later:[mill,route[0],route[2],route[6],route[8]],returnWalk:[entry,gate,walk[2],walk[6],walk[8]]};
 })();
+// Repères de Rochemine mesurés sur une réduction de 520 × 1560 de la carte C14-B.
+const rochemine=(()=>{
+ const pt=(x,y)=>[x/5.2,y/15.6],points=list=>list.map(([x,y])=>pt(x,y));
+ const route=points([[155,793],[329,726],[185,675],[128,550],[316,519],[193,480],[56,343],[155,278],[260,218]]);
+ const walk=points([[255,820],[240,752],[265,697],[195,605],[238,545],[260,490],[106,397],[98,300],[216,277]]);
+ const mine=pt(248,1126),entry=pt(344,1480),gate=pt(265,894);
+ return {route,walk,mine,entry,gate,prospector:pt(218,818),cross:route[8],exit:walk[8],replay:pt(350,237),
+ later:[mine,route[0],route[2],route[5],route[8]],returnWalk:[entry,gate,walk[2],walk[5],walk[8]]};
+})();
 const routes209={
  feu:braise89.route,
  eau:port46.route,
- terre:[[70,72],[35,66],[68,60],[32,53],[70,47],[33,41],[69,34],[34,28],[64,22]],
+ terre:rochemine.route,
  air:briseVent.route
 };
 function airVillage211(){
@@ -2952,7 +2990,7 @@ function questLines(lines){
  return lines.map(t=>"<p"+(t[0]==="«"?"":" class='stage277'")+">"+t.replace(/{(.*?)\|(.*?)}/g,SV.avatar==="f"?"$2":"$1").replace(/« | (?=[»?!])/g,x=>x.replace(" ","\u00a0")).replace(/-(?=(le|la|moi|nous|en)\b)/g,"\u2011")+"</p>").join("")
 }
 function townView(e){
- return "<div class='town209"+(e==="air"?" airTown":e==="eau"?" port46":e==="feu"?" braise89":"")+"' style='"+paint209(e)+"'>"+(e==="air"?airVillage211():"")+"</div>"
+ return "<div class='town209"+(e==="air"?" airTown":e==="eau"?" port46":e==="feu"?" braise89":e==="terre"?" rochemine":"")+"' style='"+paint209(e)+"'>"+(e==="air"?airVillage211():"")+"</div>"
 }
 function questScene(e){
  const next=questNext(e),q=QUESTS[e];
@@ -2989,13 +3027,9 @@ function questPin(e,style){
  const next=!!questNext(e);
  return "<button class='won209 quest277"+(next?" due277":"")+"' style='"+style+"' data-a='questVisit' data-e='"+e+"' aria-label='"+esc("Retour à "+VIL[e]+(next?" · on t’attend":""))+"'>"+(next?"!":"<svg viewBox='0 0 40 40' aria-hidden='true'><path d='M6 20L20 7L34 20M10 17V33H30V17M17 33V24H23V33'/></svg>")+"</button>"
 }
-function libraryNav(){
- const n=LANDS.filter(e=>SV.q[e]===1||SV.q[e]===2).length,quests=H.lib==="quests";
- return "<div class='shelfNav'><button data-a='libTab' data-t='cards' aria-pressed='"+!quests+"' class='"+(quests?"":"on")+"'>Cartes</button><button data-a='libTab' data-t='quests' aria-pressed='"+quests+"' class='"+(quests?"on":"")+"'>Quêtes"+(n?" · "+n:"")+"</button></div>"
-}
 function questsTab(){
  const list=LANDS.filter(e=>SV.q[e]).sort((a,b)=>[0,2,1,3][SV.q[a]]-[0,2,1,3][SV.q[b]]||SV.ord.indexOf(a)-SV.ord.indexOf(b));
- if(!list.length)return "<div class='pn'><h3>Aucune quête pour l’instant</h3><small>Rends visite aux villageois que tu connais.</small></div>";
+ if(!list.length)return "<div class='questCard'><h3>Aucune quête pour l’instant</h3><small>Rends visite aux villageois que tu connais.</small></div>";
  return list.map(e=>{
   const q=QUESTS[e],n=SV.q[e],target=n===1?q.from:e;
   const step=(done,text)=>"<li class='"+(done?"ok":"")+"'><b>"+(done?"✓":"")+"</b>"+text+"</li>";
@@ -3068,29 +3102,30 @@ const approachRoutes={
 };
 function atlas209(e,d,dialog){
  const fork=d===9&&forkOk(e),locked=d>=9&&ch3Lk(e),done=d===19,upper=d>9||d===9&&!fork&&!locked;
- const cross={feu:braise89.cross,eau:[49,12.9],terre:[51,12],air:briseVent.cross}[e];
+ const cross={feu:braise89.cross,eau:[49,12.9],terre:rochemine.cross,air:briseVent.cross}[e];
  const later=SV.ord.indexOf(e)>0,approach=approachRoutes[e];
  const onApproach=([x,y])=>[x,100+y*2/3];
- const stops={air:briseVent.later,feu:braise89.later,eau:port46.later,terre:[[50,83],[70,72],[32,53],[69,34],[64,22]]};
+ const stops={air:briseVent.later,feu:braise89.later,eau:port46.later,terre:rochemine.later};
  const firstRoad=later?approach.steps.map(onApproach).concat(stops[e]):routes209[e];
- const trail=firstRoad.concat([e==="air"?briseVent.mill:e==="eau"?[73,75]:e==="feu"?braise89.forge:[54,75]],routes209[e],[cross]);
+ const trail=firstRoad.concat([e==="air"?briseVent.mill:e==="eau"?[73,75]:e==="feu"?braise89.forge:rochemine.mine],routes209[e],[cross]);
  const other=brTo(e),more=done&&forkOk(e);
- const village=crW(e)&&!SV.cr,prospector=crW(e)&&!!SV.cr,road=trail,air=e==="air",goal=e==="feu"&&village?braise89.forge:e==="feu"&&prospector?braise89.prospector:e==="eau"&&village?[59,85]:e==="eau"&&prospector?[58,70]:village?(air?briseVent.mill:[50,77]):prospector?(air?briseVent.prospector:[50,69]):upper?road[d]:fork||locked?cross:road[d];
+ const village=crW(e)&&!SV.cr,prospector=crW(e)&&!!SV.cr,road=trail,air=e==="air",goal=e==="feu"&&village?braise89.forge:e==="feu"&&prospector?braise89.prospector:e==="eau"&&village?[59,85]:e==="eau"&&prospector?[58,70]:village?(air?briseVent.mill:rochemine.mine):prospector?(air?briseVent.prospector:rochemine.prospector):upper?road[d]:fork||locked?cross:road[d];
  const pos=([x,y])=>"left:"+x+"%;top:"+y+"%";
  const lesson=villageStep(e,d);
  const quest=locked?"Atteindre le niveau 5 en "+EL[other][0]:done?(more?"Choisir un nouvel élément":other?"Poursuivre en "+EL[other][0]:"Rejouer le dernier duel"):fork?"Écouter le narrateur":lesson?"Visite "+villagePlace(e):village?"Visite "+QUESTS[e].place+" de "+VIL[e]:prospector?"Rejoins le prospecteur":encounter209(e,d).name;
- const badge=locked?"Chemin fermé":done?"Sanctuaire du dragon":fork?"Premier carrefour":lesson?"Chapitre 2":village||prospector?"Chapitre 1":"Duel "+(d+1)+(isBoss(d)?" · Boss":"");
+ const badge=locked?"Chemin fermé":done?(e==="terre"?"Sommet de Rochemine":"Sanctuaire du dragon"):fork?"Premier carrefour":lesson?"Chapitre 2":village||prospector?"Chapitre 1":"Duel "+(d+1)+(isBoss(d)?" · Boss":"");
  const attrs=locked||done&&other?"data-a='mel' data-e='"+other+"'":more?"data-a='npick'":done?"data-a='mnode' data-e='"+e+"' data-i='18'":fork?"data-a='npick'":village?"data-a='mvil'":prospector?"data-a='mvil2'":"data-a='mnode' data-e='"+e+"' data-i='"+d+"'";
  const paused=G&&!G.over;
  let pins="",earlier="";
  for(let i=0;i<d;i++){
   const label=villageStep(e,i)?"Retour à "+villagePlace(e):"Rejouer le duel "+(i+1)+" · "+encounter209(e,i).name;
-  const pin=villageStep(e,i)&&questNext(e)?questPin(e,pos(road[i])):"<button class='won209' style='"+pos(road[i])+"' data-a='mnode' data-i='"+i+"' data-e='"+e+"' aria-label='"+esc(label)+"'>✓</button>";
+  const replay=e==="terre"&&(fork||locked||done)&&i===d-1?rochemine.replay:road[i];
+ const pin=villageStep(e,i)&&questNext(e)?questPin(e,pos(replay)):"<button class='won209' style='"+pos(replay)+"' data-a='mnode' data-i='"+i+"' data-e='"+e+"' aria-label='"+esc(label)+"'>✓</button>";
   if(upper&&i<9)earlier+=pin;else pins+=pin
  }
  // Le premier village reste ouvert après le départ.
  if(!later&&questOpen(e)){
-  const pin=questPin(e,pos(air?briseVent.mill:e==="feu"?braise89.forge:e==="eau"?[59,85]:[50,77]));
+  const pin=questPin(e,pos(air?briseVent.mill:e==="feu"?braise89.forge:e==="eau"?[59,85]:rochemine.mine));
   if(upper)earlier+=pin;else pins+=pin
  }
  const {art}=fork||locked||done?{}:encounter209(e,d);
@@ -3103,19 +3138,23 @@ function atlas209(e,d,dialog){
  const airHero=!air?null:village?briseVent.entry:prospector?briseVent.gate:fork||locked||done?briseVent.exit:
   d<9?(later?(d<4?onApproach(approach.walk[d]):briseVent.returnWalk[d-4]):briseVent.walk[d]):
   d===9?briseVent.entry:d===10?briseVent.gate:briseVent.walk[d-10];
- const hero=airHero||fireHero||waterHero||(later&&d<9?(d<4?onApproach(approach.walk[d]):approach.walk[d]):upper&&d===9?[goal[0],goal[1]+8]:village||prospector?[50,90]:d?[(road[d-1][0]+goal[0])/2,(road[d-1][1]+goal[1])/2+1]:({feu:[49,68],eau:[61,68],air:[22,79],terre:[42,71]})[e]);
+ const earthHero=e!=="terre"?null:village?rochemine.entry:prospector?rochemine.gate:fork||locked||done?rochemine.exit:
+  d<9?(later?(d<4?onApproach(approach.walk[d]):rochemine.returnWalk[d-4]):rochemine.walk[d]):
+  d===9?rochemine.entry:d===10?rochemine.gate:rochemine.walk[d-10];
+ const hero=earthHero||airHero||fireHero||waterHero||(later&&d<9?(d<4?onApproach(approach.walk[d]):approach.walk[d]):upper&&d===9?[goal[0],goal[1]+8]:village||prospector?[50,90]:d?[(road[d-1][0]+goal[0])/2,(road[d-1][1]+goal[1])/2+1]:({feu:[49,68],eau:[61,68],air:[22,79],terre:[42,71]})[e]);
  const choices=SV.ord.map(x=>"<button aria-label='"+EL[x][0]+" niveau "+elv(x)+"' aria-pressed='"+(x===e)+"' data-a='mel' data-e='"+x+"' style='--tone:"+EL[x][2]+"'>"+crest209(x)+(x===e?"Niv. "+elv(x):"")+(questNext(x)?"<b class='due277' aria-label='On t’attend au village'>!</b>":"")+"</button>").join("");
- const arrival=d===0&&!later;
- const fog=upper&&!done&&d<17?goal[1]-6:arrival?((air||e==="eau"||e==="feu")?goal[1]-6:village?73:prospector?65:goal[1]-5):d>=8?0:goal[1]-(village?4:5);
+ const arrival=d===0&&!later&&(e!=="terre"||village);
+ const fog=upper&&!done&&d<17?goal[1]-6:arrival?goal[1]-6:d>=8?0:goal[1]-(village?4:5);
  const offset=upper?"margin-bottom:0;margin-top:calc(38dvh - var(--w)*"+(fog*.03)+")":arrival?"":"margin-top:calc(38dvh - var(--w)*"+(fog*.03)+")";
  const approaching=later&&d<4;
- const villageName=approaching?"":"<div class='place209' style='top:"+((air||e==="eau"||e==="feu")?96:village||prospector?94:91)+"%'>"+VIL[e]+"</div>";
+ const villageName=approaching?"":"<div class='place209' style='top:"+(e==="terre"?92:96)+"%'>"+VIL[e]+"</div>";
  const where=upper?"<div class='place209' style='top:96%'>Chapitre 3</div>":villageName;
  const scene="<div class='scene209'>"+(air?airVillage211():"")+"</div>";
  const landscape=approaching?"":scene;
  const extension=later?"<div class='approachRoad' aria-hidden='true'></div>":"";
  const sign263=(x,y,label,action)=>"<"+(fork?"button data-a='"+action+"'":"span")+" class='sign263' style='left:"+x+"%;top:"+y+"%'>"+label+"</"+(fork?"button":"span")+">";
- const directions=(fork||locked)?sign263(23,air?10:6,"↖ Chapitre 3","fk3")+sign263(77,air?10:6,air?"Terre ferme ↗":"Autre élément ↗","fkn"):"";
+ const forkHeight=e==="terre"?10.6:air?10:6;
+ const directions=(fork||locked)?sign263(23,forkHeight,"↖ Chapitre 3","fk3")+sign263(77,forkHeight,air?"Terre ferme ↗":"Autre élément ↗","fkn"):"";
  const previous=upper?"<div class='paper209 past262"+(later?" withApproach":"")+"'>"+landscape+extension+villageName+earlier+"</div>":"";
  const extra=(SV.ord.length>=2&&!fusionLearned()&&d>=9?"<button data-a='fus'>Apprendre la fusion</button>":"")+
   (d===10&&forkOk(e)?"<button data-a='npick'>Carrefour</button>":"");
@@ -3331,7 +3370,7 @@ function fusionAction(v,a){
   showHome("map");
   const e=d.e;
   $("ov").className="intro";
-  $("ovb").innerHTML="<div class='town209"+(e==="air"?" airTown":e==="eau"?" port46":e==="feu"?" braise89":"")+"' style='"+paint209(e)+"'>"+(e==="air"?airVillage211():"")+"</div><h2>"+VIL[e]+"</h2><p>Tu es de retour à "+VIL[e]+".</p><button data-a='regionClose'>"+(SV.ex[e]<19?"Continuer le chapitre 3":"Voir le parcours")+"</button>";
+  $("ovb").innerHTML="<div class='town209"+(e==="air"?" airTown":e==="eau"?" port46":e==="feu"?" braise89":e==="terre"?" rochemine":"")+"' style='"+paint209(e)+"'>"+(e==="air"?airVillage211():"")+"</div><h2>"+VIL[e]+"</h2><p>Tu es de retour à "+VIL[e]+".</p><button data-a='regionClose'>"+(SV.ex[e]<19?"Continuer le chapitre 3":"Voir le parcours")+"</button>";
   $("ovb").scrollTop=0;$("ov").style.display="flex";return
  }
  if(v==="regionHub"){saveFusion({back:null});showHome("map")}
@@ -3421,7 +3460,7 @@ function prospectorStory221(e){
   terre:"Pose la main sur ce rocher. Tu sens ce battement ? C’est l’énergie de la Terre qui remonte des profondeurs.",
   air:"Écoute le vent dans les failles. Même au fond de la carrière, il fait chanter la pierre. C’est l’énergie de l’Air."
  }[e];
- return G.intro===1?clue+" Tiens, je vais t’en confier un peu pour dégager le chemin.":
+ return G.intro===1?clue+" Pour cette première leçon, je t’offre mes services ! D’habitude, il te faudra une énergie pour faire appel à moi. Tiens, je vais t’en confier un peu pour dégager le chemin.":
   "Tu as remarqué ? Les élémentaires de cette région sont différents. "+clue+" Tiens, prends ça !"
 }
 function firstEnergy215(me,cd){
@@ -3563,7 +3602,7 @@ function startIntro(e,practice=false){const l="l:"+e;init([e],deckAt(e,0),[e],de
  en.hand=mk([l,"n:pel"]);en.deck=mk(Array(10).fill("n:sag"));en.disc=[];en.hsz=2;en.hp=en.lifeStart=EHP[0];
  G.map={e,i:0,x:e};G.intro=1;G.practice203=practice;G.nofat=1;G.easy=true;G.mt=0;G.tut=5;G.tt={};G.tcur=null;G.nodk=1;G.nd1=1;G.mull=false;G.opening202=true;G.busy=true;G.msg="";r();startHand()}
 function enNm(){if(G.map.region)return fusionPath()[G.map.i].name;const X=G.map.x||G.map.e,n=newC(X,G.map.i)||"n:pel",id=n.split(":")[1],c=cardById(n);return["pel","pes","esp","ele","col","tmp","mrl","drg"].includes(id)?moName(id,X):c&&!c.sp?c.name:"Adversaire"}
-function startHand(){const C=G.p[0].hand,d=document.createElement("div");d.id="shz";d.innerHTML="<h2>🎒 "+tr("Tes cartes de départ")+"</h2><div class='shc'>"+C.map(c=>cardH(mini(c),"",c.sp?"sp":"",c.land?"":boardCost252(costOf(c)))).join("")+"</div><button class='big'>"+tr("Commencer")+"</button>";d.querySelector("button").onclick=e=>{e.stopPropagation();d.remove();G.opening202=false;G.busy=false;endTurn()};document.body.appendChild(d)}
+function startHand(){const C=G.p[0].hand,d=document.createElement("div");d.id="shz";d.innerHTML="<h2>🎒 "+tr("Tes cartes de départ")+"</h2><p class='lesson283'>J’ai préparé ta main et ta pioche pour t’apprendre les bases. Plus tard, tes cartes seront mélangées avant chaque combat.</p><div class='shc'>"+C.map(c=>cardH(mini(c),"",c.sp?"sp":"",c.land?"":guideCost283(c))).join("")+"</div><button class='big'>"+tr("Commencer")+"</button>";d.querySelector("button").onclick=e=>{e.stopPropagation();d.remove();G.opening202=false;G.busy=false;endTurn()};document.body.appendChild(d)}
 function fusStart(){const pr=SV.ord.slice(0,2);M.sel=pr;init(pr);G.tut=2;G.tt={};r()}
 // ----- decks tab
 const MAXC=2;
@@ -3686,7 +3725,10 @@ function openAvvaOverview(){
  if($("avvaScroll")||!SV.ord.length)return;
  const map=avvaOverview(),dlg=document.createElement("dialog");
  dlg.id="avvaScroll";dlg.setAttribute("aria-labelledby","avvaTitle");
- dlg.innerHTML="<header><div><h2 id='avvaTitle'>Le parchemin d’Avva</h2><small>La carte du narrateur"+(fusionActive()?" · "+CB[fusionPair()][0]+" "+fusionState().step+"/9":"")+"</small></div><button data-close>Fermer</button></header>"+
+ const pending=LANDS.filter(e=>SV.q[e]===1||SV.q[e]===2).length;
+ dlg.innerHTML="<div class='avvaTop'><header><div><h2 id='avvaTitle'>Le parchemin d’Avva</h2><small>La carte du narrateur"+(fusionActive()?" · "+CB[fusionPair()][0]+" "+fusionState().step+"/9":"")+"</small></div><button data-close>Fermer</button></header>"+
+ "<div class='avvaTabs' role='group' aria-label='Pages du parchemin'><button data-page='map' aria-pressed='true'>Carte</button><button data-page='quests' aria-pressed='false'>Quêtes"+(pending?" · "+pending:"")+"</button></div></div>"+
+ "<div class='avvaQuests' hidden tabindex='0' aria-label='Journal des quêtes'>"+questsTab()+"</div>"+
  "<section tabindex='0' aria-label='Carte des chemins. Déplace la carte avec les flèches et utilise plus ou moins pour zoomer.'>"+map.svg+"</section>"+
  "<div class='keyAvva'>◎ Position actuelle · ◆ Carrefour · ? Région inconnue<br>Chemin parcouru en couleur · Suite en pointillés</div>"+
  "<nav aria-label='Agrandir une région'>"+map.nav+"</nav><footer><button data-zoom='0.7' aria-label='Réduire'>−</button><button data-fit>Vue d’ensemble</button><button data-zoom='1.45' aria-label='Agrandir'>+</button></footer>";
@@ -3735,12 +3777,21 @@ function openAvvaOverview(){
  };
  dlg.onclick=ev=>{
   const b=ev.target.closest("button");if(!b)return;
-  if(b.hasAttribute("data-close"))dlg.close();
+  if(b.dataset.page){
+   const journal=b.dataset.page==="quests";
+   dlg.classList.toggle("journal",journal);
+   dlg.querySelector(".avvaQuests").hidden=!journal;
+   dlg.querySelectorAll("[data-page]").forEach(t=>t.setAttribute("aria-pressed",String(t===b)));
+   points.clear();
+   if(!journal)fit(region);
+  }else if(b.dataset.a==="questTravel"){
+   ev.stopPropagation();dlg.close();questTravel(b.dataset.e)
+  }else if(b.hasAttribute("data-close"))dlg.close();
   else if(b.hasAttribute("data-fit"))fit();
   else if(b.dataset.region!=null)fit(+b.dataset.region);
   else if(b.dataset.zoom)zoom(+b.dataset.zoom)
  };
- const observer=new ResizeObserver(()=>{if(dlg.open)fit(region)});
+ const observer=new ResizeObserver(()=>{if(dlg.open&&panel.clientWidth)fit(region)});
  dlg.onclose=()=>{observer.disconnect();dlg.remove()};
  document.body.appendChild(dlg);dlg.showModal();fit(fusionActive()?map.regions.length-1:SV.ord.indexOf(SV.ord.includes(H.me)?H.me:SV.ord.at(-1)));observer.observe(panel)
 }
@@ -4606,7 +4657,7 @@ function printedCost(c){
  const st=spiritType(c);
  if(st)return spiritCost(st);
  if(c.pc)return boardCost252(c.pc);
- return c.cost!=null||c.cc?boardCost252(costOf(c)):""
+ return c.cost!=null||c.cc?guideCost283(c):""
 }
 function spiritCost(t){
  const T=TYP[t];
@@ -4659,6 +4710,11 @@ function ability237(c,code,board){
 function spellType238(c,hybrid){
  if(c.neu)return "Sort";
  return hybrid?"Sort hybride":"Sort"
+}
+function guideCost283(c){
+ if(c.cid==="n:pro"&&c.cc?.any===0&&G?.intro===1&&G.p[0].hand.includes(c))
+  return "<span class='amount252 usual283' aria-label='Coût habituel 1'>1</span><span class='amount252 free283' aria-label='Gratuit pendant la leçon'>0</span>";
+ return boardCost252(costOf(c))
 }
 function boardCost252(pc){
  const disc=n=>"<span class='amount252'>"+n+"</span>";
@@ -4724,7 +4780,7 @@ function sideR(){if(!G)return;const me=G.p[0];
 function pilesR(){if(!G)return;const me=G.p[0];
  $("piles").innerHTML="<button class='pile dp' data-a='disc' aria-label='Défausse ("+me.disc.length+")'><svg aria-hidden='true' viewBox='0 0 26 28' fill='#26170e' stroke='#ecc677' stroke-width='1.5' stroke-linejoin='round'><rect x='3' y='3' width='15' height='21' rx='2.5' transform='rotate(-12 10 14)'/><rect x='8' y='4' width='15' height='21' rx='2.5' transform='rotate(7 15 14)'/><path d='M15.5 9v10m-4-4 4 4 4-4' fill='none' stroke-linecap='round'/></svg></button>"}
 function showDisc(sd){if(!G)return;const L=G.p[sd].disc;$("ov").className="";
- $("ovb").innerHTML="<h2>"+tr("Défausse")+"</h2><div class='chips'><button data-a='discs' data-s='0' class='"+(sd==0?"on":"")+"'>"+tr("La mienne")+" ("+G.p[0].disc.length+")</button><button data-a='discs' data-s='1' class='"+(sd==1?"on":"")+"'>"+tr("Adverse")+" ("+G.p[1].disc.length+")</button></div>"+(L.length?"<div class='gc'>"+[...L.keys()].reverse().map(i=>{const c=L[i];return cardH(mini(c),"xd"+sd+"_"+i,(c.sp?"sp ":""),c.land?"":boardCost252(costOf(c)))}).join("")+"</div>":"<p>"+tr("La défausse est vide.")+"</p>")+"<p class='bt'><button data-a='zclose'>"+tr("Fermer")+"</button></p>";$("ov").style.display="flex"}
+ $("ovb").innerHTML="<h2>"+tr("Défausse")+"</h2><div class='chips'><button data-a='discs' data-s='0' class='"+(sd==0?"on":"")+"'>"+tr("La mienne")+" ("+G.p[0].disc.length+")</button><button data-a='discs' data-s='1' class='"+(sd==1?"on":"")+"'>"+tr("Adverse")+" ("+G.p[1].disc.length+")</button></div>"+(L.length?"<div class='gc'>"+[...L.keys()].reverse().map(i=>{const c=L[i];return cardH(mini(c),"xd"+sd+"_"+i,(c.sp?"sp ":""),c.land?"":guideCost283(c))}).join("")+"</div>":"<p>"+tr("La défausse est vide.")+"</p>")+"<p class='bt'><button data-a='zclose'>"+tr("Fermer")+"</button></p>";$("ov").style.display="flex"}
 /* ===== plateau vivant : chaque énergie Feu, Air, Terre, Eau ajoute sa couche ; deux éléments fusionnent (désert, orage, terre brûlée, vapeur, givre, forêt). ===== */
 const fitN=()=>{document.querySelectorAll(".c .hd .n,.full213 .title213").forEach(n=>{if(n.dataset.fw===n.textContent+"|"+n.clientWidth)return;n.style.fontSize="";const w=n.clientWidth;if(!w)return;const b=parseFloat(getComputedStyle(n).fontSize);let f=b;if(n.scrollWidth>w){f=Math.max(b*.5,b*w/n.scrollWidth*.98);n.style.fontSize=f+"px";while(n.scrollWidth>w&&f>b*.5){f-=.25;n.style.fontSize=f+"px"}}n.dataset.fw=n.textContent+"|"+n.clientWidth})};
 let fitQ=0;new MutationObserver(()=>{if(fitQ)return;fitQ=requestAnimationFrame(()=>{fitQ=0;try{fitN()}catch(e){}})}).observe(document.documentElement,{childList:true,subtree:true});addEventListener("resize",()=>requestAnimationFrame(fitN));
@@ -4863,7 +4919,7 @@ function r(){const me=G.p[0],en=G.p[1];$("mb").textContent="☰ "+tr("Menu");$("
  $("eb").innerHTML=en.board.map(c=>{const ai=AT.indexOf(c.id),si=SH.findIndex(x=>(x.bs||[]).includes(c)),bb=false;return BAD(cardH(c,"e"+c.id,(recent(awakened,c)?"awake203 ":"")+(c.fz?"fz ":"")+(ai>=0&&!(G.fxd&&G.fxd.has(c.id))?"atkE ":"")+(si>=0?"blkE ":"")+((tgs()=="ec"||tgs()=="ech")&&(!fourthLocked()||c===fourthTarget())||(G.block&&G.block.sel!=null&&ai>=0&&!bb)?"tg":""),""),ai>=0?"⚔️"+(AT.length>1?ai+1:""):si>=0?"🛡️"+(SH.length>1?si+1:"") :c.resting&&!c.fz?"💤":"")}).join("");
  $("pb").innerHTML=me.board.map(c=>{const dc=G.decl&&G.decl.has(c.id),si=SH.findIndex(x=>x.a===c),ba=G.block&&G.block.by[c.id]!=null?G.block.by[c.id]:null,bi=ba!=null?AT.indexOf(+ba):-1;return BAD(cardH(c,"b"+c.id,(recent(awakened,c)?"awake203 ":"")+(c.fz?"fz ":"")+((c.can&&!G.turn&&!G.cast&&!G.atkd&&!dc)||(G.block&&canBlk(c)&&ba==null)||tgs()=="mc"||tgs()=="mch"?"rdy ":"")+((dc||si>=0)&&!(G.fxd&&G.fxd.has(c.id))?"atk ":"")+(ba!=null?"blk ":"")+(G.block&&G.block.sel==c.id?"sel":""),""),dc?"⚔️"+(!NW&&risky(c)?"⚠️":""):si>=0?"⚔️"+(SH.length>1?si+1:""):ba!=null?"🛡️"+(AT.length>1?bi+1:"") :c.resting&&!c.fz?"💤":"")}).join("");
  if(G.stage230)$(G.stage230.i?"eb":"pb").insertAdjacentHTML("beforeend",G.stage230.stage);
- $("hand").innerHTML=me.hand.map((c,i)=>cardH({...mini(c),d:c.fx?+(i*.07).toFixed(2):0},"h"+i,(c.fx?"drw ":"")+(G.dh&&G.dh.has(c)?"hid ":"")+(c.sp?"sp ":"")+((c.land?me.landDone:!canPayC(me,c)||(c.sp&&noUse(me,c)))?"off ":okC(me,c)?"ok ":"")+(G.sel.includes(i)?"sel":""),c.land?"":boardCost252(costOf(c)))).join("");me.hand.forEach(c=>c.fx=null);
+ $("hand").innerHTML=me.hand.map((c,i)=>cardH({...mini(c),d:c.fx?+(i*.07).toFixed(2):0},"h"+i,(c.fx?"drw ":"")+(G.dh&&G.dh.has(c)?"hid ":"")+(c.sp?"sp ":"")+((c.land?me.landDone:!canPayC(me,c)||(c.sp&&noUse(me,c)))?"off ":okC(me,c)?"ok ":"")+(G.sel.includes(i)?"sel":""),c.land?"":guideCost283(c))).join("");me.hand.forEach(c=>c.fx=null);
  me.hand.forEach(c=>c.fx=null);
  let b="";G.sel=G.sel.filter(i=>me.hand[i]);const s=G.sel;
  if(s.length==1){const c=me.hand[s[0]];b+="<button class='g' data-a='desel'>"+tr("Annuler")+"</button>";b+=c.land?"<button data-a='land'"+(me.landDone?" disabled":"")+">"+tr("Poser l’énergie")+"</button>":c.sp?"<button data-a='cast'"+(!canPayC(me,c)?" disabled":"")+">"+tr("Lancer ({0})",costTxt(costOf(c)))+"</button>":"<button data-a='play'"+(!canPayC(me,c)||me.board.length>=5?" disabled":"")+">"+(pairForm(c.id)&&new Set(me.lands.filter(l=>!l.t).map(l=>l.el)).size>1?"Choisir la forme":tr("Jouer ({0})",costTxt(costOf(c))))+"</button>"}
@@ -4981,7 +5037,8 @@ function doCast(i,idx,t){
  if(i===1&&G.discovery&&G.p[1].hand[idx]?.cid===G.discovery)delete G.discovery;
  if(i===0&&G.intro===4){
   if(!lessonCard(idx)||G.p[0].hand[idx].cid!==G.lsp||!t||(fourthLocked()&&t!==fourthTarget()))return;
-  G.intro=0;G.tut=0;G.allow=null;G.tcur=null;G.note="À toi de jouer librement !"
+  G.intro=0;G.tut=0;G.allow=null;G.tcur=null;
+  tip("À présent, c’est toi qui décides ! Tu peux jouer tes cartes dans l’ordre que tu souhaites et recycler tes énergies.",null,true)
  }
  if(i==0&&G.intro&&(!lessonCard(idx)||!G.p[0].hand[idx].sp))return;const p=G.p[i],c=p.hand[idx],q=paid230.get(c);if(q){paid230.delete(c);if(c.mo)c.ty=q.ty;c.name=spellName230(c,q);p.hand.splice(idx,1);p.disc.push(c);eff(i,c,t,q);cleanup();return}if(c.mo){const al=(i==0&&G.pp)?G.pp:fusionPayment(p,c)||allocM(p,c.cost);G.pp=null;c.ty=typeOf(al)||Object.keys(al)[0];c.name=moName(c.id,c.ty);p.hand.splice(idx,1);p.disc.push(c);payAl(p,al);eff(i,c,t);cleanup();return}p.hand.splice(idx,1);p.disc.push(c);const fr=p.lands.map(l=>l.t);pay(p,costOf(c));if(c.id=="sag"){const es=[...new Set(p.lands.filter((l,j)=>l.t&&!fr[j]).map(l=>l.el))].sort();c.name=PNM[es.join("+")]||"Parchemin"}eff(i,c,t);cleanup()}
 function endTemp(i){G.p.forEach(p=>p.board.forEach(c=>{if(c.kw=="reg"&&c.h>0&&c.h<c.mh)c.h=c.mh}));G.p[i].board.forEach(c=>{delete c.tini;if(c.tb){c.a-=c.tb;c.tb=0}if(c.bln){c.a+=c.bln;c.bln=0}});G.p[1-i].board.forEach(c=>{if(c.nob){c.nob--;if(!c.nob)delete c.nob}})}
@@ -5154,7 +5211,6 @@ function act(v,a){
  if(v==="questStep"){questStep(a.dataset.e,a.dataset.k,a.dataset.q);return}
  if(v==="questVisit"){questScene(a.dataset.e);return}
  if(v==="questTravel"){questTravel(a.dataset.e);return}
- if(v==="libTab"){H.lib=a.dataset.t;homeR();$("hb").scrollTop=0;return}
  if(v==="villageGift"){learnVillageSpell(a.dataset.e);return}
  if(v==="mnode"&&villageStep(a.dataset.e,+a.dataset.i)){visitVillage(a.dataset.e);return}
  if(G?.busy&&["play","cast","land","fuse","end","atkph","atkend","pkok"].includes(v))return;
@@ -5196,7 +5252,7 @@ function act(v,a){
  else if(v=="dgo"){playerAttack()}
  else if(v=="dno"){if(G){G.decl=null;G.msg=tr("Attaque annulée.");r()}}
  else if(v=="atkok"||v=="atkno"||v=="atkoff"){$("ov").style.display="none";if(v=="atkoff"){NW=true;try{gameStore.setItem("elnw","1")}catch(e){}}const c=G&&G.p[0].board.find(x=>x.id==G.pa);G.pa=null;if(c&&c.can&&v!="atkno")doAtk(c);else if(v=="atkno")G.msg=tr("Tu gardes ta créature pour défendre.");r()}
- else if(v=="tab"){H.lib=null;if(a.dataset.t==="decks"&&fpOk()&&!H.wtip&&!H.ctip&&!H.ed)return openDeckShelf();H.tab=a.dataset.t;H.card=null;H.reset=false;homeR();$("hb").scrollTop=0}
+ else if(v=="tab"){if(a.dataset.t==="decks"&&fpOk()&&!H.wtip&&!H.ctip&&!H.ed)return openDeckShelf();H.tab=a.dataset.t;H.card=null;H.reset=false;homeR();$("hb").scrollTop=0}
  else if(v=="dtab"){dkName();H.dt=a.dataset.t;if(H.ed&&H.ed.adv&&H.dt!="adv")H.ed=null;H.dopen=null;H.ddel=null;homeR();$("hb").scrollTop=0}
  else if(v=="afus"){const e=a.dataset.e,o=a.dataset.o,c=baseCounts([e,o]);for(const id in c)if(lkOf(id))delete c[id];const n=40-dsum(c).tot;if(n>0)c["l:"+e]=(c["l:"+e]||0)+n;H.ed={adv:e,id:null,name:"",els:[e,o],cnt:c};H.df=null;H.dt="adv";homeR();window.scrollTo&&window.scrollTo(0,0)}
 else if(v=="aedit"){const e=a.dataset.e;H.ed={adv:e,id:null,name:"",els:advEls(e),cnt:advDeck(e)};H.df=null;H.dt="adv";homeR();window.scrollTo&&window.scrollTo(0,0)}
@@ -5285,7 +5341,7 @@ else if(v=="cfam"){H.fam=a.dataset.k;homeR()}
   $("ovb").innerHTML=townView(e0)+"<h2>"+q.who+"</h2><div class='lines277'>"+questLines(q.ask.concat(q.crystal))+"</div><p class='note277'><small>Le Cristal d’appel rejoint ton deck.<br>Nouvelle quête dans la Bibliothèque.</small></p><p class='bt'><button class='big' data-a='mvc'>Prendre le cristal</button></p>";
   $("ovb").scrollTop=0;$("ov").style.display="flex"
  }
-  else if(v=="ctv"){$("ov").style.display="none";$("ov").className="";if(SV.ord[0])H.el=SV.ord[0];H.lib=null;showHome("cards")}
+  else if(v=="ctv"){$("ov").style.display="none";$("ov").className="";if(SV.ord[0])H.el=SV.ord[0];showHome("cards")}
   else if(v=="mvc"){SV.cr=1;SV.q[SV.ord[0]]=Math.max(1,SV.q[SV.ord[0]]||0);try{gameStore.setItem("elcr","1")}catch(x){}saveSV();$("ov").style.display="none";$("ov").className="";rwShow(cardById("n:cri"),()=>{H.me=SV.ord[0];H.mi=null;showHome("map")},QUESTS[SV.ord[0]].gift)}
   else if(v=="mvil2"){$("ov").className="intro";$("ovb").innerHTML="<div class='ie'>⛏️</div><h2>"+tr("Une silhouette sur le chemin")+"</h2><p>"+tr("À la sortie du village, un prospecteur, assis sur un rocher, regarde le chemin avec inquiétude.")+"</p><div id='meet242'></div><p><small>⛏️ "+tr("Le Prospecteur rejoint ton deck.")+"</small></p><p class='bt'><button class='big' data-a='mvil3'>"+tr("En route !")+"</button></p>";$("ov").style.display="flex";speak242($("meet242"),tr("« Un élémentaire s’est installé plus loin, je ne peux plus aller creuser. Ton cristal a besoin d’énergie, et moi, je sais où en trouver. Je viens avec toi. »"))}
   else if(v=="mvil3"){SV.cr=1;SV.pr=1;try{gameStore.setItem("elcr","1");gameStore.setItem("elpr","1")}catch(x){}saveSV();$("ov").style.display="none";$("ov").className="";rwShow(cardById("n:pro"),()=>{H.me=SV.ord[0];H.mi=null;showHome("map")},"Le Prospecteur te rejoint")}
