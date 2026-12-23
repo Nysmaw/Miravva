@@ -2,6 +2,10 @@
 
 - [ ] Quêtes — récompense au retour de la denrée, à décider avec Pierre.
 
+## Alpha 0.5.42 · Build 307
+
+- [x] Port-Écume — joystick sur toute la carte : arrivée au port, village, source, duels et chapitre 3, que l’Eau soit choisie en premier ou plus tard. Le doigt pousse dans le sens du sentier, gauche et droite comprises, aussi sur l’approche. Le voyageur passe sous les portes et court plus vite sur les longues étapes. Le premier carrefour ne change pas.
+
 ## Alpha 0.5.41 · Build 306
 
 - [x] Coûts des formes à un seul élément — le chiffre compte les énergies au choix, le symbole en compte une de plus. Mur ①, Élémentaire ②, Colosse et Tempête ④, Dragon ⑥, suivis du symbole. Remplace le ③ de l’Élémentaire d’air du Build 303. Paiement inchangé.
