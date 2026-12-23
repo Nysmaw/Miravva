@@ -2,6 +2,11 @@
 
 - [ ] Quêtes — récompense au retour de la denrée, à décider avec Pierre.
 
+## Alpha 0.5.26 · Build 291
+
+- [x] Plateau de jeu — parchemin fixe, retrait des plateaux animés et choix du dos de carte dans la Bibliothèque, appliqué aussi à la collection.
+- [x] Mini-carte — vue d’ensemble unique, villages découverts, chemins colorés, repère de région et journal des quêtes.
+
 ## Alpha 0.5.25 · Build 290
 
 - [x] Vent — petite carte : « 1 dégât aux créatures ennemies ». Effet inchangé.
