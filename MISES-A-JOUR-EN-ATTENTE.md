@@ -2,6 +2,10 @@
 
 - [ ] Quêtes — récompense au retour de la denrée, à décider avec Pierre.
 
+## Alpha 0.5.37 · Build 302
+
+- [x] Port-Écume — la voyageuse marche, court, se retourne, se penche et freine comme le voyageur, à la même taille, sur les quatre rencontres avant le village.
+
 ## Alpha 0.5.36 · Build 301
 
 - [x] Port-Écume — sur les quatre rencontres avant le village, le voyageur se tourne quand il revient sur ses pas. Il se penche dans les virages et freine en deux pas. Sa cape et son ombre suivent le mouvement.
