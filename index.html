@@ -2165,6 +2165,15 @@ const thirdSteps=[
  if(n<5)steps.push(["end3_"+n,turn,"#side [data-a=end]","e","Fin de tour",n===4?"Ton Petit esprit pourra attaquer au prochain tour. Touche « Fin de tour ».":"Touche « Fin de tour » et observe ton adversaire.","a",null,"end"]);
  return steps
  })];
+// Conseils du duel libre contre Cendrelle, valables quel que soit l’ordre des actions du joueur.
+function freeSteps(g){
+ const n=g.mt,turn=x=>!x.turn&&!x.busy&&!x.mull,ally=c=>!c.land&&!c.sp&&canPayC(g.p[0],c);
+ return [thirdSteps[0],
+ ["energyL_"+n,(x,p)=>turn(x)&&!p.landDone&&p.hand.some(c=>c.land),"hand","e","⚡ Pose ton énergie","Fais glisser l’énergie éclairée sur le plateau.","a",hL,"land"],
+ ["allyL_"+n+"_"+g.p[0].board.length,(x,p)=>turn(x)&&p.board.length<5&&p.hand.some(ally),"hand","e","Renforce ton équipe","Invoque la créature éclairée.","a",(x,p)=>hS(p,ally),"ally"],
+ ["attackL_"+n,(x,p)=>turn(x)&&!x.atkd&&rdy(p),"pb","e","⚔️ À l’attaque",TUS5[TUS5.length-1][5],"a",null,"atk"],
+ ["endL_"+n,turn,"#side [data-a=end]","e","Fin de tour","Touche « Fin de tour » et observe ton adversaire.","a",null,"end"]]
+}
 const TUS8=[["bwarn",(g,me,en)=>!g.turn&&!g.mull,"eh","e","⚠️ Attention","À toi de choisir tes actions. Je reviendrai pour t’expliquer les nouveautés, comme les sorts de ton adversaire."],["esv",(g,me,en)=>en.disc.some(c=>c.cid==g.lsp),"eh","e","😮 Oh ! Regarde",(g,me,en)=>tr("L’ennemi a lancé un sort : {0}. Il inflige des dégâts à une créature ou à un héros.","<b>"+tr(cardById(g.lsp).name)+"</b>")]],
 TUS9=[["svh",(g,me,en)=>!g.turn&&!g.mull&&!!g.svh&&hasC(me,g.svq),"hand","e","🔮 Tu te souviens ?",(g,me,en)=>{const c=cardById(g.svq);return tr("Cet Élémentaire 3/3 bloque le passage… Tu te souviens du sort que l’on a vu lors de notre dernier combat ? {0} nécessite {1} énergies pour être lancé. Tu viens de le piocher : fais glisser le sort sur la créature ennemie pour la choisir comme cible, puis confirme.","<b>"+tr(c.name)+"</b>",c.cost)},"a",(g,me)=>hS(me,c=>c.cid==g.svq)]];
 function coach(g,me,en){const K=(k,t,x,h,tg,al)=>[k,()=>1,tg||"hand","e",t,x,"a",h?()=>h:null,al];
@@ -2598,7 +2607,7 @@ function speak242(host,text,help=""){
 }
 function tut(){resetGuide();const bx=$("tu");document.querySelectorAll(".hl,.hlg").forEach(x=>x.classList.remove("hl","hlg"));
  if(!G||!G.tut||G.over||$("ov").style.display=="flex"||$("home").style.display=="flex"||(guidanceOff()&&!G.intro)){bx.style.display="none";return}
- const me=G.p[0],en=G.p[1];G.tt=G.tt||{};const TL=G.rocaille?[TUS8[0],thirdSteps[0]]:G.intro===207?routeLesson207(G,me):G.intro===4?fourthLesson(G,me):G.intro===3?thirdSteps:G.tut==10?TUS10.concat(TUS):G.tut==8?TUS8.concat(TUS):G.tut==9?TUS9.concat(TUS):G.tut==7?TUS7:G.tut==6?TUS6.concat(TUS):G.tut==5?TUS5:G.tut==4?TUS0:G.tut==2?TUS2:G.tut==3?TUS3:TUS;
+ const me=G.p[0],en=G.p[1];G.tt=G.tt||{};const TL=G.rocaille?[TUS8[0],thirdSteps[0]]:G.libre?freeSteps(G):G.intro===207?routeLesson207(G,me):G.intro===4?fourthLesson(G,me):G.intro===3?thirdSteps:G.tut==10?TUS10.concat(TUS):G.tut==8?TUS8.concat(TUS):G.tut==9?TUS9.concat(TUS):G.tut==7?TUS7:G.tut==6?TUS6.concat(TUS):G.tut==5?TUS5:G.tut==4?TUS0:G.tut==2?TUS2:G.tut==3?TUS3:TUS;
  if(G.tcur){const c0=TL.find(s=>s[0]==G.tcur);if(c0&&c0[6]=="a"&&!c0[1](G,me,en))G.tt[G.tcur]=1}
  // Sans bulles, avancer uniquement les explications. Le scénario et les actions attendues restent identiques.
  const silent=guidanceOff();
@@ -2613,7 +2622,7 @@ function tut(){resetGuide();const bx=$("tu");document.querySelectorAll(".hl,.hlg
     TUS5.find(s=>s[0]==="blk").slice();
   if(!ready)st[7]=()=>{const c=me.board.find(canBlk);return c?'#pb .c[data-k="b'+c.id+'"]':null};
  }
- if(st&&G.intro&&st[8]==="atk"&&G.decl?.size===me.board.filter(c=>c.can).length)st=st.map((v,i)=>i===2?"#side [data-a=dgo]":v);
+ if(st&&(G.intro||G.libre)&&st[8]==="atk"&&G.decl?.size===me.board.filter(c=>c.can).length)st=st.map((v,i)=>i===2?"#side [data-a=dgo]":v);
  if(!st){bx.style.display="none";G.tcur=null;G.allow=null;markLesson();return}
  G.tcur=st[0];G.allow=st[6]=="a"?st[8]||null:null;syncProspectorGuide();markLesson();const h=/^[#.\[]/.test(st[2])?document.querySelector(st[2]):$(st[2]);if(h)h.classList.add("hl");if(st[7]){const z=st[7](G,me,en),ze=z&&document.querySelector(z);if(ze)ze.classList.add("hlg")}if(st[8]=="atk")me.board.filter(c=>c.can&&!(G.decl&&G.decl.has(c.id))).forEach(c=>{const ze=document.querySelector('#pb .c[data-k="b'+c.id+'"]');if(ze)ze.classList.add("hlg")})
  // La pioche est d’abord en attente, puis en animation même quand la file est vide.
@@ -3488,6 +3497,12 @@ function scr3(e){
   G.rocaille=true;G.intro=0;G.mull=false;G.busy=false;G.lhp=null;
   return endTurn()
  }
+ if(e==="feu"){
+  // Cendrelle a Boule de feu en main et la lance à son 2e tour, avant que ses 3 PV puissent tomber.
+  // Les bulles conseillent sans bloquer : le joueur agit librement.
+  en.hand=mk([l,"n:pel",l,S]);en.deck=mk(Array(17).fill(l));
+  G.libre=true;G.intro=0;return keepHand()
+ }
  G.intro=3;keepHand()
 }
 function scr2(e){const l="l:"+e,me=G.p[0],en=G.p[1],mk=L=>L.map(id=>cardById(id)).reverse(),
@@ -3929,7 +3944,7 @@ function notifyLoss(g){
 }
 function draw(i){const p=G.p[i];
  if(!p.deck.length){if(G.intro||G.nofat)return;p.hp-=1;if(i==0)G.note=tr("Ta pioche est vide : tu perds 1 PV.");return}receiveCard(i,p.deck.pop())}
-function startTurn(i,nd){const p=G.p[i];if(i===1&&G.discovery)prepareDraw(p);if(i==0&&!nd&&G.tut==8&&G.eCast&&!G.boost){G.boost=1;["n:pes","n:pel","n:pel"].forEach(id=>{const k=p.deck.findIndex(c=>c.cid==id);if(k>=0)p.deck.push(p.deck.splice(k,1)[0])})}if(i==0&&!nd&&(G.tut==8||G.tut==9)&&!p.board.length&&!p.hand.some(c=>!c.land&&!c.sp)){const k=p.deck.map(c=>!c.land&&!c.sp&&c.cid!=G.lsp).lastIndexOf(true);if(k>=0)p.deck.push(p.deck.splice(k,1)[0])}if(i==0&&G.intro!==4&&G.tut==9&&G.lsp&&!G.svh&&!nd&&G.p[1].board.some(c=>(c.src||[]).some(z=>z.cid=="n:ele"))){G.svq=G.lsp;const k=p.deck.findIndex(c=>c.cid==G.svq);if(k>=0){p.deck.push(p.deck.splice(k,1)[0]);G.svh=1}else if(p.hand.some(c=>c.cid==G.svq))G.svh=1}p.unb=false;if(i==0&&(G.mini||G.intro||G.rocaille))G.mt=(G.mt||0)+1;if(i==0){G.phase=0;G.atkd=false;G.aa=0}p.lands.forEach(l=>{if(l.t)renewed.set(l,Date.now());l.t=false;energyFlashes.delete(l)});p.landDone=false;if(!nd&&!(G.nd1&&i==0&&G.mt==1))draw(i);p.board.forEach(c=>{freshCharge237.delete(c);c.can=!c.fz&&!c.def;if(c.resting&&c.can)awakened.set(c,Date.now());c.resting=false;c.fz=false;c.tp=false});G.p[1-i].board.forEach(c=>c.bk=false);check()}
+function startTurn(i,nd){const p=G.p[i];if(i===1&&G.discovery)prepareDraw(p);if(i==0&&!nd&&G.tut==8&&G.eCast&&!G.boost){G.boost=1;["n:pes","n:pel","n:pel"].forEach(id=>{const k=p.deck.findIndex(c=>c.cid==id);if(k>=0)p.deck.push(p.deck.splice(k,1)[0])})}if(i==0&&!nd&&(G.tut==8||G.tut==9)&&!p.board.length&&!p.hand.some(c=>!c.land&&!c.sp)){const k=p.deck.map(c=>!c.land&&!c.sp&&c.cid!=G.lsp).lastIndexOf(true);if(k>=0)p.deck.push(p.deck.splice(k,1)[0])}if(i==0&&G.intro!==4&&G.tut==9&&G.lsp&&!G.svh&&!nd&&G.p[1].board.some(c=>(c.src||[]).some(z=>z.cid=="n:ele"))){G.svq=G.lsp;const k=p.deck.findIndex(c=>c.cid==G.svq);if(k>=0){p.deck.push(p.deck.splice(k,1)[0]);G.svh=1}else if(p.hand.some(c=>c.cid==G.svq))G.svh=1}p.unb=false;if(i==0&&(G.mini||G.intro||G.rocaille||G.libre))G.mt=(G.mt||0)+1;if(i==0){G.phase=0;G.atkd=false;G.aa=0}p.lands.forEach(l=>{if(l.t)renewed.set(l,Date.now());l.t=false;energyFlashes.delete(l)});p.landDone=false;if(!nd&&!(G.nd1&&i==0&&G.mt==1))draw(i);p.board.forEach(c=>{freshCharge237.delete(c);c.can=!c.fz&&!c.def;if(c.resting&&c.can)awakened.set(c,Date.now());c.resting=false;c.fz=false;c.tp=false});G.p[1-i].board.forEach(c=>c.bk=false);check()}
 function key(a,b){return[a,b].sort().join("+")}
 const freshCharge237=new WeakSet();
 function arrivalCharge255(c){
@@ -5078,7 +5093,7 @@ async function ai(){const g=G,p=G.p[1],dead=()=>G!==g||g.over;
   }
  }
  if(!dead()&&!G.intro)await aiCast();
- {const me=G.p[0],bls=p.unb?[]:me.board.filter(canBlk),tot=p.board.filter(x=>x.can&&x.h>0).reduce((u,x)=>u+x.a,0),att=p.board.filter(c=>c.can&&c.h>0&&!(me.hp>tot&&bls.some(b=>dmg(b,c)>=c.h&&dmg(c,b)<b.h)));if((G.rocaille&&!G.eCast)||(G.intro&&!(G.intro==1&&(G.mt==2||G.nd1))))att.length=0;if(G.nd1&&G.p[0].board.length&&p.board.some(c=>c.h<=1))att.length=0;if(G.bs1)att.length=0;
+ {const me=G.p[0],bls=p.unb?[]:me.board.filter(canBlk),tot=p.board.filter(x=>x.can&&x.h>0).reduce((u,x)=>u+x.a,0),att=p.board.filter(c=>c.can&&c.h>0&&!(me.hp>tot&&bls.some(b=>dmg(b,c)>=c.h&&dmg(c,b)<b.h)));if(((G.rocaille||G.libre)&&!G.eCast)||(G.intro&&!(G.intro==1&&(G.mt==2||G.nd1))))att.length=0;if(G.nd1&&G.p[0].board.length&&p.board.some(c=>c.h<=1))att.length=0;if(G.bs1)att.length=0;
   if(att.length&&!dead()){G.atkE=new Set(att.map(c=>c.id));G.msg=tr("L’adversaire déclare ses attaquants : {0}.",att.map(c=>tr(c.name)).join(", "));r();await sleepA(1300);if(dead())return;
    const bla=att.filter(c=>me.board.some(b=>canBlkA(b,c))),asg=!p.unb&&bla.length?await askBlocks(bla):{};if(dead())return;G.atkE=null;
    await resolveCombat(1,att.map(a=>({a,bs:asg[a.id]||[]})))}}}
