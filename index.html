@@ -1403,6 +1403,31 @@ html:not(.dvoff) #eh.hit .face210{animation:recoil210 .48s ease-out}
 #home #hh:has(.testExit){flex-wrap:wrap}
 #home #hh button.testExit{display:block;width:100%;margin:3px 0;padding:7px 4px;font-size:13px}
 #ownerTool button{width:100%}
+/* Quêtes des villages */
+#ov.quest277 .lines277 p{text-wrap:balance;margin:9px 4px;font-size:17px;line-height:1.4}
+#ov.quest277 .lines277 p.stage277{font-style:italic;font-size:15px;color:#6a4522}
+#ov.quest277 .note277{border-top:1px solid #a9783f66;padding-top:8px;margin:12px 0 0}
+.note277 svg{width:22px;height:22px;vertical-align:-6px;margin-right:6px;fill:none;stroke:#6a3b17;stroke-width:6;stroke-linecap:round;stroke-linejoin:round}
+.won209.quest277 svg{width:68%;fill:none;stroke:currentColor;stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}
+#adv .won209.due277{background:radial-gradient(#fff8ad,#ffc20c);color:#4a2100;border-color:#7b430f;font:bold 24px Georgia,serif;box-shadow:0 0 0 2px #ffe89a,0 0 12px 4px #ffb300}
+.nav209 button{position:relative}
+.nav209 b.due277{position:absolute;top:-5px;right:-3px;width:18px;height:18px;border-radius:50%;display:grid;place-items:center;background:#ffc20c;color:#4a2100;border:1px solid #6b3a0d;font:bold 13px/1 Georgia,serif}
+.questCard{margin:0 0 14px;padding:14px;border:1px solid #b68b53;border-radius:12px;background:linear-gradient(115deg,#fff5dbde,#ffe3a97a);box-shadow:inset 0 1px #fff9eb,0 2px 4px #542a1012;color:#3d2412}
+.questCard header{display:flex;align-items:center;gap:11px}
+.questCard header i{flex:none;display:grid;place-items:center;width:48px;height:48px;border-radius:50%;border:2px solid #a8722f;background:#fff3d1}
+.questCard header svg{width:32px;height:32px;fill:none;stroke:#6a3b17;stroke-width:5;stroke-linecap:round;stroke-linejoin:round}
+.questCard header div{flex:1;min-width:0}
+.questCard h3{margin:0;font:700 19px/1.15 Georgia,serif;color:#522b14}
+.questCard small{color:#6b4526;font:14px/1.4 system-ui}
+.questCard em{flex:none;align-self:flex-start;font:700 12px system-ui;padding:5px 8px;border-radius:9px;background:#ead2a0;color:#5b3515}
+.questCard.state2 em{background:#ffc93d;color:#472300}
+.questCard.state3{opacity:.78}
+.questCard p{font:italic 16px/1.4 Georgia,serif;margin:11px 0}
+.questCard ul{list-style:none;margin:0;padding:0;font:15px/1.4 system-ui}
+.questCard li{display:flex;align-items:center;gap:9px;margin:6px 0}
+.questCard li b{flex:none;display:grid;place-items:center;width:20px;height:20px;border:2px solid #97622f;border-radius:50%;font:bold 13px/1 system-ui;color:#fff4d8}
+.questCard li.ok b{background:#7b451d}
+.questCard button{width:100%;margin-top:10px}
 /* Cristal d’appel : garder le projecteur à l’intérieur de la carte. */
 #tu.reading .crystalGuide:is(.focus-cost,.focus-ztx) .zc{overflow:hidden;isolation:isolate}
 #tu.reading .crystalGuide.focus-cost .zc .cost{border-radius:50%}
@@ -1439,7 +1464,7 @@ html:not(.dvoff) #eh.hit .face210{animation:recoil210 .48s ease-out}
   <div id="actions204">
    <button id="play204">Jouer</button>
    <button id="account204">Retrouver ma progression</button>
-   <small id="gameVersion">Alpha 0.5.11 · Build 276</small>
+   <small id="gameVersion">Alpha 0.5.12 · Build 277</small>
   </div>
  </div>
 </dialog>
@@ -1495,7 +1520,7 @@ async function startOwnerTest(){
   gameStore.setItem("elpn",nickname);
   SV.ord=[...new Set([...SV.ord,...LANDS])];
   SV.ex=Object.fromEntries(LANDS.map(e=>[e,19]));
-  SV.xp=76;SV.fu=1;SV.cr=1;SV.pr=1;SV.ct=1;
+  SV.xp=76;SV.fu=1;SV.cr=1;SV.pr=1;SV.ct=1;SV.q={};
   SV.sn=new Set(ALLIDS());SV.adk={};unread.clear();
   Object.assign(H,{me:SV.ord[0],mi:null,bub:0,card:null,reset:false,ed:null,dopen:null,dt:"mine",gate:0});
   showHome("cards");$("hb").scrollTop=0
@@ -1547,7 +1572,7 @@ function rewindFork(){
  if(!localWrite("rewind",stamp)){window.alert("Sauvegarde indisponible. Retour annulé.");return}
  clearLaterPaths();
  SV.ord=[e];SV.ex=Object.fromEntries(LANDS.map(x=>[x,x===e?9:0]));
- SV.fu=0;SV.adk={};H.me=e;H.el=e;
+ SV.fu=0;SV.adk={};SV.q=SV.q[e]?{[e]:1}:{};H.me=e;H.el=e;
  SV.sn=new Set([...Object.keys(deckAt(e,9)),"n:mrl","n:tmp",...FMS(e).filter(id=>!id.startsWith("fm:drg:"))]);
  localWrite("pro215",[e]);
  saveXp(false);saveSV();showHome("map")
@@ -1643,7 +1668,7 @@ function syncJob(read,strict){if(testMode)return Promise.resolve();
   }
   if(!AC||AC.id!==id)return;
   const ex={...SV.ex,_v:2,_rewind:rewindStamp(),_avatar:SV.avatar||null,_pro215:localRead("pro215")||[],_o:SV.ord,_f:SV.fu?1:0,_s:[...SV.sn],_a:SV.adk||{},_m:SV.ms||0,
-   _cr:+!!SV.cr,_pr:+!!SV.pr,_ct:+!!SV.ct};
+   _cr:+!!SV.cr,_pr:+!!SV.pr,_ct:+!!SV.ct,_q:SV.q};
   await sb("/rest/v1/profiles",{method:"POST",headers:{Prefer:"resolution=merge-duplicates,return=minimal"},
    body:JSON.stringify({id,pseudo:AC.pseudo,xp:SV.xp,lang:"fr",ex})},AC.tok);
   if(seq===syncSeq){syncState="Synchronisé";paintStatus()}
@@ -1719,7 +1744,7 @@ function readCard(id){
  zoom("dk"+id);LPdone=false;
 }
 function fixOrd(){const o=SV.ord;if(o.length<2||o.slice(0,-1).every(e=>(SV.ex[e]||0)>=9))return false;const k=o.reduce((a,e)=>(SV.ex[e]||0)>(SV.ex[a]||0)?e:a,o[0]);o.forEach(e=>{if(e!=k){SV.ex[e]=0;if(SV.adk)delete SV.adk[e]}});SV.ord=[k];if(H.me!=k)H.me=k;H.mi=null;return true}
-function wipeSV(logout=false){SV.avatar=null;if(!logout){localWrite("avatar",null);localWrite("pro215",null)}H.powerPath=null;H.fkq=null;if(!logout)LANDS.forEach(e=>localWrite("power-"+e,null));H.helpElement=null;H.helpAnswered=false;if(!logout){localWrite("helpChoice",null);localWrite("lessons",null);forgetFight()}if(G){G.over=true;endBlock(null);G=null;clearTimeout(AE);clearTimeout(AA)}unread.clear();if(!logout)saveUnread();H.sgS=0;SV.cr=0;SV.pr=0;SV.ct=0;try{gameStore.removeItem("elcr");gameStore.removeItem("elpr");gameStore.removeItem("elct")}catch(x){}LANDS.forEach(e=>SV.ex[e]=0);SV.ord=[];SV.fu=0;SV.sn=new Set();SV.adk={};SV.ms=0;MAPC=null;try{gameStore.removeItem("elms")}catch(e){}saveXp();saveSV();H.reset=false;M.sel=[];M.dk=null;H.me=null;H.mi=null;try{gameStore.removeItem("ellv");gameStore.removeItem("elnt")}catch(e){}SV.nt=0;}
+function wipeSV(logout=false){SV.avatar=null;if(!logout){localWrite("avatar",null);localWrite("pro215",null)}H.powerPath=null;H.fkq=null;if(!logout)LANDS.forEach(e=>localWrite("power-"+e,null));H.helpElement=null;H.helpAnswered=false;if(!logout){localWrite("helpChoice",null);localWrite("lessons",null);forgetFight()}if(G){G.over=true;endBlock(null);G=null;clearTimeout(AE);clearTimeout(AA)}unread.clear();if(!logout)saveUnread();H.sgS=0;SV.cr=0;SV.pr=0;SV.ct=0;SV.q={};H.lib=null;try{gameStore.removeItem("elq");gameStore.removeItem("elcr");gameStore.removeItem("elpr");gameStore.removeItem("elct")}catch(x){}LANDS.forEach(e=>SV.ex[e]=0);SV.ord=[];SV.fu=0;SV.sn=new Set();SV.adk={};SV.ms=0;MAPC=null;try{gameStore.removeItem("elms")}catch(e){}saveXp();saveSV();H.reset=false;M.sel=[];M.dk=null;H.me=null;H.mi=null;try{gameStore.removeItem("ellv");gameStore.removeItem("elnt")}catch(e){}SV.nt=0;}
 function loginGate(){const rr=H.gate==1;H.gate=1;$("ovb").classList.toggle("gq",rr);$("ov").className="intro";$("ovb").innerHTML="<h2>"+tr(AC?"Mon compte":"Retrouver ma progression")+"</h2>"+(AC?"":"<p>Connecte-toi ou crée un compte pour sauvegarder ta progression.</p>")+"<div class='gpn'>"+accPanel().replace("<div class='pn'>","<div>")+"</div><p class='bt'><button class='g' data-a='back204'>"+tr("Retour à l’accueil")+"</button></p>";if(H.busy)$("ovb").querySelectorAll("button,input").forEach(el=>el.disabled=true);$("ov").style.display="flex"}
 async function loadProfile(){
  const owner=AC.id;
@@ -1731,13 +1756,16 @@ async function loadProfile(){
  if(remote<rewindStamp()&&SV.ord.length)return;
  if(remote>rewindStamp()){
   if(!Array.isArray(x._o)||!Array.isArray(x._s)||!localWrite("rewind",remote))throw Error("Retour au carrefour non synchronisé.");
-  clearLaterPaths();SV.ord=[];SV.ex={feu:0,eau:0,terre:0,air:0};SV.fu=0;SV.adk={};SV.sn.clear();
+  clearLaterPaths();SV.q={};SV.ord=[];SV.ex={feu:0,eau:0,terre:0,air:0};SV.fu=0;SV.adk={};SV.sn.clear();
   H.me=x._o[0]||null;H.el=H.me;localWrite("pro215",null)
  }
  if(Array.isArray(x._pro215))localWrite("pro215",LANDS.filter(e=>x._pro215.includes(e)||seenProspector215(e)));
  if(x._avatar==="f"||x._avatar==="m"){SV.avatar=x._avatar;localWrite("avatar",SV.avatar)}
  LANDS.forEach(e=>{{let v=+x[e]||0;if(x._v!=2&&v>1)v++;if(v<=19)SV.ex[e]=Math.max(SV.ex[e]||0,v)}});if(Array.isArray(x._o))x._o.forEach(e=>{if(LANDS.includes(e)&&!SV.ord.includes(e))SV.ord.push(e)});if(x._f)SV.fu=1;
  for(const k of ["cr","pr","ct"])if(x["_"+k]===1){SV[k]=1;try{gameStore.setItem("el"+k,"1")}catch(e){}}
+ const quests=cleanQuests(x._q);
+ for(const e in quests)SV.q[e]=Math.max(SV.q[e]||0,quests[e]);
+ try{gameStore.setItem("elq",JSON.stringify(SV.q))}catch(e){}
  if(Array.isArray(x._a?.terrainSeen)){
   SV.adk.terrainSeen=Object.keys(DL).filter(k=>SV.adk.terrainSeen?.includes(k)||x._a.terrainSeen.includes(k))
  }
@@ -1811,7 +1839,7 @@ const saveXp=(send=true)=>{SV.xp=Object.values(SV.ex).reduce((a,b)=>a+b,0);try{g
 const lvAt=x=>{x=Math.min(19,x||0);return x<3?1:x<9?2+((x-3)>>1):Math.min(10,5+((x-9)>>1))},elv=e=>lvAt(SV.ex[e]),isBoss=i=>i>=2&&i%2==0,bossK=i=>(i-2)/2,chOf=i=>i<3?1:i<9?2:3,CHO=[0,0,3,9],CHN=[0,3,6,10],elW=e=>ADV[e],elS=e=>Object.keys(ADV).find(k=>ADV[k]==e),elN=e=>LANDS.find(x=>x!=e&&x!=ADV[e]&&x!=elS(e)),oppEl=(e,i)=>i==0&&e==SV.ord[2]?elW(e):e,BN={feu:["Cendrelle","Pyros","Magmar","Dragon-Roi","Salamandre","Brasier","Ignis","Phénix","Seigneur des flammes"],eau:["Marée","Maëlstrom","Abyssia","Léviathan","Ondine","Kraken","Néréide","Hydre","Reine des marées"],terre:["Rocaille","Granitor","Gaïa-Mère","Titan ancien","Golem","Basalte","Gargouille","Béhémoth","Cœur de la montagne"],air:["Zéphyr","Éole","Cyclona","Roc suprême","Sylphe","Harpie","Griffon","Oiseau-tonnerre","Souverain des vents"]},BH=[20,26,28,28,32,34,36,38,40];
 const bossN=(e,k)=>"👹 "+tr(BN[e][k]),rewOf=(e,k)=>{const id=Object.keys(LK).filter(i=>i.split(":")[1]==e&&LK[i]==k+2)[0];return"🏆 "+tr("Niveau {0}",k+2)+(id?" · 🔓 "+tr(cardById(id).name):"")+(k==3?" · 🔓 "+tr("Tempête"):"")+(k==0?" · 🔓 "+tr("Mur"):"")+(k==8?" · 🔓 "+tr("Dragon"):"")};
 const LK={"s:feu:inc":8,"s:eau:tsu":8,"s:terre:sei":8,"s:air:cyc":8};
-SV.cr=(()=>{try{return gameStore.getItem("elcr")=="1"?1:0}catch(e){return 0}})();SV.ct=(()=>{try{return gameStore.getItem("elct")=="1"?1:0}catch(e){return 0}})();SV.pr=(()=>{try{return gameStore.getItem("elpr")=="1"?1:0}catch(e){return 0}})();const crW=x=>x==SV.ord[0]&&!(SV.ex[x]||0)&&(!SV.cr||!SV.pr),VIL={air:"Brisevent",eau:"Port-Écume",terre:"Rochemine",feu:"Braiseval"},introDk=e=>{const c={["l:"+e]:4,"n:sag":1};if(SV.pr)c["n:pro"]=1;if(SV.cr)c["n:cri"]=1;return c};
+SV.q=(()=>{try{return cleanQuests(JSON.parse(gameStore.getItem("elq")))}catch(e){return {}}})();SV.cr=(()=>{try{return gameStore.getItem("elcr")=="1"?1:0}catch(e){return 0}})();SV.ct=(()=>{try{return gameStore.getItem("elct")=="1"?1:0}catch(e){return 0}})();SV.pr=(()=>{try{return gameStore.getItem("elpr")=="1"?1:0}catch(e){return 0}})();const crW=x=>x==SV.ord[0]&&!(SV.ex[x]||0)&&(!SV.cr||!SV.pr),VIL={air:"Brisevent",eau:"Port-Écume",terre:"Rochemine",feu:"Braiseval"},introDk=e=>{const c={["l:"+e]:4,"n:sag":1};if(SV.pr)c["n:pro"]=1;if(SV.cr)c["n:cri"]=1;return c};
 const LSP={feu:["bdf","fou","nue"],eau:["mar","sou","plu"],terre:["ebo","car","mur"],air:["ven","bou","cou"]},svI=e=>"s:"+e+":sv"+e[0],RW=e=>{const A="s:"+e+":"+LSP[e][0],S=svI(e);return["n:pes",A,"n:ele",S,"n:esp","s:"+e+":"+LSP[e][1],"n:col","s:"+e+":"+LSP[e][2],"n:tmp"]},newC=(e,i)=>i>=1&&i<=9?RW(e)[i-1]:null,cpM=n=>n=="n:drg"?1:2,
  // Les neutres du premier parcours restent disponibles sur les trois branches du carrefour.
  second207=e=>!!e&&e===SV.ord[1],
@@ -1842,7 +1870,7 @@ const LSP={feu:["bdf","fou","nue"],eau:["mar","sou","plu"],terre:["ebo","car","m
 const fpOk=()=>SV.ord.some(e=>(SV.ex[e]||0)>=9),deckOk=els=>els.every(e=>(SV.ex[e]||0)>=9);
 const M3=id=>/^c:\w+:1$/.test(id)?"n:esp":/^c:\w+:0$/.test(id)?"n:pes":/^c:\w+:2$/.test(id)||/^dr:/.test(id)?"n:drg":id,M3s=id=>/^c:\w+:2$/.test(id)?"fm:drg:"+id.split(":")[1]:/^dr:/.test(id)?"fm:drg:"+id.slice(3):M3(id),M3c=c=>{const n={};let t0=0;for(const id in c){t0+=c[id];const k=M3(id),cd=cardById(k);if(!cd)continue;n[k]=Math.min((n[k]||0)+c[id],k[0]=="l"?99:rarOf(cd)>=4?1:2)}const ls=Object.keys(n).filter(k=>k[0]=="l");let t=Object.values(n).reduce((a,b)=>a+b,0),q=0;while(ls.length&&t<Math.min(40,t0)){n[ls[q++%ls.length]]++;t++}return n};
 const saveSn=()=>{try{gameStore.setItem("elsn",JSON.stringify([...SV.sn]))}catch(e){}};
-const saveSV=()=>{try{gameStore.setItem("elord",JSON.stringify(SV.ord));gameStore.setItem("eladk",JSON.stringify(SV.adk||{}));gameStore.setItem("elfu",SV.fu?"1":"0")}catch(e){}saveSn();push()};
+const saveSV=()=>{try{gameStore.setItem("elord",JSON.stringify(SV.ord));gameStore.setItem("eladk",JSON.stringify(SV.adk||{}));gameStore.setItem("elfu",SV.fu?"1":"0");gameStore.setItem("elq",JSON.stringify(SV.q))}catch(e){}saveSn();push()};
 const FMS=t=>["fm:pes:"+t,"fm:pel:"+t,"ty:"+t,"fm:esp:"+t,"fm:col:"+t,"fm:tmp:"+t,"fm:mrl:"+t,"fm:drg:"+t];
 const ALLIDS=()=>{const a=[];LANDS.forEach(e=>{a.push(...FMS(e));SP[e].forEach(r=>a.push("s:"+e+":"+r[0]));a.push("l:"+e)});NEU.forEach(x=>a.push("n:"+x[0]));Object.keys(CB).forEach(k=>{Object.keys(TYP).filter(t=>TYP[t].k==k).forEach(t=>a.push(...FMS(t)));a.push("hs:"+k,"dl:"+k)});return a};
 const ELD={feu:"Attaque rapide et dégâts directs.",eau:"Soins et résistance.",terre:"Créatures robustes et protection.",air:"Agilité, pioche et renvoi en main."};
@@ -2593,7 +2621,7 @@ function myShelf(){
  return "<div class='shelf'>"+books.join("")+"<button class='blankBook' data-a='dtab' data-t='new'><span>"+(resume?"↗":"+")+"</span><b>"+(resume?"Reprendre":"Créer un deck")+"</b><small>"+(resume?"Continuer la modification":"Choisir mes éléments")+"</small></button></div><button class='textLink' data-a='dtab' data-t='base'>Ou partir d’un modèle ›</button>"
 }
 
-function homeR(){if(H.tab==="play")H.tab="map";const paper=["cards","set","decks"].includes(H.tab);$("home").classList.toggle("folio",paper);$("hh").innerHTML=paper?bookHeader():lvCard();$("hb").innerHTML=H.tab=="cards"?cardsTab():H.tab=="map"?mapTab():H.tab=="set"?setTab():H.tab=="decks"?decksTab():mapTab();$("tabs").innerHTML=TABS.filter(([k])=>k=="map"||k=="set"||(k=="cards"&&cdOk())||(k=="decks"&&cdOk())).map(([k,i,n])=>"<button data-a='tab' data-t='"+k+"' class='"+(H.tab==k?"on":"")+"'><span>"+i+"</span>"+tr(n)+"</button>").join("");if(testMode&&H.tab!=="set")$("hh").insertAdjacentHTML("beforeend",testExit());else if(H.tab==="set")showOwnerTool()}
+function homeR(){if(H.tab==="play")H.tab="map";const paper=["cards","set","decks"].includes(H.tab);$("home").classList.toggle("folio",paper);$("hh").innerHTML=paper?bookHeader():lvCard();$("hb").innerHTML=H.tab=="cards"?libraryNav()+(H.lib==="quests"?questsTab():cardsTab()):H.tab=="map"?mapTab():H.tab=="set"?setTab():H.tab=="decks"?decksTab():mapTab();$("tabs").innerHTML=TABS.filter(([k])=>k=="map"||k=="set"||(k=="cards"&&cdOk())||(k=="decks"&&cdOk())).map(([k,i,n])=>"<button data-a='tab' data-t='"+k+"' class='"+(H.tab==k?"on":"")+"'><span>"+i+"</span>"+tr(n)+"</button>").join("");if(testMode&&H.tab!=="set")$("hh").insertAdjacentHTML("beforeend",testExit());else if(H.tab==="set")showOwnerTool()}
 function deckList(){const out=[];
  LANDS.forEach(e=>out.push({t:"base",k:e,name:tr("Deck")+" "+tr(EL[e][0]),els:[e]}));
  Object.keys(CB).forEach(k=>out.push({t:"base",k,name:tr("Deck")+" "+tr(CB[k][0]),els:k.split("+")}));
@@ -2716,23 +2744,153 @@ const villageLessons={
  },
  eau:{
   place:"la source",action:"Puiser de l’eau",
-  scene:"Sur le quai, une pêcheuse soulève une dalle. De l’eau douce jaillit entre les pierres, à deux pas de la mer.",
+  scene:"Sur le quai, un pêcheur soulève une dalle. De l’eau douce jaillit entre les pierres, à deux pas de la mer.",
   words:"Laisse passer la première vague. Quand l’eau redevient claire, regarde le fond. Tu vois le signe ? Trace-le à la surface avant de boire.",
-  again:"La pêcheuse te fait signe depuis sa barque. Sous la dalle, la source coule toujours."
+  again:"Le pêcheur te fait signe depuis sa barque. Sous la dalle, la source coule toujours."
  },
  terre:{
   place:"la galerie des racines",action:"Toucher les racines",
-  scene:"Une mineuse abaisse sa lampe. Une racine épaisse traverse la galerie et fend la roche.",
+  scene:"Un mineur abaisse sa lampe. Une racine épaisse traverse la galerie et fend la roche.",
   words:"Pose la main ici. Tu sens cette pulsation ? Suis-la jusqu’au bout de tes doigts. C’est comme ça qu’on retrouve ses forces sous la montagne.",
-  again:"La mineuse a dégagé un passage autour de la racine. Tu reconnais sa pulsation sous ta paume."
+  again:"Le mineur a dégagé un passage autour de la racine. Tu reconnais sa pulsation sous ta paume."
  },
  air:{
   place:"le moulin",action:"Suivre le souffle",
-  scene:"Le meunier ouvre un volet. Chaque tour des ailes fait chanter une flûte suspendue à la fenêtre.",
+  scene:"La meunière ouvre un volet. Chaque tour des ailes fait chanter une flûte suspendue à la fenêtre.",
   words:"Écoute bien. Entre deux notes, le vent reprend son souffle. Respire avec lui. Tu entendras la mélodie avant même que les ailes tournent.",
-  again:"Le meunier ouvre le volet en te voyant. Tu fredonnes les premières notes avant que la flûte se mette à chanter."
+  again:"La meunière ouvre le volet en te voyant. Tu fredonnes les premières notes avant que la flûte se mette à chanter."
  }
 };
+// Quêtes des villages. Chaque villageois attend une denrée d'un autre village.
+// Les indices restent sans explication : ne jamais dire au joueur pourquoi les routes sont vides.
+// {x|y} : accord selon le personnage choisi, aventurier ou aventurière.
+// SV.q[e] : 0 inconnue, 1 promise, 2 denrée en poche, 3 rapportée.
+const QUESTS={
+ feu:{
+  place:"la forge",who:"Le forgeron",to:"au forgeron",gift:"Donné par le forgeron",
+  from:"air",item:"Du blé",icon:"ble",
+  note:"« Même les livraisons de blé mettent du temps à arriver. »",
+  ask:["« Salut {l’ami|l’amie} ! Tu voyages ? Par les temps qui courent, tu es bien {courageux|courageuse}… »","« Même les livraisons de blé mettent du temps à arriver. Si tu passes par les moulins, rapporte-nous-en. »"],
+  crystal:["« Tiens, prends ce petit cristal avec toi, il te sera utile dehors. »"],
+  give:["« Une ancre pour Port-Écume ? J’en ai une toute prête. Quelqu’un devait venir la chercher, mais personne n’est passé… »"],
+  back:["« Te revoilà, {l’ami|l’amie} ! Et avec le blé ! Tu n’as pas eu d’ennuis en route, au moins ? »"],
+  wait:["« Toujours sur les routes, {l’ami|l’amie} ? Fais bien attention à toi. »"],
+  done:["« Sers-toi, {l’ami|l’amie}, le pain est encore chaud ! »"]
+ },
+ air:{
+  place:"le grand moulin",who:"La meunière",to:"à la meunière",gift:"Donné par la meunière",
+  from:"terre",item:"Une meule en pierre",icon:"meule",
+  note:"« Ma meule s’est fendue, et la nouvelle devait arriver de Rochemine. »",
+  ask:["« Oh, bonjour ! On ne voit plus grand monde monter jusqu’ici… »","« Ma meule s’est fendue, et la nouvelle devait arriver de Rochemine. Si tu passes par la mine, tu me la rapportes ? »"],
+  crystal:["« Tiens, prends ce cristal. Je serai plus tranquille si tu l’as avec toi. »"],
+  give:["« Du blé pour Braiseval ? Prends ce sac, va ! J’en ai de côté depuis un moment, plus personne ne passe le chercher… »"],
+  back:["« Ma meule ! Oh, écoute, le moulin tourne de nouveau… Et toi, tu n’as rien ? Montre-moi tes mains. »"],
+  wait:["« Toujours pas de meule… Ne prends pas de risques pour moi, surtout. »"],
+  done:["« Entre, entre ! Il y a toujours un bol pour toi, ici. »"]
+ },
+ terre:{
+  place:"la mine",who:"Le mineur",to:"au mineur",gift:"Donné par le mineur",
+  from:"eau",item:"Du poisson séché",icon:"poisson",
+  note:"« Le poisson séché de Port-Écume n’arrive plus. »",
+  ask:["« Tiens, de la visite ! Ici, c’est soupe tous les soirs : le poisson séché de Port-Écume n’arrive plus. »","« Si tu vas jusqu’à la côte, pense à nous ! »"],
+  crystal:["« Et prends ce cristal, on ne sait jamais sur qui on tombe. »"],
+  give:["« La meule de Brisevent ? Elle est prête depuis des semaines ! On n’a trouvé personne pour la livrer… »"],
+  back:["« Du poisson ! Les gars, venez voir ! … Et tu as fait toute la route {seul|seule} ? »"],
+  wait:["« Encore de la soupe, ce soir. Tu en veux un bol avant de repartir ? »"],
+  done:["« Ce soir, ce n’est pas de la soupe ! Assieds-toi avec nous. »"]
+ },
+ eau:{
+  place:"le port",who:"Le pêcheur",to:"au pêcheur",gift:"Donné par le pêcheur",
+  from:"feu",item:"Une ancre",icon:"ancre",
+  note:"« J’attends une ancre de Braiseval, et elle n’est jamais venue. »",
+  ask:["« Ohé ! Tu viens de loin ? Moi, je reste à quai. »","« J’attends une ancre de Braiseval, et elle n’est jamais venue. Si tu passes par la forge, rapporte-la-moi ! »"],
+  crystal:["« Prends ce cristal, va. Mieux vaut ne pas partir les mains vides. »"],
+  give:["« Du poisson séché pour Rochemine ? Sers-toi, j’en ai plein l’auvent ! La charrette ne vient plus… »"],
+  back:["« Mon ancre ! Je n’y croyais plus. Bon… Je sortirai demain. Ou après-demain, on verra. »"],
+  wait:["« Toujours à quai, comme tu vois. Il y a pire, hein ? »"],
+  done:["« Belle ancre, vraiment ! Je sors bientôt. Dès que ça se calme, au large. »"]
+ }
+};
+const questIcons={
+ ble:"<path d='M50 90V34M50 34C42 26 42 16 50 8C58 16 58 26 50 34ZM50 52C38 52 32 44 32 34C43 35 50 41 50 52ZM50 52C62 52 68 44 68 34C57 35 50 41 50 52ZM50 71C38 71 32 63 32 53C43 54 50 60 50 71ZM50 71C62 71 68 63 68 53C57 54 50 60 50 71Z'/>",
+ meule:"<circle cx='50' cy='50' r='38'/><circle cx='50' cy='50' r='9'/><path d='M50 41V12M59 50H88M50 59V88M41 50H12M57 44L77 23M57 57L77 77M43 57L23 77M43 44L23 23'/>",
+ poisson:"<path d='M10 50C26 24 56 24 72 50C56 76 26 76 10 50ZM72 50L91 32V68ZM35 34C43 44 43 56 35 66'/><circle cx='25' cy='46' r='2.5'/>",
+ ancre:"<circle cx='50' cy='18' r='9'/><path d='M50 27V88M32 40H68M14 58C16 77 30 88 50 88C70 88 84 77 86 58M14 58L7 70M14 58L26 66M86 58L93 70M86 58L74 66'/>"
+};
+function questIcon(e){return "<svg viewBox='0 0 100 100' aria-hidden='true'>"+questIcons[QUESTS[e].icon]+"</svg>"}
+function cleanQuests(q){
+ const out={};
+ if(q&&typeof q==="object")for(const e of LANDS){const n=Math.floor(Number(q[e]));if(n>=1)out[e]=Math.min(3,n)}
+ return out
+}
+function questOpen(e){
+ const k=SV.ord.indexOf(e);
+ return k===0?!!SV.cr&&(SV.ex[e]||0)>=1:k>0&&SV.ex[e]>4
+}
+// Dans chaque village : rendre la denrée attendue, recevoir celle d'un autre, puis entendre la demande.
+function questNext(e){
+ if(!questOpen(e))return null;
+ if(SV.q[e]===2)return {kind:"back",quest:e};
+ const client=LANDS.find(x=>QUESTS[x].from===e&&SV.q[x]===1);
+ if(client)return {kind:"give",quest:client};
+ return SV.q[e]?null:{kind:"ask",quest:e}
+}
+function questLines(lines){
+ return lines.map(t=>"<p"+(t[0]==="«"?"":" class='stage277'")+">"+t.replace(/{(.*?)\|(.*?)}/g,SV.avatar==="f"?"$2":"$1").replace(/« | (?=[»?!])/g,x=>x.replace(" ","\u00a0")).replace(/-(?=(le|la|moi|nous|en)\b)/g,"\u2011")+"</p>").join("")
+}
+function townView(e){
+ return "<div class='town209"+(e==="air"?" airTown":e==="eau"?" port46":e==="feu"?" braise89":"")+"' style='"+paint209(e)+"'>"+(e==="air"?airVillage211():"")+"</div>"
+}
+function questScene(e){
+ const next=questNext(e),q=QUESTS[e];
+ let words,note="",button="<button class='big' data-a='close'>Retour à la carte</button>";
+ if(next){
+  const label={back:"Continuer",give:"Merci",ask:"J’irai"}[next.kind];
+  words=q[next.kind];
+  if(next.kind==="give")note=questIcon(next.quest)+QUESTS[next.quest].item+" · à rapporter à "+VIL[next.quest];
+  if(next.kind==="ask")note="Nouvelle quête dans la Bibliothèque";
+  if(next.kind==="back")note="Quête terminée";
+  button="<button class='big' data-a='questStep' data-e='"+e+"' data-k='"+next.kind+"' data-q='"+next.quest+"'>"+label+"</button>"
+ }else words=SV.q[e]===3?q.done:q.wait;
+ H.bub=0;
+ $("ov").className="intro quest277";
+ $("ovb").innerHTML=townView(e)+"<h2>"+q.who+"</h2><div class='lines277'>"+questLines(words)+"</div>"+
+  (note?"<p class='note277'><small>"+note+"</small></p>":"")+"<p class='bt'>"+button+"</p>";
+ $("ovb").scrollTop=0;$("ov").style.display="flex"
+}
+function questStep(e,kind,quest){
+ const next=questNext(e);
+ if(!next||next.kind!==kind||next.quest!==quest)return;
+ SV.q[quest]={ask:1,give:2,back:3}[kind];saveSV();
+ if(H.tab==="map")homeR();
+ if(questNext(e))questScene(e);
+ else{$("ov").style.display="none";$("ov").className=""}
+}
+function canTravel(e){return questOpen(e)&&!(fusionActive()&&fusionState().step<9)}
+function questTravel(e){
+ if(!canTravel(e))return;
+ if(fusionActive())saveFusion({back:e});
+ H.me=e;H.mi=null;H.bub=0;showHome("map");questScene(e)
+}
+function questPin(e,style){
+ const next=!!questNext(e);
+ return "<button class='won209 quest277"+(next?" due277":"")+"' style='"+style+"' data-a='questVisit' data-e='"+e+"' aria-label='"+esc("Retour à "+VIL[e]+(next?" · on t’attend":""))+"'>"+(next?"!":"<svg viewBox='0 0 40 40' aria-hidden='true'><path d='M6 20L20 7L34 20M10 17V33H30V17M17 33V24H23V33'/></svg>")+"</button>"
+}
+function libraryNav(){
+ const n=LANDS.filter(e=>SV.q[e]===1||SV.q[e]===2).length,quests=H.lib==="quests";
+ return "<div class='shelfNav'><button data-a='libTab' data-t='cards' aria-pressed='"+!quests+"' class='"+(quests?"":"on")+"'>Cartes</button><button data-a='libTab' data-t='quests' aria-pressed='"+quests+"' class='"+(quests?"on":"")+"'>Quêtes"+(n?" · "+n:"")+"</button></div>"
+}
+function questsTab(){
+ const list=LANDS.filter(e=>SV.q[e]).sort((a,b)=>[0,2,1,3][SV.q[a]]-[0,2,1,3][SV.q[b]]||SV.ord.indexOf(a)-SV.ord.indexOf(b));
+ if(!list.length)return "<div class='pn'><h3>Aucune quête pour l’instant</h3><small>Rends visite aux villageois que tu connais.</small></div>";
+ return list.map(e=>{
+  const q=QUESTS[e],n=SV.q[e],target=n===1?q.from:e;
+  const step=(done,text)=>"<li class='"+(done?"ok":"")+"'><b>"+(done?"✓":"")+"</b>"+text+"</li>";
+  return "<article class='questCard state"+n+"'><header><i>"+questIcon(e)+"</i><div><h3>"+q.item+"</h3><small>"+q.who+" · "+VIL[e]+"</small></div><em>"+["","En attente","À rapporter","Terminée"][n]+"</em></header>"+
+   "<p>"+q.note+"</p><ul>"+step(n>1,"À trouver à "+VIL[q.from])+step(n>2,"À rapporter "+q.to)+"</ul>"+
+   (n<3&&canTravel(target)?"<button data-a='questTravel' data-e='"+target+"'>Aller à "+VIL[target]+"</button>":"")+"</article>"
+ }).join("")
+}
 function villageStep(e,i){
  return i===4&&SV.ord.indexOf(e)>0
 }
@@ -2741,12 +2899,13 @@ function villagePlace(e){
 }
 function visitVillage(e){
  if(!villageStep(e,4)||!(SV.ex[e]>=4))return;
+ if(questNext(e)){questScene(e);return}
  const visited=SV.ex[e]>4,lesson=villageLessons[e],place=villagePlace(e);
  H.bub=0;
  $("ov").className="intro";
- $("ovb").innerHTML="<div class='town209"+(e==="air"?" airTown":e==="eau"?" port46":e==="feu"?" braise89":"")+"' style='"+paint209(e)+"'>"+(e==="air"?airVillage211():"")+"</div>"+
+ $("ovb").innerHTML=townView(e)+
   "<h2>"+place[0].toUpperCase()+place.slice(1)+"</h2>"+
-  (visited?"<p>"+lesson.again+"</p>":"<p>"+lesson.scene+"</p><p>« "+lesson.words+" »</p>")+
+  (visited?"<p>"+lesson.again+"</p>"+questLines((SV.q[e]===3?QUESTS[e].done:QUESTS[e].wait).slice(-1)):"<p>"+lesson.scene+"</p><p>« "+lesson.words+" »</p>")+
   "<p class='bt'><button class='big' data-e='"+e+"' data-a='"+(visited?"close":"villageGift")+"'>"+(visited?"Retour à la carte":lesson.action)+"</button></p>";
  $("ovb").scrollTop=0;$("ov").style.display="flex"
 }
@@ -2756,7 +2915,7 @@ function learnVillageSpell(e){
  SV.ex[e]=5;discover(id);saveXp(false);saveSV();
  H.me=e;H.mi=null;H.bub=0;
  $("ov").style.display="none";$("ov").className="";
- rwShow(spell,()=>showHome("map"),"Appris à "+villagePlace(e))
+ rwShow(spell,()=>showHome("map"),"Appris à "+villagePlace(e),()=>{if(H.tab==="map"&&questNext(e))questScene(e)})
 }
 function encounter209(e,i){
  if(villageStep(e,i))return {name:villagePlace(e),art:null};
@@ -2806,15 +2965,20 @@ function atlas209(e,d,dialog){
  const village=crW(e)&&!SV.cr,prospector=crW(e)&&!!SV.cr,road=trail,air=e==="air",goal=e==="feu"&&village?braise89.forge:e==="feu"&&prospector?braise89.prospector:e==="eau"&&village?[59,85]:e==="eau"&&prospector?[58,70]:village?(air?briseVent.mill:[50,77]):prospector?(air?briseVent.prospector:[50,69]):upper?road[d]:fork||locked?cross:road[d];
  const pos=([x,y])=>"left:"+x+"%;top:"+y+"%";
  const lesson=villageStep(e,d);
- const quest=locked?"Atteindre le niveau 5 en "+EL[other][0]:done?(more?"Choisir un nouvel élément":other?"Poursuivre en "+EL[other][0]:"Rejouer le dernier duel"):fork?"Écouter le narrateur":lesson?"Visite "+villagePlace(e):village?(e==="feu"?"Visite la forge de ":e==="air"?"Visite le grand moulin de ":"Visite le marché de ")+VIL[e]:prospector?"Rejoins le prospecteur":encounter209(e,d).name;
+ const quest=locked?"Atteindre le niveau 5 en "+EL[other][0]:done?(more?"Choisir un nouvel élément":other?"Poursuivre en "+EL[other][0]:"Rejouer le dernier duel"):fork?"Écouter le narrateur":lesson?"Visite "+villagePlace(e):village?"Visite "+QUESTS[e].place+" de "+VIL[e]:prospector?"Rejoins le prospecteur":encounter209(e,d).name;
  const badge=locked?"Chemin fermé":done?"Sanctuaire du dragon":fork?"Premier carrefour":lesson?"Chapitre 2":village||prospector?"Chapitre 1":"Duel "+(d+1)+(isBoss(d)?" · Boss":"");
  const attrs=locked||done&&other?"data-a='mel' data-e='"+other+"'":more?"data-a='npick'":done?"data-a='mnode' data-e='"+e+"' data-i='18'":fork?"data-a='npick'":village?"data-a='mvil'":prospector?"data-a='mvil2'":"data-a='mnode' data-e='"+e+"' data-i='"+d+"'";
  const paused=G&&!G.over;
  let pins="",earlier="";
  for(let i=0;i<d;i++){
   const label=villageStep(e,i)?"Retour à "+villagePlace(e):"Rejouer le duel "+(i+1)+" · "+encounter209(e,i).name;
-  const pin="<button class='won209' style='"+pos(road[i])+"' data-a='mnode' data-i='"+i+"' data-e='"+e+"' aria-label='"+esc(label)+"'>✓</button>";
+  const pin=villageStep(e,i)&&questNext(e)?questPin(e,pos(road[i])):"<button class='won209' style='"+pos(road[i])+"' data-a='mnode' data-i='"+i+"' data-e='"+e+"' aria-label='"+esc(label)+"'>✓</button>";
   if(upper&&i<9)earlier+=pin;else pins+=pin
+ }
+ // Le premier village reste ouvert après le départ.
+ if(!later&&questOpen(e)){
+  const pin=questPin(e,pos(air?briseVent.mill:e==="feu"?braise89.forge:e==="eau"?[59,85]:[50,77]));
+  if(upper)earlier+=pin;else pins+=pin
  }
  const {art}=fork||locked||done?{}:encounter209(e,d);
  const face=locked?"🔒":done?"🐉":fork?"<svg viewBox='0 0 40 40' fill='none' stroke='currentColor' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'><path d='M20 34V22L7 9M7 18V9h9M20 22L33 9M24 9h9v9'/></svg>":lesson?"<i class='villagePin'></i>":village||prospector?"!":isBoss(d)?(d<9?bossPortrait209(e,d):crest209(e)):art?"<img alt='' src='art/"+art+"'>":crest209(oppEl(e,d));
@@ -2827,7 +2991,7 @@ function atlas209(e,d,dialog){
   d<9?(later?(d<4?onApproach(approach.walk[d]):briseVent.returnWalk[d-4]):briseVent.walk[d]):
   d===9?briseVent.entry:d===10?briseVent.gate:briseVent.walk[d-10];
  const hero=airHero||fireHero||waterHero||(later&&d<9?(d<4?onApproach(approach.walk[d]):approach.walk[d]):upper&&d===9?[goal[0],goal[1]+8]:village||prospector?[50,90]:d?[(road[d-1][0]+goal[0])/2,(road[d-1][1]+goal[1])/2+1]:({feu:[49,68],eau:[61,68],air:[22,79],terre:[42,71]})[e]);
- const choices=SV.ord.map(x=>"<button aria-label='"+EL[x][0]+" niveau "+elv(x)+"' aria-pressed='"+(x===e)+"' data-a='mel' data-e='"+x+"' style='--tone:"+EL[x][2]+"'>"+crest209(x)+(x===e?"Niv. "+elv(x):"")+"</button>").join("");
+ const choices=SV.ord.map(x=>"<button aria-label='"+EL[x][0]+" niveau "+elv(x)+"' aria-pressed='"+(x===e)+"' data-a='mel' data-e='"+x+"' style='--tone:"+EL[x][2]+"'>"+crest209(x)+(x===e?"Niv. "+elv(x):"")+(questNext(x)?"<b class='due277' aria-label='On t’attend au village'>!</b>":"")+"</button>").join("");
  const arrival=d===0&&!later;
  const fog=upper&&!done&&d<17?goal[1]-6:arrival?((air||e==="eau"||e==="feu")?goal[1]-6:village?73:prospector?65:goal[1]-5):d>=8?0:goal[1]-(village?4:5);
  const offset=upper?"margin-bottom:0;margin-top:calc(38dvh - var(--w)*"+(fog*.03)+")":arrival?"":"margin-top:calc(38dvh - var(--w)*"+(fog*.03)+")";
@@ -4865,6 +5029,10 @@ function act(v,a){
  if(fusionActive()&&fusionState().step<9&&["mgo","mgo3","mfork","fk3","fkn","nel","npick"].includes(v))return showHome("map");
  if(v==='avvaOverview'){openAvvaOverview();return}
  if(v==="rewindFork"){rewindFork();return}
+ if(v==="questStep"){questStep(a.dataset.e,a.dataset.k,a.dataset.q);return}
+ if(v==="questVisit"){questScene(a.dataset.e);return}
+ if(v==="questTravel"){questTravel(a.dataset.e);return}
+ if(v==="libTab"){H.lib=a.dataset.t;homeR();$("hb").scrollTop=0;return}
  if(v==="villageGift"){learnVillageSpell(a.dataset.e);return}
  if(v==="mnode"&&villageStep(a.dataset.e,+a.dataset.i)){visitVillage(a.dataset.e);return}
  if(G?.busy&&["play","cast","land","fuse","end","atkph","atkend","pkok"].includes(v))return;
@@ -4906,7 +5074,7 @@ function act(v,a){
  else if(v=="dgo"){playerAttack()}
  else if(v=="dno"){if(G){G.decl=null;G.msg=tr("Attaque annulée.");r()}}
  else if(v=="atkok"||v=="atkno"||v=="atkoff"){$("ov").style.display="none";if(v=="atkoff"){NW=true;try{gameStore.setItem("elnw","1")}catch(e){}}const c=G&&G.p[0].board.find(x=>x.id==G.pa);G.pa=null;if(c&&c.can&&v!="atkno")doAtk(c);else if(v=="atkno")G.msg=tr("Tu gardes ta créature pour défendre.");r()}
- else if(v=="tab"){if(a.dataset.t==="decks"&&fpOk()&&!H.wtip&&!H.ctip&&!H.ed)return openDeckShelf();H.tab=a.dataset.t;H.card=null;H.reset=false;homeR();$("hb").scrollTop=0}
+ else if(v=="tab"){H.lib=null;if(a.dataset.t==="decks"&&fpOk()&&!H.wtip&&!H.ctip&&!H.ed)return openDeckShelf();H.tab=a.dataset.t;H.card=null;H.reset=false;homeR();$("hb").scrollTop=0}
  else if(v=="dtab"){dkName();H.dt=a.dataset.t;if(H.ed&&H.ed.adv&&H.dt!="adv")H.ed=null;H.dopen=null;H.ddel=null;homeR();$("hb").scrollTop=0}
  else if(v=="afus"){const e=a.dataset.e,o=a.dataset.o,c=baseCounts([e,o]);for(const id in c)if(lkOf(id))delete c[id];const n=40-dsum(c).tot;if(n>0)c["l:"+e]=(c["l:"+e]||0)+n;H.ed={adv:e,id:null,name:"",els:[e,o],cnt:c};H.df=null;H.dt="adv";homeR();window.scrollTo&&window.scrollTo(0,0)}
 else if(v=="aedit"){const e=a.dataset.e;H.ed={adv:e,id:null,name:"",els:advEls(e),cnt:advDeck(e)};H.df=null;H.dt="adv";homeR();window.scrollTo&&window.scrollTo(0,0)}
@@ -4980,8 +5148,8 @@ else if(v=="cfam"){H.fam=a.dataset.k;homeR()}
     if(SV.ord[0]!==e||SV.cr||SV.ex[e])return;
     $("ov").className="intro guide203";
     $("ovb").innerHTML=portrait203+"<span class='by203'>Le narrateur</span>"+
-     "<p>« Regarde, juste là, le village de <b>"+tr(VIL[e])+"</b> ! "+(e==="feu"?"Passons à la forge avant de partir.":e==="air"?"Passons au grand moulin avant de partir.":"Allons faire un tour au marché avant de partir.")+" »</p>"+
-     (SV.nt?"":"<p class='help216'><small><b>Tutoriel</b> · Fais glisser la carte pour l’explorer et "+(e==="feu"?"touche la forge pour y entrer.":e==="air"?"touche le grand moulin pour y entrer.":"touche le village pour entrer au marché.")+"</small></p>")+
+     "<p>« Regarde, juste là, le village de <b>"+tr(VIL[e])+"</b> ! "+(e==="feu"?"Passons à la forge avant de partir.":e==="air"?"Passons au grand moulin avant de partir.":e==="eau"?"Passons au port avant de partir.":"Passons à la mine avant de partir.")+" »</p>"+
+     (SV.nt?"":"<p class='help216'><small><b>Tutoriel</b> · Fais glisser la carte pour l’explorer et "+(e==="feu"?"touche la forge pour y entrer.":e==="air"?"touche le grand moulin pour y entrer.":e==="eau"?"touche le port pour y entrer.":"touche la mine pour y entrer.")+"</small></p>")+
      "<p class='bt'><button class='big' data-a='close'>Voir la carte</button></p>";
     $("ov").style.display="flex"
    });return
@@ -4989,9 +5157,14 @@ else if(v=="cfam"){H.fam=a.dataset.k;homeR()}
   openMap()
  }
  else if(v==="locate209")focus209(true);
- else if(v=="mvil"){const e0=SV.ord[0];$("ov").className="intro";$("ovb").innerHTML="<div class='town209"+(e0==="air"?" airTown":e0==="eau"?" port46":e0==="feu"?" braise89":"")+"' style='"+paint209(e0)+"'>"+(e0==="air"?airVillage211():"")+"</div><h2>"+tr(VIL[e0])+"</h2><p>"+tr(e0==="feu"?"Dans la forge, le forgeron te montre un cristal terne posé sur son établi. Il semble avoir perdu son pouvoir.":e0==="air"?"Au grand moulin, le meunier te montre un cristal terne posé entre deux sacs de farine. Il semble avoir perdu son pouvoir.":"Sur la place du marché, un étal poussiéreux attire ton regard. Au milieu de vieux bibelots, un cristal terne semble ne plus fonctionner.")+"</p><p>"+tr("Tu l’achètes pour quelques pièces.")+"</p><p><small>🔮 "+tr("Le Cristal d’appel rejoint ton deck.")+"</small></p><p>"+tr(e0==="feu"?"Le prospecteur t’attend au-delà de la porte haute, près de la carrière.":e0==="air"?"Le prospecteur t’attend près du moulin du haut.":"Après avoir fait le tour du village, il est temps de continuer.")+"</p><p class='bt'><button class='big' data-a='mvc'>"+tr("Continuer")+"</button></p>";$("ov").style.display="flex"}
-  else if(v=="ctv"){$("ov").style.display="none";$("ov").className="";if(SV.ord[0])H.el=SV.ord[0];showHome("cards")}
-  else if(v=="mvc"){SV.cr=1;try{gameStore.setItem("elcr","1")}catch(x){}saveSV();$("ov").style.display="none";$("ov").className="";rwShow(cardById("n:cri"),()=>{H.me=SV.ord[0];H.mi=null;showHome("map")},SV.ord[0]==="feu"?"Acheté à la forge":SV.ord[0]==="air"?"Acheté au grand moulin":"Acheté au marché")}
+ else if(v=="mvil"){
+  const e0=SV.ord[0],q=QUESTS[e0];
+  $("ov").className="intro quest277";
+  $("ovb").innerHTML=townView(e0)+"<h2>"+q.who+"</h2><div class='lines277'>"+questLines(q.ask.concat(q.crystal))+"</div><p class='note277'><small>Le Cristal d’appel rejoint ton deck.<br>Nouvelle quête dans la Bibliothèque.</small></p><p class='bt'><button class='big' data-a='mvc'>Prendre le cristal</button></p>";
+  $("ovb").scrollTop=0;$("ov").style.display="flex"
+ }
+  else if(v=="ctv"){$("ov").style.display="none";$("ov").className="";if(SV.ord[0])H.el=SV.ord[0];H.lib=null;showHome("cards")}
+  else if(v=="mvc"){SV.cr=1;SV.q[SV.ord[0]]=Math.max(1,SV.q[SV.ord[0]]||0);try{gameStore.setItem("elcr","1")}catch(x){}saveSV();$("ov").style.display="none";$("ov").className="";rwShow(cardById("n:cri"),()=>{H.me=SV.ord[0];H.mi=null;showHome("map")},QUESTS[SV.ord[0]].gift)}
   else if(v=="mvil2"){$("ov").className="intro";$("ovb").innerHTML="<div class='ie'>⛏️</div><h2>"+tr("Une silhouette sur le chemin")+"</h2><p>"+tr("À la sortie du village, un prospecteur, assis sur un rocher, regarde le chemin avec inquiétude.")+"</p><div id='meet242'></div><p><small>⛏️ "+tr("Le Prospecteur rejoint ton deck.")+"</small></p><p class='bt'><button class='big' data-a='mvil3'>"+tr("En route !")+"</button></p>";$("ov").style.display="flex";speak242($("meet242"),tr("« Un élémentaire s’est installé plus loin, je ne peux plus aller creuser. Ton cristal a besoin d’énergie, et moi, je sais où en trouver. Je viens avec toi. »"))}
   else if(v=="mvil3"){SV.cr=1;SV.pr=1;try{gameStore.setItem("elcr","1");gameStore.setItem("elpr","1")}catch(x){}saveSV();$("ov").style.display="none";$("ov").className="";rwShow(cardById("n:pro"),()=>{H.me=SV.ord[0];H.mi=null;showHome("map")},"Le Prospecteur te rejoint")}
   else if(v=="mpro"){$("ov").className="intro";$("ovb").innerHTML="<div class='ie'>⛏️</div><h2>"+tr("Une silhouette sur le chemin")+"</h2><p>"+tr("Un vieux prospecteur fatigué lève les yeux vers toi.")+"</p><div id='meet242'></div><p><small>⛏️ "+tr("Le Prospecteur rejoint ton deck : il te fait piocher une Énergie.")+"</small></p><p class='bt'><button class='big' data-a='mprok'>"+tr("Continuer")+"</button></p>";$("ov").style.display="flex";speak242($("meet242"),tr("« Prends ma pioche, elle t’aidera à trouver de l’énergie. »"))}
