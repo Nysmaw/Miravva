@@ -761,6 +761,10 @@ body:has(#pv[style*="block"],#ov[style*="flex"],#home[style*="flex"]) .tip203{di
 #party212{position:absolute;height:var(--size);width:var(--size);left:50%;top:min(var(--foot),calc(100% - var(--safeB) - max(94px,15dvh)));transform:translate(-54%,-100%);filter:drop-shadow(0 3px 2px #53290199)}
 #walker212{height:100%;width:70%;object-fit:contain;object-position:bottom right}
 #launch204 button{cursor:pointer;touch-action:manipulation;color:#391907;font-family:Georgia,serif;padding:0;border:none;box-shadow:none;margin:0}
+#launch204 #skipMir{position:absolute;inset:0;z-index:5;width:100%;height:100%;border-radius:0;background:transparent;overflow:hidden}
+#launch204 #skipMir[hidden]{display:none}
+#launch204 #skipMir:focus-visible{outline-offset:-4px}
+#mirIntro{display:block;width:100%;height:100%;pointer-events:none}
 #launch204 button:focus-visible{outline:3px solid #165475;outline-offset:2px}
 #pet204{position:absolute;left:71%;bottom:4%;height:43%;width:32%;background:transparent url(art/feu-212.webp) center/contain no-repeat;filter:drop-shadow(0 0 7px #ffae21);animation:float212 2.9s ease-in-out infinite alternate}
 #pet204.sleep204:before{content:"Z z";position:absolute;top:-15%;left:76%;color:#512503;text-shadow:0 1px 3px #fff;font-size:18px;white-space:nowrap}
@@ -806,7 +810,7 @@ body:has(#pv[style*="block"],#ov[style*="flex"],#home[style*="flex"]) .tip203{di
 .scene209{position:absolute;inset:0;filter:sepia(.32) saturate(.87)}
 .mist209{position:absolute;left:0;right:0;height:calc(100% + 40dvh);background:linear-gradient(180deg,#c9894a33,#fee8bb44),url(art/nuages209.webp) center bottom/100% auto no-repeat,#f7d097;mask-image:linear-gradient(0deg,transparent,#000 58px);-webkit-mask-image:linear-gradient(0deg,transparent,#000 58px);pointer-events:none}
 .paper209:after{content:"";position:absolute;top:99.9%;height:28dvh;left:0;right:0;background:linear-gradient(#efb977,#7b4526)}
-.nav209,.scrollBar209{position:absolute;left:50%;transform:translateX(-50%);width:calc(var(--w) - 18px);display:flex;align-items:center;justify-content:space-between;z-index:3}
+.nav209,.avvaDock{position:absolute;left:50%;transform:translateX(-50%);width:calc(var(--w) - 18px);display:flex;align-items:center;justify-content:space-between;z-index:3}
 .nav209{top:calc(9px + env(safe-area-inset-top,0px));align-items:flex-start;gap:6px;pointer-events:none}
 .nav209>div{display:flex;flex-wrap:wrap;gap:4px}
 .nav209>div:first-child{min-width:0;flex:1}
@@ -828,7 +832,8 @@ body:has(#pv[style*="block"],#ov[style*="flex"],#home[style*="flex"]) .tip203{di
 .nav209 button,.scrollBar209 button:last-child{padding:0;display:flex;align-items:center;justify-content:center;min-width:40px;height:42px;border-radius:22px;border:2px solid #ffc95e;background:linear-gradient(#245355,#092428);color:#ffdc91;box-shadow:0 0 0 1px #643011,0 3px 6px #441c09a6;font-size:19px}
 .nav209 button[aria-pressed=true]{padding:0 11px 0 6px;gap:5px;font-size:17px}
 .nav209 svg,.scrollBar209 svg{width:26px;height:26px;color:var(--tone);filter:drop-shadow(0 1px 1px #000)}
-.scrollBar209{bottom:calc(20px + env(safe-area-inset-bottom,0px));border:2px solid #80431a;border-radius:13px;padding:5px 8px;background:linear-gradient(#f4c078,#fff1ce 19%,#ffebc5 80%,#df9f58);box-shadow:inset 0 0 5px #ac561c,0 3px 8px #36160699;gap:6px}
+.avvaDock{bottom:calc(20px + env(safe-area-inset-bottom,0px));gap:8px;width:min(calc(100vw - 18px),max(300px,calc(var(--w) - 18px)))}
+.scrollBar209{display:flex;align-items:center;min-width:0;flex:1;border:2px solid #80431a;border-radius:13px;padding:5px 8px;background:linear-gradient(#f4c078,#fff1ce 19%,#ffebc5 80%,#df9f58);box-shadow:inset 0 0 5px #ac561c,0 3px 8px #36160699;gap:6px}
 .scrollBar209 button:first-child{padding:0;background:none;color:#351904;flex:1;display:flex;align-items:center;gap:9px;font-size:clamp(15px,4.6vw,20px);line-height:1.16;box-shadow:none;border:0;text-align:left;min-height:54px}
 .scrollBar209 i{border-radius:50%;width:43px;height:43px;flex:none;display:grid;place-items:center;background:radial-gradient(#bb3b12,#8f1709);box-shadow:0 2px 3px #643216,inset 0 0 0 3px #d6562a,inset 0 0 0 5px #821400}
 .scrollBar209 svg{color:#ffd468}
@@ -857,16 +862,15 @@ html:not(.dvoff) .hero209{animation:walk209 .55s ease-out}
 .atlas209 .abc{max-height:88dvh;overflow-y:auto;touch-action:pan-y}
 .atlas209 .abc img{max-height:38dvh;object-fit:contain}
 #goal209 .villagePin{position:absolute;inset:0;border-radius:50%;background:var(--atlas) var(--side) 90%/200% auto no-repeat}
-#adv.air #goal209 .villagePin{background:url(art/brisevent-fixe.webp) right 49%/155% auto no-repeat}
+#adv.air #goal209 .villagePin{background:url(art/brisevent-carriere.webp) 20% 74%/170% auto no-repeat}
 .town209{height:min(32dvh,245px);background-size:200% auto;background-position:var(--side) 90%;margin:0 auto 8px;border-radius:10px;border:2px solid #985420}
 html:not(.dvoff) .town209{animation:town209 .8s ease-out}
 @keyframes town209{from{filter:sepia(1);transform:scale(.89)}}
-@media(max-height:500px){.nav209{top:4px}.scrollBar209{bottom:6px;padding:2px 6px}.scrollBar209 button:first-child{font-size:15px;min-height:44px}.atlas209>.sync202{left:0;transform:none}.atlas209 .abc img{display:none}}
+@media(max-height:500px){.nav209{top:4px}.avvaDock{bottom:calc(6px + env(safe-area-inset-bottom,0px))}.scrollBar209{padding:2px 6px}.scrollBar209 button:first-child{font-size:15px;min-height:44px}.atlas209>.sync202{left:0;transform:none}.atlas209 .abc img{display:none}}
 .boss209{background-image:url(art/boss209.webp);background-size:400% 400%;border-radius:50%;display:block}
 #goal209 .boss209{position:absolute;inset:0}
 .abc .boss209{width:min(145px,32dvh);aspect-ratio:1;margin:auto;box-shadow:0 0 0 3px #ffd568}
 .atlas209 .enter209{position:absolute;top:76%;left:10%;width:80%;height:15%;background:none;border:none;box-shadow:none}
-.atlas209 .compass209{position:absolute;top:88%;left:3%;width:14%;pointer-events:none;opacity:.86}
 .atlas209 .scene209{transition:filter .6s}
 html:not(.dvoff) .atlas209:not(.air) .scene209:after{content:"";position:absolute;inset:0;background:inherit;animation:swish209 3s ease-in-out infinite alternate;transform-origin:var(--origin);clip-path:var(--clip)}
 .feu .scene209,.town209.braise89{background:url(art/braiseval-v89.webp) center/100% 100% no-repeat;filter:none}
@@ -882,20 +886,24 @@ html:not(.dvoff) .atlas209:not(.air) .scene209:after{content:"";position:absolut
 .air .breeze209{display:none}
 @keyframes swish209{to{transform:rotate(3deg);filter:brightness(1.09)}}
 @media(max-height:500px){.abc .boss209{display:none}}
-.air .paper209{height:calc(var(--w)*4)}
+
 /* Dans chaque village, le premier tableau reste ancré au bas du parchemin. */
 #adv.arrival213{--w:min(100vw,65dvh,640px)}
 .arrival213 #scroll209{overflow:hidden;overflow:clip;touch-action:none;overscroll-behavior:none}
 .arrival213 .paper209{position:absolute;bottom:calc(120px + env(safe-area-inset-bottom,0px) - var(--w)*.2);margin:0}
 .arrival213 .paper209:after{height:140px}
-#adv.feu.arrival213 .paper209{bottom:calc(min(106px,21dvh) + env(safe-area-inset-bottom,0px) - var(--w)*.03)}
+#adv.air.arrival213 .paper209,#adv.feu.arrival213 .paper209{bottom:calc(min(106px,21dvh) + env(safe-area-inset-bottom,0px) - var(--w)*.03)}
 .arrival213 [data-a="locate209"]{display:none}
 @media(max-height:550px){
  #adv.arrival213{--w:min(100vw,57dvh)}
  .arrival213 .paper209{bottom:calc(84px + env(safe-area-inset-bottom,0px) - var(--w)*.2)}
 }
-.air .scene209.versFusion{background-image:url(art/brisevent-vers-fusion.webp)}
-.air .scene209{bottom:47%;background:url(art/brisevent-descente.webp) center top/100% 101.5% no-repeat;filter:none}
+.air .scene209,.town209.airTown{background:url(art/brisevent-carriere.webp) center/100% 100% no-repeat;filter:none}
+.air .hero209{width:9%}
+.air .place209{left:76%;padding:3px 8px;font-size:16px}
+.air #goal209{width:clamp(44px,15%,84px)}
+.air #goal209[data-a="npick"],.air #goal209[data-a="mel"]{width:clamp(38px,11%,68px)}
+.air .won209{width:clamp(28px,9%,42px);height:auto;aspect-ratio:1;font-size:17px}
 .atlas209:not(.air):not(.eau):not(.feu) .scene209:before{content:"";position:absolute;inset:0 0 auto;height:20.96354%;background:url(art/carrefours.webp) var(--fork-x,0%) top/300% 100% no-repeat;--blend:linear-gradient(#000 78%,transparent);mask-image:var(--blend);-webkit-mask-image:var(--blend);pointer-events:none}
 .eau .scene209,.town209.port46{background:url(art/port-ecume-v46.webp) center/100% 100% no-repeat}
 .town209.port46{background-size:100% auto;background-position:center 87%}
@@ -904,17 +912,11 @@ html:not(.dvoff) .atlas209:not(.air) .scene209:after{content:"";position:absolut
 .eau #goal209{width:clamp(44px,15%,84px)}
 .eau .won209{width:clamp(30px,10%,44px);height:auto;aspect-ratio:1;font-size:18px}
 .terre .scene209{--fork-x:100%}
-.isles211,.town209.airTown{background:url(art/brisevent-village.webp) center/100% 100% no-repeat;overflow:hidden}
-html.dvoff .isles211,html.dvoff .town209.airTown{background-image:url(art/brisevent-fixe.webp)}
-html.dvoff .mouvementAir{display:none}
-.isles211{position:absolute;inset:50% 0 0;--blend:linear-gradient(transparent,#000 6%);mask-image:var(--blend);-webkit-mask-image:var(--blend)}
-.air .enter209{top:64%;height:20%;left:44%;width:55%}
-.air .compass209{top:84%;width:11%}
-.town209.airTown{position:relative;background-size:125% auto;background-position:right 49%}
+.air .enter209{top:60%;height:30%;left:10%;width:80%}
+.town209.airTown{position:relative;overflow:hidden;background-size:100% auto;background-position:center 73%}
 .wind210{display:block;width:100%;height:auto;pointer-events:none;position:absolute;left:0;top:0}
-.airTown .wind210{width:125%;left:-25%;top:49%;transform:translateY(-49%)}
-html:not(.dvoff) .flock211{animation:birds211 14s ease-in-out infinite alternate}
-@keyframes birds211{from{transform:translate(-45px,12px)}to{transform:translate(58px,-24px)}}
+.airTown .wind210{top:73%;transform:translateY(-73%)}
+html.dvoff .wind210{display:none}
 html:not(.dvoff) .sails210{animation:millTurn var(--turn) linear infinite;transform-origin:0 0}
 @keyframes millTurn{to{transform:rotate(360deg)}}
 #el .enemyDeck{position:absolute;left:4px;top:50%;transform:translateY(-50%);width:var(--lw);height:auto;aspect-ratio:5/7;cursor:default}
@@ -986,9 +988,7 @@ html:not(.dvoff) #eh.hit .face210{animation:recoil210 .48s ease-out}
 .c.spirit247 .kind213{font-size:4.7cqw}
 .c.spirit247 .note213{bottom:20%}
 
-#prospector215{position:absolute;left:1%;top:38%;width:clamp(68px,min(23vw,13dvh),115px);pointer-events:none;z-index:90;filter:drop-shadow(0 3px 4px #32190699)}
-#prospector215.enter{animation:pro215 1.65s both}
-@keyframes pro215{0%,100%{opacity:0;transform:translateY(8px)}16%,78%{opacity:1;transform:none}}
+#tu.proInUse{display:none!important}
 #tu:not(.story216){border-color:#86c9ee;background:#14243bf5;color:#fff}
 #tu:not(.story216) b.h{color:#ade4ff}
 #tu.story216{background:none;border:0;box-shadow:none;padding:0;backdrop-filter:none;-webkit-backdrop-filter:none}
@@ -1360,8 +1360,24 @@ html:not(.dvoff) #eh.hit .face210{animation:recoil210 .48s ease-out}
 .folio .compass #lz .lze,.folio .compass #lz .lzf{border:0;border-radius:0;background:none;box-shadow:none;font-size:30px}
 .folio .compass #lz .lze.on{filter:drop-shadow(0 0 5px var(--c))}
 .folio .compass #lz .ico{filter:drop-shadow(0 0 2px #241209) drop-shadow(0 0 2px #241209)}
-#home button.avvaGPS{display:flex;flex:none;width:58px;height:42px;padding:0;align-items:center;border:2px solid #77431a;border-radius:8px;overflow:hidden;background:var(--grain243) 0 0/76px,linear-gradient(110deg,#dfaa62,#fff0bf 46%,#efc77a);box-shadow:inset 0 0 0 2px #ffdf97,0 2px 4px #40240e66}
-#home .avvaGPS svg{width:100%;height:100%;filter:none}
+#home button.avvaGPS{--diameter:clamp(50px,16vw,66px);display:grid;place-items:center;flex:none;width:var(--diameter);height:var(--diameter);padding:1px;border:2px solid #66391b;border-radius:50%;background:var(--grain243) 0 0/76px,linear-gradient(#ffebc9,#f9daa1,#efc482);box-shadow:inset 0 0 0 1px #ffda91,inset 0 0 0 2px #b78442,0 2px 5px #28130899}
+#home .avvaGPS svg{display:block;width:100%;height:100%;filter:none;pointer-events:none}
+#home button.avvaGPS:active{transform:scale(.96)}
+#home button.avvaGPS:focus-visible{outline:3px solid #146268;outline-offset:2px}
+.avvaDock .scrollBar209 button:first-child{min-width:0}
+.avvaDock .scrollBar209 button:last-child{flex:none}
+.avvaDock .scrollBar209 span{min-width:0;overflow-wrap:anywhere}
+#hb:has(>.regionMap+.regionDock){display:flex;flex-direction:column}
+#hb>.regionMap:has(+.regionDock){flex:none;width:100%}
+.regionDock{position:sticky;bottom:0;z-index:3;align-self:center;flex:none;width:min(100%,510px);pointer-events:none;padding:6px}
+.regionDock button{pointer-events:auto}
+@media(max-width:370px),(max-height:500px){
+ #home button.avvaGPS{--diameter:50px}
+ .avvaDock{gap:5px}
+ .avvaDock .scrollBar209{padding:3px 4px;gap:3px}
+ .avvaDock .scrollBar209 button:first-child{font-size:14px;gap:4px}
+ .avvaDock .scrollBar209 i{width:32px;height:32px}
+}
 #lossNotice{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);z-index:99;pointer-events:none;width:min(92%,400px);background:#46251a;color:#fff4d5;border:2px solid #edbb67;border-radius:12px;padding:10px;text-align:center;font-weight:bold;box-shadow:0 3px 14px #0006}
 
 .folio .compass b{font:700 20px Georgia,serif}
@@ -1387,6 +1403,14 @@ html:not(.dvoff) #eh.hit .face210{animation:recoil210 .48s ease-out}
 #home #hh:has(.testExit){flex-wrap:wrap}
 #home #hh button.testExit{display:block;width:100%;margin:3px 0;padding:7px 4px;font-size:13px}
 #ownerTool button{width:100%}
+/* Cristal d’appel : garder le projecteur à l’intérieur de la carte. */
+#tu.reading .crystalGuide:is(.focus-cost,.focus-ztx) .zc{overflow:hidden;isolation:isolate}
+#tu.reading .crystalGuide.focus-cost .zc .cost{border-radius:50%}
+#tu.reading .crystalGuide.focus-ztx .zc .ztx{position:relative}
+#tu.reading .crystalGuide.focus-cost .zc .cost,
+#tu.reading .crystalGuide.focus-ztx .zc .ztx{
+ z-index:12;outline:0;
+ box-shadow:0 0 0 1px #17111b,0 0 0 5px #ffe338,0 0 0 7px #17111b,0 0 0 150vmax #050a1bb8}
 </style></head><body><div id="amb1" class="amb"></div><div id="amb0" class="amb"></div>
 <div id="vr" style="position:fixed;left:4px;bottom:1px;font-size:8px;color:#8a93a5;z-index:1;pointer-events:none"></div><div id="top"><button class="g" data-a="pause" id="mb"></button><div id="xp"></div></div>
 <div id="eh" class="hero" data-k="eh"></div>
@@ -1403,6 +1427,7 @@ html:not(.dvoff) #eh.hit .face210{animation:recoil210 .48s ease-out}
 <div id="lossNotice" role="alert" hidden></div><div id="home"><div id="hh"></div><div id="hb"></div><div id="tabs"></div></div>
 <dialog id="launch204" aria-label="Miravva">
  <div id="scene204" tabindex="-1" autofocus style="outline:none">
+  <button id="skipMir" type="button" aria-label="Passer l’introduction" hidden><canvas id="mirIntro" width="1" height="1" aria-hidden="true"></canvas></button>
   <div id="land204" aria-hidden="true"></div>
   <div id="avvaView" aria-hidden="true">
    <div id="avvaFrame"><video id="avvaSky" poster="art/avva-10.webp" muted loop playsinline preload="auto" disablepictureinpicture></video></div>
@@ -1414,7 +1439,7 @@ html:not(.dvoff) #eh.hit .face210{animation:recoil210 .48s ease-out}
   <div id="actions204">
    <button id="play204">Jouer</button>
    <button id="account204">Retrouver ma progression</button>
-   <small id="gameVersion">Alpha 0.5.9 · Build 274</small>
+   <small id="gameVersion">Alpha 0.5.10 · Build 275</small>
   </div>
  </div>
 </dialog>
@@ -1933,7 +1958,7 @@ lesson("lookSpell",c=>c.cid==="n:cri"),
 lesson("lookCreature",c=>c.cid==="n:pel"),
 ["got",(g,me,en)=>!g.turn&&g.mt==1&&hasC(me,"n:pel"),"hand","e","✨ Un Petit élémentaire !","Le Cristal t’a donné un Petit élémentaire. Ton énergie est grisée car tu viens de la dépenser. Elle retrouvera sa couleur au début de ton prochain tour.",null,hC("n:pel")],
 ["end",(g,me,en)=>!g.turn&&g.mt==1,"#side [data-a=end]","e","⏭️ Fin du tour","Tu as tout fait pour ce tour. Touche « Fin de tour » : l’ennemi va jouer.","a",null,"end"],
-["hit2",(g,me,en)=>!g.turn&&g.mt==2&&me.hp<20,"ph","e","💥 Aïe !","Son élémentaire t’a attaqué. Sans créature pour bloquer, c’est toi qui prends les coups : tu as perdu des points de vie."],
+["hit2",(g,me,en)=>!g.turn&&g.mt==2&&me.hp<20,"ph","e","💥 Ton héros a perdu des points de vie","Tu n’avais pas de créature pour bloquer l’attaque. Ton héros a donc subi les dégâts."],
 ["drew",(g,me,en)=>!g.turn&&g.mt==2,"hand","e","🃏 Ta première pioche","Au début de ton tour, tu as pioché une carte."],
 ["land2",(g,me,en)=>!g.turn&&g.mt==2&&!me.landDone&&me.hand.some(c=>c.land),"hand","e","⚡ Une deuxième énergie","Pose ton Énergie : tu en auras 2 à dépenser ce tour.","a",hL,"land"],
 ["play",(g,me,en)=>!g.turn&&g.mt==2&&hasC(me,"n:pel",1),"hand","e","🐾 Invoque ta créature","Comme ton adversaire, tu peux invoquer un Petit élémentaire avec une énergie. C’est le coût d’invocation indiqué par ① en haut à gauche. Fais glisser le Petit élémentaire sur le plateau pour lui donner la forme de ton élément.","a",hC("n:pel"),"n:pel"],
@@ -2300,7 +2325,7 @@ function readLesson(key,p,bx){
  const i=G.readPage<pages.length?G.readPage||0:0,[zone,msg]=pages[i];
  G.pageCount=pages.length;
  bx.classList.add("reading");bx.style.display="block";bx.style.pointerEvents="auto";
- bx.innerHTML="<b class='h'>Tutoriel · "+(i+1)+" / "+pages.length+"</b><div class='focus-"+zone+"'>"+zoom(null,false,c,true)+"</div><div>"+msg+"</div><button data-a='tuok'>"+(i+1===pages.length?"Compris":"Suite")+"</button>"+(i+1<pages.length?"<button class='g' data-a='skipRead'>Passer la fiche</button>":"");
+ bx.innerHTML="<b class='h'>Tutoriel · "+(i+1)+" / "+pages.length+(spell&&zone==="cost"?" · Coût du sort":spell&&zone==="ztx"?" · Effet du sort":"")+"</b><div class='"+(spell?"crystalGuide ":"")+"focus-"+zone+"'>"+zoom(null,false,c,true)+"</div><div>"+msg+"</div><button data-a='tuok'>"+(i+1===pages.length?"Compris":"Suite")+"</button>"+(i+1<pages.length?"<button class='g' data-a='skipRead'>Passer la fiche</button>":"");
  bx.scrollTop=0
 }
 function clashText(g){
@@ -2318,8 +2343,13 @@ function resetIdle(keepTip=false){
  idleSince=Date.now();hintLevel=0;clearArrow();if(keepTip!==true){tipNode?.remove();tipNode=null}
  document.querySelectorAll(".pulse203").forEach(el=>el.classList.remove("pulse203"))
 }
+// Masquer la réplique sans interrompre son texte si le geste est annulé.
+function syncProspectorGuide(){
+ const active=G?.allow==="n:pro"&&(D?.k[0]==="h"||G.busy);
+ $("tu").classList.toggle("proInUse",!!active)
+}
 function resetGuide(){
- resetIdle(true);hintStep=null;$("tu").classList.remove("reading");$("tu").classList.remove("story216");
+ resetIdle(true);hintStep=null;$("tu").classList.remove("reading");$("tu").classList.remove("story216","proInUse");
  for(const id of ["ph","eh"])$(id).classList.remove("spot203")
 }
 function tip(msg,k){
@@ -2445,7 +2475,11 @@ function tut(){resetGuide();const bx=$("tu");document.querySelectorAll(".hl,.hlg
  }
  if(st&&G.intro&&st[8]==="atk"&&G.decl?.size===me.board.filter(c=>c.can).length)st=st.map((v,i)=>i===2?"#side [data-a=dgo]":v);
  if(!st){bx.style.display="none";G.tcur=null;G.allow=null;markLesson();return}
- G.tcur=st[0];G.allow=st[6]=="a"?st[8]||null:null;markLesson();const h=/^[#.\[]/.test(st[2])?document.querySelector(st[2]):$(st[2]);if(h)h.classList.add("hl");if(st[7]){const z=st[7](G,me,en),ze=z&&document.querySelector(z);if(ze)ze.classList.add("hlg")}if(st[8]=="atk")me.board.filter(c=>c.can&&!(G.decl&&G.decl.has(c.id))).forEach(c=>{const ze=document.querySelector('#pb .c[data-k="b'+c.id+'"]');if(ze)ze.classList.add("hlg")})
+ G.tcur=st[0];G.allow=st[6]=="a"?st[8]||null:null;syncProspectorGuide();markLesson();const h=/^[#.\[]/.test(st[2])?document.querySelector(st[2]):$(st[2]);if(h)h.classList.add("hl");if(st[7]){const z=st[7](G,me,en),ze=z&&document.querySelector(z);if(ze)ze.classList.add("hlg")}if(st[8]=="atk")me.board.filter(c=>c.can&&!(G.decl&&G.decl.has(c.id))).forEach(c=>{const ze=document.querySelector('#pb .c[data-k="b'+c.id+'"]');if(ze)ze.classList.add("hlg")})
+ // La pioche est d’abord en attente, puis en animation même quand la file est vide.
+ if((st[0]==="hit2"||st[0]==="drew")&&(G.dq?.length||DRW)){
+  bx.style.display="none";bx.innerHTML="";G.tcur=null;return
+ }
  if(G.intro===4&&(!st[5]||G.cast)){
   hintStep=silent?null:st;bx.style.display="none";bx.innerHTML="";
   if(h&&st[2]==="hand")h.classList.remove("hl");
@@ -2623,34 +2657,30 @@ const braise89=(()=>{
  return {route,forge,entry,gate,walk,prospector:point(183,1016),cross:point(244,263),exit:point(169,272),
   later:[forge,route[0],route[2],route[6],route[8]],returnWalk:[entry,gate,walk[2],walk[6],walk[8]]};
 })();
+// Repères mesurés sur la carte de Brisevent (724 × 2172).
+const briseVent=(()=>{
+ const pt=([x,y])=>[x/7.24,y/21.72];
+ const route=[[415,1160],[451,1048],[335,951],[225,850],[505,741],[200,654],[473,511],[222,421],[357,257]].map(pt);
+ const walk=[[499,1247],[360,1113],[430,1023],[339,916],[368,800],[363,703],[313,613],[389,473],[291,372]].map(pt);
+ const mill=pt([211,1510]),entry=pt([353,2089]),gate=pt([406,1354]);
+ return {route,walk,mill,entry,gate,prospector:pt([338,1262]),cross:pt([368,337]),exit:pt([261,394]),
+  later:[mill,route[0],route[2],route[6],route[8]],returnWalk:[entry,gate,walk[2],walk[6],walk[8]]};
+})();
 const routes209={
  feu:braise89.route,
  eau:port46.route,
  terre:[[70,72],[35,66],[68,60],[32,53],[70,47],[33,41],[69,34],[34,28],[64,22]],
- air:[[39,79],[53,69],[51,58],[71,47],[25,44],[70,38],[21,31],[73,25],[22,20.5]]
+ air:briseVent.route
 };
-// Les positions suivent les axes des moulins sur le parchemin de 887 × 1774.
-function airVillage211(market=false){
- const id=market?"market211":"atlas211";
- const mills=[[703,216,40,12],[795,181,43,10],[675,510,55,14],[461,765,48,11],[642,708,83,13],[792,921,95,16],[775,1149,48,12]];
- const blade="<path d='M1 -94L27 -89 15 -31 1 -21Z' fill='#ffedcd' stroke='#613d28' stroke-width='1.5'/><path d='M1 -81L25 -77M1 -65L22 -61M1 -48L18 -46M1 -32L15 -31M13 -91L6 -28' fill='none' stroke='#92623d' stroke-width='.9'/><path d='M0 0V-100M-4 -94H30' stroke='#5b321a' stroke-width='3'/>";
+function airVillage211(){
+ if(DVOFF)return "";
+ const mills=[[187,1006,52,13,-16],[526,928,42,11,26],[337,1199,53,15,0],[178,1371,96,19,45]];
+ const blade="<path d='M0 0V-97 M-5 -17L-14 -96H14L5 -17Z' fill='#fff2d5' stroke='#713b1c' stroke-width='3'/><path d='M0 -17V-96 M-13 -79H13 M-11 -62H11 M-9 -45H9 M-7 -29H7' stroke='#b37642' stroke-width='1.3'/>";
  const vanes=[0,90,180,270].map(a=>"<g transform='rotate("+a+")'>"+blade+"</g>").join("");
- const rotor=([x,y,r,d],i)=>"<g transform='translate("+x+" "+y+") scale("+r/100+") rotate("+(34+i*3)+")'><g class='sails210' style='--turn:"+d+"s'><use href='#"+id+"'/></g><circle r='8' fill='#c28f50' stroke='#512d19' stroke-width='3'/><circle r='3' fill='#482919'/></g>";
- // Fanions blancs à deux pointes, attachés aux mâts du décor.
- const flags=[[580,492,-1],[519,676,-.85],[155,898,1],[430,1223,-.72],[634,1223,.72],[250,1475,-1.38]];
- const flag=([x,y,s],i)=>{
-  const frames=Array.from({length:DVOFF?1:9},(_,j)=>{
-   const edge=(n,h)=>{
-    const u=n/12,phase=j*Math.PI/4+i*.9;
-    const wave=u*(7*Math.sin(10*u-phase)+5*Math.sin(4*u-phase)+6);
-    return (u*94).toFixed(1)+" "+(wave+h*30).toFixed(1)
-   };
-   return "M"+Array.from({length:13},(_,n)=>edge(n,0)).join(" L")+" Q"+edge(10,.12)+" "+edge(8,.5)+" Q"+edge(10,.88)+" "+edge(12,1)+" L"+Array.from({length:12},(_,n)=>edge(11-n,1)).join(" L")+" Z"
-  });
-  return "<g transform='translate("+x+" "+y+") scale("+s+" "+Math.abs(s)+")'><path fill='#fffaf0' stroke='#806044' stroke-width='1.5' d='"+frames[0]+"'>"+(DVOFF?"":"<animate attributeName='d' values='"+frames.join(";")+"' dur='2.6s' begin='-"+(.32*i)+"s' repeatCount='indefinite'/>")+"</path></g>"
- };
- const birds=[[200,824,1],[237,793,.8],[272,833,1.1],[430,805,1],[470,769,1.3],[590,196,.6],[615,173,.5]].map(([x,y,k],i)=>"<path transform='translate("+x+" "+y+") scale("+k+") rotate("+(i%2?10:-12)+")' d='M-18 -6Q-8 -7 0 0Q7 -8 18 -6Q7 -4 0 4Q-7 -3 -18 -6Z' fill='#67472e' stroke='#432c19'/>").join("");
- return "<svg class='wind210' viewBox='0 0 887 1774' aria-hidden='true'><defs><g id='"+id+"'>"+vanes+"</g></defs><g class='mouvementAir'>"+mills.map(rotor).join("")+flags.map(flag).join("")+"</g><g class='flock211'>"+birds+"</g><path d='M288 993Q424 1048 656 935Q448 1045 288 993' fill='#fffdf2' opacity='.82'/></svg>"
+ const rotor=([x,y,r,d,a])=>"<g transform='translate("+x+" "+y+") scale("+r/100+") rotate("+a+")'><g class='sails210' style='--turn:"+d+"s'>"+vanes+"</g><circle r='8' fill='#c28f50' stroke='#512d19' stroke-width='3'/><circle r='3' fill='#482919'/></g>";
+ const flag=(x,y,d)=>"<g transform='translate("+x+" "+y+")'><path fill='#fff9ed' stroke='#936345' stroke-width='1.3'><animate attributeName='d' dur='"+d+"s' repeatCount='indefinite' values='M0 0 Q26 -6 50 6 T98 10 Q74 22 50 14 T0 21Z;M0 0 Q26 6 50 3 T98 16 Q74 24 50 17 T0 21Z;M0 0 Q26 -6 50 6 T98 10 Q74 22 50 14 T0 21Z'/></path></g>";
+ const flock="<g fill='#573f32'><animateTransform attributeName='transform' type='translate' values='-60 870;810 522' dur='32s' repeatCount='indefinite'/><path d='M0 0q8 1 11 6q6 -5 14 -4q-9 2 -14 8Q7 4 0 0M-18 17q6 0 9 4q6 -4 11 -3l-11 6z'/></g>";
+ return "<svg class='wind210' viewBox='0 0 724 2172' aria-hidden='true'><image href='art/brisevent-moulins.webp' y='860' width='724' height='724'/>"+mills.map(rotor).join("")+flag(237,1866,3.2)+flag(467,1867,3.8)+flock+"</svg>"
 }
 function paint209(e){
  return "--atlas:url(art/atlas-"+(["feu","eau"].includes(e)?"87c728":"2e70a")+".webp);--side:"+(["eau","air"].includes(e)?"100%":"0%")+";--tone:"+EL[e][2]
@@ -2696,7 +2726,7 @@ function visitVillage(e){
  const visited=SV.ex[e]>4,lesson=villageLessons[e],place=villagePlace(e);
  H.bub=0;
  $("ov").className="intro";
- $("ovb").innerHTML="<div class='town209"+(e==="air"?" airTown":e==="eau"?" port46":e==="feu"?" braise89":"")+"' style='"+paint209(e)+"'>"+(e==="air"?airVillage211(true):"")+"</div>"+
+ $("ovb").innerHTML="<div class='town209"+(e==="air"?" airTown":e==="eau"?" port46":e==="feu"?" braise89":"")+"' style='"+paint209(e)+"'>"+(e==="air"?airVillage211():"")+"</div>"+
   "<h2>"+place[0].toUpperCase()+place.slice(1)+"</h2>"+
   (visited?"<p>"+lesson.again+"</p>":"<p>"+lesson.scene+"</p><p>« "+lesson.words+" »</p>")+
   "<p class='bt'><button class='big' data-e='"+e+"' data-a='"+(visited?"close":"villageGift")+"'>"+(visited?"Retour à la carte":lesson.action)+"</button></p>";
@@ -2728,18 +2758,12 @@ function fusionGPS(s){
  return {points,at:s.visited?Math.min(10,s.step+1):0}
 }
 function avvaGPS(e){
- const fusion=fusionActive(),s=fusion?fusionState():null;
- const route=mapGen()[SV.ord.indexOf(e)]||mapGen()[SV.ord.length-1];
- const points=fusion?fusionGPS(s).points:[route.s,...route.n,route.end];
- const done=Math.min(19,SV.ex[e]||0);
- const at=fusion?fusionGPS(s).at:done===19?20:crW(e)?0:forkOk(e)&&done===9?9:done+1;
- const [x,y]=points[at],path=ps=>ps.map(p=>p.join(",")).join(" ");
- const label="Ouvrir le parchemin d’Avva · "+(fusion?fusionTitle()+" "+s.step+"/9":EL[e][0]+" "+done+"/19");
- return "<button class='avvaGPS' data-a='avvaOverview' aria-label='"+esc(label)+"' title='"+esc(label)+"'><svg aria-hidden='true' viewBox='"+[x-154,y-108,308,216].join(" ")+"'><g fill='none' stroke-linejoin='round' stroke-linecap='round'><polyline points='"+path(points)+"' stroke='#875730' stroke-width='11' stroke-dasharray='14 24'/><polyline points='"+path(points.slice(0,at+1))+"' stroke='#166865' stroke-width='18'/></g><path transform='translate("+x+" "+y+")' d='M0 13C-95 -88 95 -88 0 13Z' fill='#b5351b' stroke='#fff8db' stroke-width='7'/><circle cx='"+x+"' cy='"+(y-33)+"' r='12' fill='white'/></svg></button>"
+ const label="Ouvrir le parchemin d’Avva · "+(fusionActive()?fusionTitle()+" "+fusionState().step+"/9":EL[e][0]+" "+Math.min(19,SV.ex[e]||0)+"/19");
+ return "<button type='button' class='avvaGPS' data-a='avvaOverview' aria-label='"+esc(label)+"' title='"+esc(label)+"'>"+"<svg aria-hidden=\"true\" focusable=\"false\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><g opacity=\".36\" stroke=\"#794219\" fill=\"none\"><circle cx=\"50\" cy=\"50\" r=\"31\"/><circle cx=\"50\" cy=\"50\" r=\"34\" stroke-width=\".6\"/><path transform=\"rotate(0 50 50)\" d=\"M50 16V21\"/><path transform=\"rotate(11.25 50 50)\" d=\"M50 16V18\"/><path transform=\"rotate(22.5 50 50)\" d=\"M50 16V18\"/><path transform=\"rotate(33.75 50 50)\" d=\"M50 16V18\"/><path transform=\"rotate(45 50 50)\" d=\"M50 16V21\"/><path transform=\"rotate(56.25 50 50)\" d=\"M50 16V18\"/><path transform=\"rotate(67.5 50 50)\" d=\"M50 16V18\"/><path transform=\"rotate(78.75 50 50)\" d=\"M50 16V18\"/><path transform=\"rotate(90 50 50)\" d=\"M50 16V21\"/><path transform=\"rotate(101.25 50 50)\" d=\"M50 16V18\"/><path transform=\"rotate(112.5 50 50)\" d=\"M50 16V18\"/><path transform=\"rotate(123.75 50 50)\" d=\"M50 16V18\"/><path transform=\"rotate(135 50 50)\" d=\"M50 16V21\"/><path transform=\"rotate(146.25 50 50)\" d=\"M50 16V18\"/><path transform=\"rotate(157.5 50 50)\" d=\"M50 16V18\"/><path transform=\"rotate(168.75 50 50)\" d=\"M50 16V18\"/><path transform=\"rotate(180 50 50)\" d=\"M50 16V21\"/><path transform=\"rotate(191.25 50 50)\" d=\"M50 16V18\"/><path transform=\"rotate(202.5 50 50)\" d=\"M50 16V18\"/><path transform=\"rotate(213.75 50 50)\" d=\"M50 16V18\"/><path transform=\"rotate(225 50 50)\" d=\"M50 16V21\"/><path transform=\"rotate(236.25 50 50)\" d=\"M50 16V18\"/><path transform=\"rotate(247.5 50 50)\" d=\"M50 16V18\"/><path transform=\"rotate(258.75 50 50)\" d=\"M50 16V18\"/><path transform=\"rotate(270 50 50)\" d=\"M50 16V21\"/><path transform=\"rotate(281.25 50 50)\" d=\"M50 16V18\"/><path transform=\"rotate(292.5 50 50)\" d=\"M50 16V18\"/><path transform=\"rotate(303.75 50 50)\" d=\"M50 16V18\"/><path transform=\"rotate(315 50 50)\" d=\"M50 16V21\"/><path transform=\"rotate(326.25 50 50)\" d=\"M50 16V18\"/><path transform=\"rotate(337.5 50 50)\" d=\"M50 16V18\"/><path transform=\"rotate(348.75 50 50)\" d=\"M50 16V18\"/><g transform=\"rotate(0 50 50)\"><path d=\"M42 43L50 6V50Z\" fill=\"#723c17\"/><path d=\"M58 43L50 6V50Z\" fill=\"#ffefbe\"/></g><g transform=\"rotate(45 50 50)\"><path d=\"M42 43L50 21V50Z\" fill=\"#723c17\"/><path d=\"M58 43L50 21V50Z\" fill=\"#ffefbe\"/></g><g transform=\"rotate(90 50 50)\"><path d=\"M42 43L50 6V50Z\" fill=\"#723c17\"/><path d=\"M58 43L50 6V50Z\" fill=\"#ffefbe\"/></g><g transform=\"rotate(135 50 50)\"><path d=\"M42 43L50 21V50Z\" fill=\"#723c17\"/><path d=\"M58 43L50 21V50Z\" fill=\"#ffefbe\"/></g><g transform=\"rotate(180 50 50)\"><path d=\"M42 43L50 6V50Z\" fill=\"#723c17\"/><path d=\"M58 43L50 6V50Z\" fill=\"#ffefbe\"/></g><g transform=\"rotate(225 50 50)\"><path d=\"M42 43L50 21V50Z\" fill=\"#723c17\"/><path d=\"M58 43L50 21V50Z\" fill=\"#ffefbe\"/></g><g transform=\"rotate(270 50 50)\"><path d=\"M42 43L50 6V50Z\" fill=\"#723c17\"/><path d=\"M58 43L50 6V50Z\" fill=\"#ffefbe\"/></g><g transform=\"rotate(315 50 50)\"><path d=\"M42 43L50 21V50Z\" fill=\"#723c17\"/><path d=\"M58 43L50 21V50Z\" fill=\"#ffefbe\"/></g></g><path d=\"M20 71Q26 59 39 64T54 53\" fill=\"none\" stroke=\"#2d6159\" stroke-width=\"4\" stroke-linecap=\"round\" stroke-dasharray=\"3 7\"/><path d=\"M53 59C50 54 37 41 37 33A16 16 0 1 1 69 33C69 41 56 54 53 59Z\" fill=\"#ac361f\" stroke=\"#fff1ca\" stroke-width=\"2.2\"/><circle cx=\"53\" cy=\"33\" r=\"6\" fill=\"#ffedc8\"/></svg>"+"</button>"
 }
 function mapTools221(e){
  const tool=(action,label,icon,attrs="")=>"<button class='g' data-a='"+action+"' "+attrs+" aria-label='"+esc(tr(label))+"'>"+icon+"<span>"+tr(label)+"</span></button>";
- return avvaGPS(e)+(fusionActive()?tool("regionHub","Destinations","↩"):"")+
+ return (fusionActive()?tool("regionHub","Destinations","↩"):"")+
 
         (compF(e)?tool("advdk","Mon deck","🃏","data-e='"+e+"'"):"")+
         (cdOk()?tool("ctv","Bibliothèque","📚"):"")
@@ -2754,17 +2778,17 @@ const approachRoutes={
 };
 function atlas209(e,d,dialog){
  const fork=d===9&&forkOk(e),locked=d>=9&&ch3Lk(e),done=d===19,upper=d>9||d===9&&!fork&&!locked;
- const cross={feu:braise89.cross,eau:[49,12.9],terre:[51,12],air:[49,15.8]}[e];
+ const cross={feu:braise89.cross,eau:[49,12.9],terre:[51,12],air:briseVent.cross}[e];
  const later=SV.ord.indexOf(e)>0,approach=approachRoutes[e];
- const onApproach=([x,y])=>[x,100+y*(e==="air"?.5:2/3)];
- const stops={air:[[60,88],[72,74],[80,51],[67,38],[22,20.5]],feu:braise89.later,eau:port46.later,terre:[[50,83],[70,72],[32,53],[69,34],[64,22]]};
+ const onApproach=([x,y])=>[x,100+y*2/3];
+ const stops={air:briseVent.later,feu:braise89.later,eau:port46.later,terre:[[50,83],[70,72],[32,53],[69,34],[64,22]]};
  const firstRoad=later?approach.steps.map(onApproach).concat(stops[e]):routes209[e];
- const trail=firstRoad.concat([e==="air"?[29,87]:e==="eau"?[73,75]:e==="feu"?braise89.forge:[54,75]],routes209[e],[cross]);
+ const trail=firstRoad.concat([e==="air"?briseVent.mill:e==="eau"?[73,75]:e==="feu"?braise89.forge:[54,75]],routes209[e],[cross]);
  const other=brTo(e),more=done&&forkOk(e);
- const village=crW(e)&&!SV.cr,prospector=crW(e)&&!!SV.cr,road=trail,air=e==="air",goal=e==="feu"&&village?braise89.forge:e==="feu"&&prospector?braise89.prospector:e==="eau"&&village?[59,85]:e==="eau"&&prospector?[58,70]:village?(air?[60,84]:[50,77]):prospector?(air?[27,81]:[50,69]):upper?road[d]:fork||locked?cross:road[d];
+ const village=crW(e)&&!SV.cr,prospector=crW(e)&&!!SV.cr,road=trail,air=e==="air",goal=e==="feu"&&village?braise89.forge:e==="feu"&&prospector?braise89.prospector:e==="eau"&&village?[59,85]:e==="eau"&&prospector?[58,70]:village?(air?briseVent.mill:[50,77]):prospector?(air?briseVent.prospector:[50,69]):upper?road[d]:fork||locked?cross:road[d];
  const pos=([x,y])=>"left:"+x+"%;top:"+y+"%";
  const lesson=villageStep(e,d);
- const quest=locked?"Atteindre le niveau 5 en "+EL[other][0]:done?(more?"Choisir un nouvel élément":other?"Poursuivre en "+EL[other][0]:"Rejouer le dernier duel"):fork?"Écouter le narrateur":lesson?"Visite "+villagePlace(e):village?(e==="feu"?"Visite la forge de ":"Visite le marché de ")+VIL[e]:prospector?"Rejoins le prospecteur":encounter209(e,d).name;
+ const quest=locked?"Atteindre le niveau 5 en "+EL[other][0]:done?(more?"Choisir un nouvel élément":other?"Poursuivre en "+EL[other][0]:"Rejouer le dernier duel"):fork?"Écouter le narrateur":lesson?"Visite "+villagePlace(e):village?(e==="feu"?"Visite la forge de ":e==="air"?"Visite le grand moulin de ":"Visite le marché de ")+VIL[e]:prospector?"Rejoins le prospecteur":encounter209(e,d).name;
  const badge=locked?"Chemin fermé":done?"Sanctuaire du dragon":fork?"Premier carrefour":lesson?"Chapitre 2":village||prospector?"Chapitre 1":"Duel "+(d+1)+(isBoss(d)?" · Boss":"");
  const attrs=locked||done&&other?"data-a='mel' data-e='"+other+"'":more?"data-a='npick'":done?"data-a='mnode' data-e='"+e+"' data-i='18'":fork?"data-a='npick'":village?"data-a='mvil'":prospector?"data-a='mvil2'":"data-a='mnode' data-e='"+e+"' data-i='"+d+"'";
  const paused=G&&!G.over;
@@ -2781,31 +2805,34 @@ function atlas209(e,d,dialog){
  const fireHero=e!=="feu"?null:village?braise89.entry:prospector?braise89.gate:fork||locked||done?braise89.exit:
   d<9?(later?(d<4?onApproach(approach.walk[d]):braise89.returnWalk[d-4]):braise89.walk[d]):
   d===9?braise89.entry:d===10?braise89.gate:braise89.walk[d-10];
- const hero=fireHero||waterHero||(later&&d<9?(d<4?onApproach(approach.walk[d]):approach.walk[d]):air&&(fork||locked||done)?[44,18.5]:upper&&d===9?[goal[0],goal[1]+8]:air&&(village||prospector)?[19,94]:village||prospector?[50,90]:d?[(road[d-1][0]+goal[0])/2,(road[d-1][1]+goal[1])/2+1]:({feu:[49,68],eau:[61,68],air:[22,79],terre:[42,71]})[e]);
+ const airHero=!air?null:village?briseVent.entry:prospector?briseVent.gate:fork||locked||done?briseVent.exit:
+  d<9?(later?(d<4?onApproach(approach.walk[d]):briseVent.returnWalk[d-4]):briseVent.walk[d]):
+  d===9?briseVent.entry:d===10?briseVent.gate:briseVent.walk[d-10];
+ const hero=airHero||fireHero||waterHero||(later&&d<9?(d<4?onApproach(approach.walk[d]):approach.walk[d]):upper&&d===9?[goal[0],goal[1]+8]:village||prospector?[50,90]:d?[(road[d-1][0]+goal[0])/2,(road[d-1][1]+goal[1])/2+1]:({feu:[49,68],eau:[61,68],air:[22,79],terre:[42,71]})[e]);
  const choices=SV.ord.map(x=>"<button aria-label='"+EL[x][0]+" niveau "+elv(x)+"' aria-pressed='"+(x===e)+"' data-a='mel' data-e='"+x+"' style='--tone:"+EL[x][2]+"'>"+crest209(x)+(x===e?"Niv. "+elv(x):"")+"</button>").join("");
  const arrival=d===0&&!later;
- const fog=upper&&!done&&d<17?goal[1]-6:arrival?(air?69:(e==="eau"||e==="feu")?goal[1]-6:village?73:prospector?65:goal[1]-5):d>=8?0:goal[1]-(village?4:5);
- const offset=upper?"margin-bottom:0;margin-top:calc(38dvh - var(--w)*"+(fog*(air ? .04 : .03))+")":arrival?"":"margin-top:calc(38dvh - var(--w)*"+(fog*(air ? .04 : .03))+")";
+ const fog=upper&&!done&&d<17?goal[1]-6:arrival?((air||e==="eau"||e==="feu")?goal[1]-6:village?73:prospector?65:goal[1]-5):d>=8?0:goal[1]-(village?4:5);
+ const offset=upper?"margin-bottom:0;margin-top:calc(38dvh - var(--w)*"+(fog*.03)+")":arrival?"":"margin-top:calc(38dvh - var(--w)*"+(fog*.03)+")";
  const approaching=later&&d<4;
- const villageName=approaching?"":"<div class='place209' style='top:"+(air?95:(e==="eau"||e==="feu")?96:village||prospector?94:91)+"%'>"+VIL[e]+"</div>";
+ const villageName=approaching?"":"<div class='place209' style='top:"+((air||e==="eau"||e==="feu")?96:village||prospector?94:91)+"%'>"+VIL[e]+"</div>";
  const where=upper?"<div class='place209' style='top:96%'>Chapitre 3</div>":villageName;
- const versFusion=air&&SV.ord[1]===e;
- const landscape=approaching?"":"<div class='scene209"+(versFusion?" versFusion":"")+"'></div>"+(air?"<div class='isles211'>"+airVillage211()+"</div>":"");
+ const scene="<div class='scene209'>"+(air?airVillage211():"")+"</div>";
+ const landscape=approaching?"":scene;
  const extension=later?"<div class='approachRoad' aria-hidden='true'></div>":"";
  const sign263=(x,y,label,action)=>"<"+(fork?"button data-a='"+action+"'":"span")+" class='sign263' style='left:"+x+"%;top:"+y+"%'>"+label+"</"+(fork?"button":"span")+">";
- const directions=(fork||locked)?sign263(23,air?9:6,"↖ Chapitre 3","fk3")+sign263(77,air?19:6,air?"Terre ferme ↘":"Autre élément ↗","fkn"):"";
+ const directions=(fork||locked)?sign263(23,air?10:6,"↖ Chapitre 3","fk3")+sign263(77,air?10:6,air?"Terre ferme ↗":"Autre élément ↗","fkn"):"";
  const previous=upper?"<div class='paper209 past262"+(later?" withApproach":"")+"'>"+landscape+extension+villageName+earlier+"</div>":"";
  const extra=(SV.ord.length>=2&&!fusionLearned()&&d>=9?"<button data-a='fus'>Apprendre la fusion</button>":"")+
   (d===10&&forkOk(e)?"<button data-a='npick'>Carrefour</button>":"");
  const nav="<div class='tools209'>"+mapTools221(e)+"</div>";
  setTimeout(()=>focus209(),0);
  return "<div id='adv' class='atlas209 "+e+(arrival?" arrival213":"")+"' style='"+paint209(e)+"'><div id='scroll209'><div class='paper209"+(later&&!upper?" withApproach":"")+"' style='"+offset+"'>"+
- (upper?"<div class='scene209'></div>"+(air?"<div class='isles211'></div>":""):landscape+extension)+"<div class='mist209' style='bottom:"+(100-fog)+"%'></div>"+
- "<div class='breeze209'></div><svg class='compass209' viewBox='0 0 100 100' fill='#502613' stroke='#502613'><circle cx='50' cy='50' r='34' stroke-width='2' fill='#ffe6a9' fill-opacity='.67'/><path d='M50 0L57 43 100 50 57 57 50 100 43 57 0 50 43 43Z'/><path fill='#ffedac' d='M50 4V50L43 43ZM96 50H50L57 43ZM50 96V50L57 57ZM4 50H50L43 57Z'/></svg>"+(village?"<button class='enter209' data-a='mvil' aria-label='Entrer à "+VIL[e]+"'></button>":"")+where+pins+
+ (upper?scene:landscape+extension)+"<div class='mist209' style='bottom:"+(100-fog)+"%'></div>"+
+ "<div class='breeze209'></div>"+(village?"<button class='enter209' data-a='mvil' aria-label='Entrer à "+VIL[e]+"'></button>":"")+where+pins+
  "<img class='hero209' src='"+walker212()+"' alt='' style='"+pos(hero)+"'>"+
  "<button id='goal209' "+attrs+" class='"+(mark==="♛"?"royal209":mark?"":"quest209")+"' aria-label='"+esc(quest)+"' style='"+pos(goal)+"'>"+face+(mark?"<span>"+mark+"</span>":"")+"</button>"+directions+
  "</div>"+previous+"</div>"+(extra?"<div class='extra262'>"+extra+"</div>":"")+"<div class='nav209'><div>"+choices+"</div>"+nav+"</div>"+
- "<div class='scrollBar209'><button "+(paused?"data-a='resume'":attrs)+"><i>"+crest209(e)+"</i><span>"+(paused?"Combat en pause<br>Reprendre":badge+"<br>"+esc(quest))+"</span></button><button data-a='locate209' aria-label='Recentrer la carte'>⌖</button></div>"+
+ "<div class='avvaDock'>"+avvaGPS(e)+"<div class='scrollBar209'><button "+(paused?"data-a='resume'":attrs)+"><i>"+crest209(e)+"</i><span>"+(paused?"Combat en pause<br>Reprendre":badge+"<br>"+esc(quest))+"</span></button><button data-a='locate209' aria-label='Recentrer la carte'>⌖</button></div></div>"+
  syncLabel()+dialog+"</div>"
 }
 function bossPortrait209(e,i){
@@ -2918,13 +2945,13 @@ function glacierMap(s,path,heading,words,controls,paused){
  const label=end?"Choisir la suite":!s.visited?"Visiter le village":paused?"Reprendre le duel":words;
  const symbol=end?"✓":!s.visited?"⌂":path[s.step].boss?"♛":n;
  const pins=stops.slice(0,n).map(p=>"<span aria-hidden='true' class='won209' style='"+pos(p)+"'>✓</span>").join("");
- const tools=avvaGPS(SV.ord.at(-1))+"<button data-a='ctv' aria-label='Bibliothèque'>📚</button>";
+ const tools="<button data-a='ctv' aria-label='Bibliothèque'>📚</button>";
  const info=action==="regionIceInfo"?"<div id='iceInfo' class='abub' style='display:none'><section role='dialog' aria-modal='true' aria-labelledby='iceTitle' class='regionMap' style='--region:#80cce8;max-height:85dvh;overflow:auto'><h2 id='iceTitle'>"+heading+"</h2><div class='regionStory'>"+portrait203+"<p>"+words+"</p></div><div class='regionBtns'>"+controls+"<button data-a='regionIceClose'>Retour à la carte</button></div></section></div>":"";
  setTimeout(()=>focus209(),0);
  return "<div id='adv' class='atlas209 glaceMap' style='--tone:#71c5df'><div id='scroll209'><div class='paper209'>"+pins+
  "<img class='hero209' src='"+walker212()+"' alt='' style='"+pos(walk[n])+"'><button id='goal209' data-a='"+action+"' aria-label='"+esc(heading)+"' style='"+pos(stops[n])+"'>"+symbol+"</button></div></div>"+
  "<div class='nav209'><div><strong>Glace · "+s.step+"/9</strong></div><div class='tools209'>"+tools+"</div></div>"+
- "<div class='scrollBar209'><button data-a='"+action+"'><i>❄</i><span>"+heading+"<br>"+label+"</span></button><button data-a='locate209' aria-label='Recentrer la carte'>⌖</button></div>"+info+"</div>"
+ "<div class='avvaDock'>"+avvaGPS(SV.ord.at(-1))+"<div class='scrollBar209'><button data-a='"+action+"'><i>❄</i><span>"+heading+"<br>"+label+"</span></button><button data-a='locate209' aria-label='Recentrer la carte'>⌖</button></div></div>"+info+"</div>"
 }
 function fusionMap(){
  const s=fusionState(),pair=s.pair,t=CB[pair],land=DL[pair][0],path=fusionPath(),finished=s.step===path.length;
@@ -2942,7 +2969,7 @@ function fusionMap(){
   const cleared=i===0?s.visited:i<=s.step,here=!cleared&&i===(s.visited?s.step+1:0);
   return "<li "+(here?"aria-current='step'":"")+"><b>"+(cleared?"✓":i===0?"⌂":path[i-1].boss?"♛":i)+"</b>"+name+"</li>"
  }).join("");
- return "<section class='regionMap' style='--region:"+t[2]+"'><small>"+t[1]+" RÉGION "+fusionTitle().toUpperCase()+" · "+s.step+"/9</small><h2>"+heading+"</h2><div class='regionStory'>"+(!s.visited||finished?portrait203:"")+"<p>"+words+"</p></div><div class='regionBtns'>"+controls+"</div><div class='regionTools'>"+avvaGPS(SV.ord.at(-1))+"<button data-a='ctv'>Bibliothèque</button></div><ol>"+rows+"</ol></section>"
+ return "<section class='regionMap' style='--region:"+t[2]+"'><small>"+t[1]+" RÉGION "+fusionTitle().toUpperCase()+" · "+s.step+"/9</small><h2>"+heading+"</h2><div class='regionStory'>"+(!s.visited||finished?portrait203:"")+"<p>"+words+"</p></div><div class='regionBtns'>"+controls+"</div><div class='regionTools'><button data-a='ctv'>Bibliothèque</button></div><ol>"+rows+"</ol></section><div class='regionDock'>"+avvaGPS(SV.ord.at(-1))+"</div>"
 }
 function fusionStart(){
  const s=fusionState();
@@ -3009,7 +3036,7 @@ function fusionAction(v,a){
   showHome("map");
   const e=d.e;
   $("ov").className="intro";
-  $("ovb").innerHTML="<div class='town209"+(e==="air"?" airTown":e==="eau"?" port46":e==="feu"?" braise89":"")+"' style='"+paint209(e)+"'>"+(e==="air"?airVillage211(true):"")+"</div><h2>"+VIL[e]+"</h2><p>Tu es de retour à "+VIL[e]+".</p><button data-a='regionClose'>"+(SV.ex[e]<19?"Continuer le chapitre 3":"Voir le parcours")+"</button>";
+  $("ovb").innerHTML="<div class='town209"+(e==="air"?" airTown":e==="eau"?" port46":e==="feu"?" braise89":"")+"' style='"+paint209(e)+"'>"+(e==="air"?airVillage211():"")+"</div><h2>"+VIL[e]+"</h2><p>Tu es de retour à "+VIL[e]+".</p><button data-a='regionClose'>"+(SV.ex[e]<19?"Continuer le chapitre 3":"Voir le parcours")+"</button>";
   $("ovb").scrollTop=0;$("ov").style.display="flex";return
  }
  if(v==="regionHub"){saveFusion({back:null});showHome("map")}
@@ -3087,12 +3114,6 @@ function prepareDraw(p){
  }else p.deck.push(p.deck.splice(ix,1)[0])
 }
 function seenProspector215(e){return localRead("pro215")?.includes(e)}
-function showProspector215(){
- const img=document.createElement("img");
- img.id="prospector215";img.src="art/prospecteur-215.webp";img.alt="Le Prospecteur";
- if(motion204())img.className="enter";
- $("board").appendChild(img);setTimeout(()=>img.remove(),1650)
-}
 function awaitsEnergy221(me){
  const e=G.map?.e;
  return !G.practice203&&G.map?.i===0&&!SV.ex[e]&&[1,207].includes(G.intro)&&
@@ -3113,7 +3134,7 @@ function firstEnergy215(me,cd){
  if(cd.cid!=="l:"+e||!awaitsEnergy221(me))return;
  G.pro215=true;
  localWrite("pro215",LANDS.filter(x=>x===e||seenProspector215(x)));
- showProspector215();if(AC)push()
+ if(AC)push()
 }
 function arrival207(e){
  // Les découvertes sont inscrites dans la collection dès le combat.
@@ -3216,7 +3237,7 @@ function fork0(){
  if(!forkOk(e))return;
  if(SV.ex[e]>=19){act("fkn",{});return}
  if(e==="air"){
-  crossroads206("À gauche, le pont monte vers les hauteurs de Brisevent. À droite, les marches descendent sous les nuages, jusqu’à la vallée.",
+  crossroads206("Le chemin de gauche continue vers les hauteurs de Brisevent. Celui de droite rejoint la terre ferme au-delà des nuages.",
    "Quel chemin veux-tu prendre ?",
    "<button data-a='fk3'>Continuer vers le chapitre 3 du Vent</button>"+
    "<button data-a='fkn'>Redescendre sur la terre ferme</button>");
@@ -4200,6 +4221,10 @@ portraits210["elementaire-de-foudre"]="elementaire-de-foudre.webp";
 portraits210["elementaire-de-lave"]="elementaire-de-lave.webp";
 portraits210["elementaire-de-sable"]="elementaire-de-sable.webp";
 portraits210["elementaire-de-vapeur"]="elementaire-de-vapeur.webp";
+portraits210.vent="vent.webp";
+portraits210.tornade="tornade.webp";
+portraits210.cyclone="cyclone.webp";
+portraits210.bourrasque="bourrasque.webp";
 portraits210.eboulement="eboulement.webp";
 portraits210.muraille="muraille.webp";
 portraits210.carapace="carapace.webp";
@@ -4212,6 +4237,7 @@ portraits210["boule-de-feu"]="boule-de-feu.webp";
 portraits210.fournaise="fournaise.webp";
 portraits210["pluie-de-feu"]="pluie-de-feu.webp";
 portraits210.incendie="incendie.webp";
+portraits210["braises-du-savoir"]="braises-du-savoir.webp";
 portraits210["souffle-de-la-terre"]="souffle-de-la-terre.webp";
 portraits210.parchemin="parchemin-230.webp";
 for(const [payment,name] of Object.entries(PNM)){
@@ -4656,7 +4682,7 @@ function doCast(i,idx,t){
  if(i==0&&G.intro&&(!lessonCard(idx)||!G.p[0].hand[idx].sp))return;const p=G.p[i],c=p.hand[idx],q=paid230.get(c);if(q){paid230.delete(c);if(c.mo)c.ty=q.ty;c.name=spellName230(c,q);p.hand.splice(idx,1);p.disc.push(c);eff(i,c,t,q);cleanup();return}if(c.mo){const al=(i==0&&G.pp)?G.pp:fusionPayment(p,c)||allocM(p,c.cost);G.pp=null;c.ty=typeOf(al)||Object.keys(al)[0];c.name=moName(c.id,c.ty);p.hand.splice(idx,1);p.disc.push(c);payAl(p,al);eff(i,c,t);cleanup();return}p.hand.splice(idx,1);p.disc.push(c);const fr=p.lands.map(l=>l.t);pay(p,costOf(c));if(c.id=="sag"){const es=[...new Set(p.lands.filter((l,j)=>l.t&&!fr[j]).map(l=>l.el))].sort();c.name=PNM[es.join("+")]||"Parchemin"}eff(i,c,t);cleanup()}
 function endTemp(i){G.p.forEach(p=>p.board.forEach(c=>{if(c.kw=="reg"&&c.h>0&&c.h<c.mh)c.h=c.mh}));G.p[i].board.forEach(c=>{delete c.tini;if(c.tb){c.a-=c.tb;c.tb=0}if(c.bln){c.a+=c.bln;c.bln=0}});G.p[1-i].board.forEach(c=>{if(c.nob){c.nob--;if(!c.nob)delete c.nob}})}
 function castStart(){if(G.intro&&!lessonCard(G.sel[0])){tip("Joue d’abord la carte éclairée.","h"+G.sel[0]);G.sel=[];r();return}const me=G.p[0],idx=G.sel[0],c=me.hand[idx];G.sel=[];if(!c||!c.sp||!canPayC(me,c))return;const nu=noUse(me,c);if(nu){G.msg=tr("{0} : rien à faire pour l’instant.",tr(c.name))+" "+tr(nu);return}
- if(!c.tg){const go=()=>{const h0=me.hand.length;doCast(0,idx,null);G.msg=tr("Tu lances {0}.",tr(c.name))+(c.id=="sei"?" X = "+G.lx:"")+drawTxt(me.hand.length-(h0-1))};{const g=G;G.busy=true;spellFx(0,c,null).then(()=>{if(G!==g)return;G.busy=false;go();r()});return}}
+ if(!c.tg){const go=()=>{const h0=me.hand.length;doCast(0,idx,null);G.msg=tr("Tu lances {0}.",tr(c.name))+(c.id=="sei"?" X = "+G.lx:"")+drawTxt(me.hand.length-(h0-1))};{const g=G;G.busy=true;syncProspectorGuide();spellFx(0,c,null).then(()=>{if(G!==g)return;G.busy=false;go();r()});return}}
  const ok=c.tg=="ec"?G.p[1].board.length:c.tg=="mc"?me.board.length:1;if(!ok){G.msg=tr("Aucune cible pour {0}.",tr(c.name));return}
  G.cast={idx};G.msg=tr("Choisis la cible de {0} (cibles entourées).",tr(c.name))}
 function castConfirm(tk){if(fourthLocked()&&tk!=="e"+fourthTarget()?.id){tip("Vise l’Élémentaire 3/3.");return}const me=G.p[0],en=G.p[1],c=me.hand[G.cast.idx];if(!c)return;const tn=tk=="eh"?tr("le héros adverse"):tk=="ph"?tr("ton héros"):tr(((tk[0]=="e"?en:me).board.find(x=>x.id==+tk.slice(1))||{}).name||"");G.ctk=tk;
@@ -4714,7 +4740,17 @@ function click(k){if(G.stg){const S=G.stg;if(S.ks.includes(k)){G.stg=null;if(S.a
  else if(G.decl&&k=="eh"){playerAttack();return}
  r()}
 const abTxt=c=>{if(c.ab=="dra")return"pioche 1 carte à l’invocation";if(ABS[c.ab]&&!/^dg/.test(c.ab)&&!Object.keys(CB).some(k=>CB[k][4]==c.ab))return ABS[c.ab];if(/^dg/.test(c.ab||""))return ABS[c.ab];for(const k in CB)if(CB[k][4]==c.ab)return CB[k][3];return""};
-async function endTurn(){if(G?.intro&&G.mt&&(!iOK("end")||G.turn||G.busy))return;const g=G;G.pp=null;G.decl=null;endTemp(0);G.cast=null;G.sel=[];G.att=null;G.turn=1;G.msg=tr("Tour de l’adversaire…");banner(tr("Tour adverse"));r();await sleepA(900);if(G!==g||g.over)return;{const first=!!g.foeFirst;delete g.foeFirst;startTurn(1,first||!!g.rocaille&&g.mt===0)}r();await sleepA(500);if(G!==g||g.over)return;await ai();if(G!==g)return;endTemp(1);if(g.over)return;G.turn=0;banner(tr("Ton tour"));startTurn(0);G.msg=tr("À toi !");r()}
+async function endTurn(){if(G?.intro&&G.mt&&(!iOK("end")||G.turn||G.busy))return;const g=G;G.pp=null;G.decl=null;endTemp(0);G.cast=null;G.sel=[];G.att=null;G.turn=1;G.msg=tr("Tour de l’adversaire…");banner(tr("Tour adverse"));r();await sleepA(900);if(G!==g||g.over)return;{const first=!!g.foeFirst;delete g.foeFirst;startTurn(1,first||!!g.rocaille&&g.mt===0)}r();await sleepA(500);if(G!==g||g.over)return;await ai();if(G!==g)return;endTemp(1);if(g.over)return;
+ const firstHit=g.tut===5&&g.mt===1&&g.p[0].hp<20&&!g.tt?.hit2&&!guidanceOff();
+ if(firstHit){
+  banner(tr("Aïe !"));
+  await sleep(1300);
+  if(G!==g||g.over)return
+ }
+ G.turn=0;
+ if(!firstHit)banner(tr("Ton tour"));
+ startTurn(0);G.msg=tr("À toi !");r()
+}
 const SPD=false;
 function syncMotion208(){
  DVOFF=mode208==="0"||(mode208==="auto"&&systemReduced208());
@@ -4926,8 +4962,8 @@ else if(v=="cfam"){H.fam=a.dataset.k;homeR()}
     if(SV.ord[0]!==e||SV.cr||SV.ex[e])return;
     $("ov").className="intro guide203";
     $("ovb").innerHTML=portrait203+"<span class='by203'>Le narrateur</span>"+
-     "<p>« Regarde, juste là, le village de <b>"+tr(VIL[e])+"</b> ! "+(e==="feu"?"Passons à la forge avant de partir.":"Allons faire un tour au marché avant de partir.")+" »</p>"+
-     (SV.nt?"":"<p class='help216'><small><b>Tutoriel</b> · Fais glisser la carte pour l’explorer et "+(e==="feu"?"touche la forge pour y entrer.":"touche le village pour entrer au marché.")+"</small></p>")+
+     "<p>« Regarde, juste là, le village de <b>"+tr(VIL[e])+"</b> ! "+(e==="feu"?"Passons à la forge avant de partir.":e==="air"?"Passons au grand moulin avant de partir.":"Allons faire un tour au marché avant de partir.")+" »</p>"+
+     (SV.nt?"":"<p class='help216'><small><b>Tutoriel</b> · Fais glisser la carte pour l’explorer et "+(e==="feu"?"touche la forge pour y entrer.":e==="air"?"touche le grand moulin pour y entrer.":"touche le village pour entrer au marché.")+"</small></p>")+
      "<p class='bt'><button class='big' data-a='close'>Voir la carte</button></p>";
     $("ov").style.display="flex"
    });return
@@ -4935,9 +4971,9 @@ else if(v=="cfam"){H.fam=a.dataset.k;homeR()}
   openMap()
  }
  else if(v==="locate209")focus209(true);
- else if(v=="mvil"){const e0=SV.ord[0];$("ov").className="intro";$("ovb").innerHTML="<div class='town209"+(e0==="air"?" airTown":e0==="eau"?" port46":e0==="feu"?" braise89":"")+"' style='"+paint209(e0)+"'>"+(e0==="air"?airVillage211(true):"")+"</div><h2>"+tr(VIL[e0])+"</h2><p>"+tr(e0==="feu"?"Dans la forge, le forgeron te montre un cristal terne posé sur son établi. Il semble avoir perdu son pouvoir.":"Sur la place du marché, un étal poussiéreux attire ton regard. Au milieu de vieux bibelots, un cristal terne semble ne plus fonctionner.")+"</p><p>"+tr("Tu l’achètes pour quelques pièces.")+"</p><p><small>🔮 "+tr("Le Cristal d’appel rejoint ton deck.")+"</small></p><p>"+tr(e0==="feu"?"Le prospecteur t’attend au-delà de la porte haute, près de la carrière.":"Après avoir fait le tour du village, il est temps de continuer.")+"</p><p class='bt'><button class='big' data-a='mvc'>"+tr("Continuer")+"</button></p>";$("ov").style.display="flex"}
+ else if(v=="mvil"){const e0=SV.ord[0];$("ov").className="intro";$("ovb").innerHTML="<div class='town209"+(e0==="air"?" airTown":e0==="eau"?" port46":e0==="feu"?" braise89":"")+"' style='"+paint209(e0)+"'>"+(e0==="air"?airVillage211():"")+"</div><h2>"+tr(VIL[e0])+"</h2><p>"+tr(e0==="feu"?"Dans la forge, le forgeron te montre un cristal terne posé sur son établi. Il semble avoir perdu son pouvoir.":e0==="air"?"Au grand moulin, le meunier te montre un cristal terne posé entre deux sacs de farine. Il semble avoir perdu son pouvoir.":"Sur la place du marché, un étal poussiéreux attire ton regard. Au milieu de vieux bibelots, un cristal terne semble ne plus fonctionner.")+"</p><p>"+tr("Tu l’achètes pour quelques pièces.")+"</p><p><small>🔮 "+tr("Le Cristal d’appel rejoint ton deck.")+"</small></p><p>"+tr(e0==="feu"?"Le prospecteur t’attend au-delà de la porte haute, près de la carrière.":e0==="air"?"Le prospecteur t’attend près du moulin du haut.":"Après avoir fait le tour du village, il est temps de continuer.")+"</p><p class='bt'><button class='big' data-a='mvc'>"+tr("Continuer")+"</button></p>";$("ov").style.display="flex"}
   else if(v=="ctv"){$("ov").style.display="none";$("ov").className="";if(SV.ord[0])H.el=SV.ord[0];showHome("cards")}
-  else if(v=="mvc"){SV.cr=1;try{gameStore.setItem("elcr","1")}catch(x){}saveSV();$("ov").style.display="none";$("ov").className="";rwShow(cardById("n:cri"),()=>{H.me=SV.ord[0];H.mi=null;showHome("map")},SV.ord[0]==="feu"?"Acheté à la forge":"Acheté au marché")}
+  else if(v=="mvc"){SV.cr=1;try{gameStore.setItem("elcr","1")}catch(x){}saveSV();$("ov").style.display="none";$("ov").className="";rwShow(cardById("n:cri"),()=>{H.me=SV.ord[0];H.mi=null;showHome("map")},SV.ord[0]==="feu"?"Acheté à la forge":SV.ord[0]==="air"?"Acheté au grand moulin":"Acheté au marché")}
   else if(v=="mvil2"){$("ov").className="intro";$("ovb").innerHTML="<div class='ie'>⛏️</div><h2>"+tr("Une silhouette sur le chemin")+"</h2><p>"+tr("À la sortie du village, un prospecteur, assis sur un rocher, regarde le chemin avec inquiétude.")+"</p><div id='meet242'></div><p><small>⛏️ "+tr("Le Prospecteur rejoint ton deck.")+"</small></p><p class='bt'><button class='big' data-a='mvil3'>"+tr("En route !")+"</button></p>";$("ov").style.display="flex";speak242($("meet242"),tr("« Un élémentaire s’est installé plus loin, je ne peux plus aller creuser. Ton cristal a besoin d’énergie, et moi, je sais où en trouver. Je viens avec toi. »"))}
   else if(v=="mvil3"){SV.cr=1;SV.pr=1;try{gameStore.setItem("elcr","1");gameStore.setItem("elpr","1")}catch(x){}saveSV();$("ov").style.display="none";$("ov").className="";rwShow(cardById("n:pro"),()=>{H.me=SV.ord[0];H.mi=null;showHome("map")},"Le Prospecteur te rejoint")}
   else if(v=="mpro"){$("ov").className="intro";$("ovb").innerHTML="<div class='ie'>⛏️</div><h2>"+tr("Une silhouette sur le chemin")+"</h2><p>"+tr("Un vieux prospecteur fatigué lève les yeux vers toi.")+"</p><div id='meet242'></div><p><small>⛏️ "+tr("Le Prospecteur rejoint ton deck : il te fait piocher une Énergie.")+"</small></p><p class='bt'><button class='big' data-a='mprok'>"+tr("Continuer")+"</button></p>";$("ov").style.display="flex";speak242($("meet242"),tr("« Prends ma pioche, elle t’aidera à trouver de l’énergie. »"))}
@@ -5048,9 +5084,9 @@ function flyIn(el,fr){try{if(!el||!el.animate||!fr)return;el.classList.remove("f
 function shakeCard(k){setTimeout(()=>{const el=document.querySelector('[data-k="'+k+'"]');if(el&&el.classList){el.classList.add("shk");setTimeout(()=>el.classList.remove("shk"),450)}},20)}
 const clearHt=()=>document.querySelectorAll(".ht").forEach(x=>x.classList.remove("ht"));
 const pvHide=()=>{const v=document.getElementById("pv");if(v){v.style.display="none";v.classList.remove("rv")}};
-const dEnd=()=>{if(!D)return;clearTimeout(D.pt);pvHide();const g=document.getElementById("gh");if(g)g.remove();const aw=document.getElementById("arw");if(aw)aw.remove();document.querySelectorAll(".vt,.dz").forEach(x=>x.classList.remove("vt","dz"));clearHt();document.querySelectorAll(".foc,.dg").forEach(x=>x.classList.remove("foc","dg"));D=null};
+const dEnd=()=>{if(!D)return;clearTimeout(D.pt);pvHide();const g=document.getElementById("gh");if(g)g.remove();const aw=document.getElementById("arw");if(aw)aw.remove();document.querySelectorAll(".vt,.dz").forEach(x=>x.classList.remove("vt","dz"));clearHt();document.querySelectorAll(".foc,.dg").forEach(x=>x.classList.remove("foc","dg"));D=null;syncProspectorGuide()};
 const gDown=e=>{if(G?.tcur?.startsWith("look")&&!guidanceOff())return;if(D||!G||!e.target.closest)return;if(HU&&!G.mull&&!e.target.closest("#hand,#bar,#mid,#pv,#ov")){HU=false;$("hand").classList.remove("up")}const el=e.target.closest("#hand .c[data-k],#pb .c[data-k]");if(!el)return;
- D={k:el.dataset.k,el:el,x0:e.clientX,y0:e.clientY,m:null,id:e.pointerId};if(D.k[0]=="h"){if(!HU){HU=true;D.raise=1;$("hand").classList.add("up")}el.classList.add("foc");D.pt=setTimeout(()=>{if(D&&D.m!="drag"&&G){D.pv=1;zoom(D.k,true)}},280)}};
+ D={k:el.dataset.k,el:el,x0:e.clientX,y0:e.clientY,m:null,id:e.pointerId};if(D.k[0]=="h"){syncProspectorGuide();if(!HU){HU=true;D.raise=1;$("hand").classList.add("up")}el.classList.add("foc");D.pt=setTimeout(()=>{if(D&&D.m!="drag"&&G){D.pv=1;zoom(D.k,true)}},280)}};
 const startDrag=()=>{D.m="drag";const f=document.querySelector("#hand .c.foc");if(D.k[0]=="h"&&f&&f!==D.el){D.el=f;D.k=f.dataset.k}document.querySelectorAll(".foc").forEach(x=>x.classList.remove("foc"));pvHide();
  dragMark();
  if(D.k[0]=="b"){const sv=document.createElementNS("http://www.w3.org/2000/svg","svg");sv.id="arw";sv.innerHTML="<defs><marker id='arh' viewBox='0 0 10 10' refX='5' refY='5' markerWidth='5' markerHeight='5' orient='auto'><path d='M0 0L10 5L0 10z' fill='#ffd54a'/></marker></defs><line id='arl' stroke='#ffd54a' stroke-width='6' stroke-linecap='round' stroke-dasharray='2 12' marker-end='url(#arh)'/>";document.body.appendChild(sv);arwUp();D.el.classList.add("dg");SKP=Date.now()+600;return}
@@ -5206,7 +5242,124 @@ pet204.onclick=()=>{
   setTimeout(()=>el.remove(),850)
  }
 };
+// Prologue V03. Les coordonnées suivent celles de l'accueil animé (512 × 656).
+function startMirIntro(){
+ const skip=$("skipMir"),canvas=$("mirIntro"),actions=$("actions204"),party=$("party212");
+ if(!title204.open||!motion204()||!canvas.getContext)return;
+ const ctx=canvas.getContext("2d");
+ if(!ctx)return;
+ let active=true,started=false,raf=0,elapsed=0,last=null,limit;
+ const paper=new Image(),rose=new Image(),logo=new Image(),spark=document.createElement("canvas");
+ spark.width=spark.height=64;
+ const light=spark.getContext("2d"),halo=light.createRadialGradient(32,32,0,32,32,32);
+ halo.addColorStop(0,"#fff9ce");halo.addColorStop(.24,"#ffdd8aa0");halo.addColorStop(1,"#ffcb5400");
+ light.fillStyle=halo;light.fillRect(0,0,64,64);
+ const clamp=x=>Math.max(0,Math.min(1,x)),smooth=x=>clamp(x)**2*(3-2*clamp(x));
+ const dust=Array.from({length:68},()=>[Math.random(),Math.random(),Math.random()*6.28,6+17*Math.random()]);
+ const symbols=[[96,163,222,39,"#790f06","#cc2914"],[202,223,168,36,"#431e10","#895123"],
+  [310,223,168,36,"#102657","#1852bc"],[416,163,222,38,"#7e756d","#b0aaa2"]];
+ function finish(){
+  if(!active)return;
+  active=false;clearTimeout(limit);cancelAnimationFrame(raf);
+  skip.hidden=true;party.inert=actions.inert=false;
+  skip.removeEventListener("click",finish);
+  title204.removeEventListener("cancel",finish);
+  title204.removeEventListener("close",finish);
+  document.removeEventListener("visibilitychange",visibility);
+  window.removeEventListener("pagehide",finish);
+  canvas.width=canvas.height=1;
+  if(title204.open&&!departing204){$("scene204").focus({preventScroll:true});syncAvvaSky()}
+ }
+ function visibility(){last=null}
+ function glint(x,y,r,a){
+  ctx.globalAlpha=clamp(a);ctx.drawImage(spark,x-r,y-r,2*r,2*r);
+  ctx.fillStyle="#fff8d5";ctx.fillRect(x-.45,y-r*.36,.9,r*.72);ctx.fillRect(x-r*.25,y-.45,r*.50,.9);
+  ctx.globalAlpha=1
+ }
+ const gold=document.createElement("canvas");
+ gold.width=504;gold.height=216;
+ const ink=gold.getContext("2d");
+ function gild(t){
+  ink.clearRect(0,0,504,216);ink.drawImage(logo,0,0,504,216);
+  const x=525*(t-1.40);
+  const sheen=ink.createLinearGradient(x-48,0,x+48,31);
+  sheen.addColorStop(0,"#fff4aa00");sheen.addColorStop(.5,"#fff4aa99");sheen.addColorStop(1,"#fff4aa00");
+  ink.globalCompositeOperation="source-atop";ink.fillStyle=sheen;ink.fillRect(0,0,504,216);
+  ink.globalCompositeOperation="source-over";return gold
+ }
+ function paint(t){
+  const w=skip.clientWidth,h=skip.clientHeight,b=avvaFrame.getBoundingClientRect(),box=skip.getBoundingClientRect();
+  if(!w||!h||!b.width)return;
+  const scale=Math.min(devicePixelRatio||1,2,1920/Math.max(w,h)),k=b.width/512;
+  if(canvas.width!==Math.round(w*scale)||canvas.height!==Math.round(h*scale)){
+   canvas.width=Math.round(w*scale);canvas.height=Math.round(h*scale)
+  }
+  ctx.setTransform(scale,0,0,scale,0,0);
+  ctx.drawImage(paper,0,0,w,h);
+  const diameter=Math.min(w*402/512,h*402/1108);
+  if(rose.naturalWidth)ctx.drawImage(rose,(w-diameter)/2,h*608/1108-diameter/2,diameter,diameter);
+  ctx.save();ctx.translate(b.left-box.left,b.top-box.top);ctx.scale(k,k);
+  for(const [x,y,phase,speed] of dust){
+   const f=.5+.5*Math.sin(phase+t*2.7);
+   ctx.globalAlpha=f*.55;
+   ctx.drawImage(spark,(x*w-b.left+box.left)/k+7*Math.sin(phase+t),y*h/k-t*speed,5,5)
+  }
+  ctx.globalAlpha=1;
+  ctx.save();
+  ctx.beginPath();ctx.rect(88,10,336,144*clamp((t-.3)/2.1));ctx.clip();
+  ctx.shadowColor="#43180099";ctx.shadowBlur=5;ctx.shadowOffsetY=3;
+  ctx.drawImage(t>1.3&&t<2.65?gild(t):logo,88,10,336,144);ctx.restore();
+  glint(247,38,28,Math.exp(-(((t-2.02)/.24)**2)));
+  for(const [x,tip,edge,r,dark,bright] of symbols){
+   function draw(x1,y1,x2,y2,begin,duration){
+    if(t<begin)return;
+    const a=clamp((t-begin)/duration),px=x1+a*(x2-x1),py=y1+a*(y2-y1);
+    ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(px,py);
+    ctx.lineWidth=3.2;ctx.strokeStyle=dark;ctx.stroke();
+    ctx.lineWidth=1.6;ctx.strokeStyle=bright;ctx.stroke();
+    if(a<1)glint(px,py,14,Math.min(1,(t-2.4)*5,(7.5-t)*4))
+   }
+   draw(x-r,edge,x,tip,2.4,1.7);
+   draw(x,tip,x+r,edge,4.1,1.7);
+   draw(x+r,edge,x-r,edge,5.8,1.7);
+   if(x===202||x===416){const y=x===202?193:194;draw(x+22,y,x-22,y,6.2,1.3)}
+  }
+  ctx.restore();
+  if(t<.51){ctx.fillStyle="rgba(22,13,8,"+(.76*(1-smooth(t/.51)))+")";ctx.fillRect(0,0,w,h)}
+  if(t>7.5){
+   const fade=ctx.createLinearGradient(0,0,0,h);
+   for(let j=0;j<=12;j++)fade.addColorStop(j/12,"rgba(0,0,0,"+smooth((t-7.5-1.35*j/12)/4.65)+")");
+   ctx.globalCompositeOperation="destination-out";ctx.fillStyle=fade;ctx.fillRect(0,0,w,h);ctx.globalCompositeOperation="source-over"
+  }
+ }
+ function tick(now){
+  if(!active)return;
+  if(!motion204()||!title204.open||departing204)return finish();
+  if(!document.hidden){
+   if(last!==null)elapsed+=(now-last)/1000;
+   last=now;
+   if(elapsed>=13.5)return finish();
+   try{paint(elapsed);canvas.style.background="transparent"}catch(error){console.warn("Introduction",error);return finish()}
+  }
+  raf=requestAnimationFrame(tick)
+ }
+ function ready(){
+  if(!active||started||!paper.naturalWidth||!logo.naturalWidth)return;
+  started=true;clearTimeout(limit);raf=requestAnimationFrame(tick)
+ }
+ party.inert=actions.inert=true;skip.hidden=false;
+ skip.addEventListener("click",finish);
+ title204.addEventListener("cancel",finish);
+ title204.addEventListener("close",finish);
+ document.addEventListener("visibilitychange",visibility);
+ window.addEventListener("pagehide",finish);
+ canvas.style.background="#27160c";
+ limit=setTimeout(finish,3500);
+ paper.onload=logo.onload=ready;paper.onerror=logo.onerror=finish;
+ rose.src="art/intro-v03-rose.webp";paper.src="art/intro-v03-parchemin.webp";logo.src="art/intro-v03-mir.webp"
+}
 welcome204();openRecovery();addEventListener("hashchange",openRecovery);
+startMirIntro();
 if(AC&&SV.ord.length)pull().then(()=>{if($("home").style.display==="flex")homeR();refresh204()}).catch(()=>{});
 addEventListener("pageshow",e=>{if(e.persisted&&!title204.open)welcome204();else syncAvvaSky()});
 </script></body></html>

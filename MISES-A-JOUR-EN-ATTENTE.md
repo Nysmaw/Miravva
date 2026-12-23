@@ -2,6 +2,21 @@
 
 Aucune mise à jour validée en attente.
 
+## Alpha 0.5.10 · Build 275
+
+- [x] Accueil — cinématique MIR / AVVA V03, tracé continu et fondu vers le jeu. Un toucher permet de passer l’introduction.
+- [x] Brisevent — carte avec carrière et porte arrière à deux tours, visite du grand moulin, animations et repositionnement des rencontres sur les quatre parcours.
+- [x] Premier duel — afficher « Aïe ! » seul, puis laisser la pioche se terminer avant d’expliquer la perte de points de vie. Le message reste visible jusqu’à « Compris ».
+- [x] Tutoriel du Cristal d’appel — renforcer le contour jaune du coût puis du texte, assombrir le reste de la carte et nommer chaque zone expliquée.
+- [x] Combat — masquer le dialogue du Prospecteur pendant le geste et la pioche, le rétablir en cas d’annulation et retirer le second portrait sur le plateau.
+- [x] Carte de progression — déplacer le bouton du parchemin d’Avva en bas à gauche. Ajouter une rose des vents discrète sous le repère rouge et garder le recentrage à droite.
+- [x] Braises du savoir — illustration F3, plume de feu traçant le triangle sur les deux pages du grimoire.
+- [x] Vent — illustration C14, rafale sur les blés de Brisevent et drapeau de l’Air.
+- [x] Bourrasque — illustration K5, Brisevent repousse le petit élémentaire de glace.
+- [x] Tornade — illustration B4, symbole de l’Air dans la prairie de Brisevent.
+- [x] Cyclone — illustration E1 corrigée, symbole de l’Air devant le moulin et trois petits élémentaires distincts.
+- [x] Précharger Tornade et Cyclone dès le démarrage.
+
 ## Alpha 0.5.9 · Build 274
 
 - [x] Duels 8, 10 et 15 — l’adversaire commence, sans piocher, tant qu’il doit montrer sa nouvelle carte. Moins d’attente à 1 PV. Aide mise à jour.
