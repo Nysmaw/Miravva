@@ -2,6 +2,12 @@
 
 Aucune mise à jour validée en attente.
 
+## Alpha 0.5.8 · Build 273
+
+- [x] Compte — « Mot de passe oublié ? » : envoi d’un lien par e-mail, puis choix d’un nouveau mot de passe.
+- [x] Textes — défaite sans conseil de fusion avec un seul élément, barre d’informations du tutoriel, ordre des coûts dans l’aide et condition de modification du deck.
+- [x] Fusion — ne plus proposer l’ancienne leçon après avoir visité une région de fusion.
+
 ## Alpha 0.5.7 · Build 272
 
 - [x] Port-Écume V46 — nouvelle carte, village et positions des duels et du voyageur.

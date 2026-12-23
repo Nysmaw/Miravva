@@ -1414,7 +1414,7 @@ html:not(.dvoff) #eh.hit .face210{animation:recoil210 .48s ease-out}
   <div id="actions204">
    <button id="play204">Jouer</button>
    <button id="account204">Retrouver ma progression</button>
-   <small id="gameVersion">Alpha 0.5.7 · Build 272</small>
+   <small id="gameVersion">Alpha 0.5.8 · Build 273</small>
   </div>
  </div>
 </dialog>
@@ -1710,9 +1710,59 @@ async function auth(mode){if(H.busy)return;const em=$("acm").value.trim(),pw=$("
   if(!j.access_token)H.msg=tr("Compte créé. Confirme ton e-mail puis connecte-toi.");else{setSess(j,ps);loadedProfile=null;loadUnread();await pull();if(!G)restoreFight();else if(!G.over){checkpoint();if(!localError)try{gameStore.removeItem("elementia202:duel:guest")}catch(e){}};H.msg=tr("Connecté. Progression synchronisée.");if(mode=="up")go=true}}
  catch(e){H.msg=tr("Erreur : {0}",e.message)+(/fetch|network/i.test(e.message)?" "+tr("(connexion bloquée ou hors ligne)"):"")}
  H.busy=false;if(H.gate&&AC&&syncState=="À synchroniser"){loginGate();return}if(H.gate){if(AC){H.gate=0;$("ovb").classList.remove("gq");H.msg="";$("ov").style.display="none";$("ov").className="";homeR();if(!SV.ord.length&&!G)tutIntro(0)}else loginGate();return}homeR();if(go&&!SV.ord.length)tutIntro(0)}
+// Le lien reçu par e-mail revient ici avec un jeton temporaire dans l’adresse.
+let recoverToken=null;
+async function forgotPassword(){
+ if(H.busy)return;
+ const em=$("acm").value.trim();H.em=em;
+ if(!/^\S+@\S+$/.test(em)){H.msg="Écris d’abord ton e-mail, puis touche à nouveau ce bouton.";loginGate();return}
+ H.busy=true;H.msg="Envoi de l’e-mail…";loginGate();
+ try{
+  await sb("/auth/v1/recover?redirect_to="+encodeURIComponent(location.origin+location.pathname.replace(/index\.html$/,"")),{method:"POST",body:JSON.stringify({email:em})});
+  H.msg="Si un compte existe avec cet e-mail, tu vas recevoir un lien pour choisir un nouveau mot de passe. Regarde aussi dans les indésirables."
+ }catch(e){H.msg=recoverError(e)}
+ H.busy=false;loginGate()
+}
+function recoverError(e){
+ const m=e.message||"";
+ if(/rate limit|security purposes|too many/i.test(m))return "Trop de demandes. Attends quelques minutes avant de réessayer.";
+ if(/different from the old/i.test(m))return "Choisis un mot de passe différent de l’ancien.";
+ if(/expired|invalid|jwt|session/i.test(m))return "Ce lien n’est plus valable. Demande un nouvel e-mail.";
+ if(/fetch|network|load failed/i.test(m))return "Connexion impossible. Vérifie ta connexion Internet.";
+ return "Erreur : "+m
+}
+function recoverPanel(){
+ $("ovb").classList.toggle("gq",!!H.msg);
+ $("ov").className="intro";
+ $("ovb").innerHTML="<h2>Nouveau mot de passe</h2><p>Choisis un nouveau mot de passe pour ton compte.</p><div class='gpn'><div><input id='rcp' type='password' autocomplete='new-password' placeholder='Nouveau mot de passe'><input id='rcq' type='password' autocomplete='new-password' placeholder='Confirme le mot de passe'><p class='bt'><button data-a='lrecover'>Enregistrer</button><button class='g' data-a='lrecno'>Annuler</button></p>"+(H.msg?"<small role='status'>"+esc(H.msg)+"</small>":"")+"</div></div>";
+ if(H.busy)$("ovb").querySelectorAll("button,input").forEach(el=>el.disabled=true);
+ $("ov").style.display="flex"
+}
+async function savePassword(){
+ if(H.busy||!recoverToken)return;
+ const pw=$("rcp").value;
+ if(pw.length<6||pw!==$("rcq").value){H.msg=pw.length<6?"6 caractères minimum.":"Les deux mots de passe sont différents.";recoverPanel();return}
+ H.busy=true;H.msg="Enregistrement…";recoverPanel();
+ try{
+  const u=await sb("/auth/v1/user",{method:"PUT",body:JSON.stringify({password:pw})},recoverToken);
+  recoverToken=null;H.em=u.email||H.em;H.busy=false;
+  H.msg="Mot de passe changé. "+(AC?"":"Tu peux te connecter ici ou dans l’app sur ton écran d’accueil.");loginGate()
+ }catch(e){
+  H.busy=false;H.msg=recoverError(e);
+  if(/expired|invalid|jwt|session/i.test(e.message)&&!/password/i.test(e.message)){recoverToken=null;loginGate()}else recoverPanel()
+ }
+}
+function openRecovery(){
+ const q=new URLSearchParams(location.hash.slice(1)),failed=q.get("error_code")||q.get("error");
+ if(!failed&&q.get("type")!=="recovery")return;
+ history.replaceState(null,"",location.pathname+location.search);
+ if(title204.close)title204.close();else title204.removeAttribute("open");
+ if(!failed&&q.get("access_token")){recoverToken=q.get("access_token");H.msg="";recoverPanel()}
+ else{H.msg="Ce lien n’est plus valable. Demande un nouvel e-mail.";loginGate()}
+}
 function accPanel(){let h="<div class='pn'><h3>"+tr("Compte")+"</h3>";
  if(AC)h+=syncLabel()+"<small>"+tr("Connecté : {0}",esc(AC.pseudo||AC.email))+"</small><p class='bt'><button class='g' data-a='lout'>"+tr("Se déconnecter")+"</button><button data-a='sync'>"+tr("Synchroniser")+"</button></p>";
- else h+="<small>"+tr("Crée un compte pour sauvegarder ta progression sur tous tes appareils.")+"</small><input id='acn' autocomplete='nickname' placeholder='"+esc(tr("Pseudo (à la création)"))+"'><input id='acm' type='email' autocomplete='email' value='"+esc(H.em)+"' placeholder='"+esc(tr("E-mail"))+"'><input id='acp' type='password' autocomplete='current-password' placeholder='"+esc(tr("Mot de passe"))+"'><p class='bt'><button data-a='lin'>"+tr("Se connecter")+"</button><button class='g' data-a='lup'>"+tr("Créer un compte")+"</button></p>";
+ else h+="<small>"+tr("Crée un compte pour sauvegarder ta progression sur tous tes appareils.")+"</small><input id='acn' autocomplete='nickname' placeholder='"+esc(tr("Pseudo (à la création)"))+"'><input id='acm' type='email' autocomplete='email' value='"+esc(H.em)+"' placeholder='"+esc(tr("E-mail"))+"'><input id='acp' type='password' autocomplete='current-password' placeholder='"+esc(tr("Mot de passe"))+"'><p class='bt'><button data-a='lin'>"+tr("Se connecter")+"</button><button class='g' data-a='lup'>"+tr("Créer un compte")+"</button></p><p class='bt'><button class='g' data-a='lforgot'>"+tr("Mot de passe oublié ?")+"</button></p>";
  if(H.msg)h+="<small>"+esc(H.msg)+"</small>";return h+"</div>"}
 const saveXp=(send=true)=>{SV.xp=Object.values(SV.ex).reduce((a,b)=>a+b,0);try{gameStore.setItem("elx",SV.xp);gameStore.setItem("elxm",JSON.stringify(SV.ex))}catch(e){}if(send)push()};
 const lvAt=x=>{x=Math.min(19,x||0);return x<3?1:x<9?2+((x-3)>>1):Math.min(10,5+((x-9)>>1))},elv=e=>lvAt(SV.ex[e]),isBoss=i=>i>=2&&i%2==0,bossK=i=>(i-2)/2,chOf=i=>i<3?1:i<9?2:3,CHO=[0,0,3,9],CHN=[0,3,6,10],elW=e=>ADV[e],elS=e=>Object.keys(ADV).find(k=>ADV[k]==e),elN=e=>LANDS.find(x=>x!=e&&x!=ADV[e]&&x!=elS(e)),oppEl=(e,i)=>i==0&&e==SV.ord[2]?elW(e):e,BN={feu:["Cendrelle","Pyros","Magmar","Dragon-Roi","Salamandre","Brasier","Ignis","Phénix","Seigneur des flammes"],eau:["Marée","Maëlstrom","Abyssia","Léviathan","Ondine","Kraken","Néréide","Hydre","Reine des marées"],terre:["Rocaille","Granitor","Gaïa-Mère","Titan ancien","Golem","Basalte","Gargouille","Béhémoth","Cœur de la montagne"],air:["Zéphyr","Éole","Cyclona","Roc suprême","Sylphe","Harpie","Griffon","Oiseau-tonnerre","Souverain des vents"]},BH=[20,26,28,28,32,34,36,38,40];
@@ -1840,7 +1890,7 @@ const TUS0=[["goal",(g,me,en)=>!g.turn&&g.mt==1,"eh","c","🎯 Le but du jeu","E
 ["board",(g,me,en)=>!g.turn&&g.mt==1,"board","c","🟫 Le plateau","En haut, le camp de l’adversaire ; en bas, le tien. Chaque camp a une ligne d’énergies (au bord) et une ligne de créatures (vers le centre)."],
 ["hand",(g,me,en)=>!g.turn&&g.mt==1,"hand","c","🃏 Ta main","Ce sont tes cartes. Touche longuement une carte pour la voir en grand et lire son effet."],
 ["deck",(g,me,en)=>!g.turn&&g.mt==1,"dkb","c","📚 Ta pioche","Ton deck est posé à côté de tes énergies. Au début de chacun de tes tours, tu pioches 1 carte (sauf au tout premier tour). Le chiffre indique combien il en reste."],
-["info",(g,me,en)=>!g.turn&&g.mt==1,"ph","c","📊 Ta barre d’informations","La barre indique tes points de vie. S’ils tombent à 0, tu perds. 💎 : l’énergie que tu peux dépenser ce tour. L’adversaire a la même barre en haut, avec en plus ses cartes en main 🃏 et sa pioche 📚."],
+["info",(g,me,en)=>!g.turn&&g.mt==1,"ph","c","📊 Ta barre d’informations","La barre indique tes points de vie. S’ils tombent à 0, tu perds. À côté du symbole de ton élément : l’énergie que tu peux encore dépenser, puis ton total. L’adversaire a la même barre en haut, avec en plus ses cartes en main 🃏 et sa pioche 📚."],
 ["land",(g,me,en)=>!g.turn&&g.mt==1&&!me.landDone,"hand","c","⚡ Pose une énergie","Fais glisser une carte Énergie vers le haut. Tu peux en poser une seule par tour.","a"],
 ["mana",(g,me,en)=>!g.turn&&g.mt==1&&me.landDone,"ph","c","💎 Ton énergie","Ta barre affiche 🔥1/1 : tu as 1 énergie de feu à dépenser ce tour. Chaque énergie posée se recharge à chaque tour."],
 ["play",(g,me,en)=>!g.turn&&g.mt==1&&!me.board.length,"hand","c","🔥 Invoque une créature","Le chiffre en haut à gauche de ta créature indique son coût d’invocation. Le Petit esprit est neutre (⚪) : payé avec 1 énergie de feu, il devient un Petit esprit du feu. Fais-le glisser vers le haut.","a"],
@@ -1872,7 +1922,7 @@ TUS5=[["goal",(g,me,en)=>g.mt==1,"eh","e","🎯 Ton premier duel","Pour gagner, 
 ["ownGoal",g=>g.mt==1,"ph","e","Ton héros","Tes points de vie sont ici. Si tu les perds tous, le duel est perdu. Tes créatures peuvent te protéger en bloquant les attaques."],
 ["seen0",(g,me,en)=>!g.turn&&g.mt==1&&en.board.length,"eb","e","👀 L’ennemi a joué en premier",(g,me,en)=>tr("Il a posé une énergie {0}, puis il a invoqué : {1}.",EL[en.els[0]][1]+" "+elN0(en.els[0]),"<b>"+tr(en.board[0].name)+"</b>")],
 ["board",(g,me,en)=>!g.turn&&g.mt==1,"board","e","🟫 Le plateau","En haut, le camp de l’adversaire ; en bas, le tien. Chaque camp a une ligne d’énergies (au bord) et une ligne de créatures (vers le centre)."],
-["info",(g,me,en)=>!g.turn&&g.mt==1,"ph","e","📊 Ta barre d’informations","La barre indique tes points de vie. S’ils tombent à 0, tu perds. 💎 : l’énergie que tu peux dépenser ce tour. L’adversaire a la même barre en haut."],
+["info",(g,me,en)=>!g.turn&&g.mt==1,"ph","e","📊 Ta barre d’informations","La barre indique tes points de vie. S’ils tombent à 0, tu perds. À côté du symbole de ton élément : l’énergie que tu peux encore dépenser, puis ton total. L’adversaire a la même barre en haut."],
 ["hand",(g,me,en)=>!g.turn&&g.mt==1,"hand","e","🃏 Ta main","Voici tes cartes de départ : le Prospecteur, le Parchemin et le Cristal. Touche longuement une carte pour la voir en grand."],
 ["deck",(g,me,en)=>{if(!g.turn&&g.mt==1&&g.nodk){g.nodk=0;setTimeout(r,0)}return!g.turn&&g.mt==1&&hasC(me,"n:pro")},"dkb","e","📚 Voici ton deck","Ton deck est ta réserve de cartes. Piocher, c’est prendre la carte du dessus pour l’ajouter à ta main. Au début de chacun de tes tours, tu pioches une carte. Le chiffre indique combien il en reste."],
 ["pro",(g,me,en)=>!g.turn&&g.mt==1&&hasC(me,"n:pro",1),"hand","e","⛏️ Joue le Prospecteur","Tu n’as pas encore d’énergie. Joue le Prospecteur : il va chercher une Énergie dans ton deck. Fais-le glisser sur le plateau.","a",hC("n:pro"),"n:pro"],
@@ -2745,7 +2795,7 @@ function atlas209(e,d,dialog){
  const sign263=(x,y,label,action)=>"<"+(fork?"button data-a='"+action+"'":"span")+" class='sign263' style='left:"+x+"%;top:"+y+"%'>"+label+"</"+(fork?"button":"span")+">";
  const directions=(fork||locked)?sign263(23,air?9:6,"↖ Chapitre 3","fk3")+sign263(77,air?19:6,air?"Terre ferme ↘":"Autre élément ↗","fkn"):"";
  const previous=upper?"<div class='paper209 past262"+(later?" withApproach":"")+"'>"+landscape+extension+villageName+earlier+"</div>":"";
- const extra=(SV.ord.length>=2&&!SV.fu&&d>=9?"<button data-a='fus'>Apprendre la fusion</button>":"")+
+ const extra=(SV.ord.length>=2&&!fusionLearned()&&d>=9?"<button data-a='fus'>Apprendre la fusion</button>":"")+
   (d===10&&forkOk(e)?"<button data-a='npick'>Carrefour</button>":"");
  const nav="<div class='tools209'>"+mapTools221(e)+"</div>";
  setTimeout(()=>focus209(),0);
@@ -2777,6 +2827,8 @@ function fusionState(){
  const pair=fusionPair(),s=SV.adk?.region;
  return pair&&s?.pair===pair?s:{pair,step:0}
 }
+// Une région de fusion visitée remplace l’ancienne leçon.
+function fusionLearned(){return !!SV.fu||!!fusionState().visited}
 function saveFusion(change){
  if(!fusionPair())return;
  SV.adk.region={...fusionState(),...change,stamp:Date.now()};
@@ -3216,7 +3268,7 @@ function decksTab0(){
   if(!SV.ord.length)h+="<div class='pn'><small>"+tr("Commence l’aventure pour recevoir ton premier deck.")+"</small></div>";
   h+="<div class='dgk'>"+SV.ord.map(e=>TL("a"+e,advIc(e),tr(EL[e][0]),dkN(advDeck(e))+(advEls(e).length>1?" · "+tr("fusion"):advOk(SV.adk[e],e)?" · "+tr("perso"):""))).join("")+"</div>";
   const e=SV.ord.find(x=>H.dopen=="a"+x);if(e){const cu=advOk(SV.adk[e],e),cnt=advDeck(e),els=advEls(e),ot=elv(e)>=5&&(SV.ex[e]||0)>=19?SV.ord.filter(x=>x!=e&&elv(x)>=5&&!els.includes(x)):[];
-   h+="<div class='pn'><b>"+advIc(e)+" "+tr("Deck d’aventure")+" · "+tr(EL[e][0])+(els.length>1?" + "+tr(EL[els[1]][0]):"")+"</b><br>"+SUMM(cnt)+(!compF(e)?"<p><small>🌱 "+tr("Ton deck grandit à chaque victoire, jusqu’à 40 cartes. Tu pourras alors le modifier.")+"</small></p>":"<p class='bt'>"+(cu?"<button class='g' data-a='areset' data-e='"+e+"'>"+tr("Revenir au deck de base")+"</button>":"")+"<button data-a='aedit' data-e='"+e+"'>"+tr("Modifier")+"</button></p>")
+   h+="<div class='pn'><b>"+advIc(e)+" "+tr("Deck d’aventure")+" · "+tr(EL[e][0])+(els.length>1?" + "+tr(EL[els[1]][0]):"")+"</b><br>"+SUMM(cnt)+(!compF(e)?"<p><small>🌱 "+tr("Ton deck grandit à chaque victoire, jusqu’à 40 cartes. Tu pourras le modifier dès que tu gagneras une carte de plus.")+"</small></p>":"<p class='bt'>"+(cu?"<button class='g' data-a='areset' data-e='"+e+"'>"+tr("Revenir au deck de base")+"</button>":"")+"<button data-a='aedit' data-e='"+e+"'>"+tr("Modifier")+"</button></p>")
    +(ot.length?"<small>⚗️ "+tr("Tu maîtrises plusieurs éléments : crée un deck fusion pour cette carte.")+"</small><p class='bt'>"+ot.map(o=>"<button class='g' data-a='afus' data-e='"+e+"' data-o='"+o+"'>⚗️ "+EL[e][1]+" + "+EL[o][1]+" "+tr(EL[o][0])+"</button>").join("")+"</p>":els.length<2&&elv(e)<5?"<small>⚗️ "+tr("Atteins le niveau 5 dans cet élément et dans un autre pour créer un deck fusion.")+"</small>":"")+dkList(cnt)+"</div>"}
   if(!fo)h+="<div class='pn'><small>🔒 "+tr("La création de decks se débloque après 9 victoires dans un même élément.")+"</small></div>"}
  else if(H.dt=="base"){const L=deckList().filter(d=>d.t=="base"&&!d.lock);h+="<div class='pn'><small>"+tr("16 énergies + 24 cartes. Touche un deck pour voir son contenu.")+"</small></div><div class='dgk'>"+L.map(d=>TL(d.k,d.ic,d.name.replace(tr("Deck")+" ",""),"40")).join("")+"</div>";
@@ -4103,7 +4155,7 @@ function check(){
   const next=adv?(G.wnew?"wallgo":"tomap"):"home",after=mp?(SV.ex[mp.e]||0):SV.xp;
   result219(()=>victory222(next,mp?.e,before,after));return
  }
- result219(()=>{$("ovb").innerHTML="<h2>"+tr("Défaite")+"</h2><p>"+tr("L’adversaire a été plus rapide. Réessaie avec d’autres fusions.")+"</p>"+(adv?"<p><small>"+tr("Réessaie pour avancer dans l’aventure.")+"</small></p>":"")+(mp?elBars([mp.e]):"")+"<p class='bt'>"+(adv?"<button data-a='replay'>"+tr("Réessayer")+"</button><button class='g' data-a='tomap'>🗺️ "+tr("Aventure")+"</button>":"<button class='g' data-a='home'>"+tr("Menu principal")+"</button>")+"</p>";$("ov").className="";$("ov").style.display="flex"})}}
+ result219(()=>{$("ovb").innerHTML="<h2>"+tr("Défaite")+"</h2><p>"+tr(G.p[0].els.length>1?"L’adversaire a été plus rapide. Réessaie avec d’autres fusions.":"L’adversaire a été plus rapide. Garde des créatures pour bloquer et retente ta chance.")+"</p>"+(adv?"<p><small>"+tr("Réessaie pour avancer dans l’aventure.")+"</small></p>":"")+(mp?elBars([mp.e]):"")+"<p class='bt'>"+(adv?"<button data-a='replay'>"+tr("Réessayer")+"</button><button class='g' data-a='tomap'>🗺️ "+tr("Aventure")+"</button>":"<button class='g' data-a='home'>"+tr("Menu principal")+"</button>")+"</p>";$("ov").className="";$("ov").style.display="flex"})}}
 
 const CE={"Dragon de glace":"🐉","Dragon de vapeur":"🐲","Dragon de sable":"🐲","Dragon de foudre":"🐉","Dragon de lave":"🐲","Dragon de bois":"🐉","Dragon de feu":"🐉","Dragon des eaux":"🐲","Dragon de terre":"🐉","Dragon des vents":"🐲","Flammèche":"🕯️","Petit élémentaire de feu":"🎇","Esprit du feu":"🏮","Élémentaire de feu":"💥","Colosse de flammes":"☄️","Écume":"🫧","Petit élémentaire d’eau":"💦","Esprit de l’eau":"💠","Élémentaire d’eau":"🌊","Colosse des abysses":"🐙","Gravillon":"🥌","Petit élémentaire de terre":"🧱","Esprit de la terre":"💎","Élémentaire de terre":"🗿","Colosse de granit":"🏔️","Souffle":"🍃","Petit élémentaire d’air":"🎐","Esprit de l’air":"🪶","Élémentaire d’air":"🌀","Colosse des vents":"💨",
 "Petit élémentaire de glace":"🌨️","Esprit de glace":"🥶","Colosse de glace":"☃️","Petit élémentaire de vapeur":"💭","Esprit de vapeur":"👻","Colosse de vapeur":"🌫️","Petit élémentaire de foudre":"✨","Esprit de foudre":"🌩️","Colosse de foudre":"⛈️","Petit élémentaire de sable":"⏳","Esprit de sable":"🫥","Colosse de sable":"🏺"};
@@ -4714,7 +4766,7 @@ async function ai(){const g=G,p=G.p[1],dead=()=>G!==g||g.over;
   if(att.length&&!dead()){G.atkE=new Set(att.map(c=>c.id));G.msg=tr("L’adversaire déclare ses attaquants : {0}.",att.map(c=>tr(c.name)).join(", "));r();await sleepA(1300);if(dead())return;
    const bla=att.filter(c=>me.board.some(b=>canBlkA(b,c))),asg=!p.unb&&bla.length?await askBlocks(bla):{};if(dead())return;G.atkE=null;
    await resolveCombat(1,att.map(a=>({a,bs:asg[a.id]||[]})))}}}
-const HELP=["<b>But du jeu</b> : fais tomber les points de vie du héros adverse à 0.", "<b>Ton tour</b> : tu pioches 1 carte (sauf au tout premier tour), tu poses 1 énergie, tu joues tes cartes, puis tu attaques. Quand il ne te reste plus rien à faire, ton tour se termine tout seul.", "<b>Énergies</b> : une carte Énergie posée te donne 1 énergie de son élément à chaque tour. Le coût d’une carte est écrit en haut à gauche : 💧① = 1 énergie eau + 1 énergie au choix.", "<b>Recyclage</b> : dès que tu as 5 énergies en jeu, tu peux recycler une carte Énergie de ta main au lieu de la poser : elle part à la défausse et tu pioches 1 carte.", "<b>Créatures</b> : le premier chiffre est l’attaque, le second les points de vie. Une créature attend le tour suivant pour attaquer. Certaines ont un effet, écrit sur la carte : touche longuement une carte pour la voir en grand.", "<b>Cartes neutres</b> (⚪) : elles se paient avec n’importe quelle énergie. Le Petit esprit, le Petit élémentaire, l’Élémentaire, l’Esprit, le Colosse et la Tempête prennent l’élément de l’énergie que tu dépenses : payé en 🔥, l’Élémentaire devient un Élémentaire de feu, avec son effet. Et si tu mélanges deux énergies… à toi de découvrir ce qui se passe ! Pour fusionner un Petit esprit, un Petit élémentaire ou un Mur, paie 1 énergie de chaque élément. Tes découvertes apparaissent dans la bibliothèque (🃏 Cartes).", "<b>Attaquer</b> : fais glisser tes créatures prêtes (bord vert) vers le haut, ou touche-les, puis « Attaquer ». L’adversaire choisit ensuite ses bloqueurs. Un attaquant non bloqué frappe le héros. Un seul combat par tour.", "<b>Bloquer</b> : quand l’adversaire attaque (bord rouge), fais glisser une de tes créatures sur l’attaquant à bloquer (ou touche-la, puis l’attaquant), puis « Valider ». Une créature ne bloque qu’un attaquant, mais plusieurs créatures peuvent bloquer le même : l’attaquant répartit alors ses dégâts.", "<b>Sorts</b> (cartes en pointillés ✦) : effet immédiat, écrit sur la carte. Fais glisser le sort vers le haut, ou directement sur sa cible : une confirmation s’affiche.", "<b>Forces et faiblesses</b> : 💧 Eau > 🔥 Feu > ☁️ Air > 🪨 Terre > 💧 Eau. Une créature inflige +1 dégât à une créature de l’élément qu’elle domine.", "<b>Deck</b> : 40 cartes, 2 exemplaires maximum par carte (1 seul pour les légendaires). Tu commences avec 7 cartes et tu peux les rendre pour en reprendre une de moins. Main pleine à 8 cartes. Pioche vide : tu perds 1 PV à chaque carte que tu ne peux pas piocher.", "Une créature à 0 PV rejoint la pile de défausse : personne ne meurt en Avva."];
+const HELP=["<b>But du jeu</b> : fais tomber les points de vie du héros adverse à 0.", "<b>Ton tour</b> : tu pioches 1 carte (sauf au tout premier tour), tu poses 1 énergie, tu joues tes cartes, puis tu attaques. Quand il ne te reste plus rien à faire, ton tour se termine tout seul.", "<b>Énergies</b> : une carte Énergie posée te donne 1 énergie de son élément à chaque tour. Le coût d’une carte est écrit en haut à gauche : ①💧 = 1 énergie au choix + 1 énergie eau.", "<b>Recyclage</b> : dès que tu as 5 énergies en jeu, tu peux recycler une carte Énergie de ta main au lieu de la poser : elle part à la défausse et tu pioches 1 carte.", "<b>Créatures</b> : le premier chiffre est l’attaque, le second les points de vie. Une créature attend le tour suivant pour attaquer. Certaines ont un effet, écrit sur la carte : touche longuement une carte pour la voir en grand.", "<b>Cartes neutres</b> (⚪) : elles se paient avec n’importe quelle énergie. Le Petit esprit, le Petit élémentaire, l’Élémentaire, l’Esprit, le Colosse et la Tempête prennent l’élément de l’énergie que tu dépenses : payé en 🔥, l’Élémentaire devient un Élémentaire de feu, avec son effet. Et si tu mélanges deux énergies… à toi de découvrir ce qui se passe ! Pour fusionner un Petit esprit, un Petit élémentaire ou un Mur, paie 1 énergie de chaque élément. Tes découvertes apparaissent dans la Bibliothèque.", "<b>Attaquer</b> : fais glisser tes créatures prêtes (bord vert) vers le haut, ou touche-les, puis « Attaquer ». L’adversaire choisit ensuite ses bloqueurs. Un attaquant non bloqué frappe le héros. Un seul combat par tour.", "<b>Bloquer</b> : quand l’adversaire attaque (bord rouge), fais glisser une de tes créatures sur l’attaquant à bloquer (ou touche-la, puis l’attaquant), puis « Valider ». Une créature ne bloque qu’un attaquant, mais plusieurs créatures peuvent bloquer le même : l’attaquant répartit alors ses dégâts.", "<b>Sorts</b> (cartes en pointillés ✦) : effet immédiat, écrit sur la carte. Fais glisser le sort vers le haut, ou directement sur sa cible : une confirmation s’affiche.", "<b>Forces et faiblesses</b> : 💧 Eau > 🔥 Feu > ☁️ Air > 🪨 Terre > 💧 Eau. Une créature inflige +1 dégât à une créature de l’élément qu’elle domine.", "<b>Deck</b> : 40 cartes, 2 exemplaires maximum par carte (1 seul pour les légendaires). Tu commences avec 7 cartes et tu peux les rendre pour en reprendre une de moins. Main pleine à 8 cartes. Pioche vide : tu perds 1 PV à chaque carte que tu ne peux pas piocher.", "Une créature à 0 PV rejoint la pile de défausse : personne ne meurt en Avva."];
 function help(){$("ov").className="";$("ovb").innerHTML="<h2>"+tr("Comment jouer")+"</h2>"+HELP.map(s=>"<p>"+tr(s)+"</p>").join("")+"<p class='bt'><button data-a='close'>"+tr("Compris")+"</button></p>";$("ov").style.display="flex"}
 function dkName(){const i=$("dkn");if(i&&H.ed)H.ed.name=i.value}
 
@@ -4752,7 +4804,7 @@ function pickR(){const{F,al,n,c}=PK,sm=Object.values(al).reduce((a,b)=>a+b,0),mt
 function act(v,a){
  if(v==="unlockAccount")return startOwnerTest();
  if(testMode&&["exitOwnerTest","back204"].includes(v)){location.reload();return}
- if(testMode&&["lin","lup","lout","sync"].includes(v))return;
+ if(testMode&&["lin","lup","lforgot","lrecover","lout","sync"].includes(v))return;
  if(v==="deckShelf")return openDeckShelf();
  if(v.startsWith("region"))return fusionAction(v,a);
  if(fusionActive()&&fusionState().step<9&&["mgo","mgo3","mfork","fk3","fkn","nel","npick"].includes(v))return showHome("map");
@@ -4822,7 +4874,7 @@ else if(v=="dsave"){dkName();const ed=H.ed;if(dsum(ed.cnt).tot==40){if(ed.id){co
  else if(v=="pick"){const e=a.dataset.e,i=M.sel.indexOf(e);if(i>=0)M.sel.splice(i,1);else{M.sel.push(e);if(!deckOk(M.sel))M.sel.splice(0,M.sel.length-1)}homeR()}
  else if(v=="cel"){lzTap(a.dataset.e)}
 else if(v=="cfam"){H.fam=a.dataset.k;homeR()}
- else if(v=="lin")auth("in");else if(v=="gnew"){H.gate=0;$("ovb").classList.remove("gq");H.msg="";if(SV.ord.length){$("ov").style.display="none";$("ov").className="";homeR()}else tutIntro(0)}else if(v=="lup")auth("up");else if(v=="lout"){if(H.busy)return;H.busy=true;H.msg=tr("Sauvegarde…");clearTimeout(syncDiscoveries);loginGate();push(1).then(()=>{H.busy=false;AC=null;loadedProfile=null;saveAc();wipeSV(true);loadUnread();try{gameStore.removeItem("elpn")}catch(e){}H.msg="";showHome("map");loginGate()}).catch(e=>{H.busy=false;H.msg=tr("Erreur : {0}",e.message)+" "+tr("Ta progression n’a pas pu être sauvegardée : tu restes connecté.");loginGate()})}
+ else if(v=="lin")auth("in");else if(v=="gnew"){H.gate=0;$("ovb").classList.remove("gq");H.msg="";if(SV.ord.length){$("ov").style.display="none";$("ov").className="";homeR()}else tutIntro(0)}else if(v=="lup")auth("up");else if(v=="lforgot")forgotPassword();else if(v=="lrecover")savePassword();else if(v=="lrecno"){recoverToken=null;H.msg="";loginGate()}else if(v=="lout"){if(H.busy)return;H.busy=true;H.msg=tr("Sauvegarde…");clearTimeout(syncDiscoveries);loginGate();push(1).then(()=>{H.busy=false;AC=null;loadedProfile=null;saveAc();wipeSV(true);loadUnread();try{gameStore.removeItem("elpn")}catch(e){}H.msg="";showHome("map");loginGate()}).catch(e=>{H.busy=false;H.msg=tr("Erreur : {0}",e.message)+" "+tr("Ta progression n’a pas pu être sauvegardée : tu restes connecté.");loginGate()})}
  else if(v=="sync"){if(H.busy)return;H.busy=true;H.msg=tr("Synchronisation…");loginGate();pull().then(()=>{H.busy=false;if(!G)restoreFight();H.msg=tr("Synchronisé : {0} XP enregistrés.",SV.xp);loginGate()}).catch(e=>{H.busy=false;H.msg=tr("Erreur : {0}",e.message);loginGate()})}
 
  else if(v=="rask"){H.reset=true;homeR()}
@@ -4935,7 +4987,7 @@ else if(v=="cfam"){H.fam=a.dataset.k;homeR()}
  const e=SV.ord.at(-1);H.powerPath=e;localWrite("power-"+e,true);
  H.me=e;H.mi=null;H.bub=0;$("ov").style.display="none";$("ov").className="";homeR()
  }
- else if(v=="fkn"){$("ov").style.display="none";if(SV.ord.length>=2&&!SV.fu){tutIntro2();return}fork3()}
+ else if(v=="fkn"){$("ov").style.display="none";if(SV.ord.length>=2&&!fusionLearned()){tutIntro2();return}fork3()}
  else if(v=="askRestartDuel")askRestartDuel();
  else if(v=="restartDuel")restartDuel(a);
  else if(v=="fightSettings"){if(G&&!G.over)fightSettings209()}
@@ -5153,7 +5205,7 @@ pet204.onclick=()=>{
   setTimeout(()=>el.remove(),850)
  }
 };
-welcome204();
+welcome204();openRecovery();addEventListener("hashchange",openRecovery);
 if(AC&&SV.ord.length)pull().then(()=>{if($("home").style.display==="flex")homeR();refresh204()}).catch(()=>{});
 addEventListener("pageshow",e=>{if(e.persisted&&!title204.open)welcome204();else syncAvvaSky()});
 </script></body></html>
