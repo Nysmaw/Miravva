@@ -2,6 +2,10 @@
 
 - [ ] Quêtes — récompense au retour de la denrée, à décider avec Pierre.
 
+## Alpha 0.5.44 · Build 309
+
+- [x] Cartes Air — fond « Nuage », blanc avec une ombre gris-bleu, pour les sorts et l’Énergie air. Ombre des textes renforcée sur l’Énergie air.
+
 ## Alpha 0.5.43 · Build 308
 
 - [x] Cartes encadrées — nom centré sur une seule ligne et sur toute la largeur, coût posé en haut à gauche de l’illustration, en main, sur le plateau, en Bibliothèque et en grand.
