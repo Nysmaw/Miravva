@@ -2,6 +2,10 @@
 
 - [ ] Quêtes — récompense au retour de la denrée, à décider avec Pierre.
 
+## Alpha 0.5.23 · Build 288
+
+- [x] Eaux claires, Braises du savoir, Souffle de la terre et Souffle d’inspiration — petite carte : « Pioche 1 carte, +2 PV au héros ». Effet inchangé.
+
 ## Alpha 0.5.22 · Build 287
 
 - [x] Source de vie — sur la petite carte, « soin de 2 PV au héros » devient « +2 PV au héros ». Effet inchangé.
