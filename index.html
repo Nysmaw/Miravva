@@ -1081,6 +1081,11 @@ html:not(.dvoff) #eh.hit .face210{animation:recoil210 .48s ease-out}
 :is(#ov,#pv,#tu,#rwk) .zc.paper219 .cost{
  gap:1cqw;padding:0;min-width:0;height:auto;background:none;box-shadow:none;border:0;font:800 9cqw/1 system-ui}
 :is(#pb,#eb,#hand,.gc) .c.paper219 .hd .cost{position:static;flex:none}
+/* Le chiffre reste au centre de son cercle au zoom, et le coût garde la même place sur le plateau qu’en main. */
+:is(#ov,#pv) .zc.paper219 .cost .amount252{display:inline-grid}
+:is(#pb,#eb) .c.paper219 .hd{padding-left:1cqw}
+/* En Georgia, ces chiffres descendent sous la ligne : les remonter pour les centrer. */
+:is(.full213 .mana213,.paper219 .cost) .amount252:is([data-n='3'],[data-n='4'],[data-n='5'],[data-n='7'],[data-n='9']){padding-bottom:.22em}
 :is(#ov,#pv,#tu,#rwk) .zc.paper219 .cost{top:6cqw;left:6cqw;font-size:7cqw}
 :is(#ov,#pv,#tu,#rwk) .zc.paper219 .cost:has(> :nth-child(2))+.zn{padding-left:31cqw}
 .full213 .mana213 .amount252,.paper219 .cost .amount252{
@@ -5171,7 +5176,7 @@ function guideCost283(c){
  return boardCost252(costOf(c))
 }
 function boardCost252(pc){
- const disc=n=>"<span class='amount252'>"+n+"</span>";
+ const disc=n=>"<span class='amount252' data-n='"+n+"'>"+n+"</span>";
  const generic=pc.X?"":pc.any!=null?disc(pc.any):"";
  return generic+Object.keys(EL).filter(e=>pc[e]>0).map(e=>
   (pc[e]>1&&!generic&&!pc.X?disc(pc[e]):"")+("<span class='symbol252'>"+EL[e][1]+"</span>").repeat(generic||pc.X?pc[e]:1)
