@@ -4,6 +4,7 @@
 
 - [ ] Éclair — illustration I, foudre dorée au-dessus de la prairie sous l’orage.
 - [ ] Floraison — illustration B2, feuillage vert et fleurs bleues au sol.
+- [ ] Rempart de sable — illustration B2, la muraille surgit du sol autour de l’oasis.
 
 ## Alpha 0.5.15 · Build 280
 
