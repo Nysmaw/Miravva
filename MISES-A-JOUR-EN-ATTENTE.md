@@ -2,6 +2,10 @@
 
 - [ ] Quêtes — récompense au retour de la denrée, à décider avec Pierre.
 
+## Alpha 0.5.20 · Build 285
+
+- [x] Narrateur — après « Non, sans les explications », il dit : « Je te laisse découvrir, mais je reste à côté de toi au cas où. »
+
 ## Alpha 0.5.19 · Build 284
 
 - [x] Mode sans tutoriel — les bulles qui imposent une action restent affichées dans les quatre premiers duels ; seules les explications sont masquées. Texte des paramètres adapté.

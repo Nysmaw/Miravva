@@ -1515,7 +1515,7 @@ html:not(.dvoff) #eh.hit .face210{animation:recoil210 .48s ease-out}
   <div id="actions204">
    <button id="play204">Jouer</button>
    <button id="account204">Retrouver ma progression</button>
-   <small id="gameVersion">Alpha 0.5.19 · Build 284</small>
+   <small id="gameVersion">Alpha 0.5.20 · Build 285</small>
   </div>
  </div>
 </dialog>
@@ -2240,6 +2240,12 @@ function chooseHelp(e){
  $("ov").className="intro guide203";
  $("ovb").innerHTML=portrait203+"<span class='by203'>Le narrateur</span><h2>As-tu besoin d’aide pour le début de l’aventure ?</h2><p class='bt col'><button class='big' data-a='guideYes'>Oui, guide-moi pas à pas</button><button class='g' data-a='guideNo'>Non, sans les explications</button></p><small>Les dialogues de l’histoire restent visibles dans les deux cas. Tu peux modifier ce choix dans les paramètres.</small>";
  $("ov").style.display="flex";
+}
+// Sans tutoriel, le narrateur rassure le joueur avant le premier village.
+function farewellHelp(){
+ $("ov").className="intro guide203 fork206";
+ $("ovb").innerHTML=portrait203+"<span class='by203'>Le narrateur</span><p class='words206'>« Je te laisse découvrir, mais je reste à côté de toi au cas où. »</p><p class='bt'><button class='big' data-a='guideGo'>En route !</button></p>";
+ $("ov").style.display="flex"
 }
 function setHelp(disabled){
  SV.nt=disabled?1:0;
@@ -5215,10 +5221,12 @@ function act(v,a){
  if(v==="mnode"&&villageStep(a.dataset.e,+a.dataset.i)){visitVillage(a.dataset.e);return}
  if(G?.busy&&["play","cast","land","fuse","end","atkph","atkend","pkok"].includes(v))return;
  if(v==="back204"){if(H.busy)return;H.gate=0;H.msg="";$("ovb").classList.remove("gq");showHome("map");welcome204();return}
- if(v==="guideYes"||v==="guideNo"){
+ if(["guideYes","guideNo","guideGo"].includes(v)){
   const e=H.helpElement;
   if(!e||e!==SV.ord[0])return;
-  H.helpElement=null;H.helpAnswered=true;setHelp(v==="guideNo");localWrite("helpChoice",SV.nt);
+  if(v!=="guideGo"){H.helpAnswered=true;setHelp(v==="guideNo");localWrite("helpChoice",SV.nt)}
+  if(v==="guideNo"){farewellHelp();return}
+  H.helpElement=null;
   $("ov").style.display="none";$("ov").className="";H.mi=null;H.bub=0;
   startMap(e,0);return;
  }
