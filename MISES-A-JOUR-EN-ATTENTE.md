@@ -2,6 +2,10 @@
 
 - [ ] Quêtes — récompense au retour de la denrée, à décider avec Pierre.
 
+## Alpha 0.5.27 · Build 292
+
+- [x] Bibliothèque — contour marron au dos des cartes, à la place du noir. Les faces retrouvent leur contour noir, retiré par erreur en Build 280.
+
 ## Alpha 0.5.26 · Build 291
 
 - [x] Plateau de jeu — parchemin fixe, retrait des plateaux animés et choix du dos de carte dans la Bibliothèque, appliqué aussi à la collection.

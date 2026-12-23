@@ -1299,13 +1299,11 @@ html:not(.dvoff) #eh.hit .face210{animation:recoil210 .48s ease-out}
 .spinBack>.mirBack{width:100%;height:100%;border-width:5px;border-radius:16px}
 .spinShine{position:absolute;inset:0;border-radius:16px;pointer-events:none;z-index:5;opacity:var(--shine,0);background:linear-gradient(105deg,transparent 35%,#fff7 47%,#fffb 50%,#fff7 53%,transparent 65%) var(--glint,50%) 0/250% 100% no-repeat}
 #ov .spinHint{color:#f3dfb4;font:italic 15px Georgia,serif;text-align:center;margin:14px 0 8px}
-/* Bibliothèque : cartes sans bord noir, en petit comme en grand */
-#home :is(.c[data-k^="cc"],.c.cbk.bka>.mirBack),#ov .spinFace>.zc,.spinBack>.mirBack{border-width:0!important}
-#home .c.cbk.bka,#home .c[data-k^="cc"].en,#ov .spinFace>.zc{box-shadow:none!important}
-#home .c.cbk.bka{background:none}
-/* L'arrondi suit celui dessiné dans l'image, pour cacher ses coins sombres. */
-:is(#home .c.cbk.bka,.spinBack)>.mirBack{border-radius:7.5% / 5%}
-:is(#home .c.cbk.bka,.spinBack)>.fusionBack{background:none}
+/* Bibliothèque : contour marron au dos MIR, liseré en dégradé au dos des fusions.
+   Les faces gardent le contour noir. L'arrondi cache les coins sombres de l'image. */
+:is(#home,.spinBack) .mirBack{border-color:#743819!important;border-radius:7.5% / 5%}
+:is(#home,.spinBack) .fusionBack{border-width:0;background:none}
+#home .c.cbk.bka{background:none;box-shadow:none}
 #avvaScroll .avvaTop{grid-column:2}
 #avvaScroll .avvaTabs{display:flex;gap:6px;margin-top:6px}
 #avvaScroll .avvaTabs button{flex:1;white-space:nowrap;padding:4px}
@@ -1404,7 +1402,7 @@ html.duel256 body::before{background:#693b20 var(--avva-paper) center/100% 100% 
   <div id="actions204">
    <button id="play204">Jouer</button>
    <button id="account204">Retrouver ma progression</button>
-   <small id="gameVersion">Alpha 0.5.26 · Build 291</small>
+   <small id="gameVersion">Alpha 0.5.27 · Build 292</small>
   </div>
  </div>
 </dialog>
