@@ -1,6 +1,6 @@
 # Miravva — Mises à jour en attente
 
-Aucune mise à jour validée en attente.
+- [ ] Souffle d’inspiration — illustration L sans drapeau, Brisevent surgit des pages du grimoire.
 
 ## Alpha 0.5.11 · Build 276
 
