@@ -712,16 +712,19 @@ body:has(#pv[style*="block"],#ov[style*="flex"],#home[style*="flex"]) .tip203{di
 .eau .withApproach .mist209{height:calc(100% + var(--coast) + 40dvh)}
 .eau .withApproach .scene209{filter:none}
 .eau .approachRoad{top:84.375%;background:url(art/approche-port-ecume.webp) center/100% 100% no-repeat}
-/* La côte de Port-Écume, uniquement pendant les quatre duels d’approche. */
-#scroll209[data-coast] .coastBoy{position:absolute;width:6.25%;aspect-ratio:1;pointer-events:none;z-index:2;transform:translate3d(-55%,-85%,0);filter:drop-shadow(0 1px 1px #461b1540)}
+/* Port-Écume : le voyageur suit le doigt, de l’approche au chapitre 3. */
+#scroll209[data-coast] .coastBoy{position:absolute;width:6.25%;aspect-ratio:1;pointer-events:none;z-index:2;transform:translate3d(-55%,-85%,0);filter:drop-shadow(0 1px 1px #461b1540);transition:opacity .12s}
 #scroll209[data-coast] .paper209{will-change:transform}
 #scroll209[data-coast]{touch-action:none;overflow:hidden;overflow-anchor:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:default}
 #scroll209[data-coast] .hero209{width:7.3%;z-index:2;animation:none;transform-origin:50% 100%;will-change:top,left;transition:none}
 #scroll209[data-coast] #goal209{width:clamp(36px,11%,70px);z-index:3}
+#scroll209[data-coast] #goal209.quest209{height:auto;min-height:0;font-size:26px}
 #scroll209[data-coast] #goal209 span{top:0;transform:translate(-50%,-80%);pointer-events:none}
-#scroll209[data-coast] .paper209{margin-bottom:calc(var(--coast) + min(33dvh,165px) + env(safe-area-inset-bottom,0px))}
-#scroll209[data-coast] .paper209:after{height:calc(min(33dvh,165px) + env(safe-area-inset-bottom,0px))}
+#scroll209[data-coast] .withApproach{margin-bottom:calc(var(--coast) + min(33dvh,165px) + env(safe-area-inset-bottom,0px))}
+#scroll209[data-coast] .withApproach:after{height:calc(min(33dvh,165px) + env(safe-area-inset-bottom,0px))}
 #scroll209[data-coast] .won209{z-index:1}
+#scroll209[data-coast] .paper209:not(.past262){z-index:1}
+#scroll209[data-coast] .enter209,#scroll209[data-coast] .above262:after{display:none}
 .coastGuide{position:absolute;bottom:calc(94px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);padding:7px 13px;border:1px solid #dfb871;border-radius:20px;white-space:nowrap;pointer-events:none;font:14px Georgia,serif;color:#fff4d0;background:#372118ed;z-index:3}
 @media(max-height:490px){.coastGuide{display:none}}
 .terre .approachRoad{--fork-x:100%}
@@ -1452,7 +1455,7 @@ html.duel256 body::before{background:#693b20 var(--avva-paper) center/100% 100% 
   <div id="actions204">
    <button id="play204">Jouer</button>
    <button id="account204">Retrouver ma progression</button>
-   <small id="gameVersion">Alpha 0.5.41 · Build 306</small>
+   <small id="gameVersion">Alpha 0.5.42 · Build 307</small>
   </div>
  </div>
 </dialog>
@@ -3015,13 +3018,55 @@ function encounter209(e,i){
 }
 // Pieds du voyageur dans le repère 512 × 1024 de la côte, du sud au nord.
 const coastPath=[[268,1013],[262,989],[247,969],[223,954],[169,933],[144,919],[133,903],[138,886],[166,857],[174,840],[171,824],[159,802],[164,786],[194,756],[202,738],[196,721],[180,703],[176,689],[184,673],[211,649],[221,638],[247,611],[262,572],[268,549],[260,515],[260,492],[268,470],[282,449],[320,405],[332,381],[337,351]];
-function coastPoint(y){
- const j=coastPath.findIndex(p=>p[1]<=y);
- if(j<=0)return j===0?coastPath[0]:coastPath.at(-1);
- const [x0,y0]=coastPath[j-1],[x1,y1]=coastPath[j];
- return [x0+(x1-x0)*(y-y0)/(y1-y0),y]
+// Port-Écume V46 dans le même repère (512 × 1536), de la porte du port au chemin de gauche du carrefour.
+// Un troisième nombre raccourcit le trajet caché qui mène à ce point : passage sous une porte.
+const portPath=[[388,1531],[387,1485],[385,1449],[384,1425],[385,1355,.35],[389,1321],[383,1300],[374,1280],[340,1260],[317,1244],[310,1229],[322,1213],[348,1201],[373,1188],[389,1172],[392,1152],[379,1137],[353,1121],[328,1106],[310,1091],[306,1077],[306,1064],[306,1014,.35],[301,1003],[302,983],[311,952],[317,922],[316,906],[307,891],[292,878],[266,865],[233,852],[197,842],[177,832],[179,822],[210,814],[256,811],[307,806],[358,799],[399,786],[425,773],[433,758],[425,742],[410,730],[358,713],[307,700],[256,695],[215,689],[179,677],[148,665],[128,638],[136,630],[159,618],[205,606],[256,594],[307,583],[343,571],[353,548],[344,532],[320,520],[276,507],[225,496],[179,489],[154,482],[123,468],[113,453],[123,440],[154,426],[205,416],[256,404],[297,392],[315,379],[310,366],[276,353],[230,339],[179,328],[143,313],[129,302],[136,292],[164,283],[205,273],[241,259],[261,246],[256,225],[254,210],[250,202],[225,194],[205,190],[169,175],[141,159],[137,143],[124,128],[105,115],[77,100],[44,84],[42,82],[51,69],[82,61]];
+const coastBridge=[[344,330],[355,305],[364,285],[367,260],[366,235],[368,210],[375,190],[383,170],[385,150],[385,129]];
+const portTop=1536,coastTop=1296;
+// Itinéraire du bas vers le haut. s mesure la distance parcourue, virages compris.
+function coastRoute(later,upper,gap=0){
+ const past=later?coastPath.concat(coastBridge).map(([x,y])=>[x,y+coastTop]).concat(portPath.slice(4)):portPath;
+ // Le chapitre 3 reprend la carte au-dessus de celle du premier passage : le chemin de gauche y mène.
+ const all=upper?past.map(([x,y,k])=>[x,y+portTop+gap,k]).concat([[388,1531,0]],portPath.slice(1)):past;
+ let s=0,floor=0;
+ const nodes=all.map(([x,y,k],i)=>{
+  if(i){const a=all[i-1];s+=k===0?25:Math.hypot(x-a[0],y-a[1])*(k||1)}
+  if(k===0)floor=s;
+  return {x,y,s,veil:k!==undefined}
+ });
+ return {nodes,floor,length:s}
 }
-function coastLimit(step){return step<0?coastPath[0][1]:approachRoutes.eau.steps[step][1]*10.24+91}
+function coastAt(route,s){
+ const n=route.nodes;let j=1;
+ while(j<n.length-1&&n[j].s<s)j++;
+ const a=n[j-1],b=n[j],t=Math.max(0,Math.min(1,(s-a.s)/(b.s-a.s)));
+ return {x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t,veil:b.veil&&t>0&&t<1}
+}
+// Direction du sentier vers l'avant, adoucie dans les virages.
+function coastHeading(route,s){
+ let x=0,y=0;const n=route.nodes;
+ for(let j=1;j<n.length;j++){
+  const a=n[j-1],b=n[j],part=Math.min(b.s,s+7)-Math.max(a.s,s-7);
+  if(part>0&&!b.veil){const k=part/(b.s-a.s);x+=(b.x-a.x)*k;y+=(b.y-a.y)*k}
+ }
+ const size=Math.hypot(x,y);
+ return size?[x/size,y/size]:[0,-1]
+}
+function coastNear(route,x,y,from=0){
+ let best=from,away=Infinity;
+ for(let s=from;s<=route.length;s+=2){
+  const p=coastAt(route,s),d=Math.hypot(p.x-x,p.y-y);
+  if(!p.veil&&d<away){away=d;best=s}
+ }
+ return {s:best,away}
+}
+// Le voyageur s'arrête devant l'épingle, sans la recouvrir.
+function coastStop(route,x,y){
+ const from=y<portTop?route.floor:0,room=y>coastTop+240?91:60;
+ let {s}=coastNear(route,x,y,from);
+ for(;s>from;s--){const p=coastAt(route,s);if(!p.veil&&Math.hypot(p.x-x,p.y-y)>=room)break}
+ return s
+}
 let coastMemory=null,coastHint=true;
 // Un cycle couvre la distance parcourue le long du sentier, virages compris.
 const coastPace=32;
@@ -3268,11 +3313,11 @@ function coastAnimator(hero){
  const c=sprite.getContext("2d");
  if(!c)return null;
  sprite.className="coastBoy";sprite.setAttribute("aria-hidden","true");
- let ready=false,gait="idle";
+ let ready=false,gait="idle",veil=false;
  function paint(){
   const show=ready&&!DVOFF;
-  hero.style.opacity=show?"0":"";
-  sprite.hidden=!show;
+  hero.style.opacity=show||veil?"0":"";
+  sprite.hidden=!show;sprite.style.opacity=veil?"0":"";
   sprite.style.left=hero.style.left;sprite.style.top=hero.style.top;
   sprite.dataset.gait=gait;
   sprite.dataset.view=s.front?"front":"back";
@@ -3285,7 +3330,8 @@ function coastAnimator(hero){
   ready=true;hero.after(sprite);paint()
  };
  sheet.src=girl?"art/foulee-fille.webp":"art/foulee.webp";
- return (distance,rate,dy=0,slope=0,dt=0,dx=0,release=false)=>{
+ return (distance,rate,dy=0,slope=0,dt=0,dx=0,release=false,hidden=false)=>{
+  veil=hidden;
   if(!dt||DVOFF||!release)s.stopTime=0;
   if(release&&dt&&!DVOFF&&!s.stopTime&&s.j>.55){
    s.stopTime=.0001;s.stopPhase=s.p;s.stopRun=s.j;s.stopRate=s.r;
@@ -3303,76 +3349,101 @@ function coastAnimator(hero){
 }
 function mountCoast(panel,pin){
  if(panel.coastFocus)return panel.coastFocus();
- const root=panel.parentNode,road=panel.querySelector(".approachRoad"),hero=panel.querySelector(".hero209");
+ const root=panel.parentNode,road=panel.querySelector(panel.dataset.coast==="port"?".scene209":".approachRoad"),hero=panel.querySelector(".hero209");
  if(!road||!hero)return;
- const step=Number(panel.dataset.coast),end=coastLimit(step),start=coastLimit(-1);
- const key=SV.ord.join("/")+"-"+step+"-"+SV.avatar+"-"+(SV.ms||0);
- let y=coastMemory?.key===key?coastMemory.y:coastLimit(step-1);
- let pointer=null,axis=0,speed=0,target=null,raf=0,last=0,stride=0,face=1;
+ const past=panel.querySelector(".past262"),port=panel.dataset.coast==="port",top=port?0:coastTop,line=past?4:0;
+ const place=k=>k&&k.split(",").map((v,i)=>v*(i?15.36:5.12));
+ const route=coastRoute(panel.dataset.later==="1",!!past),goal=place(panel.dataset.goal),from=place(panel.dataset.from);
+ const start=0,end=coastStop(route,...goal),origin=from?Math.min(end,coastStop(route,...from)):route.floor;
+ // Les longues étapes se courent plus vite, pour ne pas devenir une attente.
+ const pace=port?Math.max(coastPace,Math.min(60,(end-origin)/9)):coastPace;
+ const key=[SV.ord.join("/"),panel.dataset.coast,panel.dataset.goal,!!past,SV.avatar,SV.ms||0].join("-");
+ // Au carrefour et au bout du chemin, le choix reste au joueur.
+ const opens=!["mel","npick"].includes(pin.dataset.a);
+ let s=coastMemory?.key===key?coastMemory.s:origin;
+ let pointer=null,push=null,latch=null,speed=0,target=null,raf=0,last=0,stride=0,face=1;
  const hint=document.createElement("div");
- hint.className="coastGuide";hint.textContent="Maintiens et glisse pour avancer";
- if(coastHint&&!root.querySelector(".abub"))root.append(hint);
+ hint.className="coastGuide";hint.textContent="Maintiens et glisse le long du chemin";
+ if(coastHint&&!root.querySelector(".abub")&&!root.querySelector(".extra262"))root.append(hint);
  const blocked=()=>!panel.isConnected||!panel.clientHeight||document.hidden||!!document.querySelector("dialog[open]")||!!root.querySelector(".abub")||$("ov")?.style.display==="flex";
  const clip=(v,a,b)=>Math.max(a,Math.min(b,v));
  const animateBoy=coastAnimator(hero);
  const paper=road.parentNode;
  let base=0,unit=0,camera=null;
+ function shift(value){for(const sheet of [paper,past])if(sheet)sheet.style.transform=value}
  function measure(){
   if(!paper)return;
-  paper.style.transform="none";panel.scrollTop=0;
+  shift("none");panel.scrollTop=0;
   const rect=road.getBoundingClientRect();
-  base=rect.top-panel.getBoundingClientRect().top;
-  unit=rect.height/1024;camera=null
+  unit=rect.width/512;
+  base=rect.top-panel.getBoundingClientRect().top-top*unit;camera=null
  }
+ const clear=panel.querySelector(".mist209")?.style.bottom==="100%";
  let settling=false;
- function draw(moving=false,distance=0,rate=0,dy=0,dt=0,release=false){
-  const [x]=coastPoint(y),bounce=moving&&!DVOFF?Math.abs(Math.sin(stride))*2:0;
+ const depth=(route.nodes[0].y>portTop*(past?2:1)?coastTop+1024:portTop)+(past?portTop:0);
+ function draw(moving=false,distance=0,rate=0,dx=0,dy=0,dt=0,release=false){
+  const {x,y,veil}=coastAt(route,s),bounce=moving&&!DVOFF?Math.abs(Math.sin(stride))*2:0;
+  const [hx,hy]=coastHeading(route,s);
   hero.style.left=x/5.12+"%";
-  hero.style.top=(approachRoutes.eau.top+y/15.36)+"%";
+  hero.style.top=y>portTop&&line?"calc("+y/15.36+"% + "+line+"px)":y/15.36+"%";
   hero.style.transform="translate(-50%,-100%) translateY(-"+bounce+"px) scaleX("+face+")";
-  if(animateBoy)settling=animateBoy(distance,rate,dy,(coastPoint(y-7)[0]-coastPoint(y+7)[0])/14,dt,x-coastPoint(y-dy)[0],release);
+  if(veil)hero.style.opacity="0";else if(!animateBoy)hero.style.opacity="";
+  if(animateBoy)settling=animateBoy(distance,rate,dy,Math.max(-4,Math.min(4,hx/Math.max(.05,-hy))),dt,dx,release,veil);
   if(!paper||!unit)return;
   const height=panel.clientHeight;
-  const aim=clip(base+y*unit-height*.61,0,Math.max(0,base+1024*unit+Math.min(height*.33,165)-height));
+  // Sans brume au-dessus de l'étape, la vue s'arrête au bord haut du parchemin.
+  const aim=clip(base+y*unit-height*.61,clear?Math.max(0,base):0,Math.max(0,base+depth*unit+Math.min(height*.33,165)-height));
   camera=camera===null||DVOFF?aim:camera+(aim-camera)*(1-Math.exp(-dt*14));
-  paper.style.transform="translate3d(0,"+(-camera)+"px,0)";
+  shift("translate3d(0,"+(-camera)+"px,0)");
  }
- function resetCoastGesture(){pointer=null;axis=0}
+ function resetCoastGesture(){pointer=null;push=null;latch=null}
  function stop(){
   resetCoastGesture();target=null;speed=0;last=0;cancelAnimationFrame(raf);raf=0;
   if(panel.isConnected)draw()
+ }
+ // Le doigt choisit un sens sur le sentier. Ce sens tient dans les virages, tant que le doigt ne change pas de direction.
+ function demandOf(){
+  if(target!==null)return Math.sign(target-s)*.82;
+  if(!push)return 0;
+  const [x,y,force]=push;
+  if(coastAt(route,s).veil&&latch)return latch.way*force;
+  const [hx,hy]=coastHeading(route,s),along=x*hx+y*hy;
+  if(!latch||x*latch.x+y*latch.y<.85){
+   const way=Math.abs(along)>.15?Math.sign(along):latch?.way||(y<=0?1:-1);
+   latch={x,y,way}
+  }
+  return along*latch.way<-.35?0:latch.way*force
  }
  function tick(t){
   raf=0;
   if(blocked()){stop();return}
   const dt=last?Math.min(.045,(t-last)/1000):.016;last=t;
-  const demand=target===null?axis:Math.sign(y-target)*.82;
-  const direction=coastPoint(y-3)[0]-coastPoint(y+3)[0];
-  const wanted=demand*coastPace/Math.hypot(1,direction/6);
+  const demand=demandOf(),wanted=demand*pace;
   speed+= (wanted-speed)*(1-Math.exp(-dt*(demand?13:24)));
   if(!demand&&Math.abs(speed)<1)speed=0;
-  const before=y;
-  y=clip(y-speed*dt,end,start);
-  if(target!==null&&(before-target)*(y-target)<=0){y=target;target=null;speed=0}
-  if(y!==before){
-   stride+=Math.abs(y-before)*.26;
-   if(Math.abs(direction)>.4)face=direction*(before-y)>0?1:-1;
-   coastMemory={key,y}
+  const before=s,old=coastAt(route,s);
+  s=clip(s+speed*dt,start,end);
+  if(target!==null&&(before-target)*(s-target)<=0){s=target;target=null;speed=0}
+  const now=coastAt(route,s),jump=now.veil||old.veil,dx=jump?0:now.x-old.x,dy=jump?0:now.y-old.y;
+  if(s!==before){
+   stride+=Math.abs(s-before)*.26;
+   if(Math.abs(dx)>.02)face=dx>0?1:-1;
+   coastMemory={key,s}
   }
-  const traveled=Math.hypot(y-before,coastPoint(y)[0]-coastPoint(before)[0]);
-  draw(speed!==0,traveled,speed&&dt>0?traveled/dt:0,y-before,dt,!demand);
-  if(y===end&&(before>end||demand>0)){
+  const traveled=Math.hypot(dx,dy);
+  draw(speed!==0,traveled,speed&&dt>0?traveled/dt:0,dx,dy,dt,!demand);
+  if(s===end&&(before<end||demand>0)){
    stop();
-   if(!root.querySelector('[data-a="resume"]'))pin.click();
+   if(opens&&!root.querySelector('[data-a="resume"]'))pin.click();
    return
   }
-  if(y===start&&speed<0){speed=0;draw()}
-  if(settling||speed||target!==null||(axis&&!(y===start&&axis<0)))raf=requestAnimationFrame(tick);
+  if(s===start&&speed<0){speed=0;draw()}
+  if(settling||speed||target!==null||(push&&!(s===start&&demand<0)))raf=requestAnimationFrame(tick);
   else last=0
  }
  function run(){hint.remove();coastHint=false;if(!raf)raf=requestAnimationFrame(tick)}
  panel.coastFocus=()=>{measure();stop()};
- panel.coastWalk=()=>{if(blocked())return;stop();if(y<=end)return pin.click();target=end;run()};
+ panel.coastWalk=()=>{if(blocked())return;stop();if(s>=end)return pin.click();target=end;run()};
  panel.addEventListener("pointerdown",e=>{
   if(blocked()||pointer||!e.isPrimary||e.button!==0||e.target.closest("button,[data-a]"))return;
   stop();panel.setPointerCapture(e.pointerId);
@@ -3382,17 +3453,16 @@ function mountCoast(panel,pin){
   if(e.pointerId!==pointer?.id)return;
   const dx=e.clientX-pointer.x,dy=e.clientY-pointer.y,len=Math.hypot(dx,dy);
   if(len>6)pointer.drag=true;
-  axis=-Math.sign(dy)*clip((Math.abs(dy)-6)/42,0,1);
-  if(axis)run()
+  push=len>6?[dx/len,dy/len,clip((len-6)/42,0,1)]:null;
+  if(push)run()
  });
  panel.addEventListener("pointerup",e=>{
   if(e.pointerId!==pointer?.id)return;
   const tap=!pointer.drag;resetCoastGesture();
   if(tap){
-   const b=road.getBoundingClientRect(),ty=(e.clientY-b.top)*1024/b.height;
-   if(ty>=end-50&&ty<=start&&Math.abs((e.clientX-b.left)*512/b.width-coastPoint(ty)[0])<40){
-    target=clip(ty,end,start);run()
-   }
+   const b=road.getBoundingClientRect(),zoom=b.width/512;
+   const ty=(e.clientY-b.top)/zoom+top,near=coastNear(route,(e.clientX-b.left)/zoom,ty,ty<portTop?route.floor:0);
+   if(near.away<40){target=clip(near.s,start,end);run()}
   }
  });
  for(const type of ["pointercancel","lostpointercapture"])panel.addEventListener(type,e=>{if(pointer?.id===e.pointerId)stop()});
@@ -3400,11 +3470,12 @@ function mountCoast(panel,pin){
  window.addEventListener("blur",stop,opts);
  window.addEventListener("resize",panel.coastFocus,opts);
  document.addEventListener("visibilitychange",stop,opts);
+ const arrows={ArrowUp:[0,-1,1],ArrowDown:[0,1,1],ArrowLeft:[-1,0,1],ArrowRight:[1,0,1]};
  window.addEventListener("keydown",e=>{
-  if(!["ArrowUp","ArrowDown"].includes(e.key)||blocked()||pointer||e.altKey||e.ctrlKey||e.metaKey||e.target.closest("input,textarea,select,[contenteditable]"))return;
-  e.preventDefault();target=null;axis=e.key==="ArrowUp"?1:-1;run()
+  if(!arrows[e.key]||blocked()||pointer||e.altKey||e.ctrlKey||e.metaKey||e.target.closest("input,textarea,select,[contenteditable]"))return;
+  e.preventDefault();target=null;push=arrows[e.key];run()
  },opts);
- window.addEventListener("keyup",e=>{if(!pointer&&["ArrowUp","ArrowDown"].includes(e.key))axis=0},opts);
+ window.addEventListener("keyup",e=>{if(!pointer&&push===arrows[e.key]){push=null;latch=null}},opts);
  const observer=new MutationObserver(()=>{
   if(!panel.isConnected){events.abort();observer.disconnect();cancelAnimationFrame(raf)}
  });
@@ -3417,8 +3488,8 @@ function focus209(smooth=false){
   if(smooth&&!DVOFF)panel.scrollTo({top:0,behavior:"smooth"});else panel.scrollTop=0;
   return
  }
+ if(panel&&pin&&panel.hasAttribute("data-coast"))return mountCoast(panel,pin);
  if(!panel||!pin||panel.parentNode.classList.contains("arrival213"))return;
- if(panel.hasAttribute("data-coast"))return mountCoast(panel,pin);
  const y=pin.parentNode.offsetTop+pin.offsetTop-panel.clientHeight*(pin.dataset.a==="mvil" ? (panel.parentNode.classList.contains("air") ? .39 : .43) : pin.dataset.a==="mvil2" ? .31 : .38);
  if(smooth&&!DVOFF)panel.scrollTo({top:y,behavior:"smooth"});else panel.scrollTop=y
 }
@@ -3508,7 +3579,8 @@ function atlas209(e,d,dialog){
  const fog=upper&&!done&&d<17?goal[1]-6:arrival?goal[1]-6:d>=8?0:goal[1]-(village?4:5);
  const offset=first?"margin-top:0":upper?"margin-bottom:0;margin-top:calc(38dvh - var(--w)*"+(fog*.03)+")":arrival?"":"margin-top:calc(38dvh - var(--w)*"+(fog*.03)+")";
  const approaching=later&&d<4;
- const coastAttr=e==="eau"&&approaching?" data-coast='"+d+"'":"";
+ const before=village||upper&&d===9?null:prospector?[59,85]:d?road[d-1]:later?null:[58,70];
+ const coastAttr=e!=="eau"||first?"":" data-coast='"+(approaching?d:"port")+"' data-later='"+(later?1:0)+"' data-goal='"+goal+"'"+(before?" data-from='"+before+"'":"");
  const villageName=approaching?"":"<div class='place209' style='top:"+(e==="terre"?92:96)+"%'>"+VIL[e]+"</div>";
  const where=upper?"<div class='place209' style='top:96%'>Chapitre 3</div>":villageName;
  const scene="<div class='scene209'>"+(air?airVillage211():"")+"</div>";
@@ -3522,7 +3594,7 @@ function atlas209(e,d,dialog){
   (d===10&&forkOk(e)?"<button data-a='npick'>Carrefour</button>":"");
  const nav="<div class='tools209'>"+mapTools221(e)+"</div>";
  setTimeout(()=>focus209(),0);
- return "<div id='adv' class='atlas209 "+e+(first?" firstPaths":"")+(arrival?" arrival213":"")+"' style='"+paint209(e)+"'><div id='scroll209'"+coastAttr+"><div class='paper209"+(later&&!upper?" withApproach":"")+"' style='"+offset+"'>"+
+ return "<div id='adv' class='atlas209 "+e+(first?" firstPaths":"")+(arrival?" arrival213":"")+"' style='"+paint209(e)+"'><div id='scroll209'"+coastAttr+"><div class='paper209"+(later&&!upper?" withApproach":"")+(upper?" above262":"")+"' style='"+offset+"'>"+
  (upper?scene:landscape+extension)+"<div class='mist209' style='bottom:"+(100-fog)+"%'></div>"+
  "<div class='breeze209'></div>"+(village?"<button class='enter209' data-a='mvil' aria-label='Entrer à "+VIL[e]+"'></button>":"")+where+pins+
  "<img class='hero209' src='"+walker212()+"' alt='' style='"+pos(hero)+"'>"+
