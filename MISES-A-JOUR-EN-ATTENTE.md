@@ -3,6 +3,7 @@
 - [ ] Quêtes — récompense au retour de la denrée, à décider avec Pierre.
 
 - [ ] Éclair — illustration I, foudre dorée au-dessus de la prairie sous l’orage.
+- [ ] Floraison — illustration B2, feuillage vert et fleurs bleues au sol.
 
 ## Alpha 0.5.15 · Build 280
 
