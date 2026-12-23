@@ -2,6 +2,11 @@
 
 - [ ] Quêtes — récompense au retour de la denrée, à décider avec Pierre.
 
+## Alpha 0.5.43 · Build 308
+
+- [x] Cartes encadrées — nom centré sur une seule ligne et sur toute la largeur, coût posé en haut à gauche de l’illustration, en main, sur le plateau, en Bibliothèque et en grand.
+- [x] Tutoriel — chiffre du coût centré dans son cercle sur les cartes montrées en grand.
+
 ## Alpha 0.5.42 · Build 307
 
 - [x] Port-Écume — joystick sur toute la carte : arrivée au port, village, source, duels et chapitre 3, que l’Eau soit choisie en premier ou plus tard. Le doigt pousse dans le sens du sentier, gauche et droite comprises, aussi sur l’approche. Le voyageur passe sous les portes et court plus vite sur les longues étapes. Le premier carrefour ne change pas.

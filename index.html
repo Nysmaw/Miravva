@@ -960,7 +960,6 @@ html:not(.dvoff) #eh.hit .face210{animation:recoil210 .48s ease-out}
 .paper219 :is(.zn,.zty,.ztx,.zart,.art,.hd,.ty,.bx){border:var(--line) solid var(--ink);border-radius:3cqw;color:var(--ink);background:#ffffff18}
 :is(#ov,#pv,#tu,#rwk) .zc.paper219 :is(.zn,.zty,.ztx,.zart){margin:0 3cqw 2cqw;padding:1cqw 2cqw;font:700 5.6cqw/1.12 Georgia,serif;color:var(--ink);background:var(--panel-fill,var(--panel));text-wrap:balance;min-height:0}
 :is(#ov,#pv,#tu,#rwk) .zc.paper219 .zn{display:grid;place-items:center;margin-top:3cqw;min-height:17cqw;font-size:7cqw;overflow-wrap:anywhere}
-:is(#ov,#pv,#tu,#rwk) .zc.paper219 .cost+.zn{padding-left:19cqw}
 :is(#ov,#pv,#tu,#rwk) .zc.paper219 .cost{top:5cqw;left:5cqw;border:0;border-radius:8cqw;min-width:13cqw;height:13cqw;padding:0 1cqw;font:700 7cqw Georgia;background:var(--edge);color:white;z-index:1}
 .paper219 .cost .cc{background:none;color:inherit;margin:0!important;padding:0;min-width:0;font:inherit}
 :is(#ov,#pv,#tu,#rwk) .zc.paper219 .zart{flex:1 1 0;padding:0;font-size:25cqw;background:radial-gradient(var(--sheen),transparent),var(--paper)}
@@ -1085,20 +1084,17 @@ html:not(.dvoff) #eh.hit .face210{animation:recoil210 .48s ease-out}
  gap:1cqw;padding:0;min-width:0;height:auto;background:none;box-shadow:none;border:0;font:800 9cqw/1 system-ui}
 :is(#pb,#eb,#hand,.gc) .c.paper219 .hd .cost{position:static;flex:none}
 /* Le chiffre reste au centre de son cercle au zoom, et le coût garde la même place sur le plateau qu’en main. */
-:is(#ov,#pv) .zc :is(.cost,.mana213) .amount252{display:inline-grid}
+:is(#ov,#pv,#tu) .zc :is(.cost,.mana213) .amount252{display:inline-grid}
 :is(#pb,#eb) .c.paper219 .hd{padding-left:1cqw}
 /* En Georgia, ces chiffres descendent sous la ligne : les remonter pour les centrer. */
 :is(.full213 .mana213,.paper219 .cost) .amount252:is([data-n='3'],[data-n='4'],[data-n='5'],[data-n='7'],[data-n='9']){padding-bottom:.22em}
 :is(#ov,#pv,#tu,#rwk) .zc.paper219 .cost{top:6cqw;left:6cqw;font-size:7cqw}
-:is(#ov,#pv,#tu,#rwk) .zc.paper219 .cost:has(> :nth-child(2))+.zn{padding-left:31cqw}
 .full213 .mana213 .amount252,.paper219 .cost .amount252{
  display:inline-grid;place-items:center;flex:none;box-sizing:border-box;width:1.55em;height:1.55em;
  border-radius:50%;background:#342119;border:.08em solid #edc77a;color:#fff;letter-spacing:0;
  font-family:Georgia,serif;font-weight:700;line-height:1;text-shadow:none}
 .full213 .mana213 .symbol252,.paper219 .cost .symbol252{flex:none;font-size:1.2em;line-height:1;text-shadow:0 .4cqw 1cqw #0005}
 .full213 .mana213:has(> :nth-child(3)){font-size:7cqw}
-:is(#ov,#pv,#tu,#rwk) .zc.paper219 .cost:has(> :nth-child(3))+.zn{padding-left:42cqw}
-:is(#ov,#pv,#tu,#rwk) .zc.paper219 .cost:has(> :nth-child(4))+.zn{padding-left:47cqw}
 :is(#pb,#eb,#hand,.gc) .c.paper219 .hd .cost:has(> :nth-child(3)){font-size:7.5cqw}
 :is(#pb,#eb,#hand,.gc) .c.paper219 .hd .cost:has(> :nth-child(4)),
 :is(#ov,#pv,#tu,#rwk) .zc.paper219 .cost:has(> :nth-child(4)){font-size:6cqw}
@@ -1355,7 +1351,16 @@ html:not(.dvoff) #eh.hit .face210{animation:recoil210 .48s ease-out}
 .usual283:after{content:"";position:absolute;width:115%;height:.18em;background:#f68161;transform:rotate(-42deg)}
 .paper219 .cost .amount252.free283{background:#ffda65;border-color:#fff1b1;color:#412308}
 .paper219 .cost:has(.free283){font-size:7.6cqw!important}
-:is(#ov,#pv,#tu) .zc.paper219 .cost:has(.free283)+.zn{padding-left:34cqw}
+/* Cartes encadrées : le nom occupe toute la largeur, sur une seule ligne, et le coût se pose sur l’illustration. */
+:is(#pb,#eb,#hand,.gc) .c.paper219:not(.en) .hd,.c.paper219:not(.en) .hd{display:block;position:static;min-height:0;padding:0 1cqw}
+:is(#pb,#eb,#hand,.gc) .c.paper219:not(.en) .hd .n,.c.paper219:not(.en) .hd .n{display:block;height:13cqw;overflow:hidden;white-space:nowrap;line-height:13cqw!important;text-align:center}
+:is(#pb,#eb,#hand) .c.paper219:not(.en) .hd .n{font-size:min(9px,9cqw)}
+.c.paper219:not(.en) .hd .n i.sm{font-size:1em;line-height:inherit}
+:is(#pb,#eb,#hand,.gc) .c.paper219:not(.en) .hd .cost,.c.paper219:not(.en) .hd .cost{position:absolute;top:20cqw;left:4cqw;z-index:3}
+:is(#ov,#pv,#tu,#rwk) .zc.paper219 .cost{top:20cqw;left:5cqw;z-index:3}
+:is(#pb,#eb,#hand,.gc) .c.paper219:not(.en) .hd .cost,.c.paper219:not(.en) .hd .cost,
+:is(#ov,#pv,#tu,#rwk) .zc.paper219 .cost{padding:.7cqw 1.2cqw;border-radius:6cqw;background:#fff6e0e8;box-shadow:0 .5cqw 1.5cqw #0008}
+:is(#ov,#pv,#tu,#rwk) .zc.paper219 .zn.zn.zn{display:block;box-sizing:content-box;min-height:0;height:13cqw;padding:0 2cqw;overflow:hidden;white-space:nowrap;line-height:13cqw;text-align:center}
 /* Quêtes des villages */
 #ov.quest277 .lines277 p{text-wrap:balance;margin:9px 4px;font-size:17px;line-height:1.4}
 #ov.quest277 .lines277 p.stage277{font-style:italic;font-size:15px;color:#6a4522}
@@ -1455,7 +1460,7 @@ html.duel256 body::before{background:#693b20 var(--avva-paper) center/100% 100% 
   <div id="actions204">
    <button id="play204">Jouer</button>
    <button id="account204">Retrouver ma progression</button>
-   <small id="gameVersion">Alpha 0.5.42 · Build 307</small>
+   <small id="gameVersion">Alpha 0.5.43 · Build 308</small>
   </div>
  </div>
 </dialog>
@@ -5324,7 +5329,7 @@ function pilesR(){if(!G)return;const me=G.p[0];
 function showDisc(sd){if(!G)return;const L=G.p[sd].disc;$("ov").className="";
  $("ovb").innerHTML="<h2>"+tr("Défausse")+"</h2><div class='chips'><button data-a='discs' data-s='0' class='"+(sd==0?"on":"")+"'>"+tr("La mienne")+" ("+G.p[0].disc.length+")</button><button data-a='discs' data-s='1' class='"+(sd==1?"on":"")+"'>"+tr("Adverse")+" ("+G.p[1].disc.length+")</button></div>"+(L.length?"<div class='gc'>"+[...L.keys()].reverse().map(i=>{const c=L[i];return cardH(mini(c),"xd"+sd+"_"+i,(c.sp?"sp ":""),c.land?"":guideCost283(c))}).join("")+"</div>":"<p>"+tr("La défausse est vide.")+"</p>")+"<p class='bt'><button data-a='zclose'>"+tr("Fermer")+"</button></p>";$("ov").style.display="flex"}
 /* ===== plateau vivant : chaque énergie Feu, Air, Terre, Eau ajoute sa couche ; deux éléments fusionnent (désert, orage, terre brûlée, vapeur, givre, forêt). ===== */
-const fitN=()=>{document.querySelectorAll(".c .hd .n,.full213 .title213").forEach(n=>{if(n.dataset.fw===n.textContent+"|"+n.clientWidth)return;n.style.fontSize="";const w=n.clientWidth;if(!w)return;const b=parseFloat(getComputedStyle(n).fontSize);let f=b;if(n.scrollWidth>w){f=Math.max(b*.5,b*w/n.scrollWidth*.98);n.style.fontSize=f+"px";while(n.scrollWidth>w&&f>b*.5){f-=.25;n.style.fontSize=f+"px"}}n.dataset.fw=n.textContent+"|"+n.clientWidth})};
+const fitN=()=>{document.querySelectorAll(".c .hd .n,.zc.paper219 .zn,.full213 .title213").forEach(n=>{if(n.dataset.fw===n.textContent+"|"+n.clientWidth)return;n.style.fontSize="";const w=n.clientWidth;if(!w)return;const b=parseFloat(getComputedStyle(n).fontSize);let f=b;if(n.scrollWidth>w){f=Math.max(b*.5,b*w/n.scrollWidth*.98);n.style.fontSize=f+"px";while(n.scrollWidth>w&&f>b*.5){f-=.25;n.style.fontSize=f+"px"}}n.dataset.fw=n.textContent+"|"+n.clientWidth})};
 let fitQ=0;new MutationObserver(()=>{if(fitQ)return;fitQ=requestAnimationFrame(()=>{fitQ=0;try{fitN()}catch(e){}})}).observe(document.documentElement,{childList:true,subtree:true});addEventListener("resize",()=>requestAnimationFrame(fitN));
 const fmCost=id=>{const p=String(id).split(":"),src=p[0]=="ty"?"ele":p[0]=="fm"?p[1]:null,t=p[0]=="ty"?p[1]:p[2],n=src&&cardById("n:"+src),T=TYP[t];if(!n||!T)return"";if(src==="esp")return spiritCost(t);const k=formCost(n,t)||0;if(!T.k)return boardCost252(k>1?{any:k-1,[t]:1}:{[t]:1});const o=T.k?{[T.maj]:1,[T.els.find(e=>e!=T.maj)]:1}:{[t]:1},r=k-Object.keys(o).length;if(r>0)o.any=r;return boardCost252(o)};
 const ENS={feu:"M50,14 L88,82 L12,82Z",eau:"M12,18 L88,18 L50,86Z",air:"M50,14 L88,82 L12,82Z M22,56 H78",terre:"M12,18 L88,18 L50,86Z M22,44 H78"};
