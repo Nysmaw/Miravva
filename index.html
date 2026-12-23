@@ -706,7 +706,12 @@ body:has(#pv[style*="block"],#ov[style*="flex"],#home[style*="flex"]) .tip203{di
 .withApproach:after{top:calc(100% + var(--w)*2 - 1px)}
 .withApproach .mist209{height:calc(100% + var(--w)*2 + 40dvh)}
 .approachRoad{position:absolute;top:100%;width:100%;height:calc(var(--w)*2);background:url(art/approches.webp) var(--fork-x,0%) top/300% 100% no-repeat;box-shadow:0 12px 25px #130800}
-.eau .approachRoad{--fork-x:50%}
+/* Port-Écume : les 240 premiers pixels de la vue 512 × 1024 recouvrent le port. */
+.eau .withApproach{--coast:calc(var(--w)*784/512);margin-bottom:calc(var(--coast) + 26dvh)}
+.eau .withApproach:after{top:calc(100% + var(--coast) - 1px)}
+.eau .withApproach .mist209{height:calc(100% + var(--coast) + 40dvh)}
+.eau .withApproach .scene209{filter:none}
+.eau .approachRoad{top:84.375%;background:url(art/approche-port-ecume.webp) center/100% 100% no-repeat}
 .terre .approachRoad{--fork-x:100%}
 .air .approachRoad{background:url(art/montee-brisevent.webp) center/100% 100% no-repeat}
 .paper209.past262{margin-top:0;border-top:4px solid #ae773a}
@@ -1408,7 +1413,7 @@ html.duel256 body::before{background:#693b20 var(--avva-paper) center/100% 100% 
   <div id="actions204">
    <button id="play204">Jouer</button>
    <button id="account204">Retrouver ma progression</button>
-   <small id="gameVersion">Alpha 0.5.30 · Build 295</small>
+   <small id="gameVersion">Alpha 0.5.31 · Build 296</small>
   </div>
  </div>
 </dialog>
@@ -2733,7 +2738,7 @@ const port46={
  route:[[61,60],[34,54.8],[55,45.4],[23,42],[68,36],[23,29.8],[61,24.5],[26,20],[49,16.9]],
  walk:[[58,65],[56,57.4],[80,51],[38,45.7],[45,39.6],[48,33.2],[39,27],[45,22.4],[30,18.9]],
  later:[[73,75],[61,60],[55,45.4],[61,24.5],[49,16.9]],
- returnWalk:[[75,97],[59,70],[79,51],[23,29.8],[26,20]]
+ returnWalk:[[72,95.6],[59,70],[79,51],[23,29.8],[26,20]]
 };
 // Coordonnées de la V89 dans la grille 512 × 1536 de la carte annotée.
 const braise89=(()=>{
@@ -2995,7 +3000,9 @@ function mapTools221(e){
 // Coordonnées en pourcentage du panneau d'approche, du bas vers le haut.
 const approachRoutes={
  air:{steps:[[16,68],[79,52],[18,33],[78,18]],walk:[[83,94],[47,62],[48,46],[46,28],[19,92],[73,81],[83,62],[76,45],[55,28]]},
- eau:{steps:[[20,75],[82,58],[16,43],[82,28]],walk:[[49,94],[43,67],[49,51],[51,36],[44,88],[66,70],[36,55],[66,39],[39,25]]},
+ // Positions sur la page 512 × 1024, du hameau abandonné aux pêcheurs.
+ eau:{top:84.375,steps:[[154,842],[184,674],[267,537],[328,352]].map(([x,y])=>[x/5.12,y/10.24]),
+      walk:[[232,926],[164,758],[218,597],[264,429]].map(([x,y])=>[x/5.12,y/10.24])},
  feu:{steps:[[20,75],[82,58],[16,43],[82,28]],walk:[[50,94],[45,67],[51,51],[48,36],[50,88],[55,70],[41,55],[67,40],[40,26]]},
  terre:{steps:[[20,75],[82,58],[16,43],[82,28]],walk:[[50,94],[46,67],[50,51],[49,36],[50,88],[57,74],[35,58],[66,44],[37,28]]}
 };
@@ -3003,7 +3010,7 @@ function atlas209(e,d,dialog){
  const fork=d===9&&forkOk(e),locked=d>=9&&ch3Lk(e),done=d===19,upper=d>9||d===9&&!fork&&!locked;
  const cross={feu:braise89.cross,eau:[49,12.9],terre:rochemine.cross,air:briseVent.cross}[e];
  const later=SV.ord.indexOf(e)>0,approach=approachRoutes[e];
- const onApproach=([x,y])=>[x,100+y*2/3];
+ const onApproach=([x,y])=>[x,(approach.top??100)+y*2/3];
  const stops={air:briseVent.later,feu:braise89.later,eau:port46.later,terre:rochemine.later};
  const firstRoad=later?approach.steps.map(onApproach).concat(stops[e]):routes209[e];
  const trail=firstRoad.concat([e==="air"?briseVent.mill:e==="eau"?[73,75]:e==="feu"?braise89.forge:rochemine.mine],routes209[e],[cross]);

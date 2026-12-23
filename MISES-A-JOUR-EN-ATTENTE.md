@@ -2,6 +2,10 @@
 
 - [ ] Quêtes — récompense au retour de la denrée, à décider avec Pierre.
 
+## Alpha 0.5.31 · Build 296
+
+- [x] Port-Écume — lorsque l’Eau est choisie en deuxième, troisième ou quatrième position, le sentier traverse le hameau abandonné et passe au pied du vieux phare. Après le pont, la route dessert le moulin et les pêcheurs. Les quatre duels précèdent l’arrivée au village. Le départ avec l’Eau reste inchangé.
+
 ## Alpha 0.5.30 · Build 295
 
 - [x] Dos MIR — logo bronze aux trois barres, cadre brun foncé plat sans double bordure dans la collection, en duel et à l’obtention. Dos de fusion inchangés.
