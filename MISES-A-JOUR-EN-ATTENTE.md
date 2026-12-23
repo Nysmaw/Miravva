@@ -2,6 +2,11 @@
 
 - [ ] Quêtes — récompense au retour de la denrée, à décider avec Pierre.
 
+## Alpha 0.5.16 · Build 281
+
+- [x] Troisième duel (premier boss du premier élément) — le boss a son sort en main et le lance toujours avant de mourir. Eau, Air et Terre : le boss commence. Le joueur choisit l’ordre de ses actions, mais « Fin de tour » est refusée tant qu’il peut poser son énergie, invoquer ou attaquer. Une créature prête peut toujours attaquer.
+- [x] Élémentaire de feu — ancienne illustration inutilisée retirée du dossier.
+
 ## Alpha 0.5.15 · Build 280
 
 - [x] Bibliothèque — cartes et dos sans bord noir, dans la grille comme en grand. Le combat et les decks gardent leur bord.
