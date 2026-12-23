@@ -1464,7 +1464,7 @@ html:not(.dvoff) #eh.hit .face210{animation:recoil210 .48s ease-out}
   <div id="actions204">
    <button id="play204">Jouer</button>
    <button id="account204">Retrouver ma progression</button>
-   <small id="gameVersion">Alpha 0.5.11 · Build 276</small>
+   <small id="gameVersion">Alpha 0.5.12 · Build 277</small>
   </div>
  </div>
 </dialog>
@@ -2780,35 +2780,35 @@ const QUESTS={
  air:{
   place:"le grand moulin",who:"La meunière",to:"à la meunière",gift:"Donné par la meunière",
   from:"terre",item:"Une meule en pierre",icon:"meule",
-  note:"« J’ai demandé autour de moi. Personne ne veut y aller. »",
-  ask:["Les ailes tournent, mais rien ne gronde dans le moulin. La meule est fendue.","« Il m’en faudrait une de Rochemine. J’ai demandé autour de moi. Personne ne veut y aller. »","Deux bols sont posés sur la table. Elle en range un."],
-  crystal:["Derrière les sacs, elle retrouve un vieux cristal terne.","« Il traînait là. Prends-le, si tu y vas vraiment. »"],
-  give:["« Du blé ? Pour Braiseval ? »","Elle pousse un sac vers toi sans te demander une pièce.","« Prends. Je ne peux plus le moudre. »"],
-  back:["Elle pose la main sur la pierre et ne dit rien. Puis le moulin se remet à gronder.","« J’avais fini par m’habituer au silence. »"],
-  wait:["Elle écoute les ailes tourner à vide.","« Rien ne t’oblige, tu sais. »"],
-  done:["Le moulin gronde. Deux bols fument sur la table.","« Assieds-toi un moment. »"]
+  note:"« Ma meule s’est fendue, et la nouvelle devait arriver de Rochemine. »",
+  ask:["« Oh, bonjour ! On ne voit plus grand monde monter jusqu’ici… »","« Ma meule s’est fendue, et la nouvelle devait arriver de Rochemine. Si tu passes par la mine, tu me la rapportes ? »"],
+  crystal:["« Tiens, prends ce cristal. Je serai plus tranquille si tu l’as avec toi. »"],
+  give:["« Du blé pour Braiseval ? Prends ce sac, va ! J’en ai de côté depuis un moment, plus personne ne passe le chercher… »"],
+  back:["« Ma meule ! Oh, écoute, le moulin tourne de nouveau… Et toi, tu n’as rien ? Montre-moi tes mains. »"],
+  wait:["« Toujours pas de meule… Ne prends pas de risques pour moi, surtout. »"],
+  done:["« Entre, entre ! Il y a toujours un bol pour toi, ici. »"]
  },
  terre:{
   place:"la mine",who:"Le mineur",to:"au mineur",gift:"Donné par le mineur",
   from:"eau",item:"Du poisson séché",icon:"poisson",
-  note:"« Avant, la charrette de Port-Écume passait chaque semaine. »",
-  ask:["À l’entrée de la mine, douze lampes sont accrochées au mur. Une seule est allumée.","« Avant, la charrette de Port-Écume passait chaque semaine, avec le poisson séché. On l’entendait de loin. »","Il tend l’oreille. Rien.","« Tu pousserais jusqu’à la côte ? »"],
-  crystal:["Il décroche de sa ceinture un vieux cristal terne.","« Il n’éclaire plus. Garde-le quand même. »"],
-  give:["« Une meule ? Pour Brisevent ? »","Il t’emmène derrière la mine. La pierre est là, bien taillée, couverte de mousse.","« On l’avait finie à temps, pourtant. »"],
-  back:["Il ferme les yeux et respire l’odeur du sel.","« Alors, on peut encore passer… »","Il allume une deuxième lampe."],
-  wait:["Il compte les lampes, comme tous les soirs.","« Si tu entends une charrette, tu me le dis ? »"],
-  done:["Deux lampes brûlent à l’entrée de la mine.","« Celle-là, c’est la tienne. »"]
+  note:"« Le poisson séché de Port-Écume n’arrive plus. »",
+  ask:["« Tiens, de la visite ! Ici, c’est soupe tous les soirs : le poisson séché de Port-Écume n’arrive plus. »","« Si tu vas jusqu’à la côte, pense à nous ! »"],
+  crystal:["« Et prends ce cristal, on ne sait jamais sur qui on tombe. »"],
+  give:["« La meule de Brisevent ? Elle est prête depuis des semaines ! On n’a trouvé personne pour la livrer… »"],
+  back:["« Du poisson ! Les gars, venez voir ! … Et tu as fait toute la route {seul|seule} ? »"],
+  wait:["« Encore de la soupe, ce soir. Tu en veux un bol avant de repartir ? »"],
+  done:["« Ce soir, ce n’est pas de la soupe ! Assieds-toi avec nous. »"]
  },
  eau:{
   place:"le port",who:"Le pêcheur",to:"au pêcheur",gift:"Donné par le pêcheur",
   from:"feu",item:"Une ancre",icon:"ancre",
-  note:"« À Braiseval, ils en forgeaient de bonnes. »",
-  ask:["Toutes les barques sont tirées sur le quai. Il recoud un filet sec.","« Il me manque une ancre. À Braiseval, ils en forgeaient de bonnes. »","Il regarde le large, un peu trop longtemps.","« Tu saurais y aller ? »"],
-  crystal:["Au fond d’un panier, il trouve un vieux cristal terne.","« Il porte chance. Enfin… il paraît. »"],
-  give:["« Du poisson séché ? Pour Rochemine ? »","Sous l’auvent, des rangées entières attendent.","« Prends tout ce que tu peux porter. »"],
-  back:["Il installe l’ancre dans sa barque, mais laisse la barque sur le quai.","« Demain, peut-être. »"],
-  wait:["Son filet est réparé. Il le recoud encore.","« La mer est calme. C’est déjà ça. »"],
-  done:["La barque touche l’eau, attachée au quai par trois nœuds.","« Un jour, je t’emmènerai. »"]
+  note:"« J’attends une ancre de Braiseval, et elle n’est jamais venue. »",
+  ask:["« Ohé ! Tu viens de loin ? Moi, je reste à quai. »","« J’attends une ancre de Braiseval, et elle n’est jamais venue. Si tu passes par la forge, rapporte-la-moi ! »"],
+  crystal:["« Prends ce cristal, va. Mieux vaut ne pas partir les mains vides. »"],
+  give:["« Du poisson séché pour Rochemine ? Sers-toi, j’en ai plein l’auvent ! La charrette ne vient plus… »"],
+  back:["« Mon ancre ! Je n’y croyais plus. Bon… Je sortirai demain. Ou après-demain, on verra. »"],
+  wait:["« Toujours à quai, comme tu vois. Il y a pire, hein ? »"],
+  done:["« Belle ancre, vraiment ! Je sors bientôt. Dès que ça se calme, au large. »"]
  }
 };
 const questIcons={
@@ -2836,7 +2836,7 @@ function questNext(e){
  return SV.q[e]?null:{kind:"ask",quest:e}
 }
 function questLines(lines){
- return lines.map(t=>"<p"+(t[0]==="«"?"":" class='stage277'")+">"+t.replace(/{(.*?)\|(.*?)}/g,SV.avatar==="f"?"$2":"$1").replace(/« | (?=[»?!])/g,x=>x.replace(" ","\u00a0")).replace(/-(?=(le|moi)\b)/g,"\u2011")+"</p>").join("")
+ return lines.map(t=>"<p"+(t[0]==="«"?"":" class='stage277'")+">"+t.replace(/{(.*?)\|(.*?)}/g,SV.avatar==="f"?"$2":"$1").replace(/« | (?=[»?!])/g,x=>x.replace(" ","\u00a0")).replace(/-(?=(le|la|moi|nous|en)\b)/g,"\u2011")+"</p>").join("")
 }
 function townView(e){
  return "<div class='town209"+(e==="air"?" airTown":e==="eau"?" port46":e==="feu"?" braise89":"")+"' style='"+paint209(e)+"'>"+(e==="air"?airVillage211():"")+"</div>"
