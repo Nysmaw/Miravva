@@ -1,5 +1,6 @@
 # Miravva — Mises à jour en attente
 
+- [ ] Full Art en combat — 27 créatures à effet court. L’effet actif remplace le type entre l’attaque et les PV sur les deux côtés du plateau et en vue agrandie. 23 nouveaux portraits et 4 portraits existants.
 - [ ] Quêtes — récompense au retour de la denrée, à décider avec Pierre.
 
 ## Alpha 0.5.29 · Build 294
