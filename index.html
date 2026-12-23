@@ -1464,7 +1464,7 @@ html.duel256 body::before{background:#693b20 var(--avva-paper) center/100% 100% 
   <div id="actions204">
    <button id="play204">Jouer</button>
    <button id="account204">Retrouver ma progression</button>
-   <small id="gameVersion">Alpha 0.5.46 · Build 311</small>
+   <small id="gameVersion">Alpha 0.5.47 · Build 312</small>
   </div>
  </div>
 </dialog>
@@ -1498,11 +1498,47 @@ async function ownerSession(){
   return AC===current&&AC.tok===token&&Date.now()<AC.exp?current:null
  }catch{return null}
 }
+// Compteur anonyme : le téléphone garde seulement la date du dernier jour compté, rien n'identifie le joueur.
+const COUNT_HOST="nysmaw.github.io";
+const parisDay=(d=new Date())=>{const p=Object.fromEntries(new Intl.DateTimeFormat("en",{timeZone:"Europe/Paris",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(d).map(x=>[x.type,x.value]));return p.year+"-"+p.month+"-"+p.day};
+let countQueue=Promise.resolve();
+function countOff(){try{return localStorage.getItem("miravvaCount")==="off"}catch(e){return true}}
+function countPlay(finished){
+ if(testMode||location.hostname!==COUNT_HOST||countOff())return;
+ countQueue=countQueue.then(async()=>{
+  if(testMode||countOff()||await matchesOwner(AC?.email))return;
+  const last=localStorage.getItem("miravvaCount"),day=parisDay(),player=last!==day;
+  if(!player&&!finished)return;
+  const r=await fetch(SB+"/rest/v1/rpc/compter",{method:"POST",keepalive:true,headers:{apikey:SK,"Content-Type":"application/json"},body:JSON.stringify({joueur:player,nouveau:!last,partie:!!finished})});
+  if(r.ok&&!countOff())localStorage.setItem("miravvaCount",day)
+ }).catch(()=>{})
+}
+function countSettings(){
+ const off=countOff();
+ return "<div class='pn'><h3>Compteur anonyme</h3><small>Le jeu compte les joueurs et les duels terminés par jour, sans nom ni identifiant. "+(off?"Tu n’es pas compté.":"Tu peux refuser.")+"</small><p class='bt'><button class='g' data-a='countToggle'>"+(off?"Participer au compteur":"Ne pas me compter")+"</button></p></div>"
+}
+function toggleCount(){
+ // Au retour, la date du jour évite de recompter ce téléphone comme nouveau joueur.
+ try{localStorage.setItem("miravvaCount",countOff()?parisDay():"off")}catch(e){}
+ homeR()
+}
+async function showCounts(slot){
+ let text;
+ try{
+  const rows=await sb("/rest/v1/rpc/lire_compteur",{method:"POST",body:"{}"},AC.tok);
+  const day=parisDay(),t=rows.find(x=>x.jour===day)||{joueurs:0,parties:0};
+  const sum=k=>rows.reduce((n,x)=>n+x[k],0);
+  text="<b>Aujourd’hui</b> : "+t.joueurs+" joueur(s), "+t.parties+" duel(s)<br><b>Depuis le début</b> : "+sum("nouveaux")+" joueur(s), "+sum("parties")+" duel(s)"+
+   rows.filter(x=>x.jour!==day).slice(0,7).map(x=>"<br>"+x.jour.slice(8)+"/"+x.jour.slice(5,7)+" : "+x.joueurs+" joueur(s), "+x.parties+" duel(s)").join("")
+ }catch(e){text="Compteur indisponible pour le moment."}
+ if(slot===$("ownerTool")&&H.tab==="set")slot.insertAdjacentHTML("beforeend","<div id='counts312'><h3>Joueurs</h3><small>"+text+"</small></div>")
+}
 async function showOwnerTool(){
  if(testMode||!AC||H.tab!=="set")return;
  const slot=$("ownerTool");
  if(!slot||!await ownerSession()||slot!==$("ownerTool")||H.tab!=="set")return;
- slot.innerHTML="<p class='bt'><button data-a='unlockAccount'>Tout débloquer</button></p><small>Mode test temporaire · Ta sauvegarde reste intacte.</small>"
+ slot.innerHTML="<p class='bt'><button data-a='unlockAccount'>Tout débloquer</button></p><small>Mode test temporaire · Ta sauvegarde reste intacte.</small>";
+ showCounts(slot)
 }
 async function startOwnerTest(){
  const slot=$("ownerTool");
@@ -4451,7 +4487,7 @@ function testExit(){return "<button class='testExit' data-a='exitOwnerTest'>Mode
 function setTab(){
  if(testMode)return "<div class='pn'><h3>Mode test</h3><p>Toutes les cartes sont disponibles. La progression et les decks de test disparaîtront à la fermeture.</p>"+testExit()+"</div>"+animationSettings207()+helpSettings209();
  const group=(title,body)=>"<section class='prefGroup'><h2>"+tr(title)+"</h2>"+body+"</section>";
- return group("Préférences",animationSettings207()+helpSettings209())+
+ return group("Préférences",animationSettings207()+helpSettings209()+countSettings())+
  group("Mon profil",""+"<div class='pn'><h3>"+tr("Nom du joueur")+"</h3><input id='pn' maxlength='16' value='"+esc((()=>{try{return gameStore.getItem("elpn")||""}catch(e){return""}})())+"' placeholder='"+esc(tr("Ton nom en partie"))+"'><p class='bt'><button data-a='nsave'>"+tr("Enregistrer")+"</button></p>"+(H.nameSaved?"<small role='status'>Nom enregistré.</small>":"")+"</div>")+
  group("Aventure",rewindSettings()+"<div class='pn'><h3>"+tr("Progression")+"</h3>"+(H.reset?"<small>"+tr("Remettre le niveau à zéro ? Cette action est définitive.")+"</small><p class='bt'><button class='g' data-a='rno'>"+tr("Annuler")+"</button><button data-a='ryes'>"+tr("Réinitialiser")+"</button></p>":"<div id='ownerTool'></div>"+"<p class='bt'><button class='g' data-a='rask'>"+tr("Réinitialiser la progression")+"</button></p>")+"</div>")+
  "<button class='g startLink' data-a='back204'>← Écran de démarrage</button>"
@@ -4582,7 +4618,7 @@ function mulligan(p){if(G&&p===G.p[1]&&!p.fm){p.fm=1;dealHand(p);return}p.hsz--;
 function keepHand(){G.mull=false;G.busy=false;G.lhp=null;if(G.discovery&&!G.intro&&[7,9,14].includes(G.map?.i)){G.foeFirst=true;return endTurn()}banner(tr("Ton tour"));G.msg=tr("À toi ! Pose d’abord une énergie, puis invoque avec l’énergie de son élément.");startTurn(0,true);r()}
 function init(els,cnt,oe,ocnt,deferRender=false){forgetFight();PK=null;resetPairs();if(G){G.over=true;endBlock(null)}M.els=els;M.cnt=cnt||null;G={p:[newP(els,cnt),newP(oe||[...new Set(els.map(e=>OPP[e]))],ocnt)],turn:0,sel:[],att:null,over:false,msg:tr("Garde ta main de départ ou reprends-en une avec une carte de moins."),busy:true,mull:true};
  G.p.forEach(p=>dealHand(p));const e=G.p[1],nl=()=>e.hand.filter(c=>c.land).length;while(e.hsz>4&&(nl()<2||nl()>5))mulligan(e);
- document.documentElement.classList.add("duel256");$("home").style.display="none";$("ov").className="";$("ov").style.display="none";if(!deferRender)r()}
+ document.documentElement.classList.add("duel256");$("home").style.display="none";$("ov").className="";$("ov").style.display="none";if(!deferRender)r();countPlay(false)}
 function receiveCard(i,c,returned=false){
  const p=G.p[i];
  if(p.hand.length<8){
@@ -5106,7 +5142,7 @@ function check(){
   G.p[1].hp=1;
   G.note=discoveryHint();
  }
- const a=G.p[0].hp<=0,b=G.p[1].hp<=0;if((a||b)&&!G.over){document.documentElement.classList.remove("duel256");G.over=true;forgetFight();if(G.tut)tutDone();disc();if(G.mini){result219(()=>miniEnd(!a));return}const w=!a,mp=G.map;
+ const a=G.p[0].hp<=0,b=G.p[1].hp<=0;if((a||b)&&!G.over){document.documentElement.classList.remove("duel256");G.over=true;countPlay(true);forgetFight();if(G.tut)tutDone();disc();if(G.mini){result219(()=>miniEnd(!a));return}const w=!a,mp=G.map;
  if(mp?.region&&w){
   if(mp.region===fusionPair()&&mp.i===fusionState().step)saveFusion({step:mp.i+1});
   result219(()=>victory222("tomap",mp.e,mp.i,mp.i+1));return
@@ -5860,6 +5896,7 @@ function act(v,a){
  if(fusionActive()&&fusionState().step<9&&["mgo","mgo3","mfork","fk3","fkn","nel","npick"].includes(v))return showHome("map");
  if(v==='avvaOverview'){openAvvaOverview();return}
  if(v==="rewindFork"){rewindFork();return}
+ if(v==="countToggle"){toggleCount();return}
  if(v==="questStep"){questStep(a.dataset.e,a.dataset.k,a.dataset.q);return}
  if(v==="questVisit"){questScene(a.dataset.e);return}
  if(v==="questTravel"){questTravel(a.dataset.e);return}

@@ -2,6 +2,10 @@
 
 - [ ] Quêtes — récompense au retour de la denrée, à décider avec Pierre.
 
+## Alpha 0.5.47 · Build 312
+
+- [ ] Compteur anonyme — joueurs et duels terminés par jour, chiffres visibles par Pierre dans Paramètres, refus possible. Prêt, à publier après accord et création du compteur dans Supabase (supabase/compteur.sql).
+
 ## Alpha 0.5.46 · Build 311
 
 - [x] Villages de fusion — un habitant reçoit le joueur à l’endroit central, lui apprend le sort de la région et ouvre une quête. Les six villages donnent maintenant leur sort. La région s’affiche par son symbole, en attendant les illustrations.
