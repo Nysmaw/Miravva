@@ -1515,7 +1515,7 @@ html:not(.dvoff) #eh.hit .face210{animation:recoil210 .48s ease-out}
   <div id="actions204">
    <button id="play204">Jouer</button>
    <button id="account204">Retrouver ma progression</button>
-   <small id="gameVersion">Alpha 0.5.18 · Build 283</small>
+   <small id="gameVersion">Alpha 0.5.19 · Build 284</small>
   </div>
  </div>
 </dialog>
@@ -2645,10 +2645,10 @@ function speak242(host,text,help=""){
  timer=setTimeout(advance,360)
 }
 function tut(){resetGuide();const bx=$("tu");document.querySelectorAll(".hl,.hlg").forEach(x=>x.classList.remove("hl","hlg"));
- if(!G||!G.tut||G.over||$("ov").style.display=="flex"||$("home").style.display=="flex"||(guidanceOff()&&!G.intro)){bx.style.display="none";return}
+ if(!G||!G.tut||G.over||$("ov").style.display=="flex"||$("home").style.display=="flex"||(guidanceOff()&&!G.intro&&!G.libre&&!G.rocaille)){bx.style.display="none";return}
  const me=G.p[0],en=G.p[1];G.tt=G.tt||{};const TL=G.rocaille||G.libre?freeSteps(G):G.intro===207?routeLesson207(G,me):G.intro===4?fourthLesson(G,me):G.intro===3?thirdSteps:G.tut==10?TUS10.concat(TUS):G.tut==8?TUS8.concat(TUS):G.tut==9?TUS9.concat(TUS):G.tut==7?TUS7:G.tut==6?TUS6.concat(TUS):G.tut==5?TUS5:G.tut==4?TUS0:G.tut==2?TUS2:G.tut==3?TUS3:TUS;
  if(G.tcur){const c0=TL.find(s=>s[0]==G.tcur);if(c0&&c0[6]=="a"&&!c0[1](G,me,en))G.tt[G.tcur]=1}
- // Sans bulles, avancer uniquement les explications. Le scénario et les actions attendues restent identiques.
+ // Sans tutoriel, passer les explications. Les bulles qui imposent une action restent affichées.
  const silent=guidanceOff();
  let st=TL.find(s=>{
   if(G.tt[s[0]]||!s[1](G,me,en))return false;
@@ -2679,13 +2679,13 @@ function tut(){resetGuide();const bx=$("tu");document.querySelectorAll(".hl,.hlg
   bx.style.pointerEvents="none";bx.style.top="auto";bx.style.transform="";
   bx.style.bottom=Math.max(8,innerHeight-$("hand").getBoundingClientRect().top+8)+"px";
   if(story)bx.classList.add("story216");
-  const help=!silent&&G.intro===1?"<small class='help216'>Fais glisser le Prospecteur sur le plateau.</small>":"";
+  const help=G.intro===1?"<small class='help216'>Fais glisser le Prospecteur sur le plateau.</small>":"";
   bx.style.display=story&&!G.dh?.size?"block":"none";
   if(bx.style.display==="block")speak242(bx,"« "+prospectorStory221(G.map.e)+" »",help);
   else bx.innerHTML="";
   return
  }
- if(silent){G.readPage=0;bx.style.display="none";bx.innerHTML="";if(h&&st[2][0]!=="#")h.classList.remove("hl");return}
+ if(silent)G.readPage=0;
  if(st[0].startsWith("look")){readLesson(st[0],me,bx);return}
  if(st[0]==="goal"||st[0]==="ownGoal")h?.classList.add("spot203");
  const ps=st[3],hd=$("hand"),hb=hd&&hd.getBoundingClientRect?Math.max(8,Math.round(innerHeight-hd.getBoundingClientRect().top+6)):8;
@@ -2693,7 +2693,7 @@ function tut(){resetGuide();const bx=$("tu");document.querySelectorAll(".hl,.hlg
  const ac=st[6]=="a";bx.style.pointerEvents=ac?"none":"";
  const msg202=typeof st[5]=="function"?st[5](G,me,en):tr(st[5]);
 
- bx.innerHTML="<b class='h'>Tutoriel · "+tr(st[4]).replace(/^⚡/,nrgI())+"</b>"+msg202+(ac?"":"<button data-a='tuok'>"+tr("Compris")+"</button>");bx.style.display="block";if(fourthLocked()&&G.allow===G.lsp)tuPlace(bx,[document.querySelector("#eb .hlg")]);
+ bx.innerHTML="<b class='h'>"+(silent?"":"Tutoriel · ")+tr(st[4]).replace(/^⚡/,nrgI())+"</b>"+msg202+(ac?"":"<button data-a='tuok'>"+tr("Compris")+"</button>");bx.style.display="block";if(fourthLocked()&&G.allow===G.lsp)tuPlace(bx,[document.querySelector("#eb .hlg")]);
  else if(!(ac&&st[2]=="hand"))tuPlace(bx,[h,document.querySelector(".hlg")]);hintStep=ac?st:null}
 function tuPlace(bx,els){const R=els.filter(Boolean).map(e=>e.getBoundingClientRect()).filter(r=>r.width&&r.height);if(!R.length)return;const t=Math.min(...R.map(r=>r.top)),b=Math.max(...R.map(r=>r.bottom)),bh=bx.offsetHeight,H=innerHeight,m=8,top0=52,dn=H-b-m,up=t-top0-m;
  let y;if(dn>=bh)y=b+m;else if(up>=bh)y=t-bh-m;else y=dn>up?Math.max(top0,H-bh-m):top0;bx.style.top=Math.round(Math.max(top0,Math.min(H-bh-m,y)))+"px";bx.style.bottom="auto";bx.style.transform=""}
@@ -3820,7 +3820,7 @@ function animationSettings207(){
  const option=(value,label)=>"<button data-a='dvt' data-v='"+value+"' class='"+(mode208===value?"on":"")+"' aria-pressed='"+(mode208===value)+"'>"+label+"</button>";
  return "<div class='pn'><h3>Animations</h3><div class='chips' style='flex-wrap:wrap'>"+option("auto","Automatique")+option("1","Activées")+option("0","Réduites")+"</div><small class='motionInfo208' aria-live='polite'>"+motionText208()+"</small><p class='bt'><button class='g' data-a='preview208'>Tester l’animation</button></p></div>"
 }
-function helpSettings209(){return "<div class='pn'><h3>"+tr("Tutoriel")+"</h3><small>"+tr(SV.nt?"Bulles d’aide : désactivées.":"Bulles d’aide : activées.")+" Les dialogues de l’histoire restent visibles.</small><p class='bt'><button class='g' data-a='ntog'>"+tr(SV.nt?"Activer":"Désactiver")+"</button></p></div>"}
+function helpSettings209(){return "<div class='pn'><h3>"+tr("Tutoriel")+"</h3><small>"+tr(SV.nt?"Explications : désactivées. Les actions demandées et":"Bulles d’aide : activées.")+(SV.nt?" les":" Les")+" dialogues de l’histoire restent visibles.</small><p class='bt'><button class='g' data-a='ntog'>"+tr(SV.nt?"Activer":"Désactiver")+"</button></p></div>"}
 function fightSettings209(keep=false){
  const box=$("ovb"),y=keep?box.scrollTop:0;
  box.innerHTML="<h2>Paramètres</h2><p class='bt'><button class='g' data-a='pause'>← Menu</button><button data-a='resume'>Reprendre</button></p><p class='bt'><button class='g' data-a='askRestartDuel'>"+tr("Recommencer le duel")+"</button></p>"+animationSettings207()+helpSettings209();

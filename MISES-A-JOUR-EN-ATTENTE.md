@@ -2,6 +2,10 @@
 
 - [ ] Quêtes — récompense au retour de la denrée, à décider avec Pierre.
 
+## Alpha 0.5.19 · Build 284
+
+- [x] Mode sans tutoriel — les bulles qui imposent une action restent affichées dans les quatre premiers duels ; seules les explications sont masquées. Texte des paramètres adapté.
+
 ## Alpha 0.5.18 · Build 283
 
 - [x] Parchemin d’Avva — déplacement des quêtes de la Bibliothèque vers la mini-carte, compteur des livraisons en cours et accès aux villages.
