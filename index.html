@@ -3497,13 +3497,13 @@ function scr3(e){
   G.rocaille=true;G.intro=0;G.mull=false;G.busy=false;G.lhp=null;
   return endTurn()
  }
- if(e==="feu"){
-  // Cendrelle a Boule de feu en main et la lance à son 2e tour, avant que ses 3 PV puissent tomber.
-  // Les bulles conseillent sans bloquer : le joueur agit librement.
-  en.hand=mk([l,"n:pel",l,S]);en.deck=mk(Array(17).fill(l));
-  G.libre=true;G.intro=0;return keepHand()
- }
- G.intro=3;keepHand()
+ // L’adversaire a son sort en main et le lance dès que ses énergies suffisent, avant que ses 3 PV puissent tomber.
+ // Les bulles conseillent sans bloquer : le joueur agit librement.
+ en.hand=mk([l,"n:pel",l,S]);en.deck=mk(Array(17).fill(l));
+ G.libre=true;G.intro=0;
+ // Boule de feu coûte 2. Les sorts d’Eau et d’Air coûtent 3 : l’adversaire commence pour garder un tour d’avance.
+ if(cardById(S).cost<=2)return keepHand();
+ G.mull=false;G.busy=false;G.lhp=null;G.foeFirst=true;return endTurn()
 }
 function scr2(e){const l="l:"+e,me=G.p[0],en=G.p[1],mk=L=>L.map(id=>cardById(id)).reverse(),
  rest=(c,u)=>{const o=[];for(const id in c)for(let k=0;k<c[id];k++)o.push(id);u.forEach(x=>{const j=o.indexOf(x);if(j>=0)o.splice(j,1)});return o},
