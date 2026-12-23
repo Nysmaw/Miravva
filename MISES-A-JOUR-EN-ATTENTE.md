@@ -2,6 +2,11 @@
 
 - [ ] Quêtes — récompense au retour de la denrée, à décider avec Pierre.
 
+## Alpha 0.5.38 · Build 303
+
+- [x] Coûts des cartes — chiffre et X centrés dans leur cercle sur la carte en grand, coût aligné à gauche sur le plateau pour les cartes encadrées.
+- [x] Élémentaire d’air — affiche 3 énergies d’air, comme les Élémentaires de feu, d’eau et de terre. Paiement inchangé.
+
 ## Alpha 0.5.37 · Build 302
 
 - [x] Port-Écume — la voyageuse marche, court, se retourne, se penche et freine comme le voyageur, à la même taille, sur les quatre rencontres avant le village.
