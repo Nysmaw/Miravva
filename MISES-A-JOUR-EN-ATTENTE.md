@@ -1,6 +1,12 @@
 # Miravva — Mises à jour en attente
 
-Aucune mise à jour validée en attente.
+## Quêtes des villages (textes à valider par Pierre avant publication)
+
+- [ ] Cristal d’appel — donné par un villageois du premier village (forge, grand moulin, mine ou port), plus d’achat au marché.
+- [ ] Quêtes — quatre denrées à rapporter d’un village à l’autre, dans n’importe quel ordre de régions, y compris pour une partie déjà avancée.
+- [ ] Bibliothèque — page « Quêtes » avec l’état de chaque demande.
+- [ ] Carte — le premier village reste accessible, un « ! » signale qu’un villageois t’attend.
+- [ ] À décider — récompense au retour de la denrée. Ne jamais expliquer au joueur pourquoi les routes sont vides.
 
 ## Alpha 0.5.11 · Build 276
 
