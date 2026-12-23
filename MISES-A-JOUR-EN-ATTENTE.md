@@ -2,6 +2,12 @@
 
 Aucune mise à jour validée en attente.
 
+## Alpha 0.5.11 · Build 276
+
+- [x] Gel — la créature blessée est gelée en attaque comme en blocage, pour les deux camps.
+- [x] Mes decks — attacher les decks créés à chaque compte sur l’appareil. Les decks existants rejoignent le compte connecté.
+- [x] Séisme — conserver X dans le coût à la reprise d’un duel.
+
 ## Alpha 0.5.10 · Build 275
 
 - [x] Accueil — cinématique MIR / AVVA V03, tracé continu et fondu vers le jeu. Un toucher permet de passer l’introduction.
