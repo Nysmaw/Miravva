@@ -29,11 +29,11 @@ innerWidth=390;innerHeight=844;document.hidden=false;
 let queue=new Map(),seq=0,now=1,keys={};window.addEventListener=(k,f)=>keys[k]=f;
 requestAnimationFrame=f=>{queue.set(++seq,f);return seq};cancelAnimationFrame=id=>queue.delete(id);
 MutationObserver=class{observe(){}disconnect(){}};
-document.createElement=()=>({dataset:{},setAttribute:noop,style:{},firstElementChild:{style:{}},remove:noop});
+document.createElement=()=>({dataset:{},getContext:()=>null,setAttribute:noop,style:{setProperty(k,v){this[k]=v}},firstElementChild:{style:{}},remove:noop});
 function frames(n){for(let i=0;i<n;i++){now+=16;const tasks=[...queue.values()];queue.clear();tasks.forEach(f=>f(now))}}
 function rig(step,w=390,h=844){
- const hero={style:{}},listeners={},root={querySelector:()=>null,append:noop};
- const road={offsetHeight:w*2,getBoundingClientRect:()=>({top:100-panel.scrollTop,left:0,width:w,height:w*2})};
+ const hero={isConnected:true,style:{},after:s=>hero.visual=s},listeners={},root={querySelector:()=>null,append:noop};
+ const paper={style:{}},road={parentNode:paper,offsetHeight:w*2,getBoundingClientRect:()=>({top:100-panel.scrollTop+(parseFloat(paper.style.transform?.split(",")[1])||0),left:0,width:w,height:w*2})};
  let count=0;
  const panel={isConnected:true,clientHeight:h,scrollTop:0,parentNode:root,dataset:{coast:String(step)},getBoundingClientRect:()=>({top:0}),querySelector:q=>q===".hero209"?hero:road,addEventListener:(k,fn)=>listeners[k]=fn,setPointerCapture:noop};
  mountCoast(panel,{click:()=>count++});
@@ -64,19 +64,20 @@ a.panel.coastWalk();frames(680);assert.equal(a.hits(),1);
 console.log("OK · Vitesse, retour, relâchement, annulation, clavier, toucher, interruption et marche automatique.");
 `)
 session(noop)(`
-let visual=null;const hero={style:{left:"50%",top:"100%"},isConnected:true,after:s=>visual=s};
-document.createElement=()=>({dataset:{},setAttribute:noop,style:{}});
-globalThis.Image=class{set src(s){this.naturalWidth=960;this.naturalHeight=1200;this.onload()}};
-SV.avatar="m";DVOFF=false;
-const showPose=coastAnimator(hero);
-showPose(0,0);assert.equal(visual.dataset.gait,"idle");
-for(const [gait,rate,length] of [["walk",17,23],["run",32,34]]){
- const frames=new Set();
- for(let i=0;i<8;i++){showPose(length/8,rate);frames.add(visual.style.backgroundPosition);assert.equal(visual.dataset.gait,gait)}
- assert.equal(frames.size,8)
+const state=coastPose();
+let contacts=0, poses=new Set();
+for(let i=0;i<240;i++){
+ const y=-32/60;
+ coastStep(state,-y,32,y,0,1/60,0);
+ poses.add(state.p);
+ for(let j=0;j<2;j++)if(state.feet[j]){
+   const pin=state.feet[j][1];if(i>0&&prev[j]!=null){assert(Math.abs(pin-prev[j])<.00001);contacts++}
+ }
+ var prev=state.feet.map(f=>f?.[1])
 }
-showPose(0,0);assert.equal(visual.dataset.gait,"idle");
-DVOFF=true;showPose(0,0);assert(visual.hidden);assert.equal(hero.style.opacity,"");
-SV.avatar="f";assert.equal(coastAnimator(hero),null);
-console.log("OK · Repos, 8 poses par allure, retour au repos, mouvement réduit, second avatar");
+assert(contacts>100);assert(poses.size>120);
+assert.equal(state.front,false);coastStep(state,.4,20,.4,0,.02,0);assert.equal(state.front,true);
+coastStep(state,0,0,0,0,.02,0);assert.equal(state.front,true);
+SV.avatar="f";assert.equal(coastAnimator({}),null);
+console.log("OK · Appuis continus vérifiés",contacts,"positions. Demi-tour, arrêt et second avatar.")
 `)

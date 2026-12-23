@@ -713,10 +713,8 @@ body:has(#pv[style*="block"],#ov[style*="flex"],#home[style*="flex"]) .tip203{di
 .eau .withApproach .scene209{filter:none}
 .eau .approachRoad{top:84.375%;background:url(art/approche-port-ecume.webp) center/100% 100% no-repeat}
 /* La côte de Port-Écume, uniquement pendant les quatre duels d’approche. */
-#scroll209[data-coast] .coastBoy{position:absolute;width:6.25%;aspect-ratio:1;pointer-events:none;z-index:2;transform:translate(-62%,-93%);background-size:400% 500%;background-repeat:no-repeat;filter:drop-shadow(0 1px 1px #461b1560)}
-.coastBoy:before{content:"";position:absolute;bottom:4%;left:44%;width:36%;height:5%;border-radius:50%;background:#56261636}
-#scroll209[data-coast] .coastBoy[data-gait="idle"]{transform:translate(-62%,-96%);animation:coastBreathe 2.4s steps(1,end) infinite}
-@keyframes coastBreathe{0%{background-position:0 0}25%{background-position:33.333333% 0}50%{background-position:66.666667% 0}75%{background-position:100% 0}}
+#scroll209[data-coast] .coastBoy{position:absolute;width:6.25%;aspect-ratio:1;pointer-events:none;z-index:2;transform:translate3d(-55%,-85%,0);filter:drop-shadow(0 1px 1px #461b1540)}
+#scroll209[data-coast] .paper209{will-change:transform}
 #scroll209[data-coast]{touch-action:none;overflow:hidden;overflow-anchor:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:default}
 #scroll209[data-coast] .hero209{width:7.3%;z-index:2;animation:none;transform-origin:50% 100%;will-change:top,left;transition:none}
 #scroll209[data-coast] #goal209{width:clamp(36px,11%,70px);z-index:3}
@@ -1449,7 +1447,7 @@ html.duel256 body::before{background:#693b20 var(--avva-paper) center/100% 100% 
   <div id="actions204">
    <button id="play204">Jouer</button>
    <button id="account204">Retrouver ma progression</button>
-   <small id="gameVersion">Alpha 0.5.35 · Build 300</small>
+   <small id="gameVersion">Alpha 0.5.36 · Build 301</small>
   </div>
  </div>
 </dialog>
@@ -3026,30 +3024,266 @@ function coastGait(rate,previous){
  if(rate<2)return "idle";
  return rate>=coastPace*(previous==="run" ? .70 : .75)?"run":"walk"
 }
+// Repère de l'illustration : quatre unités par pixel de carte, point de contact (72,120).
+function coastPose(){
+ return {lean:0,cloth:-.20,clothSpeed:0,views:[1,0,0,0,0,0],pivot:0,stopTime:0,p:.28,j:0,r:0,w:0,turn:0,front:false,dx:0,dy:0,offsets:[null,null],feet:[null,null],t:0}
+}
+function coastStep(s,dist,rate,dy,slope,dt,dx){
+ const {abs,sign,hypot,min,max,exp,cos,PI}=Math;
+ const mix=(a,b,k)=>a+(b-a)*(1-exp(-dt*k));
+ const target=dy?-sign(dy)*slope:s.turn;
+ const prev=s.turn;
+ if(dy){
+  if(s.front!==(dy>0)){s.offsets=[null,null];s.feet=[null,null];s.front=dy>0;s.pivot=.22;s.pivotSign=Math.sign(target||prev||1)}
+  s.turn=mix(s.turn,target,13)
+ }
+ s.t+=dt;
+ const curve=(Math.atan(s.turn)-Math.atan(prev))/max(.001,dt);
+ s.lean=mix(s.lean,s.pivot>0?0:max(-.095,min(.095,curve*.034))*s.w,10);
+ s.pivot=max(0,s.pivot-dt);
+ const side=abs(s.turn)/hypot(1,s.turn);
+ const oblique=s.pivot>0?s.pivotSign:(side>.47-.12*s.j?sign(s.turn):0);
+ const index=Number(s.front)+(oblique<0?4:oblique>0?2:0);
+ for(let i=0;i<6;i++)s.views[i]=mix(s.views[i],Number(i===index),s.pivot>0?23:19);
+ s.r=mix(s.r,min(1,max(0,(rate-18)/10)),11);
+ s.w=mix(s.w,min(1,rate/10),rate>2?16:21);
+ // La cadence de course se règle sans modifier le déplacement sur la côte.
+ const jogging=rate>=coastPace*(s.j>.1 ? .70 : .75);
+ s.j=mix(s.j,jogging?1:0,jogging?14:22);
+ if(!jogging&&s.j<.005)s.j=0;
+ // La marche conserve son rythme. En course, compenser la nouvelle échelle du dessin.
+ const units=4+s.j;
+ s.dx+=dx*units;s.dy+=dy*units;
+ const length=(14.8+6.6*s.r+1.9*s.j)/(1+.055*s.j);
+ s.p=(s.p+dist/length)%1;
+ const f=s.front?1:-1,ux=s.turn/hypot(1,s.turn),uz=1/hypot(1,s.turn);
+ const support=.546-.217*s.r-.082*s.j;
+ for(let j=0;j<2;j++){
+  const q=(s.p+j*.5)%1,leg=j?1:-1;
+  if(q>=support||s.w<.55){
+   // Au décollage dans un virage, conserver la position acquise et rejoindre la trajectoire.
+   if(s.feet[j]&&s.j>.1&&s.w>.55){
+    const z=length*units*(support*.5-q)-2.1*s.j;
+    s.offsets[j]=[s.feet[j][0]-s.dx-leg*6*uz-ux*z,s.feet[j][1]-s.dy-f*(uz*z-ux*leg*3.6)]
+   }
+   s.feet[j]=null;continue
+  }
+  s.offsets[j]=null;
+  if(!s.feet[j]){
+   const z=length*units*(support*.5-q)-2.1*s.j;
+   s.feet[j]=[s.dx+leg*6*uz+ux*z,s.dy+f*(uz*z-ux*leg*3.6)]
+  }
+ }
+}
+// L'arrêt n'avance jamais la position de jeu au-delà d'un duel.
+function coastFinish(s){
+ if(!s.stopTime)return;
+ const t=minOne(s.stopTime/.52);
+ function minOne(x){return Math.min(1,x)}
+ const smooth=x=>x*x*(3-2*x);
+ const cut=.43;
+ const step=t<cut?s.stopSpan*smooth(t/cut):s.stopSpan+.5*smooth((t-cut)/(1-cut));
+ s.p=(s.stopPhase+step)%1;
+ s.w=t<cut?1-.47*smooth(t/cut):.53*(1-smooth((t-cut)/(1-cut)));
+ s.j=s.stopRun*(1-smooth(minOne(t/.39)));
+ s.r=s.stopRate*(1-smooth(minOne(t/.52)));
+ s.feet=[null,null];s.offsets=[null,null];
+ if(t>=1)s.stopTime=0
+}
+function coastCloth(s,dt){
+ const wave=Math.sin(4*Math.PI*s.p-.5);
+ const aim=-.20+.22*s.w+.29*s.j+.135*wave*s.w-.65*s.lean;
+ for(let left=dt;left>0;left-=.008){
+  const h=Math.min(.008,left);
+  s.clothSpeed+=h*(265*(aim-s.cloth)-23*s.clothSpeed);
+  s.cloth+=h*s.clothSpeed
+ }
+}
+function coastFigure(c,img,s){
+ const {sin,cos,hypot,PI,atan2,sqrt,min,max,abs}=Math, tau=2*PI;
+ const {r,p,w,front,turn}=s,f=front?1:-1;
+ const U=turn/hypot(turn,1),V=1/hypot(turn,1),side=abs(U)>.47-.12*s.j;
+ const jog=s.j, mix=(a,b)=>a+(b-a)*jog;
+ const reach=(14.8+6.6*r+1.9*jog)*(4+jog)/(1+.055*jog),contact=.546-.217*r-.082*jog,span=reach*contact;
+ // Hermite. Vitesse du talon identique de part et d'autre du contact.
+ function arc(t,nodes){
+  for(let i=1;i<nodes.length;i++){
+   const [l,a,da]=nodes[i-1],[h,b,db]=nodes[i];
+   if(t>h)continue;
+   const d=h-l,u=(t-l)/d;
+   return a+(b-a)*u*u*(3-2*u)+d*u*(1-u)*((1-u)*da-u*db)
+  }
+  return nodes.at(-1)[1]
+ }
+ const wave=sin(p*tau),roll=sin((p-.025)*tau);
+ const rise=w*mix((2.1+2.7*r)*(.5-.5*cos(2*tau*(p-.055-.08*r)))-2.5-2*r,
+   -.70-3.65*cos(2*tau*(p-.112))-.24*cos(4*tau*(p-.112)));
+ const hip=62-rise-1.6*w*(1-r),mid=72+V*(1.55-.75*r)*roll*w;
+ const project=(x,y,z)=>[mid+V*x+U*z,y+f*(V*z-U*x)*.52];
+ const ink='#482815';
+ function oval(x,y,a,b,color,stroke=false){
+  c.beginPath();c.ellipse(x,y,a,b,0,0,tau);c.fillStyle=color;c.fill();if(stroke){c.strokeStyle=ink;c.lineWidth=.85;c.stroke()}
+ }
+ function piece(x,y,sw,sh,a,b,width,color,flip=1){
+  const h=hypot(b[1]-a[1],b[0]-a[0]);
+  c.save();c.translate(...a);c.rotate(-atan2(b[0]-a[0],b[1]-a[1]));c.scale(flip,1);
+  c.fillStyle=color;c.beginPath();c.roundRect(-width*.36,-2,width*.72,h+4,width*.32);c.fill();
+  c.drawImage(img,x,y,sw,sh,-width/2,-2.5,width,h+5);c.restore()
+ }
+ c.save();c.lineJoin='round';c.lineCap='round';
+ const flight=p%.5>contact?jog*sin(PI*((p%.5)-contact)/(.5-contact)):0;
+ oval(72,120,15+2*flight,2.4+.55*flight,'rgba(63,31,9,'+(.16-.085*flight)+')');
+ const legs=[],arms=[];
+ for(const a of [-1,1]){
+  const j=a>0?1:0,q=(p+j*.5)%1,u=max(0,(q-contact)/(1-contact));
+  const sinU=sin(PI*u);
+  const release=-span*.5-2.1,land=span*.5-2.1,v=-reach*(1-contact);
+  const ahead=q<contact?span/2-reach*q-2.1*jog:mix(-span/2+span*u-reach/tau*sin(tau*u),
+    arc(u,[[0,release,v],[.17,release-15,0],[.48,-9,109],[.78,land+14,0],[1,land,v]]));
+  const heel=q<contact?arc(q/contact,[[0,0,0],[.52,0,0],[1,5,21]]):
+    arc(u,[[0,5,21*(1-contact)/contact],[.18,14,59],[.39,26,0],[.63,19,-49],[.81,10.5,-45],[1,0,0]]);
+  const lastStep=s.stopTime?max(0,(s.stopTime/.52-.43)/.57):0;
+  const lift=w*mix((3.8+10.2*r)*sinU*sinU*(1+.49*cos(PI*u)),heel)+(j===s.lastFoot?3.6*sin(PI*min(1,lastStep))**2:0);
+  const lock=s.feet[j],lateral=a*(7-w);
+  let gx=lateral*V+U*ahead,gy=f*(V*ahead-U*lateral*.60);
+  if(lock){gx=lock[0]-s.dx;gy=lock[1]-s.dy}
+  if(!lock&&s.offsets[j]&&jog){const k=jog*(1-u)**3;gx+=k*s.offsets[j][0];gy+=k*s.offsets[j][1]}
+  gx=a*8*V*(1-w)+gx*w;gy=-f*U*a*4*(1-w)+gy*w;
+  const drift=jog*sinU*sinU;
+  // Raccourci de perspective pendant le vol, sans déplacer le point de contact.
+  const airBlend=jog*min(1,sinU*4);
+  gy*=1-.50*airBlend;
+  const strideX=U*ahead*airBlend*.23;
+  const ankle=[72+gx+strideX,113+gy*(1-.56*drift)-lift*(1-f*V*.29*jog)],H=project(a*6.6,hip,-a*1.1*w*wave);
+  const toeRoll=jog*(q<contact?heel/5:arc(u,[[0,1,.6],[.32,1.45,0],[.8,-.24,0],[1,0,0]]));
+  ankle[0]+=U*toeRoll*2.7;
+  const z=mix((gx*U+gy*V*f)*1.13,ahead);
+  const down=113-lift-hip;
+  const len=hypot(z,down),bend=sqrt(max(0,mix(26.75,26.3)**2-len**2/4));
+  const kneeZ=z*.5+bend*down/len;
+  const kneeY=hip+down*.5-bend*z/len;
+  const K=[(H[0]+ankle[0])/2+U*(kneeZ-z/2+drift*4)+a*.65,kneeY+(gy+H[1]-hip)/2+f*V*(kneeZ-z*.5)*.49];
+  if(front&&jog&&lift>0){
+   const fold=max(0,K[1]-ankle[1]+6)*jog*min(1,lift/5);
+   K[1]-=fold*.62;
+   ankle[1]+=fold*.38
+  }
+  const draw=()=>{
+   const upper=()=>piece(74,64,15,25,H,K,15,'#774826',a);
+   const lower=()=>piece(75,86,13,28,K,ankle,12.4,'#653817',a);
+   const boot=()=>{
+    c.save();c.translate(...ankle);
+    const dir=abs(U)<.16?a:Math.sign(U);
+    c.scale(dir,1);
+    const pitch=w*(mix(.52*sinU+.27*sin(tau*u)-.14*cos(tau*q),0)+toeRoll*.76)*abs(U);
+    c.rotate(pitch);
+    const toe=abs(U)*6.5;
+    oval(toe*.5,4,5.5+toe*.5,2.4,'#351e15');
+    oval(toe*.5,2,5.4+toe*.5,3.8,'#774122',true);
+    c.drawImage(img,front?203:78,108,front?13:15,12,-5.7,-5,12+toe,11);
+    c.strokeStyle='#482615';c.lineWidth=1.5;c.beginPath();c.moveTo(-4,5);c.quadraticCurveTo(0,6,4+toe,5);c.stroke();
+    if(!front&&lift>1){c.globalAlpha=min(1,(lift-1)*.18)*V;oval(.4,4,4.7,3+min(4,lift*.3),'#512813',true);c.strokeStyle='#996337';c.lineWidth=.8;for(let t of [1,4,7]){c.beginPath();c.moveTo(-3,t);c.lineTo(3,t);c.stroke()}}
+    c.restore()
+   };
+   if(front){lower();upper();boot()}else{upper();lower();boot()}
+   
+  };
+  if(lift<4)oval(72+gx,120+gy,6.5,1.35,'rgba(61,29,6,'+(.35*(1-lift/4))+')');
+  legs.push({draw,depth:f*(V*z*.42-U*a*15)});
+  const swing=-cos(tau*(q-.035+.143*jog))*w;
+  const theta=mix(-.13,-.27)*w+mix(r*.16+.38,.86)*swing;
+  const fore=theta+.15+w*mix(.26+.89*r,1.49+.12*swing);
+  const az=3*w*U*U+(2.1+1.6*jog)*swing+5.65*jog;
+  const shoulderDrop=jog*(2.5+V*1.6);
+  const shoulder=project(a*12.3,hip-29.5+shoulderDrop+.45*swing,az);
+  const elbow=project(a*15.3,hip-29.5+shoulderDrop+16*cos(theta),az+16*sin(theta));
+  const hand=project(a*(16.6-2.6*r*w*(1+swing)),hip-29.5+shoulderDrop+16*cos(theta)+14*cos(fore),az+16*sin(theta)+14*sin(fore));
+  
+  if(jog){
+   const damp=.38*jog*V;
+   elbow[1]-=damp*f*(az+16*sin(theta))*.52;
+   hand[1]-=damp*f*(az+16*sin(theta)+14*sin(fore))*.52;
+   if(front)hand[0]-=a*jog*V*max(0,swing)*4
+  }
+  arms.push({near:side?-a*f*U>0:front,paint(){
+   function sleeve(a,b,w,colors,cuff){
+    c.save();c.translate(...a);c.rotate(-atan2(b[0]-a[0],b[1]-a[1]));
+    const h=max(3,hypot(b[1]-a[1],b[0]-a[0])),grad=c.createLinearGradient(-w,0,w,0);
+    colors.forEach((v,i)=>grad.addColorStop(i/(colors.length-1),v));
+    c.beginPath();c.roundRect(-w,-3.6,w*2,h+5,w*.8);c.fillStyle=grad;c.fill();c.strokeStyle=ink;c.lineWidth=.9;c.stroke();
+    if(cuff){c.beginPath();c.roundRect(-w-.2,h-4,2*w+.4,4.7,1.3);c.fillStyle='#edcd97';c.fill();c.stroke();c.strokeStyle='#ad7743';c.beginPath();c.moveTo(-w,h-1);c.lineTo(w-1,h-2);c.stroke()}
+    c.restore()
+   }
+   sleeve(shoulder,elbow,4.7,['#443113','#837138','#a99952','#574829'],true);
+   sleeve(elbow,hand,3.35,['#895130','#f1c38c','#ad7445'],false);
+   oval(hand[0],hand[1],4,5,'#69371c',true);oval(hand[0]-1.15,hand[1]-1,1.8,2.1,'#a46b36');
+   c.drawImage(img,212,57,9,12,hand[0]-4,hand[1]-5,8,10);
+  }})
+ }
+ for(const arm of arms)if(!arm.near)arm.paint();
+ oval(mid,hip+1,13,7,'#714529',true);
+ legs.sort((a,b)=>a.depth-b.depth).forEach(l=>l.draw());
+ c.save();c.translate(mid,hip);c.rotate(U*mix(.055+.16*r,.365)*w-.026*wave*w+s.lean);
+ const peak=max(...s.views),facing=s.views.indexOf(peak);
+ const layers=s.views.map((alpha,k)=>({alpha,k})).filter(v=>v.alpha>.004).sort((a,b)=>a.alpha-b.alpha);
+ const fold=1-Math.abs(1-2*(s.views[4]+s.views[5]));
+ for(const {alpha,k} of layers){
+ c.save();c.globalAlpha=k===facing?1:alpha*.50;
+ if(k>=4)c.scale(-1,1);
+ const id=k>=4?k-2:k;
+ c.scale(1-.24*(1-peak),1-jog*V*(.085));c.translate(-72,-62);
+ c.save();c.beginPath();c.moveTo(23,0);c.lineTo(100,0);c.lineTo(100,32);c.lineTo(85,33);c.lineTo(83,65);c.lineTo(61,65);c.lineTo(60,40);c.lineTo(53-2*jog,42);c.lineTo(49-9*jog,66-10*jog);c.lineTo(12,69-9*jog);c.closePath();c.clip();
+ c.save();c.beginPath();c.rect(53,0,75,70);c.clip();c.drawImage(img,id*128,0,128,70,0,0,128,70);c.restore();
+ if(k===facing){
+ c.save();c.beginPath();c.rect(0,0,53.35,70);c.clip();
+ c.translate(53,39);c.scale(1-.94*fold,1);c.rotate(s.cloth);c.translate(-53,-39);
+ c.drawImage(img,id*128,0,128,70,0,0,128,70);c.restore();}
+ c.restore();
+ c.restore()
+ }
+ c.restore();
+ for(const arm of arms)if(arm.near)arm.paint();
+ c.restore()
+}
+
 function coastAnimator(hero){
  if(SV.avatar==="f")return null;
- const sprite=document.createElement("span"),sheet=new Image();
+ const sprite=document.createElement("canvas"),sheet=new Image(),s=coastPose();
+ sprite.width=sprite.height=160;
+ const c=sprite.getContext("2d");
+ if(!c)return null;
  sprite.className="coastBoy";sprite.setAttribute("aria-hidden","true");
- let ready=false,gait="idle",phase=0;
+ let ready=false,gait="idle";
  function paint(){
   const show=ready&&!DVOFF;
   hero.style.opacity=show?"0":"";
   sprite.hidden=!show;
   sprite.style.left=hero.style.left;sprite.style.top=hero.style.top;
   sprite.dataset.gait=gait;
-  const frame=gait==="idle"?0:(gait==="run"?12:4)+Math.floor(phase*8);
-  sprite.style.backgroundPosition=(frame%4*100/3)+"% "+Math.floor(frame/4)*25+"%"
+  sprite.dataset.view=s.front?"front":"back";
+  if(!show)return;
+  c.setTransform(1,0,0,1,16,16);c.clearRect(-16,-16,160,160);
+  coastFigure(c,sheet,s)
  }
  sheet.onload=()=>{
-  if(!hero.isConnected||sheet.naturalWidth!==960||sheet.naturalHeight!==1200)return;
-  sprite.style.backgroundImage='url("'+sheet.src+'")';
+  if(!hero.isConnected||sheet.naturalWidth!==512||sheet.naturalHeight!==128)return;
   ready=true;hero.after(sprite);paint()
  };
- sheet.src="art/pas-port.webp";
- return (distance,rate)=>{
-  gait=coastGait(rate,gait);
-  phase=gait==="idle"?0:(phase+distance/(gait==="run"?34:23))%1;
-  paint()
+ sheet.src="art/foulee.webp";
+ return (distance,rate,dy=0,slope=0,dt=0,dx=0,release=false)=>{
+  if(!dt||DVOFF||!release)s.stopTime=0;
+  if(release&&dt&&!DVOFF&&!s.stopTime&&s.j>.55){
+   s.stopTime=.0001;s.stopPhase=s.p;s.stopRun=s.j;s.stopRate=s.r;
+   s.stopSpan=.5-s.p%.5;if(s.stopSpan<.12)s.stopSpan+=.5;
+   s.lastFoot=Math.round(2*(s.stopPhase+s.stopSpan))%2
+  }
+  coastStep(s,distance,rate,dy,slope,dt||.016,dx);
+  if(s.stopTime){s.stopTime+=dt;coastFinish(s)}
+  else if(!rate&&!distance){s.w=0;s.r=0;s.j=0;s.feet=[null,null]}
+  coastCloth(s,dt||.016);
+  gait=s.stopTime?"walk":coastGait(rate,gait);
+  paint();
+  return !DVOFF&&release&&(s.stopTime>0||Math.abs(s.cloth+.20)>.002||Math.abs(s.clothSpeed)>.04||Math.abs(s.lean)>.001||s.pivot>0||Math.max(...s.views)<.995)
  }
 }
 function mountCoast(panel,pin){
@@ -3066,15 +3300,27 @@ function mountCoast(panel,pin){
  const blocked=()=>!panel.isConnected||!panel.clientHeight||document.hidden||!!document.querySelector("dialog[open]")||!!root.querySelector(".abub")||$("ov")?.style.display==="flex";
  const clip=(v,a,b)=>Math.max(a,Math.min(b,v));
  const animateBoy=coastAnimator(hero);
- function draw(moving=false,distance=0,rate=0){
+ const paper=road.parentNode;
+ let base=0,unit=0,camera=null;
+ function measure(){
+  if(!paper)return;
+  paper.style.transform="none";panel.scrollTop=0;
+  const rect=road.getBoundingClientRect();
+  base=rect.top-panel.getBoundingClientRect().top;
+  unit=rect.height/1024;camera=null
+ }
+ let settling=false;
+ function draw(moving=false,distance=0,rate=0,dy=0,dt=0,release=false){
   const [x]=coastPoint(y),bounce=moving&&!DVOFF?Math.abs(Math.sin(stride))*2:0;
   hero.style.left=x/5.12+"%";
   hero.style.top=(approachRoutes.eau.top+y/15.36)+"%";
   hero.style.transform="translate(-50%,-100%) translateY(-"+bounce+"px) scaleX("+face+")";
-  if(animateBoy)animateBoy(distance,rate);
-  const height=panel.clientHeight,foot=road.getBoundingClientRect().top-panel.getBoundingClientRect().top+y*road.offsetHeight/1024;
-  const anchor=height*.61;
-  panel.scrollTop+=foot-anchor;
+  if(animateBoy)settling=animateBoy(distance,rate,dy,(coastPoint(y-7)[0]-coastPoint(y+7)[0])/14,dt,x-coastPoint(y-dy)[0],release);
+  if(!paper||!unit)return;
+  const height=panel.clientHeight;
+  const aim=clip(base+y*unit-height*.61,0,Math.max(0,base+1024*unit+Math.min(height*.33,165)-height));
+  camera=camera===null||DVOFF?aim:camera+(aim-camera)*(1-Math.exp(-dt*14));
+  paper.style.transform="translate3d(0,"+(-camera)+"px,0)";
  }
  function resetCoastGesture(){pointer=null;axis=0}
  function stop(){
@@ -3099,18 +3345,18 @@ function mountCoast(panel,pin){
    coastMemory={key,y}
   }
   const traveled=Math.hypot(y-before,coastPoint(y)[0]-coastPoint(before)[0]);
-  draw(speed!==0,traveled,speed&&dt>0?traveled/dt:0);
+  draw(speed!==0,traveled,speed&&dt>0?traveled/dt:0,y-before,dt,!demand);
   if(y===end&&(before>end||demand>0)){
    stop();
    if(!root.querySelector('[data-a="resume"]'))pin.click();
    return
   }
-  if(y===start&&speed<0)speed=0;
-  if(speed||target!==null||(axis&&!(y===start&&axis<0)))raf=requestAnimationFrame(tick);
+  if(y===start&&speed<0){speed=0;draw()}
+  if(settling||speed||target!==null||(axis&&!(y===start&&axis<0)))raf=requestAnimationFrame(tick);
   else last=0
  }
  function run(){hint.remove();coastHint=false;if(!raf)raf=requestAnimationFrame(tick)}
- panel.coastFocus=stop;
+ panel.coastFocus=()=>{measure();stop()};
  panel.coastWalk=()=>{if(blocked())return;stop();if(y<=end)return pin.click();target=end;run()};
  panel.addEventListener("pointerdown",e=>{
   if(blocked()||pointer||!e.isPrimary||e.button!==0||e.target.closest("button,[data-a]"))return;
@@ -3137,7 +3383,7 @@ function mountCoast(panel,pin){
  for(const type of ["pointercancel","lostpointercapture"])panel.addEventListener(type,e=>{if(pointer?.id===e.pointerId)stop()});
  const events=new AbortController(),opts={signal:events.signal};
  window.addEventListener("blur",stop,opts);
- window.addEventListener("resize",stop,opts);
+ window.addEventListener("resize",panel.coastFocus,opts);
  document.addEventListener("visibilitychange",stop,opts);
  window.addEventListener("keydown",e=>{
   if(!["ArrowUp","ArrowDown"].includes(e.key)||blocked()||pointer||e.altKey||e.ctrlKey||e.metaKey||e.target.closest("input,textarea,select,[contenteditable]"))return;
@@ -3148,7 +3394,7 @@ function mountCoast(panel,pin){
   if(!panel.isConnected){events.abort();observer.disconnect();cancelAnimationFrame(raf)}
  });
  observer.observe(document.body,{childList:true,subtree:true});
- draw()
+ measure();draw()
 }
 function focus209(smooth=false){
  const panel=$("scroll209"),pin=$("goal209");
