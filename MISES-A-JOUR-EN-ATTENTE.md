@@ -2,6 +2,12 @@
 
 - [ ] Quêtes — récompense au retour de la denrée, à décider avec Pierre.
 
+## Alpha 0.5.45 · Build 310
+
+- [x] Deck de fusion — il apparaît dans « Mes decks » et « Modèles » au lancement du premier duel du troisième village, sans message.
+- [x] Premier duel de fusion — une seule énergie et aucun Prospecteur au départ. Au tour 2, le Prospecteur, puis l’autre énergie sont obligatoires. La fusion s’anime après la réplique du Prospecteur, puis une bulle explique le terrain.
+- [x] Villages de fusion — texte d’accueil réduit à « Bienvenue au village… » et bouton « Entrer dans le village ».
+
 ## Alpha 0.5.44 · Build 309
 
 - [x] Cartes Air — fond « Nuage », blanc avec une ombre gris-bleu, pour les sorts et l’Énergie air. Ombre des textes renforcée sur l’Énergie air.

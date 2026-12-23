@@ -1462,7 +1462,7 @@ html.duel256 body::before{background:#693b20 var(--avva-paper) center/100% 100% 
   <div id="actions204">
    <button id="play204">Jouer</button>
    <button id="account204">Retrouver ma progression</button>
-   <small id="gameVersion">Alpha 0.5.44 · Build 309</small>
+   <small id="gameVersion">Alpha 0.5.45 · Build 310</small>
   </div>
  </div>
 </dialog>
@@ -3734,16 +3734,16 @@ function glacierMap(s,path,heading,words,controls,paused){
  "<div class='avvaDock'>"+avvaGPS(SV.ord.at(-1))+"<div class='scrollBar209'><button data-a='"+action+"'><i>❄</i><span>"+heading+"<br>"+label+"</span></button><button data-a='locate209' aria-label='Recentrer la carte'>⌖</button></div></div>"+info+"</div>"
 }
 function fusionMap(){
- const s=fusionState(),pair=s.pair,t=CB[pair],land=DL[pair][0],path=fusionPath(),finished=s.step===path.length;
+ const s=fusionState(),pair=s.pair,t=CB[pair],path=fusionPath(),finished=s.step===path.length;
  const btn=(v,label,attr="")=>"<button data-a='region"+v+"' "+attr+">"+label+"</button>";
  const village="Village "+fusionTitle();
  const heading=finished?"Où souhaites-tu aller ?":!s.visited?village:path[s.step].name;
- const words=!s.visited?"Bienvenue au village. Réunis les énergies "+SV.ord.map(e=>EL[e][0]).join(" et ")+" pour former un terrain, le "+land+". Utilise ses deux énergies pour invoquer ton "+moName("pes",fusionType())+" à partir du Petit esprit neutre."+(pair==="air+eau"?" Ici, tu apprendras Gel profond.":""):
+ const words=!s.visited?"Bienvenue au village "+fusionTitle()+".":
  finished?"Le Dragon est vaincu. Un nouvel élément t’attend. Tu peux aussi retrouver l’un des villages que tu connais déjà.":
  (path[s.step].boss?"Boss · ":"")+"Duel "+(s.step+1)+" sur 9 · "+path[s.step].hp+" PV";
  const paused=G&&!G.over&&G.map?.region===pair;
  const controls=finished?btn("Next","Découvrir un nouvel élément")+SV.ord.map(e=>btn("Back","Retourner à "+VIL[e]+(SV.ex[e]<19?" · Chapitre 3":""),"data-e='"+e+"'")).join(""):
- !s.visited?btn("Visit",pair==="air+eau"?"Apprendre Gel profond":"Entrer dans le village"):btn("Fight",paused?"Reprendre le duel":"Commencer le duel");
+ !s.visited?btn("Visit","Entrer dans le village"):btn("Fight",paused?"Reprendre le duel":"Commencer le duel");
  if(pair==="air+eau")return glacierMap(s,path,heading,words,controls,paused);
  const rows=[village,...path.map(p=>p.name)].map((name,i)=>{
   const cleared=i===0?s.visited:i<=s.step,here=!cleared&&i===(s.visited?s.step+1:0);
