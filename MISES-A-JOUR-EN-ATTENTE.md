@@ -2,6 +2,12 @@
 
 - [ ] Quêtes — récompense au retour de la denrée, à décider avec Pierre.
 
+## Alpha 0.5.30 · Build 295
+
+- [x] Dos MIR — logo bronze aux trois barres, cadre brun foncé plat sans double bordure dans la collection, en duel et à l’obtention. Dos de fusion inchangés.
+- [x] Full Art en combat — 27 créatures à effet court. L’effet actif remplace le type entre l’attaque et les PV sur les deux côtés du plateau et en vue agrandie. 23 nouveaux portraits et 4 portraits existants.
+- [x] Mur de feu — illustration de Braiseval.
+
 ## Alpha 0.5.29 · Build 294
 
 - [x] Dos de cartes — contour marron au dos MIR en combat et sur l’écran de récompense, comme dans la Bibliothèque. Les dos de fusion gardent leur liseré en dégradé, sans contour blanc ni coins noirs. Le devant des cartes ne change pas.
