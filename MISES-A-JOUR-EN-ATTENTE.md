@@ -3,6 +3,10 @@
 - [ ] Port-Écume — phare du port : rapporter l’ancre débloque une barque vers le phare du littoral, à décider avec Pierre.
 - [ ] Quêtes — récompense au retour de la denrée, à décider avec Pierre.
 
+## Alpha 0.5.56 · Build 321
+
+- [x] Plateau — le dos du deck adverse est tourné vers l’adversaire, tête en bas pour le joueur. Le compteur reste à l’endroit.
+
 ## Alpha 0.5.55 · Build 320
 
 - [x] Combat — les messages et le journal restent devant les terrains adverses pendant les attaques et les sorts.
