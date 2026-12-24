@@ -1204,7 +1204,7 @@ html:not(.dvoff) #eh.hit .face210{animation:recoil210 .48s ease-out}
  #avvaScroll h2{font-size:18px}
  #avvaScroll button{padding:4px 7px}
 }
-#adv.glaceMap .paper209{height:calc(var(--w)*2);margin:auto auto calc(74px + env(safe-area-inset-bottom,0px));background:url(art/glace-village.webp) center/100% 100% no-repeat}
+#adv.glaceMap .paper209{margin:auto auto calc(74px + env(safe-area-inset-bottom,0px));background:url(art/clairgivre-b16.webp) center/100% 100% no-repeat}
 .glaceMap .paper209:after{display:none}
 .glaceMap .nav209 strong{padding:9px 12px;color:#422818;background:#ffedc8;border:2px solid #9a6a39;border-radius:20px}
 .glaceMap .won209{width:30px;height:30px;font-size:17px;display:grid;place-items:center;pointer-events:none}
@@ -3708,9 +3708,10 @@ function focus209(smooth=false){
  const y=pin.parentNode.offsetTop+pin.offsetTop-panel.clientHeight*(pin.dataset.a==="mvil" ? (panel.parentNode.classList.contains("air") ? .39 : .43) : pin.dataset.a==="mvil2" ? .31 : .38);
  if(smooth&&!DVOFF)panel.scrollTo({top:y,behavior:"smooth"});else panel.scrollTop=y
 }
-const iceStopsGPS=[[54,77],[62,66],[21,58],[76,49],[35,43],[17,38],[58,33],[82,30],[31,22],[59,13]];
+// Clairgivre B16 (724 × 2172) : village puis neuf duels, en % de la carte.
+const iceStopsGPS=[[52,82],[43,68],[50,54],[87,43],[44,37],[12,34.5],[78,29],[56,25.5],[19,22.5],[50,13]];
 function fusionGPS(s){
- const points=s.pair==="air+eau"?[[44,87],...iceStopsGPS].map(([x,y])=>[x*5,y*10]):Array.from({length:11},(_,i)=>[i%2?70:0,-i*90]);
+ const points=s.pair==="air+eau"?[[55,90],...iceStopsGPS].map(([x,y])=>[x*5,y*15]):Array.from({length:11},(_,i)=>[i%2?70:0,-i*90]);
  return {points,at:s.visited?Math.min(10,s.step+1):0}
 }
 function avvaGPS(e){
@@ -3930,7 +3931,7 @@ function fusionSwap(incoming){
 }
 function glacierMap(s,path,heading,words,controls,paused){
  const stops=iceStopsGPS;
- const walk=[[44,87],[56,73],[50,54],[52,53],[60,45],[28,42],[33,35],[74,33],[55,26],[77,16]];
+ const walk=[[55,90],[52,73],[59,60],[70,46],[67,37],[27,37],[59,31],[72,27.5],[33,25],[42,18.5]];
  const end=s.step===path.length,n=!s.visited?0:end?9:s.step+1;
  const pos=([x,y])=>"left:"+x+"%;top:"+y+"%";
  const action=!s.visited||end?"regionIceInfo":"regionFight";
@@ -3942,15 +3943,15 @@ function glacierMap(s,path,heading,words,controls,paused){
  setTimeout(()=>focus209(),0);
  return "<div id='adv' class='atlas209 glaceMap' style='--tone:#71c5df'><div id='scroll209'><div class='paper209'>"+pins+
  "<img class='hero209' src='"+walker212()+"' alt='' style='"+pos(walk[n])+"'><button id='goal209' data-a='"+action+"' aria-label='"+esc(heading)+"' style='"+pos(stops[n])+"'>"+symbol+"</button></div></div>"+
- "<div class='nav209'><div><strong>Glace · "+s.step+"/9</strong></div><div class='tools209'>"+tools+"</div></div>"+
+ "<div class='nav209'><div><strong>Clairgivre · "+s.step+"/9</strong></div><div class='tools209'>"+tools+"</div></div>"+
  "<div class='avvaDock'>"+avvaGPS(SV.ord.at(-1))+"<div class='scrollBar209'><button data-a='"+action+"'><i>❄</i><span>"+heading+"<br>"+label+"</span></button><button data-a='locate209' aria-label='Recentrer la carte'>⌖</button></div></div>"+info+"</div>"
 }
 function fusionMap(){
  const s=fusionState(),pair=s.pair,t=CB[pair],path=fusionPath(),finished=s.step===path.length;
  const btn=(v,label,attr="")=>"<button data-a='region"+v+"' "+attr+">"+label+"</button>";
- const village="Village "+fusionTitle();
+ const village=pair==="air+eau"?"Clairgivre":"Village "+fusionTitle();
  const heading=finished?"Où souhaites-tu aller ?":!s.visited?village:path[s.step].name;
- const words=!s.visited?"Bienvenue au village "+fusionTitle()+".":
+ const words=!s.visited?(pair==="air+eau"?"Bienvenue à Clairgivre, le village de la Glace.":"Bienvenue au village "+fusionTitle()+"."):
  finished?"Le Dragon est vaincu. Un nouvel élément t’attend. Tu peux aussi retrouver l’un des villages que tu connais déjà.":
  (path[s.step].boss?"Boss · ":"")+"Duel "+(s.step+1)+" sur 9 · "+path[s.step].hp+" PV";
  const paused=G&&!G.over&&G.map?.region===pair;
@@ -4391,13 +4392,13 @@ function lzTap(e){lzSync();let S=H.sel.slice();if(e=="neu")S=[];else if(S.includ
 function lzFx(){const z=document.getElementById("lz");if(!z)return;const W=z.clientWidth,f=z.querySelector(".lzf"),k=H.fam,t=lzTy(k),col=t&&DBM[k]||"#a46ad6";const M=lzM(H.sel),rr=W*.14,sv=z.querySelector('svg');if(sv)H.sel.forEach(e=>{const p=LZP[e],L=Math.hypot(M[0]-p[0],M[1]-p[1]),ns='http://www.w3.org/2000/svg';[[LZC[e],10,.45],["#fff",4,1]].forEach(([c,w,o])=>{const l=document.createElementNS(ns,'line');l.setAttribute('x1',p[0]);l.setAttribute('y1',p[1]);l.setAttribute('x2',M[0]);l.setAttribute('y2',M[1]);l.setAttribute('stroke',c);l.setAttribute('stroke-width',w);l.setAttribute('stroke-linecap','round');l.setAttribute('opacity',o);l.setAttribute('stroke-dasharray','16 '+(L+30));sv.appendChild(l);l.animate([{strokeDashoffset:16},{strokeDashoffset:-L}],{duration:650,easing:'ease-in',fill:'forwards'}).onfinish=()=>l.remove()})});const SS=H.sel.slice();setTimeout(()=>SS.forEach((e,k)=>{const d=document.createElement("div");d.className="lzp lzo";d.style.background=LZC[e];d.style.left=M[0]+"%";d.style.top=M[1]+"%";z.appendChild(d);d.animate(Array.from({length:13},(_,j)=>{const a=k*Math.PI+j*.75,r=rr*(1-j/12);return{transform:"translate("+Math.cos(a)*r+"px,"+Math.sin(a)*r+"px)",background:j>9?col:LZC[e]}}),{duration:800,easing:"ease-in",fill:"forwards"}).onfinish=()=>d.remove()}),560);setTimeout(()=>{const r=document.createElement("div");r.className="lzr";r.style.borderColor=col;r.style.left=M[0]+"%";r.style.top=M[1]+"%";z.appendChild(r);setTimeout(()=>r.remove(),700)},1340);if(f)f.animate([{opacity:0,transform:"translate(-50%,-50%) scale(.2)"},{opacity:0,transform:"translate(-50%,-50%) scale(.2)",offset:.6},{opacity:1,transform:"translate(-50%,-50%) scale(1.4)",offset:.8},{opacity:1,transform:"translate(-50%,-50%) scale(1)"}],{duration:1250,delay:560,fill:"backwards",easing:"ease-out"})}
 // Parchemin du narrateur. Même tracé que l'aventure, sans actions de combat.
 function avvaOverview(){
- const art={eau:"port-ecume-v47",air:"brisevent-carriere",terre:"rochemine-c14b",feu:"braiseval-v89","air+eau":"glace-village"};
+ const art={eau:"port-ecume-v47",air:"brisevent-carriere",terre:"rochemine-c14b",feu:"braiseval-v89","air+eau":"clairgivre-b16"};
  const ink={eau:"#154f94",air:"#098986",terre:"#764017",feu:"#b33318"};
  const list=SV.ord.slice(),fusion=fusionActive();
  if(fusion)list.push(fusionPair());
  const active=fusion?fusionPair():list.includes(H.me)?H.me:list.at(-1);
  const coast=e=>e==="eau"&&list.indexOf(e)>0&&(SV.ex[e]||0)<4;
- const name=e=>coast(e)?"Littoral de Port-Écume":VIL[e]||CB[e][0];
+ const name=e=>e==="air+eau"?"Clairgivre":coast(e)?"Littoral de Port-Écume":VIL[e]||CB[e][0];
  const positions=[[],[[195,352]],[[108,555],[284,164]],[[105,647],[199,368],[288,102]],[[105,647],[286,465],[106,283],[286,101]]][list.length];
  const current=positions[list.indexOf(active)];
  let svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 740" role="img" aria-label="Parcours : ${list.map(name).join(' → ')}. Région actuelle : ${name(active)}" text-anchor="middle" font-family="Georgia,serif" fill="#49250f">
@@ -4423,7 +4424,7 @@ function avvaOverview(){
   svg+=`<g transform="translate(${x} ${y})">`;
   // Cadrage du littoral sur le vieux phare, le pont et le moulin.
   if(coast(e))svg+='<g mask="url(#avvaVignette)"><image href="art/approche-port-ecume.webp" x="-130" y="-324" width="260" height="520"/></g>';
-  else if(art[e])svg+=`<g mask="url(#avvaVignette)"><image href="art/${art[e]}.webp" x="-135" y="${ice?-389:e==="air"?-531:e==="eau"?-641:-603}" width="270" height="${ice?540:810}"/></g>`;
+  else if(art[e])svg+=`<g mask="url(#avvaVignette)"><image href="art/${art[e]}.webp" x="-135" y="${ice?-655:e==="air"?-531:e==="eau"?-641:-603}" width="270" height="810"/></g>`;
   else svg+=`<circle r="55" fill="#fff0d2" stroke="${CB[e][2]}" stroke-width="4"/><text y="17" font-size="46">${CB[e][1]}</text>`;
   svg+=`<g transform="translate(0 60)"><path d="M-75 -10H-94L-87 4 -94 19H94L87 4 94 -10H75" fill="#dca665" stroke="#75441e" stroke-width="2"/><rect x="-78" y="-21" width="156" height="38" rx="6" fill="url(#avvaRibbon)" stroke="#75441e" stroke-width="2"/>${coast(e)?'<text font-size="14" y="-6">Littoral de</text><text font-weight="bold" font-size="19" y="12">Port-Écume</text>':`<text font-weight="bold" font-size="24" y="6">${name(e)}</text>`}</g>`;
   if(VIL[e]&&questNext(e))svg+='<g transform="translate(-59 -20)"><circle r="17" fill="#ffd46a" stroke="#643614" stroke-width="3"/><text y="10" font-size="29" font-weight="bold">!</text></g>';
