@@ -120,7 +120,7 @@ Quand tu as ajouté des images, dis-le à Claude : il mettra à jour `list.json`
 | Colosse de neige | `colosse-de-neige.png` |
 | Tempête de neige | `tempete-de-neige.png` |
 | Dragon de neige | `dragon-de-neige.png` |
-| Gel profond | `gel-profond.png` |
+| Gel | `gel.png` |
 | Glacier | `glacier.png` |
 
 ## Fusion brume / vapeur (Eau + Feu)
