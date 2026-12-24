@@ -33,9 +33,11 @@ MutationObserver=class{observe(){}disconnect(){}};
 document.createElement=()=>({dataset:{},getContext:()=>null,setAttribute:noop,style:{setProperty(k,v){this[k]=v}},firstElementChild:{style:{}},remove:noop});
 function frames(n){for(let i=0;i<n;i++){now+=16;const tasks=[...queue.values()];queue.clear();tasks.forEach(f=>f(now))}}
 // Une carte simulée, à partir de la vraie page de l'étape.
-function rig(d,w=390,h=844,order=["feu","eau"],state={},el="eau"){
+function rig(d,w=390,h=844,order=["feu","eau"],state={},el="eau",ice=null){
  SV.ord=order;SV.cr=state.cr??1;SV.pr=state.pr??1;SV.ex={feu:19,eau:19,terre:19,air:19};SV.ex[el]=d;
- const out=atlas209(el,d,""),data=k=>out.match(new RegExp("data-"+k+"='(.*?)'"))?.[1];
+ if(ice)SV.adk={region:{pair:"air+eau",...ice}};
+ const out=ice?fusionMap():atlas209(el,d,""),data=k=>out.match(new RegExp("data-"+k+"='(.*?)'"))?.[1];
+ const tall=lands[data("land")].tall||1536;
  const hero={isConnected:true,style:{},after:s=>hero.visual=s},listeners={},root={querySelector:()=>null,append:noop};
  const port=data("coast")==="port",above=out.includes("past262"),paper={style:{}},past=above?{style:{}}:null;
  const road={parentNode:paper,getBoundingClientRect:()=>({top:100+(port?0:lands[el].top*w/512)-panel.scrollTop+(parseFloat(paper.style.transform?.split(",")[1])||0),left:0,width:w})};
@@ -44,8 +46,8 @@ function rig(d,w=390,h=844,order=["feu","eau"],state={},el="eau"){
  const action=out.match(/<button id='goal209' data-a='(.*?)'/)[1];
  mountCoast(panel,{dataset:{a:action},click:()=>count++});
  const event=(type,y,x=55)=>listeners[type]({clientX:x,clientY:y,isPrimary:true,button:0,pointerId:1,target:{closest:()=>false}});
- const route=coastRoute(el,order.indexOf(el)>0,above),px=k=>panel.dataset[k].split(",").map((v,i)=>v*(i?15.36:5.12));
- const at=()=>[parseFloat(hero.style.left)*5.12,parseFloat(hero.style.top.replace("calc(",""))*15.36];
+ const route=coastRoute(ice?data("land"):el,order.indexOf(el)>0,above),px=k=>panel.dataset[k].split(",").map((v,i)=>v*(i?tall/100:5.12));
+ const at=()=>[parseFloat(hero.style.left)*5.12,parseFloat(hero.style.top.replace("calc(",""))*tall/100];
  return {panel,event,hero,road,route,action,at,hits:()=>count,s:()=>coastNear(route,...at()).s,goal:coastPlace(route,...px("goal")),end:coastPlace(route,...px("goal")).s}
 }
 const nearly=(a,b,gap=3)=>assert(Math.abs(a-b)<gap,a+" / "+b);
@@ -72,9 +74,29 @@ for(const el of ["eau","feu","air","terre"])for(const order of [[el,el==="feu"?"
  }
 }
 for(const el of ["eau","feu","air","terre"])for(const cr of [0,1]){coastMemory=null;const a=rig(0,390,844,[el],{cr,pr:0},el);swipe(a,0,-70,1400);assert.equal(a.hits(),1);const p=coastAt(a.goal.lane,a.end);assert(Math.hypot(a.at()[0]-p.x,a.at()[1]-p.y)<4,el+" "+cr)}
+// Clairgivre : le village, puis les neuf duels. Arriver ouvre la fiche, sans lancer le duel.
+{
+ let last=0;
+ for(let k=0;k<11;k++){
+  coastMemory=null;const a=rig(0,390,844,["air","eau"],{},"air+eau",{visited:k>0,step:Math.max(0,k-1),passStop:4});
+  assert(Math.abs(a.s()-last)<4,"Clairgivre "+k+" départ "+a.s()+" / "+last);assert.equal(a.action,"regionIceInfo");
+  swipe(a,0,-70,2600);assert.equal(a.hits(),1,"Clairgivre "+k);nearly(a.s(),a.end);assert.equal(queue.size,0);last=a.end
+ }
+ SV.adk=null
+}
+{
+ let last=0;
+ for(let k=0;k<4;k++){
+  coastMemory=null;const a=rig(0,390,844,["air","eau"],{},"air+eau",{step:0,passStop:k});
+  assert(Math.abs(a.s()-last)<4,"Col "+k+" départ "+a.s()+" / "+last);assert.equal(a.action,"regionPass");
+  swipe(a,0,-70,2600);assert.equal(a.hits(),1,"Col "+k);nearly(a.s(),a.end);assert.equal(queue.size,0);last=a.end
+ }
+ SV.adk=null
+}
+console.log("OK · Col de Clairgivre en quatre étapes, puis le village et les neuf duels.");
 console.log("OK · Les quatre pays, du village au dragon, première région ou non, chaque étape reprend où finit la précédente.");
 // Le sentier monte toujours, pour que le voyageur ne se retourne jamais en avançant.
-for(const route of [...["eau","feu","air","terre"].flatMap(k=>[coastRoute(k,false,false),coastRoute(k,true,true)])])route.nodes.forEach((n,i)=>assert(!i||n.y<=route.nodes[i-1].y&&n.s>route.nodes[i-1].s,i));
+for(const route of [coastRoute("air+eau",false,false),coastRoute("col",false,false),...["eau","feu","air","terre"].flatMap(k=>[coastRoute(k,false,false),coastRoute(k,true,true)])])route.nodes.forEach((n,i)=>assert(!i||n.y<=route.nodes[i-1].y&&n.s>route.nodes[i-1].s,i));
 {
  coastMemory=null;const a=rig(5,390,844,["eau"]),from=a.s();
  swipe(a,70,0,120);const east=a.s();assert(east>from+20,"vers la droite");a.event("pointerup",300,270);frames(60);

@@ -3,6 +3,10 @@
 - [ ] Port-Écume — phare du port : rapporter l’ancre débloque une barque vers le phare du littoral, à décider avec Pierre.
 - [ ] Quêtes — récompense au retour de la denrée, à décider avec Pierre.
 
+## Alpha 0.6.1 · Build 327
+
+- [x] Col de Clairgivre et Clairgivre — le voyageur se déplace au doigt sur les deux cartes. Arriver à un duel ouvre sa fiche, sans le lancer.
+
 ## Alpha 0.6.0 · Build 326
 
 - [x] Déplacements — joystick à Brisevent, Braiseval et Rochemine, de l’approche au chapitre 3. Chemins de traverse vers le moulin et la mine.
