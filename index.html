@@ -108,7 +108,7 @@ button:disabled{opacity:.4}
 #hand.big .c .bx{font-size:8px}
 #eb{margin-top:auto}
 #mid{display:flex;gap:6px;align-items:center;min-height:62px}
-#mid #msg{flex:1;min-height:34px}
+
 #side{display:flex;flex-direction:column;gap:4px;width:118px;flex:none}
 #side button{padding:8px 6px;font-size:13px}
 #side .phl{text-align:center;color:var(--mu);font-size:11px}
@@ -1446,6 +1446,8 @@ html:not(.dvoff) #eh.hit .face210{animation:recoil210 .48s ease-out}
 :root{--avva-paper:url("art/plateau-avva.webp")}
 html.duel256 body::before{background:#693b20 var(--avva-paper) center/100% 100% no-repeat!important}
 .duel256 #board::before{content:"";position:fixed;inset:auto 7% auto;top:var(--duel-mid,45%);transform:translateY(-50%);height:var(--duel-gap,0px);border:0;pointer-events:none;background:linear-gradient(90deg,transparent,#8e5025 8% 44%,transparent 45% 55%,#8e5025 56% 92%,transparent) center/100% 1px no-repeat,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath fill='%23c28737' stroke='%2373431d' d='M20 1L23 14L32 8L26 17L39 20L26 23L32 32L23 26L20 39L17 26L8 32L14 23L1 20L14 17L8 8L17 14Z'/%3E%3Cpath fill='%2373431d' d='M20 1V20L23 14ZM39 20H20L26 23ZM20 39V20L17 26ZM1 20H20L14 17Z'/%3E%3C/svg%3E") center/contain no-repeat}
+/* Pendant une attaque ou un sort, le plateau passe au niveau 60. Les messages et le journal restent devant. */
+#msg{z-index:62}#lgp{z-index:64}
 .duel256 #msg.show{background:#351b0de8}
 .duel256 #side button:not(.g){background:linear-gradient(#753d18,#48220d);border:1px solid #e8ba70;color:#fff4dc;text-shadow:0 1px 2px #271207}
 .folio #hb .looks{max-width:530px;margin:auto;color:#462710;text-align:left}
@@ -1485,13 +1487,13 @@ html.duel256 body::before{background:#693b20 var(--avva-paper) center/100% 100% 
 <div id="eh" class="hero" data-k="eh"></div>
 <div id="board"><div id="el" class="ln"></div>
 <div id="eb" class="row"></div>
-<div id="mid"><div id="msg"></div><div id="side"></div></div>
+<div id="mid"><div id="side"></div></div>
 <div id="pb" class="row"></div>
 <div id="pl" class="ln"></div></div>
 <div class="bar" id="bar"></div>
 <div id="hand" class="row"></div>
 <div id="foot"><div id="ph" class="hero" data-k="ph"></div><div id="piles"></div></div>
-<div id="lgt" data-a="lg">📜</div><div id="lgp"></div><div id="pv"></div><div id="tu"></div>
+<div id="msg"></div><div id="lgt" data-a="lg">📜</div><div id="lgp"></div><div id="pv"></div><div id="tu"></div>
 <div id="ov"><div id="ovb"></div></div>
 <div id="lossNotice" role="alert" hidden></div><div id="home"><div id="hh"></div><div id="hb"></div><div id="tabs"></div></div>
 <dialog id="launch204" aria-label="Miravva">
@@ -1508,7 +1510,7 @@ html.duel256 body::before{background:#693b20 var(--avva-paper) center/100% 100% 
   <div id="actions204">
    <button id="play204">Jouer</button>
    <button id="account204">Retrouver ma progression</button>
-   <small id="gameVersion">Alpha 0.5.54 · Build 319</small>
+   <small id="gameVersion">Alpha 0.5.55 · Build 320</small>
   </div>
  </div>
 </dialog>
