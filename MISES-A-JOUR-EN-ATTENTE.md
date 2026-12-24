@@ -5,8 +5,13 @@
 
 ## Prêt, en attente de publication
 
-- [x] Brisevent, Braiseval et Rochemine — le voyageur se déplace au doigt, des quatre premiers duels au chapitre 3, comme à Port-Écume.
-- [x] Brisevent et Rochemine — un chemin de traverse mène au moulin et à la mine.
+- [x] Col de Clairgivre et Clairgivre — le voyageur se déplace au doigt sur les deux cartes. Arriver à un duel ouvre sa fiche, sans le lancer.
+
+## Alpha 0.6.0 · Build 326
+
+- [x] Déplacements — joystick à Brisevent, Braiseval et Rochemine, de l’approche au chapitre 3. Chemins de traverse vers le moulin et la mine.
+- [x] Villages de fusion — noms harmonisés sur la carte, dans le parchemin d’Avva et dans les quêtes. Le Col de Clairgivre conserve ses quatre étapes avant le village.
+- [x] Cartes — description simplifiée pour Source de vie, Eaux claires, Braises du savoir, Souffle de la terre et Souffle d’inspiration. Les +2 PV peuvent toujours dépasser le maximum.
 
 ## Alpha 0.5.60 · Build 325
 
