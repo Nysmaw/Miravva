@@ -1,6 +1,11 @@
 # Miravva — Mises à jour en attente
 
+- [ ] Port-Écume — phare du port : rapporter l’ancre débloque une barque vers le phare du littoral, à décider avec Pierre.
 - [ ] Quêtes — récompense au retour de la denrée, à décider avec Pierre.
+
+## Alpha 0.5.52 · Build 317
+
+- [x] Port-Écume — deux chemins de traverse. Le premier mène au puits, où l’on apprend Eaux claires quand l’Eau est choisie en deuxième, troisième ou quatrième position. Le second suit le quai jusqu’au phare du port, marqué « Quête en attente », sans action.
 
 ## Alpha 0.5.51 · Build 316
 
