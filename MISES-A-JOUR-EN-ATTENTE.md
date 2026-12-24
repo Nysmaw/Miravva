@@ -2,6 +2,7 @@
 
 - [ ] Port-Écume — phare du port : rapporter l’ancre débloque une barque vers le phare du littoral, à décider avec Pierre.
 - [ ] Quêtes — récompense au retour de la denrée, à décider avec Pierre.
+- [ ] Cartes en main — la miniature garde le nom, le coût et l’illustration agrandie, sans texte. Pareil pendant le lancement. Le texte se lit en maintenant la carte. Bibliothèque et cartes en grand inchangées.
 
 ## Alpha 0.6.2 · Build 328
 
