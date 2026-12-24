@@ -2,6 +2,18 @@
 
 - [ ] Quêtes — récompense au retour de la denrée, à décider avec Pierre.
 
+## Alpha 0.5.50 · Build 315
+
+- [x] Cartes encadrées — coût en haut, à côté du nom, sur toutes les cartes. Les noms longs sont écrits plus petit, toujours sur une seule ligne. Plus aucun coût sur l’illustration.
+
+## Alpha 0.5.49 · Build 314
+
+- [x] Bénédiction de la terre — nom écrit plus petit pour remettre son coût en haut, à côté du nom.
+
+## Alpha 0.5.48 · Build 313
+
+- [x] Cartes encadrées — coût remis en haut, à côté du nom, sur toutes les cartes où le nom reste lisible sur une ligne. Il reste sur l’illustration pour les noms trop longs. Chaque carte garde le même emplacement sur tous les écrans.
+
 ## Alpha 0.5.47 · Build 312
 
 - [x] Compteur anonyme — joueurs et duels terminés par jour, chiffres visibles par Pierre dans Paramètres, refus possible. Démarre après la création du compteur dans Supabase (supabase/compteur.sql).
