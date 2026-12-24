@@ -21,11 +21,11 @@ for(const order of [["eau"],["air","eau"],["feu","air","eau"],["feu","terre","ai
  for(const el of order)for(let i=0;i<9;i++){
   const out=atlas209(el,i,"");
   const mode=out.match(/data-coast='(.*?)'/)?.[1];
-  assert.equal(mode,el!=="eau"?undefined:order.length>1&&i<4?String(i):"port",el+" "+i);
+  assert.equal(mode,order.indexOf(el)>0&&i<4?String(i):"port",el+" "+i);
   if(el==="eau"&&i===4&&order.length>1)assert(out.includes("villagePin"));
  }
 }
-console.log("OK · 90 cartes, joystick sur Port-Écume seulement, approche aux rangs 2 à 4.");
+console.log("OK · 90 cartes, joystick dans les quatre pays, approche aux rangs 2 à 4.");
 innerWidth=390;innerHeight=844;document.hidden=false;
 let queue=new Map(),seq=0,now=1,keys={};window.addEventListener=(k,f)=>keys[k]=f;
 requestAnimationFrame=f=>{queue.set(++seq,f);return seq};cancelAnimationFrame=id=>queue.delete(id);
@@ -33,18 +33,18 @@ MutationObserver=class{observe(){}disconnect(){}};
 document.createElement=()=>({dataset:{},getContext:()=>null,setAttribute:noop,style:{setProperty(k,v){this[k]=v}},firstElementChild:{style:{}},remove:noop});
 function frames(n){for(let i=0;i<n;i++){now+=16;const tasks=[...queue.values()];queue.clear();tasks.forEach(f=>f(now))}}
 // Une carte simulée, à partir de la vraie page de l'étape.
-function rig(d,w=390,h=844,order=["feu","eau"],state={}){
- SV.ord=order;SV.cr=state.cr??1;SV.pr=state.pr??1;SV.ex={feu:19,eau:d,terre:0,air:0};
- const out=atlas209("eau",d,""),data=k=>out.match(new RegExp("data-"+k+"='(.*?)'"))?.[1];
+function rig(d,w=390,h=844,order=["feu","eau"],state={},el="eau"){
+ SV.ord=order;SV.cr=state.cr??1;SV.pr=state.pr??1;SV.ex={feu:19,eau:19,terre:19,air:19};SV.ex[el]=d;
+ const out=atlas209(el,d,""),data=k=>out.match(new RegExp("data-"+k+"='(.*?)'"))?.[1];
  const hero={isConnected:true,style:{},after:s=>hero.visual=s},listeners={},root={querySelector:()=>null,append:noop};
  const port=data("coast")==="port",above=out.includes("past262"),paper={style:{}},past=above?{style:{}}:null;
- const road={parentNode:paper,getBoundingClientRect:()=>({top:100+(port?0:1296*w/512)-panel.scrollTop+(parseFloat(paper.style.transform?.split(",")[1])||0),left:0,width:w})};
+ const road={parentNode:paper,getBoundingClientRect:()=>({top:100+(port?0:lands[el].top*w/512)-panel.scrollTop+(parseFloat(paper.style.transform?.split(",")[1])||0),left:0,width:w})};
  let count=0;
- const panel={isConnected:true,clientHeight:h,scrollTop:0,parentNode:root,dataset:{coast:data("coast"),later:data("later"),goal:data("goal"),from:data("from")},getBoundingClientRect:()=>({top:0}),querySelector:q=>({".hero209":hero,".past262":past,".mist209":null})[q]===undefined?road:({".hero209":hero,".past262":past})[q],addEventListener:(k,fn)=>listeners[k]=fn,setPointerCapture:noop};
+ const panel={isConnected:true,clientHeight:h,scrollTop:0,parentNode:root,dataset:{coast:data("coast"),later:data("later"),land:data("land"),goal:data("goal"),from:data("from")},getBoundingClientRect:()=>({top:0}),querySelector:q=>({".hero209":hero,".past262":past,".mist209":null})[q]===undefined?road:({".hero209":hero,".past262":past})[q],addEventListener:(k,fn)=>listeners[k]=fn,setPointerCapture:noop};
  const action=out.match(/<button id='goal209' data-a='(.*?)'/)[1];
  mountCoast(panel,{dataset:{a:action},click:()=>count++});
  const event=(type,y,x=55)=>listeners[type]({clientX:x,clientY:y,isPrimary:true,button:0,pointerId:1,target:{closest:()=>false}});
- const route=coastRoute(order.indexOf("eau")>0,above),px=k=>panel.dataset[k].split(",").map((v,i)=>v*(i?15.36:5.12));
+ const route=coastRoute(el,order.indexOf(el)>0,above),px=k=>panel.dataset[k].split(",").map((v,i)=>v*(i?15.36:5.12));
  const at=()=>[parseFloat(hero.style.left)*5.12,parseFloat(hero.style.top.replace("calc(",""))*15.36];
  return {panel,event,hero,road,route,action,at,hits:()=>count,s:()=>coastNear(route,...at()).s,goal:coastPlace(route,...px("goal")),end:coastPlace(route,...px("goal")).s}
 }
@@ -59,22 +59,22 @@ for(const [w,h] of [[320,568],[390,844],[640,900],[440,360]]){
 }
 console.log("OK · 4 duels sur 4 formats, arrêt sans franchissement, une ouverture par étape.");
 // Pousser vers le haut suffit pour chaque étape de la carte, virages compris.
-for(const order of [["eau","feu"],["feu","eau"]]){
- let last=0;
+for(const el of ["eau","feu","air","terre"])for(const order of [[el,el==="feu"?"eau":"feu"],[el==="feu"?"eau":"feu",el]]){
+ let last=0,well=false;
  for(let d=0;d<19;d++){
   coastMemory=null;
-  const a=rig(d,390,844,order);
-  const well=d===5&&order[0]!=="eau",there=()=>{const p=coastAt(a.goal.lane,a.end);return Math.hypot(a.at()[0]-p.x,a.at()[1]-p.y)};
-  if(d&&d!==9&&!well)nearly(a.s(),last,4);
+  const a=rig(d,390,844,order,{},el);
+  const there=()=>{const p=coastAt(a.goal.lane,a.end);return Math.hypot(a.at()[0]-p.x,a.at()[1]-p.y)};
+  if(d&&d!==9&&!well)assert(Math.abs(a.s()-last)<4,order+" "+el+" "+d+" départ "+a.s()+" / "+last);
   swipe(a,0,-70,2600);
-  assert.equal(a.hits(),a.action==="mel"||a.action==="npick"?0:1,order+" "+d+" "+a.action);
-  assert(there()<4,order+" "+d+" arrivée");assert.equal(queue.size,0);last=d===8?0:a.end
+  assert.equal(a.hits(),a.action==="mel"||a.action==="npick"?0:1,order+" "+el+" "+d+" "+a.action);
+  assert(there()<4,order+" "+el+" "+d+" arrivée");assert.equal(queue.size,0);last=d===8?0:a.end;well=!!a.goal.lane.visit
  }
 }
-for(const cr of [0,1]){coastMemory=null;const a=rig(0,390,844,["eau"],{cr,pr:0});swipe(a,0,-70,1400);assert.equal(a.hits(),1);nearly(a.s(),a.end)}
-console.log("OK · Port-Écume du port au dragon, première région ou non, chaque étape reprend où finit la précédente.");
+for(const el of ["eau","feu","air","terre"])for(const cr of [0,1]){coastMemory=null;const a=rig(0,390,844,[el],{cr,pr:0},el);swipe(a,0,-70,1400);assert.equal(a.hits(),1);const p=coastAt(a.goal.lane,a.end);assert(Math.hypot(a.at()[0]-p.x,a.at()[1]-p.y)<4,el+" "+cr)}
+console.log("OK · Les quatre pays, du village au dragon, première région ou non, chaque étape reprend où finit la précédente.");
 // Le sentier monte toujours, pour que le voyageur ne se retourne jamais en avançant.
-for(const route of [coastRoute(false,false),coastRoute(true,true)])route.nodes.forEach((n,i)=>assert(!i||n.y<=route.nodes[i-1].y&&n.s>route.nodes[i-1].s,i));
+for(const route of [...["eau","feu","air","terre"].flatMap(k=>[coastRoute(k,false,false),coastRoute(k,true,true)])])route.nodes.forEach((n,i)=>assert(!i||n.y<=route.nodes[i-1].y&&n.s>route.nodes[i-1].s,i));
 {
  coastMemory=null;const a=rig(5,390,844,["eau"]),from=a.s();
  swipe(a,70,0,120);const east=a.s();assert(east>from+20,"vers la droite");a.event("pointerup",300,270);frames(60);
@@ -97,7 +97,7 @@ for(const route of [coastRoute(false,false),coastRoute(true,true)])route.nodes.f
  const b=rig(1,390,844,["eau"]);assert(Math.hypot(b.at()[0]-end.x,b.at()[1]-end.y)<4);
  swipe(b,-20,70,1400);b.event("pointerup",280,370);frames(60);assert(b.at()[0]>300,"retour "+b.at());
  swipe(b,0,-70,2600);assert.equal(b.hits(),1);
- for(const route of [coastRoute(true,true),coastRoute(false,false)])for(const k of route.spurs){const p=coastAt(route,k.at);assert(Math.hypot(p.x-k.nodes[0].x,p.y-k.nodes[0].y)<6)}
+ for(const route of ["eau","feu","air","terre"].flatMap(k=>[coastRoute(k,true,true),coastRoute(k,false,false)]))for(const k of route.spurs){const p=coastAt(route,k.at);assert(Math.hypot(p.x-k.nodes[0].x,p.y-k.nodes[0].y)<6)}
 }
 console.log("OK · Puits du chapitre 2, quai jusqu’au phare sans action, retour au sentier.");
 console.log("OK · Gauche, droite, attente dans les virages et retour vers l’ancienne carte.");

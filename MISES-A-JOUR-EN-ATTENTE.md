@@ -3,6 +3,11 @@
 - [ ] Port-Écume — phare du port : rapporter l’ancre débloque une barque vers le phare du littoral, à décider avec Pierre.
 - [ ] Quêtes — récompense au retour de la denrée, à décider avec Pierre.
 
+## Prêt, en attente de publication
+
+- [x] Brisevent, Braiseval et Rochemine — le voyageur se déplace au doigt, des quatre premiers duels au chapitre 3, comme à Port-Écume.
+- [x] Brisevent et Rochemine — un chemin de traverse mène au moulin et à la mine.
+
 ## Alpha 0.5.59 · Build 324
 
 - [x] Braises du savoir, Souffle de la terre et Souffle d’inspiration — donnent toujours +2 PV au héros, même au maximum, comme Eaux claires et Source de vie. Les soins (Floraison, Raz de marée, Pluie, Lien de vie) restent limités au maximum.
