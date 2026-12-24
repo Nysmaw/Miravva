@@ -3,6 +3,10 @@
 - [ ] Port-Écume — phare du port : rapporter l’ancre débloque une barque vers le phare du littoral, à décider avec Pierre.
 - [ ] Quêtes — récompense au retour de la denrée, à décider avec Pierre.
 
+## Alpha 0.5.60 · Build 325
+
+- [x] Pluie — sur la petite carte, « +1 PV aux alliés » devient « soigne 1 PV aux créatures alliées ». Effet inchangé.
+
 ## Alpha 0.5.59 · Build 324
 
 - [x] Braises du savoir, Souffle de la terre et Souffle d’inspiration — donnent toujours +2 PV au héros, même au maximum, comme Eaux claires et Source de vie. Les soins (Floraison, Raz de marée, Pluie, Lien de vie) restent limités au maximum.
