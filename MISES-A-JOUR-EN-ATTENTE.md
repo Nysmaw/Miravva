@@ -2,6 +2,7 @@
 
 - [ ] Port-Écume — phare du port : rapporter l’ancre débloque une barque vers le phare du littoral, à décider avec Pierre.
 - [ ] Quêtes — récompense au retour de la denrée, à décider avec Pierre.
+- [ ] Cartes neutres — Mur, Élémentaire, Colosse, Tempête et Dragon à un seul élément se paient avec 1 énergie de cet élément et le reste au choix, comme les Esprits. Avec deux éléments, la fenêtre propose les trois formes. Coûts affichés, valeurs et choix de l’adversaire inchangés.
 
 ## Alpha 0.6.1 · Build 327
 
