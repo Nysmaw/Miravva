@@ -3,6 +3,10 @@
 - [ ] Port-Écume — phare du port : rapporter l’ancre débloque une barque vers le phare du littoral, à décider avec Pierre.
 - [ ] Quêtes — récompense au retour de la denrée, à décider avec Pierre.
 
+## Prêt, en attente de publication
+
+- [x] Sorts qui donnent 2 PV — retrait de « même au-delà du maximum » dans le texte détaillé de Source de vie, Eaux claires, Braises du savoir, Souffle de la terre et Souffle d’inspiration. « +2 PV » suffit. Effet inchangé.
+
 ## Alpha 0.5.60 · Build 325
 
 - [x] Pluie — sur la petite carte, « +1 PV aux alliés » devient « soigne 1 PV aux créatures alliées ». Effet inchangé.
