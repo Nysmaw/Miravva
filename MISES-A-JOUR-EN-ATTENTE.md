@@ -3,6 +3,10 @@
 - [ ] Port-Écume — phare du port : rapporter l’ancre débloque une barque vers le phare du littoral, à décider avec Pierre.
 - [ ] Quêtes — récompense au retour de la denrée, à décider avec Pierre.
 
+## Alpha 0.5.55 · Build 320
+
+- [x] Combat — les messages et le journal restent devant les terrains adverses pendant les attaques et les sorts.
+
 ## Alpha 0.5.54 · Build 319
 
 - [x] Cartes classiques A5 — attaque et défense intégrées au cadre de texte.
