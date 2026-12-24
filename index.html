@@ -1326,6 +1326,12 @@ html:not(.dvoff) #eh.hit .face210{animation:recoil210 .48s ease-out}
 .spinBack>.mirBack{width:100%;height:100%;border-width:5px;border-radius:16px}
 .spinShine{position:absolute;inset:0;border-radius:16px;pointer-events:none;z-index:5;opacity:var(--shine,0);background:linear-gradient(105deg,transparent 35%,#fff7 47%,#fffb 50%,#fff7 53%,transparent 65%) var(--glint,50%) 0/250% 100% no-repeat}
 #ov .spinHint{color:#f3dfb4;font:italic 15px Georgia,serif;text-align:center;margin:14px 0 8px}
+/* La carte gagnée tourne de la même façon, une fois révélée. */
+#rw,#rw *{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#rwk{perspective:1100px}
+#rw.open{cursor:grab}
+#rwspin{visibility:hidden;margin-top:6px;color:#f3dfb4;font:italic 15px/1.25 Georgia,serif}
+#rw.open #rwspin{visibility:visible;animation:rwIn .3s .8s both}
 /* Partout : contour marron au dos MIR, liseré en dégradé au dos des fusions.
    Les faces gardent leur contour, blanc en combat et noir ailleurs.
    L'arrondi cache les coins sombres de l'image. */
@@ -1792,13 +1798,21 @@ function spinCard(id){
  back.querySelector("svg")?.setAttribute("preserveAspectRatio","none");
  stage.insertAdjacentHTML("afterend","<p class='spinHint'>Fais glisser pour tourner la carte</p>");
  $("ov").className="spin279";
+ const spin=spinDrag(stage,body,{alive:()=>stage.isConnected&&$("ov").style.display!=="none"});
+ stage.onclick=()=>{if(!spin.dragged())closeZoom()};
+ body.onkeydown=e=>{if(spin.key(e.key))e.preventDefault()}
+}
+// Rotation au doigt, commune à la Bibliothèque et à la carte gagnée.
+// zone reçoit le doigt, body tourne et contient le recto puis le verso.
+function spinDrag(zone,body,{alive,ready=()=>true}){
+ const [front,back]=body.children;
  let angle=0,speed=0,target=0,frame=0,drag=null,moved=false;
  // Une seule face est affichée à la fois : l'échange se fait quand la carte est de profil.
  function paint(){
   const rad=angle*Math.PI/180,recto=Math.cos(rad)>=0;
   body.style.transform="rotateY("+angle+"deg)";
-  front.style.visibility=recto?"visible":"hidden";
-  back.style.visibility=recto?"hidden":"visible";
+  front.style.visibility=recto?"inherit":"hidden";
+  back.style.visibility=recto?"hidden":"inherit";
   const side=Math.sin(rad)*(recto?1:-1);
   body.style.setProperty("--glint",50-side*75+"%");
   body.style.setProperty("--shine",Math.min(1,Math.abs(side)*1.8))
@@ -1808,7 +1822,7 @@ function spinCard(id){
   if(!motion204()){angle=target;speed=0;paint();return}
   let last=performance.now();
   const step=now=>{
-   if(!stage.isConnected||$("ov").style.display==="none")return;
+   if(!alive())return;
    // Pas fixes : même mouvement à 60 et à 120 images par seconde.
    for(let left=Math.min(.05,Math.max(0,now-last)/1000);left>0;left-=.004){
     const dt=Math.min(.004,left);
@@ -1820,17 +1834,18 @@ function spinCard(id){
   };
   frame=requestAnimationFrame(step)
  }
- stage.onpointerdown=e=>{
+ zone.onpointerdown=e=>{
   if(drag)return;
   // Toucher une carte lancée l'arrête, sans la fermer.
   moved=Math.abs(angle-target)>8;
   cancelAnimationFrame(frame);
-  stage.setPointerCapture(e.pointerId);
+  zone.setPointerCapture(e.pointerId);
   drag={id:e.pointerId,x:e.clientX,start:e.clientX,time:e.timeStamp};speed=0
  };
- stage.onpointermove=e=>{
+ zone.onpointermove=e=>{
   if(!drag||e.pointerId!==drag.id)return;
   if(Math.abs(e.clientX-drag.start)>8)moved=true;
+  if(!ready()){drag.x=e.clientX;drag.time=e.timeStamp;return}
   const turn=(e.clientX-drag.x)*.8,dt=Math.max(1,e.timeStamp-drag.time)/1000;
   angle+=turn;speed=speed*.6+turn/dt*.4;
   drag.x=e.clientX;drag.time=e.timeStamp;paint()
@@ -1842,13 +1857,17 @@ function spinCard(id){
   speed=Math.max(-2200,Math.min(2200,speed));
   drag=null;target=Math.round((angle+speed*.3)/180)*180;settle()
  };
- stage.onpointerup=stage.onpointercancel=release;
- stage.onclick=()=>{if(!moved)closeZoom()};
- body.onkeydown=e=>{
-  const way={ArrowLeft:-180,ArrowRight:180}[e.key];
-  if(way){e.preventDefault();target+=way;settle()}
- };
- paint()
+ zone.onpointerup=zone.onpointercancel=release;
+ paint();
+ return {
+  // Un glissement ne compte pas comme un toucher.
+  dragged(){const was=moved;moved=false;return was},
+  key(name){
+   const way={ArrowLeft:-180,ArrowRight:180}[name];
+   if(!way||!ready())return false;
+   target+=way;settle();return true
+  }
+ }
 }
 function closeZoom(){$("ov").style.display="none";$("ov").classList.remove("spin279")}
 function fixOrd(){const o=SV.ord;if(o.length<2||o.slice(0,-1).every(e=>(SV.ex[e]||0)>=9))return false;const k=o.reduce((a,e)=>(SV.ex[e]||0)>(SV.ex[a]||0)?e:a,o[0]);o.forEach(e=>{if(e!=k){SV.ex[e]=0;if(SV.adk)delete SV.adk[e]}});SV.ord=[k];if(H.me!=k)H.me=k;H.mi=null;return true}
@@ -5064,35 +5083,45 @@ function showReward205(card,done,quiet,after){
   return "<i style='"+style+"'>"+(i%3?"✦":"✧")+"</i>"
  }).join("");
  d.innerHTML="<div id='rwt'>"+(card.preview?"Test de l’animation":"Nouvelle carte !")+"<small></small></div>"+
- "<div id='rwstage'><div id='rwh'></div><div id='rwc'><div aria-hidden='true' class='rwDust'>"+stars+"</div><div id='rwb'>"+card.back+"</div><div id='rwk'>"+card.front+"</div></div></div>"+
- "<div id='rwcaption'><div id='rwn' role='status'></div><div id='rwhint'>Touche la carte pour la révéler</div></div>"+
- "<div id='rwd'>"+card.back+(card.preview?"Aperçu<span id='rwplus'>✦":"Mon deck<span id='rwplus'>+1")+"</span></div>";
+ "<div id='rwstage'><div id='rwh'></div><div id='rwc'><div aria-hidden='true' class='rwDust'>"+stars+"</div><div id='rwb'>"+card.back+"</div><div id='rwk'><div class='spinBody'><div class='spinFace'>"+card.front+"<i class='spinShine'></i></div><div class='spinFace spinBack'>"+card.back+"<i class='spinShine'></i></div></div></div></div></div>"+
+ "<div id='rwcaption'><div id='rwn' role='status'></div><div id='rwhint'>Touche la carte pour la révéler</div><div id='rwspin'>Glisse pour la tourner<br>"+(card.preview?"Touche la carte pour fermer":"Touche la carte pour l’envoyer dans Mes decks")+"</div></div>"+
+ "<div id='rwd'>"+card.back+(card.preview?"Aperçu<span id='rwplus'>✦":"Mes decks<span id='rwplus'>+1")+"</span></div>";
  const q=s=>d.querySelector(s);
  q("#rwt small").textContent=card.sub;q("#rwn").textContent=card.name;
  document.body.appendChild(d);d.focus({preventScroll:true});
  const img=q("#rwk img");
  if(img){img.fetchPriority="high";img.decoding="async";img.onerror=()=>img.remove();img.decode?.().catch(()=>{})}
- let state="back",sent=false,auto,unlock=0;
+ let state="back",sent=false,unlock=0;
  function notify(){if(sent)return;sent=true;try{done()}catch(err){console.error(err)}}
  function fly(){
   if(state!=="face")return;
-  clearTimeout(auto);state="flight";
+  state="flight";
   const el=q("#rwc"),a=el.getBoundingClientRect(),b=q("#rwd").getBoundingClientRect();
   const dx=b.left+b.width/2-a.left-a.width/2,dy=b.top+b.height/2-a.top-a.height/2;
   el.style.setProperty("--dx",dx+"px");el.style.setProperty("--dy",dy+"px");el.style.setProperty("--mx",dx*.3+"px");
   d.classList.add("flying");notify();
   setTimeout(()=>{d.classList.add("award");setTimeout(()=>{d.remove();after?.()},quiet?60:620)},quiet?0:600)
  }
+ // La carte révélée tourne sous le doigt. Elle attend un toucher sur elle pour rejoindre les decks.
+ q("#rwk .spinBack svg")?.setAttribute("preserveAspectRatio","none");
+ const spin=spinDrag(d,q("#rwk .spinBody"),{
+  alive:()=>d.isConnected,
+  ready:()=>state==="face"&&performance.now()>=unlock
+ });
+ const onCard=e=>{
+  const b=q("#rwc").getBoundingClientRect(),m=12;
+  return e.clientX>=b.left-m&&e.clientX<=b.right+m&&e.clientY>=b.top-m&&e.clientY<=b.bottom+m
+ };
  function advance(e){
   e.stopPropagation();
+  if(e.type==="click"&&(spin.dragged()||state==="face"&&!onCard(e)))return;
   if(state==="back"){
-   state="face";d.classList.add("open");d.setAttribute("aria-label",card.name+(card.preview?". Fermer l’aperçu":". Ajouter au deck"));
+   state="face";d.classList.add("open");d.setAttribute("aria-label",card.name+(card.preview?". Fermer l’aperçu":". Envoyer dans Mes decks"));
    unlock=performance.now()+(quiet?250:800);
-   auto=setTimeout(fly,quiet?4500:5100);
   }else if(state==="face"&&performance.now()>=unlock)fly()
  }
  d.addEventListener("click",advance);
- d.addEventListener("keydown",e=>{if(!e.repeat&&(e.key==="Enter"||e.key===" ")){e.preventDefault();advance(e)}});
+ d.addEventListener("keydown",e=>{if(spin.key(e.key))e.preventDefault();else if(!e.repeat&&(e.key==="Enter"||e.key===" ")){e.preventDefault();advance(e)}});
  // Préparer la suite pendant la pause, jamais en plein retournement.
  setTimeout(()=>{if(state==="back")notify()},500);
  setTimeout(notify,1250)
