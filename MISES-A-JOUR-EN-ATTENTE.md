@@ -3,6 +3,12 @@
 - [ ] Port-Écume — phare du port : rapporter l’ancre débloque une barque vers le phare du littoral, à décider avec Pierre.
 - [ ] Quêtes — récompense au retour de la denrée, à décider avec Pierre.
 
+## Alpha 0.6.0 · Build 326
+
+- [x] Déplacements — joystick à Brisevent, Braiseval et Rochemine, de l’approche au chapitre 3. Chemins de traverse vers le moulin et la mine.
+- [x] Villages de fusion — noms harmonisés sur la carte, dans le parchemin d’Avva et dans les quêtes. Le Col de Clairgivre conserve ses quatre étapes avant le village.
+- [x] Cartes — description simplifiée pour Source de vie, Eaux claires, Braises du savoir, Souffle de la terre et Souffle d’inspiration. Les +2 PV peuvent toujours dépasser le maximum.
+
 ## Alpha 0.5.60 · Build 325
 
 - [x] Pluie — sur la petite carte, « +1 PV aux alliés » devient « soigne 1 PV aux créatures alliées ». Effet inchangé.

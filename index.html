@@ -707,17 +707,18 @@ body:has(#pv[style*="block"],#ov[style*="flex"],#home[style*="flex"]) .tip203{di
 .withApproach .mist209{height:calc(100% + var(--w)*2 + 40dvh)}
 .approachRoad{position:absolute;top:100%;width:100%;height:calc(var(--w)*2);background:url(art/approches.webp) var(--fork-x,0%) top/300% 100% no-repeat;box-shadow:0 12px 25px #130800}
 /* Port-Écume : les 240 premiers pixels de la vue 512 × 1024 recouvrent le port. */
+.withApproach{--coast:calc(var(--w)*2)}
 .eau .withApproach{--coast:calc(var(--w)*784/512);margin-bottom:calc(var(--coast) + 26dvh)}
 .eau .withApproach:after{top:calc(100% + var(--coast) - 1px)}
 .eau .withApproach .mist209{height:calc(100% + var(--coast) + 40dvh)}
 .eau .withApproach .scene209{filter:none}
 .eau .approachRoad{top:84.375%;background:url(art/approche-port-ecume.webp) center/100% 100% no-repeat}
-/* Port-Écume : le voyageur suit le doigt, de l’approche au chapitre 3. */
+/* Le voyageur suit le doigt, de l’approche au chapitre 3, dans les quatre pays. */
 #scroll209[data-coast] .coastBoy{position:absolute;width:6.25%;aspect-ratio:1;pointer-events:none;z-index:2;transform:translate3d(-55%,-85%,0);filter:drop-shadow(0 1px 1px #461b1540);transition:opacity .12s}
 #scroll209[data-coast] .paper209{will-change:transform}
 #scroll209[data-coast]{touch-action:none;overflow:hidden;overflow-anchor:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:default}
 #scroll209[data-coast] .hero209{width:7.3%;z-index:2;animation:none;transform-origin:50% 100%;will-change:top,left;transition:none}
-#scroll209[data-coast] #goal209{width:clamp(36px,11%,70px);z-index:3}
+#adv #scroll209[data-coast] #goal209{width:clamp(36px,11%,70px);z-index:3}
 #scroll209[data-coast] #goal209.quest209{height:auto;min-height:0;font-size:26px}
 #scroll209[data-coast] #goal209 span{top:0;transform:translate(-50%,-80%);pointer-events:none}
 #scroll209[data-coast] .withApproach{margin-bottom:calc(var(--coast) + min(33dvh,165px) + env(safe-area-inset-bottom,0px))}
@@ -1513,7 +1514,7 @@ html.duel256 body::before{background:#693b20 var(--avva-paper) center/100% 100% 
   <div id="actions204">
    <button id="play204">Jouer</button>
    <button id="account204">Retrouver ma progression</button>
-   <small id="gameVersion">Alpha 0.5.60 · Build 325</small>
+   <small id="gameVersion">Alpha 0.6.0 · Build 326</small>
   </div>
  </div>
 </dialog>
@@ -1665,7 +1666,7 @@ function rewindFork(){
 function rewindStamp(){return Number(localRead("rewind"))||0}
 
 const CREA={feu:[["Flammèche",1,2,1],["Esprit du feu",3,3,3,"dra"],["Dragon de feu",7,7,7,"dgf"]],eau:[["Écume",1,1,3],["Esprit de l’eau",3,2,4,"dra"],["Dragon des eaux",7,7,7,"dge"]],terre:[["Gravillon",1,1,2],["Esprit de la terre",3,2,4,"dra"],["Dragon de terre",7,7,7,"dgt"]],air:[["Souffle",1,1,2],["Esprit de l’air",3,3,3,"dra"],["Dragon des vents",7,7,7,"dga"]]};
-const SP={feu:[["bdf","Boule de feu",2,"ech","3 dégâts à une créature ou au héros adverse","3 dégâts à une cible"],["fou","Fournaise",1,"mc","+2 attaque à une de tes créatures jusqu’à la fin du tour","+2 attaque ce tour"],["nue","Pluie de feu",3,null,"2 dégâts à toutes les créatures adverses","2 dégâts aux ennemis"],["inc","Incendie",8,null,"6 dégâts à toutes les créatures adverses et 4 dégâts au héros adverse","6 dégâts aux ennemis + 4 au héros"],["svf","Braises du savoir",2,null,"pioche 1 carte et gagne 2 PV, même au-delà de ton maximum","Pioche 1 carte, +2 PV au héros"]],eau:[["plu","Pluie",2,null,"1 dégât à toutes les créatures adverses et soigne 1 PV à toutes tes créatures","1 dégât aux ennemis, soigne 1 PV aux créatures alliées"],["sou","Source de vie",2,null,"+2 PV permanents à toutes tes créatures, et +2 PV à ton héros, même au-delà de son maximum","+2 PV permanents aux créatures alliées, +2 PV au héros"],["mar","Tourbillon",3,"ech","3 dégâts à une créature ou au héros adverse","3 dégâts à une cible"],["tsu","Raz de marée",8,null,"4 dégâts à toutes les créatures adverses ; tes créatures sont entièrement soignées et tu regagnes 4 PV","4 dégâts aux ennemis, soin total"],["sve","Eaux claires",2,null,"pioche 1 carte et gagne 2 PV, même au-delà de ton maximum","Pioche 1 carte, +2 PV au héros"]],terre:[["car","Carapace",2,"mc","+4 PV permanents à une de tes créatures","+4 PV permanents à un allié"],["mur","Bénédiction de la terre",3,null,"+2 PV permanents à toutes tes créatures","+2 PV permanents à tes alliés"],["ebo","Éboulement",4,"ech","5 dégâts à une créature adverse ou au héros adverse","5 dégâts à une cible adverse"],["sei","Séisme",3,null,"coûte 🪨🪨 + X : X dégâts à toutes les créatures adverses et au héros adverse. X = toute l’énergie qu’il te reste après avoir payé 🪨🪨","X dégâts à tous les adversaires",{terre:2,any:1}],["svt","Souffle de la terre",2,null,"pioche 1 carte et gagne 2 PV, même au-delà de ton maximum","Pioche 1 carte, +2 PV au héros"]],air:[["cou","Vent",2,null,"1 dégât à toutes les créatures adverses","1 dégât aux créatures ennemies"],["bou","Bourrasque",4,"ec","renvoie une créature adverse dans sa main","Renvoie un ennemi en main"],["ven","Tornade",3,"ech","3 dégâts à une créature ou au héros adverse","3 dégâts à une cible"],["cyc","Cyclone",7,null,"toutes les créatures adverses retournent dans la main de l’adversaire","Ennemis renvoyés en main"],["sva","Souffle d’inspiration",2,null,"pioche 1 carte et gagne 2 PV, même au-delà de ton maximum","Pioche 1 carte, +2 PV au héros"]]};
+const SP={feu:[["bdf","Boule de feu",2,"ech","3 dégâts à une créature ou au héros adverse","3 dégâts à une cible"],["fou","Fournaise",1,"mc","+2 attaque à une de tes créatures jusqu’à la fin du tour","+2 attaque ce tour"],["nue","Pluie de feu",3,null,"2 dégâts à toutes les créatures adverses","2 dégâts aux ennemis"],["inc","Incendie",8,null,"6 dégâts à toutes les créatures adverses et 4 dégâts au héros adverse","6 dégâts aux ennemis + 4 au héros"],["svf","Braises du savoir",2,null,"pioche 1 carte et gagne 2 PV","Pioche 1 carte, +2 PV au héros"]],eau:[["plu","Pluie",2,null,"1 dégât à toutes les créatures adverses et soigne 1 PV à toutes tes créatures","1 dégât aux ennemis, soigne 1 PV aux créatures alliées"],["sou","Source de vie",2,null,"+2 PV permanents à toutes tes créatures, et +2 PV à ton héros","+2 PV permanents aux créatures alliées, +2 PV au héros"],["mar","Tourbillon",3,"ech","3 dégâts à une créature ou au héros adverse","3 dégâts à une cible"],["tsu","Raz de marée",8,null,"4 dégâts à toutes les créatures adverses ; tes créatures sont entièrement soignées et tu regagnes 4 PV","4 dégâts aux ennemis, soin total"],["sve","Eaux claires",2,null,"pioche 1 carte et gagne 2 PV","Pioche 1 carte, +2 PV au héros"]],terre:[["car","Carapace",2,"mc","+4 PV permanents à une de tes créatures","+4 PV permanents à un allié"],["mur","Bénédiction de la terre",3,null,"+2 PV permanents à toutes tes créatures","+2 PV permanents à tes alliés"],["ebo","Éboulement",4,"ech","5 dégâts à une créature adverse ou au héros adverse","5 dégâts à une cible adverse"],["sei","Séisme",3,null,"coûte 🪨🪨 + X : X dégâts à toutes les créatures adverses et au héros adverse. X = toute l’énergie qu’il te reste après avoir payé 🪨🪨","X dégâts à tous les adversaires",{terre:2,any:1}],["svt","Souffle de la terre",2,null,"pioche 1 carte et gagne 2 PV","Pioche 1 carte, +2 PV au héros"]],air:[["cou","Vent",2,null,"1 dégât à toutes les créatures adverses","1 dégât aux créatures ennemies"],["bou","Bourrasque",4,"ec","renvoie une créature adverse dans sa main","Renvoie un ennemi en main"],["ven","Tornade",3,"ech","3 dégâts à une créature ou au héros adverse","3 dégâts à une cible"],["cyc","Cyclone",7,null,"toutes les créatures adverses retournent dans la main de l’adversaire","Ennemis renvoyés en main"],["sva","Souffle d’inspiration",2,null,"pioche 1 carte et gagne 2 PV","Pioche 1 carte, +2 PV au héros"]]};
 const LN={feu:"Énergie feu",eau:"Énergie eau",terre:"Énergie terre",air:"Énergie air"},OPP={feu:"terre",terre:"feu",eau:"air",air:"eau"};
 let uid=1,G,HB=null;
 const $=i=>document.getElementById(i),sleep=t=>new Promise(r=>setTimeout(r,t));
@@ -3146,7 +3147,7 @@ function questsTab(){
  return list.map(e=>{
   const craft=CRAFTS[e],q=craft||QUESTS[e],n=SV.q[e],target=craft?null:n===1?q.from:e;
   const step=(done,text)=>"<li class='"+(done?"ok":"")+"'><b>"+(done?"✓":"")+"</b>"+text+"</li>";
-  return "<article class='questCard state"+n+"'><header><i>"+questIcon(e)+"</i><div><h3>"+q.item+"</h3><small>"+q.who+" · "+(craft?"Village "+fusionTitle(e):VIL[e])+"</small></div><em>"+["","En attente","À rapporter","Terminée"][n]+"</em></header>"+
+  return "<article class='questCard state"+n+"'><header><i>"+questIcon(e)+"</i><div><h3>"+q.item+"</h3><small>"+q.who+" · "+(craft?fusionVillages[e]:VIL[e])+"</small></div><em>"+["","En attente","À rapporter","Terminée"][n]+"</em></header>"+
    "<p>"+q.note+"</p><ul>"+step(n>1,craft?"À trouver en chemin":"À trouver à "+VIL[q.from])+step(n>2,"À rapporter "+q.to)+"</ul>"+
    (target&&n<3&&canTravel(target)?"<button data-a='questTravel' data-e='"+target+"'>Aller à "+VIL[target]+"</button>":"")+"</article>"
  }).join("")
@@ -3189,17 +3190,34 @@ const coastPath=[[268,1013],[262,989],[247,969],[223,954],[169,933],[144,919],[1
 // Un troisième nombre raccourcit le trajet caché qui mène à ce point : passage sous une porte.
 const portPath=[[388,1531],[387,1485],[385,1449],[384,1425],[385,1355,.35],[389,1321],[383,1300],[374,1280],[340,1260],[317,1244],[310,1229],[322,1213],[348,1201],[373,1188],[389,1172],[392,1152],[379,1137],[353,1121],[328,1106],[310,1091],[306,1077],[306,1064],[306,1014,.35],[301,1003],[302,983],[311,952],[317,922],[316,906],[307,891],[292,878],[266,865],[233,852],[197,842],[177,832],[179,822],[210,814],[256,811],[307,806],[358,799],[399,786],[425,773],[433,758],[425,742],[410,730],[358,713],[307,700],[256,695],[215,689],[179,677],[148,665],[128,638],[136,630],[159,618],[205,606],[256,594],[307,583],[343,571],[353,548],[344,532],[320,520],[276,507],[225,496],[179,489],[154,482],[123,468],[113,453],[123,440],[154,426],[205,416],[256,404],[297,392],[315,379],[310,366],[276,353],[230,339],[179,328],[143,313],[129,302],[136,292],[164,283],[205,273],[241,259],[261,246],[256,225],[254,210],[250,202],[225,194],[205,190],[169,175],[141,159],[137,143],[124,128],[105,115],[77,100],[44,84],[42,82],[51,69],[82,61]];
 const coastBridge=[[344,330],[355,305],[364,285],[367,260],[366,235],[368,210],[375,190],[383,170],[385,150],[385,129]];
-const portTop=1536,coastTop=1296;
+const portTop=1536;
 // Chemins de traverse. Le premier point touche le sentier. visit : une étape de l'aventure s'y trouve.
 const portSpurs=[
  {visit:true,path:[[308,1225],[299,1227],[288,1229],[274,1230.5],[262,1227],[250,1223],[238,1219],[226,1213],[212,1208],[196,1204],[180,1199],[168,1193],[161,1184],[156,1175],[157,1167],[160,1160]]},
  {path:[[385,1308],[365,1309],[347,1310],[335,1313],[330,1322],[327,1340],[325,1358],[320,1371],[308,1375],[290,1374],[270,1372],[250,1370],[230,1367],[212,1365],[200,1366],[188,1370],[174,1377],[156,1385],[137,1392],[118,1403],[101,1414],[86,1424],[74,1431]]}
 ];
+// Approche commune à Braiseval et Rochemine : les deux dessins ont le même chemin (repère 512 × 1024).
+const plainPath=[[238,1017],[262,998],[287,970],[296,945],[288,920],[261,895],[215,870],[168,845],[130,820],[104,795],[100,773],[125,745],[165,720],[235,695],[320,670],[395,645],[425,620],[427,595],[405,570],[355,545],[300,525],[255,508],[172,483],[100,458],[74,438],[82,416],[125,396],[190,376],[265,356],[345,333],[400,308],[416,285],[392,258],[335,238],[265,221],[200,206],[145,183],[120,158],[142,133],[190,113],[252,93],[305,73],[322,53],[300,33],[252,13]];
+const windClimb=[[415,1017],[434,988],[436,972],[425,960],[380,942],[340,926],[300,913],[250,897],[210,882],[177,867],[168,852],[180,832],[193,814],[191,799],[170,784],[135,767],[100,750],[65,732],[49,717],[48,704],[65,684],[100,662],[135,649],[160,648],[190,648],[225,646],[255,632],[276,618],[300,597],[330,575],[370,557],[410,539],[428,524],[432,512],[415,502],[380,497],[345,492],[315,490],[290,490],[262,484],[235,471],[212,451],[195,434],[180,420],[155,400],[125,382],[100,365],[80,347],[80,334],[95,318],[125,306],[160,299],[200,299],[230,292],[260,279],[300,265],[350,245],[400,221],[445,202],[455,190],[440,177],[400,173],[350,173],[300,173],[260,173],[220,173],[185,167],[155,150],[135,132],[115,117],[85,100],[55,77],[30,52],[8,33]];
+const braisePath=[[72,1531],[90,1505],[108,1480],[130,1460],[140,1448],[160,1364,.35],[164,1350],[160,1336],[146,1324],[128,1315],[116,1308],[110,1295],[105,1284],[96,1270],[92,1255],[99,1241],[106,1228],[118,1215],[130,1205],[137,1192],[135,1176],[135,1160],[142,1148],[153,1141],[168,1136],[183,1129],[202,1126],[225,1126],[252,1125],[235,1042,.35],[212,1026],[195,1018],[191,1014],[199,1002],[220,992],[255,983],[295,974],[330,960],[352,944],[355,928],[340,911],[305,897],[267,889],[230,879],[208,867],[203,857],[212,846],[237,837],[275,829],[317,819],[355,809],[375,798],[375,786],[361,776],[345,765],[355,756],[385,748],[435,736],[470,724],[480,711],[468,696],[430,676],[385,655],[345,638],[305,626],[255,619],[205,612],[155,598],[105,581],[71,563],[61,551],[80,536],[140,517],[205,509],[255,499],[285,487],[293,476],[307,464],[335,452],[395,438],[440,424],[457,412],[450,399],[405,379],[355,363],[305,351],[255,343],[205,335],[155,326],[112,317],[100,311],[110,302],[155,290],[205,281],[255,269],[276,259],[271,249],[245,241],[205,229],[155,216],[105,205],[55,193],[15,184]];
+const windPath=[[245,1531],[247,1490],[245,1460],[246,1440],[245,1343,.35],[235,1324],[228,1304],[235,1284],[250,1269],[270,1251],[295,1235],[320,1220],[345,1204],[354,1188],[345,1174],[320,1159],[295,1144],[280,1129],[268,1115],[285,1106],[305,1098],[325,1087],[345,1076],[365,1062],[385,1048],[400,1036],[418,1022],[435,1010],[448,996],[312,963,.4],[298,956],[286,946],[278,935],[277,923],[286,911],[300,901],[315,893],[335,885],[355,880],[374,876],[304,830,.4],[285,823],[270,815],[266,804],[280,789],[310,767],[326,752],[320,737],[295,721],[265,708],[240,697],[231,688],[240,677],[262,665],[235,655],[212,638],[197,625],[187,613],[188,601],[205,588],[240,576],[280,566],[320,556],[352,544],[363,533],[353,521],[330,511],[300,508],[280,508],[255,504],[240,496],[215,486],[185,476],[162,464],[165,451],[190,444],[215,438],[237,430],[257,415],[270,400],[295,389],[325,377],[338,366],[329,355],[300,348],[270,348],[240,345],[215,334],[196,320],[190,306],[200,294],[235,283],[260,271],[264,258],[255,245],[235,236],[200,229],[155,216],[122,206],[112,194],[95,180],[65,171],[35,164],[27,154],[45,146]];
+const minePath=[[333,1531],[333,1490],[333,1455],[335,1366,.35],[322,1346],[298,1332],[268,1321],[235,1308],[205,1291],[182,1270],[170,1246],[168,1226],[158,1213],[135,1213],[108,1213],[92,1201],[83,1184],[71,1118,.4],[72,1096],[72,1080],[75,1062],[80,1045],[84,1030],[78,1012],[213,950,.35],[225,932],[244,918],[260,906],[262,880],[256,812,.35],[232,804],[200,797],[165,797],[145,795],[132,795],[144,785],[174,772],[224,757],[274,742],[319,729],[339,717],[329,706],[299,696],[249,684],[211,674],[181,662],[175,649],[185,635],[203,622],[189,611],[164,604],[145,588],[134,573],[125,559],[149,547],[199,540],[259,536],[309,527],[331,511],[344,492],[353,481],[324,481],[269,481],[221,481],[194,478],[181,466],[167,450],[154,434],[139,418],[131,402],[121,384],[55,358,.5],[47,346],[55,330],[79,316],[124,301],[174,290],[214,280],[245,267],[259,255],[255,244],[244,235],[219,225],[184,205],[149,182],[99,150],[49,120],[9,97]];
+// Un pays : son approche et la hauteur où elle commence, son sentier, ses chemins de traverse, son village et le prospecteur.
+// skip : premiers points de la carte recouverts par l'approche. seam : fondu entre deux dessins dont les chemins ne se touchent pas.
+const lands={
+ eau:{approach:coastPath.concat(coastBridge),top:1296,skip:4,path:portPath,spurs:portSpurs,village:[59,85],prospector:[58,70]},
+ feu:{approach:plainPath,top:portTop,seam:.15,path:braisePath,spurs:[],village:braise89.forge,prospector:braise89.prospector},
+ air:{approach:windClimb,top:portTop,seam:.12,path:windPath,village:briseVent.mill,prospector:briseVent.prospector,
+  spurs:[{visit:true,path:[[268,1115],[256,1106],[243,1099],[225,1096],[202,1096]]}]},
+ terre:{approach:plainPath,top:portTop,seam:.3,path:minePath,village:rochemine.mine,prospector:rochemine.prospector,
+  spurs:[{visit:true,path:[[170,1246],[183,1236],[190,1220],[193,1200],[196,1182],[199,1162]]}]}
+};
 // Itinéraire du bas vers le haut. s mesure la distance parcourue, virages compris.
-function coastRoute(later,upper,gap=0){
- const past=later?coastPath.concat(coastBridge).map(([x,y])=>[x,y+coastTop]).concat(portPath.slice(4)):portPath;
+function coastRoute(e,later,upper,gap=0){
+ const land=lands[e],[start,...path]=land.path;
+ const past=later?land.approach.map(([x,y])=>[x,y+land.top]).concat(land.skip?land.path.slice(land.skip):[[...start,land.seam]].concat(path)):land.path;
  // Le chapitre 3 reprend la carte au-dessus de celle du premier passage : le chemin de gauche y mène.
- const all=upper?past.map(([x,y,k])=>[x,y+portTop+gap,k]).concat([[388,1531,0]],portPath.slice(1)):past;
+ const all=upper?past.map(([x,y,k])=>[x,y+portTop+gap,k]).concat([[...start,0]],path):past;
  let s=0,floor=0;
  const nodes=all.map(([x,y,k],i)=>{
   if(i){const a=all[i-1];s+=k===0?25:Math.hypot(x-a[0],y-a[1])*(k||1)}
@@ -3207,7 +3225,7 @@ function coastRoute(later,upper,gap=0){
   return {x,y,s,veil:k!==undefined}
  });
  const route={nodes,floor,length:s};
- route.spurs=(upper?[0,portTop+gap]:[0]).flatMap(down=>portSpurs.map(({path,visit})=>{
+ route.spurs=(upper?[0,portTop+gap]:[0]).flatMap(down=>land.spurs.map(({path,visit})=>{
   let length=0;
   const points=path.map(([x,y],i)=>{if(i)length+=Math.hypot(x-path[i-1][0],y-path[i-1][1]);return {x,y:y+down,s:length,veil:false}});
   return {nodes:points,floor:0,length,visit,at:coastNear(route,points[0].x,points[0].y).s}
@@ -3243,14 +3261,14 @@ function coastNear(route,x,y,from=0){
 }
 // Le voyageur s'arrête devant l'épingle, sans la recouvrir.
 function coastStop(route,x,y){
- const from=route.at===undefined&&y<portTop?route.floor:0,room=route.visit?28:y>coastTop+240?91:60;
+ const from=route.at===undefined&&y<portTop?route.floor:0,room=route.visit?28:y>portTop?91:60;
  let {s}=coastNear(route,x,y,from);
  for(;s>from;s--){const p=coastAt(route,s);if(!p.veil&&Math.hypot(p.x-x,p.y-y)>=room)break}
  return s
 }
 // Sentier principal ou chemin de traverse où se trouve une étape.
 function coastPlace(route,x,y){
- const lane=route.spurs.find(k=>k.visit&&coastNear(k,x,y).away<40)||route;
+ const lane=route.spurs.find(k=>k.visit&&coastNear(k,x,y).away<72)||route;
  return {lane,s:coastStop(lane,x,y)}
 }
 let coastMemory=null,coastHint=true;
@@ -3537,9 +3555,9 @@ function mountCoast(panel,pin){
  if(panel.coastFocus)return panel.coastFocus();
  const root=panel.parentNode,road=panel.querySelector(panel.dataset.coast==="port"?".scene209":".approachRoad"),hero=panel.querySelector(".hero209");
  if(!road||!hero)return;
- const past=panel.querySelector(".past262"),port=panel.dataset.coast==="port",top=port?0:coastTop,line=past?4:0;
+ const past=panel.querySelector(".past262"),port=panel.dataset.coast==="port",e=panel.dataset.land,land=lands[e],top=port?0:land.top,line=past?4:0;
  const place=k=>k&&k.split(",").map((v,i)=>v*(i?15.36:5.12));
- const route=coastRoute(panel.dataset.later==="1",!!past),goal=place(panel.dataset.goal),from=place(panel.dataset.from);
+ const route=coastRoute(e,panel.dataset.later==="1",!!past),goal=place(panel.dataset.goal),from=place(panel.dataset.from);
  const stage=coastPlace(route,...goal),origin=from?coastPlace(route,...from):{lane:route,s:route.floor};
  // Le sentier s'arrête à l'étape en cours, ou à l'embranchement qui y mène.
  const last209=stage.lane===route?stage.s:stage.lane.at;
@@ -3550,7 +3568,7 @@ function mountCoast(panel,pin){
  const leg=origin.lane===stage.lane?Math.abs(stage.s-origin.s):Math.abs(main(stage)-main(origin))+side(stage)+side(origin);
  // Les longues étapes se courent plus vite, pour ne pas devenir une attente.
  const pace=port?Math.max(coastPace,Math.min(60,leg/9)):coastPace;
- const key=[SV.ord.join("/"),panel.dataset.coast,panel.dataset.goal,!!past,SV.avatar,SV.ms||0].join("-");
+ const key=[SV.ord.join("/"),e,panel.dataset.coast,panel.dataset.goal,!!past,SV.avatar,SV.ms||0].join("-");
  // Au carrefour et au bout du chemin, le choix reste au joueur.
  const opens=!["mel","npick"].includes(pin.dataset.a);
  const kept=coastMemory?.key===key?coastMemory:null;
@@ -3574,7 +3592,7 @@ function mountCoast(panel,pin){
  }
  const clear=panel.querySelector(".mist209")?.style.bottom==="100%";
  let settling=false;
- const depth=(route.nodes[0].y>portTop*(past?2:1)?coastTop+1024:portTop)+(past?portTop:0);
+ const depth=(route.nodes[0].y>portTop*(past?2:1)?land.top+1024:portTop)+(past?portTop:0);
  function draw(moving=false,distance=0,rate=0,dx=0,dy=0,dt=0,release=false){
   const {x,y,veil}=coastAt(lane,s),bounce=moving&&!DVOFF?Math.abs(Math.sin(stride))*2:0;
   const [hx,hy]=coastHeading(lane,s),along=dx*hx+dy*hy<0?-1:1;
@@ -3716,7 +3734,7 @@ function fusionGPS(s){
  return {points,at:s.visited?Math.min(10,s.step+1):0}
 }
 function avvaGPS(e){
- const label="Ouvrir le parchemin d’Avva · "+(fusionActive()?(onIcePass(fusionState())?"Le Col de Clairgivre":fusionTitle()+" "+fusionState().step+"/9"):EL[e][0]+" "+Math.min(19,SV.ex[e]||0)+"/19");
+ const label="Ouvrir le parchemin d’Avva · "+(fusionActive()?(onIcePass(fusionState())?"Le Col de Clairgivre":fusionVillages[fusionPair()]+" "+fusionState().step+"/9"):EL[e][0]+" "+Math.min(19,SV.ex[e]||0)+"/19");
  return "<button type='button' class='avvaGPS' data-a='avvaOverview' aria-label='"+esc(label)+"' title='"+esc(label)+"'>"+"<svg aria-hidden=\"true\" focusable=\"false\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><g opacity=\".36\" stroke=\"#794219\" fill=\"none\"><circle cx=\"50\" cy=\"50\" r=\"31\"/><circle cx=\"50\" cy=\"50\" r=\"34\" stroke-width=\".6\"/><path transform=\"rotate(0 50 50)\" d=\"M50 16V21\"/><path transform=\"rotate(11.25 50 50)\" d=\"M50 16V18\"/><path transform=\"rotate(22.5 50 50)\" d=\"M50 16V18\"/><path transform=\"rotate(33.75 50 50)\" d=\"M50 16V18\"/><path transform=\"rotate(45 50 50)\" d=\"M50 16V21\"/><path transform=\"rotate(56.25 50 50)\" d=\"M50 16V18\"/><path transform=\"rotate(67.5 50 50)\" d=\"M50 16V18\"/><path transform=\"rotate(78.75 50 50)\" d=\"M50 16V18\"/><path transform=\"rotate(90 50 50)\" d=\"M50 16V21\"/><path transform=\"rotate(101.25 50 50)\" d=\"M50 16V18\"/><path transform=\"rotate(112.5 50 50)\" d=\"M50 16V18\"/><path transform=\"rotate(123.75 50 50)\" d=\"M50 16V18\"/><path transform=\"rotate(135 50 50)\" d=\"M50 16V21\"/><path transform=\"rotate(146.25 50 50)\" d=\"M50 16V18\"/><path transform=\"rotate(157.5 50 50)\" d=\"M50 16V18\"/><path transform=\"rotate(168.75 50 50)\" d=\"M50 16V18\"/><path transform=\"rotate(180 50 50)\" d=\"M50 16V21\"/><path transform=\"rotate(191.25 50 50)\" d=\"M50 16V18\"/><path transform=\"rotate(202.5 50 50)\" d=\"M50 16V18\"/><path transform=\"rotate(213.75 50 50)\" d=\"M50 16V18\"/><path transform=\"rotate(225 50 50)\" d=\"M50 16V21\"/><path transform=\"rotate(236.25 50 50)\" d=\"M50 16V18\"/><path transform=\"rotate(247.5 50 50)\" d=\"M50 16V18\"/><path transform=\"rotate(258.75 50 50)\" d=\"M50 16V18\"/><path transform=\"rotate(270 50 50)\" d=\"M50 16V21\"/><path transform=\"rotate(281.25 50 50)\" d=\"M50 16V18\"/><path transform=\"rotate(292.5 50 50)\" d=\"M50 16V18\"/><path transform=\"rotate(303.75 50 50)\" d=\"M50 16V18\"/><path transform=\"rotate(315 50 50)\" d=\"M50 16V21\"/><path transform=\"rotate(326.25 50 50)\" d=\"M50 16V18\"/><path transform=\"rotate(337.5 50 50)\" d=\"M50 16V18\"/><path transform=\"rotate(348.75 50 50)\" d=\"M50 16V18\"/><g transform=\"rotate(0 50 50)\"><path d=\"M42 43L50 6V50Z\" fill=\"#723c17\"/><path d=\"M58 43L50 6V50Z\" fill=\"#ffefbe\"/></g><g transform=\"rotate(45 50 50)\"><path d=\"M42 43L50 21V50Z\" fill=\"#723c17\"/><path d=\"M58 43L50 21V50Z\" fill=\"#ffefbe\"/></g><g transform=\"rotate(90 50 50)\"><path d=\"M42 43L50 6V50Z\" fill=\"#723c17\"/><path d=\"M58 43L50 6V50Z\" fill=\"#ffefbe\"/></g><g transform=\"rotate(135 50 50)\"><path d=\"M42 43L50 21V50Z\" fill=\"#723c17\"/><path d=\"M58 43L50 21V50Z\" fill=\"#ffefbe\"/></g><g transform=\"rotate(180 50 50)\"><path d=\"M42 43L50 6V50Z\" fill=\"#723c17\"/><path d=\"M58 43L50 6V50Z\" fill=\"#ffefbe\"/></g><g transform=\"rotate(225 50 50)\"><path d=\"M42 43L50 21V50Z\" fill=\"#723c17\"/><path d=\"M58 43L50 21V50Z\" fill=\"#ffefbe\"/></g><g transform=\"rotate(270 50 50)\"><path d=\"M42 43L50 6V50Z\" fill=\"#723c17\"/><path d=\"M58 43L50 6V50Z\" fill=\"#ffefbe\"/></g><g transform=\"rotate(315 50 50)\"><path d=\"M42 43L50 21V50Z\" fill=\"#723c17\"/><path d=\"M58 43L50 21V50Z\" fill=\"#ffefbe\"/></g></g><path d=\"M20 71Q26 59 39 64T54 53\" fill=\"none\" stroke=\"#2d6159\" stroke-width=\"4\" stroke-linecap=\"round\" stroke-dasharray=\"3 7\"/><path d=\"M53 59C50 54 37 41 37 33A16 16 0 1 1 69 33C69 41 56 54 53 59Z\" fill=\"#ac361f\" stroke=\"#fff1ca\" stroke-width=\"2.2\"/><circle cx=\"53\" cy=\"33\" r=\"6\" fill=\"#ffedc8\"/></svg>"+"</button>"
 }
 function mapTools221(e){
@@ -3801,9 +3819,9 @@ function atlas209(e,d,dialog){
  const arrival=d===0&&!later&&(e!=="terre"||village);
  const fog=upper&&!done&&d<17?goal[1]-6:arrival?goal[1]-6:d>=8?0:goal[1]-(village?4:5);
  const offset=first?"margin-top:0":upper?"margin-bottom:0;margin-top:calc(38dvh - var(--w)*"+(fog*.03)+")":arrival?"":"margin-top:calc(38dvh - var(--w)*"+(fog*.03)+")";
- const before=village||upper&&d===9?null:prospector?[59,85]:d?road[d-1]:later?null:[58,70];
+ const before=village||upper&&d===9?null:prospector?lands[e].village:d?road[d-1]:later?null:lands[e].prospector;
  const coastTitle=approaching&&e==="eau"?"<span class='coastTitle'>Littoral de Port-Écume<small>Pays de l’Eau</small></span>":"";
- const coastAttr=e!=="eau"||first?"":" data-coast='"+(approaching?d:"port")+"' data-later='"+(later?1:0)+"' data-goal='"+goal+"'"+(before?" data-from='"+before+"'":"");
+ const coastAttr=first?"":" data-land='"+e+"' data-coast='"+(approaching?d:"port")+"' data-later='"+(later?1:0)+"' data-goal='"+goal+"'"+(before?" data-from='"+before+"'":"");
  const villageName=approaching?"":"<div class='place209' style='top:"+(e==="terre"?92:96)+"%'>"+VIL[e]+"</div>";
  const where=upper?"<div class='place209' style='top:96%'>Chapitre 3</div>":villageName;
  const scene="<div class='scene209'>"+(air?airVillage211():"")+"</div>";
@@ -3858,6 +3876,7 @@ function fusionActive(){
  return !!fusionState().visited||SV.ex[SV.ord[1]]===9
 }
 function fusionType(pair=fusionPair()){return Object.keys(TYP).find(t=>TYP[t].k===pair)}
+const fusionVillages={"air+eau":"Clairgivre","eau+feu":"Fontbrume","feu+terre":"Cendrefer","air+feu":"Fendreciel","eau+terre":"Chantesève","air+terre":"Souffledune"};
 function fusionTitle(pair=fusionPair()){
  return ({"air+eau":"de la Glace","air+feu":"de la Foudre","eau+feu":"de la Vapeur","feu+terre":"de la Lave","air+terre":"du Sable","eau+terre":"du Bois"})[pair]
 }
@@ -3962,9 +3981,9 @@ function glacierMap(s,path,heading,words,controls,paused){
 function fusionMap(){
  const s=fusionState(),pair=s.pair,t=CB[pair],path=fusionPath(),finished=s.step===path.length;
  const btn=(v,label,attr="")=>"<button data-a='region"+v+"' "+attr+">"+label+"</button>";
- const village=pair==="air+eau"?"Clairgivre":"Village "+fusionTitle();
+ const village=fusionVillages[pair];
  const heading=finished?"Où souhaites-tu aller ?":!s.visited?village:path[s.step].name;
- const words=!s.visited?(pair==="air+eau"?"Bienvenue à Clairgivre, le village de la Glace.":"Bienvenue au village "+fusionTitle()+"."):
+ const words=!s.visited?(pair==="air+eau"?"Bienvenue à Clairgivre, le village de la Glace.":"Bienvenue à "+village+"."):
  finished?"Le Dragon est vaincu. Un nouvel élément t’attend. Tu peux aussi retrouver l’un des villages que tu connais déjà.":
  (path[s.step].boss?"Boss · ":"")+"Duel "+(s.step+1)+" sur 9 · "+path[s.step].hp+" PV";
  const paused=G&&!G.over&&G.map?.region===pair;
@@ -4416,7 +4435,7 @@ function avvaOverview(){
  const active=fusion?fusionPair():list.includes(H.me)?H.me:list.at(-1);
  const coast=e=>e==="eau"&&list.indexOf(e)>0&&(SV.ex[e]||0)<4;
  const pass=e=>e==="air+eau"&&onIcePass(fusionState());
- const name=e=>pass(e)?"Le Col de Clairgivre":e==="air+eau"?"Clairgivre":coast(e)?"Littoral de Port-Écume":VIL[e]||CB[e][0];
+ const name=e=>pass(e)?"Le Col de Clairgivre":coast(e)?"Littoral de Port-Écume":VIL[e]||fusionVillages[e];
  const positions=[[],[[195,352]],[[108,555],[284,164]],[[105,647],[199,368],[288,102]],[[105,647],[286,465],[106,283],[286,101]]][list.length];
  const current=positions[list.indexOf(active)];
  let svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 740" role="img" aria-label="Parcours : ${list.map(name).join(' → ')}. Région actuelle : ${name(active)}" text-anchor="middle" font-family="Georgia,serif" fill="#49250f">
@@ -4445,7 +4464,7 @@ function avvaOverview(){
   else if(coast(e))svg+='<g mask="url(#avvaVignette)"><image href="art/approche-port-ecume.webp" x="-130" y="-324" width="260" height="520"/></g>';
   else if(art[e])svg+=`<g mask="url(#avvaVignette)"><image href="art/${art[e]}.webp" x="-135" y="${ice?-655:e==="air"?-531:e==="eau"?-641:-603}" width="270" height="810"/></g>`;
   else svg+=`<circle r="55" fill="#fff0d2" stroke="${CB[e][2]}" stroke-width="4"/><text y="17" font-size="46">${CB[e][1]}</text>`;
-  svg+=`<g transform="translate(0 60)"><path d="M-75 -10H-94L-87 4 -94 19H94L87 4 94 -10H75" fill="#dca665" stroke="#75441e" stroke-width="2"/><rect x="-78" y="-21" width="156" height="38" rx="6" fill="url(#avvaRibbon)" stroke="#75441e" stroke-width="2"/>${pass(e)?'<text font-size="14" y="-6">Le Col de</text><text font-weight="bold" font-size="19" y="12">Clairgivre</text>':coast(e)?'<text font-size="14" y="-6">Littoral de</text><text font-weight="bold" font-size="19" y="12">Port-Écume</text>':`<text font-weight="bold" font-size="24" y="6">${name(e)}</text>`}</g>`;
+  svg+=`<g transform="translate(0 60)"><path d="M-75 -10H-94L-87 4 -94 19H94L87 4 94 -10H75" fill="#dca665" stroke="#75441e" stroke-width="2"/><rect x="-78" y="-21" width="156" height="38" rx="6" fill="url(#avvaRibbon)" stroke="#75441e" stroke-width="2"/>${pass(e)?'<text font-size="14" y="-6">Le Col de</text><text font-weight="bold" font-size="19" y="12">Clairgivre</text>':coast(e)?'<text font-size="14" y="-6">Littoral de</text><text font-weight="bold" font-size="19" y="12">Port-Écume</text>':`<text font-weight="bold" font-size="${fusionVillages[e]?21:24}" y="6">${name(e)}</text>`}</g>`;
   if(VIL[e]&&questNext(e))svg+='<g transform="translate(-59 -20)"><circle r="17" fill="#ffd46a" stroke="#643614" stroke-width="3"/><text y="10" font-size="29" font-weight="bold">!</text></g>';
   if(e===active)svg+='<path d="M0 -33C-5 -43 -18 -54 -18 -66A18 18 0 1 1 18 -66C18 -54 5 -43 0 -33Z" fill="#b12f1c" stroke="#fff4d8" stroke-width="3"/><circle cy="-66" r="6" fill="#fff4d8"/>';
   svg+='</g>'
