@@ -1104,14 +1104,24 @@ html:not(.dvoff) #eh.hit .face210{animation:recoil210 .48s ease-out}
 :is(#ov,#pv,#tu,#rwk) .zc.paper219 .cost:has(> :nth-child(4)){font-size:6cqw}
 /* Les chiffres encadrent le bas de la carte, sans recouvrir son texte. */
 :is(#pb,#eb,#hand,.gc) .c.paper219:not(.nt):has(.stats237) .bx,.c.paper219:not(.nt):has(.stats237) .bx{
- padding:2cqw 3cqw 11cqw;min-height:36cqw;margin-bottom:4cqw;font:700 8cqw/1.1 Georgia,serif}
+ padding:2cqw 3cqw 16cqw;min-height:36cqw;margin-bottom:4cqw;font:700 8cqw/1.1 Georgia,serif}
 :is(#pb,#eb,#hand,.gc) .c.paper219.nt:has(.stats237) .ty,.c.paper219.nt:has(.stats237) .ty{margin-bottom:22cqw}
-:is(#ov,#pv,#tu,#rwk) .zc.paper219:not(.fa):has(.stats237) .ztx{min-height:46cqw;margin-bottom:4cqw;padding-bottom:11cqw}
+:is(#ov,#pv,#tu,#rwk) .zc.paper219:not(.fa):has(.stats237) .ztx{min-height:46cqw;margin-bottom:4cqw;padding-bottom:16cqw}
 :is(#ov,#pv,#tu,#rwk) .zc.paper219:has(.stats237):not(:has(.ztx)) .zty{margin-bottom:21cqw}
 :is(.c,.zc) :is(.stats237,.full213) .disc213:not(.mana213){bottom:1cqw;width:19%;font-size:13cqw;border-width:1cqw}
 :is(.c,.zc) :is(.stats237,.full213) .disc213.double237:not(.mana213){font-size:10cqw}
 :is(.c,.zc) :is(.stats237,.full213) .atk213{left:1%}
 :is(.c,.zc) :is(.stats237,.full213) .hp213{right:1%}
+/* A5 — attaque et défense dans les coins du texte des cartes classiques. */
+:is(.c.paper219:not(.nt),.zc.paper219:not(.fa):has(>.ztx)) > .stats237 > .disc213 {
+  background:none;border:0;border-radius:0;box-shadow:none;text-shadow:none;
+  color:var(--ink);font:700 12.8cqw/1 Georgia,serif;
+  width:18cqw;height:13cqw;aspect-ratio:auto;bottom:6cqw;
+}
+:is(.c.paper219:not(.nt),.zc.paper219:not(.fa):has(>.ztx)) > .stats237 > .atk213 {left:4.5cqw}
+:is(.c.paper219:not(.nt),.zc.paper219:not(.fa):has(>.ztx)) > .stats237 > .hp213 {right:4.5cqw}
+:is(.c.paper219:not(.nt),.zc.paper219:not(.fa):has(>.ztx)) > .stats237 > .disc213.double237 {font-size:11.25cqw}
+:is(.c.paper219:not(.nt),.zc.paper219:not(.fa):has(>.ztx)) > .stats237 > .disc213.dm {color:#991429}
 :is(.c,.zc) .full213 .kind213{bottom:1cqw;height:19cqw;display:grid;place-items:center;white-space:normal;text-align:center;font-size:5.3cqw}
 :is(.c,.zc) .full213 .note213{bottom:22cqw}
 :is(.c,.zc) .full213 .kind213.keywordLine{left:21%;right:21%;font-size:7.1cqw;line-height:1.04;text-wrap:balance;overflow-wrap:anywhere}
