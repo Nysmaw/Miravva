@@ -744,6 +744,7 @@ body:has(#pv[style*="block"],#ov[style*="flex"],#home[style*="flex"]) .tip203{di
 .scrollBar209 button:last-child{font-size:30px;width:42px}
 .atlas209>.sync202{position:absolute;bottom:env(safe-area-inset-bottom,0px);left:50%;transform:translateX(-50%);background:#341803dc;color:#fff4d9;border-radius:5px;padding:0 8px;white-space:nowrap}
 .place209,.won209,#goal209,.hero209{position:absolute;transform:translate(-50%,-50%);z-index:1}
+.soon209{position:absolute;transform:translate(-50%,-50%);z-index:1;pointer-events:none;white-space:nowrap;padding:2px 7px;border:1px dashed #dfb871;border-radius:10px;background:#372118d9;color:#f3dfb4;font:italic 12px Georgia,serif}
 .place209{left:50%;background:linear-gradient(#ecb463,#fff1c8,#f1c17d);border:1px solid #713910;border-radius:6px;box-shadow:0 2px 5px #532909aa;padding:3px 22px;font:bold 20px Georgia;pointer-events:none}
 .won209,#goal209{padding:0;border-radius:50%;display:grid;place-items:center;line-height:1;color:#ffe8a3}
 .won209{width:44px;height:44px;background:linear-gradient(#a36526,#4c220b);border:3px solid #ecbb69;box-shadow:0 2px 4px #461b04;font-size:26px}
@@ -809,7 +810,7 @@ html:not(.dvoff) .atlas209:not(.air) .scene209:after{content:"";position:absolut
 .air #goal209[data-a="npick"],.air #goal209[data-a="mel"]{width:clamp(38px,11%,68px)}
 .air .won209{width:clamp(28px,9%,42px);height:auto;aspect-ratio:1;font-size:17px}
 .atlas209:not(.air):not(.eau):not(.feu) .scene209:before{content:"";position:absolute;inset:0 0 auto;height:20.96354%;background:url(art/carrefours.webp) var(--fork-x,0%) top/300% 100% no-repeat;--blend:linear-gradient(#000 78%,transparent);mask-image:var(--blend);-webkit-mask-image:var(--blend);pointer-events:none}
-.eau .scene209,.town209.port46{background:url(art/port-ecume-v46.webp) center/100% 100% no-repeat}
+.eau .scene209,.town209.port46{background:url(art/port-ecume-v47.webp) center/100% 100% no-repeat}
 .town209.port46{background-size:100% auto;background-position:center 87%}
 .eau .hero209{width:9%}
 .eau .place209{left:28%;padding:3px 8px;font-size:16px}
@@ -1472,7 +1473,7 @@ html.duel256 body::before{background:#693b20 var(--avva-paper) center/100% 100% 
   <div id="actions204">
    <button id="play204">Jouer</button>
    <button id="account204">Retrouver ma progression</button>
-   <small id="gameVersion">Alpha 0.5.51 · Build 316</small>
+   <small id="gameVersion">Alpha 0.5.52 · Build 317</small>
   </div>
  </div>
 </dialog>
@@ -2847,7 +2848,7 @@ function airRelief(g,sd,el,lim,br){el=el||"air";if(lim==null)lim=99;const R=rngM
 const port46={
  route:[[61,60],[34,54.8],[55,45.4],[23,42],[68,36],[23,29.8],[61,24.5],[26,20],[49,16.9]],
  walk:[[58,65],[56,57.4],[80,51],[38,45.7],[45,39.6],[48,33.2],[39,27],[45,22.4],[30,18.9]],
- later:[[73,75],[61,60],[55,45.4],[61,24.5],[49,16.9]],
+ later:[[35.5,73.6],[61,60],[55,45.4],[61,24.5],[49,16.9]],
  returnWalk:[[72,95.6],[59,70],[79,51],[23,29.8],[26,20]]
 };
 // Coordonnées de la V89 dans la grille 512 × 1536 de la carte annotée.
@@ -2908,10 +2909,10 @@ const villageLessons={
   again:"Le forgeron te salue. Dans le foyer, les braises dessinent encore les signes de ton sort."
  },
  eau:{
-  place:"la source",action:"Puiser de l’eau",
-  scene:"Sur le quai, un pêcheur soulève une dalle. De l’eau douce jaillit entre les pierres, à deux pas de la mer.",
-  words:"Laisse passer la première vague. Quand l’eau redevient claire, regarde le fond. Tu vois le signe ? Trace-le à la surface avant de boire.",
-  again:"Le pêcheur te fait signe depuis sa barque. Sous la dalle, la source coule toujours."
+  place:"le puits",action:"Puiser de l’eau",
+  scene:"Sur la place, un pêcheur remonte un seau du puits. L’eau est douce et claire, à deux pas de la mer.",
+  words:"Laisse l’eau se calmer. Quand elle redevient claire, regarde le fond. Tu vois le signe ? Trace-le à la surface avant de boire.",
+  again:"Le pêcheur te fait signe depuis la place. Au fond du puits, l’eau est toujours aussi claire."
  },
  terre:{
   place:"la galerie des racines",action:"Toucher les racines",
@@ -3134,7 +3135,7 @@ function learnVillageSpell(e){
  SV.ex[e]=5;discover(id);saveXp(false);saveSV();
  H.me=e;H.mi=null;H.bub=0;
  $("ov").style.display="none";$("ov").className="";
- rwShow(spell,()=>showHome("map"),"Appris à "+villagePlace(e),()=>{if(H.tab==="map"&&questNext(e))questScene(e)})
+ rwShow(spell,()=>showHome("map"),("Appris à "+villagePlace(e)).replace("à le ","au "),()=>{if(H.tab==="map"&&questNext(e))questScene(e)})
 }
 function encounter209(e,i){
  if(villageStep(e,i))return {name:villagePlace(e),art:null};
@@ -3149,6 +3150,11 @@ const coastPath=[[268,1013],[262,989],[247,969],[223,954],[169,933],[144,919],[1
 const portPath=[[388,1531],[387,1485],[385,1449],[384,1425],[385,1355,.35],[389,1321],[383,1300],[374,1280],[340,1260],[317,1244],[310,1229],[322,1213],[348,1201],[373,1188],[389,1172],[392,1152],[379,1137],[353,1121],[328,1106],[310,1091],[306,1077],[306,1064],[306,1014,.35],[301,1003],[302,983],[311,952],[317,922],[316,906],[307,891],[292,878],[266,865],[233,852],[197,842],[177,832],[179,822],[210,814],[256,811],[307,806],[358,799],[399,786],[425,773],[433,758],[425,742],[410,730],[358,713],[307,700],[256,695],[215,689],[179,677],[148,665],[128,638],[136,630],[159,618],[205,606],[256,594],[307,583],[343,571],[353,548],[344,532],[320,520],[276,507],[225,496],[179,489],[154,482],[123,468],[113,453],[123,440],[154,426],[205,416],[256,404],[297,392],[315,379],[310,366],[276,353],[230,339],[179,328],[143,313],[129,302],[136,292],[164,283],[205,273],[241,259],[261,246],[256,225],[254,210],[250,202],[225,194],[205,190],[169,175],[141,159],[137,143],[124,128],[105,115],[77,100],[44,84],[42,82],[51,69],[82,61]];
 const coastBridge=[[344,330],[355,305],[364,285],[367,260],[366,235],[368,210],[375,190],[383,170],[385,150],[385,129]];
 const portTop=1536,coastTop=1296;
+// Chemins de traverse. Le premier point touche le sentier. visit : une étape de l'aventure s'y trouve.
+const portSpurs=[
+ {visit:true,path:[[308,1225],[299,1227],[288,1229],[274,1230.5],[262,1227],[250,1223],[238,1219],[226,1213],[212,1208],[196,1204],[180,1199],[168,1193],[161,1184],[156,1175],[157,1167],[160,1160]]},
+ {path:[[385,1308],[365,1309],[347,1310],[335,1313],[330,1322],[327,1340],[325,1358],[320,1371],[308,1375],[290,1374],[270,1372],[250,1370],[230,1367],[212,1365],[200,1366],[188,1370],[174,1377],[156,1385],[137,1392],[118,1403],[101,1414],[86,1424],[74,1431]]}
+];
 // Itinéraire du bas vers le haut. s mesure la distance parcourue, virages compris.
 function coastRoute(later,upper,gap=0){
  const past=later?coastPath.concat(coastBridge).map(([x,y])=>[x,y+coastTop]).concat(portPath.slice(4)):portPath;
@@ -3160,7 +3166,13 @@ function coastRoute(later,upper,gap=0){
   if(k===0)floor=s;
   return {x,y,s,veil:k!==undefined}
  });
- return {nodes,floor,length:s}
+ const route={nodes,floor,length:s};
+ route.spurs=(upper?[0,portTop+gap]:[0]).flatMap(down=>portSpurs.map(({path,visit})=>{
+  let length=0;
+  const points=path.map(([x,y],i)=>{if(i)length+=Math.hypot(x-path[i-1][0],y-path[i-1][1]);return {x,y:y+down,s:length,veil:false}});
+  return {nodes:points,floor:0,length,visit,at:coastNear(route,points[0].x,points[0].y).s}
+ }));
+ return route
 }
 function coastAt(route,s){
  const n=route.nodes;let j=1;
@@ -3179,19 +3191,27 @@ function coastHeading(route,s){
  return size?[x/size,y/size]:[0,-1]
 }
 function coastNear(route,x,y,from=0){
- let best=from,away=Infinity;
- for(let s=from;s<=route.length;s+=2){
-  const p=coastAt(route,s),d=Math.hypot(p.x-x,p.y-y);
-  if(!p.veil&&d<away){away=d;best=s}
+ let best=from,away=Infinity;const n=route.nodes;
+ for(let j=1;j<n.length;j++){
+  const a=n[j-1],b=n[j];
+  if(b.veil||b.s<=from)continue;
+  const vx=b.x-a.x,vy=b.y-a.y,t=Math.max(0,Math.min(1,((x-a.x)*vx+(y-a.y)*vy)/(vx*vx+vy*vy)));
+  const d=Math.hypot(a.x+vx*t-x,a.y+vy*t-y);
+  if(d<away){away=d;best=a.s+(b.s-a.s)*t}
  }
  return {s:best,away}
 }
 // Le voyageur s'arrête devant l'épingle, sans la recouvrir.
 function coastStop(route,x,y){
- const from=y<portTop?route.floor:0,room=y>coastTop+240?91:60;
+ const from=route.at===undefined&&y<portTop?route.floor:0,room=route.visit?28:y>coastTop+240?91:60;
  let {s}=coastNear(route,x,y,from);
  for(;s>from;s--){const p=coastAt(route,s);if(!p.veil&&Math.hypot(p.x-x,p.y-y)>=room)break}
  return s
+}
+// Sentier principal ou chemin de traverse où se trouve une étape.
+function coastPlace(route,x,y){
+ const lane=route.spurs.find(k=>k.visit&&coastNear(k,x,y).away<40)||route;
+ return {lane,s:coastStop(lane,x,y)}
 }
 let coastMemory=null,coastHint=true;
 // Un cycle couvre la distance parcourue le long du sentier, virages compris.
@@ -3480,13 +3500,21 @@ function mountCoast(panel,pin){
  const past=panel.querySelector(".past262"),port=panel.dataset.coast==="port",top=port?0:coastTop,line=past?4:0;
  const place=k=>k&&k.split(",").map((v,i)=>v*(i?15.36:5.12));
  const route=coastRoute(panel.dataset.later==="1",!!past),goal=place(panel.dataset.goal),from=place(panel.dataset.from);
- const start=0,end=coastStop(route,...goal),origin=from?Math.min(end,coastStop(route,...from)):route.floor;
+ const stage=coastPlace(route,...goal),origin=from?coastPlace(route,...from):{lane:route,s:route.floor};
+ // Le sentier s'arrête à l'étape en cours, ou à l'embranchement qui y mène.
+ const last209=stage.lane===route?stage.s:stage.lane.at;
+ if(origin.lane===route)origin.s=Math.min(origin.s,last209);
+ const spurs=route.spurs.filter(k=>k.at<=last209);
+ const limit=k=>k===route?last209:k===stage.lane?stage.s:k.length;
+ const main=k=>k.lane===route?k.s:k.lane.at,side=k=>k.lane===route?0:k.s;
+ const leg=origin.lane===stage.lane?Math.abs(stage.s-origin.s):Math.abs(main(stage)-main(origin))+side(stage)+side(origin);
  // Les longues étapes se courent plus vite, pour ne pas devenir une attente.
- const pace=port?Math.max(coastPace,Math.min(60,(end-origin)/9)):coastPace;
+ const pace=port?Math.max(coastPace,Math.min(60,leg/9)):coastPace;
  const key=[SV.ord.join("/"),panel.dataset.coast,panel.dataset.goal,!!past,SV.avatar,SV.ms||0].join("-");
  // Au carrefour et au bout du chemin, le choix reste au joueur.
  const opens=!["mel","npick"].includes(pin.dataset.a);
- let s=coastMemory?.key===key?coastMemory.s:origin;
+ const kept=coastMemory?.key===key?coastMemory:null;
+ let lane=kept?[route,...route.spurs][kept.lane]:origin.lane,s=kept?kept.s:origin.s;
  let pointer=null,push=null,latch=null,speed=0,target=null,raf=0,last=0,stride=0,face=1;
  const hint=document.createElement("div");
  hint.className="coastGuide";hint.textContent="Maintiens et glisse le long du chemin";
@@ -3508,13 +3536,15 @@ function mountCoast(panel,pin){
  let settling=false;
  const depth=(route.nodes[0].y>portTop*(past?2:1)?coastTop+1024:portTop)+(past?portTop:0);
  function draw(moving=false,distance=0,rate=0,dx=0,dy=0,dt=0,release=false){
-  const {x,y,veil}=coastAt(route,s),bounce=moving&&!DVOFF?Math.abs(Math.sin(stride))*2:0;
-  const [hx,hy]=coastHeading(route,s);
+  const {x,y,veil}=coastAt(lane,s),bounce=moving&&!DVOFF?Math.abs(Math.sin(stride))*2:0;
+  const [hx,hy]=coastHeading(lane,s),along=dx*hx+dy*hy<0?-1:1;
+  // Pente vue par l'animation : vers la droite ou la gauche, que le chemin monte ou descende.
+  const slope=(dy>0?-1:1)*along*Math.max(-4,Math.min(4,hx/Math.max(.05,Math.abs(hy))));
   hero.style.left=x/5.12+"%";
   hero.style.top=y>portTop&&line?"calc("+y/15.36+"% + "+line+"px)":y/15.36+"%";
   hero.style.transform="translate(-50%,-100%) translateY(-"+bounce+"px) scaleX("+face+")";
   if(veil)hero.style.opacity="0";else if(!animateBoy)hero.style.opacity="";
-  if(animateBoy)settling=animateBoy(distance,rate,dy,Math.max(-4,Math.min(4,hx/Math.max(.05,-hy))),dt,dx,release,veil);
+  if(animateBoy)settling=animateBoy(distance,rate,dy,slope,dt,dx,release,veil);
   if(!paper||!unit)return;
   const height=panel.clientHeight;
   // Sans brume au-dessus de l'étape, la vue s'arrête au bord haut du parchemin.
@@ -3529,47 +3559,66 @@ function mountCoast(panel,pin){
  }
  // Le doigt choisit un sens sur le sentier. Ce sens tient dans les virages, tant que le doigt ne change pas de direction.
  function demandOf(){
-  if(target!==null)return Math.sign(target-s)*.82;
+  if(target){
+   if(target.lane===lane)return Math.sign(target.s-s)*.82;
+   if(lane!==route)return -.82;
+   return fork(target.lane)?0:Math.sign(target.lane.at-s)*.82
+  }
   if(!push)return 0;
   const [x,y,force]=push;
-  if(coastAt(route,s).veil&&latch)return latch.way*force;
-  const [hx,hy]=coastHeading(route,s),along=x*hx+y*hy;
+  if(coastAt(lane,s).veil&&latch)return latch.way*force;
+  const [hx,hy]=coastHeading(lane,s),along=x*hx+y*hy;
+  if(lane===route)for(const k of spurs){
+   // Près d'un embranchement, le doigt choisit le chemin le plus proche de sa direction.
+   const [kx,ky]=coastHeading(k,0),aside=x*kx+y*ky,led=k===stage.lane&&s>=last209&&aside>-.35;
+   if(Math.abs(k.at-s)<16&&(led||aside>.7&&aside>Math.abs(along)+.12))return fork(k)?force:Math.sign(k.at-s)*force
+  }
+  // Au bout d'un chemin de traverse déjà visité, tout nouveau geste ramène au sentier.
+  if(!latch&&lane!==route&&lane!==stage.lane&&s>=lane.length-3)latch={x,y,way:-1,free:true};
   if(!latch||x*latch.x+y*latch.y<.85){
    const way=Math.abs(along)>.15?Math.sign(along):latch?.way||(y<=0?1:-1);
    latch={x,y,way}
   }
-  return along*latch.way<-.35?0:latch.way*force
+  return !latch.free&&along*latch.way<-.35?0:latch.way*force
+ }
+ // Passe du sentier au chemin de traverse une fois l'embranchement atteint.
+ function fork(k){
+  if(Math.abs(k.at-s)>1.5)return false;
+  lane=k;s=0;latch=push?{x:push[0],y:push[1],way:1}:null;return true
  }
  function tick(t){
   raf=0;
   if(blocked()){stop();return}
   const dt=last?Math.min(.045,(t-last)/1000):.016;last=t;
-  const demand=demandOf(),wanted=demand*pace;
+  const here=lane,demand=demandOf(),wanted=demand*pace;
   speed+= (wanted-speed)*(1-Math.exp(-dt*(demand?13:24)));
   if(!demand&&Math.abs(speed)<1)speed=0;
-  const before=s,old=coastAt(route,s);
-  s=clip(s+speed*dt,start,end);
-  if(target!==null&&(before-target)*(s-target)<=0){s=target;target=null;speed=0}
-  const now=coastAt(route,s),jump=now.veil||old.veil,dx=jump?0:now.x-old.x,dy=jump?0:now.y-old.y;
-  if(s!==before){
+  const before=s,old=coastAt(lane,s),end=limit(lane);
+  s=clip(s+speed*dt,0,end);
+  if(target?.lane===lane&&(before-target.s)*(s-target.s)<=0){s=target.s;target=null;speed=0}
+  const now=coastAt(lane,s),jump=now.veil||old.veil,dx=jump?0:now.x-old.x,dy=jump?0:now.y-old.y;
+  const back=lane!==route&&s===0&&speed<0;
+  if(back){s=lane.at;lane=route;latch=null}
+  if(s!==before||lane!==here){
    stride+=Math.abs(s-before)*.26;
    if(Math.abs(dx)>.02)face=dx>0?1:-1;
-   coastMemory={key,s}
+   coastMemory={key,s,lane:lane===route?0:route.spurs.indexOf(lane)+1}
   }
   const traveled=Math.hypot(dx,dy);
   draw(speed!==0,traveled,speed&&dt>0?traveled/dt:0,dx,dy,dt,!demand);
-  if(s===end&&(before<end||demand>0)){
+  if(lane===stage.lane&&!back&&s===end&&(before<end||demand>0)){
    stop();
    if(opens&&!root.querySelector('[data-a="resume"]'))pin.click();
    return
   }
-  if(s===start&&speed<0){speed=0;draw()}
-  if(settling||speed||target!==null||(push&&!(s===start&&demand<0)))raf=requestAnimationFrame(tick);
+  const stuck=lane===route&&s===0&&demand<0;
+  if(stuck||lane!==stage.lane&&s===end&&demand>0&&!back&&lane!==route){speed=0;draw()}
+  if(settling||speed||target||(push&&!stuck))raf=requestAnimationFrame(tick);
   else last=0
  }
  function run(){hint.remove();coastHint=false;if(!raf)raf=requestAnimationFrame(tick)}
  panel.coastFocus=()=>{measure();stop()};
- panel.coastWalk=()=>{if(blocked())return;stop();if(s>=end)return pin.click();target=end;run()};
+ panel.coastWalk=()=>{if(blocked())return;stop();if(lane===stage.lane&&s>=stage.s)return pin.click();target=stage;run()};
  panel.addEventListener("pointerdown",e=>{
   if(blocked()||pointer||!e.isPrimary||e.button!==0||e.target.closest("button,[data-a]"))return;
   stop();panel.setPointerCapture(e.pointerId);
@@ -3587,8 +3636,9 @@ function mountCoast(panel,pin){
   const tap=!pointer.drag;resetCoastGesture();
   if(tap){
    const b=road.getBoundingClientRect(),zoom=b.width/512;
-   const ty=(e.clientY-b.top)/zoom+top,near=coastNear(route,(e.clientX-b.left)/zoom,ty,ty<portTop?route.floor:0);
-   if(near.away<40){target=clip(near.s,start,end);run()}
+   const ty=(e.clientY-b.top)/zoom+top,tx=(e.clientX-b.left)/zoom;
+   const near=[route,...spurs].map(k=>({lane:k,...coastNear(k,tx,ty,k===route&&ty<portTop?route.floor:0)})).sort((a,b)=>a.away-b.away)[0];
+   if(near.away<40){target={lane:near.lane,s:clip(near.s,0,limit(near.lane))};run()}
   }
  });
  for(const type of ["pointercancel","lostpointercapture"])panel.addEventListener(type,e=>{if(pointer?.id===e.pointerId)stop()});
@@ -3674,12 +3724,18 @@ function atlas209(e,d,dialog){
  const badge=locked?"Chemin fermé":done?(e==="terre"?"Sommet de Rochemine":"Sanctuaire du dragon"):fork?"Premier carrefour":lesson?"Chapitre 2":village||prospector?"Chapitre 1":"Duel "+(d+1)+(isBoss(d)?" · Boss":"");
  const attrs=locked||done&&other?"data-a='mel' data-e='"+other+"'":more?"data-a='npick'":done?"data-a='mnode' data-e='"+e+"' data-i='18'":fork?"data-a='npick'":village?"data-a='mvil'":prospector?"data-a='mvil2'":"data-a='mnode' data-e='"+e+"' data-i='"+d+"'";
  const paused=G&&!G.over;
+ const approaching=later&&d<4;
  let pins="",earlier="";
  for(let i=0;i<d;i++){
-  const label=villageStep(e,i)?"Retour à "+villagePlace(e):"Rejouer le duel "+(i+1)+" · "+encounter209(e,i).name;
+  const label=villageStep(e,i)?("Retour à "+villagePlace(e)).replace("à le ","au "):"Rejouer le duel "+(i+1)+" · "+encounter209(e,i).name;
   const replay=e==="terre"&&(fork||locked||done)&&i===d-1?rochemine.replay:road[i];
  const pin=villageStep(e,i)&&questNext(e)?questPin(e,pos(replay)):"<button class='won209' style='"+pos(replay)+"' data-a='mnode' data-i='"+i+"' data-e='"+e+"' aria-label='"+esc(label)+"'>✓</button>";
   if(upper&&i<9)earlier+=pin;else pins+=pin
+ }
+ // Le phare du port attend sa quête : un simple repère, sans action.
+ if(e==="eau"&&!approaching){
+  const sign="<span class='soon209' style='"+pos([16.5,88.3])+"'>Quête en attente</span>";
+  pins+=sign;if(upper)earlier+=sign
  }
  // Le premier village reste ouvert après le départ.
  if(!later&&questOpen(e)){
@@ -3704,7 +3760,6 @@ function atlas209(e,d,dialog){
  const arrival=d===0&&!later&&(e!=="terre"||village);
  const fog=upper&&!done&&d<17?goal[1]-6:arrival?goal[1]-6:d>=8?0:goal[1]-(village?4:5);
  const offset=first?"margin-top:0":upper?"margin-bottom:0;margin-top:calc(38dvh - var(--w)*"+(fog*.03)+")":arrival?"":"margin-top:calc(38dvh - var(--w)*"+(fog*.03)+")";
- const approaching=later&&d<4;
  const before=village||upper&&d===9?null:prospector?[59,85]:d?road[d-1]:later?null:[58,70];
  const coastAttr=e!=="eau"||first?"":" data-coast='"+(approaching?d:"port")+"' data-later='"+(later?1:0)+"' data-goal='"+goal+"'"+(before?" data-from='"+before+"'":"");
  const villageName=approaching?"":"<div class='place209' style='top:"+(e==="terre"?92:96)+"%'>"+VIL[e]+"</div>";
@@ -4296,7 +4351,7 @@ function lzTap(e){lzSync();let S=H.sel.slice();if(e=="neu")S=[];else if(S.includ
 function lzFx(){const z=document.getElementById("lz");if(!z)return;const W=z.clientWidth,f=z.querySelector(".lzf"),k=H.fam,t=lzTy(k),col=t&&DBM[k]||"#a46ad6";const M=lzM(H.sel),rr=W*.14,sv=z.querySelector('svg');if(sv)H.sel.forEach(e=>{const p=LZP[e],L=Math.hypot(M[0]-p[0],M[1]-p[1]),ns='http://www.w3.org/2000/svg';[[LZC[e],10,.45],["#fff",4,1]].forEach(([c,w,o])=>{const l=document.createElementNS(ns,'line');l.setAttribute('x1',p[0]);l.setAttribute('y1',p[1]);l.setAttribute('x2',M[0]);l.setAttribute('y2',M[1]);l.setAttribute('stroke',c);l.setAttribute('stroke-width',w);l.setAttribute('stroke-linecap','round');l.setAttribute('opacity',o);l.setAttribute('stroke-dasharray','16 '+(L+30));sv.appendChild(l);l.animate([{strokeDashoffset:16},{strokeDashoffset:-L}],{duration:650,easing:'ease-in',fill:'forwards'}).onfinish=()=>l.remove()})});const SS=H.sel.slice();setTimeout(()=>SS.forEach((e,k)=>{const d=document.createElement("div");d.className="lzp lzo";d.style.background=LZC[e];d.style.left=M[0]+"%";d.style.top=M[1]+"%";z.appendChild(d);d.animate(Array.from({length:13},(_,j)=>{const a=k*Math.PI+j*.75,r=rr*(1-j/12);return{transform:"translate("+Math.cos(a)*r+"px,"+Math.sin(a)*r+"px)",background:j>9?col:LZC[e]}}),{duration:800,easing:"ease-in",fill:"forwards"}).onfinish=()=>d.remove()}),560);setTimeout(()=>{const r=document.createElement("div");r.className="lzr";r.style.borderColor=col;r.style.left=M[0]+"%";r.style.top=M[1]+"%";z.appendChild(r);setTimeout(()=>r.remove(),700)},1340);if(f)f.animate([{opacity:0,transform:"translate(-50%,-50%) scale(.2)"},{opacity:0,transform:"translate(-50%,-50%) scale(.2)",offset:.6},{opacity:1,transform:"translate(-50%,-50%) scale(1.4)",offset:.8},{opacity:1,transform:"translate(-50%,-50%) scale(1)"}],{duration:1250,delay:560,fill:"backwards",easing:"ease-out"})}
 // Parchemin du narrateur. Même tracé que l'aventure, sans actions de combat.
 function avvaOverview(){
- const art={eau:"port-ecume-v46",air:"brisevent-carriere",terre:"rochemine-c14b",feu:"braiseval-v89","air+eau":"glace-village"};
+ const art={eau:"port-ecume-v47",air:"brisevent-carriere",terre:"rochemine-c14b",feu:"braiseval-v89","air+eau":"glace-village"};
  const ink={eau:"#154f94",air:"#098986",terre:"#764017",feu:"#b33318"};
  const list=SV.ord.slice(),fusion=fusionActive();
  if(fusion)list.push(fusionPair());

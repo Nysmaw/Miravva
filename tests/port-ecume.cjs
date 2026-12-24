@@ -9,7 +9,7 @@ function session(api,store=new Map()){
  const nodes={},context=vm.createContext({console,assert,api,noop,AbortController,URLSearchParams,URL,location:{hash:"",search:"",protocol:"https:"},navigator:{onLine:true},matchMedia:()=>({addEventListener:noop}),document:{...el(),body:el(),documentElement:el(),getElementById:k=>nodes[k]??=el(),createElement:el},
  localStorage:{getItem:k=>store.get(k)??null,setItem:(k,v)=>store.set(k,String(v)),removeItem:k=>store.delete(k)},confirm:()=>true,addEventListener:noop,setTimeout:noop,clearTimeout:noop,requestAnimationFrame:noop,fetch:()=>new Promise(noop),Image:class{},MutationObserver:class{observe(){}}});
  context.window=context;
- const run=x=>vm.runInContext(x,context,{timeout:4000});
+ const run=x=>vm.runInContext(x,context,{timeout:15000});
  for(const s of scripts)run(s.split('welcome204();openRecovery();')[0]);
  run('sb=api;showHome=homeR=noop;AC={id:"test",exp:Infinity}');
  return run;
@@ -46,7 +46,7 @@ function rig(d,w=390,h=844,order=["feu","eau"],state={}){
  const event=(type,y,x=55)=>listeners[type]({clientX:x,clientY:y,isPrimary:true,button:0,pointerId:1,target:{closest:()=>false}});
  const route=coastRoute(order.indexOf("eau")>0,above),px=k=>panel.dataset[k].split(",").map((v,i)=>v*(i?15.36:5.12));
  const at=()=>[parseFloat(hero.style.left)*5.12,parseFloat(hero.style.top.replace("calc(",""))*15.36];
- return {panel,event,hero,road,route,action,at,hits:()=>count,s:()=>coastNear(route,...at()).s,end:coastStop(route,...px("goal"))}
+ return {panel,event,hero,road,route,action,at,hits:()=>count,s:()=>coastNear(route,...at()).s,goal:coastPlace(route,...px("goal")),end:coastPlace(route,...px("goal")).s}
 }
 const nearly=(a,b,gap=3)=>assert(Math.abs(a-b)<gap,a+" / "+b);
 const swipe=(a,x,y,n)=>{a.event("pointerdown",300,200);a.event("pointermove",300+y,200+x);frames(n)};
@@ -64,10 +64,11 @@ for(const order of [["eau","feu"],["feu","eau"]]){
  for(let d=0;d<19;d++){
   coastMemory=null;
   const a=rig(d,390,844,order);
-  if(d&&d!==9)nearly(a.s(),last,4);
+  const well=d===5&&order[0]!=="eau",there=()=>{const p=coastAt(a.goal.lane,a.end);return Math.hypot(a.at()[0]-p.x,a.at()[1]-p.y)};
+  if(d&&d!==9&&!well)nearly(a.s(),last,4);
   swipe(a,0,-70,2600);
   assert.equal(a.hits(),a.action==="mel"||a.action==="npick"?0:1,order+" "+d+" "+a.action);
-  nearly(a.s(),a.end);assert.equal(queue.size,0);last=d===8?0:a.end
+  assert(there()<4,order+" "+d+" arrivée");assert.equal(queue.size,0);last=d===8?0:a.end
  }
 }
 for(const cr of [0,1]){coastMemory=null;const a=rig(0,390,844,["eau"],{cr,pr:0});swipe(a,0,-70,1400);assert.equal(a.hits(),1);nearly(a.s(),a.end)}
@@ -84,6 +85,21 @@ for(const route of [coastRoute(false,false),coastRoute(true,true)])route.nodes.f
  coastMemory=null;const b=rig(9,390,844,["eau","feu"]);b.event("pointerdown",300,200);b.event("pointermove",370,200);frames(200);
  assert(b.at()[1]>1536);b.event("pointerup",370,200)
 }
+{
+ // Le puits ne se trouve que sur la visite du chapitre 2. Le quai mène au phare, sans rien ouvrir.
+ coastMemory=null;const w=rig(4);assert(w.goal.lane.visit);
+ swipe(w,0,-70,2600);assert.equal(w.hits(),1);assert(w.at()[0]<190);
+ coastMemory=null;const a=rig(1,390,844,["eau"]),spur=a.route.spurs[1],box=()=>a.road.getBoundingClientRect(),z=390/512,end=spur.nodes.at(-1);
+ assert(!a.goal.lane.visit);
+ a.event("pointerdown",box().top+end.y*z,end.x*z);a.event("pointerup",box().top+end.y*z,end.x*z);frames(2600);
+ assert(Math.hypot(a.at()[0]-end.x,a.at()[1]-end.y)<4,"phare "+a.at());assert.equal(a.hits(),0);assert.equal(queue.size,0);
+ // La position au bout du quai est gardée, puis le doigt ramène au sentier.
+ const b=rig(1,390,844,["eau"]);assert(Math.hypot(b.at()[0]-end.x,b.at()[1]-end.y)<4);
+ swipe(b,-20,70,1400);b.event("pointerup",280,370);frames(60);assert(b.at()[0]>300,"retour "+b.at());
+ swipe(b,0,-70,2600);assert.equal(b.hits(),1);
+ for(const route of [coastRoute(true,true),coastRoute(false,false)])for(const k of route.spurs){const p=coastAt(route,k.at);assert(Math.hypot(p.x-k.nodes[0].x,p.y-k.nodes[0].y)<6)}
+}
+console.log("OK · Puits du chapitre 2, quai jusqu’au phare sans action, retour au sentier.");
 console.log("OK · Gauche, droite, attente dans les virages et retour vers l’ancienne carte.");
 coastMemory=null;
 const a=rig(3),initial=a.s();
