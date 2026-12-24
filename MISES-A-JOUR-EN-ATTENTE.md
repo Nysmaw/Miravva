@@ -2,6 +2,10 @@
 
 - [ ] Quêtes — récompense au retour de la denrée, à décider avec Pierre.
 
+## Alpha 0.5.50 · Build 315
+
+- [x] Cartes encadrées — coût en haut, à côté du nom, sur toutes les cartes. Les noms longs sont écrits plus petit, toujours sur une seule ligne. Plus aucun coût sur l’illustration.
+
 ## Alpha 0.5.49 · Build 314
 
 - [x] Bénédiction de la terre — nom écrit plus petit pour remettre son coût en haut, à côté du nom.

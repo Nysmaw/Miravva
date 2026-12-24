@@ -1355,18 +1355,13 @@ html:not(.dvoff) #eh.hit .face210{animation:recoil210 .48s ease-out}
 .usual283:after{content:"";position:absolute;width:115%;height:.18em;background:#f68161;transform:rotate(-42deg)}
 .paper219 .cost .amount252.free283{background:#ffda65;border-color:#fff1b1;color:#412308}
 .paper219 .cost:has(.free283){font-size:7.6cqw!important}
-/* Cartes encadrées : le nom occupe toute la largeur, sur une seule ligne, et le coût se pose sur l’illustration. */
+/* Cartes encadrées : le nom occupe toute la largeur, sur une seule ligne, avec le coût à sa gauche. */
 :is(#pb,#eb,#hand,.gc) .c.paper219:not(.en) .hd,.c.paper219:not(.en) .hd{display:block;position:static;min-height:0;padding:0 1cqw}
 :is(#pb,#eb,#hand,.gc) .c.paper219:not(.en) .hd .n,.c.paper219:not(.en) .hd .n{display:block;height:13cqw;overflow:hidden;white-space:nowrap;line-height:13cqw!important;text-align:center}
 :is(#pb,#eb,#hand) .c.paper219:not(.en) .hd .n{font-size:min(9px,9cqw)}
 .c.paper219:not(.en) .hd .n i.sm{font-size:1em;line-height:inherit}
-:is(#pb,#eb,#hand,.gc) .c.paper219:not(.en) .hd .cost,.c.paper219:not(.en) .hd .cost{position:absolute;top:20cqw;left:4cqw;z-index:3}
-:is(#ov,#pv,#tu,#rwk) .zc.paper219 .cost{top:20cqw;left:5cqw;z-index:3}
-:is(#pb,#eb,#hand,.gc) .c.paper219:not(.en) .hd .cost,.c.paper219:not(.en) .hd .cost,
-:is(#ov,#pv,#tu,#rwk) .zc.paper219 .cost{padding:.7cqw 1.2cqw;border-radius:6cqw;background:#fff6e0e8;box-shadow:0 .5cqw 1.5cqw #0008}
 :is(#ov,#pv,#tu,#rwk) .zc.paper219 .zn.zn.zn{display:block;box-sizing:content-box;min-height:0;height:13cqw;padding:0 2cqw;overflow:hidden;white-space:nowrap;line-height:13cqw;text-align:center}
-/* Le coût reste à côté du nom quand le nom garde une taille lisible, voir costBeside. */
-:is(#pb,#eb,#hand,.gc) .c.paper219.costTop:not(.en) .hd .cost,.c.paper219.costTop:not(.en) .hd .cost{top:calc(8.5cqw + 1px);left:4cqw}
+:is(#pb,#eb,#hand,.gc) .c.paper219.costTop:not(.en) .hd .cost,.c.paper219.costTop:not(.en) .hd .cost{position:absolute;top:calc(8.5cqw + 1px);left:4cqw}
 :is(#ov,#pv,#tu,#rwk) .zc.paper219.costTop .cost{top:calc(9.5cqw + 1px);left:5cqw}
 :is(#pb,#eb,#hand,.gc) .c.paper219.costTop:not(.en) .hd .cost,.c.paper219.costTop:not(.en) .hd .cost,
 :is(#ov,#pv,#tu,#rwk) .zc.paper219.costTop .cost{z-index:4;transform:translateY(-50%);padding:0;gap:.6cqw;font-size:6.4cqw!important;background:none;box-shadow:none}
@@ -1471,7 +1466,7 @@ html.duel256 body::before{background:#693b20 var(--avva-paper) center/100% 100% 
   <div id="actions204">
    <button id="play204">Jouer</button>
    <button id="account204">Retrouver ma progression</button>
-   <small id="gameVersion">Alpha 0.5.49 · Build 314</small>
+   <small id="gameVersion">Alpha 0.5.50 · Build 315</small>
   </div>
  </div>
 </dialog>
@@ -5419,19 +5414,6 @@ function face213(c,e,txt,spirit,mana,keyword){
 }
 // Place à gauche du nom, en centièmes de la largeur de la carte.
 const costRoom=cost=>3+11*(cost.split("amount252").length-1)+10*(cost.split("symbol252").length-1);
-const nameWidths=new Map();
-function nameWidth(name){
- if(!nameWidths.has(name)){
-  const pen=document.createElement("canvas").getContext("2d");
-  if(pen)pen.font="700 100px Georgia,serif";
-  nameWidths.set(name,pen?pen.measureText(name).width/100:name.length*.56)
- }
- return nameWidths.get(name)
-}
-// Même réponse sur tous les écrans : le nom doit garder environ 6 % de la largeur de la carte.
-// Noms plus longs que la limite, écrits plus petit pour garder leur coût en haut.
-const SMALL_NAMES=new Set(["Bénédiction de la terre"]);
-const costBeside=(c,cost)=>!!cost&&(SMALL_NAMES.has(c.name)||nameWidth(tr(c.name))*5.9<=92-costRoom(cost));
 function paperClass223(c,els,fullArt){
  const finish=fullArt||c.fus||c.hyb||els.length>1?"":" finish243";
  if(c.neu)return " paper219 neutral219"+finish;
@@ -5476,7 +5458,7 @@ function cardH(c,k,cls,cost){let fx="",fl="";
  const spirit=board&&(!!keyword||spiritFace(c));
  const pel=elementalFace213(c),noText=!c.land&&!c.sp&&!String(txt).trim();
  if(spirit)cls+=" pel213 spirit247";else if(pel)cls+=" pel213";else if(!c.land)cls+=paperClass223(c,els,noText&&!(board&&(c.ab||c.kw||c.dg)));
- const beside=!pel&&!spirit&&!c.land&&costBeside(c,cost);
+ const beside=!pel&&!spirit&&!c.land&&!!cost;
  if(beside)cls+=" costTop";
  return"<div class='c "+cls+fx+(c.land?" en"+(dblSt(els)?" dbl":"")+glacierClass(c):"")+(noText?" nt":"")+" r"+r+(c.land?" e227-"+els.slice().sort().join("-"):"")+"' data-k='"+k+"' style='--c:"+(c.land&&els.length==1&&els[0]=="feu"?"#e0281c":col(c))+";--r:"+RC[r]+";--d:"+(c.d||0)+"s"+(c.land?dblSt(els):"")+(beside?";--cost-room:"+costRoom(cost)+"cqw":"")+"'>" + (pel||spirit?face213(c,pel||els[0],keyword?"":txt,!!spirit,cost,keyword)+(c.fz?"<span class='ab'>❄️</span>":""):"<div class='hd'>"+(cost?"<b class='cost'>"+cost+"</b>":"")+"<span class='n'>"+(tr(c.name).length>16?"<i class='sm'>"+tr(c.name)+"</i>":tr(c.name))+"</span></div>"+(c.fz?"<span class='ab'>❄️</span>":"")+
  "<div class='art'>"+(c.land?enSym(glacierClass(c)?["eau","air"]:c.els&&c.els.length?c.els:[c.el],cls.startsWith("ld ")):"<i>"+ico(c)+"</i>")+(f?"<img class='im' src='art/"+f+"'"+(ARTP[f]?" style='object-position:"+ARTP[f]+"'":"")+" alt=''>":"")+"</div><div class='ty'>"+(!c.land&&!c.sp?creatureType(c,els):(c.neu?"":elIc(els)+" ")+tr(ty))+"</div><div class='bx'>"+(c.land?"":markedText(c.neu?[]:els.length?els:[c.el],txt))+"</div>"+
@@ -5509,7 +5491,7 @@ function zoom(k,pv,obj,asHtml){const c=obj||detail(k);if(!c)return;if(!pv&&!asHt
   if(pv){$("pv").innerHTML=face;$("pv").style.display="block";return}
   $("ov").className="";$("ovb").innerHTML=face+"<p class='bt'><button data-a='zclose'>"+tr("Fermer")+"</button></p>";$("ov").style.display="flex";return
  }
- const beside=costBeside(c,co);
+ const beside=!!co;
  let h0="<div class='zc"+(isL?"":paperClass223(c,els,fa))+(beside?" costTop":"")+(fa?" fa":"")+(isL?(dblSt(els)?" dbl":" zen"):"")+"' style='--c:"+(isL&&els.length==1&&els[0]=="feu"?"#e0281c":colr)+";--r:"+(r>=4?RC[4]:"rgba(0,0,0,.45)")+(isL?dblSt(els):"")+(beside?";--cost-room:"+costRoom(co)+"cqw":"")+"'>"+(co?"<b class='cost'>"+co+"</b>":"")+"<span class='zn'>"+tr(c.name)+"</span><span class='zart'>"+icon+(f?"<img src='art/"+f+"'"+(ARTP[f]?" style='object-position:"+ARTP[f]+"'":"")+" alt=''>":"")+"</span><span class='zty'>"+(isSp?ty+(els.length?" · "+els.map(e=>EL[e][1]+" "+tr(EL[e][0])).join(" + "):""):creatureType(c,els))+"</span>"+(fa&&!String(tx).replace(/^(<br>)+/,"").trim()?"":"<span class='ztx'>"+markedText(els,tx)+"</span>")+(c.a!=null&&!isSp&&!(c.neu&&c.mo)?cardStats(c):"")+"</div><p class='bt'><button data-a='zclose'>"+tr("Fermer")+"</button></p>";const pel=elementalFace213(c);
  if(spiritZoom)h0="<div class='zc fa pel213 spirit247' style='--c:"+colr+"'>"+face213(c,els[0],tx,true,co,keyword)+"</div>"+h0.slice(h0.indexOf("<p class='bt'>"));
  else if(pel)h0="<div class='zc fa pel213' style='--c:"+colr+"'>"+face213(c,pel,tx,false,co)+"</div>"+h0.slice(h0.indexOf("<p class='bt'>"));
@@ -5530,7 +5512,7 @@ function pilesR(){if(!G)return;const me=G.p[0];
 function showDisc(sd){if(!G)return;const L=G.p[sd].disc;$("ov").className="";
  $("ovb").innerHTML="<h2>"+tr("Défausse")+"</h2><div class='chips'><button data-a='discs' data-s='0' class='"+(sd==0?"on":"")+"'>"+tr("La mienne")+" ("+G.p[0].disc.length+")</button><button data-a='discs' data-s='1' class='"+(sd==1?"on":"")+"'>"+tr("Adverse")+" ("+G.p[1].disc.length+")</button></div>"+(L.length?"<div class='gc'>"+[...L.keys()].reverse().map(i=>{const c=L[i];return cardH(mini(c),"xd"+sd+"_"+i,(c.sp?"sp ":""),c.land?"":guideCost283(c))}).join("")+"</div>":"<p>"+tr("La défausse est vide.")+"</p>")+"<p class='bt'><button data-a='zclose'>"+tr("Fermer")+"</button></p>";$("ov").style.display="flex"}
 /* ===== plateau vivant : chaque énergie Feu, Air, Terre, Eau ajoute sa couche ; deux éléments fusionnent (désert, orage, terre brûlée, vapeur, givre, forêt). ===== */
-const fitN=()=>{document.querySelectorAll(".c .hd .n,.zc.paper219 .zn,.full213 .title213").forEach(n=>{if(n.dataset.fw===n.textContent+"|"+n.clientWidth)return;n.style.fontSize="";const w=n.clientWidth;if(!w)return;const b=parseFloat(getComputedStyle(n).fontSize);let f=b;if(n.scrollWidth>w){f=Math.max(b*.5,b*w/n.scrollWidth*.98);n.style.fontSize=f+"px";while(n.scrollWidth>w&&f>b*.5){f-=.25;n.style.fontSize=f+"px"}}n.dataset.fw=n.textContent+"|"+n.clientWidth})};
+const fitN=()=>{document.querySelectorAll(".c .hd .n,.zc.paper219 .zn,.full213 .title213").forEach(n=>{if(n.dataset.fw===n.textContent+"|"+n.clientWidth)return;n.style.fontSize="";const w=n.clientWidth;if(!w)return;const b=parseFloat(getComputedStyle(n).fontSize);let f=b;if(n.scrollWidth>w){f=Math.max(b*.45,b*w/n.scrollWidth*.95);n.style.fontSize=f+"px";while(n.scrollWidth>w&&f>b*.45){f-=.25;n.style.fontSize=f+"px"}}n.dataset.fw=n.textContent+"|"+n.clientWidth})};
 let fitQ=0;new MutationObserver(()=>{if(fitQ)return;fitQ=requestAnimationFrame(()=>{fitQ=0;try{fitN()}catch(e){}})}).observe(document.documentElement,{childList:true,subtree:true});addEventListener("resize",()=>requestAnimationFrame(fitN));
 const fmCost=id=>{const p=String(id).split(":"),src=p[0]=="ty"?"ele":p[0]=="fm"?p[1]:null,t=p[0]=="ty"?p[1]:p[2],n=src&&cardById("n:"+src),T=TYP[t];if(!n||!T)return"";if(src==="esp")return spiritCost(t);const k=formCost(n,t)||0;if(!T.k)return boardCost252(k>1?{any:k-1,[t]:1}:{[t]:1});const o=T.k?{[T.maj]:1,[T.els.find(e=>e!=T.maj)]:1}:{[t]:1},r=k-Object.keys(o).length;if(r>0)o.any=r;return boardCost252(o)};
 const ENS={feu:"M50,14 L88,82 L12,82Z",eau:"M12,18 L88,18 L50,86Z",air:"M50,14 L88,82 L12,82Z M22,56 H78",terre:"M12,18 L88,18 L50,86Z M22,44 H78"};
