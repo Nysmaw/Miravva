@@ -8,6 +8,10 @@
 - [x] Brisevent, Braiseval et Rochemine — le voyageur se déplace au doigt, des quatre premiers duels au chapitre 3, comme à Port-Écume.
 - [x] Brisevent et Rochemine — un chemin de traverse mène au moulin et à la mine.
 
+## Alpha 0.5.60 · Build 325
+
+- [x] Pluie — sur la petite carte, « +1 PV aux alliés » devient « soigne 1 PV aux créatures alliées ». Effet inchangé.
+
 ## Alpha 0.5.59 · Build 324
 
 - [x] Braises du savoir, Souffle de la terre et Souffle d’inspiration — donnent toujours +2 PV au héros, même au maximum, comme Eaux claires et Source de vie. Les soins (Floraison, Raz de marée, Pluie, Lien de vie) restent limités au maximum.
