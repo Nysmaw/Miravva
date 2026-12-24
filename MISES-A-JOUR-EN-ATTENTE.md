@@ -3,6 +3,10 @@
 - [ ] Port-Écume — phare du port : rapporter l’ancre débloque une barque vers le phare du littoral, à décider avec Pierre.
 - [ ] Quêtes — récompense au retour de la denrée, à décider avec Pierre.
 
+## Alpha 0.5.53 · Build 318
+
+- [x] Main de départ — les cartes restent en couleur pendant le choix de garder ou de reprendre la main. Les cartes trop chères redeviennent grises une fois la main gardée.
+
 ## Alpha 0.5.52 · Build 317
 
 - [x] Port-Écume — deux chemins de traverse. Le premier mène au puits, où l’on apprend Eaux claires quand l’Eau est choisie en deuxième, troisième ou quatrième position. Le second suit le quai jusqu’au phare du port, marqué « Quête en attente », sans action.

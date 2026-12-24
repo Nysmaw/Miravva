@@ -1473,7 +1473,7 @@ html.duel256 body::before{background:#693b20 var(--avva-paper) center/100% 100% 
   <div id="actions204">
    <button id="play204">Jouer</button>
    <button id="account204">Retrouver ma progression</button>
-   <small id="gameVersion">Alpha 0.5.52 · Build 317</small>
+   <small id="gameVersion">Alpha 0.5.53 · Build 318</small>
   </div>
  </div>
 </dialog>
@@ -5686,7 +5686,7 @@ function r(){const me=G.p[0],en=G.p[1];$("mb").textContent="☰ "+tr("Menu");$("
  $("eb").innerHTML=en.board.map(c=>{const ai=AT.indexOf(c.id),si=SH.findIndex(x=>(x.bs||[]).includes(c)),bb=false;return BAD(cardH(c,"e"+c.id,(recent(awakened,c)?"awake203 ":"")+(c.fz?"fz ":"")+(ai>=0&&!(G.fxd&&G.fxd.has(c.id))?"atkE ":"")+(si>=0?"blkE ":"")+((tgs()=="ec"||tgs()=="ech")&&(!fourthLocked()||c===fourthTarget())||(G.block&&G.block.sel!=null&&ai>=0&&!bb)?"tg":""),""),ai>=0?"⚔️"+(AT.length>1?ai+1:""):si>=0?"🛡️"+(SH.length>1?si+1:"") :c.resting&&!c.fz?"💤":"")}).join("");
  $("pb").innerHTML=me.board.map(c=>{const dc=G.decl&&G.decl.has(c.id),si=SH.findIndex(x=>x.a===c),ba=G.block&&G.block.by[c.id]!=null?G.block.by[c.id]:null,bi=ba!=null?AT.indexOf(+ba):-1;return BAD(cardH(c,"b"+c.id,(recent(awakened,c)?"awake203 ":"")+(c.fz?"fz ":"")+((c.can&&!G.turn&&!G.cast&&!G.atkd&&!dc)||(G.block&&canBlk(c)&&ba==null)||tgs()=="mc"||tgs()=="mch"?"rdy ":"")+((dc||si>=0)&&!(G.fxd&&G.fxd.has(c.id))?"atk ":"")+(ba!=null?"blk ":"")+(G.block&&G.block.sel==c.id?"sel":""),""),dc?"⚔️"+(!NW&&risky(c)?"⚠️":""):si>=0?"⚔️"+(SH.length>1?si+1:""):ba!=null?"🛡️"+(AT.length>1?bi+1:"") :c.resting&&!c.fz?"💤":"")}).join("");
  if(G.stage230)$(G.stage230.i?"eb":"pb").insertAdjacentHTML("beforeend",G.stage230.stage);
- $("hand").innerHTML=me.hand.map((c,i)=>cardH({...mini(c),d:c.fx?+(i*.07).toFixed(2):0},"h"+i,(c.fx?"drw ":"")+(G.dh&&G.dh.has(c)?"hid ":"")+(c.sp?"sp ":"")+((c.land?me.landDone:!canPayC(me,c)||(c.sp&&noUse(me,c)))?"off ":okC(me,c)?"ok ":"")+(G.sel.includes(i)?"sel":""),c.land?"":guideCost283(c))).join("");me.hand.forEach(c=>c.fx=null);
+ $("hand").innerHTML=me.hand.map((c,i)=>cardH({...mini(c),d:c.fx?+(i*.07).toFixed(2):0},"h"+i,(c.fx?"drw ":"")+(G.dh&&G.dh.has(c)?"hid ":"")+(c.sp?"sp ":"")+(!G.mull&&(c.land?me.landDone:!canPayC(me,c)||(c.sp&&noUse(me,c)))?"off ":okC(me,c)?"ok ":"")+(G.sel.includes(i)?"sel":""),c.land?"":guideCost283(c))).join("");me.hand.forEach(c=>c.fx=null);
  me.hand.forEach(c=>c.fx=null);
  let b="";G.sel=G.sel.filter(i=>me.hand[i]);const s=G.sel;
  if(s.length==1){const c=me.hand[s[0]];b+="<button class='g' data-a='desel'>"+tr("Annuler")+"</button>";b+=c.land?"<button data-a='land'"+(me.landDone?" disabled":"")+">"+tr("Poser l’énergie")+"</button>":c.sp?"<button data-a='cast'"+(!canPayC(me,c)?" disabled":"")+">"+tr("Lancer ({0})",costTxt(costOf(c)))+"</button>":"<button data-a='play'"+(!canPayC(me,c)||me.board.length>=5?" disabled":"")+">"+(pairForm(c.id)&&new Set(me.lands.filter(l=>!l.t).map(l=>l.el)).size>1?"Choisir la forme":tr("Jouer ({0})",costTxt(costOf(c))))+"</button>"}
