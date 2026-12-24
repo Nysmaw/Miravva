@@ -1512,7 +1512,7 @@ html.duel256 body::before{background:#693b20 var(--avva-paper) center/100% 100% 
   <div id="actions204">
    <button id="play204">Jouer</button>
    <button id="account204">Retrouver ma progression</button>
-   <small id="gameVersion">Alpha 0.5.56 · Build 321</small>
+   <small id="gameVersion">Alpha 0.5.57 · Build 322</small>
   </div>
  </div>
 </dialog>
@@ -1664,7 +1664,7 @@ function rewindFork(){
 function rewindStamp(){return Number(localRead("rewind"))||0}
 
 const CREA={feu:[["Flammèche",1,2,1],["Esprit du feu",3,3,3,"dra"],["Dragon de feu",7,7,7,"dgf"]],eau:[["Écume",1,1,3],["Esprit de l’eau",3,2,4,"dra"],["Dragon des eaux",7,7,7,"dge"]],terre:[["Gravillon",1,1,2],["Esprit de la terre",3,2,4,"dra"],["Dragon de terre",7,7,7,"dgt"]],air:[["Souffle",1,1,2],["Esprit de l’air",3,3,3,"dra"],["Dragon des vents",7,7,7,"dga"]]};
-const SP={feu:[["bdf","Boule de feu",2,"ech","3 dégâts à une créature ou au héros adverse","3 dégâts à une cible"],["fou","Fournaise",1,"mc","+2 attaque à une de tes créatures jusqu’à la fin du tour","+2 attaque ce tour"],["nue","Pluie de feu",3,null,"2 dégâts à toutes les créatures adverses","2 dégâts aux ennemis"],["inc","Incendie",8,null,"6 dégâts à toutes les créatures adverses et 4 dégâts au héros adverse","6 dégâts aux ennemis + 4 au héros"],["svf","Braises du savoir",2,null,"pioche 1 carte et gagne 2 PV","Pioche 1 carte, +2 PV au héros"]],eau:[["plu","Pluie",2,null,"1 dégât à toutes les créatures adverses et soigne 1 PV à toutes tes créatures","1 dégât aux ennemis, +1 PV aux alliés"],["sou","Source de vie",2,null,"+2 PV permanents à toutes tes créatures, et soigne 2 PV à ton héros","+2 PV permanents aux créatures alliées, +2 PV au héros"],["mar","Tourbillon",3,"ech","3 dégâts à une créature ou au héros adverse","3 dégâts à une cible"],["tsu","Raz de marée",8,null,"4 dégâts à toutes les créatures adverses ; tes créatures sont entièrement soignées et tu regagnes 4 PV","4 dégâts aux ennemis, soin total"],["sve","Eaux claires",2,null,"pioche 1 carte et gagne 2 PV","Pioche 1 carte, +2 PV au héros"]],terre:[["car","Carapace",2,"mc","+4 PV permanents à une de tes créatures","+4 PV permanents à un allié"],["mur","Bénédiction de la terre",3,null,"+2 PV permanents à toutes tes créatures","+2 PV permanents à tes alliés"],["ebo","Éboulement",4,"ech","5 dégâts à une créature adverse ou au héros adverse","5 dégâts à une cible adverse"],["sei","Séisme",3,null,"coûte 🪨🪨 + X : X dégâts à toutes les créatures adverses et au héros adverse. X = toute l’énergie qu’il te reste après avoir payé 🪨🪨","X dégâts à tous les adversaires",{terre:2,any:1}],["svt","Souffle de la terre",2,null,"pioche 1 carte et gagne 2 PV","Pioche 1 carte, +2 PV au héros"]],air:[["cou","Vent",2,null,"1 dégât à toutes les créatures adverses","1 dégât aux créatures ennemies"],["bou","Bourrasque",4,"ec","renvoie une créature adverse dans sa main","Renvoie un ennemi en main"],["ven","Tornade",3,"ech","3 dégâts à une créature ou au héros adverse","3 dégâts à une cible"],["cyc","Cyclone",7,null,"toutes les créatures adverses retournent dans la main de l’adversaire","Ennemis renvoyés en main"],["sva","Souffle d’inspiration",2,null,"pioche 1 carte et gagne 2 PV","Pioche 1 carte, +2 PV au héros"]]};
+const SP={feu:[["bdf","Boule de feu",2,"ech","3 dégâts à une créature ou au héros adverse","3 dégâts à une cible"],["fou","Fournaise",1,"mc","+2 attaque à une de tes créatures jusqu’à la fin du tour","+2 attaque ce tour"],["nue","Pluie de feu",3,null,"2 dégâts à toutes les créatures adverses","2 dégâts aux ennemis"],["inc","Incendie",8,null,"6 dégâts à toutes les créatures adverses et 4 dégâts au héros adverse","6 dégâts aux ennemis + 4 au héros"],["svf","Braises du savoir",2,null,"pioche 1 carte et gagne 2 PV","Pioche 1 carte, +2 PV au héros"]],eau:[["plu","Pluie",2,null,"1 dégât à toutes les créatures adverses et soigne 1 PV à toutes tes créatures","1 dégât aux ennemis, +1 PV aux alliés"],["sou","Source de vie",2,null,"+2 PV permanents à toutes tes créatures, et +2 PV à ton héros, même au-delà de son maximum","+2 PV permanents aux créatures alliées, +2 PV au héros"],["mar","Tourbillon",3,"ech","3 dégâts à une créature ou au héros adverse","3 dégâts à une cible"],["tsu","Raz de marée",8,null,"4 dégâts à toutes les créatures adverses ; tes créatures sont entièrement soignées et tu regagnes 4 PV","4 dégâts aux ennemis, soin total"],["sve","Eaux claires",2,null,"pioche 1 carte et gagne 2 PV","Pioche 1 carte, +2 PV au héros"]],terre:[["car","Carapace",2,"mc","+4 PV permanents à une de tes créatures","+4 PV permanents à un allié"],["mur","Bénédiction de la terre",3,null,"+2 PV permanents à toutes tes créatures","+2 PV permanents à tes alliés"],["ebo","Éboulement",4,"ech","5 dégâts à une créature adverse ou au héros adverse","5 dégâts à une cible adverse"],["sei","Séisme",3,null,"coûte 🪨🪨 + X : X dégâts à toutes les créatures adverses et au héros adverse. X = toute l’énergie qu’il te reste après avoir payé 🪨🪨","X dégâts à tous les adversaires",{terre:2,any:1}],["svt","Souffle de la terre",2,null,"pioche 1 carte et gagne 2 PV","Pioche 1 carte, +2 PV au héros"]],air:[["cou","Vent",2,null,"1 dégât à toutes les créatures adverses","1 dégât aux créatures ennemies"],["bou","Bourrasque",4,"ec","renvoie une créature adverse dans sa main","Renvoie un ennemi en main"],["ven","Tornade",3,"ech","3 dégâts à une créature ou au héros adverse","3 dégâts à une cible"],["cyc","Cyclone",7,null,"toutes les créatures adverses retournent dans la main de l’adversaire","Ennemis renvoyés en main"],["sva","Souffle d’inspiration",2,null,"pioche 1 carte et gagne 2 PV","Pioche 1 carte, +2 PV au héros"]]};
 const LN={feu:"Énergie feu",eau:"Énergie eau",terre:"Énergie terre",air:"Énergie air"},OPP={feu:"terre",terre:"feu",eau:"air",air:"eau"};
 let uid=1,G,HB=null;
 const $=i=>document.getElementById(i),sleep=t=>new Promise(r=>setTimeout(r,t));
@@ -5706,6 +5706,8 @@ function heroMaxHP(p){
  return Math.max(1,base,p.hp,p.lifePeak||0)
 }
 function healHero(p,n){p.hp=Math.min(heroMaxHP(p),p.hp+n)}
+// Gain de PV qui peut dépasser le maximum : le maximum suit alors les PV.
+function boostHero(p,n){p.hp+=n;p.lifePeak=heroMaxHP(p)}
 function lifeBar225(i){
  const p=G.p[i],hp=Math.max(0,p.hp),old=Math.max(0,G.lhp?.[i]??hp);
  // Les anciennes sauvegardes ne stockaient pas les PV de départ.
@@ -5744,7 +5746,7 @@ function aiBlock(c,t,lethal){const en=G.p[1],cand=en.board.filter(b=>canBlkA(b,c
  if(dmg(c,t)>=t.h){const k=surv.filter(b=>dmg(b,c)>=c.h);if(k.length)return best(k);return surv.length?best(surv):null}
  return null}
 function noUse(p,c){const o=G.p[p===G.p[0]?1:0],hurt=p.board.some(x=>x.h<x.mh);
- switch(c.id){case"sou":return !p.board.length&&p.hp>=heroMaxHP(p)?"Aucune créature en jeu et tes PV sont au maximum.":"";case"ren":return !hurt&&p.hp>=heroMaxHP(p)?"Rien à soigner : ni toi ni tes créatures n’êtes blessés.":"";case"plu":return hurt||(G.p[0]===p?G.p[1]:G.p[0]).board.length?"":"Aucune cible : pas de créature adverse ni d’allié blessé.";
+ switch(c.id){case"ren":return !hurt&&p.hp>=heroMaxHP(p)?"Rien à soigner : ni toi ni tes créatures n’êtes blessés.":"";case"plu":return hurt||(G.p[0]===p?G.p[1]:G.p[0]).board.length?"":"Aucune cible : pas de créature adverse ni d’allié blessé.";
  case"car":case"fou":case"mur":case"tem":return p.board.length?"":"Tu n’as aucune créature en jeu.";
  case"nue":case"cou":case"cyc":case"tmp":case"gel":case"bou":case"eru":return o.board.length?"":"L’adversaire n’a aucune créature en jeu.";}return""}
 const drawTxt=n=>n>0?" "+tr(n>1?"Tu pioches {0} cartes.":"Tu pioches 1 carte.",n):"";
@@ -5763,7 +5765,7 @@ function eff(i,c,t,receipt){const me=G.p[i],o=G.p[1-i],hero=x=>x=="foe"?o:me;
  case"fou":t.a+=2;t.tb=(t.tb||0)+2;break;
  case"nue":o.board.forEach(x=>x.h-=2);break;
  case"plu":o.board.forEach(x=>x.h-=1);me.board.forEach(x=>x.h=Math.min(x.mh,x.h+1));break;
- case"sou":me.board.forEach(x=>{x.h+=2;x.mh+=2});healHero(me,2);break;
+ case"sou":me.board.forEach(x=>{x.h+=2;x.mh+=2});boostHero(me,2);break;
  case"mar":if(typeof t=="string")hero(t).hp-=3;else t.h-=3;break;
  case"tsu":o.board.forEach(x=>x.h-=4);me.board.forEach(x=>x.h=x.mh);healHero(me,4);break;
  case"inc":o.board.forEach(x=>x.h-=6);o.hp-=4;break;
@@ -5878,7 +5880,7 @@ function castAt(k){if(fourthLocked()&&k!=="e"+fourthTarget()?.id){tip("Vise l’
  const idx=G.cast.idx;G.cast=null;if(1){const g=G;G.busy=true;spellFx(0,c,t).then(()=>{if(G!==g)return;G.busy=false;doCast(0,idx,t);G.msg=G.stg?stgTxt():tr("Tu lances {0}.",tr(c.name))+(G.note?" "+G.note:"");G.note=null;r()});return}doCast(0,idx,t);G.msg=tr("Tu lances {0}.",tr(c.name))}
 async function aiCast(){const g=G,p=G.p[1],me=G.p[0],val=(a,b)=>(b.a+b.h)-(a.a+a.h);
  for(let n=0;n<4&&!g.over;n++){let pick=null;const pc=me.board.filter(x=>x.h>0);
-  for(let i=0;i<p.hand.length&&!pick;i++){const c=p.hand[i];if(!c.sp||!canPayC(p,c)||((c.id==="sou"||c.id==="ren")&&noUse(p,c)))continue;
+  for(let i=0;i<p.hand.length&&!pick;i++){const c=p.hand[i];if(!c.sp||!canPayC(p,c)||(c.id==="ren"&&noUse(p,c)))continue;
    const hurt=p.board.filter(x=>x.h<x.mh),att=p.board.filter(x=>x.can&&x.h>0);
    switch(c.id){
    case"bdf":{const k=pc.filter(x=>x.h<=3).sort(val)[0];if(k)pick={i,t:k};else if(me.hp<=3)pick={i,t:"foe"};break}
