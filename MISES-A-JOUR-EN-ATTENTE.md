@@ -3,6 +3,13 @@
 - [ ] Port-Écume — phare du port : rapporter l’ancre débloque une barque vers le phare du littoral, à décider avec Pierre.
 - [ ] Quêtes — récompense au retour de la denrée, à décider avec Pierre.
 
+## Alpha 0.5.54 · Build 319
+
+- [x] Cartes classiques A5 — attaque et défense intégrées au cadre de texte.
+- [x] Full Art F7 — chiffres ivoire, effet centré et ombre progressive.
+- [x] Colosse neutre — illustration B6 en combat avec davantage de ciel au-dessus de la tête. Portrait B5 conservé en collection.
+- [x] Littoral de Port-Écume — titre et mini-carte du littoral avant les quatre premiers duels si l’Eau est choisie en deuxième, troisième ou quatrième position.
+
 ## Alpha 0.5.53 · Build 318
 
 - [x] Main de départ — les cartes restent en couleur pendant le choix de garder ou de reprendre la main. Les cartes trop chères redeviennent grises une fois la main gardée.
