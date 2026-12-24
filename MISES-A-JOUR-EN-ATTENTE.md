@@ -1,5 +1,6 @@
 # Miravva — Mises à jour en attente
 
+- [ ] Sort de Clairgivre — « Gel profond » s’appelle maintenant « Gel ». Effet, coût et illustration inchangés.
 - [ ] Port-Écume — phare du port : rapporter l’ancre débloque une barque vers le phare du littoral, à décider avec Pierre.
 - [ ] Quêtes — récompense au retour de la denrée, à décider avec Pierre.
 
