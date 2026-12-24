@@ -3145,7 +3145,7 @@ function questsTab(){
  return list.map(e=>{
   const craft=CRAFTS[e],q=craft||QUESTS[e],n=SV.q[e],target=craft?null:n===1?q.from:e;
   const step=(done,text)=>"<li class='"+(done?"ok":"")+"'><b>"+(done?"✓":"")+"</b>"+text+"</li>";
-  return "<article class='questCard state"+n+"'><header><i>"+questIcon(e)+"</i><div><h3>"+q.item+"</h3><small>"+q.who+" · "+(craft?"Village "+fusionTitle(e):VIL[e])+"</small></div><em>"+["","En attente","À rapporter","Terminée"][n]+"</em></header>"+
+  return "<article class='questCard state"+n+"'><header><i>"+questIcon(e)+"</i><div><h3>"+q.item+"</h3><small>"+q.who+" · "+(craft?fusionVillages[e]:VIL[e])+"</small></div><em>"+["","En attente","À rapporter","Terminée"][n]+"</em></header>"+
    "<p>"+q.note+"</p><ul>"+step(n>1,craft?"À trouver en chemin":"À trouver à "+VIL[q.from])+step(n>2,"À rapporter "+q.to)+"</ul>"+
    (target&&n<3&&canTravel(target)?"<button data-a='questTravel' data-e='"+target+"'>Aller à "+VIL[target]+"</button>":"")+"</article>"
  }).join("")
@@ -3714,7 +3714,7 @@ function fusionGPS(s){
  return {points,at:s.visited?Math.min(10,s.step+1):0}
 }
 function avvaGPS(e){
- const label="Ouvrir le parchemin d’Avva · "+(fusionActive()?fusionTitle()+" "+fusionState().step+"/9":EL[e][0]+" "+Math.min(19,SV.ex[e]||0)+"/19");
+ const label="Ouvrir le parchemin d’Avva · "+(fusionActive()?fusionVillages[fusionPair()]+" "+fusionState().step+"/9":EL[e][0]+" "+Math.min(19,SV.ex[e]||0)+"/19");
  return "<button type='button' class='avvaGPS' data-a='avvaOverview' aria-label='"+esc(label)+"' title='"+esc(label)+"'>"+"<svg aria-hidden=\"true\" focusable=\"false\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><g opacity=\".36\" stroke=\"#794219\" fill=\"none\"><circle cx=\"50\" cy=\"50\" r=\"31\"/><circle cx=\"50\" cy=\"50\" r=\"34\" stroke-width=\".6\"/><path transform=\"rotate(0 50 50)\" d=\"M50 16V21\"/><path transform=\"rotate(11.25 50 50)\" d=\"M50 16V18\"/><path transform=\"rotate(22.5 50 50)\" d=\"M50 16V18\"/><path transform=\"rotate(33.75 50 50)\" d=\"M50 16V18\"/><path transform=\"rotate(45 50 50)\" d=\"M50 16V21\"/><path transform=\"rotate(56.25 50 50)\" d=\"M50 16V18\"/><path transform=\"rotate(67.5 50 50)\" d=\"M50 16V18\"/><path transform=\"rotate(78.75 50 50)\" d=\"M50 16V18\"/><path transform=\"rotate(90 50 50)\" d=\"M50 16V21\"/><path transform=\"rotate(101.25 50 50)\" d=\"M50 16V18\"/><path transform=\"rotate(112.5 50 50)\" d=\"M50 16V18\"/><path transform=\"rotate(123.75 50 50)\" d=\"M50 16V18\"/><path transform=\"rotate(135 50 50)\" d=\"M50 16V21\"/><path transform=\"rotate(146.25 50 50)\" d=\"M50 16V18\"/><path transform=\"rotate(157.5 50 50)\" d=\"M50 16V18\"/><path transform=\"rotate(168.75 50 50)\" d=\"M50 16V18\"/><path transform=\"rotate(180 50 50)\" d=\"M50 16V21\"/><path transform=\"rotate(191.25 50 50)\" d=\"M50 16V18\"/><path transform=\"rotate(202.5 50 50)\" d=\"M50 16V18\"/><path transform=\"rotate(213.75 50 50)\" d=\"M50 16V18\"/><path transform=\"rotate(225 50 50)\" d=\"M50 16V21\"/><path transform=\"rotate(236.25 50 50)\" d=\"M50 16V18\"/><path transform=\"rotate(247.5 50 50)\" d=\"M50 16V18\"/><path transform=\"rotate(258.75 50 50)\" d=\"M50 16V18\"/><path transform=\"rotate(270 50 50)\" d=\"M50 16V21\"/><path transform=\"rotate(281.25 50 50)\" d=\"M50 16V18\"/><path transform=\"rotate(292.5 50 50)\" d=\"M50 16V18\"/><path transform=\"rotate(303.75 50 50)\" d=\"M50 16V18\"/><path transform=\"rotate(315 50 50)\" d=\"M50 16V21\"/><path transform=\"rotate(326.25 50 50)\" d=\"M50 16V18\"/><path transform=\"rotate(337.5 50 50)\" d=\"M50 16V18\"/><path transform=\"rotate(348.75 50 50)\" d=\"M50 16V18\"/><g transform=\"rotate(0 50 50)\"><path d=\"M42 43L50 6V50Z\" fill=\"#723c17\"/><path d=\"M58 43L50 6V50Z\" fill=\"#ffefbe\"/></g><g transform=\"rotate(45 50 50)\"><path d=\"M42 43L50 21V50Z\" fill=\"#723c17\"/><path d=\"M58 43L50 21V50Z\" fill=\"#ffefbe\"/></g><g transform=\"rotate(90 50 50)\"><path d=\"M42 43L50 6V50Z\" fill=\"#723c17\"/><path d=\"M58 43L50 6V50Z\" fill=\"#ffefbe\"/></g><g transform=\"rotate(135 50 50)\"><path d=\"M42 43L50 21V50Z\" fill=\"#723c17\"/><path d=\"M58 43L50 21V50Z\" fill=\"#ffefbe\"/></g><g transform=\"rotate(180 50 50)\"><path d=\"M42 43L50 6V50Z\" fill=\"#723c17\"/><path d=\"M58 43L50 6V50Z\" fill=\"#ffefbe\"/></g><g transform=\"rotate(225 50 50)\"><path d=\"M42 43L50 21V50Z\" fill=\"#723c17\"/><path d=\"M58 43L50 21V50Z\" fill=\"#ffefbe\"/></g><g transform=\"rotate(270 50 50)\"><path d=\"M42 43L50 6V50Z\" fill=\"#723c17\"/><path d=\"M58 43L50 6V50Z\" fill=\"#ffefbe\"/></g><g transform=\"rotate(315 50 50)\"><path d=\"M42 43L50 21V50Z\" fill=\"#723c17\"/><path d=\"M58 43L50 21V50Z\" fill=\"#ffefbe\"/></g></g><path d=\"M20 71Q26 59 39 64T54 53\" fill=\"none\" stroke=\"#2d6159\" stroke-width=\"4\" stroke-linecap=\"round\" stroke-dasharray=\"3 7\"/><path d=\"M53 59C50 54 37 41 37 33A16 16 0 1 1 69 33C69 41 56 54 53 59Z\" fill=\"#ac361f\" stroke=\"#fff1ca\" stroke-width=\"2.2\"/><circle cx=\"53\" cy=\"33\" r=\"6\" fill=\"#ffedc8\"/></svg>"+"</button>"
 }
 function mapTools221(e){
@@ -3856,6 +3856,7 @@ function fusionActive(){
  return !!fusionState().visited||SV.ex[SV.ord[1]]===9
 }
 function fusionType(pair=fusionPair()){return Object.keys(TYP).find(t=>TYP[t].k===pair)}
+const fusionVillages={"air+eau":"Clairgivre","eau+feu":"Fontbrume","feu+terre":"Cendrefer","air+feu":"Fendreciel","eau+terre":"Chantesève","air+terre":"Souffledune"};
 function fusionTitle(pair=fusionPair()){
  return ({"air+eau":"de la Glace","air+feu":"de la Foudre","eau+feu":"de la Vapeur","feu+terre":"de la Lave","air+terre":"du Sable","eau+terre":"du Bois"})[pair]
 }
@@ -3942,15 +3943,15 @@ function glacierMap(s,path,heading,words,controls,paused){
  setTimeout(()=>focus209(),0);
  return "<div id='adv' class='atlas209 glaceMap' style='--tone:#71c5df'><div id='scroll209'><div class='paper209'>"+pins+
  "<img class='hero209' src='"+walker212()+"' alt='' style='"+pos(walk[n])+"'><button id='goal209' data-a='"+action+"' aria-label='"+esc(heading)+"' style='"+pos(stops[n])+"'>"+symbol+"</button></div></div>"+
- "<div class='nav209'><div><strong>Glace · "+s.step+"/9</strong></div><div class='tools209'>"+tools+"</div></div>"+
+ "<div class='nav209'><div><strong>"+fusionVillages[s.pair]+" · "+s.step+"/9</strong></div><div class='tools209'>"+tools+"</div></div>"+
  "<div class='avvaDock'>"+avvaGPS(SV.ord.at(-1))+"<div class='scrollBar209'><button data-a='"+action+"'><i>❄</i><span>"+heading+"<br>"+label+"</span></button><button data-a='locate209' aria-label='Recentrer la carte'>⌖</button></div></div>"+info+"</div>"
 }
 function fusionMap(){
  const s=fusionState(),pair=s.pair,t=CB[pair],path=fusionPath(),finished=s.step===path.length;
  const btn=(v,label,attr="")=>"<button data-a='region"+v+"' "+attr+">"+label+"</button>";
- const village="Village "+fusionTitle();
+ const village=fusionVillages[pair];
  const heading=finished?"Où souhaites-tu aller ?":!s.visited?village:path[s.step].name;
- const words=!s.visited?"Bienvenue au village "+fusionTitle()+".":
+ const words=!s.visited?"Bienvenue à "+village+".":
  finished?"Le Dragon est vaincu. Un nouvel élément t’attend. Tu peux aussi retrouver l’un des villages que tu connais déjà.":
  (path[s.step].boss?"Boss · ":"")+"Duel "+(s.step+1)+" sur 9 · "+path[s.step].hp+" PV";
  const paused=G&&!G.over&&G.map?.region===pair;
@@ -4397,7 +4398,7 @@ function avvaOverview(){
  if(fusion)list.push(fusionPair());
  const active=fusion?fusionPair():list.includes(H.me)?H.me:list.at(-1);
  const coast=e=>e==="eau"&&list.indexOf(e)>0&&(SV.ex[e]||0)<4;
- const name=e=>coast(e)?"Littoral de Port-Écume":VIL[e]||CB[e][0];
+ const name=e=>coast(e)?"Littoral de Port-Écume":VIL[e]||fusionVillages[e];
  const positions=[[],[[195,352]],[[108,555],[284,164]],[[105,647],[199,368],[288,102]],[[105,647],[286,465],[106,283],[286,101]]][list.length];
  const current=positions[list.indexOf(active)];
  let svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 740" role="img" aria-label="Parcours : ${list.map(name).join(' → ')}. Région actuelle : ${name(active)}" text-anchor="middle" font-family="Georgia,serif" fill="#49250f">
@@ -4425,7 +4426,7 @@ function avvaOverview(){
   if(coast(e))svg+='<g mask="url(#avvaVignette)"><image href="art/approche-port-ecume.webp" x="-130" y="-324" width="260" height="520"/></g>';
   else if(art[e])svg+=`<g mask="url(#avvaVignette)"><image href="art/${art[e]}.webp" x="-135" y="${ice?-389:e==="air"?-531:e==="eau"?-641:-603}" width="270" height="${ice?540:810}"/></g>`;
   else svg+=`<circle r="55" fill="#fff0d2" stroke="${CB[e][2]}" stroke-width="4"/><text y="17" font-size="46">${CB[e][1]}</text>`;
-  svg+=`<g transform="translate(0 60)"><path d="M-75 -10H-94L-87 4 -94 19H94L87 4 94 -10H75" fill="#dca665" stroke="#75441e" stroke-width="2"/><rect x="-78" y="-21" width="156" height="38" rx="6" fill="url(#avvaRibbon)" stroke="#75441e" stroke-width="2"/>${coast(e)?'<text font-size="14" y="-6">Littoral de</text><text font-weight="bold" font-size="19" y="12">Port-Écume</text>':`<text font-weight="bold" font-size="24" y="6">${name(e)}</text>`}</g>`;
+  svg+=`<g transform="translate(0 60)"><path d="M-75 -10H-94L-87 4 -94 19H94L87 4 94 -10H75" fill="#dca665" stroke="#75441e" stroke-width="2"/><rect x="-78" y="-21" width="156" height="38" rx="6" fill="url(#avvaRibbon)" stroke="#75441e" stroke-width="2"/>${coast(e)?'<text font-size="14" y="-6">Littoral de</text><text font-weight="bold" font-size="19" y="12">Port-Écume</text>':`<text font-weight="bold" font-size="${fusionVillages[e]?21:24}" y="6">${name(e)}</text>`}</g>`;
   if(VIL[e]&&questNext(e))svg+='<g transform="translate(-59 -20)"><circle r="17" fill="#ffd46a" stroke="#643614" stroke-width="3"/><text y="10" font-size="29" font-weight="bold">!</text></g>';
   if(e===active)svg+='<path d="M0 -33C-5 -43 -18 -54 -18 -66A18 18 0 1 1 18 -66C18 -54 5 -43 0 -33Z" fill="#b12f1c" stroke="#fff4d8" stroke-width="3"/><circle cy="-66" r="6" fill="#fff4d8"/>';
   svg+='</g>'
