@@ -5073,7 +5073,7 @@ async function place230(i,ix){
    await charge230(i,find,receipt);
    if(active()&&motion204()&&receipt.spent.length){
     const face=arrivalFace255(i,m);
-    await reveal230(i,find(),face,c.id==="esp"?m.els:receipt.els);
+    await reveal230(i,find(),face,m.els);
     if(active())g.stage230.stage=face
    }
   }catch(err){console.warn("Animation de la créature",err)}
