@@ -2,6 +2,10 @@
 
 - [ ] Quêtes — récompense au retour de la denrée, à décider avec Pierre.
 
+## Alpha 0.5.51 · Build 316
+
+- [x] Carte gagnée — une fois révélée, elle tourne au doigt sur 360°. Il faut toucher la carte pour l’envoyer dans « Mes decks » et continuer ; elle ne part plus toute seule.
+
 ## Alpha 0.5.50 · Build 315
 
 - [x] Cartes encadrées — coût en haut, à côté du nom, sur toutes les cartes. Les noms longs sont écrits plus petit, toujours sur une seule ligne. Plus aucun coût sur l’illustration.
