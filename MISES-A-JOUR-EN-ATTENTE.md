@@ -2,6 +2,8 @@
 
 - [ ] Port-Écume — phare du port : rapporter l’ancre débloque une barque vers le phare du littoral, à décider avec Pierre.
 - [ ] Quêtes — récompense au retour de la denrée, à décider avec Pierre.
+- [ ] Murs — pleine illustration en main et en combat, avec « Portée » et « Défenseur » entre l’attaque et la défense. En Bibliothèque, les murs d’un élément gardent leur cadre et leur explication, comme les Colosses.
+- [ ] Illustrations — les anciens dessins (briques, emojis) n’apparaissent plus sous une illustration pendant le lancement. Les cinq murs et cinq Tempêtes sans illustration reprennent celle de leur carte neutre en attendant. 28 fichiers inutilisés supprimés de `art/`.
 - [ ] Cartes neutres — Mur, Élémentaire, Colosse, Tempête et Dragon à un seul élément se paient avec 1 énergie de cet élément et le reste au choix, comme les Esprits. Avec deux éléments, la fenêtre propose les trois formes. Coûts affichés, valeurs et choix de l’adversaire inchangés.
 
 ## Alpha 0.6.1 · Build 327
