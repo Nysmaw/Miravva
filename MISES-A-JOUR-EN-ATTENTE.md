@@ -3,6 +3,10 @@
 - [ ] Port-Écume — phare du port : rapporter l’ancre débloque une barque vers le phare du littoral, à décider avec Pierre.
 - [ ] Quêtes — récompense au retour de la denrée, à décider avec Pierre.
 
+## Alpha 0.6.3 · Build 329
+
+- [x] Cartes en main — la miniature garde le nom, le coût et l’illustration agrandie, sans texte. Pareil pendant le lancement. Le texte se lit en maintenant la carte. Bibliothèque et cartes en grand inchangées.
+
 ## Alpha 0.6.2 · Build 328
 
 - [x] Sort de Clairgivre — « Gel profond » s’appelle maintenant « Gel ». Effet, coût et illustration inchangés.
