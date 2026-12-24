@@ -3,6 +3,10 @@
 - [ ] Port-Écume — phare du port : rapporter l’ancre débloque une barque vers le phare du littoral, à décider avec Pierre.
 - [ ] Quêtes — récompense au retour de la denrée, à décider avec Pierre.
 
+## Alpha 0.5.58 · Build 323
+
+- [x] Eaux claires — comme Source de vie, donne toujours +2 PV au héros, même au maximum. Vaut pour les deux joueurs. Texte détaillé ajusté.
+
 ## Alpha 0.5.57 · Build 322
 
 - [x] Source de vie — donne toujours +2 PV au héros, même s’il a déjà tous ses PV (20 devient 22, et le maximum passe à 22). La carte se joue aussi sans créature. Vaut pour les deux joueurs. Texte détaillé ajusté.
