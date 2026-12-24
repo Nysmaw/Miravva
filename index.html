@@ -1471,7 +1471,7 @@ html.duel256 body::before{background:#693b20 var(--avva-paper) center/100% 100% 
   <div id="actions204">
    <button id="play204">Jouer</button>
    <button id="account204">Retrouver ma progression</button>
-   <small id="gameVersion">Alpha 0.5.48 · Build 313</small>
+   <small id="gameVersion">Alpha 0.5.49 · Build 314</small>
   </div>
  </div>
 </dialog>
@@ -5429,7 +5429,9 @@ function nameWidth(name){
  return nameWidths.get(name)
 }
 // Même réponse sur tous les écrans : le nom doit garder environ 6 % de la largeur de la carte.
-const costBeside=(name,cost)=>!!cost&&nameWidth(name)*5.9<=92-costRoom(cost);
+// Noms plus longs que la limite, écrits plus petit pour garder leur coût en haut.
+const SMALL_NAMES=new Set(["Bénédiction de la terre"]);
+const costBeside=(c,cost)=>!!cost&&(SMALL_NAMES.has(c.name)||nameWidth(tr(c.name))*5.9<=92-costRoom(cost));
 function paperClass223(c,els,fullArt){
  const finish=fullArt||c.fus||c.hyb||els.length>1?"":" finish243";
  if(c.neu)return " paper219 neutral219"+finish;
@@ -5474,7 +5476,7 @@ function cardH(c,k,cls,cost){let fx="",fl="";
  const spirit=board&&(!!keyword||spiritFace(c));
  const pel=elementalFace213(c),noText=!c.land&&!c.sp&&!String(txt).trim();
  if(spirit)cls+=" pel213 spirit247";else if(pel)cls+=" pel213";else if(!c.land)cls+=paperClass223(c,els,noText&&!(board&&(c.ab||c.kw||c.dg)));
- const beside=!pel&&!spirit&&!c.land&&costBeside(tr(c.name),cost);
+ const beside=!pel&&!spirit&&!c.land&&costBeside(c,cost);
  if(beside)cls+=" costTop";
  return"<div class='c "+cls+fx+(c.land?" en"+(dblSt(els)?" dbl":"")+glacierClass(c):"")+(noText?" nt":"")+" r"+r+(c.land?" e227-"+els.slice().sort().join("-"):"")+"' data-k='"+k+"' style='--c:"+(c.land&&els.length==1&&els[0]=="feu"?"#e0281c":col(c))+";--r:"+RC[r]+";--d:"+(c.d||0)+"s"+(c.land?dblSt(els):"")+(beside?";--cost-room:"+costRoom(cost)+"cqw":"")+"'>" + (pel||spirit?face213(c,pel||els[0],keyword?"":txt,!!spirit,cost,keyword)+(c.fz?"<span class='ab'>❄️</span>":""):"<div class='hd'>"+(cost?"<b class='cost'>"+cost+"</b>":"")+"<span class='n'>"+(tr(c.name).length>16?"<i class='sm'>"+tr(c.name)+"</i>":tr(c.name))+"</span></div>"+(c.fz?"<span class='ab'>❄️</span>":"")+
  "<div class='art'>"+(c.land?enSym(glacierClass(c)?["eau","air"]:c.els&&c.els.length?c.els:[c.el],cls.startsWith("ld ")):"<i>"+ico(c)+"</i>")+(f?"<img class='im' src='art/"+f+"'"+(ARTP[f]?" style='object-position:"+ARTP[f]+"'":"")+" alt=''>":"")+"</div><div class='ty'>"+(!c.land&&!c.sp?creatureType(c,els):(c.neu?"":elIc(els)+" ")+tr(ty))+"</div><div class='bx'>"+(c.land?"":markedText(c.neu?[]:els.length?els:[c.el],txt))+"</div>"+
@@ -5507,7 +5509,7 @@ function zoom(k,pv,obj,asHtml){const c=obj||detail(k);if(!c)return;if(!pv&&!asHt
   if(pv){$("pv").innerHTML=face;$("pv").style.display="block";return}
   $("ov").className="";$("ovb").innerHTML=face+"<p class='bt'><button data-a='zclose'>"+tr("Fermer")+"</button></p>";$("ov").style.display="flex";return
  }
- const beside=costBeside(tr(c.name),co);
+ const beside=costBeside(c,co);
  let h0="<div class='zc"+(isL?"":paperClass223(c,els,fa))+(beside?" costTop":"")+(fa?" fa":"")+(isL?(dblSt(els)?" dbl":" zen"):"")+"' style='--c:"+(isL&&els.length==1&&els[0]=="feu"?"#e0281c":colr)+";--r:"+(r>=4?RC[4]:"rgba(0,0,0,.45)")+(isL?dblSt(els):"")+(beside?";--cost-room:"+costRoom(co)+"cqw":"")+"'>"+(co?"<b class='cost'>"+co+"</b>":"")+"<span class='zn'>"+tr(c.name)+"</span><span class='zart'>"+icon+(f?"<img src='art/"+f+"'"+(ARTP[f]?" style='object-position:"+ARTP[f]+"'":"")+" alt=''>":"")+"</span><span class='zty'>"+(isSp?ty+(els.length?" · "+els.map(e=>EL[e][1]+" "+tr(EL[e][0])).join(" + "):""):creatureType(c,els))+"</span>"+(fa&&!String(tx).replace(/^(<br>)+/,"").trim()?"":"<span class='ztx'>"+markedText(els,tx)+"</span>")+(c.a!=null&&!isSp&&!(c.neu&&c.mo)?cardStats(c):"")+"</div><p class='bt'><button data-a='zclose'>"+tr("Fermer")+"</button></p>";const pel=elementalFace213(c);
  if(spiritZoom)h0="<div class='zc fa pel213 spirit247' style='--c:"+colr+"'>"+face213(c,els[0],tx,true,co,keyword)+"</div>"+h0.slice(h0.indexOf("<p class='bt'>"));
  else if(pel)h0="<div class='zc fa pel213' style='--c:"+colr+"'>"+face213(c,pel,tx,false,co)+"</div>"+h0.slice(h0.indexOf("<p class='bt'>"));
