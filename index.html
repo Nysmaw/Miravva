@@ -1126,6 +1126,28 @@ html:not(.dvoff) #eh.hit .face210{animation:recoil210 .48s ease-out}
 :is(.c,.zc) .full213 .note213{bottom:22cqw}
 :is(.c,.zc) .full213 .kind213.keywordLine{left:21%;right:21%;font-size:7.1cqw;line-height:1.04;text-wrap:balance;overflow-wrap:anywhere}
 .full213:has(.keywordLine) .pic213{object-position:center top}
+/* F7 — chiffres ivoire sur les illustrations pleine carte. */
+.full213::after{
+ content:"";position:absolute;inset:76% 0 0;pointer-events:none;
+ background:linear-gradient(transparent,rgba(16,13,11,.88))
+}
+.full213 > :is(.faceHead,.disc213,.kind213,.note213){z-index:1}
+:is(.c,.zc) .full213 > .disc213:is(.atk213,.hp213){
+ background:none;border:0;border-radius:0;box-shadow:none;
+ width:21cqw;height:19cqw;aspect-ratio:auto;bottom:1.75cqw;
+ font:700 17.2cqw/1 Georgia,serif;color:#fff5da;
+ -webkit-text-stroke:1.56cqw #120e0c;paint-order:stroke fill;
+ text-shadow:0 .4cqw 1cqw #120e0c
+}
+:is(.c,.zc) .full213 > .disc213.atk213{left:1.7cqw}
+:is(.c,.zc) .full213 > .disc213.hp213{right:1.7cqw}
+:is(.c,.zc) .full213 > .disc213.double237:not(.mana213){font-size:15.3cqw;letter-spacing:-.4cqw}
+:is(.c,.zc) .full213 > .disc213.dm{text-shadow:0 0 1.6cqw #ff382a,0 0 3cqw #b51212}
+:is(.c,.zc) .full213 > .kind213,
+:is(.c,.zc) .full213 > .kind213.keywordLine{
+ left:23%;right:23%;color:#fff3d4;bottom:1.75cqw;
+ -webkit-text-stroke:.94cqw #120e0c;paint-order:stroke fill
+}
 
 #tu .focus-ga .atk213,#tu .focus-gh .hp213,#tu .focus-cost .mana213{outline:3px solid #ffdc65}
 /* Le recto et le dos suivent le contexte, y compris pendant une animation. */
