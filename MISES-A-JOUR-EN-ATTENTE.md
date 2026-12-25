@@ -3,7 +3,13 @@
 - [ ] Port-Écume — phare du port : rapporter l’ancre débloque une barque vers le phare du littoral, à décider avec Pierre.
 - [ ] Quêtes — récompense au retour de la denrée, à décider avec Pierre.
 
+## Alpha 0.7.1 · Build 334
+
+- [x] Chantesève — carte du Bois (Eau + Terre), sentier du portail à la source de l’arbre ancestral, village, neuf duels et vignette sur la carte d’Avva.
+
 ## Alpha 0.7.0 · Build 333
+
+- [x] Fendreciel J, Souffledune T et Cendrefer Z — cartes, parcours et vignettes ajoutés après la sortie du Build 333.
 
 - [x] Carte d’Avva — une île qui se dessine autour du premier élément. Trois routes, trois éléments inconnus, et chaque village de fusion entre ses deux éléments. Le joueur choisit le côté et le sentier.
 - [x] Parcours — la première fusion reste obligatoire, puis l’ordre est libre : fusions ouvertes ou inconnu. Après les dix villages, retour au premier. Les six régions de fusion se jouent, avec leur sort et leurs neuf duels.
