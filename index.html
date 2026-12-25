@@ -1053,6 +1053,13 @@ html:not(.dvoff) #eh.hit .face210{animation:recoil210 .48s ease-out}
 .lstack.paid203 .esy path{animation:none!important}
 .lstack.paid203[data-lit~="air"] .pulse227.air,.lstack.paid203[data-lit~="eau"] .pulse227.eau,.lstack.paid203[data-lit~="terre"] .pulse227.terre,.lstack.paid203[data-lit~="feu"] .pulse227.feu{display:inline;animation:draw227 .62s linear var(--offset) both;stroke-dasharray:1 1}
 .lstack.paid203[data-lit~="eau"] .pulse227.eau{animation-duration:.15s}
+/* Fusion : les deux triangles se tracent ensemble, au rythme de l’énergie envoyée. */
+.lstack.paid203[data-lit] .dbl .pulse227.pulse227{animation-duration:.62s}
+.lstack.paid203.quick[data-lit] .dbl .pulse227.pulse227{animation-duration:.15s}
+/* Air : le contour s’assombrit pour que le tracé blanc se voie. */
+html:not(.dvoff) .lstack.paid203[data-lit~="air"] .c.en .esy path[data-energy="air"],
+html:not(.dvoff) .lstack.paid203 .c.en.dbl .esy path[data-energy]{stroke:#7d8b92}
+.c.en:not(.dbl) .pulse227.air{filter:drop-shadow(0 0 3px #fff) drop-shadow(0 0 7px #fff)}
 @keyframes draw227{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
 .dvoff .lstack.paid203 .esy .pulse227{display:none}
 .mana227{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
@@ -2071,7 +2078,7 @@ function spendEnergy(l){
  l.t=true;
 }
 const SPEND_MS=2000;
-const spendTint={feu:"#ff4810",terre:"#ffad12",eau:"#008aff",air:"#23ffee"};
+const spendTint={feu:"#ff4810",terre:"#ffad12",eau:"#008aff",air:"#ffffff"};
 function settleEnergy(){
  document.querySelectorAll(".lstack.paid203").forEach(stack=>{
   const colors=stack.dataset.lit.split(" ");
@@ -2097,10 +2104,16 @@ function spentStyle(p,stack){
   else ages.set(land.el,Math.min(ages.get(land.el)??SPEND_MS,age));
  }
  if(!ages.size)return "'";
+ // Un terrain de fusion s’allume en entier, même si une seule de ses énergies part.
+ const quick=ages.size===1&&ages.has("eau")?" quick":"";
+ if(stack[0].k.startsWith("d:")){
+  const age=Math.min(...ages.values());
+  for(const ix of stack[0].ixs)ages.set(p.lands[ix].el,age);
+ }
  const colors=[...ages.keys()];
 
  const times=colors.map(e=>"data-until"+e+"='"+(now+SPEND_MS-ages.get(e))+"'").join(" ");
- return " paid203' data-lit='"+colors.join(" ")+"' "+times+" style='--spend-time:"+SPEND_MS+"ms;"+colors.map(e=>"--delay-"+e+":-"+ages.get(e)+"ms").join(";")+"'";
+ return " paid203"+quick+"' data-lit='"+colors.join(" ")+"' "+times+" style='--spend-time:"+SPEND_MS+"ms;"+colors.map(e=>"--delay-"+e+":-"+ages.get(e)+"ms").join(";")+"'";
 
 }
 const lh=(p,pi)=>{const U=[];p.lands.forEach((l,ix)=>{if(l.g){const m=p.lands.filter(x=>x.g==l.g);if(m[0]!==l)return;U.push({ix,k:"d:"+m.map(x=>x.el).sort().join("+"),f:m.some(x=>!x.t)?1:0,ixs:m.map(x=>p.lands.indexOf(x))})}else U.push({ix,k:"s:"+l.el,f:l.t?0:1,ixs:[ix]})});
@@ -5727,9 +5740,11 @@ const dblSt=els=>{if(!els||els.length<2||els[0]==els[1])return"";const o=[...els
 function enSym(els,board=false){
  const elements=DBO.filter(e=>els.includes(e));
  // Les deux tracés partagent le même repère. Les animations passent devant les deux contours.
- const shape=e=>" d='"+ENS[e]+"' fill='none' stroke-width='"+(elements.length>1?8:9)+"' stroke-linejoin='round' stroke-linecap='round'/>";
+ const shape=(e,width=elements.length>1?8:9)=>" d='"+ENS[e]+"' fill='none' stroke-width='"+width+"' stroke-linejoin='round' stroke-linecap='round'/>";
  const contours=elements.map(e=>"<path data-energy='"+e+"' stroke='#f7f9ff'"+shape(e)).join("");
- const pulses=board?elements.map(e=>"<path class='pulse227 "+e+"' pathLength='1' style='stroke:"+spendTint[e]+"'"+shape(e)).join(""):"";
+ // Foudre et Bois : même triangle pour les deux éléments. Tracé large dessous, fin dessus, pour voir les deux couleurs.
+ const same=["feu+air","eau+terre"].includes(elements.join("+"));
+ const pulses=board?elements.map((e,i)=>"<path class='pulse227 "+e+"' pathLength='1' style='stroke:"+spendTint[e]+"'"+(same?shape(e,i?6:13):shape(e))).join(""):"";
  return "<span class='esy'><svg viewBox='0 0 100 100' preserveAspectRatio='xMidYMid meet'>"+contours+pulses+"</svg></span>"
 }
 // La séparation suit l’espace disponible entre les deux lignes de créatures.
