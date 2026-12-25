@@ -1197,7 +1197,19 @@ html:not(.dvoff) .lstack.paid203 .c.en.dbl .esy path[data-energy]{stroke:#7d8b92
 #avvaScroll header button,#avvaScroll button[data-fit]{background:#4b2916;color:#ffefb9}
 #avvaScroll section{flex:1;min-height:0;position:relative;overflow:hidden;touch-action:none;cursor:grab;border:4px double #855823;border-radius:12px;box-shadow:inset 0 0 24px #91500c45}
 #avvaScroll section:active{cursor:grabbing}
-#avvaScroll section svg{display:block;width:100%;height:100%;position:absolute;inset:0;pointer-events:none}
+#avvaScroll section svg{display:block;width:100%;height:100%;position:absolute;inset:0}
+#avvaScroll .islePanel{text-align:center;font:17px/1.3 Georgia,serif;max-height:44%;overflow:auto;flex:none}
+#avvaScroll .islePanel p{margin:2px 4px 7px}
+#avvaScroll .isleRow{display:flex;flex-wrap:wrap;gap:6px}
+#avvaScroll .isleRow button{flex:1 1 40%}
+#avvaScroll .isleRow button[data-side]{flex-basis:28%}
+#avvaScroll .isleTrails{display:grid;gap:6px;margin:6px 0 0}
+#avvaScroll .isleTrails button{position:relative;text-align:left;line-height:1.25}
+#avvaScroll .isleTrails .trail206{display:inline-block;min-width:22px;margin-right:6px;text-align:center}
+#avvaScroll .isleTrails .ico{width:22px;height:22px;vertical-align:middle}
+#avvaScroll .islePanel>button{width:100%;margin-top:6px}
+#avvaScroll .islePanel [aria-pressed=true],#avvaScroll [data-leave]{background:#4b2916;color:#ffefb9}
+#avvaScroll.journal .islePanel,#avvaScroll .islePanel+footer{display:none}
 #avvaScroll [data-zoom],#avvaScroll [data-locate]{font-size:23px;padding:3px}
 #avvaScroll .avvaTop>header{display:grid;grid-template-columns:1fr auto 1fr}
 #avvaScroll .avvaTop h2{white-space:nowrap}
@@ -1208,6 +1220,7 @@ html:not(.dvoff) .lstack.paid203 .c.en.dbl .esy path[data-energy]{stroke:#7d8b92
 #avvaScroll footer button[data-fit]{background:transparent;color:#50290d;box-shadow:none;border:0;padding:4px}
 @media(max-height:500px) and (orientation:landscape){
  #avvaScroll[open]{display:grid;grid-template-columns:1fr min(48vw,306px);grid-template-rows:auto 1fr auto}
+ #avvaScroll .islePanel{grid-column:2;grid-row:2;max-height:none}
  #avvaScroll section{grid-row:1/4;grid-column:1;min-width:0}
  #avvaScroll footer{grid-column:2;grid-row:3}
  #avvaScroll h2{font-size:18px}
@@ -1528,7 +1541,7 @@ html.duel256 body::before{background:#693b20 var(--avva-paper) center/100% 100% 
   <div id="actions204">
    <button id="play204">Jouer</button>
    <button id="account204">Retrouver ma progression</button>
-   <small id="gameVersion">Alpha 0.6.6 · Build 332</small>
+   <small id="gameVersion">Alpha 0.7.0 · Build 333</small>
   </div>
  </div>
 </dialog>
@@ -1965,11 +1978,12 @@ async function loadProfile(){
  if(Array.isArray(x._a?.terrainSeen)){
   SV.adk.terrainSeen=Object.keys(DL).filter(k=>SV.adk.terrainSeen?.includes(k)||x._a.terrainSeen.includes(k))
  }
- const remoteRegion=x._a?.region;
- if(SV.ord.length>=2&&remoteRegion?.pair===fusionPair()&&Number.isInteger(remoteRegion.step)&&remoteRegion.step>=0&&remoteRegion.step<=9){
-  const cur=fusionState();
-  if(remoteRegion.step>cur.step||remoteRegion.step===cur.step&&remoteRegion.stamp>(cur.stamp||0))SV.adk.region=remoteRegion
+ for(const region of [x._a?.region,...Object.values(x._a?.regions||{})]){
+  if(!islePairs().includes(region?.pair)||!Number.isInteger(region.step)||region.step<0||region.step>9)continue;
+  const cur=regionOf(region.pair);
+  if(region.step>cur.step||region.step===cur.step&&region.stamp>(cur.stamp||0))setRegion(region.pair,region)
  }
+ if(Array.isArray(x._a?.isle?.walk)&&(x._a.isle.stamp||0)>(SV.adk.isle?.stamp||0))SV.adk.isle=x._a.isle;
  if(+x._m){SV.ms=+x._m;try{gameStore.setItem("elms",SV.ms)}catch(e){}}if(Array.isArray(x._s))x._s.forEach(i=>SV.sn.add(M3(i)));if(x._a&&typeof x._a=="object")for(const e in x._a)if(LANDS.includes(e)&&!SV.adk[e]&&x._a[e]&&typeof x._a[e]=="object")SV.adk[e]=x._a[e].cnt?{els:x._a[e].els,cnt:M3c(x._a[e].cnt)}:M3c(x._a[e]);fixOrd();try{gameStore.setItem("eladk",JSON.stringify(SV.adk));gameStore.setItem("elord",JSON.stringify(SV.ord));gameStore.setItem("elfu",SV.fu?"1":"0")}catch(e){}saveSn()}saveXp(false)}}
 async function auth(mode){if(H.busy)return;const em=$("acm").value.trim(),pw=$("acp").value,ps=(($("acn")||{}).value||"").trim();H.em=em;if(!em||pw.length<6){H.msg=tr("E-mail et mot de passe (6 caractères min.) requis.");homeR();if(H.gate)loginGate();return}
  let go=false;H.busy=true;H.msg=tr("Connexion…");homeR();if(H.gate)loginGate();
@@ -2840,7 +2854,7 @@ function bookTile(action,els,name,total,tag,label){
 }
 function myShelf(){
  const fusion=hasFusionDeck(),books=[];
- if(fusion)books.push(bookTile("data-a='dopen' data-k='fusion'",SV.ord,CB[fusionPair()][0],dkN(fusionDeck()),"AVENTURE",fusionExtras().length?"Modifier":"Voir"));
+ if(fusion)books.push(bookTile("data-a='dopen' data-k='fusion'",fusionEls(),CB[fusionPair()][0],dkN(fusionDeck()),"AVENTURE",fusionExtras().length?"Modifier":"Voir"));
  for(const e of SV.ord){
   if(fusion&&usesFusionDeck(e))continue;
   books.push(bookTile("data-a='advdk' data-e='"+e+"'",advEls(e),EL[e][0],dkN(advDeck(e)),fusion?"":"AVENTURE",compF(e)?"Modifier":"Voir"))
@@ -3165,7 +3179,7 @@ function questStep(e,kind,quest){
 function canTravel(e){return questOpen(e)&&!(fusionActive()&&fusionState().step<9)}
 function questTravel(e){
  if(!canTravel(e))return;
- if(fusionActive())saveFusion({back:e});
+ goTo(e);
  H.me=e;H.mi=null;H.bub=0;showHome("map");questScene(e)
 }
 function questPin(e,style){
@@ -3808,7 +3822,8 @@ function avvaGPS(e){
 }
 function mapTools221(e){
  const tool=(action,label,icon,attrs="")=>"<button class='g' data-a='"+action+"' "+attrs+" aria-label='"+esc(tr(label))+"'>"+icon+"<span>"+tr(label)+"</span></button>";
- return (fusionActive()?tool("regionHub","Destinations","↩"):"")+
+ const next=isleChoices();
+ return (next.any||next.visit.length?tool("regionHub","Destinations","🧭"):"")+
 
         (compF(e)?tool("advdk","Mon deck","🃏","data-e='"+e+"'"):"")+
         (cdOk()?tool("ctv","Bibliothèque","📚"):"")
@@ -3848,8 +3863,8 @@ function atlas209(e,d,dialog){
  const village=crW(e)&&!SV.cr,prospector=crW(e)&&!!SV.cr,road=trail,air=e==="air",goal=e==="feu"&&village?braise89.forge:e==="feu"&&prospector?braise89.prospector:e==="eau"&&village?[59,85]:e==="eau"&&prospector?[58,70]:village?(air?briseVent.mill:rochemine.mine):prospector?(air?briseVent.prospector:rochemine.prospector):upper?road[d]:fork||locked?cross:road[d];
  const pos=([x,y])=>"left:"+x+"%;top:"+y+"%";
  const lesson=villageStep(e,d);
- const quest=locked?"Atteindre le niveau 5 en "+EL[other][0]:done?(more?"Choisir un nouvel élément":other?"Poursuivre en "+EL[other][0]:"Rejouer le dernier duel"):fork?"Écouter le narrateur":lesson?"Visite "+villagePlace(e):village?"Visite "+QUESTS[e].place+" de "+VIL[e]:prospector?"Rejoins le prospecteur":encounter209(e,d).name;
- const badge=locked?"Chemin fermé":done?(e==="terre"?"Sommet de Rochemine":"Sanctuaire du dragon"):fork?"Premier carrefour":lesson?"Chapitre 2":village||prospector?"Chapitre 1":"Duel "+(d+1)+(isBoss(d)?" · Boss":"");
+ const quest=locked?"Atteindre le niveau 5 en "+EL[other][0]:done?(more?"Choisir la suite":other?"Poursuivre en "+EL[other][0]:"Rejouer le dernier duel"):fork?"Écouter le narrateur":lesson?"Visite "+villagePlace(e):village?"Visite "+QUESTS[e].place+" de "+VIL[e]:prospector?"Rejoins le prospecteur":encounter209(e,d).name;
+ const badge=locked?"Chemin fermé":done?(e==="terre"?"Sommet de Rochemine":"Sanctuaire du dragon"):fork?(later?"Carrefour":"Premier carrefour"):lesson?"Chapitre 2":village||prospector?"Chapitre 1":"Duel "+(d+1)+(isBoss(d)?" · Boss":"");
  const attrs=locked||done&&other?"data-a='mel' data-e='"+other+"'":more?"data-a='npick'":done?"data-a='mnode' data-e='"+e+"' data-i='18'":fork?"data-a='npick'":village?"data-a='mvil'":prospector?"data-a='mvil2'":"data-a='mnode' data-e='"+e+"' data-i='"+d+"'";
  const paused=G&&!G.over;
  const approaching=later&&d<4;
@@ -3898,7 +3913,7 @@ function atlas209(e,d,dialog){
  const extension=later?"<div class='approachRoad' aria-hidden='true'></div>":"";
  const sign263=(x,y,label,action)=>"<"+(fork?"button data-a='"+action+"'":"span")+" class='sign263' style='left:"+x+"%;top:"+y+"%'>"+label+"</"+(fork?"button":"span")+">";
  const forkHeight=e==="terre"?10.6:air?10:6;
- const directions=SV.ord[0]!==e&&(fork||locked)?sign263(23,forkHeight,"↖ Chapitre 3","fk3")+sign263(77,forkHeight,air?"Terre ferme ↗":"Autre élément ↗","fkn"):"";
+ const directions=SV.ord[0]!==e&&(fork||locked)?sign263(23,forkHeight,"↖ Chapitre 3","fk3")+sign263(77,forkHeight,air?"Terre ferme ↗":"Autre village ↗","fkn"):"";
  const previous=upper?"<div class='paper209 past262"+(later?" withApproach":"")+"'>"+landscape+extension+villageName+earlier+"</div>":"";
  const extra=(SV.ord.length>=2&&!fusionLearned()&&d>=9?"<button data-a='fus'>Apprendre la fusion</button>":"")+
   (d===10&&forkOk(e)?"<button data-a='npick'>Carrefour</button>":"");
@@ -3924,25 +3939,109 @@ function dialog209(e,sl,d,tu){let h="";
  return h}
 // La première région de fusion ne dépend pas de l'ordre des deux éléments.
 // Sauvegarde avec les decks d'aventure pour suivre les retours au premier carrefour.
-function fusionPair(){
+function firstPair(){
  const [a,b]=SV.ord;
  return a&&b&&a!==b?key(a,b):null
 }
-function fusionState(){
- const pair=fusionPair(),s=SV.adk?.region;
- return pair&&s?.pair===pair?s:{pair,step:0}
+// La région de fusion où se trouve le joueur, sinon la dernière qu'il a ouverte.
+function fusionPair(){
+ const at=isleAt();
+ return at?.includes("+")?at:isleData().walk.findLast(k=>k.includes("+"))||firstPair()
 }
+// La première région garde son ancienne place dans la sauvegarde, les autres sont rangées par paire.
+function regionOf(pair){
+ const s=SV.adk?.region?.pair===pair?SV.adk.region:SV.adk?.regions?.[pair];
+ return pair&&s?s:{pair,step:0}
+}
+function setRegion(pair,state){
+ if(pair===firstPair())SV.adk.region=state;else SV.adk.regions={...SV.adk.regions,[pair]:state}
+}
+function fusionState(){return regionOf(fusionPair())}
+function fusionEls(pair=fusionPair()){return SV.ord.filter(e=>pair?.split("+").includes(e))}
 // Une région de fusion visitée remplace l’ancienne leçon.
-function fusionLearned(){return !!SV.fu||!!fusionState().visited}
+function fusionLearned(){return !!SV.fu||islePairs().some(p=>regionOf(p).visited)}
 function saveFusion(change){
- if(!fusionPair())return;
- SV.adk.region={...fusionState(),...change,stamp:Date.now()};
+ const pair=fusionPair();
+ if(!pair)return;
+ const here=fusionActive();
+ setRegion(pair,{...regionOf(pair),...change,stamp:Date.now()});
+ if(here)goTo(pair);else saveSV()
+}
+function fusionActive(){return !!isleAt()?.includes("+")}
+// L'île : le premier élément au centre (C), les trois autres au bout des routes (T en haut, L à gauche, R à droite).
+// Chaque village de fusion se trouve entre ses deux éléments. Les carrefours x… relient les fusions voisines.
+const isleSpots={C:[300,420],T:[300,172],L:[146,560],R:[454,560],CT:[300,296],CL:[220,493],CR:[380,493],TL:[128,340],TR:[472,340],LR:[304,652],xTL:[206,384],xTR:[394,384],xLR:[301,560]};
+const isleSides={T:"En haut",L:"À gauche",R:"À droite"};
+const isleRoads=["CT","CL","CR","TL","TR","LR"].flatMap(f=>[...f].map(e=>[e,f])).concat(["TL","TR","LR"].flatMap(f=>["C"+f[0],"C"+f[1],f].map(m=>["x"+f,m])));
+const isleCurves={"T-TL":"M300 172C210 172 146 250 128 340","L-TL":"M146 560C116 500 112 420 128 340","T-TR":"M300 172C400 172 455 250 472 340","R-TR":"M454 560C482 500 490 420 472 340","L-LR":"M146 560C180 620 240 652 304 652","R-LR":"M454 560C420 625 370 652 304 652"};
+function islePairs(){return SV.ord.flatMap((a,i)=>SV.ord.slice(i+1).map(b=>key(a,b)))}
+// Où est le joueur : un élément ou une paire. La première fusion suit toujours les deux premiers éléments.
+function isleAt(){
+ const o=SV.ord,at=SV.adk?.isle?.at;
+ if(!o.length)return null;
+ if(o.every(e=>SV.ex[e]>=9)){
+  const first=firstPair(),begun=islePairs().find(p=>regionOf(p).visited&&regionOf(p).step<9);
+  if(begun)return begun;
+  // Ne pas faire reculer les anciennes parties déjà engagées dans le chapitre 3.
+  if(o.length===2&&SV.ex[o[1]]===9&&regionOf(first).step<9)return first;
+  if(islePairs().includes(at))return at;
+  // Anciennes sauvegardes : le retour choisi après la première région était rangé avec elle.
+  const {step,back}=regionOf(first),returned=o.includes(back);
+  if(!at&&o.length===2&&step>=9&&!(returned&&o.includes(H.me)))return returned?back:first
+ }
+ return o.includes(H.me)?H.me:o.includes(at)?at:o.at(-1)
+}
+// Places et ordre de visite. Une ancienne sauvegarde est complétée avec l'ordre de ses éléments.
+function isleData(){
+ const [first,...others]=SV.ord,s=SV.adk?.isle||{},spot={};
+ for(const side in isleSides){
+  const e=s.spot?.[side];
+  if(others.includes(e)&&!Object.values(spot).includes(e))spot[side]=e
+ }
+ for(const e of others)if(!Object.values(spot).includes(e))spot[Object.keys(isleSides).find(side=>!spot[side])]=e;
+ const seen=islePairs().filter(p=>p===s.at||regionOf(p).visited||regionOf(p).step>0);
+ const known=[...SV.ord.slice(0,2),...seen.filter(p=>p===firstPair()),...SV.ord.slice(2),...seen];
+ const walk=[...new Set([...(Array.isArray(s.walk)?s.walk:[]).filter(k=>known.includes(k)),...known])];
+ return {spot,walk,at:s.at,home:!!s.home}
+}
+function isleNode(k,spot=isleData().spot){
+ return k.split("+").map(e=>e===SV.ord[0]?"C":Object.keys(spot).find(side=>spot[side]===e)).sort((a,b)=>"CTLR".indexOf(a)-"CTLR".indexOf(b)).join("")
+}
+function goTo(k,home=false){
+ const s=isleData();
+ SV.adk.isle={...s,walk:s.walk.includes(k)?s.walk:[...s.walk,k],at:k,home:s.home||home,stamp:Date.now()};
+ if(SV.ord.includes(k))H.me=k;
  saveSV()
 }
-function fusionActive(){
- if(SV.ord.length!==2||!SV.ord.every(e=>SV.ex[e]>=9))return false;
- // Ne pas faire reculer les anciennes parties déjà engagées dans le chapitre 3.
- return !!fusionState().visited||SV.ex[SV.ord[1]]===9
+// Suites possibles : fusions ouvertes, éléments inconnus, retour au centre, puis visites libres une fois la boucle fermée.
+function isleChoices(){
+ const none={fusions:[],unknown:[],home:false,visit:[],any:false},o=SV.ord,at=isleAt();
+ if(!o.length||o.some(e=>!(SV.ex[e]>=9))||at.includes("+")&&regionOf(at).step<9)return none;
+ const pairs=islePairs(),done=p=>regionOf(p).step>=9,last=o.at(-1);
+ // Un chapitre 3 commencé sur place se termine avant de repartir.
+ if(SV.ex[last]<19&&(SV.ex[last]>10||powerChosen(last))&&!pairs.some(p=>p.split("+").includes(last)&&done(p)))return none;
+ const fusions=pairs.filter(p=>!done(p)),unknown=o.length===2&&fusions.length?[]:LANDS.filter(e=>!o.includes(e));
+ if(fusions.length||unknown.length)return {...none,fusions,unknown,any:true};
+ const s=isleData();
+ return s.home?{...none,visit:s.walk.filter(k=>k!==at)}:{...none,home:true,any:true}
+}
+// Chemin le plus court, en évitant autant que possible de retraverser un village déjà visité.
+function isleRoute(from,to,seen){
+ const cost={[from]:0},back={},todo=new Set(Object.keys(isleSpots));
+ while(todo.size){
+  const n=[...todo].reduce((a,b)=>(cost[b]??Infinity)<(cost[a]??Infinity)?b:a);
+  todo.delete(n);
+  if(n===to)break;
+  for(const [a,b] of isleRoads){
+   const m=a===n?b:b===n?a:null;
+   if(!m||!todo.has(m))continue;
+   const c=cost[n]+(m[0]==="x"?.9:1)+(m!==to&&seen.includes(m)?100:0);
+   if(c<(cost[m]??Infinity)){cost[m]=c;back[m]=n}
+  }
+ }
+ const path=[to];
+ while(path[0]!==from)path.unshift(back[path[0]]);
+ return path
 }
 function fusionType(pair=fusionPair()){return Object.keys(TYP).find(t=>TYP[t].k===pair)}
 const fusionVillages={"air+eau":"Clairgivre","eau+feu":"Fontbrume","feu+terre":"Cendrefer","air+feu":"Fendreciel","eau+terre":"Chantesève","air+terre":"Souffledune"};
@@ -3960,10 +4059,10 @@ function fusionPath(){
 // Avant, chaque région se joue avec son propre deck.
 function hasFusionDeck(){
  const s=fusionState();
- return SV.ord.length===2&&!!s.visited&&(!!s.started||s.step>0)
+ return !!s.visited&&(!!s.started||s.step>0)
 }
 function usesFusionDeck(e,i=SV.ex[e]){
- return hasFusionDeck()&&!!fusionState().deck&&((second207(e)&&i>=3&&i<9)||i===9)
+ return SV.ord.length===2&&hasFusionDeck()&&!!fusionState().deck&&((second207(e)&&i>=3&&i<9)||i===9)
 }
 function withinAdventureLimits(cards){
  return Object.entries(cards).every(([id,n])=>{
@@ -3973,7 +4072,7 @@ function withinAdventureLimits(cards){
  })
 }
 function fusionDeck(){
- const [a,b]=SV.ord,s=fusionState();
+ const [a,b]=fusionEls(),s=fusionState();
  if(s.deck&&withinAdventureLimits(s.deck)&&dkN(s.deck)===40&&s.deck["l:"+a]===8&&s.deck["l:"+b]===8)return {...s.deck};
  // Garder les 24 cartes du deck d'aventure, adapter uniquement ses sources d'énergie.
  const e=SV.ex[b]>=9?b:a,base=SV.adk[e];
@@ -3988,7 +4087,7 @@ function fusionReserve(){
   const c=cardById(id);if(!c||c.land||c.tyc)return;
   pool[id]=Math.max(pool[id]||0,Math.min(q,rarOf(c)>=4?1:MAXC))
  };
- for(const e of SV.ord.slice(0,2)){
+ for(const e of fusionEls()){
   const d=SV.ex[e]||0;
   if(!d)continue;
   for(const [id,q] of Object.entries(deckAt(e,d)))add(id,q);
@@ -4037,7 +4136,7 @@ function illustratedFusionMap(s,path,heading,words,controls,paused){
  const end=s.step===path.length,n=pass?i:!s.visited?0:end?9:s.step+1;
  const from=end?stops[9]:n?stops[n-1]:null;
  const pos=([x,y])=>"left:"+x+"%;top:"+y+"%";
- const action=pass?"regionPass":!s.visited||end?"regionIceInfo":"regionFight";
+ const action=pass?"regionPass":end?"regionNext":!s.visited?"regionIceInfo":"regionFight";
  const label=pass?(i===3?"Rejoindre Clairgivre":"Poursuivre la route"):end?"Choisir la suite":!s.visited?"Visiter le village":paused?"Reprendre le duel":words;
  const symbol=pass?i+1:end?"✓":!s.visited?"⌂":path[s.step].boss?"♛":n;
  const pins=stops.slice(0,n).map(p=>"<span aria-hidden='true' class='won209' style='"+pos(p)+"'>✓</span>").join("");
@@ -4056,10 +4155,10 @@ function fusionMap(){
  const village=fusionVillages[pair];
  const heading=finished?"Où souhaites-tu aller ?":!s.visited?village:path[s.step].name;
  const words=!s.visited?(pair==="air+eau"?"Bienvenue à Clairgivre, le village de la Glace.":"Bienvenue à "+village+"."):
- finished?"Le Dragon est vaincu. Un nouvel élément t’attend. Tu peux aussi retrouver l’un des villages que tu connais déjà.":
+ finished?"Le Dragon est vaincu. Ouvre la carte d’Avva : ton île continue.":
  (path[s.step].boss?"Boss · ":"")+"Duel "+(s.step+1)+" sur 9 · "+path[s.step].hp+" PV";
  const paused=G&&!G.over&&G.map?.region===pair;
- const controls=finished?btn("Next","Découvrir un nouvel élément")+SV.ord.map(e=>btn("Back","Retourner à "+VIL[e]+(SV.ex[e]<19?" · Chapitre 3":""),"data-e='"+e+"'")).join(""):
+ const controls=finished?btn("Next",isleChoices().any?"Choisir la suite":"Voir la carte"):
  !s.visited?btn("Visit","Entrer dans le village"):btn("Fight",paused?"Reprendre le duel":"Commencer le duel")+(isOwner()?btn("Win","🏆 Gagner"):"");
  if(fusionRoutes[pair])return illustratedFusionMap(s,path,heading,words,controls,paused);
  const rows=[village,...path.map(p=>p.name)].map((name,i)=>{
@@ -4132,7 +4231,9 @@ function fusionStart(){
  if(!fusionActive()||!s.visited||s.step>=9)return;
  if(!s.started)saveFusion({started:true});
  discover("hs:"+s.pair); // villages visités avant que chaque région donne son sort
- const [a,b]=SV.ord,enc=fusionPath()[s.step],deck=s.step?fusionDeck():unionDeck();
+ // La leçon de fusion n'accompagne que la toute première région.
+ const lesson=!s.step&&SV.ord.length===2;
+ const [a,b]=fusionEls(),enc=fusionPath()[s.step],deck=lesson?unionDeck():fusionDeck();
  const enemy={["l:"+a]:8,["l:"+b]:8,"n:pel":2,"n:pes":2,"n:ele":2,"n:esp":2,"n:col":1,"n:sag":2,"n:pro":2,"n:cri":2,"n:mrl":2};
  enemy[enc.id]=Math.max(1,enemy[enc.id]||0);
  init([a,b],deck,[a,b],enemy,true);
@@ -4146,7 +4247,7 @@ function fusionStart(){
  while(en.hand.length<7)en.hand.push(pool.pop());
  en.hsz=en.hand.length;en.deck=pool.concat(top.reverse());
  if(enc.id==="n:tmp")G.eOnce=[enc.id];
- if(!s.step){G.union={a:b,b:a,t:0};unionHand(G.p[0])}
+ if(lesson){G.union={a:b,b:a,t:0};unionHand(G.p[0])}
  r()
 }
 function fusionPayment(p,c){
@@ -4174,6 +4275,7 @@ function fusionAction(v,a){
   deck[d.in]=(deck[d.in]||0)+1;
   saveFusion({deck});homeR();return fusionSwap()
  }
+ if(v==="regionNext"||v==="regionHub")return openAvvaOverview();
  if(!fusionActive())return;
  if(v==="regionPass"){
   if(onIcePass(s)){saveFusion({passStop:(s.passStop??0)+1});homeR()}
@@ -4203,26 +4305,11 @@ function fusionAction(v,a){
    if(!confirm("Remplacer le combat en pause ?"))return}
   return fusionStart()
  }
- if(s.step!==9)return;
- if(v==="regionNext")return fork3();
- if(v==="regionBack"&&SV.ord.includes(d.e)){
-  saveFusion({back:d.e});H.me=d.e;H.mi=null;H.bub=0;
-  showHome("map");
-  const e=d.e;
-  $("ov").className="intro";
-  $("ovb").innerHTML="<div class='town209"+(e==="air"?" airTown":e==="eau"?" port46":e==="feu"?" braise89":e==="terre"?" rochemine":"")+"' style='"+paint209(e)+"'>"+(e==="air"?airVillage211():"")+"</div><h2>"+VIL[e]+"</h2><p>Tu es de retour à "+VIL[e]+".</p><button data-a='regionClose'>"+(SV.ex[e]<19?"Continuer le chapitre 3":"Voir le parcours")+"</button>";
-  $("ovb").scrollTop=0;$("ov").style.display="flex";return
- }
- if(v==="regionHub"){saveFusion({back:null});showHome("map")}
 }
 function mapTab(){
- if(fusionActive()){
-  const s=fusionState();
-  if(s.step<9||!SV.ord.includes(s.back))return fusionMap();
-  H.me=s.back
- }
+ if(fusionActive())return fusionMap();
  if(!SV.ord.length)return "<div class='pn'><h3>Aventure</h3><button data-a='tutr'>Commencer l’aventure</button></div>";
- const e=SV.ord.includes(H.me)?H.me:SV.ord.at(-1),d=Math.min(19,SV.ex[e]||0);
+ const e=isleAt(),d=Math.min(19,SV.ex[e]||0);
  if(d<9&&!crW(e)&&cdOk()&&!SV.ct)setTimeout(cdTip,600);
  const sl=H.mi??d;
  return atlas209(e,d,H.bub&&!crW(e)&&sl>=0&&sl<=d&&sl<19?dialog209(e,sl,d,e===SV.ord[0]||e===SV.ord[2]):"")
@@ -4236,7 +4323,7 @@ function mapGen(){const sd=mapSeed();if(MAPC&&MAPC.sd==sd)return MAPC.g;const R=
   [2,5,12,16].forEach((i,z)=>{const a=n[i],b=n[i+1],nx=-(b[1]-a[1]),ny=b[0]-a[0],L=Math.hypot(nx,ny)||1,sd=z%2?1:-1,q=[Math.round(a[0]+sd*nx/L*62),Math.round(a[1]+sd*ny/L*62)];if(dist(q,0)>=55)dc.push(q)});
   g.push({s:S,n,end:en.p[0],r:rd.p,dc});S=rd.p[2];H0=rd.h}
  MAPC={sd,g};return g}
-const brTo=x=>{const k=SV.ord.indexOf(x);return k>=0?SV.ord[k+1]:undefined},ch3Lk=x=>{const y=brTo(x),d=SV.ex[x]||0;return!!y&&(SV.ex[y]||0)<9&&d>=9&&d<19},forkOk=x=>!fusionActive()&&x==SV.ord[SV.ord.length-1]&&SV.ord.length<4&&((SV.ex[x]||0)>=19||([9,10].includes(SV.ex[x])&&!powerChosen(x)));
+const brTo=x=>{const k=SV.ord.indexOf(x);return k>=0?SV.ord[k+1]:undefined},ch3Lk=x=>{const y=brTo(x),d=SV.ex[x]||0;return!!y&&(SV.ex[y]||0)<9&&d>=9&&d<19},forkOk=x=>!fusionActive()&&x==SV.ord[SV.ord.length-1]&&isleChoices().any&&((SV.ex[x]||0)>=19||([9,10].includes(SV.ex[x])&&!powerChosen(x)));
 function powerChosen(e){
  if(H.powerPath===e||localRead("power-"+e))return true;
  if(SV.ex[e]!==10)return false;
@@ -4426,7 +4513,7 @@ function crossroads206(words,question,options,extra=""){
  $("ovb").scrollTop=0;$("ov").style.display="flex"
 }
 function fork0(){
- if(fusionActive())return fusionAction("regionHub",{});
+ if(fusionActive())return openAvvaOverview();
  const e=SV.ord.at(-1);
  if(!forkOk(e))return;
  if(SV.ex[e]>=19){act("fkn",{});return}
@@ -4438,15 +4525,6 @@ function fork0(){
  }
  const [words,question,left,right]=forkLines(e);
  crossroads206(words,question,"<button data-a='fk3'>"+left+"</button><button data-a='fkn'>"+right+"</button>")
-}
-function fork3(){
- const paths=["air","feu","eau","terre"].filter(x=>!SV.ord.includes(x));
- if(!paths.length)return;
- const more=!fusionActive()&&SV.ex[SV.ord.at(-1)]<19;
- const words=paths.length===3?"Le chemin se sépare à nouveau… Cette fois, trois sentiers s’offrent à nous. Écoute bien…":paths.length===2?"Deux sentiers s’ouvrent devant nous. Écoute bien…":"Il nous reste un dernier sentier à explorer…";
- crossroads206(words,paths.length===1?"On y va ?":"Quel chemin veux-tu emprunter ?",
- paths.map((x,k)=>"<button data-a='nel' data-e='"+x+"'><span class='trail206'>"+(k+1)+"</span>"+FKH[x]+"</button>").join(""),
- "<p class='bt'><button class='g' data-a='"+(more?"mfork":"close")+"'>"+(more?"Retour au carrefour":"Plus tard")+"</button></p>")
 }
 function startIntro(e,practice=false){const l="l:"+e;init([e],deckAt(e,0),[e],deckAt(e,0),true);const me=G.p[0],en=G.p[1],mk=L=>L.map(id=>cardById(id)).reverse();
  me.hand=mk(["n:pro","n:sag","n:cri"]).reverse();me.hand[0].cc={any:0};me.deck=mk([l,"n:cri",l,l,l,"n:pel","n:pel",l]);me.disc=[];me.hsz=3;
@@ -4516,63 +4594,118 @@ const lzLines=()=>{if(LZO)return lzArcs()+lzL0();return lzL0()},lzL0=()=>{const 
 function lzSync(){if(!Array.isArray(H.sel)||lzEl(H.sel)!=H.el||(H.el=="fus"&&[...H.sel].sort().join("+")!=H.fam))H.sel=H.el=="fus"&&H.fam?H.fam.split("+"):H.el=="neu"?[]:LANDS.includes(H.el)?[H.el]:[]}
 function lzTap(e){lzSync();let S=H.sel.slice();if(e=="neu")S=[];else if(S.includes(e))S=S.filter(x=>x!=e);else{S.push(e);if(S.length>2)S.shift()}H.sel=S;H.el=lzEl(S);if(S.length==2)H.fam=[...S].sort().join("+");H.card=null;homeR();if(S.length==2)lzFx()}
 function lzFx(){const z=document.getElementById("lz");if(!z)return;const W=z.clientWidth,f=z.querySelector(".lzf"),k=H.fam,t=lzTy(k),col=t&&DBM[k]||"#a46ad6";const M=lzM(H.sel),rr=W*.14,sv=z.querySelector('svg');if(sv)H.sel.forEach(e=>{const p=LZP[e],L=Math.hypot(M[0]-p[0],M[1]-p[1]),ns='http://www.w3.org/2000/svg';[[LZC[e],10,.45],["#fff",4,1]].forEach(([c,w,o])=>{const l=document.createElementNS(ns,'line');l.setAttribute('x1',p[0]);l.setAttribute('y1',p[1]);l.setAttribute('x2',M[0]);l.setAttribute('y2',M[1]);l.setAttribute('stroke',c);l.setAttribute('stroke-width',w);l.setAttribute('stroke-linecap','round');l.setAttribute('opacity',o);l.setAttribute('stroke-dasharray','16 '+(L+30));sv.appendChild(l);l.animate([{strokeDashoffset:16},{strokeDashoffset:-L}],{duration:650,easing:'ease-in',fill:'forwards'}).onfinish=()=>l.remove()})});const SS=H.sel.slice();setTimeout(()=>SS.forEach((e,k)=>{const d=document.createElement("div");d.className="lzp lzo";d.style.background=LZC[e];d.style.left=M[0]+"%";d.style.top=M[1]+"%";z.appendChild(d);d.animate(Array.from({length:13},(_,j)=>{const a=k*Math.PI+j*.75,r=rr*(1-j/12);return{transform:"translate("+Math.cos(a)*r+"px,"+Math.sin(a)*r+"px)",background:j>9?col:LZC[e]}}),{duration:800,easing:"ease-in",fill:"forwards"}).onfinish=()=>d.remove()}),560);setTimeout(()=>{const r=document.createElement("div");r.className="lzr";r.style.borderColor=col;r.style.left=M[0]+"%";r.style.top=M[1]+"%";z.appendChild(r);setTimeout(()=>r.remove(),700)},1340);if(f)f.animate([{opacity:0,transform:"translate(-50%,-50%) scale(.2)"},{opacity:0,transform:"translate(-50%,-50%) scale(.2)",offset:.6},{opacity:1,transform:"translate(-50%,-50%) scale(1.4)",offset:.8},{opacity:1,transform:"translate(-50%,-50%) scale(1)"}],{duration:1250,delay:560,fill:"backwards",easing:"ease-out"})}
-// Parchemin du narrateur. Même tracé que l'aventure, sans actions de combat.
-function avvaOverview(){
- const art={eau:"port-ecume-v47",air:"brisevent-carriere",terre:"rochemine-c14b",feu:"braiseval-v89","air+eau":"clairgivre-b16","eau+feu":"fontbrume-f109"};
- const ink={eau:"#154f94",air:"#098986",terre:"#764017",feu:"#b33318"};
- const list=SV.ord.slice(),fusion=fusionActive();
- if(fusion)list.push(fusionPair());
- const active=fusion?fusionPair():list.includes(H.me)?H.me:list.at(-1);
- const coast=e=>e==="eau"&&list.indexOf(e)>0&&(SV.ex[e]||0)<4;
- const pass=e=>e==="air+eau"&&onIcePass(fusionState());
- const name=e=>pass(e)?"Le Col de Clairgivre":coast(e)?"Littoral de Port-Écume":VIL[e]||fusionVillages[e];
- const positions=[[],[[195,352]],[[108,555],[284,164]],[[105,647],[199,368],[288,102]],[[105,647],[286,465],[106,283],[286,101]]][list.length];
- const current=positions[list.indexOf(active)];
- let svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 740" role="img" aria-label="Parcours : ${list.map(name).join(' → ')}. Région actuelle : ${name(active)}" text-anchor="middle" font-family="Georgia,serif" fill="#49250f">
- <defs>
- <radialGradient id="avvaFade"><stop offset=".54" stop-color="white"/><stop offset="1" stop-color="white" stop-opacity="0"/></radialGradient>
- <mask id="avvaVignette" maskUnits="userSpaceOnUse" x="-131" y="-98" width="262" height="196"><ellipse rx="130" ry="97" fill="url(#avvaFade)"/></mask>
- <linearGradient id="avvaRibbon"><stop stop-color="#e4b575"/><stop offset=".18" stop-color="#fff1cd"/><stop offset=".82" stop-color="#fff1cd"/><stop offset="1" stop-color="#e4b575"/></linearGradient>
+// Parchemin du narrateur : l'île se dessine autour du premier élément, au fil des choix.
+const isleCoast="M118 170C150 95 235 105 300 88C375 68 470 95 505 165C540 230 520 290 540 355C562 430 550 520 515 585C480 655 420 665 360 700C300 735 215 730 160 690C110 655 120 610 85 560C50 505 45 430 62 365C78 300 88 240 118 170Z";
+const isleName=k=>VIL[k]||fusionVillages[k];
+const isleIcon=k=>(EL[k]||CB[k])[1];
+function avvaOverview(pick={}){
+ const art={eau:["port-ecume-v47",-641],air:["brisevent-carriere",-531],terre:["rochemine-c14b",-603],feu:["braiseval-v89",-603],"air+eau":["clairgivre-b16",-655],"eau+feu":["fontbrume-f109",-500]};
+ const {spot,walk,home}=isleData(),at=isleAt(),places={},rand=rngM(SV.ms||1);
+ for(const k of [...SV.ord,...islePairs()])places[isleNode(k,spot)]=k;
+ const free=Object.keys(isleSides).filter(side=>!spot[side]);
+ const nodes=walk.map(k=>isleNode(k,spot)),used=[];
+ const travel=(from,to,seen)=>{const path=isleRoute(from,to,seen);return path.slice(1).map((n,i)=>[path[i],n])};
+ nodes.forEach((n,i)=>{if(i)used.push(...travel(nodes[i-1],n,nodes.slice(0,i)))});
+ if(home)used.push(...travel(nodes.at(-1),"C",nodes));
+ const same=([a,b])=>([x,y])=>a===x&&b===y||a===y&&b===x;
+ const line=([a,b])=>isleCurves[a+"-"+b]||`M${isleSpots[a]}L${isleSpots[b]}`;
+ const target=pick.to?isleNode(pick.to,spot):null,trip=target?travel(isleNode(at,spot),target,nodes):[];
+ let svg=`<defs>
+ <clipPath id="isleCoast"><path d="${isleCoast}"/></clipPath><clipPath id="isleRound"><circle r="46"/></clipPath>
  <g id="avvaRange" stroke="#875326" stroke-linejoin="round" fill="none">
  <path d="M0 56L23 35 31 37 57 7 70 29 82 22 107 49 116 46 132 58M24 50L57 7 47 35 64 25 79 48M61 44L82 22 76 41 87 36 99 53"/>
- <path fill="#ad7440" stroke="none" d="M57 7L24 50 42 39 48 34ZM82 22L61 44 76 41Z"/></g></defs>`;
- const rand=rngM(SV.ms||1);
- for(let i=0;i<22;i++)svg+=`<use href="#avvaRange" opacity=".19" transform="translate(${rand()*420-72} ${i*34-10}) scale(${.55+rand()*.65})"/>`;
- svg+='<g transform="translate(330 648)" opacity=".8" stroke="#845022" fill="none"><circle r="35"/><circle r="31"/>';
+ <path fill="#ad7440" stroke="none" d="M57 7L24 50 42 39 48 34ZM82 22L61 44 76 41Z"/></g>`;
+ for(const [n,k] of Object.entries(places))svg+=`<radialGradient id="soil${n}"><stop offset=".35" stop-color="${(EL[k]||CB[k])[2]}" stop-opacity=".5"/><stop offset="1" stop-color="${(EL[k]||CB[k])[2]}" stop-opacity="0"/></radialGradient>`;
+ svg+=`</defs><path d="${isleCoast}" fill="none" stroke="#6fa3b0" stroke-opacity=".28" stroke-width="44"/><path d="${isleCoast}" fill="none" stroke="#6fa3b0" stroke-opacity=".3" stroke-width="22"/><path d="${isleCoast}" fill="#fbe9c0" stroke="#75441e" stroke-width="4"/><g clip-path="url(#isleCoast)">`;
+ for(let i=0;i<16;i++)svg+=`<use href="#avvaRange" opacity=".3" transform="translate(${rand()*470+30} ${i*42+80}) scale(${.5+rand()*.5})"/>`;
+ for(const n in places)svg+=`<circle cx="${isleSpots[n][0]}" cy="${isleSpots[n][1]}" r="${n.length>1?92:118}" fill="url(#soil${n})"/>`;
+ svg+='</g><g transform="translate(76 92) scale(.72)" opacity=".8" stroke="#845022" fill="none"><circle r="35"/><circle r="31"/>';
  for(let a=0;a<360;a+=45)svg+=`<g transform="rotate(${a}) scale(${a%90?.58:1})"><path d="M-6 -6L0 -43 6 -6 0 0Z" fill="#fff1cb"/><path d="M0 0V-43L-6 -6Z" fill="#875326"/></g>`;
- svg+='<g stroke="none" fill="#643814" font-size="16"><text y="-46">N</text><text y="58">S</text><text x="-52" y="6">O</text><text x="52" y="6">E</text></g></g>';
- positions.forEach(([x,y],i)=>{
-  if(!i)return;
-  const [a,b]=positions[i-1],m=(y+b)/2,c=ink[list[i-1]],d=`M${a} ${b} C${a-36} ${m-20} ${x+48} ${m+20} ${x} ${y}`;
-  svg+=`<g fill="none" stroke-linecap="round"><path d="${d}" stroke="#fff5da" stroke-width="9"/><path d="${d}" stroke="${c}" stroke-width="5"/><path d="${d}" pathLength="100" stroke="#fff7df" stroke-width="16" stroke-dasharray=".1 99.9" stroke-dashoffset="-50"/><path d="${d}" pathLength="100" stroke="${c}" stroke-width="12" stroke-dasharray=".1 99.9" stroke-dashoffset="-50"/></g>`
- });
- list.forEach((e,i)=>{
-  const [x,y]=positions[i],ice=e==="air+eau";
-  svg+=`<g transform="translate(${x} ${y})">`;
-  // Cadrage du littoral sur le vieux phare, le pont et le moulin.
-  if(pass(e))svg+='<g mask="url(#avvaVignette)"><image href="art/col-clairgivre-c15.webp" x="-130" y="-155" width="260" height="520"/></g>';
-  else if(coast(e))svg+='<g mask="url(#avvaVignette)"><image href="art/approche-port-ecume.webp" x="-130" y="-324" width="260" height="520"/></g>';
-  else if(art[e])svg+=`<g mask="url(#avvaVignette)"><image href="art/${art[e]}.webp" x="-135" y="${ice?-655:e==="air"?-531:e==="eau"?-641:-603}" width="270" height="810"/></g>`;
-  else svg+=`<circle r="55" fill="#fff0d2" stroke="${CB[e][2]}" stroke-width="4"/><text y="17" font-size="46">${CB[e][1]}</text>`;
-  svg+=`<g transform="translate(0 60)"><path d="M-75 -10H-94L-87 4 -94 19H94L87 4 94 -10H75" fill="#dca665" stroke="#75441e" stroke-width="2"/><rect x="-78" y="-21" width="156" height="38" rx="6" fill="url(#avvaRibbon)" stroke="#75441e" stroke-width="2"/>${pass(e)?'<text font-size="14" y="-6">Le Col de</text><text font-weight="bold" font-size="19" y="12">Clairgivre</text>':coast(e)?'<text font-size="14" y="-6">Littoral de</text><text font-weight="bold" font-size="19" y="12">Port-Écume</text>':`<text font-weight="bold" font-size="${fusionVillages[e]?21:24}" y="6">${name(e)}</text>`}</g>`;
-  if(VIL[e]&&questNext(e))svg+='<g transform="translate(-59 -20)"><circle r="17" fill="#ffd46a" stroke="#643614" stroke-width="3"/><text y="10" font-size="29" font-weight="bold">!</text></g>';
-  if(e===active)svg+='<path d="M0 -33C-5 -43 -18 -54 -18 -66A18 18 0 1 1 18 -66C18 -54 5 -43 0 -33Z" fill="#b12f1c" stroke="#fff4d8" stroke-width="3"/><circle cy="-66" r="6" fill="#fff4d8"/>';
+ svg+='</g><g fill="none" stroke-linecap="round">';
+ for(const road of isleRoads){
+  const [a,b]=road,done=used.some(same(road)),next=trip.some(same(road)),cross=a[0]==="x";
+  const ends=cross?isleRoads.filter(r=>r[0]===a).map(r=>r[1]):[a,b];
+  if(!done&&!next&&!ends.every(n=>places[n]))continue;
+  const ink=cross?"#3c7a45":"#a4501f",d=line(road);
+  svg+=`<path d="${d}" stroke="#fff5da" stroke-width="${done||next?13:8}"/><path d="${d}" stroke="${next?"#b12f1c":ink}" stroke-width="${done||next?7:4}" ${next?'stroke-dasharray="14 12"':done?"":'stroke-dasharray="2 9"'}/>`
+ }
+ for(const side of free)svg+=`<path d="M${isleSpots.C}L${isleSpots[side]}" stroke="#a4501f" stroke-width="4" stroke-dasharray="2 10" opacity=".7"/>`;
+ svg+='</g>';
+ for(const x of ["xTL","xTR","xLR"])if(isleRoads.filter(r=>r[0]===x).every(r=>places[r[1]]))svg+=`<circle cx="${isleSpots[x][0]}" cy="${isleSpots[x][1]}" r="9" fill="#fff6dc" stroke="#3c7a45" stroke-width="4"/>`;
+ for(const side of free){
+  const [x,y]=isleSpots[side],on=pick.side===side;
+  svg+=`<g data-side="${side}" transform="translate(${x} ${y})"><circle r="42" fill="${on?"#ffd57a":"#f3dcae"}" stroke="${on?"#45250f":"#a4501f"}" stroke-width="${on?6:3}" stroke-dasharray="7 7"/><text y="14" font-size="40" font-weight="bold">?</text></g>`
+ }
+ for(const [n,k] of Object.entries(places)){
+  const [x,y]=isleSpots[n],seen=walk.includes(k),small=n.length>1,scale=n==="C"?1.08:small?.78:.96,[file,top]=art[k]||[];
+  const mark=VIL[k]&&questNext(k);
+  svg+=`<g data-place="${k}" transform="translate(${x} ${y})"><g transform="scale(${scale})">`;
+  svg+=file&&seen?`<g clip-path="url(#isleRound)"><image href="art/${file}.webp" x="-83" y="${Math.round(top*.62)}" width="167" height="501"/></g><circle r="46" fill="none" stroke="${(EL[k]||CB[k])[2]}" stroke-width="6"/><circle cx="33" cy="33" r="19" fill="#fff6dc" stroke="#75441e" stroke-width="2"/><text x="33" y="41" font-size="23">${isleIcon(k)}</text>`:
+   `<circle r="46" fill="#fff6dc" stroke="${(EL[k]||CB[k])[2]}" stroke-width="6" ${seen?"":'stroke-dasharray="9 7"'}/><text y="18" font-size="50" ${seen?"":'opacity=".55"'}>${isleIcon(k)}</text>`;
+  if(pick.to===k)svg+='<circle r="54" fill="none" stroke="#b12f1c" stroke-width="5"/>';
+  if(mark)svg+='<g transform="translate(-36 -30)"><circle r="16" fill="#ffd46a" stroke="#643614" stroke-width="3"/><text y="9" font-size="27" font-weight="bold">!</text></g>';
+  svg+=`</g><text y="${46*scale+21}" font-size="${small?19:22}" font-weight="bold" stroke="#fff3d3" stroke-width="5" stroke-linejoin="round" paint-order="stroke">${isleName(k)}</text>`;
+  if(k===at)svg+='<g transform="translate(24 -8)"><path d="M0 -20C-5 -30 -18 -41 -18 -53A18 18 0 1 1 18 -53C18 -41 5 -30 0 -20Z" fill="#b12f1c" stroke="#fff4d8" stroke-width="3"/><circle cy="-53" r="6" fill="#fff4d8"/></g>';
   svg+='</g>'
- });
- return {svg:svg+'</svg>',box:{x:200,y:370,w:400,h:740},current}
+ }
+ const crossed=[...new Set(trip.slice(0,-1).map(r=>r[1]))].filter(n=>nodes.includes(n)).map(n=>places[n]);
+ return {svg,crossed,box:{x:302,y:398,w:560,h:680},current:isleSpots[isleNode(at,spot)],
+  label:`Carte de l’île. Villages visités : ${walk.map(isleName).join(", ")}. Tu es à ${isleName(at)}.`}
+}
+// Choix de la suite, sous la carte.
+function islePanel(pick,crossed){
+ const {fusions,unknown,home,visit}=isleChoices(),spot=isleData().spot,free=Object.keys(isleSides).filter(side=>!spot[side]);
+ const go=(k,label)=>"<button data-to='"+k+"' aria-pressed='"+(pick.to===k)+"'>"+isleIcon(k)+" "+label+"</button>";
+ const names=list=>list.map(isleName).join(" et ").replace(/ et (?=.* et )/g,", ");
+ if(pick.side)return "<p>"+(unknown.length>1?"Des sentiers s’ouvrent devant nous. Écoute bien…":"Il nous reste un dernier sentier à explorer…")+"</p>"+
+  (free.length>1?"<div class='isleRow'>"+free.map(side=>"<button data-side='"+side+"' aria-pressed='"+(side===pick.side)+"'>"+isleSides[side]+"</button>").join("")+"</div>":"")+
+  "<div class='isleTrails'>"+unknown.map((e,i)=>"<button data-a='nel' data-e='"+e+"' data-side='"+pick.side+"'><span class='trail206'>"+(i+1)+"</span>"+FKH[e]+"</button>").join("")+"</div>"+
+  (fusions.length?"<button data-back>Revenir aux autres choix</button>":"");
+ if(home)return "<p>Tu as visité les dix villages. Il est temps de rentrer là où tout a commencé.</p><div class='isleRow'><button data-leave>Rentrer à "+isleName(pick.to)+"</button></div>";
+ if(pick.to)return "<p>"+(crossed.length?"Le chemin repasse par "+names(crossed)+", sans rien y rejouer.":"Le chemin est libre.")+"</p><div class='isleRow'><button data-back>Revenir</button><button data-leave>"+"Partir pour "+isleName(pick.to)+"</button></div>";
+ if(visit.length)return "<p>La boucle est fermée. Touche un village pour y retourner.</p>";
+ return "<p>Où souhaites-tu aller ?</p><div class='isleRow'>"+fusions.map(p=>go(p,isleName(p))).join("")+(unknown.length?"<button data-side='"+free[0]+"'>Vers l’inconnu</button>":"")+"</div>"
+}
+function isleHome(){
+ const e=SV.ord[0];
+ $("ov").className="intro";
+ $("ovb").innerHTML=townView(e)+"<h2>Te voilà de retour à "+VIL[e]+"</h2><p>Dix villages, une seule boucle. Le chemin que tu as tracé n’appartient qu’à toi.</p><p class='bt'><button class='big' data-a='close'>Retour à la carte</button></p>";
+ $("ovb").scrollTop=0;$("ov").style.display="flex"
 }
 function openAvvaOverview(){
  if($("avvaScroll")||!SV.ord.length)return;
- const map=avvaOverview(),dlg=document.createElement("dialog");
+ $("ov").style.display="none";$("ov").className="";
+ const choices=isleChoices(),direct=choices.unknown.length&&!choices.fusions.length;
+ const start=direct?{side:Object.keys(isleSides).find(side=>!isleData().spot[side])}:choices.home?{to:SV.ord[0]}:{};
+ let pick=start,map=avvaOverview(pick);
+ const dlg=document.createElement("dialog");
  dlg.id="avvaScroll";dlg.setAttribute("aria-labelledby","avvaTitle");
  const pending=questKeys().filter(e=>SV.q[e]===1||SV.q[e]===2).length;
  dlg.innerHTML="<div class='avvaTop'><header><div><h2 id='avvaTitle'>Carte d’Avva</h2></div><button data-close>Fermer</button></header>"+
  "<div class='avvaTabs' role='group' aria-label='Pages du parchemin'><button data-page='map' aria-pressed='true'>Carte</button><button data-page='quests' aria-pressed='false'>Quêtes"+(pending?" · "+pending:"")+"</button></div></div>"+
  "<div class='avvaQuests' hidden tabindex='0' aria-label='Journal des quêtes'>"+questsTab()+"</div>"+
- "<section tabindex='0' aria-label='Carte des chemins. Déplace la carte avec les flèches et utilise plus ou moins pour zoomer.'>"+map.svg+"</section>"+
+ "<section tabindex='0' aria-label='Carte de l’île. Déplace la carte avec les flèches et utilise plus ou moins pour zoomer.'><svg xmlns='http://www.w3.org/2000/svg' role='img' text-anchor='middle' font-family='Georgia,serif' fill='#49250f'></svg></section>"+
+ (choices.any||choices.visit.length?"<div class='islePanel' aria-live='polite'></div>":"")+
  "<footer><button data-zoom='0.7' aria-label='Réduire'>−</button><button data-fit>Vue d’ensemble</button><button data-locate aria-label='Recentrer sur ma région'>⌖</button><button data-zoom='1.45' aria-label='Agrandir'>+</button></footer>";
  const panel=dlg.querySelector("section"),svg=panel.querySelector("svg"),points=new Map();
- let x,y,scale,minimum;
+ let x,y,scale,minimum,tap=null;
+ function choose(next){
+  pick=next;map=avvaOverview(pick);
+  svg.innerHTML=map.svg;svg.setAttribute("aria-label",map.label);
+  const box=dlg.querySelector(".islePanel");
+  if(box)box.innerHTML=islePanel(pick,map.crossed)
+ }
+ function leave(k){
+  const home=choices.home;
+  goTo(k,home);H.mi=null;H.bub=0;dlg.close();showHome("map");
+  if(home)isleHome()
+ }
+ // Toucher un village ou un point d'interrogation de la carte vaut le bouton correspondant.
+ function touch(node){
+  const {side,place}=node?.dataset||{};
+  if(side&&choices.unknown.length)choose({side});
+  else if(choices.fusions.includes(place)||choices.visit.includes(place))choose({to:place})
+ }
  function paint(){
   const w=panel.clientWidth/scale,h=panel.clientHeight/scale;
   const clamp=(a,b,n)=>Math.max(b-n/2,Math.min(b+n/2,a));
@@ -4597,12 +4730,14 @@ function openAvvaOverview(){
   const [a,b=a]=points.values();
   return {x:(a.x+b.x)/2,y:(a.y+b.y)/2,d:Math.max(1,Math.hypot(a.x-b.x,a.y-b.y))}
  }
- panel.onpointerdown=ev=>{panel.setPointerCapture(ev.pointerId);points.set(ev.pointerId,{x:ev.clientX,y:ev.clientY})};
+ panel.onpointerdown=ev=>{panel.setPointerCapture(ev.pointerId);tap=points.size?null:{x:ev.clientX,y:ev.clientY,node:ev.target.closest?.("[data-side],[data-place]")};points.set(ev.pointerId,{x:ev.clientX,y:ev.clientY})};
  panel.onpointermove=ev=>{
   if(!points.has(ev.pointerId))return;
-  const a=gesture();points.set(ev.pointerId,{x:ev.clientX,y:ev.clientY});const b=gesture();move(a,b,b.d/a.d)
+  const a=gesture();points.set(ev.pointerId,{x:ev.clientX,y:ev.clientY});const b=gesture();move(a,b,b.d/a.d);
+  if(tap&&Math.hypot(ev.clientX-tap.x,ev.clientY-tap.y)>9)tap=null
  };
- panel.onpointerup=panel.onpointercancel=panel.onlostpointercapture=ev=>points.delete(ev.pointerId);
+ panel.onpointerup=ev=>{points.delete(ev.pointerId);const node=tap?.node;tap=null;if(node)touch(node)};
+ panel.onpointercancel=panel.onlostpointercapture=ev=>points.delete(ev.pointerId);
  panel.addEventListener("wheel",ev=>{ev.preventDefault();const p={x:ev.clientX,y:ev.clientY};move(p,p,ev.deltaY<0?1.15:1/1.15)},{passive:false});
  panel.onkeydown=ev=>{
   const dir={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[ev.key];
@@ -4622,14 +4757,19 @@ function openAvvaOverview(){
    if(!journal)fit();
   }else if(b.dataset.a==="questTravel"){
    ev.stopPropagation();dlg.close();questTravel(b.dataset.e)
-  }else if(b.hasAttribute("data-close"))dlg.close();
+  }else if(b.dataset.a==="nel")return;
+  else if(b.dataset.side)choose({side:b.dataset.side});
+  else if(b.dataset.to)choose({to:b.dataset.to});
+  else if(b.hasAttribute("data-back"))choose({});
+  else if(b.hasAttribute("data-leave"))leave(pick.to);
+  else if(b.hasAttribute("data-close"))dlg.close();
   else if(b.hasAttribute("data-fit"))fit();
   else if(b.hasAttribute("data-locate")){if(scale===minimum){fit();return}[x,y]=map.current;paint()}
   else if(b.dataset.zoom)zoom(+b.dataset.zoom)
  };
  const observer=new ResizeObserver(()=>{if(dlg.open&&panel.clientWidth)fit()});
  dlg.onclose=()=>{observer.disconnect();dlg.remove()};
- document.body.appendChild(dlg);dlg.showModal();fit();observer.observe(panel)
+ document.body.appendChild(dlg);dlg.showModal();choose(start);fit();observer.observe(panel)
 }
 // Un choix par profil local, y compris pour les parties invitées.
 const backStyles={auto:"Auto",mir:"MIR",...Object.fromEntries(Object.entries(CB).map(([k,v])=>[k,v[0]]))};
@@ -6365,7 +6505,7 @@ else if(v=="cfam"){H.fam=a.dataset.k;homeR()}
  else if(v=="resume"&&G&&!G.over){document.documentElement.classList.add("duel256");H.bub=0;$("ov").className="";$("ov").style.display="none";$("home").style.display="none";if(G.restart202){delete G.restart202;endTurn();return}r();if(G.opening202)startHand()}
  else if(v=="home"){checkpoint();showHome("map")}
  else if(v=="replay"){if(G&&G.tut==2)fusStart();else if(G?.map?.region)fusionStart();else if(G&&G.map)startMap(G.map.e,G.map.i);else showHome("map")}
- else if(v=="mel"){if(fusionActive()&&fusionState().step===9&&SV.ord.includes(a.dataset.e))saveFusion({back:a.dataset.e});H.me=a.dataset.e;H.mi=null;H.bub=0;homeR()}
+ else if(v=="mel"){H.me=a.dataset.e;H.mi=null;H.bub=0;homeR()}
 
  else if(v=="bubx"){H.bub=0;homeR()} else if(v=="mnode"){if(+a.dataset.i===9&&firstFork(a.dataset.e)){fork0();return}H.bub=1;H.mi=+a.dataset.i;if(a.dataset.e)H.me=a.dataset.e;homeR()}
 
@@ -6376,7 +6516,14 @@ else if(v=="cfam"){H.fam=a.dataset.k;homeR()}
  if(v=="mgo"&&i==10&&forkOk(e)&&(SV.ex[e]||0)==10){$("ov").className="intro";$("ovb").innerHTML="<div class='ie'>🔀</div><h2>"+tr("Continuer tout droit ?")+"</h2><p>"+tr("Tu pars vers le chapitre 3 de {0} et les cartes légendaires. Le chemin du nouvel élément restera fermé jusqu’à la fin de ce chapitre.",EL[e][1]+" "+tr(EL[e][0]))+"</p><p class='bt'><button class='g' data-a='close'>"+tr("Revenir")+"</button><button data-a='"+(win?"ownerWin3":"mgo3")+"' data-i='"+i+"'>"+tr("Continuer tout droit")+"</button></p>";$("ov").style.display="flex";return}$("ov").style.display="none";H.mi=null;win?winMap(e,i):startMap(e,i)}
  else if(v=="advq"){showHome("map")}
  else if(v=="mfork"){fork0()}
- else if(v=="nel"){const e=a.dataset.e;deRev(a,()=>{if(!SV.ord.includes(e))SV.ord.push(e);saveSV();H.me=e;H.mi=null;homeR();tutIntro(3,e)})}
+ else if(v=="nel"){const e=a.dataset.e;if(!isleChoices().unknown.includes(e))return;
+  deRev(a,()=>{
+   if(SV.ord.includes(e))return;
+   const s=isleData(),side=a.dataset.side;
+   SV.ord.push(e);
+   if(isleSides[side]&&!s.spot[side])SV.adk.isle={...s,spot:{...s.spot,[side]:e}};
+   goTo(e);H.mi=null;$("avvaScroll")?.close();homeR();tutIntro(3,e)
+  })}
  else if(v=="fus")tutIntro2();
  else if(v=="npick"){fork0()}
  else if(v=="fgo")fusStart();
@@ -6394,7 +6541,7 @@ else if(v=="cfam"){H.fam=a.dataset.k;homeR()}
  const e=SV.ord.at(-1);H.powerPath=e;localWrite("power-"+e,true);
  H.me=e;H.mi=null;H.bub=0;$("ov").style.display="none";$("ov").className="";homeR()
  }
- else if(v=="fkn"){$("ov").style.display="none";if(SV.ord.length>=2&&!fusionLearned()){tutIntro2();return}fork3()}
+ else if(v=="fkn"){$("ov").style.display="none";openAvvaOverview()}
  else if(v=="askRestartDuel")askRestartDuel();
  else if(v=="restartDuel")restartDuel(a);
  else if(v=="fightSettings"){if(G&&!G.over)fightSettings209()}
