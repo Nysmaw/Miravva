@@ -1216,6 +1216,7 @@ html:not(.dvoff) .lstack.paid203 .c.en.dbl .esy path[data-energy]{stroke:#7d8b92
 #adv.glaceMap .paper209{margin:auto auto calc(74px + env(safe-area-inset-bottom,0px))}
 #adv.glaceMap .paper209.icePass{height:calc(var(--w)*2);margin:20dvh auto calc(22dvh + env(safe-area-inset-bottom,0px))}
 .glaceMap .scene209{background:url(art/clairgivre-b16.webp) center/100% 100% no-repeat;filter:none}
+.glaceMap [data-land="eau+feu"] .scene209{background-image:url(art/fontbrume-f109.webp)}
 .glaceMap .icePass .scene209{background-image:url(art/col-clairgivre-c15.webp)}
 #adv.glaceMap .scene209:before,html:not(.dvoff) #adv.glaceMap .scene209:after{display:none}
 .glaceMap .paper209:after{display:none}
@@ -3232,6 +3233,8 @@ const windClimb=[[415,1017],[434,988],[436,972],[425,960],[380,942],[340,926],[3
 const braisePath=[[72,1531],[90,1505],[108,1480],[130,1460],[140,1448],[160,1364,.35],[164,1350],[160,1336],[146,1324],[128,1315],[116,1308],[110,1295],[105,1284],[96,1270],[92,1255],[99,1241],[106,1228],[118,1215],[130,1205],[137,1192],[135,1176],[135,1160],[142,1148],[153,1141],[168,1136],[183,1129],[202,1126],[225,1126],[252,1125],[235,1042,.35],[212,1026],[195,1018],[191,1014],[199,1002],[220,992],[255,983],[295,974],[330,960],[352,944],[355,928],[340,911],[305,897],[267,889],[230,879],[208,867],[203,857],[212,846],[237,837],[275,829],[317,819],[355,809],[375,798],[375,786],[361,776],[345,765],[355,756],[385,748],[435,736],[470,724],[480,711],[468,696],[430,676],[385,655],[345,638],[305,626],[255,619],[205,612],[155,598],[105,581],[71,563],[61,551],[80,536],[140,517],[205,509],[255,499],[285,487],[293,476],[307,464],[335,452],[395,438],[440,424],[457,412],[450,399],[405,379],[355,363],[305,351],[255,343],[205,335],[155,326],[112,317],[100,311],[110,302],[155,290],[205,281],[255,269],[276,259],[271,249],[245,241],[205,229],[155,216],[105,205],[55,193],[15,184]];
 const windPath=[[245,1531],[247,1490],[245,1460],[246,1440],[245,1343,.35],[235,1324],[228,1304],[235,1284],[250,1269],[270,1251],[295,1235],[320,1220],[345,1204],[354,1188],[345,1174],[320,1159],[295,1144],[280,1129],[268,1115],[285,1106],[305,1098],[325,1087],[345,1076],[365,1062],[385,1048],[400,1036],[418,1022],[435,1010],[448,996],[312,963,.4],[298,956],[286,946],[278,935],[277,923],[286,911],[300,901],[315,893],[335,885],[355,880],[374,876],[304,830,.4],[285,823],[270,815],[266,804],[280,789],[310,767],[326,752],[320,737],[295,721],[265,708],[240,697],[231,688],[240,677],[262,665],[235,655],[212,638],[197,625],[187,613],[188,601],[205,588],[240,576],[280,566],[320,556],[352,544],[363,533],[353,521],[330,511],[300,508],[280,508],[255,504],[240,496],[215,486],[185,476],[162,464],[165,451],[190,444],[215,438],[237,430],[257,415],[270,400],[295,389],[325,377],[338,366],[329,355],[300,348],[270,348],[240,345],[215,334],[196,320],[190,306],[200,294],[235,283],[260,271],[264,258],[255,245],[235,236],[200,229],[155,216],[122,206],[112,194],[95,180],[65,171],[35,164],[27,154],[45,146]];
 const minePath=[[333,1531],[333,1490],[333,1455],[335,1366,.35],[322,1346],[298,1332],[268,1321],[235,1308],[205,1291],[182,1270],[170,1246],[168,1226],[158,1213],[135,1213],[108,1213],[92,1201],[83,1184],[71,1118,.4],[72,1096],[72,1080],[75,1062],[80,1045],[84,1030],[78,1012],[213,950,.35],[225,932],[244,918],[260,906],[262,880],[256,812,.35],[232,804],[200,797],[165,797],[145,795],[132,795],[144,785],[174,772],[224,757],[274,742],[319,729],[339,717],[329,706],[299,696],[249,684],[211,674],[181,662],[175,649],[185,635],[203,622],[189,611],[164,604],[145,588],[134,573],[125,559],[149,547],[199,540],[259,536],[309,527],[331,511],[344,492],[353,481],[324,481],[269,481],[221,481],[194,478],[181,466],[167,450],[154,434],[139,418],[131,402],[121,384],[55,358,.5],[47,346],[55,330],[79,316],[124,301],[174,290],[214,280],[245,267],[259,255],[255,244],[244,235],[219,225],[184,205],[149,182],[99,150],[49,120],[9,97]];
+// Fontbrume F109, coordonnées du sentier dans le repère 512 × 1536.
+const steamPath=[[256,1531],[256,1475],[255,1390,0.35],[242,1362],[232,1321],[228,1280],[236,1247],[271,1206],[291,1181],[297,1158],[283,1114],[260,1079],[261,1059],[288,1023],[294,1004],[284,984],[259,960],[251,938],[259,908],[261,828,0.35],[261,795],[275,785],[343,765],[403,742],[439,716],[470,667],[489,616],[489,579],[476,548],[445,518],[398,493],[339,479],[253,472],[152,468],[84,456],[47,438],[44,421],[56,402],[106,383],[172,370],[223,356],[244,337],[248,316],[256,301]];
 const icePath=[[245,1531],[245,1500],[246,1475],[262,1395,.35],[285,1387],[315,1374],[340,1360],[347,1343],[345,1322],[336,1299],[325,1274],[310,1249],[287,1224],[268,1199],[263,1179],[270,1154],[297,1130],[311,1110],[306,1090],[290,1069],[275,1049],[271,1030],[277,1017],[302,997],[312,978],[307,957],[291,937],[272,917],[257,897],[251,878],[253,862],[254,842],[250,789,.35],[256,764],[273,745],[307,733],[370,715],[410,700],[440,678],[450,653],[443,632],[420,613],[390,601],[350,592],[300,587],[250,585],[200,583],[150,577],[110,568],[82,553],[72,535],[86,520],[125,507],[175,499],[250,493],[300,489],[350,481],[390,466],[403,450],[390,433],[350,418],[300,410],[250,401],[200,393],[150,383],[118,371],[101,353],[97,339],[108,325],[140,315],[180,305],[220,295],[250,283],[265,268],[262,251],[245,237],[230,230],[190,220],[160,208],[135,191],[90,173],[57,158],[47,145],[60,132],[95,124]];
 // Col de Clairgivre C15, sur une carte plus courte (512 × 1024).
 const passPath=[[215,1020],[205,1004],[185,984],[155,967],[120,954],[85,929],[56,907],[37,882],[27,859],[28,836],[40,814],[70,796],[105,779],[150,764],[200,751],[250,742],[300,736],[350,727],[400,716],[432,706],[454,692],[457,676],[444,659],[410,644],[370,631],[330,623],[305,618],[285,614],[265,612],[245,612],[225,610],[200,602],[170,591],[130,574],[90,561],[55,546],[33,529],[26,512],[25,496],[34,473],[55,453],[90,437],[130,425],[175,414],[210,404],[235,392],[246,377],[243,359],[230,342],[205,325],[170,307],[135,289],[100,271],[65,249],[43,229],[35,212],[40,194],[58,177],[90,166],[140,158],[190,154],[230,147],[255,134],[256,117]];
@@ -3244,6 +3247,7 @@ const lands={
   spurs:[{visit:true,path:[[268,1115],[256,1106],[243,1099],[225,1096],[202,1096]]}]},
  terre:{approach:plainPath,top:portTop,seam:.3,path:minePath,village:rochemine.mine,prospector:rochemine.prospector,
   spurs:[{visit:true,path:[[170,1246],[183,1236],[190,1220],[193,1200],[196,1182],[199,1162]]}]},
+ "eau+feu":{top:portTop,path:steamPath,spurs:[]},
  "air+eau":{top:portTop,path:icePath,spurs:[]},
  col:{top:portTop,tall:1024,path:passPath,spurs:[]}
 };
@@ -3788,8 +3792,14 @@ function focus209(smooth=false){
 }
 // Clairgivre B16 (724 × 2172) : village puis neuf duels, en % de la carte.
 const iceStopsGPS=[[52,82],[43,68],[50,54],[87,43],[44,37],[12,34.5],[78,29],[56,25.5],[19,22.5],[50,13]];
+const steamStopsGPS=[[45,84],[57,76],[56,66.5],[51,52],[79,48.3],[92,39],[66,31],[10,28.5],[32,24.2],[50,19.6]];
+const fusionRoutes={
+ "air+eau":{stops:iceStopsGPS,start:[55,90],symbol:"❄"},
+ "eau+feu":{stops:steamStopsGPS,start:[50,96],symbol:"♨"}
+};
 function fusionGPS(s){
- const points=s.pair==="air+eau"?[[55,90],...iceStopsGPS].map(([x,y])=>[x*5,y*15]):Array.from({length:11},(_,i)=>[i%2?70:0,-i*90]);
+ const route=fusionRoutes[s.pair];
+ const points=route?[route.start,...route.stops].map(([x,y])=>[x*5,y*15]):Array.from({length:11},(_,i)=>[i%2?70:0,-i*90]);
  return {points,at:s.visited?Math.min(10,s.step+1):0}
 }
 function avvaGPS(e){
@@ -4018,11 +4028,12 @@ const icePassStops=[
 function onIcePass(s){
  return s.pair==="air+eau"&&!s.visited&&s.step===0&&(s.passStop??0)<icePassStops.length
 }
-function glacierMap(s,path,heading,words,controls,paused){
+function illustratedFusionMap(s,path,heading,words,controls,paused){
+ const route=fusionRoutes[s.pair];
  const pass=onIcePass(s),i=s.passStop??0;
  if(pass)heading=icePassStops[i][0];
- const stops=pass?icePassStops.map(p=>p[1]):iceStopsGPS;
- const walk=pass?icePassStops.map(p=>p[2]):[[55,90],[52,73],[59,60],[70,46],[67,37],[27,37],[59,31],[72,27.5],[33,25],[42,18.5]];
+ const stops=pass?icePassStops.map(p=>p[1]):route.stops;
+ const walk=pass?icePassStops.map(p=>p[2]):s.pair==="eau+feu"?[route.start,...route.stops]:[[55,90],[52,73],[59,60],[70,46],[67,37],[27,37],[59,31],[72,27.5],[33,25],[42,18.5]];
  const end=s.step===path.length,n=pass?i:!s.visited?0:end?9:s.step+1;
  const from=end?stops[9]:n?stops[n-1]:null;
  const pos=([x,y])=>"left:"+x+"%;top:"+y+"%";
@@ -4031,13 +4042,13 @@ function glacierMap(s,path,heading,words,controls,paused){
  const symbol=pass?i+1:end?"✓":!s.visited?"⌂":path[s.step].boss?"♛":n;
  const pins=stops.slice(0,n).map(p=>"<span aria-hidden='true' class='won209' style='"+pos(p)+"'>✓</span>").join("");
  const tools="<button data-a='ctv' aria-label='Bibliothèque'>📚</button>";
- // Arriver à une étape de Clairgivre ouvre sa fiche. Au col, le voyageur poursuit sa route.
+ // Arriver à une étape de fusion ouvre sa fiche. Au col, le voyageur poursuit sa route.
  const info=pass?"":"<div id='iceInfo' class='abub' style='display:none'><section role='dialog' aria-modal='true' aria-labelledby='iceTitle' class='regionMap' style='--region:#80cce8;max-height:85dvh;overflow:auto'><h2 id='iceTitle'>"+heading+"</h2><div class='regionStory'>"+portrait203+"<p>"+words+"</p></div><div class='regionBtns'>"+controls+"<button data-a='regionIceClose'>Retour à la carte</button></div></section></div>";
  setTimeout(()=>focus209(),0);
- return "<div id='adv' class='atlas209 glaceMap' style='--tone:#71c5df'><div id='scroll209' data-land='"+(pass?"col":"air+eau")+"' data-coast='port' data-later='0' data-goal='"+stops[n]+"'"+(from?" data-from='"+from+"'":"")+"><div class='paper209"+(pass?" icePass":"")+"'><div class='scene209'></div>"+pins+
+ return "<div id='adv' class='atlas209 glaceMap' style='--tone:#71c5df'><div id='scroll209' data-land='"+(pass?"col":s.pair)+"' data-coast='port' data-later='0' data-goal='"+stops[n]+"'"+(from?" data-from='"+from+"'":"")+"><div class='paper209"+(pass?" icePass":"")+"'><div class='scene209'></div>"+pins+
  "<img class='hero209' src='"+walker212()+"' alt='' style='"+pos(walk[n])+"'><button id='goal209' data-a='"+(pass?action:"regionIceInfo")+"' aria-label='"+esc(heading)+"' style='"+pos(stops[n])+"'>"+symbol+"</button></div></div>"+
- "<div class='nav209'><div><strong>"+(pass?"Le Col de Clairgivre · "+(i+1)+"/4":"Clairgivre · "+s.step+"/9")+"</strong></div><div class='tools209'>"+tools+"</div></div>"+
- "<div class='avvaDock'>"+avvaGPS(SV.ord.at(-1))+"<div class='scrollBar209'><button data-a='"+action+"'><i>❄</i><span>"+heading+"<br>"+label+"</span></button><button data-a='locate209' aria-label='Recentrer la carte'>⌖</button></div></div>"+info+"</div>"
+ "<div class='nav209'><div><strong>"+(pass?"Le Col de Clairgivre · "+(i+1)+"/4":fusionVillages[s.pair]+" · "+s.step+"/9")+"</strong></div><div class='tools209'>"+tools+"</div></div>"+
+ "<div class='avvaDock'>"+avvaGPS(SV.ord.at(-1))+"<div class='scrollBar209'><button data-a='"+action+"'><i>"+route.symbol+"</i><span>"+heading+"<br>"+label+"</span></button><button data-a='locate209' aria-label='Recentrer la carte'>⌖</button></div></div>"+info+"</div>"
 }
 function fusionMap(){
  const s=fusionState(),pair=s.pair,t=CB[pair],path=fusionPath(),finished=s.step===path.length;
@@ -4050,7 +4061,7 @@ function fusionMap(){
  const paused=G&&!G.over&&G.map?.region===pair;
  const controls=finished?btn("Next","Découvrir un nouvel élément")+SV.ord.map(e=>btn("Back","Retourner à "+VIL[e]+(SV.ex[e]<19?" · Chapitre 3":""),"data-e='"+e+"'")).join(""):
  !s.visited?btn("Visit","Entrer dans le village"):btn("Fight",paused?"Reprendre le duel":"Commencer le duel")+(isOwner()?btn("Win","🏆 Gagner"):"");
- if(pair==="air+eau")return glacierMap(s,path,heading,words,controls,paused);
+ if(fusionRoutes[pair])return illustratedFusionMap(s,path,heading,words,controls,paused);
  const rows=[village,...path.map(p=>p.name)].map((name,i)=>{
   const cleared=i===0?s.visited:i<=s.step,here=!cleared&&i===(s.visited?s.step+1:0);
   return "<li "+(here?"aria-current='step'":"")+"><b>"+(cleared?"✓":i===0?"⌂":path[i-1].boss?"♛":i)+"</b>"+name+"</li>"
@@ -4507,7 +4518,7 @@ function lzTap(e){lzSync();let S=H.sel.slice();if(e=="neu")S=[];else if(S.includ
 function lzFx(){const z=document.getElementById("lz");if(!z)return;const W=z.clientWidth,f=z.querySelector(".lzf"),k=H.fam,t=lzTy(k),col=t&&DBM[k]||"#a46ad6";const M=lzM(H.sel),rr=W*.14,sv=z.querySelector('svg');if(sv)H.sel.forEach(e=>{const p=LZP[e],L=Math.hypot(M[0]-p[0],M[1]-p[1]),ns='http://www.w3.org/2000/svg';[[LZC[e],10,.45],["#fff",4,1]].forEach(([c,w,o])=>{const l=document.createElementNS(ns,'line');l.setAttribute('x1',p[0]);l.setAttribute('y1',p[1]);l.setAttribute('x2',M[0]);l.setAttribute('y2',M[1]);l.setAttribute('stroke',c);l.setAttribute('stroke-width',w);l.setAttribute('stroke-linecap','round');l.setAttribute('opacity',o);l.setAttribute('stroke-dasharray','16 '+(L+30));sv.appendChild(l);l.animate([{strokeDashoffset:16},{strokeDashoffset:-L}],{duration:650,easing:'ease-in',fill:'forwards'}).onfinish=()=>l.remove()})});const SS=H.sel.slice();setTimeout(()=>SS.forEach((e,k)=>{const d=document.createElement("div");d.className="lzp lzo";d.style.background=LZC[e];d.style.left=M[0]+"%";d.style.top=M[1]+"%";z.appendChild(d);d.animate(Array.from({length:13},(_,j)=>{const a=k*Math.PI+j*.75,r=rr*(1-j/12);return{transform:"translate("+Math.cos(a)*r+"px,"+Math.sin(a)*r+"px)",background:j>9?col:LZC[e]}}),{duration:800,easing:"ease-in",fill:"forwards"}).onfinish=()=>d.remove()}),560);setTimeout(()=>{const r=document.createElement("div");r.className="lzr";r.style.borderColor=col;r.style.left=M[0]+"%";r.style.top=M[1]+"%";z.appendChild(r);setTimeout(()=>r.remove(),700)},1340);if(f)f.animate([{opacity:0,transform:"translate(-50%,-50%) scale(.2)"},{opacity:0,transform:"translate(-50%,-50%) scale(.2)",offset:.6},{opacity:1,transform:"translate(-50%,-50%) scale(1.4)",offset:.8},{opacity:1,transform:"translate(-50%,-50%) scale(1)"}],{duration:1250,delay:560,fill:"backwards",easing:"ease-out"})}
 // Parchemin du narrateur. Même tracé que l'aventure, sans actions de combat.
 function avvaOverview(){
- const art={eau:"port-ecume-v47",air:"brisevent-carriere",terre:"rochemine-c14b",feu:"braiseval-v89","air+eau":"clairgivre-b16"};
+ const art={eau:"port-ecume-v47",air:"brisevent-carriere",terre:"rochemine-c14b",feu:"braiseval-v89","air+eau":"clairgivre-b16","eau+feu":"fontbrume-f109"};
  const ink={eau:"#154f94",air:"#098986",terre:"#764017",feu:"#b33318"};
  const list=SV.ord.slice(),fusion=fusionActive();
  if(fusion)list.push(fusionPair());
