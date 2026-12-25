@@ -715,6 +715,7 @@ body:has(#pv[style*="block"],#ov[style*="flex"],#home[style*="flex"]) .tip203{di
 .eau .approachRoad{top:84.375%;background:url(art/approche-port-ecume.webp) center/100% 100% no-repeat}
 /* Le voyageur suit le doigt, de l’approche au chapitre 3, dans les quatre pays. */
 #scroll209[data-coast] .coastBoy{position:absolute;width:6.25%;aspect-ratio:1;pointer-events:none;z-index:2;transform:translate3d(-55%,-85%,0);filter:drop-shadow(0 1px 1px #461b1540);transition:opacity .12s}
+#scroll209[data-coast] .coastDust{position:absolute;width:3.6%;aspect-ratio:1.4;border-radius:50%;background:radial-gradient(#fffaf0 15%,#efdcb9 45%,#a8794a99 62%,#a8794a00 72%);opacity:0;pointer-events:none;z-index:1}
 #scroll209[data-coast] .paper209{will-change:transform}
 #scroll209[data-coast]{touch-action:none;overflow:hidden;overflow-anchor:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:default}
 #scroll209[data-coast] .hero209{width:7.3%;z-index:2;animation:none;transform-origin:50% 100%;will-change:top,left;transition:none}
@@ -3283,15 +3284,19 @@ function coastPlace(route,x,y){
 }
 let coastMemory=null,coastHint=true;
 // Un cycle couvre la distance parcourue le long du sentier, virages compris.
-const coastPace=32;
+// Seuil de la foulée courue, puis allure normale et plus vive de la course, en unités de carte par seconde.
+const coastPace=32,coastRun=56,coastSprint=92;
 function coastGait(rate,previous){
  if(rate<2)return "idle";
  return rate>=coastPace*(previous==="run" ? .70 : .75)?"run":"walk"
 }
 // Repère de l'illustration : quatre unités par pixel de carte, point de contact (72,120).
 function coastPose(){
- return {lean:0,cloth:-.20,clothSpeed:0,views:[1,0,0,0,0,0],pivot:0,stopTime:0,p:.28,j:0,r:0,w:0,turn:0,front:false,dx:0,dy:0,offsets:[null,null],feet:[null,null],t:0}
+ return {lean:0,cloth:-.20,clothSpeed:0,views:[1,0,0,0,0,0],pivot:0,stopTime:0,p:.28,j:0,e:0,strike:null,r:0,w:0,turn:0,front:false,dx:0,dy:0,offsets:[null,null],feet:[null,null],t:0}
 }
+// Longueur d'un cycle, et part du cycle où chaque pied touche le sol.
+function coastReach(s){return (14.8+6.6*s.r+1.9*s.j+15*s.e)/(1+.055*s.j)}
+function coastSupport(s){return .546-.217*s.r-.082*s.j-.075*s.e}
 function coastStep(s,dist,rate,dy,slope,dt,dx){
  const {abs,sign,hypot,min,max,exp,cos,PI}=Math;
  const mix=(a,b,k)=>a+(b-a)*(1-exp(-dt*k));
@@ -3315,13 +3320,15 @@ function coastStep(s,dist,rate,dy,slope,dt,dx){
  const jogging=rate>=coastPace*(s.j>.1 ? .70 : .75);
  s.j=mix(s.j,jogging?1:0,jogging?14:22);
  if(!jogging&&s.j<.005)s.j=0;
+ // L'élan allonge la foulée et le temps passé en l'air. Les jambes restent lisibles à pleine vitesse.
+ s.e=mix(s.e,jogging?min(1,max(0,(rate-30)/50)):0,jogging?8:20);s.strike=null;
  // La marche conserve son rythme. En course, compenser la nouvelle échelle du dessin.
  const units=4+s.j;
  s.dx+=dx*units;s.dy+=dy*units;
- const length=(14.8+6.6*s.r+1.9*s.j)/(1+.055*s.j);
+ const length=coastReach(s);
  s.p=(s.p+dist/length)%1;
  const f=s.front?1:-1,ux=s.turn/hypot(1,s.turn),uz=1/hypot(1,s.turn);
- const support=.546-.217*s.r-.082*s.j;
+ const support=coastSupport(s);
  for(let j=0;j<2;j++){
   const q=(s.p+j*.5)%1,leg=j?1:-1;
   if(q>=support||s.w<.55){
@@ -3335,7 +3342,8 @@ function coastStep(s,dist,rate,dy,slope,dt,dx){
   s.offsets[j]=null;
   if(!s.feet[j]){
    const z=length*units*(support*.5-q)-2.1*s.j;
-   s.feet[j]=[s.dx+leg*6*uz+ux*z,s.dy+f*(uz*z-ux*leg*3.6)]
+   s.feet[j]=[s.dx+leg*6*uz+ux*z,s.dy+f*(uz*z-ux*leg*3.6)];
+   if(s.j>.6)s.strike=[s.feet[j][0]-s.dx,s.feet[j][1]-s.dy]
   }
  }
 }
@@ -3351,12 +3359,13 @@ function coastFinish(s){
  s.w=t<cut?1-.47*smooth(t/cut):.53*(1-smooth((t-cut)/(1-cut)));
  s.j=s.stopRun*(1-smooth(minOne(t/.39)));
  s.r=s.stopRate*(1-smooth(minOne(t/.52)));
+ s.e=s.stopPush*(1-smooth(minOne(t/.3)));
  s.feet=[null,null];s.offsets=[null,null];
  if(t>=1)s.stopTime=0
 }
 function coastCloth(s,dt){
  const wave=Math.sin(4*Math.PI*s.p-.5);
- const aim=-.20+.22*s.w+.29*s.j+.135*wave*s.w-.65*s.lean;
+ const aim=-.20+.22*s.w+.29*s.j+.08*s.e+(.135+.03*s.e)*wave*s.w-.65*s.lean;
  for(let left=dt;left>0;left-=.008){
   const h=Math.min(.008,left);
   s.clothSpeed+=h*(265*(aim-s.cloth)-23*s.clothSpeed);
@@ -3372,10 +3381,10 @@ const girlBust=[
 ];
 function coastFigure(c,img,s,girl=false){
  const {sin,cos,hypot,PI,atan2,sqrt,min,max,abs}=Math, tau=2*PI;
- const {r,p,w,front,turn}=s,f=front?1:-1;
+ const {r,p,w,front,turn,e}=s,f=front?1:-1;
  const U=turn/hypot(turn,1),V=1/hypot(turn,1),side=abs(U)>.47-.12*s.j;
  const jog=s.j, mix=(a,b)=>a+(b-a)*jog;
- const reach=(14.8+6.6*r+1.9*jog)*(4+jog)/(1+.055*jog),contact=.546-.217*r-.082*jog,span=reach*contact;
+ const reach=coastReach(s)*(4+jog),contact=coastSupport(s),span=reach*contact;
  // Hermite. Vitesse du talon identique de part et d'autre du contact.
  function arc(t,nodes){
   for(let i=1;i<nodes.length;i++){
@@ -3388,7 +3397,7 @@ function coastFigure(c,img,s,girl=false){
  }
  const wave=sin(p*tau),roll=sin((p-.025)*tau);
  const rise=w*mix((2.1+2.7*r)*(.5-.5*cos(2*tau*(p-.055-.08*r)))-2.5-2*r,
-   -.70-3.65*cos(2*tau*(p-.112))-.24*cos(4*tau*(p-.112)));
+   -.70+1.6*e-(3.65+2.6*e)*cos(2*tau*(p-.112))-.24*cos(4*tau*(p-.112)));
  const hip=62-rise-1.6*w*(1-r),mid=72+V*(1.55-.75*r)*roll*w;
  const project=(x,y,z)=>[mid+V*x+U*z,y+f*(V*z-U*x)*.52];
  const ink='#482815';
@@ -3412,7 +3421,7 @@ function coastFigure(c,img,s,girl=false){
   const ahead=q<contact?span/2-reach*q-2.1*jog:mix(-span/2+span*u-reach/tau*sin(tau*u),
     arc(u,[[0,release,v],[.17,release-15,0],[.48,-9,109],[.78,land+14,0],[1,land,v]]));
   const heel=q<contact?arc(q/contact,[[0,0,0],[.52,0,0],[1,5,21]]):
-    arc(u,[[0,5,21*(1-contact)/contact],[.18,14,59],[.39,26,0],[.63,19,-49],[.81,10.5,-45],[1,0,0]]);
+    arc(u,[[0,5,21*(1-contact)/contact],[.18,14+3*e,59],[.39,26+7*e,0],[.63,19+3*e,-49],[.81,10.5,-45],[1,0,0]]);
   const lastStep=s.stopTime?max(0,(s.stopTime/.52-.43)/.57):0;
   const lift=w*mix((3.8+10.2*r)*sinU*sinU*(1+.49*cos(PI*u)),heel)+(j===s.lastFoot?3.6*sin(PI*min(1,lastStep))**2:0);
   const lock=s.feet[j],lateral=a*(7-w);
@@ -3462,7 +3471,7 @@ function coastFigure(c,img,s,girl=false){
   if(lift<4)oval(72+gx,120+gy,6.5,1.35,'rgba(61,29,6,'+(.35*(1-lift/4))+')');
   legs.push({draw,depth:f*(V*z*.42-U*a*15)});
   const swing=-cos(tau*(q-.035+.143*jog))*w;
-  const theta=mix(-.13,-.27)*w+mix(r*.16+.38,.86)*swing;
+  const theta=mix(-.13,-.27)*w+mix(r*.16+.38,.86+.24*e)*swing;
   const fore=theta+.15+w*mix(.26+.89*r,1.49+.12*swing);
   const az=3*w*U*U+(2.1+1.6*jog)*swing+5.65*jog;
   const shoulderDrop=jog*(2.5+V*1.6);
@@ -3494,7 +3503,7 @@ function coastFigure(c,img,s,girl=false){
  for(const arm of arms)if(!arm.near)arm.paint();
  oval(mid,hip+1,13,7,'#714529',true);
  legs.sort((a,b)=>a.depth-b.depth).forEach(l=>l.draw());
- c.save();c.translate(mid,hip);c.rotate(U*mix(.055+.16*r,.365)*w-.026*wave*w+s.lean);
+ c.save();c.translate(mid,hip);c.rotate(U*mix(.055+.16*r,.365+.13*e)*w-.026*wave*w+s.lean);
  const peak=max(...s.views),facing=s.views.indexOf(peak);
  const layers=s.views.map((alpha,k)=>({alpha,k})).filter(v=>v.alpha>.004).sort((a,b)=>a.alpha-b.alpha);
  const fold=1-Math.abs(1-2*(s.views[4]+s.views[5]));
@@ -3502,9 +3511,9 @@ function coastFigure(c,img,s,girl=false){
  c.save();c.globalAlpha=k===facing?1:alpha*.50;
  if(k>=4)c.scale(-1,1);
  const id=k>=4?k-2:k;
- c.scale(1-.24*(1-peak),1-jog*V*(.085));c.translate(-72,-62);
+ c.scale(1-.24*(1-peak),1-jog*V*(.085+.05*e));c.translate(-72,-62);
  c.save();c.beginPath();c.moveTo(23,0);c.lineTo(100,0);c.lineTo(100,32);
- if(girl){for(const [x,y] of girlBust[id])c.lineTo(x,y);c.lineTo(53,44);c.lineTo(47,50);c.lineTo(44,69);c.lineTo(12,69)}
+ if(girl){for(const [x,y] of girlBust[id])c.lineTo(x,y);c.lineTo(53,44);c.lineTo(47,50);c.lineTo(44,69-13*e);c.lineTo(12,69-13*e)}
  else{c.lineTo(85,33);c.lineTo(83,65);c.lineTo(61,65);c.lineTo(60,40);c.lineTo(53-2*jog,42);c.lineTo(49-9*jog,66-10*jog);c.lineTo(12,69-9*jog);}
  c.closePath();c.clip();
  c.save();c.beginPath();c.rect(53,0,75,70);c.clip();c.drawImage(img,id*128,0,128,70,0,0,128,70);c.restore();
@@ -3539,6 +3548,18 @@ function coastAnimator(hero){
   c.setTransform(1,0,0,1,16,16);c.clearRect(-16,-16,160,160);
   coastFigure(c,sheet,s,girl)
  }
+ // Chaque appui soulève un peu de poussière, qui reste sur le chemin derrière le voyageur.
+ const dust=[];let next=0;
+ function puff([x,y],dx,dy){
+  if(!hero.animate)return;
+  const road=hero.parentNode,i=next++%8,dot=dust[i]||=document.createElement("i");
+  if(!dot.isConnected){dot.className="coastDust";dot.setAttribute("aria-hidden","true");hero.before(dot)}
+  const k=sprite.clientWidth/160,size=Math.hypot(dx,dy)||1,back=sprite.clientWidth*.34;
+  dot.style.left=hero.style.left;dot.style.top=hero.style.top;
+  const at=(drift,scale)=>"translate("+(x*k-dx/size*drift)+"px,"+(y*k-dy/size*drift-drift*.35)+"px) translate(-50%,-60%) scale("+scale+")";
+  dot.getAnimations().forEach(a=>a.cancel());
+  dot.animate([{transform:at(0,.35),opacity:.45+.5*s.e},{transform:at(back*.7,.8),opacity:.4+.4*s.e,offset:.4},{transform:at(back,1),opacity:0}],{duration:420+140*s.e,easing:"ease-out"})
+ }
  sheet.onload=()=>{
   if(!hero.isConnected||sheet.naturalWidth!==512||sheet.naturalHeight!==128)return;
   ready=true;hero.after(sprite);paint()
@@ -3548,16 +3569,17 @@ function coastAnimator(hero){
   veil=hidden;
   if(!dt||DVOFF||!release)s.stopTime=0;
   if(release&&dt&&!DVOFF&&!s.stopTime&&s.j>.55){
-   s.stopTime=.0001;s.stopPhase=s.p;s.stopRun=s.j;s.stopRate=s.r;
+   s.stopTime=.0001;s.stopPhase=s.p;s.stopRun=s.j;s.stopRate=s.r;s.stopPush=s.e;
    s.stopSpan=.5-s.p%.5;if(s.stopSpan<.12)s.stopSpan+=.5;
    s.lastFoot=Math.round(2*(s.stopPhase+s.stopSpan))%2
   }
   coastStep(s,distance,rate,dy,slope,dt||.016,dx);
   if(s.stopTime){s.stopTime+=dt;coastFinish(s)}
-  else if(!rate&&!distance){s.w=0;s.r=0;s.j=0;s.feet=[null,null]}
+  else if(!rate&&!distance){s.w=0;s.r=0;s.j=0;s.e=0;s.feet=[null,null]}
   coastCloth(s,dt||.016);
   gait=s.stopTime?"walk":coastGait(rate,gait);
   paint();
+  if(s.strike&&ready&&!DVOFF&&!veil&&rate>coastPace)puff(s.strike,dx,dy)
   return !DVOFF&&release&&(s.stopTime>0||Math.abs(s.cloth+.20)>.002||Math.abs(s.clothSpeed)>.04||Math.abs(s.lean)>.001||s.pivot>0||Math.max(...s.views)<.995)
  }
 }
@@ -3577,7 +3599,7 @@ function mountCoast(panel,pin){
  const main=k=>k.lane===route?k.s:k.lane.at,side=k=>k.lane===route?0:k.s;
  const leg=origin.lane===stage.lane?Math.abs(stage.s-origin.s):Math.abs(main(stage)-main(origin))+side(stage)+side(origin);
  // Les longues étapes se courent plus vite, pour ne pas devenir une attente.
- const pace=port?Math.max(coastPace,Math.min(60,leg/9)):coastPace;
+ const pace=Math.max(coastRun,Math.min(coastSprint,leg/5.5));
  const key=[SV.ord.join("/"),e,panel.dataset.coast,panel.dataset.goal,!!past,SV.avatar,SV.ms||0].join("-");
  // Au carrefour et au bout du chemin, le choix reste au joueur.
  const opens=!["mel","npick"].includes(pin.dataset.a);
@@ -3652,7 +3674,7 @@ function mountCoast(panel,pin){
  }
  // Passe du sentier au chemin de traverse une fois l'embranchement atteint.
  function fork(k){
-  if(Math.abs(k.at-s)>1.5)return false;
+  if(Math.abs(k.at-s)>Math.max(1.5,Math.abs(speed)*.03))return false;
   lane=k;s=0;latch=push?{x:push[0],y:push[1],way:1}:null;return true
  }
  function tick(t){

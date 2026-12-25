@@ -99,8 +99,8 @@ console.log("OK · Les quatre pays, du village au dragon, première région ou n
 for(const route of [coastRoute("air+eau",false,false),coastRoute("col",false,false),...["eau","feu","air","terre"].flatMap(k=>[coastRoute(k,false,false),coastRoute(k,true,true)])])route.nodes.forEach((n,i)=>assert(!i||n.y<=route.nodes[i-1].y&&n.s>route.nodes[i-1].s,i));
 {
  coastMemory=null;const a=rig(5,390,844,["eau"]),from=a.s();
- swipe(a,70,0,120);const east=a.s();assert(east>from+20,"vers la droite");a.event("pointerup",300,270);frames(60);
- swipe(a,-70,0,60);assert(a.s()<east,"vers la gauche, demi-tour");a.event("pointerup",300,130);frames(60);
+ swipe(a,70,0,68);const east=a.s();assert(east>from+20,"vers la droite");a.event("pointerup",300,270);frames(60);
+ swipe(a,-70,0,34);assert(a.s()<east,"vers la gauche, demi-tour");a.event("pointerup",300,130);frames(60);
  // Contre le sentier, le voyageur attend au lieu d'osciller dans le virage.
  swipe(a,70,0,1500);const held=a.s();frames(60);nearly(a.s(),held,1);assert(held<a.end-20);a.event("pointerup",300,270);frames(60);
  // Redescendre du chapitre 3 jusqu'à l'ancienne carte, puis au port.
