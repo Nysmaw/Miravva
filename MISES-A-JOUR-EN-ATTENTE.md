@@ -3,11 +3,11 @@
 - [ ] Port-Écume — phare du port : rapporter l’ancre débloque une barque vers le phare du littoral, à décider avec Pierre.
 - [ ] Quêtes — récompense au retour de la denrée, à décider avec Pierre.
 
-## En attente
+## Alpha 0.6.4 · Build 330
 
-- [ ] Énergie Air — le tracé du symbole et le trait envoyé vers la carte sont blancs, plus turquoise.
-- [ ] Terrains de fusion — quand une énergie part, les deux triangles s’allument ensemble, chacun dans sa couleur. Vaut pour les six fusions.
-- [ ] Compte de Pierre — bouton « Gagner » sous « Jouer » : victoire immédiate, avec la progression et les récompenses habituelles. Invisible pour les autres comptes. Aventure et régions de fusion.
+- [x] Énergie Air — le tracé du symbole et le trait envoyé vers la carte sont blancs, plus turquoise.
+- [x] Terrains de fusion — quand une énergie part, les deux triangles s’allument ensemble, chacun dans sa couleur. Vaut pour les six fusions.
+- [x] Compte de Pierre — bouton « Gagner » sous « Jouer » : victoire immédiate, avec la progression et les récompenses habituelles. Invisible pour les autres comptes. Aventure et régions de fusion.
 
 ## Alpha 0.6.3 · Build 329
 
