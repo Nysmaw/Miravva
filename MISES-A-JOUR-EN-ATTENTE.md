@@ -7,6 +7,7 @@
 
 - [ ] Énergie Air — le tracé du symbole et le trait envoyé vers la carte sont blancs, plus turquoise.
 - [ ] Terrains de fusion — quand une énergie part, les deux triangles s’allument ensemble, chacun dans sa couleur. Vaut pour les six fusions.
+- [ ] Compte de Pierre — bouton « Gagner » sous « Jouer » : victoire immédiate, avec la progression et les récompenses habituelles. Invisible pour les autres comptes. Aventure et régions de fusion.
 
 ## Alpha 0.6.3 · Build 329
 

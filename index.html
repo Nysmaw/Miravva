@@ -166,7 +166,7 @@ button.dk small{color:var(--mu);font-weight:500}
 button.de{position:absolute;transform:translate(-50%,-50%);width:27%;aspect-ratio:1;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0;margin:0;background:#fff8e6;border:2px solid #b08850;color:#3a220f;line-height:1.1;box-shadow:0 3px 8px #0004}button.de span{font-size:30px;display:flex}.ie4{display:flex;justify-content:center;gap:10px}.ie4 .ico{width:38px;height:38px}.dia .de .ico{position:static;width:36px;height:36px;margin-bottom:2px}button.de b{font-size:12px}button.de:disabled{opacity:.45}button.de i{position:absolute;top:2px;right:6px;font-style:normal;color:var(--ok)}
 .zhp{display:block;height:8px;border-radius:4px;background:#0002;overflow:hidden;margin:8px 0 2px}.zhp i{display:block;height:100%}
 .zc .gh small{font-size:.6em;opacity:.85}
-#adv{position:fixed;inset:0;z-index:250;background:#1c140d;overflow:hidden;touch-action:none}.abub{position:fixed;inset:0;z-index:30;background:#0006;display:flex;align-items:center;justify-content:center}.abc{background:linear-gradient(160deg,color-mix(in srgb,var(--c) 85%,#fff),color-mix(in srgb,var(--c) 55%,#000));border:2px solid color-mix(in srgb,var(--c) 60%,#fff);border-radius:20px;padding:14px;width:min(270px,78vw);text-align:center;box-shadow:0 8px 30px #000a}.abc img{width:100%;border-radius:14px;display:block}.abc .aem{font-size:96px;line-height:1.25}.abc b{display:block;font-size:19px;margin:8px 0 10px;color:#fff;text-shadow:0 1px 3px #0008}.abc b small{color:#c8ffc8}.abc button.big{width:100%;margin:0;padding:13px!important;font-size:18px;border-radius:14px;background:#fff!important;color:color-mix(in srgb,var(--c) 70%,#000)!important}#ov.intro{background:radial-gradient(ellipse at 50% 40%,rgba(40,24,8,.75),rgba(5,3,1,.95))}
+#adv{position:fixed;inset:0;z-index:250;background:#1c140d;overflow:hidden;touch-action:none}.abub{position:fixed;inset:0;z-index:30;background:#0006;display:flex;align-items:center;justify-content:center}.abc{background:linear-gradient(160deg,color-mix(in srgb,var(--c) 85%,#fff),color-mix(in srgb,var(--c) 55%,#000));border:2px solid color-mix(in srgb,var(--c) 60%,#fff);border-radius:20px;padding:14px;width:min(270px,78vw);text-align:center;box-shadow:0 8px 30px #000a}.abc img{width:100%;border-radius:14px;display:block}.abc .aem{font-size:96px;line-height:1.25}.abc b{display:block;font-size:19px;margin:8px 0 10px;color:#fff;text-shadow:0 1px 3px #0008}.abc b small{color:#c8ffc8}.abc .win331{width:100%;margin:8px 0 0;min-height:44px;border-radius:14px;color:#fff;background:#0003;border:1px solid #fff8}.abc button.big{width:100%;margin:0;padding:13px!important;font-size:18px;border-radius:14px;background:#fff!important;color:color-mix(in srgb,var(--c) 70%,#000)!important}#ov.intro{background:radial-gradient(ellipse at 50% 40%,rgba(40,24,8,.75),rgba(5,3,1,.95))}
 #ov.intro #ovb{background:radial-gradient(ellipse at 50% 45%,#f4e4bc 40%,#e2c58c 80%,#c9a364);color:#3a220f;border:2px solid #7a4a1a;box-shadow:inset 0 0 40px #7a4a1a88,0 10px 40px #000c;text-align:center;font-family:Georgia,serif;animation:ipop .5s ease-out}
 #ov.intro #ovb h2{color:#3a220f;font-size:22px}#ov.intro #ovb p{color:#4a2e14;font-size:16px}#ov.intro #ovb small{color:#6a4a24}
 #ov.intro #ovb>*{animation:fin .7s both}
@@ -1544,6 +1544,17 @@ async function matchesOwner(email){
  if(!email||typeof email!=="string")return false;
  const bytes=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("miravva/unlock/"+email.trim().toLowerCase()));
  return Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,"0")).join("")===ownerDigest
+}
+// Reconnaît le compte de Pierre sans réseau, pour le bouton « Gagner » des duels.
+let ownerSeen={mail:null,ok:false};
+function isOwner(){
+ const mail=testMode?null:AC?.email;
+ if(!mail)return false;
+ if(ownerSeen.mail!==mail){
+  const seen=ownerSeen={mail,ok:false};
+  matchesOwner(mail).then(ok=>{seen.ok=ok;if(ok&&ownerSeen===seen&&H.tab==="map"&&$("home").style.display==="flex")homeR()}).catch(()=>{})
+ }
+ return ownerSeen.ok
 }
 async function ownerSession(){
  const session=AC;
@@ -3875,7 +3886,7 @@ function bossPortrait209(e,i){
 function dialog209(e,sl,d,tu){let h="";
  const o=CHO[chOf(sl)],bs=isBoss(sl),k=bossK(sl),X=oppEl(e,sl),st=sl<d?tr("Terminé"):tr("À faire"),t0=sl==0&&tu,ox="<br><small>"+tr("Adversaire : {0}",EL[X][1]+" "+tr(EL[X][0]))+"</small>";
  {const nL=newC(X,sl)||(sl==0?"n:pel":null),cL=nL&&cardById(nL),nm=bs?bossN(X,k).replace("👹 ",""):cL?(cL.mo?moName(nL.split(":")[1],X):cL.name):tr("Étape {0}",sl-o+1);
- const af=!bs&&ART[slug(nm)];if(H.bub)h+="<div class='abub' data-a='bubx'><div class='abc' data-a='bubin' style='--c:"+EL[X][2]+"'>"+(bs&&sl<9?bossPortrait209(X,sl):af?"<img src='art/"+af+"' alt=''>":"<div class='aem'>"+(bs?"👹":"⚔️")+"</div>")+"<b>"+tr(nm)+(sl<d?" <small>✔</small>":"")+"</b>"+(sl==0&&e==SV.ord[0]?"<p class='abt'>"+tr("Un Petit élémentaire bloque l’entrée de la carrière. Chasse-le pour permettre au prospecteur de continuer son chemin.")+"</p>":sl>=d?"<p class='abt'>"+(bs?tr("{0} t’attend sur le chemin. Commencer le combat ?",tr(nm)):cL&&!cL.sp?tr("{0} {1} est sur le chemin. Commencer le combat ?",/^Tempête/.test(nm)?tr("Une"):tr("Un"),tr(nm)):tr("Un adversaire est sur le chemin. Commencer le combat ?"))+"</p>":"")+"<button class='big' data-a='mgo' data-i='"+sl+"'>▶ "+(sl<d?tr("Rejouer"):tr("Jouer"))+"</button></div></div>"}
+ const af=!bs&&ART[slug(nm)];if(H.bub)h+="<div class='abub' data-a='bubx'><div class='abc' data-a='bubin' style='--c:"+EL[X][2]+"'>"+(bs&&sl<9?bossPortrait209(X,sl):af?"<img src='art/"+af+"' alt=''>":"<div class='aem'>"+(bs?"👹":"⚔️")+"</div>")+"<b>"+tr(nm)+(sl<d?" <small>✔</small>":"")+"</b>"+(sl==0&&e==SV.ord[0]?"<p class='abt'>"+tr("Un Petit élémentaire bloque l’entrée de la carrière. Chasse-le pour permettre au prospecteur de continuer son chemin.")+"</p>":sl>=d?"<p class='abt'>"+(bs?tr("{0} t’attend sur le chemin. Commencer le combat ?",tr(nm)):cL&&!cL.sp?tr("{0} {1} est sur le chemin. Commencer le combat ?",/^Tempête/.test(nm)?tr("Une"):tr("Un"),tr(nm)):tr("Un adversaire est sur le chemin. Commencer le combat ?"))+"</p>":"")+"<button class='big' data-a='mgo' data-i='"+sl+"'>▶ "+(sl<d?tr("Rejouer"):tr("Jouer"))+"</button>"+(sl>=d&&isOwner()?"<button class='win331' data-a='ownerWin' data-i='"+sl+"'>🏆 Gagner</button>":"")+"</div></div>"}
  return h}
 // La première région de fusion ne dépend pas de l'ordre des deux éléments.
 // Sauvegarde avec les decks d'aventure pour suivre les retours au premier carrefour.
@@ -4014,7 +4025,7 @@ function fusionMap(){
  (path[s.step].boss?"Boss · ":"")+"Duel "+(s.step+1)+" sur 9 · "+path[s.step].hp+" PV";
  const paused=G&&!G.over&&G.map?.region===pair;
  const controls=finished?btn("Next","Découvrir un nouvel élément")+SV.ord.map(e=>btn("Back","Retourner à "+VIL[e]+(SV.ex[e]<19?" · Chapitre 3":""),"data-e='"+e+"'")).join(""):
- !s.visited?btn("Visit","Entrer dans le village"):btn("Fight",paused?"Reprendre le duel":"Commencer le duel");
+ !s.visited?btn("Visit","Entrer dans le village"):btn("Fight",paused?"Reprendre le duel":"Commencer le duel")+(isOwner()?btn("Win","🏆 Gagner"):"");
  if(pair==="air+eau")return glacierMap(s,path,heading,words,controls,paused);
  const rows=[village,...path.map(p=>p.name)].map((name,i)=>{
   const cleared=i===0?s.visited:i<=s.step,here=!cleared&&i===(s.visited?s.step+1:0);
@@ -4148,6 +4159,10 @@ function fusionAction(v,a){
   rwShow(cardById(id),()=>{},CRAFTS[s.pair].gift);
   return
  }
+ if(v==="regionWin"&&s.visited&&s.step<9){
+  if(!isOwner()||G&&!G.over&&!confirm("Remplacer le combat en pause ?"))return;
+  fusionStart();return winNow()
+ }
  if(v==="regionFight"&&s.visited&&s.step<9){
   if(G&&!G.over){if(G.map?.region===s.pair)return act("resume",{});
    if(!confirm("Remplacer le combat en pause ?"))return}
@@ -4279,6 +4294,20 @@ function routeLesson207(g,p){
  if(p.lands.length)return [["localPel",()=>true,"hand","e","","","a",hC("n:pel"),"n:pel"]];
  if(p.hand.some(c=>c.land))return [["localLand",()=>true,"hand","e","","","a",hL,"land"]];
  return [["localPro",()=>true,"hand","e","Le Prospecteur","","a",hC("n:pro"),"n:pro"]]
+}
+// Bouton « Gagner » de Pierre : prépare le duel sans le jouer, puis passe par la victoire habituelle.
+function winNow(){
+ G.mull=false;G.busy=false;G.union=null;G.intro=G.intro===1?1:0;
+ r();G.p[1].hp=0;check()
+}
+function winMap(e,i){
+ if(villageStep(e,i)){visitVillage(e);return}
+ const X=oppEl(e,i),first=e===SV.ord[0],start=i===0&&!SV.ex[e];
+ init(advEls(e),advDeck(e,i),[X],oppAt(X,i,e),true);G.map={e,i,x:X};
+ if(start&&!first)G.arrivalUnknown=["l:"+e,...FMS(e)].filter(id=>!SV.sn.has(id));
+ if(start&&first)G.intro=1;
+ if(first&&i<4)tutDone();
+ winNow()
 }
 function startMap(e,i){if(villageStep(e,i)){visitVillage(e);return}const t3=i==0&&e==SV.ord[2],X=oppEl(e,i);if(e===SV.ord[0]&&i<3&&(SV.ex[e]||0)===i){
  if(i===0){startIntro(e);return}
@@ -6138,7 +6167,7 @@ function act(v,a){
  if(testMode&&["lin","lup","lforgot","lrecover","lout","sync"].includes(v))return;
  if(v==="deckShelf")return openDeckShelf();
  if(v.startsWith("region"))return fusionAction(v,a);
- if(fusionActive()&&fusionState().step<9&&["mgo","mgo3","mfork","fk3","fkn","nel","npick"].includes(v))return showHome("map");
+ if(fusionActive()&&fusionState().step<9&&["mgo","mgo3","ownerWin","ownerWin3","mfork","fk3","fkn","nel","npick"].includes(v))return showHome("map");
  if(v==='avvaOverview'){openAvvaOverview();return}
  if(v==="rewindFork"){rewindFork();return}
  if(v==="countToggle"){toggleCount();return}
@@ -6158,7 +6187,7 @@ function act(v,a){
   $("ov").style.display="none";$("ov").className="";H.mi=null;H.bub=0;
   startMap(e,0);return;
  }
- if(G&&!G.over&&["mgo","go","mini","tel2"].includes(v)&&!confirm("Un combat est en pause. Le remplacer par une nouvelle partie ?"))return;
+ if(G&&!G.over&&["mgo","ownerWin","go","mini","tel2"].includes(v)&&!confirm("Un combat est en pause. Le remplacer par une nouvelle partie ?"))return;
 
  if((v=="tomap"||v=="wallgo")&&G&&G.rwc){const c=G.rwc;G.rwc=null;$("ov").style.display="none";const after=()=>act(v,a);
  if(G.arrivalRewards?.length){
@@ -6306,10 +6335,10 @@ else if(v=="cfam"){H.fam=a.dataset.k;homeR()}
  else if(v=="bubx"){H.bub=0;homeR()} else if(v=="mnode"){if(+a.dataset.i===9&&firstFork(a.dataset.e)){fork0();return}H.bub=1;H.mi=+a.dataset.i;if(a.dataset.e)H.me=a.dataset.e;homeR()}
 
 
- else if(v=="mgo"||v=="mgo3"){H.bub=0;const e=SV.ord.includes(H.me)?H.me:SV.ord[SV.ord.length-1],i=+a.dataset.i;if(ch3Lk(e)&&i>=SV.ex[e])return;
- if(v==="mgo"&&i===0&&e===SV.ord[0]&&!SV.ex[e]&&!H.helpAnswered&&localRead("helpChoice")===null){chooseHelp(e);return}
+ else if(["mgo","mgo3","ownerWin","ownerWin3"].includes(v)){const win=v.startsWith("ownerWin");if(win&&!isOwner())return;if(win)v=v==="ownerWin"?"mgo":"mgo3";H.bub=0;const e=SV.ord.includes(H.me)?H.me:SV.ord[SV.ord.length-1],i=+a.dataset.i;if(ch3Lk(e)&&i>=SV.ex[e])return;
+ if(!win&&v==="mgo"&&i===0&&e===SV.ord[0]&&!SV.ex[e]&&!H.helpAnswered&&localRead("helpChoice")===null){chooseHelp(e);return}
  if(v==="mgo"&&i===9&&SV.ex[e]===9&&forkOk(e)){fork0();return}
- if(v=="mgo"&&i==10&&forkOk(e)&&(SV.ex[e]||0)==10){$("ov").className="intro";$("ovb").innerHTML="<div class='ie'>🔀</div><h2>"+tr("Continuer tout droit ?")+"</h2><p>"+tr("Tu pars vers le chapitre 3 de {0} et les cartes légendaires. Le chemin du nouvel élément restera fermé jusqu’à la fin de ce chapitre.",EL[e][1]+" "+tr(EL[e][0]))+"</p><p class='bt'><button class='g' data-a='close'>"+tr("Revenir")+"</button><button data-a='mgo3' data-i='"+i+"'>"+tr("Continuer tout droit")+"</button></p>";$("ov").style.display="flex";return}$("ov").style.display="none";H.mi=null;startMap(e,i)}
+ if(v=="mgo"&&i==10&&forkOk(e)&&(SV.ex[e]||0)==10){$("ov").className="intro";$("ovb").innerHTML="<div class='ie'>🔀</div><h2>"+tr("Continuer tout droit ?")+"</h2><p>"+tr("Tu pars vers le chapitre 3 de {0} et les cartes légendaires. Le chemin du nouvel élément restera fermé jusqu’à la fin de ce chapitre.",EL[e][1]+" "+tr(EL[e][0]))+"</p><p class='bt'><button class='g' data-a='close'>"+tr("Revenir")+"</button><button data-a='"+(win?"ownerWin3":"mgo3")+"' data-i='"+i+"'>"+tr("Continuer tout droit")+"</button></p>";$("ov").style.display="flex";return}$("ov").style.display="none";H.mi=null;win?winMap(e,i):startMap(e,i)}
  else if(v=="advq"){showHome("map")}
  else if(v=="mfork"){fork0()}
  else if(v=="nel"){const e=a.dataset.e;deRev(a,()=>{if(!SV.ord.includes(e))SV.ord.push(e);saveSV();H.me=e;H.mi=null;homeR();tutIntro(3,e)})}
