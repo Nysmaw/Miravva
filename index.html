@@ -579,7 +579,7 @@ body:has(#ov[style*="flex"] .zc) #tu{visibility:hidden}
 #ov.guide203{z-index:360}
 #ov.guide203 #ovb>*{animation:none}
 #ov.guide203 #ovb{width:min(360px,92vw);text-align:center}
-#ov.guide203 #ovb .by203{display:block;color:#72471a;margin:9px auto 4px;font:700 12px Georgia,serif;text-transform:uppercase;letter-spacing:1.6px}
+#ov #ovb .by203{display:block;color:#72471a;margin:9px auto 4px;font:700 12px Georgia,serif;text-transform:uppercase;letter-spacing:1.6px}
 #ov.guide203 #ovb h2{margin:8px 0 14px;line-height:1.2}
 #ov.guide203 #ovb button{min-height:44px;white-space:normal;margin:0}
 #ov.guide203 #ovb .bt{gap:9px;margin:10px 0}
@@ -737,6 +737,8 @@ body:has(#pv[style*="block"],#ov[style*="flex"],#home[style*="flex"]) .tip203{di
 .atlas209 button{touch-action:manipulation;font-family:Georgia,serif;pointer-events:auto}
 .nav209 button,.scrollBar209 button:last-child{padding:0;display:flex;align-items:center;justify-content:center;min-width:40px;height:42px;border-radius:22px;border:2px solid #ffc95e;background:linear-gradient(#245355,#092428);color:#ffdc91;box-shadow:0 0 0 1px #643011,0 3px 6px #441c09a6;font-size:19px}
 .nav209 button[aria-pressed=true]{padding:0 11px 0 6px;gap:5px;font-size:17px}
+#ovb [data-a="dvt"]{flex:1 1 auto;padding:10px 4px;font-size:13px}
+@media(max-width:374px){.nav209>div{gap:3px}.nav209 button{min-width:32px}.nav209 svg{width:22px}.nav209 button[aria-pressed=true]{padding:0 6px 0 4px;gap:2px;font-size:15px}}
 .nav209 svg,.scrollBar209 svg{width:26px;height:26px;color:var(--tone);filter:drop-shadow(0 1px 1px #000)}
 .avvaDock{bottom:calc(20px + env(safe-area-inset-bottom,0px));gap:8px;width:min(calc(100vw - 18px),max(300px,calc(var(--w) - 18px)))}
 .scrollBar209{display:flex;align-items:center;min-width:0;flex:1;border:2px solid #80431a;border-radius:13px;padding:5px 8px;background:linear-gradient(#f4c078,#fff1ce 19%,#ffebc5 80%,#df9f58);box-shadow:inset 0 0 5px #ac561c,0 3px 8px #36160699;gap:6px}
@@ -2844,7 +2846,7 @@ const FAM=[["air+eau","❄️ Glace"],["eau+feu","♨️ Vapeur"],["feu+terre","
 function tutIntro2(){const s=T2[0];$("ov").className="";
  $("ovb").innerHTML="<h2>"+tr(s[0])+"</h2><p>"+tr(s[1])+"</p><p>"+tr(SV.nt?"Ta prochaine partie se joue avec tes deux éléments : {0}.":"Ta prochaine partie se joue avec tes deux éléments : {0}. Je te guide pas à pas.",SV.ord.slice(0,2).map(e=>EL[e][1]+" "+tr(EL[e][0])).join(" + "))+"</p><p class='bt'><button class='g' data-a='tskip'>"+tr("Plus tard")+"</button><button data-a='fgo'>"+tr("Commencer")+"</button></p>";
  $("ov").style.display="flex"}
-function showHome(tab){$("lossNotice").hidden=true;document.documentElement.classList.remove("duel256");resetGuide();tipNode?.remove();if(tab)H.tab=tab;resetPairs();$("ov").style.display="none";$("home").style.display="flex";homeR()}
+function showHome(tab){$("lossNotice").hidden=true;document.documentElement.classList.remove("duel256");resetGuide();tipNode?.remove();if(tab)H.tab=tab;resetPairs();if($("pv").classList.contains("rv")){pvHide();document.body.classList.remove("rvl")}$("ov").style.display="none";$("home").style.display="flex";homeR()}
 function bookHeader(){
  const editing=H.tab==="decks"&&H.dt==="new",draft=H.ed&&!H.ed.adv;
  const label=H.tab==="cards"?"Bibliothèque":H.tab==="set"?"Paramètres":editing?(draft?"Modifier le deck":"Créer un deck"):"Mes decks";
@@ -3770,21 +3772,28 @@ function mountCoast(panel,pin){
  function run(){hint.remove();coastHint=false;if(!raf)raf=requestAnimationFrame(tick)}
  panel.coastFocus=()=>{measure();stop()};
  panel.coastWalk=()=>{if(blocked())return;stop();if(lane===stage.lane&&s>=stage.s)return pin.click();target=stage;run()};
+ // Un geste peut partir de l'épingle : un appui l'ouvre, un glissement dirige le voyageur.
+ let pinDrag=0;
+ panel.addEventListener("click",e=>{if(e.isTrusted&&e.timeStamp-pinDrag<400){e.preventDefault();e.stopPropagation()}},true);
  panel.addEventListener("pointerdown",e=>{
-  if(blocked()||pointer||!e.isPrimary||e.button!==0||e.target.closest("button,[data-a]"))return;
-  stop();panel.setPointerCapture(e.pointerId);
-  pointer={id:e.pointerId,x:e.clientX,y:e.clientY,drag:false};
+  const button=e.target.closest("button,[data-a]"),onPin=button===pin;
+  if(blocked()||pointer||!e.isPrimary||e.button!==0||button&&!onPin)return;
+  stop();if(!onPin)panel.setPointerCapture(e.pointerId);
+  pointer={id:e.pointerId,x:e.clientX,y:e.clientY,drag:false,pin:onPin};
  });
  panel.addEventListener("pointermove",e=>{
   if(e.pointerId!==pointer?.id)return;
   const dx=e.clientX-pointer.x,dy=e.clientY-pointer.y,len=Math.hypot(dx,dy);
+  if(pointer.pin&&!pointer.drag){if(len<=12)return;panel.setPointerCapture(e.pointerId)}
   if(len>6)pointer.drag=true;
   push=len>6?[dx/len,dy/len,clip((len-6)/42,0,1)]:null;
   if(push)run()
  });
  panel.addEventListener("pointerup",e=>{
   if(e.pointerId!==pointer?.id)return;
-  const tap=!pointer.drag;resetCoastGesture();
+  const tap=!pointer.drag&&!pointer.pin;
+  if(pointer.pin&&pointer.drag)pinDrag=e.timeStamp;
+  resetCoastGesture();
   if(tap){
    const b=road.getBoundingClientRect(),zoom=b.width/512;
    const ty=(e.clientY-b.top)/zoom+top,tx=(e.clientX-b.left)/zoom;
@@ -3792,7 +3801,10 @@ function mountCoast(panel,pin){
    if(near.away<40){target={lane:near.lane,s:clip(near.s,0,limit(near.lane))};run()}
   }
  });
- for(const type of ["pointercancel","lostpointercapture"])panel.addEventListener(type,e=>{if(pointer?.id===e.pointerId)stop()});
+ for(const type of ["pointercancel","lostpointercapture"])panel.addEventListener(type,e=>{
+  // L'épingle cède le doigt au panneau : ce n'est pas la fin du geste.
+  if(pointer?.id===e.pointerId&&!(type==="lostpointercapture"&&pin.contains?.(e.target)))stop()
+ });
  const events=new AbortController(),opts={signal:events.signal};
  window.addEventListener("blur",stop,opts);
  window.addEventListener("resize",panel.coastFocus,opts);
@@ -4669,7 +4681,8 @@ function avvaOverview(pick={}){
   if(pick.to===k)svg+='<circle r="54" fill="none" stroke="#b12f1c" stroke-width="5"/>';
   if(mark)svg+='<g transform="translate(-36 -30)"><circle r="16" fill="#ffd46a" stroke="#643614" stroke-width="3"/><text y="9" font-size="27" font-weight="bold">!</text></g>';
   svg+=`</g><text y="${46*scale+21}" font-size="${small?19:22}" font-weight="bold" stroke="#fff3d3" stroke-width="5" stroke-linejoin="round" paint-order="stroke">${isleName(k)}</text>`;
-  if(k===at)svg+='<g transform="translate(24 -8)"><path d="M0 -20C-5 -30 -18 -41 -18 -53A18 18 0 1 1 18 -53C18 -41 5 -30 0 -20Z" fill="#b12f1c" stroke="#fff4d8" stroke-width="3"/><circle cy="-53" r="6" fill="#fff4d8"/></g>';
+  // Au centre de l’île, le repère se penche pour ne pas couvrir le nom du village au-dessus.
+  if(k===at)svg+='<g transform="'+({C:"translate(34 -4) rotate(40)",CT:"translate(34 -4) rotate(60)"}[n]||"translate(24 -8)")+'"><path d="M0 -20C-5 -30 -18 -41 -18 -53A18 18 0 1 1 18 -53C18 -41 5 -30 0 -20Z" fill="#b12f1c" stroke="#fff4d8" stroke-width="3"/><circle cy="-53" r="6" fill="#fff4d8"/></g>';
   svg+='</g>'
  }
  const crossed=[...new Set(trip.slice(0,-1).map(r=>r[1]))].filter(n=>nodes.includes(n)).map(n=>places[n]);

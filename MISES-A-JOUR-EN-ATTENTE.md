@@ -3,6 +3,12 @@
 - [ ] Port-Écume — phare du port : rapporter l’ancre débloque une barque vers le phare du littoral, à décider avec Pierre.
 - [ ] Quêtes — récompense au retour de la denrée, à décider avec Pierre.
 
+## Prêt, en attente de publication
+
+- [x] Joystick — un glissement qui part du rond de l’étape dirige le voyageur. Un appui ouvre toujours l’étape.
+- [x] Combat — quitter le duel pendant l’annonce d’une carte la fait disparaître de l’écran.
+- [x] Affichage — panneau « Chapitre 3 » visible sur petit iPhone, repère d’Avva sans nom caché, bouton « Automatique » et titre « Le narrateur » à leur place.
+
 ## Alpha 0.7.1 · Build 334
 
 - [x] Chantesève — carte du Bois (Eau + Terre), sentier du portail à la source de l’arbre ancestral, village, neuf duels et vignette sur la carte d’Avva.
