@@ -3,6 +3,10 @@
 - [ ] Port-Écume — phare du port : rapporter l’ancre débloque une barque vers le phare du littoral, à décider avec Pierre.
 - [ ] Quêtes — récompense au retour de la denrée, à décider avec Pierre.
 
+## Alpha 0.6.5 · Build 331
+
+- [x] Voyageur — course environ 1,6 fois plus rapide, foulée plus ample, bras plus vifs et poussière légère à chaque appui lorsque les animations sont activées.
+
 ## Alpha 0.6.4 · Build 330
 
 - [x] Énergie Air — le tracé du symbole et le trait envoyé vers la carte sont blancs, plus turquoise.
