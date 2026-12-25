@@ -3,6 +3,13 @@
 - [ ] Port-Écume — phare du port : rapporter l’ancre débloque une barque vers le phare du littoral, à décider avec Pierre.
 - [ ] Quêtes — récompense au retour de la denrée, à décider avec Pierre.
 
+## Alpha 0.7.0 · Build 333
+
+- [ ] Carte d’Avva — une île qui se dessine autour du premier élément. Trois routes, trois éléments inconnus, et chaque village de fusion entre ses deux éléments. Le joueur choisit le côté et le sentier.
+- [ ] Parcours — la première fusion reste obligatoire, puis l’ordre est libre : fusions ouvertes ou inconnu. Après les dix villages, retour au premier. Les six régions de fusion se jouent, avec leur sort et leurs neuf duels.
+- [ ] Après une région — les boutons « Retourner à… » disparaissent. Les villages connus restent ouverts pour les quêtes, et tous se revisitent une fois la boucle fermée.
+- [ ] Sauvegardes — les anciennes parties retrouvent leur île d’après l’ordre de leurs éléments.
+
 ## Alpha 0.6.6 · Build 332
 
 - [x] Voyageur — course encore 1,5 fois plus rapide, foulée allongée. Un petit geste du doigt fait toujours marcher.
