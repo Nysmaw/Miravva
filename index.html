@@ -3309,7 +3309,7 @@ function coastPlace(route,x,y){
 let coastMemory=null,coastHint=true;
 // Un cycle couvre la distance parcourue le long du sentier, virages compris.
 // Seuil de la foulée courue, puis allure normale et plus vive de la course, en unités de carte par seconde.
-const coastPace=32,coastRun=56,coastSprint=92;
+const coastPace=32,coastRun=84,coastSprint=135;
 function coastGait(rate,previous){
  if(rate<2)return "idle";
  return rate>=coastPace*(previous==="run" ? .70 : .75)?"run":"walk"
@@ -3345,7 +3345,7 @@ function coastStep(s,dist,rate,dy,slope,dt,dx){
  s.j=mix(s.j,jogging?1:0,jogging?14:22);
  if(!jogging&&s.j<.005)s.j=0;
  // L'élan allonge la foulée et le temps passé en l'air. Les jambes restent lisibles à pleine vitesse.
- s.e=mix(s.e,jogging?min(1,max(0,(rate-30)/50)):0,jogging?8:20);s.strike=null;
+ s.e=mix(s.e,jogging?min(1.4,max(0,(rate-30)/70)):0,jogging?8:20);s.strike=null;
  // La marche conserve son rythme. En course, compenser la nouvelle échelle du dessin.
  const units=4+s.j;
  s.dx+=dx*units;s.dy+=dy*units;
@@ -3623,7 +3623,9 @@ function mountCoast(panel,pin){
  const main=k=>k.lane===route?k.s:k.lane.at,side=k=>k.lane===route?0:k.s;
  const leg=origin.lane===stage.lane?Math.abs(stage.s-origin.s):Math.abs(main(stage)-main(origin))+side(stage)+side(origin);
  // Les longues étapes se courent plus vite, pour ne pas devenir une attente.
- const pace=Math.max(coastRun,Math.min(coastSprint,leg/5.5));
+ // Un petit geste fait marcher. Au-delà, l'allure monte jusqu'à la course.
+ const allure=force=>force<.35?force/.35*22:22+(force-.35)/.65*(pace-22);
+ const pace=Math.max(coastRun,Math.min(coastSprint,leg/3.7));
  const key=[SV.ord.join("/"),e,panel.dataset.coast,panel.dataset.goal,!!past,SV.avatar,SV.ms||0].join("-");
  // Au carrefour et au bout du chemin, le choix reste au joueur.
  const opens=!["mel","npick"].includes(pin.dataset.a);
@@ -3686,7 +3688,7 @@ function mountCoast(panel,pin){
   if(lane===route)for(const k of spurs){
    // Près d'un embranchement, le doigt choisit le chemin le plus proche de sa direction.
    const [kx,ky]=coastHeading(k,0),aside=x*kx+y*ky,led=k===stage.lane&&s>=last209&&aside>-.35;
-   if(Math.abs(k.at-s)<16&&(led||aside>.7&&aside>Math.abs(along)+.12))return fork(k)?force:Math.sign(k.at-s)*force
+   if(Math.abs(k.at-s)<Math.max(16,Math.abs(speed)*.27)&&(led||aside>.7&&aside>Math.abs(along)+.12))return fork(k)?force:Math.sign(k.at-s)*force
   }
   // Au bout d'un chemin de traverse déjà visité, tout nouveau geste ramène au sentier.
   if(!latch&&lane!==route&&lane!==stage.lane&&s>=lane.length-3)latch={x,y,way:-1,free:true};
@@ -3705,7 +3707,7 @@ function mountCoast(panel,pin){
   raf=0;
   if(blocked()){stop();return}
   const dt=last?Math.min(.045,(t-last)/1000):.016;last=t;
-  const here=lane,demand=demandOf(),wanted=demand*pace;
+  const here=lane,demand=demandOf(),wanted=Math.sign(demand)*allure(Math.abs(demand));
   speed+= (wanted-speed)*(1-Math.exp(-dt*(demand?13:24)));
   if(!demand&&Math.abs(speed)<1)speed=0;
   const before=s,old=coastAt(lane,s),end=limit(lane);
