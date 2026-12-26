@@ -822,7 +822,9 @@ html:not(.dvoff) .atlas209:not(.air) .scene209:after{content:"";position:absolut
 #adv.portN .paper209:after{height:40dvh;background:linear-gradient(#0f8494,#0a5563)}
 #adv.portN :is(.breeze209,.mist209,.scene209:after){display:none}
 #adv.portN #scroll209 #goal209{width:50px;font-size:28px}
-#adv.portN #scroll209 .coastBoy{width:8%;filter:drop-shadow(0 0 1.5px #fff6dccc) drop-shadow(0 2px 1px #461b1566)}
+/* Le voyageur animé, puis son image fixe quand les animations sont réduites : même taille à l’écran. */
+#adv.portN #scroll209 .hero209{width:2.25%}
+#adv.portN #scroll209 .coastBoy{width:4.5%;filter:drop-shadow(0 0 1.5px #fff6dccc) drop-shadow(0 2px 1px #461b1566)}
 .cityFront,.cityGates{position:absolute;inset:0;pointer-events:none}
 .cityFront{z-index:2}
 .cityGates{width:100%;height:100%}
@@ -1560,7 +1562,7 @@ html.duel256 body::before{background:#693b20 var(--avva-paper) center/100% 100% 
   <div id="actions204">
    <button id="play204">Jouer</button>
    <button id="account204">Retrouver ma progression</button>
-   <small id="gameVersion">Alpha 0.7.4 · Build 337</small>
+   <small id="gameVersion">Alpha 0.7.5 · Build 338</small>
   </div>
  </div>
 </dialog>
@@ -4008,6 +4010,8 @@ function mountCity(panel,pin){
  arrow.type="button";arrow.className="cityGo";arrow.hidden=true;arrow.setAttribute("aria-label",tr("Marcher jusqu’à l’étape"));
  arrow.addEventListener("click",()=>panel.coastWalk());root.append(arrow);
  const animate=coastAnimator(hero);
+ // Plus petit que sur les sentiers (4,5 % au lieu de 6,25 %), il fait plus de pas pour la même distance.
+ const stride=6.25/4.5;
  function measure(){
   unit=paper.clientWidth/512;
   const dock=root.querySelector(".avvaDock");
@@ -4029,7 +4033,7 @@ function mountCity(panel,pin){
   hero.style.left=p.x/5.12+"%";hero.style.top=p.y/5.12+"%";
   hero.style.transform="translate(-50%,-100%) scaleX("+face+")";
   const slope=(dir[1]>0?-1:1)*clip(dir[0]/Math.max(.05,Math.abs(dir[1])),-4,4);
-  if(animate)settling=animate(distance,rate,dy,slope,dt,dx,still,false);
+  if(animate)settling=animate(distance*stride,rate*stride,dy,slope,dt,dx,still,false);
   for(const {base,el} of fronts)el.hidden=p.y>=base;
   return look(dt)
  }
