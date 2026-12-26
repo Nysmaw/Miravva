@@ -813,6 +813,8 @@ html:not(.dvoff) .atlas209:not(.air) .scene209:after{content:"";position:absolut
 .air .won209{width:clamp(28px,9%,42px);height:auto;aspect-ratio:1;font-size:17px}
 .atlas209:not(.air):not(.eau):not(.feu) .scene209:before{content:"";position:absolute;inset:0 0 auto;height:20.96354%;background:url(art/carrefours.webp) var(--fork-x,0%) top/300% 100% no-repeat;--blend:linear-gradient(#000 78%,transparent);mask-image:var(--blend);-webkit-mask-image:var(--blend);pointer-events:none}
 .eau .scene209,.town209.port46{background:url(art/port-ecume-v47.webp) center/100% 100% no-repeat}
+.town209.portN,#adv.eau.portN .scene209{background:url(art/port-ecume-depart-n.webp) center/cover no-repeat;filter:none}
+#adv.eau.portN .paper209{height:var(--w);bottom:max(86px, (100% - var(--w)) / 2)}
 .town209.port46{background-size:100% auto;background-position:center 87%}
 .eau .hero209{width:9%}
 .nav209 .coastTitle{position:absolute;top:calc(100% + 8px);left:50%;transform:translateX(-50%);white-space:nowrap;text-align:center;pointer-events:none;color:#40230e;font:bold 17px/1.2 Georgia,serif;text-shadow:0 0 4px #fff3ce,0 0 6px #fff3ce}
@@ -3149,6 +3151,7 @@ function questLines(lines){
  return lines.map(t=>"<p"+(t[0]==="«"?"":" class='stage277'")+">"+t.replace(/{(.*?)\|(.*?)}/g,SV.avatar==="f"?"$2":"$1").replace(/« | (?=[»?!])/g,x=>x.replace(" ","\u00a0")).replace(/-(?=(le|la|moi|nous|en)\b)/g,"\u2011")+"</p>").join("")
 }
 function townView(e){
+ if(e==="eau"&&SV.ord[0]==="eau")return "<div class='town209 portN'></div>";
  return "<div class='town209"+(e==="air"?" airTown":e==="eau"?" port46":e==="feu"?" braise89":e==="terre"?" rochemine":"")+"' style='"+paint209(e)+"'>"+(e==="air"?airVillage211():"")+"</div>"
 }
 // En attendant leurs illustrations, les villages de fusion montrent le symbole de leur région.
@@ -3267,6 +3270,9 @@ const passPath=[[215,1020],[205,1004],[185,984],[155,967],[120,954],[85,929],[56
 // Un pays (ou une région de fusion, sans approche) : son approche et la hauteur où elle commence, son sentier, ses chemins de traverse, son village et le prospecteur.
 // skip : premiers points de la carte recouverts par l'approche. seam : fondu entre deux dessins dont les chemins ne se touchent pas.
 const lands={
+ // Départ Eau, carte carrée de Port-Écume, de la porte sud au port puis à la place.
+ portN:{top:512,tall:512,spurs:[],village:[49,65],prospector:[41,46],
+  path:[[50,98],[50,88],[50,72],[49,63],[51,57],[51,53],[46,52],[43,50],[41,46]].map(p=>p.map(v=>v*5.12))},
  eau:{approach:coastPath.concat(coastBridge),top:1296,skip:4,path:portPath,spurs:portSpurs,village:[59,85],prospector:[58,70]},
  feu:{approach:plainPath,top:portTop,seam:.15,path:braisePath,spurs:[],village:braise89.forge,prospector:braise89.prospector},
  air:{approach:windClimb,top:portTop,seam:.12,path:windPath,village:briseVent.mill,prospector:briseVent.prospector,
@@ -3884,7 +3890,8 @@ function atlas209(e,d,dialog){
  const firstRoad=later?approach.steps.map(onApproach).concat(stops[e]):routes209[e];
  const trail=firstRoad.concat([e==="air"?briseVent.mill:e==="eau"?[73,75]:e==="feu"?braise89.forge:rochemine.mine],routes209[e],[cross]);
  const other=brTo(e),more=done&&forkOk(e);
- const village=crW(e)&&!SV.cr,prospector=crW(e)&&!!SV.cr,road=trail,air=e==="air",goal=e==="feu"&&village?braise89.forge:e==="feu"&&prospector?braise89.prospector:e==="eau"&&village?[59,85]:e==="eau"&&prospector?[58,70]:village?(air?briseVent.mill:rochemine.mine):prospector?(air?briseVent.prospector:rochemine.prospector):upper?road[d]:fork||locked?cross:road[d];
+ const portN=e==="eau"&&crW(e);
+ const village=crW(e)&&!SV.cr,prospector=crW(e)&&!!SV.cr,road=trail,air=e==="air",goal=portN?(village?lands.portN.village:lands.portN.prospector):e==="feu"&&village?braise89.forge:e==="feu"&&prospector?braise89.prospector:e==="eau"&&village?[59,85]:e==="eau"&&prospector?[58,70]:village?(air?briseVent.mill:rochemine.mine):prospector?(air?briseVent.prospector:rochemine.prospector):upper?road[d]:fork||locked?cross:road[d];
  const pos=([x,y])=>"left:"+x+"%;top:"+y+"%";
  const lesson=villageStep(e,d);
  const quest=locked?"Atteindre le niveau 5 en "+EL[other][0]:done?(more?"Choisir la suite":other?"Poursuivre en "+EL[other][0]:"Rejouer le dernier duel"):fork?"Écouter le narrateur":lesson?"Visite "+villagePlace(e):village?"Visite "+QUESTS[e].place+" de "+VIL[e]:prospector?"Rejoins le prospecteur":encounter209(e,d).name;
@@ -3900,19 +3907,19 @@ function atlas209(e,d,dialog){
   if(upper&&i<9)earlier+=pin;else pins+=pin
  }
  // Le phare du port attend sa quête : un simple repère, sans action.
- if(e==="eau"&&!approaching){
+ if(e==="eau"&&!approaching&&!portN){
   const sign="<span class='soon209' style='"+pos([16.5,88.3])+"'>Quête en attente</span>";
   pins+=sign;if(upper)earlier+=sign
  }
  // Le premier village reste ouvert après le départ.
- if(!later&&questOpen(e)){
+ if(!later&&!portN&&questOpen(e)){
   const pin=questPin(e,pos(air?briseVent.mill:e==="feu"?braise89.forge:e==="eau"?[59,85]:rochemine.mine));
   if(upper)earlier+=pin;else pins+=pin
  }
  const {art}=fork||locked||done?{}:encounter209(e,d);
  const face=locked?"🔒":done?"🐉":fork?"<svg viewBox='0 0 40 40' fill='none' stroke='currentColor' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'><path d='M20 34V22L7 9M7 18V9h9M20 22L33 9M24 9h9v9'/></svg>":lesson?"<i class='villagePin'></i>":village||prospector?"!":isBoss(d)?(d<9?bossPortrait209(e,d):crest209(e)):art?"<img alt='' src='art/"+art+"'>":crest209(oppEl(e,d));
  const mark=fork||locked||done?"":lesson?"!":village||prospector?"":isBoss(d)?"♛":"⚔";
- const waterHero=e!=="eau"?null:village?[75,97]:prospector?[60,79]:fork||locked?[34,18.6]:d<9?(!later?port46.walk[d]:d>=4?port46.returnWalk[d-4]:null):d===9?[69,79]:d===10?[59,70]:d<19?port46.walk[d-10]:[34,18.6];
+ const waterHero=portN?(village?[50,98]:lands.portN.village):e!=="eau"?null:village?[75,97]:prospector?[60,79]:fork||locked?[34,18.6]:d<9?(!later?port46.walk[d]:d>=4?port46.returnWalk[d-4]:null):d===9?[69,79]:d===10?[59,70]:d<19?port46.walk[d-10]:[34,18.6];
  const fireHero=e!=="feu"?null:village?braise89.entry:prospector?braise89.gate:fork||locked||done?braise89.exit:
   d<9?(later?(d<4?onApproach(approach.walk[d]):braise89.returnWalk[d-4]):braise89.walk[d]):
   d===9?braise89.entry:d===10?braise89.gate:braise89.walk[d-10];
@@ -3925,12 +3932,12 @@ function atlas209(e,d,dialog){
  const hero=earthHero||airHero||fireHero||waterHero||(later&&d<9?(d<4?onApproach(approach.walk[d]):approach.walk[d]):upper&&d===9?[goal[0],goal[1]+8]:village||prospector?[50,90]:d?[(road[d-1][0]+goal[0])/2,(road[d-1][1]+goal[1])/2+1]:({feu:[49,68],eau:[61,68],air:[22,79],terre:[42,71]})[e]);
  const choices=SV.ord.map(x=>"<button aria-label='"+EL[x][0]+" niveau "+elv(x)+"' aria-pressed='"+(x===e)+"' data-a='mel' data-e='"+x+"' style='--tone:"+EL[x][2]+"'>"+crest209(x)+(x===e?"Niv. "+elv(x):"")+(questNext(x)?"<b class='due277' aria-label='On t’attend au village'>!</b>":"")+"</button>").join("");
  const arrival=d===0&&!later&&(e!=="terre"||village);
- const fog=upper&&!done&&d<17?goal[1]-6:arrival?goal[1]-6:d>=8?0:goal[1]-(village?4:5);
+ const fog=portN?0:upper&&!done&&d<17?goal[1]-6:arrival?goal[1]-6:d>=8?0:goal[1]-(village?4:5);
  const offset=first?"margin-top:0":upper?"margin-bottom:0;margin-top:calc(38dvh - var(--w)*"+(fog*.03)+")":arrival?"":"margin-top:calc(38dvh - var(--w)*"+(fog*.03)+")";
- const before=village||upper&&d===9?null:prospector?lands[e].village:d?road[d-1]:later?null:lands[e].prospector;
+ const before=village||upper&&d===9?null:prospector?(portN?lands.portN:lands[e]).village:d?road[d-1]:later?null:lands[e].prospector;
  const coastTitle=approaching&&e==="eau"?"<span class='coastTitle'>Littoral de Port-Écume<small>Pays de l’Eau</small></span>":"";
- const coastAttr=first?"":" data-land='"+e+"' data-coast='"+(approaching?d:"port")+"' data-later='"+(later?1:0)+"' data-goal='"+goal+"'"+(before?" data-from='"+before+"'":"");
- const villageName=approaching?"":"<div class='place209' style='top:"+(e==="terre"?92:96)+"%'>"+VIL[e]+"</div>";
+ const coastAttr=first?"":" data-land='"+(portN?"portN":e)+"' data-coast='"+(approaching?d:"port")+"' data-later='"+(later?1:0)+"' data-goal='"+goal+"'"+(before?" data-from='"+before+"'":"");
+ const villageName=approaching||portN?"":"<div class='place209' style='top:"+(e==="terre"?92:96)+"%'>"+VIL[e]+"</div>";
  const where=upper?"<div class='place209' style='top:96%'>Chapitre 3</div>":villageName;
  const scene="<div class='scene209'>"+(air?airVillage211():"")+"</div>";
  const landscape=approaching?"":scene;
@@ -3943,7 +3950,7 @@ function atlas209(e,d,dialog){
   (d===10&&forkOk(e)?"<button data-a='npick'>Carrefour</button>":"");
  const nav="<div class='tools209'>"+mapTools221(e)+"</div>";
  setTimeout(()=>focus209(),0);
- return "<div id='adv' class='atlas209 "+e+(first?" firstPaths":"")+(arrival?" arrival213":"")+"' style='"+paint209(e)+"'><div id='scroll209'"+coastAttr+"><div class='paper209"+(later&&!upper?" withApproach":"")+(upper?" above262":"")+"' style='"+offset+"'>"+
+ return "<div id='adv' class='atlas209 "+e+(portN?" portN":"")+(first?" firstPaths":"")+(arrival?" arrival213":"")+"' style='"+paint209(e)+"'><div id='scroll209'"+coastAttr+"><div class='paper209"+(later&&!upper?" withApproach":"")+(upper?" above262":"")+"' style='"+offset+"'>"+
  (upper?scene:landscape+extension)+"<div class='mist209' style='bottom:"+(100-fog)+"%'></div>"+
  "<div class='breeze209'></div>"+(village?"<button class='enter209' data-a='mvil' aria-label='Entrer à "+VIL[e]+"'></button>":"")+where+pins+
  "<img class='hero209' src='"+walker212()+"' alt='' style='"+pos(hero)+"'>"+
@@ -4623,7 +4630,7 @@ const isleCoast="M118 170C150 95 235 105 300 88C375 68 470 95 505 165C540 230 52
 const isleName=k=>VIL[k]||fusionVillages[k];
 const isleIcon=k=>(EL[k]||CB[k])[1];
 function avvaOverview(pick={}){
- const art={eau:["port-ecume-v47",-641],air:["brisevent-carriere",-531],terre:["rochemine-c14b",-603],feu:["braiseval-v89",-603],"air+eau":["clairgivre-b16",-655],"eau+feu":["fontbrume-f109",-500],"air+feu":["fendreciel-j",-570],"feu+terre":["cendrefer-z",-532],"air+terre":["souffledune-t",-597],"eau+terre":["chanteseve",-614]};
+ const art={eau:SV.ord[0]==="eau"?["port-ecume-depart-n",-124,167]:["port-ecume-v47",-641],air:["brisevent-carriere",-531],terre:["rochemine-c14b",-603],feu:["braiseval-v89",-603],"air+eau":["clairgivre-b16",-655],"eau+feu":["fontbrume-f109",-500],"air+feu":["fendreciel-j",-570],"feu+terre":["cendrefer-z",-532],"air+terre":["souffledune-t",-597],"eau+terre":["chanteseve",-614]};
  const {spot,walk,home}=isleData(),at=isleAt(),places={},rand=rngM(SV.ms||1);
  for(const k of [...SV.ord,...islePairs()])places[isleNode(k,spot)]=k;
  const free=Object.keys(isleSides).filter(side=>!spot[side]);
@@ -4661,10 +4668,10 @@ function avvaOverview(pick={}){
   svg+=`<g data-side="${side}" transform="translate(${x} ${y})"><circle r="42" fill="${on?"#ffd57a":"#f3dcae"}" stroke="${on?"#45250f":"#a4501f"}" stroke-width="${on?6:3}" stroke-dasharray="7 7"/><text y="14" font-size="40" font-weight="bold">?</text></g>`
  }
  for(const [n,k] of Object.entries(places)){
-  const [x,y]=isleSpots[n],seen=walk.includes(k),small=n.length>1,scale=n==="C"?1.08:small?.78:.96,[file,top]=art[k]||[];
+  const [x,y]=isleSpots[n],seen=walk.includes(k),small=n.length>1,scale=n==="C"?1.08:small?.78:.96,[file,top,artHeight=501]=art[k]||[];
   const mark=VIL[k]&&questNext(k);
   svg+=`<g data-place="${k}" transform="translate(${x} ${y})"><g transform="scale(${scale})">`;
-  svg+=file&&seen?`<g clip-path="url(#isleRound)"><image href="art/${file}.webp" x="-83" y="${Math.round(top*.62)}" width="167" height="501"/></g><circle r="46" fill="none" stroke="${(EL[k]||CB[k])[2]}" stroke-width="6"/><circle cx="33" cy="33" r="19" fill="#fff6dc" stroke="#75441e" stroke-width="2"/><text x="33" y="41" font-size="23">${isleIcon(k)}</text>`:
+  svg+=file&&seen?`<g clip-path="url(#isleRound)"><image href="art/${file}.webp" x="-83" y="${Math.round(top*.62)}" width="167" height="${artHeight}"/></g><circle r="46" fill="none" stroke="${(EL[k]||CB[k])[2]}" stroke-width="6"/><circle cx="33" cy="33" r="19" fill="#fff6dc" stroke="#75441e" stroke-width="2"/><text x="33" y="41" font-size="23">${isleIcon(k)}</text>`:
    `<circle r="46" fill="#fff6dc" stroke="${(EL[k]||CB[k])[2]}" stroke-width="6" ${seen?"":'stroke-dasharray="9 7"'}/><text y="18" font-size="50" ${seen?"":'opacity=".55"'}>${isleIcon(k)}</text>`;
   if(pick.to===k)svg+='<circle r="54" fill="none" stroke="#b12f1c" stroke-width="5"/>';
   if(mark)svg+='<g transform="translate(-36 -30)"><circle r="16" fill="#ffd46a" stroke="#643614" stroke-width="3"/><text y="9" font-size="27" font-weight="bold">!</text></g>';
