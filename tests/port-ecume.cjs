@@ -202,7 +202,7 @@ function city(cr,w=390,h=844){
 }
 console.log("OK · Rues de Port-Écume reliées, six portes, académie, hôtel de ville, marché et chantier.");
 // Chaque porte s'atteint au doigt depuis la place, et reste fermée.
-for(const [k,x,y,n] of [[0,0,-1,330],[1,-.8,-.6,300],[2,.8,-.6,420],[3,.85,.53,240],[4,-.85,.53,240],[5,0,1,240]]){
+for(const [k,x,y,n] of [[0,0,-1,600],[1,-.8,-.6,550],[2,.8,-.6,770],[3,.85,.53,440],[4,-.85,.53,440],[5,0,1,440]]){
  cityMemory=null;const a=city(0);a.push(x,y,n);
  const [gx,gy]=lands.portN.gates[k].at,q=a.at();
  assert(Math.hypot(q.x-gx,q.y-gy)<9,"porte "+k+" "+q.x+" "+q.y);assert(a.notes().includes("La porte est fermée pour l’instant."));assert(a.seen());assert.equal(queue.size,0)
@@ -215,11 +215,11 @@ for(const [w,h] of [[320,568],[390,844],[820,1180]]){
 }
 console.log("OK · Portes atteintes au doigt, gestes au hasard sans sortir des rues ni de l’écran.");
 {
- cityMemory=null;const a=city(0);a.panel.coastWalk();frames(400);assert.equal(a.hits(),1);assert.equal(queue.size,0);
+ cityMemory=null;const a=city(0);a.panel.coastWalk();frames(750);assert.equal(a.hits(),1);assert.equal(queue.size,0);
  // Rester sur place ne rouvre pas la fiche. S'éloigner puis revenir la rouvre.
- a.push(1,0,3);assert.equal(a.hits(),1);a.push(-1,0,120);a.panel.coastWalk();frames(300);assert.equal(a.hits(),2);
+ a.push(1,0,3);assert.equal(a.hits(),1);a.push(-1,0,220);a.panel.coastWalk();frames(550);assert.equal(a.hits(),2);
  const left=a.at(),b=city(1);assert(Math.hypot(b.at().x-left.x,b.at().y-left.y)<.01);
- b.panel.coastWalk();frames(20);keys.blur();assert.equal(queue.size,0);b.panel.coastWalk();frames(600);assert.equal(b.hits(),1);
+ b.panel.coastWalk();frames(20);keys.blur();assert.equal(queue.size,0);b.panel.coastWalk();frames(1100);assert.equal(b.hits(),1);
  const c=city(0);assert(Math.hypot(c.at().x-256,c.at().y-263)<1)
 }
 console.log("OK · Marché puis porte de la carrière, une ouverture par passage, reprise sur place et nouvelle partie.");
