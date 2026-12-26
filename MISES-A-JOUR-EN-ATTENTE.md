@@ -1,6 +1,6 @@
 # Miravva — Mises à jour en attente
 
-- [ ] Départ Eau — carrefour sud en plein écran derrière la porte sud : le Prospecteur et le premier duel sont à la carrière, les routes de gauche et de droite sont dans la brume. L’image sera remplacée par la version retouchée de Pierre.
+- [ ] Départ Eau — carrefour sud en plein écran derrière la porte sud : le Prospecteur et le premier duel sont à la carrière, les routes de gauche et de droite sont dans la brume. Image de Pierre avec le pont-levis.
 - [ ] Départ Eau — à faire : retour à l’hôtel de ville, Pluie à la fontaine, arrivée du binôme et rumeurs aux portes.
 - [ ] Port-Écume — phare du port : rapporter l’ancre débloque une barque vers le phare du littoral, à décider avec Pierre.
 - [ ] Quêtes — récompense au retour de la denrée, à décider avec Pierre.
