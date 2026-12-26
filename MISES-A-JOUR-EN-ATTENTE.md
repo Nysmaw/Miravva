@@ -1,5 +1,6 @@
 # Miravva — Mises à jour en attente
 
+- [x] Port-Écume et carrefour sud — voyageur un peu plus petit (environ 15 %).
 - [ ] Départ Eau — à faire : les rumeurs aux portes, et le binôme qui marche avec le voyageur.
 - [ ] Port-Écume — phare du port : rapporter l’ancre débloque une barque vers le phare du littoral, à décider avec Pierre.
 - [ ] Quêtes — récompense au retour de la denrée, à décider avec Pierre.
