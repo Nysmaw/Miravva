@@ -719,7 +719,7 @@ body:has(#pv[style*="block"],#ov[style*="flex"],#home[style*="flex"]) .tip203{di
 #scroll209[data-coast] .paper209{will-change:transform}
 #scroll209[data-coast]{touch-action:none;overflow:hidden;overflow-anchor:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:default}
 #scroll209[data-coast] .hero209{width:7.3%;z-index:2;animation:none;transform-origin:50% 100%;will-change:top,left;transition:none}
-#adv #scroll209[data-coast] #goal209{width:clamp(36px,11%,70px);z-index:3}
+#adv #scroll209[data-coast] :is(#goal209,.way21){width:clamp(36px,11%,70px);z-index:3}
 #scroll209[data-coast] #goal209.quest209{height:auto;min-height:0;font-size:26px}
 #scroll209[data-coast] #goal209 span{top:0;transform:translate(-50%,-80%);pointer-events:none}
 #scroll209[data-coast] .withApproach{margin-bottom:calc(var(--coast) + min(33dvh,165px) + env(safe-area-inset-bottom,0px))}
@@ -747,12 +747,12 @@ body:has(#pv[style*="block"],#ov[style*="flex"],#home[style*="flex"]) .tip203{di
 .scrollBar209 svg{color:#ffd468}
 .scrollBar209 button:last-child{font-size:30px;width:42px}
 .atlas209>.sync202{position:absolute;bottom:env(safe-area-inset-bottom,0px);left:50%;transform:translateX(-50%);background:#341803dc;color:#fff4d9;border-radius:5px;padding:0 8px;white-space:nowrap}
-.place209,.won209,#goal209,.hero209{position:absolute;transform:translate(-50%,-50%);z-index:1}
+.place209,.won209,:is(#goal209,.way21),.hero209{position:absolute;transform:translate(-50%,-50%);z-index:1}
 .soon209{position:absolute;transform:translate(-50%,-50%);z-index:1;pointer-events:none;white-space:nowrap;padding:2px 7px;border:1px dashed #dfb871;border-radius:10px;background:#372118d9;color:#f3dfb4;font:italic 12px Georgia,serif}
 .place209{left:50%;background:linear-gradient(#ecb463,#fff1c8,#f1c17d);border:1px solid #713910;border-radius:6px;box-shadow:0 2px 5px #532909aa;padding:3px 22px;font:bold 20px Georgia;pointer-events:none}
-.won209,#goal209{padding:0;border-radius:50%;display:grid;place-items:center;line-height:1;color:#ffe8a3}
+.won209,:is(#goal209,.way21){padding:0;border-radius:50%;display:grid;place-items:center;line-height:1;color:#ffe8a3}
 .won209{width:44px;height:44px;background:linear-gradient(#a36526,#4c220b);border:3px solid #ecbb69;box-shadow:0 2px 4px #461b04;font-size:26px}
-#goal209{width:21%;aspect-ratio:1;background:radial-gradient(var(--tone),#321304 75%);border:4px solid #fff3a1;box-shadow:0 0 0 3px #b15c00,0 0 10px 6px #ffae00,0 0 26px 8px #ffec54;z-index:2}
+:is(#goal209,.way21){width:21%;aspect-ratio:1;background:radial-gradient(var(--tone),#321304 75%);border:4px solid #fff3a1;box-shadow:0 0 0 3px #b15c00,0 0 10px 6px #ffae00,0 0 26px 8px #ffec54;z-index:2}
 #goal209 img{position:absolute;width:100%;height:100%;inset:0;object-fit:cover;border-radius:50%}
 #goal209 svg{width:72%;color:#fff7c0;filter:drop-shadow(0 2px 4px #451604)}
 #goal209 span{position:absolute;top:100%;left:50%;transform:translate(-50%,-36%);background:#552807;border:2px solid #ffc047;border-radius:50%;font-size:22px;width:34px;height:34px;display:grid;place-items:center}
@@ -762,7 +762,7 @@ body:has(#pv[style*="block"],#ov[style*="flex"],#home[style*="flex"]) .tip203{di
 .hero209{width:13%;left:50%;pointer-events:none;filter:drop-shadow(0 3px 2px #36130099)}
 .breeze209{position:absolute;pointer-events:none;left:12%;width:23%;height:5%;top:81%;background:radial-gradient(ellipse,#fff5b8aa,transparent 65%);mix-blend-mode:screen}
 .feu .breeze209{left:45%;top:77%}.air .breeze209{left:67%;top:74%}.terre .breeze209{left:52%;top:82%}
-html:not(.dvoff) #goal209:before{content:"";position:absolute;inset:-8px;border-radius:50%;border:3px solid #fff7b2;animation:ring209 1.6s ease-out infinite;pointer-events:none}
+html:not(.dvoff) :is(#goal209,.way21):before{content:"";position:absolute;inset:-8px;border-radius:50%;border:3px solid #fff7b2;animation:ring209 1.6s ease-out infinite;pointer-events:none}
 html:not(.dvoff) .breeze209{animation:wind209 3s alternate ease-in-out infinite}
 html:not(.dvoff) .hero209{animation:walk209 .55s ease-out}
 @keyframes ring209{from{transform:scale(.94);opacity:1}to{transform:scale(1.38);opacity:0}}
@@ -1236,12 +1236,13 @@ html:not(.dvoff) .lstack.paid203 .c.en.dbl .esy path[data-energy]{stroke:#7d8b92
 .glaceMap [data-land="air+terre"] .scene209{background-image:url(art/souffledune-t.webp)}
 .glaceMap [data-land="eau+feu"] .scene209{background-image:url(art/fontbrume-f109.webp)}
 .glaceMap [data-land="eau+terre"] .scene209{background-image:url(art/chanteseve.webp)}
+.glaceMap [data-land="carrefour21"] .scene209{background-image:url(art/carrefour-21-i.webp)}
 .glaceMap .icePass .scene209{background-image:url(art/col-clairgivre-c15.webp)}
 #adv.glaceMap .scene209:before,html:not(.dvoff) #adv.glaceMap .scene209:after{display:none}
 .glaceMap .paper209:after{display:none}
 .glaceMap .nav209 strong{padding:9px 12px;color:#422818;background:#ffedc8;border:2px solid #9a6a39;border-radius:20px}
 .glaceMap .won209{width:30px;height:30px;font-size:17px;display:grid;place-items:center;pointer-events:none}
-#adv.glaceMap #goal209{width:clamp(46px,15%,76px);font-size:26px}
+#adv.glaceMap :is(#goal209,.way21){width:clamp(46px,15%,76px);font-size:26px}
 .glaceMap .hero209{width:10%}
 .glaceMap .scrollBar209 i{color:#fff;background:#296884;box-shadow:inset 0 0 0 2px #afedff}
 #hb .regionMap{--ink:#392817;max-width:510px;margin:auto;padding:17px 14px;border:4px double #815832;border-radius:16px;background:var(--grain243) 0 0/90px,radial-gradient(ellipse at 90% 0%,color-mix(in srgb,var(--region) 48%,#fff5dc),transparent 50%),linear-gradient(130deg,#fff1ce,#dfbc7d);color:var(--ink);font:16px/1.35 Georgia,serif;text-align:center;box-shadow:inset 0 0 22px #603c1540}
@@ -3266,6 +3267,10 @@ const woodPath=[[258,1531],[254,1490],[254,1382,0.35],[262,1348],[289,1321],[310
 const icePath=[[245,1531],[245,1500],[246,1475],[262,1395,.35],[285,1387],[315,1374],[340,1360],[347,1343],[345,1322],[336,1299],[325,1274],[310,1249],[287,1224],[268,1199],[263,1179],[270,1154],[297,1130],[311,1110],[306,1090],[290,1069],[275,1049],[271,1030],[277,1017],[302,997],[312,978],[307,957],[291,937],[272,917],[257,897],[251,878],[253,862],[254,842],[250,789,.35],[256,764],[273,745],[307,733],[370,715],[410,700],[440,678],[450,653],[443,632],[420,613],[390,601],[350,592],[300,587],[250,585],[200,583],[150,577],[110,568],[82,553],[72,535],[86,520],[125,507],[175,499],[250,493],[300,489],[350,481],[390,466],[403,450],[390,433],[350,418],[300,410],[250,401],[200,393],[150,383],[118,371],[101,353],[97,339],[108,325],[140,315],[180,305],[220,295],[250,283],[265,268],[262,251],[245,237],[230,230],[190,220],[160,208],[135,191],[90,173],[57,158],[47,145],[60,132],[95,124]];
 // Col de Clairgivre C15, sur une carte plus courte (512 × 1024).
 const passPath=[[215,1020],[205,1004],[185,984],[155,967],[120,954],[85,929],[56,907],[37,882],[27,859],[28,836],[40,814],[70,796],[105,779],[150,764],[200,751],[250,742],[300,736],[350,727],[400,716],[432,706],[454,692],[457,676],[444,659],[410,644],[370,631],[330,623],[305,618],[285,614],[265,612],[245,612],[225,610],[200,602],[170,591],[130,574],[90,561],[55,546],[33,529],[26,512],[25,496],[34,473],[55,453],[90,437],[130,425],[175,414],[210,404],[235,392],[246,377],[243,359],[230,342],[205,325],[170,307],[135,289],[100,271],[65,249],[43,229],[35,212],[40,194],[58,177],[90,166],[140,158],[190,154],[230,147],[255,134],[256,117]];
+// Carrefour 21 (512 × 1536) : le pont de Port-Écume, la route de Braiseval au nord, celle de Rochemine au sud.
+const crossPath=[[0,747],[100,745.5],[200,744.5],[290,743]];
+const crossNorth=[[290,743],[293,717],[287,686],[274,660],[261,635],[259,604],[264,573],[279,548],[302,522],[328,499],[358,476],[384,451],[394,420],[390,394],[374,364],[343,338],[302,320],[256,305],[220,289],[195,271],[187,251],[192,228],[210,210],[246,195],[282,177],[307,154],[313,131],[302,108],[276,87],[256,67],[250,46],[256,20],[276,0]];
+const crossSouth=[[290,743],[291,768],[289,799],[276,829],[251,858],[215,886],[182,916],[163,947],[159,978],[166,1009],[174,1034],[205,1057],[246,1080],[292,1103],[333,1126],[361,1157],[371,1185],[364,1219],[338,1249],[302,1275],[261,1303],[225,1331],[207,1362],[202,1393],[207,1423],[223,1454],[246,1485],[253,1516],[254,1536]];
 // Un pays (ou une région de fusion, sans approche) : son approche et la hauteur où elle commence, son sentier, ses chemins de traverse, son village et le prospecteur.
 // skip : premiers points de la carte recouverts par l'approche. seam : fondu entre deux dessins dont les chemins ne se touchent pas.
 const lands={
@@ -3281,7 +3286,9 @@ const lands={
  "eau+terre":{top:portTop,path:woodPath,spurs:[]},
  "eau+feu":{top:portTop,path:steamPath,spurs:[]},
  "air+eau":{top:portTop,path:icePath,spurs:[]},
- col:{top:portTop,tall:1024,path:passPath,spurs:[]}
+ col:{top:portTop,tall:1024,path:passPath,spurs:[]},
+ // open : aucun côté n'est favorisé. back : action au bout du chemin d'arrivée.
+ carrefour21:{top:portTop,path:crossPath,spurs:[{visit:true,path:crossNorth},{visit:true,path:crossSouth}],open:true,back:"cross21Back"}
 };
 // Itinéraire du bas vers le haut. s mesure la distance parcourue, virages compris.
 function coastRoute(e,later,upper,gap=0){
@@ -3650,12 +3657,18 @@ function mountCoast(panel,pin){
  const past=panel.querySelector(".past262"),port=panel.dataset.coast==="port",e=panel.dataset.land,land=lands[e],tall=land.tall||portTop,top=port?0:land.top,line=past?4:0;
  const place=k=>k&&k.split(",").map((v,i)=>v*(i?tall/100:5.12));
  const route=coastRoute(e,panel.dataset.later==="1",!!past),goal=place(panel.dataset.goal),from=place(panel.dataset.from);
+ // Autres sorties d'un carrefour : chacune a son épingle au bout de son chemin.
+ const pins=[pin];
+ for(const way of panel.querySelectorAll?.("[data-way]")||[]){
+  const {lane,s}=coastPlace(route,...place(way.dataset.way));
+  lane.stop=s;lane.pin=way;pins.push(way)
+ }
  const stage=coastPlace(route,...goal),origin=from?coastPlace(route,...from):{lane:route,s:route.floor};
  // Le sentier s'arrête à l'étape en cours, ou à l'embranchement qui y mène.
  const last209=stage.lane===route?stage.s:stage.lane.at;
  if(origin.lane===route)origin.s=Math.min(origin.s,last209);
  const spurs=route.spurs.filter(k=>k.at<=last209);
- const limit=k=>k===route?last209:k===stage.lane?stage.s:k.length;
+ const limit=k=>k===route?last209:k===stage.lane?stage.s:k.stop??k.length;
  const main=k=>k.lane===route?k.s:k.lane.at,side=k=>k.lane===route?0:k.s;
  const leg=origin.lane===stage.lane?Math.abs(stage.s-origin.s):Math.abs(main(stage)-main(origin))+side(stage)+side(origin);
  // Les longues étapes se courent plus vite, pour ne pas devenir une attente.
@@ -3723,7 +3736,7 @@ function mountCoast(panel,pin){
   const [hx,hy]=coastHeading(lane,s),along=x*hx+y*hy;
   if(lane===route)for(const k of spurs){
    // Près d'un embranchement, le doigt choisit le chemin le plus proche de sa direction.
-   const [kx,ky]=coastHeading(k,0),aside=x*kx+y*ky,led=k===stage.lane&&s>=last209&&aside>-.35;
+   const [kx,ky]=coastHeading(k,0),aside=x*kx+y*ky,led=!land.open&&k===stage.lane&&s>=last209&&aside>-.35;
    if(Math.abs(k.at-s)<Math.max(16,Math.abs(speed)*.27)&&(led||aside>.7&&aside>Math.abs(along)+.12))return fork(k)?force:Math.sign(k.at-s)*force
   }
   // Au bout d'un chemin de traverse déjà visité, tout nouveau geste ramène au sentier.
@@ -3759,12 +3772,14 @@ function mountCoast(panel,pin){
   }
   const traveled=Math.hypot(dx,dy);
   draw(speed!==0,traveled,speed&&dt>0?traveled/dt:0,dx,dy,dt,!demand);
-  if(lane===stage.lane&&!back&&s===end&&(before<end||demand>0)){
+  const door=lane===stage.lane?pin:lane.pin;
+  if(door&&!back&&s===end&&(before<end||demand>0)){
    stop();
-   if(opens&&!root.querySelector('[data-a="resume"]'))pin.click();
+   if(opens&&!root.querySelector('[data-a="resume"]'))door.click();
    return
   }
   const stuck=lane===route&&s===0&&demand<0;
+  if(stuck&&land.back){stop();act(land.back,panel);return}
   if(stuck||lane!==stage.lane&&s===end&&demand>0&&!back&&lane!==route){speed=0;draw()}
   if(settling||speed||target||(push&&!stuck))raf=requestAnimationFrame(tick);
   else last=0
@@ -3776,7 +3791,7 @@ function mountCoast(panel,pin){
  let pinDrag=0;
  panel.addEventListener("click",e=>{if(e.isTrusted&&e.timeStamp-pinDrag<400){e.preventDefault();e.stopPropagation()}},true);
  panel.addEventListener("pointerdown",e=>{
-  const button=e.target.closest("button,[data-a]"),onPin=button===pin;
+  const button=e.target.closest("button,[data-a]"),onPin=pins.includes(button);
   if(blocked()||pointer||!e.isPrimary||e.button!==0||button&&!onPin)return;
   stop();if(!onPin)panel.setPointerCapture(e.pointerId);
   pointer={id:e.pointerId,x:e.clientX,y:e.clientY,drag:false,pin:onPin};
@@ -3803,7 +3818,7 @@ function mountCoast(panel,pin){
  });
  for(const type of ["pointercancel","lostpointercapture"])panel.addEventListener(type,e=>{
   // L'épingle cède le doigt au panneau : ce n'est pas la fin du geste.
-  if(pointer?.id===e.pointerId&&!(type==="lostpointercapture"&&pin.contains?.(e.target)))stop()
+  if(pointer?.id===e.pointerId&&!(type==="lostpointercapture"&&pins.some(k=>k.contains?.(e.target))))stop()
  });
  const events=new AbortController(),opts={signal:events.signal};
  window.addEventListener("blur",stop,opts);
@@ -4342,8 +4357,30 @@ function fusionAction(v,a){
   return fusionStart()
  }
 }
+// Le carrefour 21 relie Port-Écume à Braiseval et Rochemine, tant que ces deux pays restent à découvrir.
+function cross21Open(){
+ const {unknown}=isleChoices();
+ return isleAt()==="eau"&&unknown.includes("feu")&&unknown.includes("terre")
+}
+function cross21Map(){
+ const way=(e,x,y)=>"style='left:"+x+"%;top:"+y+"%' data-a='cross21Ask' data-e='"+e+"' aria-label='"+esc(FKH[e])+"'>?</button>";
+ setTimeout(()=>focus209(),0);
+ return "<div id='adv' class='atlas209 glaceMap' style='--tone:#71c5df'><div id='scroll209' data-land='carrefour21' data-coast='port' data-later='0' data-goal='61.1,8.5' data-from='19.5,48.5'><div class='paper209'><div class='scene209'></div>"+
+ "<button class='sign263' data-a='cross21Back' style='left:17%;top:54.5%'>← "+VIL.eau+"</button>"+
+ "<img class='hero209' src='"+walker212()+"' alt='' style='left:8%;top:48.6%'><button id='goal209' "+way("feu",61.1,8.5)+"<button class='way21' data-way='39.5,91' "+way("terre",39.5,91)+"</div></div>"+
+ "<div class='nav209'><div><strong>Carrefour</strong></div><div class='tools209'>"+mapTools221("eau")+"</div></div>"+
+ "<div class='avvaDock'>"+avvaGPS("eau")+"<div class='scrollBar209'><button data-a='cross21Ask'><i>?</i><span>Carrefour<br>Choisis ta route</span></button><button data-a='locate209' aria-label='Recentrer la carte'>⌖</button></div></div></div>"
+}
+const cross21Words=["Regarde, le chemin se sépare encore…","On va à droite ou à gauche ?"];
+function cross21Ask(e){
+ const go=(k,label)=>"<button data-a='nel' data-e='"+k+"' data-side='"+(k==="feu"?"T":"L")+"'><span class='trail206'>"+(k==="feu"?"↑":"↓")+"</span>"+label+"</button>";
+ const stay="<button data-a='close'>Rester au carrefour</button>";
+ if(e)crossroads206(FKH[e],"Veux-tu prendre ce chemin ?",go(e,"Prendre ce chemin")+stay);
+ else crossroads206(...cross21Words,go("feu",FKH.feu)+go("terre",FKH.terre)+"<button data-a='regionHub'>Chercher un autre sentier</button>"+stay)
+}
 function mapTab(){
  if(fusionActive())return fusionMap();
+ if(H.cross21&&cross21Open())return cross21Map();
  if(!SV.ord.length)return "<div class='pn'><h3>Aventure</h3><button data-a='tutr'>Commencer l’aventure</button></div>";
  const e=isleAt(),d=Math.min(19,SV.ex[e]||0);
  if(d<9&&!crW(e)&&cdOk()&&!SV.ct)setTimeout(cdTip,600);
@@ -6578,7 +6615,13 @@ else if(v=="cfam"){H.fam=a.dataset.k;homeR()}
  const e=SV.ord.at(-1);H.powerPath=e;localWrite("power-"+e,true);
  H.me=e;H.mi=null;H.bub=0;$("ov").style.display="none";$("ov").className="";homeR()
  }
- else if(v=="fkn"){$("ov").style.display="none";openAvvaOverview()}
+ else if(v=="fkn"){
+  $("ov").style.display="none";
+  if(cross21Open()){H.cross21=true;coastMemory=null;H.mi=null;H.bub=0;showHome("map");crossroads206(...cross21Words,"<button data-a='close'>Avancer</button>")}
+  else openAvvaOverview()
+ }
+ else if(v==="cross21Back"){H.cross21=false;showHome("map")}
+ else if(v==="cross21Ask"){if(cross21Open())cross21Ask(a.dataset.e)}
  else if(v=="askRestartDuel")askRestartDuel();
  else if(v=="restartDuel")restartDuel(a);
  else if(v=="fightSettings"){if(G&&!G.over)fightSettings209()}

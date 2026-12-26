@@ -5,6 +5,7 @@
 
 ## Prêt, en attente de publication
 
+- [x] Carrefour 21 — en quittant Port-Écume pour un nouvel élément, le voyageur marche au joystick jusqu’à la route de Braiseval ou celle de Rochemine, puis confirme son choix.
 - [x] Joystick — un glissement qui part du rond de l’étape dirige le voyageur. Un appui ouvre toujours l’étape.
 - [x] Combat — quitter le duel pendant l’annonce d’une carte la fait disparaître de l’écran.
 - [x] Affichage — panneau « Chapitre 3 » visible sur petit iPhone, repère d’Avva sans nom caché, bouton « Automatique » et titre « Le narrateur » à leur place.
