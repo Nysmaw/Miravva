@@ -233,7 +233,7 @@ console.log("OK · Portes atteintes au doigt, gestes au hasard sans sortir des r
  const b=city(1,390,844,"sudN");b.panel.coastWalk();frames(1400);assert.equal(b.hits(),1);assert.equal(queue.size,0);
  b.push(0,1,300);
  for(const x of [-1,1]){
-  cityMemory=null;const c=city(1,390,844,"sudN");c.push(0,1,640);c.push(x,0,900);
+  cityMemory=null;const c=city(1,390,844,"sudN");c.push(0,1,640);c.push(x,0,700);
   const [gx,gy]=lands.sudN.gates[x<0?1:2].at,q=c.at();
   assert(Math.hypot(q.x-gx,q.y-gy)<9,"brume "+x+" "+q.x+" "+q.y);assert(c.notes().includes("La brume est trop épaisse pour l’instant."));assert(c.seen())
  }
@@ -249,7 +249,7 @@ console.log("OK · Portes atteintes au doigt, gestes au hasard sans sortir des r
  SV.ex.eau=1;assert(atlas209("eau",1,"").includes("data-land='eau'"));
  portCross=go;SV.st=SV.pr=0;SV.q={};SV.ex.eau=0;cityMemory=null
 }
-console.log("OK · Porte sud ouverte, carrefour jusqu’à la carrière, brume sur les deux routes, retour en ville et premier duel.");
+console.log("OK · Porte sud ouverte, carrefour jusqu’à la carrière, les deux routes fermées par la brume, retour en ville et premier duel.");
 console.log("OK · Marché puis porte de la carrière, une ouverture par passage, reprise sur place et nouvelle partie.");
 `)
 session(noop)(`

@@ -832,9 +832,9 @@ html:not(.dvoff) .atlas209:not(.air) .scene209:after{content:"";position:absolut
 #adv:is(.portN,.sudN) #scroll209 .coastBoy{width:calc(var(--w)*.045);filter:drop-shadow(0 0 1.5px #fff6dccc) drop-shadow(0 2px 1px #461b1566)}
 .cityFront,.cityGates{position:absolute;inset:0;pointer-events:none}
 .cityFront{z-index:2}
-/* La brume cache les routes pas encore ouvertes. Elle s’écarte autour du voyageur. */
-.cityFog{position:absolute;inset:0 auto 0 0;z-index:2;pointer-events:none;background:linear-gradient(90deg,#f6f5efff 25%,#f1f3eee6 55%,#f1f3ee00);--clear:radial-gradient(circle at var(--fx,-999px) var(--fy,0),#0003 40px,#000 125px);mask-image:var(--clear);-webkit-mask-image:var(--clear)}
-.cityFog.right{inset:0 0 0 auto;background:linear-gradient(270deg,#f6f5efff 25%,#f1f3eee6 55%,#f1f3ee00)}
+/* Le brouillard de guerre : le voyageur le lève en marchant. L’étape brille à travers. */
+.cityFog{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none}
+#adv.sudN #scroll209 #goal209{z-index:3}
 .cityGates{width:100%;height:100%}
 .cityGo{position:absolute;left:0;top:0;width:44px;height:44px;margin:-22px;padding:0;z-index:3;border-radius:50%;border:3px solid #fff3a1;background:radial-gradient(#fff8ad,#ffc20c);box-shadow:0 0 0 2px #b15c00,0 2px 8px #3b1c06aa}
 .cityGo:after{content:"";position:absolute;inset:0;margin:auto;width:0;height:0;border:9px solid transparent;border-left:14px solid #6b2d05;border-right:0}
@@ -1570,7 +1570,7 @@ html.duel256 body::before{background:#693b20 var(--avva-paper) center/100% 100% 
   <div id="actions204">
    <button id="play204">Jouer</button>
    <button id="account204">Retrouver ma progression</button>
-   <small id="gameVersion">Alpha 0.7.6 · Build 339</small>
+   <small id="gameVersion">Alpha 0.7.7 · Build 340</small>
   </div>
  </div>
 </dialog>
@@ -3394,10 +3394,12 @@ const lands={
    {base:238,shape:[[255,190],[259,196],[261,204],[268,206],[271,213],[268,218],[273,222],[286,227],[290,236],[288,246],[272,253],[256,256],[240,253],[224,246],[222,236],[226,227],[239,222],[244,218],[241,212],[244,206],[251,203],[252,196]]},
    {base:183,shape:[[108,183],[108,132],[110,128],[108,113],[111,110],[110,100],[113,98],[119,78],[116,70],[121,64],[128,70],[122,78],[129,98],[131,100],[131,110],[134,113],[132,128],[134,131],[133,183]]}
   ]},
- // Carrefour sud, à la même échelle que la ville : le pont en haut, Braiseval à gauche, Rochemine à droite. La brume ferme les deux routes.
- sudN:{wide:835,tall:479,start:[50,17],fog:[24,8],
+ // Carrefour sud, à la même échelle que la ville : le pont en haut, Braiseval à gauche, Rochemine à droite. Le brouillard couvre tout ce qui n'a pas été exploré.
+ // seen : dégagé dès l'arrivée, depuis l'entrée. sight : la carrière se découvre à mesure qu'on s'approche de near.
+ // Avant le premier duel, seule la carrière se visite : les deux routes s'arrêtent dans la brume.
+ sudN:{wide:835,tall:479,start:[50,17],fog:{seen:[417,419],sight:[700,235],near:[676,324],reach:185},
   streets:[
-   {r:8,path:[[62,411],[100,417],[150,414],[200,408],[250,405],[300,409],[350,416],[384,419],[417,419],[450,418],[500,414],[550,408],[600,409],[650,415],[676,418],[720,418],[750,416],[778,412]]},
+   {r:8,path:[[388,419],[402,419],[417,419],[450,418],[500,414],[550,408],[600,409],[650,415],[676,418],[700,418],[716,418]]},
    {r:9,path:[[417,419],[417,395],[417,360],[417,300],[417,240],[417,180],[417,120],[417,60]]},
    // Le pont-levis, praticable sur toute sa largeur.
    {r:30,path:[[417,180],[417,120],[417,90]]},
@@ -3406,8 +3408,8 @@ const lands={
   ],
   gates:[
    {at:[417,60],reach:34,out:[0,-1],open:()=>true,go:()=>portCross(0)},
-   {at:[62,411],out:[-1,0],note:"La brume est trop épaisse pour l’instant."},
-   {at:[778,412],out:[1,0],note:"La brume est trop épaisse pour l’instant."}
+   {at:[388,419],out:[-1,0],note:"La brume est trop épaisse pour l’instant."},
+   {at:[716,418],out:[1,0],note:"La brume est trop épaisse pour l’instant."}
   ],
   fronts:[]},
  eau:{approach:coastPath.concat(coastBridge),top:1296,skip:4,path:portPath,spurs:portSpurs,village:[59,85],prospector:[58,70]},
@@ -4044,10 +4046,41 @@ function mountCity(panel,pin){
   el.style.clipPath="polygon("+shape.map(([x,y])=>x/5.12+"% "+y/5.12+"%").join()+")";
   paper.append(el);return {base,el}
  });
- const fogs=(land.fog||[]).map((part,right)=>{
-  const el=document.createElement("div");el.className="cityFog"+(right?" right":"");el.style.width=part+"%";
-  paper.append(el);return {el,from:right?wide*(1-part/100):0,to:right?wide:wide*part/100}
- });
+ // Un petit dessin agrandi suffit : le brouillard est flou.
+ const fog=land.fog&&document.createElement("canvas"),mist=fog?.getContext("2d"),grain=.25;
+ let lit=null;
+ if(fog){fog.className="cityFog";fog.width=wide*grain;fog.height=tall*grain;paper.append(fog)}
+ if(mist){
+  mist.fillStyle="#eef0ec";mist.fillRect(0,0,fog.width,fog.height);
+  for(let i=0;i<90;i++){
+   const x=i*61.8%fog.width,y=i*37.7%fog.height,r=12+i*7%16,puff=mist.createRadialGradient(x,y,0,x,y,r);
+   puff.addColorStop(0,i%2?"#ffffff88":"#c9d3d455");puff.addColorStop(1,i%2?"#ffffff00":"#c9d3d400");
+   mist.fillStyle=puff;mist.fillRect(x-r,y-r,r*2,r*2)
+  }
+  mist.globalCompositeOperation="destination-out"
+ }
+ function clear({x,y}){
+  if(!mist||lit&&Math.hypot(lit.x-x,lit.y-y)<10)return;
+  lit={x,y};lift(x,y-12,115);
+  const {sight:[sx,sy],near:[nx,ny],reach}=land.fog,close=clip((175-Math.hypot(x-nx,y-ny))/90,0,1);
+  if(close)lift(nx+(sx-nx)*close,ny+(sy-ny)*close,reach*close)
+ }
+ function lift(x,y,r){
+  x*=grain;y*=grain;r*=grain;
+  const hole=mist.createRadialGradient(x,y,0,x,y,r);
+  hole.addColorStop(0,"#000");hole.addColorStop(.5,"#000");hole.addColorStop(.75,"#0005");hole.addColorStop(1,"#0000");
+  mist.fillStyle=hole;mist.fillRect(x-r,y-r,r*2,r*2)
+ }
+ // Le centre se voit dès l'arrivée, et le chemin déjà fait reste dégagé.
+ if(mist){
+  const [x,y]=land.fog.seen;
+  let a=place(land.start.join());clear(a);
+  for(const b of [{x,y},...streetWay(net,{x,y},p)]){
+   const n=Math.ceil(Math.hypot(b.x-a.x,b.y-a.y)/10);
+   for(let i=1;i<=n;i++)clear({x:a.x+(b.x-a.x)*i/n,y:a.y+(b.y-a.y)*i/n});
+   a=b
+  }
+ }
  // Le carrefour s'affiche sans attendre quand la porte s'ouvre.
  if(land===lands.portN&&portStep()>2)new Image().src="art/carrefour-sud.webp";
  // Une étape hors de l'écran est signalée au bord. Toucher la flèche y conduit.
@@ -4080,7 +4113,7 @@ function mountCity(panel,pin){
   const slope=(dir[1]>0?-1:1)*clip(dir[0]/Math.max(.05,Math.abs(dir[1])),-4,4);
   if(animate)settling=animate(distance*stride,rate*stride,dy,slope,dt,dx,still,false);
   for(const {base,el} of fronts)el.hidden=p.y>=base;
-  for(const {el,from,to} of fogs)if(p.x>from-80&&p.x<to+80){el.style.setProperty("--fx",(p.x-from)*unit+"px");el.style.setProperty("--fy",(p.y-9)*unit+"px")}
+  clear(p);
   return look(dt)
  }
  function end(){release();push=null}
