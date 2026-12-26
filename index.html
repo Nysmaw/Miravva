@@ -819,6 +819,8 @@ html:not(.dvoff) .atlas209:not(.air) .scene209:after{content:"";position:absolut
 .town209.portN{background-size:250% auto;background-position:86% 74%}
 .town209.sudN,#adv.eau.sudN .scene209{background:url(art/carrefour-sud.webp) center/100% 100% no-repeat;filter:none}
 .town209.sudN{background-size:250% auto}
+/* Petit écran : l'image laisse la place au texte et au bouton. */
+@media(max-height:620px){.town209:is(.portN,.sudN){height:22dvh}}
 /* La rencontre : l'autre personnage attend devant la fontaine. Le joueur lui donne son nom. */
 .town209.mate340{position:relative;overflow:hidden}
 .town209.book342{height:min(24dvh,190px);background:url(art/parchemin-eau-229.webp) 50% 22%/cover no-repeat}
@@ -1578,7 +1580,7 @@ html.duel256 body::before{background:#693b20 var(--avva-paper) center/100% 100% 
   <div id="actions204">
    <button id="play204">Jouer</button>
    <button id="account204">Retrouver ma progression</button>
-   <small id="gameVersion">Alpha 0.7.10 · Build 343</small>
+   <small id="gameVersion">Alpha 0.7.11 · Build 344</small>
   </div>
  </div>
 </dialog>
@@ -2102,10 +2104,10 @@ const LSP={feu:["bdf","fou","nue"],eau:["mar","sou","plu"],terre:["ebo","car","m
   return c
  }
  if(i===0&&e===SV.ord[0])return {["l:"+e]:5,"n:pro":1,"n:sag":1,"n:cri":2,"n:pel":2};const L="l:"+e,c={"n:pro":2,"n:sag":2,"n:cri":2,"n:pel":2,[L]:7};for(let j=1;j<Math.min(i,9);j++){const n=newC(e,j);c[n]=(c[n]||0)+2;c[L]++}if(i>=9)c[L]+=40-dkN(c);return c},
- // Départ Eau : Pluie s'apprend à la fontaine après le premier duel, au lieu du neuvième.
- rainEarly=e=>e==="eau"&&SV.ord[0]===e&&SV.st>4,
+ // Départ Eau : Pluie s'apprend à l'académie avant le premier duel, au lieu du neuvième.
+ rainEarly=e=>e==="eau"&&SV.ord[0]===e&&SV.st>2,
  prizeC=(e,i)=>{const id=newC(e,i);return id==="s:eau:plu"&&rainEarly(e)?null:id},
- heroDeckAt=(e,i)=>{const c=deckAt(e,i);if(i&&i<9&&rainEarly(e)&&!c["s:eau:plu"]){c["s:eau:plu"]=2;c["l:eau"]++}return c},
+ heroDeckAt=(e,i)=>{const c=deckAt(e,i);if(i<9&&rainEarly(e)&&!c["s:eau:plu"]){c["s:eau:plu"]=2;c["l:eau"]++}return c},
  compF=e=>(SV.ex[e]||0)>=10,dkN=c=>Object.values(c).reduce((a,b)=>a+b,0),
  EHP=[1,1,5,4,6,7,9,10,12,13,15,16,18,19,21,22,24,25,30],oppAt=(e,i,route=e)=>{
   const c=deckAt(e,i),n=newC(e,i);
@@ -3329,28 +3331,29 @@ const portScenes=[
  {at:[86,75.6],view:[84,76],quest:"Va voir le pêcheur au port",who:"Le pêcheur",button:"Promis !",note:"Nouvelle quête sur la carte d’Avva, dans l’onglet Quêtes.",
   words:["« Ohé ! Moi, je reste à quai. »","« J’attends une ancre de Braiseval, et elle n’est jamais venue. Si un jour tu passes par la forge, rapporte-la-moi ! »"]},
  {at:[24.6,43.6],view:[24,38],quest:"Va à l’hôtel de ville",who:"À l’hôtel de ville",button:"J’accepte",
-  words:["« Le chantier de la carrière n’avance plus, et personne ici ne sait pourquoi. »","« Nous te confions une mission : enquêter sur les problèmes à la carrière et faire un rapport. »"]},
+  words:["« La carrière n’avance plus, et personne ne sait pourquoi. »","« Nous te confions une mission : enquêter sur les problèmes à la carrière et faire un rapport. »","« Avant de sortir, passe à l’académie : il te faut maîtriser la Pluie. »"]},
+ {at:[76.6,23.8],view:[77,20],quest:"Va à l’académie",who:"L’académie",button:"Apprendre la Pluie",note:"Pluie rejoint ton deck.",
+  words:["« Tu pars enquêter ? Alors regarde bien. »","L’eau du bassin monte, s’arrête un instant, puis retombe en gouttes fines.","Tu tends la main. Cette fois, la pluie te suit."]},
  {at:[50,82.8],quest:"Sors par la porte sud"},
  {at:[81,67.2],view:[83,54],land:"sudN",quest:"Va à la carrière",who:"La carrière",button:"Prendre le cristal",
   words:[],
   talk:"« Enfin quelqu’un ! Regarde l’entrée : il est là, et il ne bouge pas. Prends ce petit cristal. Il réagit à l’énergie, mais je n’ai jamais su m’en servir. L’énergie, moi, je sais où en trouver. On y va ensemble ? »"},
  {at:[24.6,43.6],view:[24,38],quest:"Fais ton rapport à l’hôtel de ville",who:"À l’hôtel de ville",button:"J’y vais",
-  words:["« Un élémentaire, si près de la ville ? … Et ce n’est pas la seule rumeur. »","« Il faut aller voir aux portes. Passe d’abord à la fontaine : tu ne partiras pas sans connaître la Pluie. »"]},
- {at:[50,51.4],view:[50,41],quest:"Passe à la fontaine",who:"La fontaine",button:"Apprendre la Pluie",note:"Pluie rejoint ton deck.",
-  words:["L’eau monte, s’arrête un instant, puis retombe en gouttes fines. Tu tends la main, et la pluie te suit."]},
+  words:["« Un élémentaire, si près de la ville ? … Et ce n’est pas la seule rumeur. »","« Il faut aller voir aux portes. Mais pas sans aide : quelqu’un t’attend à la fontaine. »"]},
  {at:[50,51.4],view:[50,41],quest:"Quelqu’un t’attend à la fontaine",who:"Une rencontre",button:"On y va !",mate:true,
   words:["« Alors c’est toi, la carrière ? On m’envoie avec toi. »","« Je ne sais pas me battre. Mais je sais regarder. »","« Moi, c’est… »"]}
 ];
+// SV.st : 1 le livre, 2 la mission, 2.5 la Pluie, 3 la porte sud, 4 le rapport, 6 le binôme. Le 5 vient d'anciennes parties.
 // L'étape suit ce que le joueur possède déjà : une partie commencée avant ces scènes reprend au bon endroit.
 function portStep(){
- return !SV.cr?+!!SV.st:!SV.q.eau?2:SV.st<2?3:SV.st<3?4:SV.ex.eau?3+Math.min(5,SV.st):5
+ return !SV.cr?+!!SV.st:!SV.q.eau?2:SV.st<2?3:SV.st<2.5?4:SV.st<3?5:SV.ex.eau?SV.st<4?7:8:6
 }
 // La carte en plein écran à montrer : la ville, puis le carrefour sud jusqu'à la fin du premier duel.
 function cityLand(e,d){
  if(e!=="eau"||SV.ord[0]!=="eau")return "";
  // Après le premier duel, le retour en ville, jusqu'à la rencontre du binôme.
  if(d||!crW(e)&&SV.ex.eau)return d===1&&SV.ex.eau===1&&SV.st>2&&SV.st<6?"portN":"";
- return H.town||crW(e)&&portStep()<5?"portN":"sudN"
+ return H.town||crW(e)&&portStep()<6?"portN":"sudN"
 }
 // Passer la porte sud, dans un sens ou dans l'autre.
 function portCross(out){
@@ -3370,9 +3373,9 @@ function portScene(inside){
 }
 function portNext(){
  const step=portStep(),map=()=>{H.me="eau";H.mi=null;showHome("map")};
- if(step===4)return portCross(1);
+ if(step===5)return portCross(1);
  // Le prospecteur confie le cristal, puis se joint au voyageur.
- if(step===5){
+ if(step===6){
   $("ov").style.display="none";$("ov").className="";
   return rwShow(cardById("n:cri"),()=>{},"Donné par le prospecteur",()=>act("mvil3",{}))
  }
@@ -3380,8 +3383,8 @@ function portNext(){
  if(step===1)SV.cr=1;
  if(step===2)SV.q.eau=1;
  if(step===3)SV.st=2;
- if(step===6)SV.st=4;
- if(step===7)SV.st=5;
+ if(step===4)SV.st=2.5;
+ if(step===7)SV.st=4;
  if(step===8){
   const field=$("mateName"),name=(field?.value||"").trim().slice(0,16);
   if(!name){field?.focus();return}
@@ -3390,7 +3393,7 @@ function portNext(){
  try{gameStore.setItem("elst",SV.st);gameStore.setItem("elcr",SV.cr?"1":"0")}catch(e){}
  saveSV();$("ov").style.display="none";$("ov").className="";
  if(step===0)rwShow(cardById("n:sag"),map,"Trouvé dans un vieux livre");
- else if(step===7){discover("s:eau:plu");saveSn();rwShow(cardById("s:eau:plu"),()=>{map();portScene()},"Appris à la fontaine")}
+ else if(step===4){discover("s:eau:plu");saveSn();rwShow(cardById("s:eau:plu"),map,"Apprise à l’académie")}
  else map()
 }
 // Après la victoire à la carrière, une fois la carte gagnée rangée.
@@ -3399,7 +3402,7 @@ function quarryEnd(){
  if(!H.quarry)return;
  H.quarry=0;
  $("ov").className="intro quest277";
- $("ovb").innerHTML=portView(portScenes[5].view,0,"sudN")+"<h2>La carrière</h2><div id='meet242'></div><div class='lines277'>"+questLines(["Les pioches restent par terre. Le soir, personne n’est revenu."])+"</div><p class='bt'><button class='big' data-a='close'>Continuer</button></p>";
+ $("ovb").innerHTML=portView(portScenes[6].view,0,"sudN")+"<h2>La carrière</h2><div id='meet242'></div><div class='lines277'>"+questLines(["Les pioches restent par terre. Le soir, personne n’est revenu."])+"</div><p class='bt'><button class='big' data-a='close'>Continuer</button></p>";
  $("ovb").scrollTop=0;$("ov").style.display="flex";
  speak242($("meet242"),"« Eh bien ! La voie est libre. Je vais prévenir les autres. »")
 }
@@ -3474,7 +3477,7 @@ const lands={
    {at:[473,122],out:[.6,-.8],arch:[468.5,479.5,118,119,110,103]},
    {at:[424,313],out:[.9,.4],arch:[456.5,475,338,322,317,308]},
    {at:[95,304],out:[-.9,.4],arch:[43.5,62.5,317,313,307,298]},
-   {at:[256,424],out:[0,1],arch:[247.5,261,460,460,450,443],open:()=>[4,5].includes(portStep()),go:()=>portCross(1)}
+   {at:[256,424],out:[0,1],arch:[247.5,261,460,460,450,443],open:()=>[5,6].includes(portStep()),go:()=>portCross(1)}
   ],
   fronts:[
    {base:238,shape:[[255,190],[259,196],[261,204],[268,206],[271,213],[268,218],[273,222],[286,227],[290,236],[288,246],[272,253],[256,256],[240,253],[224,246],[222,236],[226,227],[239,222],[244,218],[241,212],[244,206],[251,203],[252,196]]},
@@ -4210,7 +4213,7 @@ function mountCity(panel,pin){
   }
  }
  // Le carrefour s'affiche sans attendre quand la porte s'ouvre.
- if(land===lands.portN&&portStep()>2)new Image().src="art/carrefour-sud.webp";
+ if(land===lands.portN&&portStep()>3)new Image().src="art/carrefour-sud.webp";
  // Une étape hors de l'écran est signalée au bord. Toucher la flèche y conduit.
  const arrow=document.createElement("button");
  arrow.type="button";arrow.className="cityGo";arrow.hidden=true;arrow.setAttribute("aria-label",tr("Marcher jusqu’à l’étape"));
@@ -4398,7 +4401,7 @@ function atlas209(e,d,dialog){
  const firstRoad=later?approach.steps.map(onApproach).concat(stops[e]):routes209[e];
  const trail=firstRoad.concat([e==="air"?briseVent.mill:e==="eau"?[73,75]:e==="feu"?braise89.forge:rochemine.mine],routes209[e],[cross]);
  const other=brTo(e),more=done&&forkOk(e);
- const city=cityLand(e,d),town=city==="portN"||city&&crW(e),stage=portScenes[H.town?4:portStep()]||portScenes[5];
+ const city=cityLand(e,d),town=city==="portN"||city&&crW(e),stage=portScenes[H.town?5:portStep()]||portScenes[6];
  const village=crW(e)&&!SV.cr,prospector=crW(e)&&!!SV.cr,road=trail,air=e==="air",goal=city?stage.at:e==="feu"&&village?braise89.forge:e==="feu"&&prospector?braise89.prospector:e==="eau"&&village?[59,85]:e==="eau"&&prospector?[58,70]:village?(air?briseVent.mill:rochemine.mine):prospector?(air?briseVent.prospector:rochemine.prospector):upper?road[d]:fork||locked?cross:road[d];
  const pos=([x,y])=>"left:"+x+"%;top:"+y+"%";
  const lesson=villageStep(e,d);
@@ -4442,7 +4445,7 @@ function atlas209(e,d,dialog){
  const arrival=d===0&&!later&&(e!=="terre"||village);
  const fog=city?0:upper&&!done&&d<17?goal[1]-6:arrival?goal[1]-6:d>=8?0:goal[1]-(village?4:5);
  const offset=city?"":first?"margin-top:0":upper?"margin-bottom:0;margin-top:calc(38dvh - var(--w)*"+(fog*.03)+")":arrival?"":"margin-top:calc(38dvh - var(--w)*"+(fog*.03)+")";
- const before=city==="sudN"?(town?null:[81,84]):city?(H.town||portStep()===6?[50.4,75]:portScenes[portStep()-1]?.at):village||upper&&d===9?null:prospector?lands[e].village:d?road[d-1]:later?null:lands[e].prospector;
+ const before=city==="sudN"?(town?null:[81,84]):city?(H.town||portStep()===7?[50.4,75]:portScenes[portStep()-1]?.at):village||upper&&d===9?null:prospector?lands[e].village:d?road[d-1]:later?null:lands[e].prospector;
  const coastTitle=approaching&&e==="eau"?"<span class='coastTitle'>Littoral de Port-Écume<small>Pays de l’Eau</small></span>":"";
  const coastAttr=first?"":" data-land='"+(city||e)+"' data-coast='"+(approaching?d:"port")+"' data-later='"+(later?1:0)+"' data-goal='"+goal+"'"+(before?" data-from='"+before+"'":"");
  const villageName=approaching||city?"":"<div class='place209' style='top:"+(e==="terre"?92:96)+"%'>"+VIL[e]+"</div>";
@@ -7021,7 +7024,7 @@ else if(v=="cfam"){H.fam=a.dataset.k;homeR()}
  else if(v==="portOpen"){if(cityLand("eau",SV.ex.eau))portScene(true)}
  else if(v==="portNext"){if(cityLand("eau",SV.ex.eau))portNext()}
  else if(v=="mvil"){
-  if(SV.ord[0]==="eau"){if(H.town||portStep()===4)portCross(1);else portScene();return}
+  if(SV.ord[0]==="eau"){if(H.town||portStep()===5)portCross(1);else portScene();return}
   const e0=SV.ord[0],q=QUESTS[e0];
   $("ov").className="intro quest277";
   $("ovb").innerHTML=townView(e0)+"<h2>"+q.who+"</h2><div class='lines277'>"+questLines(q.ask.concat(q.crystal))+"</div><p class='note277'><small>Le Cristal d’appel rejoint ton deck.<br>Nouvelle quête sur la carte d’Avva, dans l’onglet Quêtes.</small></p><p class='bt'><button class='big' data-a='mvc'>Prendre le cristal</button></p>";

@@ -195,7 +195,7 @@ function city(cr,w=390,h=844,land="portN"){
  const root={querySelector:q=>q===".avvaDock"?dock:null,append:k=>added.push(k),addEventListener:(k,f)=>root[k]=f};
  const shift=()=>(paper.style.transform.match(/-?[\\d.]+(?=px)/g)||[0,0]).map(Number);
  const paper={style:{transform:""},clientWidth:side,append:noop,getBoundingClientRect:()=>box(shift()[0],shift()[1],side,deep)};
- const hero={isConnected:true,style:{},insertAdjacentHTML:(_,t)=>assert.equal(t.split("#8a5427").length-1,land==="sudN"?0:portStep()<4?6:5),after:noop};
+ const hero={isConnected:true,style:{},insertAdjacentHTML:(_,t)=>assert.equal(t.split("#8a5427").length-1,land==="sudN"?0:portStep()<5?6:5),after:noop};
  let count=0;const pin={dataset:{a:"mvil"},click:()=>count++};
  const panel={isConnected:true,clientWidth:w,clientHeight:h,parentNode:root,dataset:{land:data("land"),goal:data("goal"),from:data("from")},getBoundingClientRect:()=>box(0,0,w,h),querySelector:q=>q===".paper209"?paper:hero,addEventListener:(k,f)=>listeners[k]=f,setPointerCapture:noop};
  mountCity(panel,pin);
@@ -267,8 +267,8 @@ console.log("OK · Portes atteintes au doigt, gestes au hasard sans sortir des r
 // Le carrefour sud : la porte ouverte, la carrière, les deux routes dans la brume et le retour en ville.
 {
  const opened=[],go=portCross;portCross=out=>{opened.push(out);go(out)};
- SV.q={eau:1};SV.st=2;cityMemory=null;H.town=0;
- const a=city(1);a.panel.coastWalk();frames(1100);assert.equal(a.hits(),1);act("mvil",{});assert.deepEqual(opened,[1]);assert.equal(portStep(),5);
+ SV.q={eau:1};SV.st=2.5;cityMemory=null;H.town=0;
+ const a=city(1);a.panel.coastWalk();frames(1100);assert.equal(a.hits(),1);act("mvil",{});assert.deepEqual(opened,[1]);assert.equal(portStep(),6);
  const b=city(1,390,844,"sudN");b.panel.coastWalk();frames(1400);assert.equal(b.hits(),1);assert.equal(queue.size,0);
  b.push(0,1,300);
  for(const x of [-1,1]){
@@ -295,30 +295,30 @@ session(noop)(`
 // Les scènes de Port-Écume se suivent, et une ancienne partie reprend au bon endroit.
 const won=[];rwShow=(c,done,sub,after)=>{won.push(c.name);done();after?.()};speak242=noop;
 SV.ord=["eau"];SV.ex={feu:0,eau:0,terre:0,air:0};SV.st=SV.cr=SV.pr=0;SV.q={};
-for(let i=0;i<6;i++){
- const land=cityLand("eau",0),{wide=512,tall}=lands[land];assert.equal(land,i<5?"portN":"sudN");
+for(let i=0;i<7;i++){
+ const land=cityLand("eau",0),{wide=512,tall}=lands[land];assert.equal(land,i<6?"portN":"sudN");
  assert.equal(portStep(),i);assert(atlas209("eau",0,"").includes(portScenes[i].quest));
  assert(streetSnap(streetNet(lands[land]),portScenes[i].at[0]*wide/100,portScenes[i].at[1]*tall/100).gap<20,"étape "+i);
- if(i<5)assert.equal(atlas209("eau",0,"").includes("class='avvaGPS'"),i>0);
- if(i!==4)portScene();
+ if(i<6)assert.equal(atlas209("eau",0,"").includes("class='avvaGPS'"),i>0);
+ if(i!==5)portScene();
  if(!i){assert($("ovb").innerHTML.includes("data-a='portOpen'"));portScene(true);assert($("ovb").innerHTML.includes("Prendre les deux")&&$("ovb").innerHTML.includes("data-a='portNext'"))}
  portNext()
 }
-assert(!crW("eau")&&SV.cr&&SV.pr&&SV.st===3&&SV.q.eau===1);assert.equal(won.join(),"Parchemin,Cristal d’appel,Prospecteur");
-// Après la victoire : l'hôtel de ville, Pluie, puis le prénom du binôme.
+assert(!crW("eau")&&SV.cr&&SV.pr&&SV.st===3&&SV.q.eau===1);assert.equal(won.join(),"Parchemin,Pluie,Cristal d’appel,Prospecteur");
+// Après la victoire : le rapport à l'hôtel de ville, puis le prénom du binôme.
 SV.ex.eau=1;const deck=JSON.stringify(deckAt("eau",1)),size=dkN(advDeck("eau"));
-for(let i=6;i<9;i++){
+for(let i=7;i<9;i++){
  const m=atlas209("eau",1,"");assert.equal(portStep(),i);assert(m.includes("data-land='portN'")&&m.includes(portScenes[i].quest)&&!m.includes("won209"));
  assert(streetSnap(streetNet(lands.portN),portScenes[i].at[0]*5.12,portScenes[i].at[1]*5.12).gap<20,"étape "+i);
- if(i===8){$("mateName").focus=noop;$("mateName").value="  ";portNext();assert.equal(SV.st,5);$("mateName").value=" Un prénom beaucoup trop long ";}
+ if(i===8){$("mateName").focus=noop;$("mateName").value="  ";portNext();assert.equal(SV.st,4);$("mateName").value=" Un prénom beaucoup trop long ";}
  portScene();portNext()
 }
 assert.equal(SV.mate,"Un prénom beauco");assert.equal(localRead("mate"),SV.mate);assert.equal(SV.st,6);assert.equal(cityLand("eau",1),"");
-assert.equal(advDeck("eau")["s:eau:plu"],2);assert.equal(dkN(advDeck("eau")),size+3);assert.equal(JSON.stringify(deckAt("eau",1)),deck);
+assert.equal(advDeck("eau")["s:eau:plu"],2);assert.equal(dkN(advDeck("eau")),size);assert.equal(JSON.stringify(deckAt("eau",1)),deck);
 assert.equal(prizeC("eau",8),null);assert.equal(newC("eau",8),"s:eau:plu");for(let i=1;i<20;i++)assert.equal(heroDeckAt("eau",i)["s:eau:plu"],2);assert.equal(dkN(heroDeckAt("eau",9)),40);
-SV.st=3;assert.equal(prizeC("eau",8),"s:eau:plu");assert(!heroDeckAt("eau",1)["s:eau:plu"]);SV.ex.eau=2;assert.equal(cityLand("eau",2),"");SV.ex.eau=0;
+SV.st=2;assert.equal(prizeC("eau",8),"s:eau:plu");assert(!heroDeckAt("eau",1)["s:eau:plu"]);SV.st=5;assert.equal(portStep(),8);SV.st=3;SV.ex.eau=2;assert.equal(cityLand("eau",2),"");SV.ex.eau=0;
 SV.st=0;SV.pr=0;assert.equal(portStep(),3);
 SV.q={};assert.equal(portStep(),2);
 wipeSV();assert.equal(SV.st,0);assert.equal(SV.mate,"");assert.equal(localRead("mate"),null);
-console.log("OK · Bibliothèque, marché, port, hôtel de ville et porte sud dans l'ordre, retour en ville, Pluie, prénom du binôme et reprise d'une ancienne partie.");
+console.log("OK · Bibliothèque, marché, port, hôtel de ville, Pluie à l'académie et porte sud dans l'ordre, rapport, prénom du binôme et reprise d'une ancienne partie.");
 `)
