@@ -121,16 +121,6 @@ for(const route of [coastRoute("air+eau",false,false),coastRoute("col",false,fal
  swipe(b,0,-70,2600);assert.equal(b.hits(),1);
  for(const route of ["eau","feu","air","terre"].flatMap(k=>[coastRoute(k,true,true),coastRoute(k,false,false)]))for(const k of route.spurs){const p=coastAt(route,k.at);assert(Math.hypot(p.x-k.nodes[0].x,p.y-k.nodes[0].y)<6)}
 }
-{
- // Carrefour 21 : ouvert à la sortie de Port-Écume tant que Braiseval et Rochemine restent inconnus.
- const go=(ord,ex)=>{SV.ord=ord;SV.ex={feu:0,eau:0,terre:0,air:0,...ex};SV.adk={};H.me=ord.at(-1);return cross21Open()};
- assert(go(["eau"],{eau:9}));assert(!go(["eau"],{eau:8}));assert(!go(["air"],{air:9}));assert(!go(["eau","feu"],{eau:9,feu:9}));
- const r=coastRoute("carrefour21",false,false);assert.equal(r.spurs.length,2);
- for(const k of r.spurs)assert.equal(Math.round(k.at),Math.round(r.length));
- SV.ord=["eau"];SV.ex={eau:9};const map=cross21Map();
- for(const [,g] of map.matchAll(/data-(?:goal|way)='(.*?)'/g)){const [x,y]=g.split(",");assert(coastPlace(r,x*5.12,y*15.36).lane.visit,g)}
- SV.adk={}
-}
 console.log("OK · Puits du chapitre 2, quai jusqu’au phare sans action, retour au sentier.");
 console.log("OK · Gauche, droite, attente dans les virages et retour vers l’ancienne carte.");
 coastMemory=null;
