@@ -3168,9 +3168,9 @@ function questLines(lines){
  return lines.map(t=>"<p"+(t[0]==="«"?"":" class='stage277'")+">"+t.replace(/{(.*?)\|(.*?)}/g,SV.avatar==="f"?"$2":"$1").replace(/« | (?=[»?!])/g,x=>x.replace(" ","\u00a0")).replace(/-(?=(le|la|moi|nous|en)\b)/g,"\u2011")+"</p>").join("")
 }
 // Un quartier de Port-Écume, centré sur un point de la carte. Le cadre montre 40 % de la largeur.
-function portView([x,y]){
+function portView([x,y],low){
  const at=(v,part)=>Math.max(0,Math.min(100,(v/100*2.5-part/2)/(2.5-part)*100)).toFixed(1)+"%";
- return "<div class='town209 portN' style='background-position:"+at(x,1)+" "+at(y,.74)+"'></div>"
+ return "<div class='town209 portN' style='background-position:"+at(x,1)+" "+at(y,low?.4:.74)+(low?";height:min(19dvh,125px)":"")+"'></div>"
 }
 function townView(e){
  if(e==="eau"&&SV.ord[0]==="eau")return "<div class='town209 portN'></div>";
@@ -3301,9 +3301,9 @@ const portScenes=[
   words:["« Ohé ! Moi, je reste à quai. »","« J’attends une ancre de Braiseval, et elle n’est jamais venue. Si un jour tu passes par la forge, rapporte-la-moi ! »"]},
  {at:[24.6,44.3],view:[24,38],quest:"Va à l’hôtel de ville",who:"À l’hôtel de ville",button:"J’y vais",
   words:["« Le chantier de la carrière n’avance plus. Les ouvriers parlent de bruits, la nuit. Des rumeurs, sûrement. »","« Tu es d’ici, ils t’écouteront. Va voir, et remets-les au travail. »"]},
- {at:[50,82.8],view:[50,86],quest:"Sors par la porte sud",who:"La carrière",button:"En route !",note:"Le Prospecteur rejoint ton deck.",
-  words:["Derrière la porte sud, un sentier mène à la carrière. Un prospecteur attend, seul, devant l’entrée."],
-  talk:"« Enfin quelqu’un ! Les autres sont partis ce matin. Des rumeurs ? Regarde l’entrée. Il est là, et il ne bouge pas. Ton cristal a besoin d’énergie, et moi, je sais où en trouver. On y va ensemble ? »"}
+ {at:[50,82.8],view:[50,86],quest:"Sors par la porte sud",who:"La carrière",button:"En route !",
+  words:["Derrière la porte sud, un prospecteur attend devant la carrière."],
+  talk:"« Enfin quelqu’un ! Les autres sont partis ce matin. Des rumeurs ? Regarde l’entrée. Il est là, et il ne bouge pas. Ton cristal a besoin d’énergie, et moi, je sais où en trouver. On y va ensemble ? »"}
 ];
 // L'étape suit ce que le joueur possède déjà : une partie commencée avant ces scènes reprend au bon endroit.
 function portStep(){
@@ -3312,7 +3312,7 @@ function portStep(){
 function portScene(){
  const s=portScenes[portStep()];
  $("ov").className="intro quest277";
- $("ovb").innerHTML=portView(s.view)+"<h2>"+s.who+"</h2><div class='lines277'>"+questLines(s.words)+"</div>"+(s.talk?"<div id='meet242'></div>":"")+
+ $("ovb").innerHTML=portView(s.view,s.talk)+"<h2>"+s.who+"</h2><div class='lines277'>"+questLines(s.words)+"</div>"+(s.talk?"<div id='meet242'></div>":"")+
   (s.note?"<p class='note277'><small>"+s.note+"</small></p>":"")+"<p class='bt'><button class='big' data-a='portNext'>"+s.button+"</button></p>";
  $("ovb").scrollTop=0;$("ov").style.display="flex";
  if(s.talk)speak242($("meet242"),s.talk)
