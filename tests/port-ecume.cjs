@@ -224,3 +224,18 @@ console.log("OK · Portes atteintes au doigt, gestes au hasard sans sortir des r
 }
 console.log("OK · Marché puis porte de la carrière, une ouverture par passage, reprise sur place et nouvelle partie.");
 `)
+session(noop)(`
+// Les scènes de Port-Écume se suivent, et une ancienne partie reprend au bon endroit.
+rwShow=(c,done)=>done();speak242=noop;
+SV.ord=["eau"];SV.ex={feu:0,eau:0,terre:0,air:0};SV.st=SV.cr=SV.pr=0;SV.q={};
+for(let i=0;i<5;i++){
+ assert.equal(portStep(),i);assert(atlas209("eau",0,"").includes(portScenes[i].quest));
+ assert(streetSnap(streetNet(lands.portN),portScenes[i].at[0]*5.12,portScenes[i].at[1]*5.12).gap<20,"étape "+i);
+ portScene();portNext()
+}
+assert(!crW("eau")&&SV.cr&&SV.pr&&SV.st===2&&SV.q.eau===1);
+SV.st=0;SV.pr=0;assert.equal(portStep(),3);
+SV.q={};assert.equal(portStep(),2);
+wipeSV();assert.equal(SV.st,0);
+console.log("OK · Académie, marché, port, hôtel de ville et porte sud dans l'ordre, reprise d'une ancienne partie.");
+`)
