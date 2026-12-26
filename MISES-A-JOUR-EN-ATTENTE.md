@@ -1,7 +1,14 @@
 # Miravva — Mises à jour en attente
 
+- [ ] Départ Eau — à faire : retour à l’hôtel de ville, Pluie à la fontaine, arrivée du binôme et rumeurs aux portes. Le premier duel passera sur le carrefour sud quand son image sera prête.
 - [ ] Port-Écume — phare du port : rapporter l’ancre débloque une barque vers le phare du littoral, à décider avec Pierre.
 - [ ] Quêtes — récompense au retour de la denrée, à décider avec Pierre.
+
+## Alpha 0.7.4 · Build 337
+
+- [x] Port-Écume, départ Eau — ville en plein écran. Le voyageur marche dans toutes les directions, la vue le suit, avec les six portes fermées.
+- [x] Départ Eau — nouvelles scènes avant le premier duel : académie (Parchemin), marché (Cristal), port (quête de l’ancre), hôtel de ville (mission), porte sud (carrière et Prospecteur), puis une scène après la victoire.
+- [x] Début de partie — « Voici Avva », plus de Titan ancien, « carte d’Avva » pour la carte du monde, question sur l’aide posée avant les premiers conseils.
 
 ## Alpha 0.7.3 · Build 336
 

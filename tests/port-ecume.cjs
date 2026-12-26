@@ -73,7 +73,7 @@ for(const el of ["eau","feu","air","terre"])for(const order of [[el,el==="feu"?"
   assert(there()<4,order+" "+el+" "+d+" arrivée");assert.equal(queue.size,0);last=d===8?0:a.end;well=!!a.goal.lane.visit
  }
 }
-for(const el of ["eau","feu","air","terre"])for(const cr of [0,1]){coastMemory=null;const a=rig(0,390,844,[el],{cr,pr:0},el);swipe(a,0,-70,1400);assert.equal(a.hits(),1);const p=coastAt(a.goal.lane,a.end);assert(Math.hypot(a.at()[0]-p.x,a.at()[1]-p.y)<4,el+" "+cr)}
+for(const el of ["feu","air","terre"])for(const cr of [0,1]){coastMemory=null;const a=rig(0,390,844,[el],{cr,pr:0},el);swipe(a,0,-70,1400);assert.equal(a.hits(),1);const p=coastAt(a.goal.lane,a.end);assert(Math.hypot(a.at()[0]-p.x,a.at()[1]-p.y)<4,el+" "+cr)}
 // Clairgivre : le village, puis les neuf duels. Arriver ouvre la fiche, sans lancer le duel.
 {
  let last=0;
@@ -156,4 +156,86 @@ document.createElement=()=>({dataset:{},style:{},setAttribute:noop,getContext:()
 for(const avatar of ["m","f"]){SV.avatar=avatar;assert.equal(typeof coastAnimator({style:{}}),"function")}
 assert.equal(sheets.join(),"art/foulee.webp,art/foulee-fille.webp");
 console.log("OK · Appuis continus vérifiés",contacts,"positions. Demi-tour, arrêt et les deux voyageurs.")
+`)
+session(noop)(`
+// Port-Écume en plein écran, au départ de l'Eau.
+let queue=new Map(),seq=0,now=1,keys={};window.addEventListener=(k,f)=>keys[k]=f;
+requestAnimationFrame=f=>{queue.set(++seq,f);return seq};cancelAnimationFrame=id=>queue.delete(id);
+MutationObserver=class{observe(){}disconnect(){}};
+const box=(l,t,w,h)=>({left:l,top:t,width:w,height:h,right:l+w,bottom:t+h});
+const node=()=>({dataset:{},style:{},hidden:false,getContext:()=>null,setAttribute:noop,append:noop,remove:noop,addEventListener(k,f){this[k]=f}});
+document.createElement=node;document.hidden=false;
+function frames(n){for(let i=0;i<n;i++){now+=16;const tasks=[...queue.values()];queue.clear();tasks.forEach(f=>f(now))}}
+const net=streetNet(lands.portN),inside=q=>streetSnap(net,q.x,q.y).gap<1e-6;
+function city(cr,w=390,h=844){
+ SV.ord=["eau"];SV.ex={feu:0,eau:0,terre:0,air:0};SV.cr=cr;SV.pr=0;
+ const out=atlas209("eau",0,""),data=k=>out.match(new RegExp("data-"+k+"='(.*?)'"))?.[1],side=Math.max(h*1.07,Math.min(w*2.2,1100));
+ assert.equal(data("land"),"portN");
+ const listeners={},added=[],dock={getBoundingClientRect:()=>box(9,h-92,w-18,72)};
+ const root={querySelector:q=>q===".avvaDock"?dock:null,append:k=>added.push(k)};
+ const shift=()=>(paper.style.transform.match(/-?[\\d.]+(?=px)/g)||[0,0]).map(Number);
+ const paper={style:{transform:""},clientWidth:side,append:noop,getBoundingClientRect:()=>box(shift()[0],shift()[1],side,side)};
+ const hero={isConnected:true,style:{},insertAdjacentHTML:(_,t)=>assert.equal(t.split("#8a5427").length-1,6),after:noop};
+ let count=0;const pin={dataset:{a:"mvil"},click:()=>count++};
+ const panel={isConnected:true,clientWidth:w,clientHeight:h,parentNode:root,dataset:{land:data("land"),goal:data("goal"),from:data("from")},getBoundingClientRect:()=>box(0,0,w,h),querySelector:q=>q===".paper209"?paper:hero,addEventListener:(k,f)=>listeners[k]=f,setPointerCapture:noop};
+ mountCity(panel,pin);
+ const at=()=>({x:parseFloat(hero.style.left)*5.12,y:parseFloat(hero.style.top)*5.12});
+ const event=(type,x,y)=>listeners[type]({clientX:x,clientY:y,isPrimary:true,button:0,pointerId:1,target:{closest:()=>null}});
+ const push=(x,y,n)=>{event("pointerdown",195,400);event("pointermove",195+x*50,400+y*50);frames(n);event("pointerup",195+x*50,400+y*50);frames(40)};
+ const seen=()=>{const [x,y]=shift(),q=at(),u=side/512;return q.x*u+x>=0&&q.x*u+x<=w&&q.y*u+y>40&&q.y*u+y<=h-92&&x<=.01&&y<=.01&&x>=w-side-.01};
+ return {at,event,push,panel,seen,notes:()=>added.map(k=>k.textContent).filter(Boolean),hits:()=>count}
+}
+{
+ const known=new Set([net.nodes[0]]),todo=[net.nodes[0]];
+ while(todo.length)for(const [k] of todo.pop().links)if(!known.has(k)){known.add(k);todo.push(k)}
+ assert.equal(known.size,net.nodes.length);
+ // Aucun trajet automatique ne coupe hors des rues.
+ for(const [x,y] of lands.portN.gates.map(k=>k.at).concat([[392,122],[126,227],[440,387],[150,374]])){
+  let a={x:256,y:263};
+  for(const b of streetWay(net,a,{x,y})){
+   const n=Math.ceil(Math.hypot(b.x-a.x,b.y-a.y));
+   for(let i=0;i<=n;i++)assert(streetSnap(net,a.x+(b.x-a.x)*i/(n||1),a.y+(b.y-a.y)*i/(n||1)).gap<3,x+" "+y);
+   a=b
+  }
+  assert(Math.hypot(a.x-x,a.y-y)<1)
+ }
+}
+console.log("OK · Rues de Port-Écume reliées, six portes, académie, hôtel de ville, marché et chantier.");
+// Chaque porte s'atteint au doigt depuis la place, et reste fermée.
+for(const [k,x,y,n] of [[0,0,-1,330],[1,-.8,-.6,300],[2,.8,-.6,420],[3,.85,.53,240],[4,-.85,.53,240],[5,0,1,240]]){
+ cityMemory=null;const a=city(0);a.push(x,y,n);
+ const [gx,gy]=lands.portN.gates[k].at,q=a.at();
+ assert(Math.hypot(q.x-gx,q.y-gy)<9,"porte "+k+" "+q.x+" "+q.y);assert(a.notes().includes("La porte est fermée pour l’instant."));assert(a.seen());assert.equal(queue.size,0)
+}
+// Des gestes au hasard : le voyageur reste dans les rues et à l'écran, sur trois tailles.
+let random=7;const dice=()=>(random=random*16807%2147483647)/2147483647;
+for(const [w,h] of [[320,568],[390,844],[820,1180]]){
+ cityMemory=null;const a=city(0,w,h);
+ for(let i=0;i<120;i++){const t=dice()*Math.PI*2;a.push(Math.cos(t),Math.sin(t),30+dice()*60);assert(inside(a.at()));assert(a.seen(),w+" "+JSON.stringify(a.at()))}
+}
+console.log("OK · Portes atteintes au doigt, gestes au hasard sans sortir des rues ni de l’écran.");
+{
+ cityMemory=null;const a=city(0);a.panel.coastWalk();frames(400);assert.equal(a.hits(),1);assert.equal(queue.size,0);
+ // Rester sur place ne rouvre pas la fiche. S'éloigner puis revenir la rouvre.
+ a.push(1,0,3);assert.equal(a.hits(),1);a.push(-1,0,120);a.panel.coastWalk();frames(300);assert.equal(a.hits(),2);
+ const left=a.at(),b=city(1);assert(Math.hypot(b.at().x-left.x,b.at().y-left.y)<.01);
+ b.panel.coastWalk();frames(20);keys.blur();assert.equal(queue.size,0);b.panel.coastWalk();frames(600);assert.equal(b.hits(),1);
+ const c=city(0);assert(Math.hypot(c.at().x-256,c.at().y-263)<1)
+}
+console.log("OK · Marché puis porte de la carrière, une ouverture par passage, reprise sur place et nouvelle partie.");
+`)
+session(noop)(`
+// Les scènes de Port-Écume se suivent, et une ancienne partie reprend au bon endroit.
+rwShow=(c,done)=>done();speak242=noop;
+SV.ord=["eau"];SV.ex={feu:0,eau:0,terre:0,air:0};SV.st=SV.cr=SV.pr=0;SV.q={};
+for(let i=0;i<5;i++){
+ assert.equal(portStep(),i);assert(atlas209("eau",0,"").includes(portScenes[i].quest));
+ assert(streetSnap(streetNet(lands.portN),portScenes[i].at[0]*5.12,portScenes[i].at[1]*5.12).gap<20,"étape "+i);
+ portScene();portNext()
+}
+assert(!crW("eau")&&SV.cr&&SV.pr&&SV.st===2&&SV.q.eau===1);
+SV.st=0;SV.pr=0;assert.equal(portStep(),3);
+SV.q={};assert.equal(portStep(),2);
+wipeSV();assert.equal(SV.st,0);
+console.log("OK · Académie, marché, port, hôtel de ville et porte sud dans l'ordre, reprise d'une ancienne partie.");
 `)
