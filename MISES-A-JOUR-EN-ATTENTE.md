@@ -3,7 +3,7 @@
 - [x] Port-Écume et carrefour sud — voyageur un peu plus petit (environ 15 %).
 - [x] Départ Eau — le Parchemin se trouve dans un vieux livre, à la bibliothèque.
 - [x] Carte gagnée — toucher à côté de la carte l’envoie aussi dans les decks.
-- [x] Port-Écume, départ Eau — ruelles et petits ponts praticables entre les maisons.
+- [x] Port-Écume, départ Eau — ruelles, petits ponts et quais praticables dans toute la ville. La vue monte un peu plus en haut de la carte.
 - [ ] Port-Écume — passage vers le marché à redessiner sur l’image (retouche de Pierre attendue).
 - [ ] Départ Eau — à faire : les rumeurs aux portes, et le binôme qui marche avec le voyageur.
 - [ ] Port-Écume — phare du port : rapporter l’ancre débloque une barque vers le phare du littoral, à décider avec Pierre.
