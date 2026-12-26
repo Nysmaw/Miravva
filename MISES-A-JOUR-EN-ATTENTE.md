@@ -1,5 +1,6 @@
 # Miravva — Mises à jour en attente
 
+- [ ] Port-Écume, départ Eau — voyageur presque moitié plus petit, à l’échelle des portes. Même taille quand les animations sont réduites.
 - [ ] Départ Eau — à faire : retour à l’hôtel de ville, Pluie à la fontaine, arrivée du binôme et rumeurs aux portes. Le premier duel passera sur le carrefour sud quand son image sera prête.
 - [ ] Port-Écume — phare du port : rapporter l’ancre débloque une barque vers le phare du littoral, à décider avec Pierre.
 - [ ] Quêtes — récompense au retour de la denrée, à décider avec Pierre.
