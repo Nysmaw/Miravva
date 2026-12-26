@@ -3,6 +3,11 @@
 - [ ] Port-Écume — phare du port : rapporter l’ancre débloque une barque vers le phare du littoral, à décider avec Pierre.
 - [ ] Quêtes — récompense au retour de la denrée, à décider avec Pierre.
 
+## Alpha 0.7.2 · Build 335
+
+- [x] Port-Écume, départ Eau — nouvelle carte de la ville, avec ses six portes, avant le premier duel. L’ancienne carte reste pour la suite et pour l’Eau choisie plus tard.
+- [x] Port-Écume, départ Eau — carte de la ville allégée de 12,6 Mo à 1,2 Mo et centrée à l’écran.
+
 ## Alpha 0.7.1 · Build 334
 
 - [x] Chantesève — carte du Bois (Eau + Terre), sentier du portail à la source de l’arbre ancestral, village, neuf duels et vignette sur la carte d’Avva.
