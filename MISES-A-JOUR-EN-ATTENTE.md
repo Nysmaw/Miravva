@@ -1,5 +1,6 @@
 # Miravva — Mises à jour en attente
 
+- [ ] Port-Écume, départ Eau — ville en plein écran. Le voyageur marche dans toutes les directions, la vue le suit, avec les six portes fermées. Le pêcheur est au marché, le prospecteur à la porte sud-est.
 - [ ] Port-Écume — phare du port : rapporter l’ancre débloque une barque vers le phare du littoral, à décider avec Pierre.
 - [ ] Quêtes — récompense au retour de la denrée, à décider avec Pierre.
 

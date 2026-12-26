@@ -815,8 +815,19 @@ html:not(.dvoff) .atlas209:not(.air) .scene209:after{content:"";position:absolut
 .air .won209{width:clamp(28px,9%,42px);height:auto;aspect-ratio:1;font-size:17px}
 .atlas209:not(.air):not(.eau):not(.feu) .scene209:before{content:"";position:absolute;inset:0 0 auto;height:20.96354%;background:url(art/carrefours.webp) var(--fork-x,0%) top/300% 100% no-repeat;--blend:linear-gradient(#000 78%,transparent);mask-image:var(--blend);-webkit-mask-image:var(--blend);pointer-events:none}
 .eau .scene209,.town209.port46{background:url(art/port-ecume-v47.webp) center/100% 100% no-repeat}
-.town209.portN,#adv.eau.portN .scene209{background:url(art/port-ecume-depart-n.webp) center/cover no-repeat;filter:none}
-#adv.eau.portN .paper209{height:var(--w);bottom:max(86px, (100% - var(--w)) / 2)}
+.town209.portN,#adv.eau.portN .scene209,.portN .cityFront{background:url(art/port-ecume-depart-n.webp) center/cover no-repeat;filter:none}
+.town209.portN{background-size:250% auto;background-position:86% 74%}
+/* Une ville en plein écran : plus grande que l’écran, elle glisse sous le voyageur dans les deux sens. */
+#adv.portN .paper209{--w:max(107dvh,min(220vw,1100px));position:absolute;inset:0 auto auto 0;width:var(--w);height:var(--w);margin:0}
+#adv.portN .paper209:after{height:40dvh;background:linear-gradient(#0f8494,#0a5563)}
+#adv.portN :is(.breeze209,.mist209,.scene209:after){display:none}
+#adv.portN #scroll209 #goal209{width:50px;font-size:28px}
+#adv.portN #scroll209 .coastBoy{width:8%;filter:drop-shadow(0 0 1.5px #fff6dccc) drop-shadow(0 2px 1px #461b1566)}
+.cityFront,.cityGates{position:absolute;inset:0;pointer-events:none}
+.cityFront{z-index:2}
+.cityGates{width:100%;height:100%}
+.cityGo{position:absolute;left:0;top:0;width:44px;height:44px;margin:-22px;padding:0;z-index:3;border-radius:50%;border:3px solid #fff3a1;background:radial-gradient(#fff8ad,#ffc20c);box-shadow:0 0 0 2px #b15c00,0 2px 8px #3b1c06aa}
+.cityGo:after{content:"";position:absolute;inset:0;margin:auto;width:0;height:0;border:9px solid transparent;border-left:14px solid #6b2d05;border-right:0}
 .town209.port46{background-size:100% auto;background-position:center 87%}
 .eau .hero209{width:9%}
 .nav209 .coastTitle{position:absolute;top:calc(100% + 8px);left:50%;transform:translateX(-50%);white-space:nowrap;text-align:center;pointer-events:none;color:#40230e;font:bold 17px/1.2 Georgia,serif;text-shadow:0 0 4px #fff3ce,0 0 6px #fff3ce}
@@ -3272,9 +3283,36 @@ const passPath=[[215,1020],[205,1004],[185,984],[155,967],[120,954],[85,929],[56
 // Un pays (ou une région de fusion, sans approche) : son approche et la hauteur où elle commence, son sentier, ses chemins de traverse, son village et le prospecteur.
 // skip : premiers points de la carte recouverts par l'approche. seam : fondu entre deux dessins dont les chemins ne se touchent pas.
 const lands={
- // Départ Eau, carte carrée de Port-Écume, de la porte sud au port puis à la place.
- portN:{top:512,tall:512,whole:true,spurs:[],village:[49,65],prospector:[41,46],
-  path:[[50,98],[50,88],[50,72],[49,63],[51,57],[51,53],[46,52],[43,50],[41,46]].map(p=>p.map(v=>v*5.12))},
+ // Départ Eau : Port-Écume en plein écran, dans un repère de 512 × 512. Étapes et départ en % de l'image.
+ // streets : l'axe de chaque rue et sa demi-largeur praticable. gates : où le voyageur s'arrête, puis l'arche à fermer.
+ // fronts : décors qui le cachent quand il passe derrière eux, c'est-à-dire au-dessus de base.
+ portN:{tall:512,start:[50,51.4],village:[68.4,68],prospector:[83.4,59.4],
+  streets:[
+   {r:8,path:[[299,234],[293,249],[276,259],[256,263],[236,259],[219,249],[213,234],[219,219],[236,209],[256,205],[276,209],[293,219],[299,234]]},
+   {r:6.5,path:[[256,205],[257,190],[256,180],[252,170],[247,158],[243,146],[243,135],[247,124],[253,113],[259,102],[261,91],[259,80],[256,70]]},
+   {r:6,path:[[219,219],[203,212],[188,205],[176,198],[165,190],[156,180],[147,169],[138,158],[126,149],[112,142],[98,134],[85,126],[73,117],[64,111]]},
+   {r:6,path:[[293,219],[312,218],[330,210],[348,201],[362,189],[374,176],[387,166],[401,158],[417,153],[435,148],[452,141],[465,132],[473,122]]},
+   {r:6,path:[[293,249],[306,261],[322,272],[342,281],[364,287],[386,293],[404,301],[424,313]]},
+   {r:6,path:[[219,249],[208,261],[191,270],[171,276],[150,282],[130,288],[112,295],[95,304]]},
+   {r:6.5,path:[[256,263],[257,276],[258,288],[255,301],[249,315],[246,330],[250,346],[256,360],[258,378],[257,400],[256,424]]},
+   // L'académie, l'hôtel de ville, le quai du marché et le chantier naval.
+   {r:4.5,path:[[399,158],[393,146],[392,122]]},
+   {r:3.5,path:[[205,220],[196,218],[187,214],[176,210],[165,210],[155,214],[142,220],[126,227]]},
+   {r:4,path:[[253,352],[266,353],[279,351],[292,350],[306,353],[324,357],[345,363],[366,369],[388,375],[410,380],[432,385],[440,387]]},
+   {r:3,path:[[249,349],[238,348],[224,344],[212,339],[200,333],[189,326],[177,317],[164,311],[152,314],[144,323],[140,336],[149,347],[160,356],[164,370],[150,374]]}
+  ],
+  gates:[
+   {at:[256,70],out:[0,-1],arch:[249,262,62,62,55,48]},
+   {at:[64,111],out:[-.8,-.6],arch:[55.5,66.5,112,107,101,94]},
+   {at:[473,122],out:[.6,-.8],arch:[468.5,479.5,118,119,110,103]},
+   {at:[424,313],out:[.9,.4],arch:[456.5,475,338,322,317,308]},
+   {at:[95,304],out:[-.9,.4],arch:[43.5,62.5,317,313,307,298]},
+   {at:[256,424],out:[0,1],arch:[247.5,261,460,460,450,443]}
+  ],
+  fronts:[
+   {base:238,shape:[[255,190],[259,196],[261,204],[268,206],[271,213],[268,218],[273,222],[286,227],[290,236],[288,246],[272,253],[256,256],[240,253],[224,246],[222,236],[226,227],[239,222],[244,218],[241,212],[244,206],[251,203],[252,196]]},
+   {base:183,shape:[[108,183],[108,132],[110,128],[108,113],[111,110],[110,100],[113,98],[119,78],[116,70],[121,64],[128,70],[122,78],[129,98],[131,100],[131,110],[134,113],[132,128],[134,131],[133,183]]}
+  ]},
  eau:{approach:coastPath.concat(coastBridge),top:1296,skip:4,path:portPath,spurs:portSpurs,village:[59,85],prospector:[58,70]},
  feu:{approach:plainPath,top:portTop,seam:.15,path:braisePath,spurs:[],village:braise89.forge,prospector:braise89.prospector},
  air:{approach:windClimb,top:portTop,seam:.12,path:windPath,village:briseVent.mill,prospector:briseVent.prospector,
@@ -3673,7 +3711,7 @@ function mountCoast(panel,pin){
  const opens=!["mel","npick"].includes(pin.dataset.a);
  const kept=coastMemory?.key===key?coastMemory:null;
  let lane=kept?[route,...route.spurs][kept.lane]:origin.lane,s=kept?kept.s:origin.s;
- let pointer=null,push=null,latch=null,speed=0,target=null,raf=0,last=0,stride=0,face=1;
+ let push=null,latch=null,speed=0,target=null,raf=0,last=0,stride=0,face=1;
  const hint=document.createElement("div");
  hint.className="coastGuide";hint.textContent="Maintiens et glisse le long du chemin";
  const bubble=()=>{const b=root.querySelector(".abub");return !!b&&b.style.display!=="none"};
@@ -3707,12 +3745,11 @@ function mountCoast(panel,pin){
   if(!paper||!unit)return;
   const height=panel.clientHeight;
   // Sans brume au-dessus de l'étape, la vue s'arrête au bord haut du parchemin.
-  // whole : une carte entière à l'écran reste centrée, sans suivre le voyageur.
-  const aim=land.whole&&base>=0&&base+depth*unit<=height?0:clip(base+y*unit-height*.61,clear?Math.max(0,base):0,Math.max(0,base+depth*unit+Math.min(height*.33,165)-height));
+  const aim=clip(base+y*unit-height*.61,clear?Math.max(0,base):0,Math.max(0,base+depth*unit+Math.min(height*.33,165)-height));
   camera=camera===null||DVOFF?aim:camera+(aim-camera)*(1-Math.exp(-dt*14));
   shift("translate3d(0,"+(-camera)+"px,0)");
  }
- function resetCoastGesture(){pointer=null;push=null;latch=null}
+ function resetCoastGesture(){release();push=null;latch=null}
  function stop(){
   resetCoastGesture();target=null;speed=0;last=0;cancelAnimationFrame(raf);raf=0;
   if(panel.isConnected)draw()
@@ -3779,6 +3816,21 @@ function mountCoast(panel,pin){
  function run(){hint.remove();coastHint=false;if(!raf)raf=requestAnimationFrame(tick)}
  panel.coastFocus=()=>{measure();stop()};
  panel.coastWalk=()=>{if(blocked())return;stop();if(lane===stage.lane&&s>=stage.s)return pin.click();target=stage;run()};
+ const release=coastControls(panel,pin,{blocked,stop,focus:panel.coastFocus,end:resetCoastGesture,gone:()=>cancelAnimationFrame(raf),
+  steer(v){push=v;if(v){target=null;run()}},
+  tap(e){
+   const b=road.getBoundingClientRect(),zoom=b.width/512;
+   const ty=(e.clientY-b.top)/zoom+top,tx=(e.clientX-b.left)/zoom;
+   const near=[route,...spurs].map(k=>({lane:k,...coastNear(k,tx,ty,k===route&&ty<portTop?route.floor:0)})).sort((a,b)=>a.away-b.away)[0];
+   if(near.away<40){target={lane:near.lane,s:clip(near.s,0,limit(near.lane))};run()}
+  }
+ });
+ measure();draw()
+}
+// Gestes communs aux sentiers et à la ville : maintenir et glisser, toucher, flèches du clavier, interruptions.
+// steer reçoit [x, y, force], ou null au centre. La fonction rendue oublie le geste en cours.
+function coastControls(panel,pin,{blocked,stop,focus,steer,end,tap,gone}){
+ let pointer=null,held=null;
  // Un geste peut partir de l'épingle : un appui l'ouvre, un glissement dirige le voyageur.
  let pinDrag=0;
  panel.addEventListener("click",e=>{if(e.isTrusted&&e.timeStamp-pinDrag<400){e.preventDefault();e.stopPropagation()}},true);
@@ -3793,20 +3845,14 @@ function mountCoast(panel,pin){
   const dx=e.clientX-pointer.x,dy=e.clientY-pointer.y,len=Math.hypot(dx,dy);
   if(pointer.pin&&!pointer.drag){if(len<=12)return;panel.setPointerCapture(e.pointerId)}
   if(len>6)pointer.drag=true;
-  push=len>6?[dx/len,dy/len,clip((len-6)/42,0,1)]:null;
-  if(push)run()
+  steer(len>6?[dx/len,dy/len,Math.min(1,(len-6)/42)]:null)
  });
  panel.addEventListener("pointerup",e=>{
   if(e.pointerId!==pointer?.id)return;
-  const tap=!pointer.drag&&!pointer.pin;
+  const short=!pointer.drag&&!pointer.pin;
   if(pointer.pin&&pointer.drag)pinDrag=e.timeStamp;
-  resetCoastGesture();
-  if(tap){
-   const b=road.getBoundingClientRect(),zoom=b.width/512;
-   const ty=(e.clientY-b.top)/zoom+top,tx=(e.clientX-b.left)/zoom;
-   const near=[route,...spurs].map(k=>({lane:k,...coastNear(k,tx,ty,k===route&&ty<portTop?route.floor:0)})).sort((a,b)=>a.away-b.away)[0];
-   if(near.away<40){target={lane:near.lane,s:clip(near.s,0,limit(near.lane))};run()}
-  }
+  end();
+  if(short)tap(e)
  });
  for(const type of ["pointercancel","lostpointercapture"])panel.addEventListener(type,e=>{
   // L'épingle cède le doigt au panneau : ce n'est pas la fin du geste.
@@ -3814,19 +3860,193 @@ function mountCoast(panel,pin){
  });
  const events=new AbortController(),opts={signal:events.signal};
  window.addEventListener("blur",stop,opts);
- window.addEventListener("resize",panel.coastFocus,opts);
+ window.addEventListener("resize",focus,opts);
  document.addEventListener("visibilitychange",stop,opts);
  const arrows={ArrowUp:[0,-1,1],ArrowDown:[0,1,1],ArrowLeft:[-1,0,1],ArrowRight:[1,0,1]};
  window.addEventListener("keydown",e=>{
   if(!arrows[e.key]||blocked()||pointer||e.altKey||e.ctrlKey||e.metaKey||e.target.closest("input,textarea,select,[contenteditable]"))return;
-  e.preventDefault();target=null;push=arrows[e.key];run()
+  e.preventDefault();held=arrows[e.key];steer(held)
  },opts);
- window.addEventListener("keyup",e=>{if(!pointer&&push===arrows[e.key]){push=null;latch=null}},opts);
+ window.addEventListener("keyup",e=>{if(!pointer&&held&&held===arrows[e.key])end()},opts);
  const observer=new MutationObserver(()=>{
-  if(!panel.isConnected){events.abort();observer.disconnect();cancelAnimationFrame(raf)}
+  if(!panel.isConnected){events.abort();observer.disconnect();gone()}
  });
  observer.observe(document.body,{childList:true,subtree:true});
+ return ()=>{pointer=null;held=null}
+}
+// Le plan d'une ville : des tronçons où marcher, et les croisements qui les relient.
+function streetNet(land){
+ if(land.net)return land.net;
+ const parts=[],nodes=[],link=(a,b)=>{const d=Math.hypot(a.x-b.x,a.y-b.y);a.links.push([b,d]);b.links.push([a,d])};
+ land.streets.forEach(({r,path},street)=>path.forEach(([x,y],i)=>{
+  const n={x,y,street,links:[]},before=nodes.at(-1);
+  for(const k of nodes)if(k.street!==street&&Math.hypot(k.x-x,k.y-y)<11)link(k,n);
+  if(i){link(before,n);parts.push({a:before,b:n,r})}
+  nodes.push(n)
+ }));
+ // Une rue qui se referme entoure un obstacle. On garde son centre.
+ const loops=land.streets.map(({path})=>path[0].join()===path.at(-1).join()&&{x:path.reduce((n,k)=>n+k[0],0)/path.length,y:(Math.min(...path.map(k=>k[1]))+Math.max(...path.map(k=>k[1])))/2});
+ const lanes=land.streets.map(({path:[[x,y],to,far]},street)=>{const d=Math.hypot(far[0]-x,far[1]-y);return {street,at:{x,y},to:{x:to[0],y:to[1]},way:[(far[0]-x)/d,(far[1]-y)/d]}}).filter(k=>!loops[k.street]);
+ return land.net={parts,nodes,loops,lanes}
+}
+// Point praticable le plus proche. Dans une rue, c'est le point demandé.
+function streetSnap(net,x,y){
+ let best={gap:Infinity};
+ for(const part of net.parts){
+  const {a,b,r}=part,vx=b.x-a.x,vy=b.y-a.y,t=Math.max(0,Math.min(1,((x-a.x)*vx+(y-a.y)*vy)/(vx*vx+vy*vy)));
+  const px=a.x+vx*t,py=a.y+vy*t,d=Math.hypot(x-px,y-py),gap=Math.max(0,d-r);
+  if(gap<best.gap)best={gap,part,x:gap?px+(x-px)*r/d:x,y:gap?py+(y-py)*r/d:y};
+  if(!gap)break
+ }
+ return best
+}
+// Un pas. Contre un bord, le voyageur glisse le long de la rue sans perdre son allure.
+function streetStep(net,p,dx,dy){
+ const step=Math.hypot(dx,dy),a=streetSnap(net,p.x+dx,p.y+dy),gx=a.x-p.x,gy=a.y-p.y,g=Math.hypot(gx,gy);
+ if(!step||g<step*.25)return p;
+ const b=streetSnap(net,p.x+gx/g*step,p.y+gy/g*step);
+ return {x:b.x,y:b.y}
+}
+// Le plus court chemin par les rues, jusqu'au point praticable le plus proche de la destination.
+function streetWay(net,from,to){
+ const end=streetSnap(net,to.x,to.y),here=streetSnap(net,from.x,from.y);
+ if(end.part===here.part)return [end];
+ const cost=new Map(),back=new Map(),todo=new Set(net.nodes);
+ for(const n of [here.part.a,here.part.b])cost.set(n,Math.hypot(n.x-from.x,n.y-from.y));
+ while(todo.size){
+  let n=null;for(const k of todo)if(cost.has(k)&&(!n||cost.get(k)<cost.get(n)))n=k;
+  if(!n)break;todo.delete(n);
+  for(const [k,d] of n.links)if(cost.get(n)+d<(cost.get(k)??Infinity)){cost.set(k,cost.get(n)+d);back.set(k,n)}
+ }
+ const far=n=>(cost.get(n)??Infinity)+Math.hypot(n.x-end.x,n.y-end.y),{a,b}=end.part,way=[end];
+ for(let n=far(a)<far(b)?a:b;n;n=back.get(n))way.unshift(n);
+ return way
+}
+let cityMemory=null;
+// Une ville où l'on marche librement, avec la vue qui suit dans les deux sens. Même voyageur et mêmes gestes que sur les sentiers.
+function mountCity(panel,pin){
+ if(panel.coastFocus)return panel.coastFocus();
+ const root=panel.parentNode,paper=panel.querySelector(".paper209"),hero=panel.querySelector(".hero209"),land=lands[panel.dataset.land];
+ if(!paper||!hero)return;
+ const net=streetNet(land),place=k=>{const [x,y]=k.split(",");return {x:x*5.12,y:y*5.12}};
+ const goal=place(panel.dataset.goal),key=[panel.dataset.land,SV.ord.join("/"),SV.avatar,SV.ms||0].join("-");
+ // D'une étape à l'autre, le voyageur reste où il était. Une nouvelle partie repart du début.
+ const kept=cityMemory?.key===key&&cityMemory.step<=(SV.cr||0)?cityMemory:null,from=kept||place(panel.dataset.from||land.start.join());
+ let p=(({x,y})=>({x,y}))(streetSnap(net,from.x,from.y));
+ let push=null,way=null,speed=0,raf=0,last=0,face=1,dir=[0,1],settling=false,view=null,unit=1,foot=0,noted=0;
+ const clip=(v,a,b)=>Math.max(a,Math.min(b,v)),away=()=>Math.hypot(p.x-goal.x,p.y-goal.y);
+ let armed=away()>26;
+ const blocked=()=>!panel.isConnected||!panel.clientHeight||document.hidden||!!document.querySelector("dialog[open]")||$("ov")?.style.display==="flex";
+ const hint=document.createElement("div");hint.className="coastGuide";hint.textContent=tr("Maintiens et glisse pour marcher");
+ if(coastHint)root.append(hint);
+ hero.insertAdjacentHTML("beforebegin",cityGates(land.gates));
+ const fronts=land.fronts.map(({base,shape})=>{
+  const el=document.createElement("div");el.className="cityFront";el.hidden=true;
+  el.style.clipPath="polygon("+shape.map(([x,y])=>x/5.12+"% "+y/5.12+"%").join()+")";
+  paper.append(el);return {base,el}
+ });
+ // Une étape hors de l'écran est signalée au bord. Toucher la flèche y conduit.
+ const arrow=document.createElement("button");
+ arrow.type="button";arrow.className="cityGo";arrow.hidden=true;arrow.setAttribute("aria-label",tr("Marcher jusqu’à l’étape"));
+ arrow.addEventListener("click",()=>panel.coastWalk());root.append(arrow);
+ const animate=coastAnimator(hero);
+ function measure(){
+  unit=paper.clientWidth/512;
+  const dock=root.querySelector(".avvaDock");
+  foot=dock?Math.max(0,panel.getBoundingClientRect().bottom-dock.getBoundingClientRect().top):0;
+  view=null
+ }
+ function look(dt){
+  const w=panel.clientWidth,h=panel.clientHeight,side=512*unit;
+  const x=side<w?(side-w)/2:clip(p.x*unit-w/2,0,side-w),y=side+foot<h?(side+foot-h)/2:clip(p.y*unit-h*.52,0,side+foot-h);
+  const k=!view||DVOFF?1:1-Math.exp(-dt*10);
+  view=view?[view[0]+(x-view[0])*k,view[1]+(y-view[1])*k]:[x,y];
+  paper.style.transform="translate3d("+(-view[0]).toFixed(2)+"px,"+(-view[1]).toFixed(2)+"px,0)";
+  const gx=goal.x*unit-view[0],gy=goal.y*unit-view[1],ax=clip(gx,30,w-30),ay=clip(gy,96,h-foot-34);
+  arrow.hidden=Math.hypot(gx-ax,gy-ay)<8;
+  arrow.style.transform="translate("+ax+"px,"+ay+"px) rotate("+Math.atan2(gy-ay,gx-ax)+"rad)";
+  return Math.abs(x-view[0])+Math.abs(y-view[1])>.5
+ }
+ function draw(distance=0,rate=0,dx=0,dy=0,dt=0,still=false){
+  hero.style.left=p.x/5.12+"%";hero.style.top=p.y/5.12+"%";
+  hero.style.transform="translate(-50%,-100%) scaleX("+face+")";
+  const slope=(dir[1]>0?-1:1)*clip(dir[0]/Math.max(.05,Math.abs(dir[1])),-4,4);
+  if(animate)settling=animate(distance,rate,dy,slope,dt,dx,still,false);
+  for(const {base,el} of fronts)el.hidden=p.y>=base;
+  return look(dt)
+ }
+ function end(){release();push=null}
+ function stop(){end();way=null;speed=0;last=0;cancelAnimationFrame(raf);raf=0;if(panel.isConnected)draw()}
+ function run(){if(coastHint){coastHint=false;hint.remove()}if(!raf)raf=requestAnimationFrame(tick)}
+ // Autour d'une place, un geste contre la fontaine en fait le tour, et un geste vers l'extérieur mène à la rue visée.
+ function skirt([x,y],step){
+  const loop=net.loops[streetSnap(net,p.x,p.y).part.a.street];
+  if(!loop)return p;
+  const ox=p.x-loop.x,oy=p.y-loop.y,off=x*oy-y*ox,out=x*ox+y*oy>0;
+  if(out&&Math.abs(off)<4)return p;
+  const side=(off<0?-1:1)*(out?-1:1);
+  return streetStep(net,p,(x*.34-y*.94*side)*step,(y*.34+x*.94*side)*step)
+ }
+ // À l'entrée d'une rue, un geste dans son sens y conduit, même si le voyageur n'est pas tout à fait en face.
+ function enter([x,y]){
+  const here=streetSnap(net,p.x,p.y).part.a.street;
+  const lane=net.lanes.find(({street,at,to,way})=>street!==here&&x*way[0]+y*way[1]>.82&&Math.hypot(p.x-at.x,p.y-at.y)<15&&x*(to.x-p.x)+y*(to.y-p.y)>0);
+  if(!lane)return [x,y];
+  const dx=lane.to.x-p.x,dy=lane.to.y-p.y,d=Math.hypot(dx,dy);
+  return [dx/d,dy/d]
+ }
+ // Le voyageur pousse une porte fermée.
+ function knock(){
+  const gate=push&&land.gates.find(({at,out})=>Math.hypot(p.x-at[0],p.y-at[1])<12&&push[0]*out[0]+push[1]*out[1]>.3);
+  if(!gate)return;
+  hint.textContent=tr("La porte est fermée pour l’instant.");root.append(hint);
+  clearTimeout(noted);noted=setTimeout(()=>hint.remove(),2400)
+ }
+ function tick(t){
+  raf=0;
+  if(blocked()){stop();return}
+  const dt=last?Math.min(.045,(t-last)/1000):.016;last=t;
+  while(way?.length&&Math.hypot(way[0].x-p.x,way[0].y-p.y)<(way.length>1?5:1.5))way.shift();
+  if(way&&!way.length)way=null;
+  const lead=way?[way[0].x-p.x,way[0].y-p.y,.82]:push&&[...enter(push),push[2]],size=lead&&Math.hypot(lead[0],lead[1]);
+  if(lead)dir=[lead[0]/size,lead[1]/size];
+  const force=lead?lead[2]:0,wanted=force<.35?force/.35*22:22+(force-.35)/.65*(coastRun-22);
+  speed+=(wanted-speed)*(1-Math.exp(-dt*(lead?13:24)));
+  if(!lead&&speed<1)speed=0;
+  const old=p;p=streetStep(net,p,dir[0]*speed*dt,dir[1]*speed*dt);
+  if(lead&&p===old)p=skirt(dir,speed*dt);
+  const dx=p.x-old.x,dy=p.y-old.y,moved=Math.hypot(dx,dy),stuck=!!lead&&speed>4&&moved<speed*dt*.1;
+  if(moved){dir=[dx/moved,dy/moved];if(Math.abs(dx)>.02)face=dx>0?1:-1;cityMemory={key,step:SV.cr||0,...p}}
+  if(stuck){speed=0;knock();way=null}
+  const panning=draw(moved,moved/dt,dx,dy,dt,!lead||stuck),near=away();
+  if(near>34)armed=true;
+  if(armed&&near<26){
+   armed=false;stop();
+   if(!root.querySelector('[data-a="resume"]'))pin.click();
+   return
+  }
+  if(settling||panning||speed||way||(push&&!stuck))raf=requestAnimationFrame(tick);else last=0
+ }
+ panel.coastFocus=()=>{measure();stop()};
+ panel.coastWalk=()=>{if(blocked())return;stop();if(away()<26)return pin.click();way=streetWay(net,p,goal);run()};
+ const release=coastControls(panel,pin,{blocked,stop,end,focus:panel.coastFocus,gone(){cancelAnimationFrame(raf);clearTimeout(noted)},
+  steer(v){push=v;if(v){way=null;run()}},
+  tap(e){
+   const b=paper.getBoundingClientRect(),to={x:(e.clientX-b.left)/unit,y:(e.clientY-b.top)/unit};
+   if(streetSnap(net,to.x,to.y).gap<24){way=streetWay(net,p,to);run()}
+  }
+ });
  measure();draw()
+}
+// Portes de bois dans les arches : gauche, droite, pied gauche, pied droit, naissance de l'arc, sommet.
+function cityGates(gates){
+ return "<svg class='cityGates' viewBox='0 0 512 512' aria-hidden='true'>"+gates.map(({arch:[l,r,bl,br,s,t]})=>{
+  const m=(l+r)/2,b=(bl+br)/2,plank=x=>"M"+x+" "+(bl+(br-bl)*(x-l)/(r-l))+"V"+(s-(s-t)*Math.sqrt(Math.max(0,1-((x-m)/(r-m))**2))),w=(r-l)/6;
+  return "<path d='M"+l+" "+bl+"V"+s+"Q"+l+" "+t+" "+m+" "+t+"Q"+r+" "+t+" "+r+" "+s+"V"+br+"Z' fill='#8a5427' stroke='#4b260d' stroke-width='1.1'/>"+
+   "<path d='"+[l+w,l+2*w,r-2*w,r-w].map(plank).join("")+"' stroke='#6b3c17' stroke-width='.5' fill='none'/><path d='"+plank(m)+"' stroke='#3f1f0a' stroke-width='.9'/>"+
+   "<path d='M"+l+" "+(s+(bl-s)*.15)+"L"+r+" "+(s+(br-s)*.15)+"M"+l+" "+(s+(bl-s)*.72)+"L"+r+" "+(s+(br-s)*.72)+"' stroke='#d9a441' stroke-width='1'/>"+
+   "<path d='M"+(m-1.3)+" "+(s+(b-s)*.45)+"h.01M"+(m+1.3)+" "+(s+(b-s)*.45)+"h.01' stroke='#ffd977' stroke-width='1.3' stroke-linecap='round'/>"
+ }).join("")+"</svg>"
 }
 function focus209(smooth=false){
  const panel=$("scroll209"),pin=$("goal209");
@@ -3834,7 +4054,7 @@ function focus209(smooth=false){
   if(smooth&&!DVOFF)panel.scrollTo({top:0,behavior:"smooth"});else panel.scrollTop=0;
   return
  }
- if(panel&&pin&&panel.hasAttribute("data-coast"))return mountCoast(panel,pin);
+ if(panel&&pin&&panel.hasAttribute("data-coast"))return lands[panel.dataset.land].streets?mountCity(panel,pin):mountCoast(panel,pin);
  if(!panel||!pin||panel.parentNode.classList.contains("arrival213"))return;
  const y=pin.parentNode.offsetTop+pin.offsetTop-panel.clientHeight*(pin.dataset.a==="mvil" ? (panel.parentNode.classList.contains("air") ? .39 : .43) : pin.dataset.a==="mvil2" ? .31 : .38);
  if(smooth&&!DVOFF)panel.scrollTo({top:y,behavior:"smooth"});else panel.scrollTop=y
@@ -3932,7 +4152,7 @@ function atlas209(e,d,dialog){
  const {art}=fork||locked||done?{}:encounter209(e,d);
  const face=locked?"🔒":done?"🐉":fork?"<svg viewBox='0 0 40 40' fill='none' stroke='currentColor' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'><path d='M20 34V22L7 9M7 18V9h9M20 22L33 9M24 9h9v9'/></svg>":lesson?"<i class='villagePin'></i>":village||prospector?"!":isBoss(d)?(d<9?bossPortrait209(e,d):crest209(e)):art?"<img alt='' src='art/"+art+"'>":crest209(oppEl(e,d));
  const mark=fork||locked||done?"":lesson?"!":village||prospector?"":isBoss(d)?"♛":"⚔";
- const waterHero=portN?(village?[50,98]:lands.portN.village):e!=="eau"?null:village?[75,97]:prospector?[60,79]:fork||locked?[34,18.6]:d<9?(!later?port46.walk[d]:d>=4?port46.returnWalk[d-4]:null):d===9?[69,79]:d===10?[59,70]:d<19?port46.walk[d-10]:[34,18.6];
+ const waterHero=portN?lands.portN.start:e!=="eau"?null:village?[75,97]:prospector?[60,79]:fork||locked?[34,18.6]:d<9?(!later?port46.walk[d]:d>=4?port46.returnWalk[d-4]:null):d===9?[69,79]:d===10?[59,70]:d<19?port46.walk[d-10]:[34,18.6];
  const fireHero=e!=="feu"?null:village?braise89.entry:prospector?braise89.gate:fork||locked||done?braise89.exit:
   d<9?(later?(d<4?onApproach(approach.walk[d]):braise89.returnWalk[d-4]):braise89.walk[d]):
   d===9?braise89.entry:d===10?braise89.gate:braise89.walk[d-10];
