@@ -1,9 +1,12 @@
 # Miravva — Mises à jour en attente
 
-- [x] Carte — bouton Paramètres en haut à droite avant le premier duel, à la place de la Bibliothèque.
 - [ ] Départ Eau — à faire : les rumeurs aux portes, et le binôme qui marche avec le voyageur.
 - [ ] Port-Écume — phare du port : rapporter l’ancre débloque une barque vers le phare du littoral, à décider avec Pierre.
 - [ ] Quêtes — récompense au retour de la denrée, à décider avec Pierre.
+
+## Alpha 0.7.10 · Build 343
+
+- [x] Carte — bouton Paramètres en haut à droite avant le premier duel, à la place de la Bibliothèque.
 
 ## Alpha 0.7.9 · Build 342
 
