@@ -1,5 +1,6 @@
 # Miravva — Mises à jour en attente
 
+- [ ] Port-Écume, départ Eau — carte de la ville allégée de 12,6 Mo à 1,2 Mo et centrée à l’écran.
 - [ ] Port-Écume — phare du port : rapporter l’ancre débloque une barque vers le phare du littoral, à décider avec Pierre.
 - [ ] Quêtes — récompense au retour de la denrée, à décider avec Pierre.
 
