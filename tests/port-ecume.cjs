@@ -244,9 +244,9 @@ console.log("OK · Portes atteintes au doigt, gestes au hasard sans sortir des r
   for(let i=0;i<120;i++){const t=dice()*Math.PI*2;g.push(Math.cos(t),Math.sin(t),30+dice()*60);if(H.town)break;assert(g.within());assert(g.seen(),w+" "+JSON.stringify(g.at()))}
   H.town=0
  }
- // Une fois le prospecteur rencontré, le premier duel attend à la carrière. Après la victoire, l'ancienne carte revient.
+ // Une fois le prospecteur rencontré, le premier duel attend à la carrière. Après la victoire, retour en ville, puis l'ancienne carte après la rencontre.
  SV.pr=1;const m=atlas209("eau",0,"");assert(m.includes("data-land='sudN'")&&m.includes("data-a='mnode' data-e='eau' data-i='0'"));
- SV.ex.eau=1;assert(atlas209("eau",1,"").includes("data-land='eau'"));
+ SV.ex.eau=1;assert(atlas209("eau",1,"").includes("data-land='portN'"));SV.st=6;assert(atlas209("eau",1,"").includes("data-land='eau'"));
  portCross=go;SV.st=SV.pr=0;SV.q={};SV.ex.eau=0;cityMemory=null
 }
 console.log("OK · Porte sud ouverte, carrefour jusqu’à la carrière, les deux routes fermées par la brume, retour en ville et premier duel.");
@@ -263,8 +263,20 @@ for(let i=0;i<6;i++){
  if(i!==4)portScene();portNext()
 }
 assert(!crW("eau")&&SV.cr&&SV.pr&&SV.st===3&&SV.q.eau===1);
+// Après la victoire : l'hôtel de ville, Pluie, puis le prénom du binôme.
+SV.ex.eau=1;const deck=JSON.stringify(deckAt("eau",1)),size=dkN(advDeck("eau"));
+for(let i=6;i<9;i++){
+ const m=atlas209("eau",1,"");assert.equal(portStep(),i);assert(m.includes("data-land='portN'")&&m.includes(portScenes[i].quest)&&!m.includes("won209"));
+ assert(streetSnap(streetNet(lands.portN),portScenes[i].at[0]*5.12,portScenes[i].at[1]*5.12).gap<20,"étape "+i);
+ if(i===8){$("mateName").focus=noop;$("mateName").value="  ";portNext();assert.equal(SV.st,5);$("mateName").value=" Un prénom beaucoup trop long ";}
+ portScene();portNext()
+}
+assert.equal(SV.mate,"Un prénom beauco");assert.equal(localRead("mate"),SV.mate);assert.equal(SV.st,6);assert.equal(cityLand("eau",1),"");
+assert.equal(advDeck("eau")["s:eau:plu"],2);assert.equal(dkN(advDeck("eau")),size+3);assert.equal(JSON.stringify(deckAt("eau",1)),deck);
+assert.equal(prizeC("eau",8),null);assert.equal(newC("eau",8),"s:eau:plu");for(let i=1;i<20;i++)assert.equal(heroDeckAt("eau",i)["s:eau:plu"],2);assert.equal(dkN(heroDeckAt("eau",9)),40);
+SV.st=3;assert.equal(prizeC("eau",8),"s:eau:plu");assert(!heroDeckAt("eau",1)["s:eau:plu"]);SV.ex.eau=2;assert.equal(cityLand("eau",2),"");SV.ex.eau=0;
 SV.st=0;SV.pr=0;assert.equal(portStep(),3);
 SV.q={};assert.equal(portStep(),2);
-wipeSV();assert.equal(SV.st,0);
-console.log("OK · Académie, marché, port, hôtel de ville et porte sud dans l'ordre, reprise d'une ancienne partie.");
+wipeSV();assert.equal(SV.st,0);assert.equal(SV.mate,"");assert.equal(localRead("mate"),null);
+console.log("OK · Académie, marché, port, hôtel de ville et porte sud dans l'ordre, retour en ville, Pluie, prénom du binôme et reprise d'une ancienne partie.");
 `)
