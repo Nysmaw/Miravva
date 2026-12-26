@@ -4326,7 +4326,8 @@ function mapTools221(e){
  return (next.any||next.visit.length?tool("regionHub","Destinations","🧭"):"")+
 
         (compF(e)?tool("advdk","Mon deck","🃏","data-e='"+e+"'"):"")+
-        (cdOk()?tool("ctv","Bibliothèque","📚"):"")
+        // Avant le premier duel, la Bibliothèque et son menu n'existent pas encore : les paramètres prennent sa place.
+        (cdOk()?tool("ctv","Bibliothèque","📚"):tool("tab","Paramètres","⚙️","data-t='set'"))
 }
 // Les quatre premiers duels précèdent le village pour tout élément découvert ensuite.
 // Coordonnées en pourcentage du panneau d'approche, du bas vers le haut.
