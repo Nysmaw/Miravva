@@ -815,7 +815,7 @@ html:not(.dvoff) .atlas209:not(.air) .scene209:after{content:"";position:absolut
 .air .won209{width:clamp(28px,9%,42px);height:auto;aspect-ratio:1;font-size:17px}
 .atlas209:not(.air):not(.eau):not(.feu) .scene209:before{content:"";position:absolute;inset:0 0 auto;height:20.96354%;background:url(art/carrefours.webp) var(--fork-x,0%) top/300% 100% no-repeat;--blend:linear-gradient(#000 78%,transparent);mask-image:var(--blend);-webkit-mask-image:var(--blend);pointer-events:none}
 .eau .scene209,.town209.port46{background:url(art/port-ecume-v47.webp) center/100% 100% no-repeat}
-.town209.portN,#adv.eau.portN .scene209,.portN .cityFront{background:url(art/port-ecume-depart-n.webp) center/cover no-repeat;filter:none}
+.town209.portN,#adv.eau.portN .scene209,.portN .cityFront{background:url(art/port-ecume-depart-v2.webp) center/cover no-repeat;filter:none}
 .town209.portN{background-size:250% auto;background-position:86% 74%}
 .town209.sudN,#adv.eau.sudN .scene209{background:url(art/carrefour-sud.webp) center/100% 100% no-repeat;filter:none}
 .town209.sudN{background-size:250% auto}
@@ -3322,13 +3322,13 @@ const portScenes=[
   words:["« Pas grand-chose sur l’étal, aujourd’hui. Les caisses de Braiseval ne sont pas arrivées. »","« Et de la carrière, plus une seule pierre depuis trois jours. Il se passe quelque chose, dehors. »"]},
  {at:[86,75.6],view:[84,76],quest:"Va voir le pêcheur au port",who:"Le pêcheur",button:"Promis !",note:"Nouvelle quête sur la carte d’Avva, dans l’onglet Quêtes.",
   words:["« Ohé ! Moi, je reste à quai. »","« J’attends une ancre de Braiseval, et elle n’est jamais venue. Si un jour tu passes par la forge, rapporte-la-moi ! »"]},
- {at:[29.5,34.4],view:[24,38],quest:"Va à l’hôtel de ville",who:"À l’hôtel de ville",button:"J’y vais",
+ {at:[24.6,43.6],view:[24,38],quest:"Va à l’hôtel de ville",who:"À l’hôtel de ville",button:"J’y vais",
   words:["« Le chantier de la carrière n’avance plus. Les ouvriers parlent de bruits, la nuit. Des rumeurs, sûrement. »","« Tu es d’ici, ils t’écouteront. Va voir, et remets-les au travail. »"]},
  {at:[50,82.8],quest:"Sors par la porte sud"},
  {at:[81,67.2],view:[83,54],land:"sudN",quest:"Va à la carrière",who:"La carrière",button:"Prendre le cristal",
   words:[],
   talk:"« Enfin quelqu’un ! Regarde l’entrée : il est là, et il ne bouge pas. Prends ce petit cristal. Il réagit à l’énergie, mais je n’ai jamais su m’en servir. L’énergie, moi, je sais où en trouver. On y va ensemble ? »"},
- {at:[29.5,34.4],view:[24,38],quest:"Va à l’hôtel de ville",who:"À l’hôtel de ville",button:"J’y vais",
+ {at:[24.6,43.6],view:[24,38],quest:"Va à l’hôtel de ville",who:"À l’hôtel de ville",button:"J’y vais",
   words:["« Un élémentaire, si près de la ville ? … Et ce n’est pas la seule rumeur. »","« Il faut aller voir aux portes. Passe d’abord à la fontaine : tu ne partiras pas sans connaître la Pluie. »"]},
  {at:[50,51.4],view:[50,41],quest:"Passe à la fontaine",who:"La fontaine",button:"Apprendre la Pluie",note:"Pluie rejoint ton deck.",
   words:["L’eau monte, s’arrête un instant, puis retombe en gouttes fines. Tu tends la main, et la pluie te suit."]},
@@ -3410,10 +3410,12 @@ const lands={
    {r:6,path:[[293,249],[306,261],[322,272],[342,281],[364,287],[386,293],[404,301],[424,313]]},
    {r:6,path:[[219,249],[208,261],[191,270],[171,276],[150,282],[130,288],[112,295],[95,304]]},
    {r:6.5,path:[[256,263],[257,276],[258,288],[255,301],[249,315],[246,330],[250,346],[256,360],[258,378],[257,400],[256,424]]},
-   // L'académie, le quai du marché et le chantier naval.
+   // L'académie, l'hôtel de ville, le quai sous l'académie, celui du marché, puis l'escalier du chantier naval.
    {r:4.5,path:[[399,158],[393,146],[392,122]]},
-   {r:4,path:[[253,352],[266,353],[279,351],[292,350],[306,353],[324,357],[345,363],[366,369],[388,375],[410,380],[432,385],[440,387]]},
-   {r:3,path:[[249,349],[238,348],[224,344],[212,339],[200,333],[189,326],[177,317],[164,311],[152,314],[144,323],[140,336],[149,347],[160,356]]}
+   {r:5,path:[[178,199],[168,204],[156,209],[144,214],[133,220],[125,224]]},
+   {r:4,path:[[303,102],[312,106],[323,111],[335,117],[347,123],[358,128.5],[368,134],[379,140],[391,146]]},
+   {r:4,path:[[253,350],[266,350],[279,348],[292,348.5],[306,353],[324,357],[345,363],[366,369],[388,375],[410,380],[432,385],[440,387]]},
+   {r:3,path:[[249,349],[238,348],[224,344],[212,339],[200,333],[189,326],[177,317],[164,311],[152,314],[144,323],[140,336],[146,345],[151,353],[157,364],[163,377]]}
   ],
   // Ruelles et petits ponts entre les maisons.
   alleys:[
@@ -3425,7 +3427,7 @@ const lands={
    [[170,113],[158,110.5],[147,105],[143,97],[147,89],[156,82],[167,77]],
    [[238,130],[225,130],[214,132],[204,136],[192,139],[180,138],[172,135],[164,133.5],[156,137],[150,143],[146,151],[142,157]],
    [[204,139],[212,149],[219,157],[224,166]],
-   [[179,192],[182,188],[187,181],[194,175],[203,169],[213,166.5],[224,168],[232,174],[238,180],[247,177]],
+   [[179,192],[182,188],[187,181],[194,175],[203,169],[213,166.5],[224,168],[230,173],[236,177.5],[247,177]],
    // Derrière l'académie, au nord.
    [[267,92],[276,85],[287,82.5],[298,84],[306,89],[306,96],[302,103],[294,108]],
    [[297,83],[293,74],[288,65],[291,58],[300,55.5],[310,56],[320,53],[331,47],[343,39],[354,33],[364,29.5],[378,26],[392,27],[403,34],[412,33],[422,28],[437,19],[450,13]],
@@ -3448,6 +3450,12 @@ const lands={
    // Le bout du marché et sa jetée.
    [[438,386],[446,393],[453,399],[455,408],[451,416],[443,422]],
    [[454,399],[462,398.5],[469,401]],
+   // Le pont et le quai de l'hôtel de ville.
+   [[203,222],[197,218],[190,213.5],[181,211],[171,211],[163,213],[156,213]],
+   [[125,226],[114,228],[100,231],[84,231],[70,229],[54,226.5],[38,222],[27,216],[21,208]],
+   // Le ponton et le quai du chantier naval.
+   [[163,377],[171,383],[180,381],[189,378]],
+   [[163,378],[159,384],[153,388],[146,391]],
    // Près des portes : les maisons de l'ouest et de l'est.
    [[93,299],[84,292],[75,284],[66,277],[56,271],[45,267],[33,268],[22,271],[19,266]],
    [[469,250],[476,254],[480,262],[478,270],[471,279],[459,281]],
@@ -5091,7 +5099,7 @@ const isleCoast="M118 170C150 95 235 105 300 88C375 68 470 95 505 165C540 230 52
 const isleName=k=>VIL[k]||fusionVillages[k];
 const isleIcon=k=>(EL[k]||CB[k])[1];
 function avvaOverview(pick={}){
- const art={eau:SV.ord[0]==="eau"?["port-ecume-depart-n",-124,167]:["port-ecume-v47",-641],air:["brisevent-carriere",-531],terre:["rochemine-c14b",-603],feu:["braiseval-v89",-603],"air+eau":["clairgivre-b16",-655],"eau+feu":["fontbrume-f109",-500],"air+feu":["fendreciel-j",-570],"feu+terre":["cendrefer-z",-532],"air+terre":["souffledune-t",-597],"eau+terre":["chanteseve",-614]};
+ const art={eau:SV.ord[0]==="eau"?["port-ecume-depart-v2",-124,167]:["port-ecume-v47",-641],air:["brisevent-carriere",-531],terre:["rochemine-c14b",-603],feu:["braiseval-v89",-603],"air+eau":["clairgivre-b16",-655],"eau+feu":["fontbrume-f109",-500],"air+feu":["fendreciel-j",-570],"feu+terre":["cendrefer-z",-532],"air+terre":["souffledune-t",-597],"eau+terre":["chanteseve",-614]};
  const {spot,walk,home}=isleData(),at=isleAt(),places={},rand=rngM(SV.ms||1);
  for(const k of [...SV.ord,...islePairs()])places[isleNode(k,spot)]=k;
  const free=Object.keys(isleSides).filter(side=>!spot[side]);

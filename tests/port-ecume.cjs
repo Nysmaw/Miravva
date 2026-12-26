@@ -193,7 +193,7 @@ function city(cr,w=390,h=844,land="portN"){
  while(todo.length)for(const [k] of todo.pop().links)if(!known.has(k)){known.add(k);todo.push(k)}
  assert.equal(known.size,net.nodes.length);
  // Aucun trajet automatique ne coupe hors des rues.
- for(const [x,y] of lands.portN.gates.map(k=>k.at).concat([[392,122],[151,176],[440,387],[160,356]])){
+ for(const [x,y] of lands.portN.gates.map(k=>k.at).concat([[392,122],[126,223],[440,387],[163,377],[335,117],[189,378]])){
   let a={x:256,y:263};
   for(const b of streetWay(net,a,{x,y})){
    const n=Math.ceil(Math.hypot(b.x-a.x,b.y-a.y));
