@@ -1549,7 +1549,7 @@ html.duel256 body::before{background:#693b20 var(--avva-paper) center/100% 100% 
   <div id="actions204">
    <button id="play204">Jouer</button>
    <button id="account204">Retrouver ma progression</button>
-   <small id="gameVersion">Alpha 0.7.1 · Build 334</small>
+   <small id="gameVersion">Alpha 0.7.3 · Build 336</small>
   </div>
  </div>
 </dialog>
@@ -3273,7 +3273,7 @@ const passPath=[[215,1020],[205,1004],[185,984],[155,967],[120,954],[85,929],[56
 // skip : premiers points de la carte recouverts par l'approche. seam : fondu entre deux dessins dont les chemins ne se touchent pas.
 const lands={
  // Départ Eau, carte carrée de Port-Écume, de la porte sud au port puis à la place.
- portN:{top:512,tall:512,spurs:[],village:[49,65],prospector:[41,46],
+ portN:{top:512,tall:512,whole:true,spurs:[],village:[49,65],prospector:[41,46],
   path:[[50,98],[50,88],[50,72],[49,63],[51,57],[51,53],[46,52],[43,50],[41,46]].map(p=>p.map(v=>v*5.12))},
  eau:{approach:coastPath.concat(coastBridge),top:1296,skip:4,path:portPath,spurs:portSpurs,village:[59,85],prospector:[58,70]},
  feu:{approach:plainPath,top:portTop,seam:.15,path:braisePath,spurs:[],village:braise89.forge,prospector:braise89.prospector},
@@ -3707,7 +3707,8 @@ function mountCoast(panel,pin){
   if(!paper||!unit)return;
   const height=panel.clientHeight;
   // Sans brume au-dessus de l'étape, la vue s'arrête au bord haut du parchemin.
-  const aim=clip(base+y*unit-height*.61,clear?Math.max(0,base):0,Math.max(0,base+depth*unit+Math.min(height*.33,165)-height));
+  // whole : une carte entière à l'écran reste centrée, sans suivre le voyageur.
+  const aim=land.whole&&base>=0&&base+depth*unit<=height?0:clip(base+y*unit-height*.61,clear?Math.max(0,base):0,Math.max(0,base+depth*unit+Math.min(height*.33,165)-height));
   camera=camera===null||DVOFF?aim:camera+(aim-camera)*(1-Math.exp(-dt*14));
   shift("translate3d(0,"+(-camera)+"px,0)");
  }

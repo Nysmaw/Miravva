@@ -46,7 +46,7 @@ function rig(d,w=390,h=844,order=["feu","eau"],state={},el="eau",ice=null){
  const action=out.match(/<button id='goal209' data-a='(.*?)'/)[1];
  mountCoast(panel,{dataset:{a:action},click:()=>count++});
  const event=(type,y,x=55)=>listeners[type]({clientX:x,clientY:y,isPrimary:true,button:0,pointerId:1,target:{closest:()=>false}});
- const route=coastRoute(ice?data("land"):el,order.indexOf(el)>0,above),px=k=>panel.dataset[k].split(",").map((v,i)=>v*(i?tall/100:5.12));
+ const route=coastRoute(data("land"),order.indexOf(el)>0,above),px=k=>panel.dataset[k].split(",").map((v,i)=>v*(i?tall/100:5.12));
  const at=()=>[parseFloat(hero.style.left)*5.12,parseFloat(hero.style.top.replace("calc(",""))*tall/100];
  return {panel,event,hero,road,route,action,at,hits:()=>count,s:()=>coastNear(route,...at()).s,goal:coastPlace(route,...px("goal")),end:coastPlace(route,...px("goal")).s}
 }
