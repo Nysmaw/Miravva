@@ -1,9 +1,14 @@
 # Miravva — Mises à jour en attente
 
-- [ ] Carrefour sud — image de Pierre en haute définition, plus nette.
-- [ ] Départ Eau — à faire : retour à l’hôtel de ville, Pluie à la fontaine, arrivée du binôme et rumeurs aux portes.
+- [ ] Départ Eau — à faire : les rumeurs aux portes, et le binôme qui marche avec le voyageur.
 - [ ] Port-Écume — phare du port : rapporter l’ancre débloque une barque vers le phare du littoral, à décider avec Pierre.
 - [ ] Quêtes — récompense au retour de la denrée, à décider avec Pierre.
+
+## Alpha 0.7.8 · Build 341
+
+- [x] Départ Eau — après le premier duel, retour en ville : rapport à l’hôtel de ville, Pluie apprise à la fontaine, puis rencontre du binôme. Le joueur choisit son prénom.
+- [x] Départ Eau — le duel 9 ne donne plus de carte, puisque Pluie est déjà apprise.
+- [x] Carrefour sud — image de Pierre en haute définition.
 
 ## Alpha 0.7.7 · Build 340
 
