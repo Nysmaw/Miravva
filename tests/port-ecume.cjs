@@ -274,7 +274,7 @@ console.log("OK · Marché puis porte de la carrière, une ouverture par passage
 `)
 session(noop)(`
 // Les scènes de Port-Écume se suivent, et une ancienne partie reprend au bon endroit.
-rwShow=(c,done)=>done();speak242=noop;
+const won=[];rwShow=(c,done,sub,after)=>{won.push(c.name);done();after?.()};speak242=noop;
 SV.ord=["eau"];SV.ex={feu:0,eau:0,terre:0,air:0};SV.st=SV.cr=SV.pr=0;SV.q={};
 for(let i=0;i<6;i++){
  const land=cityLand("eau",0),{wide=512,tall}=lands[land];assert.equal(land,i<5?"portN":"sudN");
@@ -284,7 +284,7 @@ for(let i=0;i<6;i++){
  if(!i){assert($("ovb").innerHTML.includes("data-a='portOpen'"));portScene(true);assert($("ovb").innerHTML.includes("Prendre le parchemin")&&$("ovb").innerHTML.includes("data-a='portNext'"))}
  portNext()
 }
-assert(!crW("eau")&&SV.cr&&SV.pr&&SV.st===3&&SV.q.eau===1);
+assert(!crW("eau")&&SV.cr&&SV.pr&&SV.st===3&&SV.q.eau===1);assert.equal(won.join(),"Parchemin,Cristal d’appel,Prospecteur");
 // Après la victoire : l'hôtel de ville, Pluie, puis le prénom du binôme.
 SV.ex.eau=1;const deck=JSON.stringify(deckAt("eau",1)),size=dkN(advDeck("eau"));
 for(let i=6;i<9;i++){

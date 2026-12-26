@@ -2,6 +2,7 @@
 
 - [x] Port-Écume et carrefour sud — voyageur un peu plus petit (environ 15 %).
 - [x] Départ Eau — le Parchemin se trouve dans un vieux livre, à la bibliothèque.
+- [x] Départ Eau — le prospecteur donne le Cristal d’appel juste avant le premier duel. La marchande ne donne plus de carte.
 - [x] Carte gagnée — toucher à côté de la carte l’envoie aussi dans les decks.
 - [x] Port-Écume, départ Eau — ruelles, petits ponts et quais praticables dans toute la ville. La vue monte un peu plus en haut de la carte.
 - [ ] Port-Écume — passage vers le marché à redessiner sur l’image (retouche de Pierre attendue).

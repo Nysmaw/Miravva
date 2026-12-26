@@ -3318,16 +3318,16 @@ const portScenes=[
   words:["Sur une étagère, un vieux livre dépasse. Sa couverture est usée, son titre presque effacé."],
   inside:{who:"Un vieux livre",button:"Prendre le parchemin",note:"Le Parchemin rejoint ton deck.",
    words:["Le livre parle des parchemins d’Avva. Mais ils ont tous disparu, page après page.","Tous, sauf un. Il est là, glissé à l’intérieur : le Parchemin des eaux."]}},
- {at:[68.4,68],view:[74,65],quest:"Passe au marché",who:"La marchande",button:"Prendre le cristal",note:"Le Cristal d’appel rejoint ton deck.",
-  words:["« Pas grand-chose sur l’étal, aujourd’hui. Les caisses de Braiseval ne sont pas arrivées. »","« Tiens, ce cristal s’éclaire quand tu t’approches. Il ne l’a jamais fait pour moi. Garde-le, va. »"]},
+ {at:[68.4,68],view:[74,65],quest:"Passe au marché",who:"La marchande",button:"Bon courage !",
+  words:["« Pas grand-chose sur l’étal, aujourd’hui. Les caisses de Braiseval ne sont pas arrivées. »","« Et de la carrière, plus une seule pierre depuis trois jours. Il se passe quelque chose, dehors. »"]},
  {at:[86,75.6],view:[84,76],quest:"Va voir le pêcheur au port",who:"Le pêcheur",button:"Promis !",note:"Nouvelle quête sur la carte d’Avva, dans l’onglet Quêtes.",
   words:["« Ohé ! Moi, je reste à quai. »","« J’attends une ancre de Braiseval, et elle n’est jamais venue. Si un jour tu passes par la forge, rapporte-la-moi ! »"]},
  {at:[24.6,44.3],view:[24,38],quest:"Va à l’hôtel de ville",who:"À l’hôtel de ville",button:"J’y vais",
   words:["« Le chantier de la carrière n’avance plus. Les ouvriers parlent de bruits, la nuit. Des rumeurs, sûrement. »","« Tu es d’ici, ils t’écouteront. Va voir, et remets-les au travail. »"]},
  {at:[50,82.8],quest:"Sors par la porte sud"},
- {at:[81,67.2],view:[83,54],land:"sudN",quest:"Va à la carrière",who:"La carrière",button:"En route !",
-  words:["Un prospecteur attend devant la carrière."],
-  talk:"« Enfin quelqu’un ! Les autres sont partis ce matin. Des rumeurs ? Regarde l’entrée. Il est là, et il ne bouge pas. Ton cristal a besoin d’énergie, et moi, je sais où en trouver. On y va ensemble ? »"},
+ {at:[81,67.2],view:[83,54],land:"sudN",quest:"Va à la carrière",who:"La carrière",button:"Prendre le cristal",
+  words:[],
+  talk:"« Enfin quelqu’un ! Regarde l’entrée : il est là, et il ne bouge pas. Prends ce petit cristal. Il réagit à l’énergie, mais je n’ai jamais su m’en servir. L’énergie, moi, je sais où en trouver. On y va ensemble ? »"},
  {at:[24.6,44.3],view:[24,38],quest:"Va à l’hôtel de ville",who:"À l’hôtel de ville",button:"J’y vais",
   words:["« Un élémentaire, si près de la ville ? … Et ce n’est pas la seule rumeur. »","« Il faut aller voir aux portes. Passe d’abord à la fontaine : tu ne partiras pas sans connaître la Pluie. »"]},
  {at:[50,51.4],view:[50,41],quest:"Passe à la fontaine",who:"La fontaine",button:"Apprendre la Pluie",note:"Pluie rejoint ton deck.",
@@ -3365,7 +3365,11 @@ function portScene(inside){
 function portNext(){
  const step=portStep(),map=()=>{H.me="eau";H.mi=null;showHome("map")};
  if(step===4)return portCross(1);
- if(step===5)return act("mvil3",{});
+ // Le prospecteur confie le cristal, puis se joint au voyageur.
+ if(step===5){
+  $("ov").style.display="none";$("ov").className="";
+  return rwShow(cardById("n:cri"),()=>{},"Donné par le prospecteur",()=>act("mvil3",{}))
+ }
  if(step===0)SV.st=1;
  if(step===1)SV.cr=1;
  if(step===2)SV.q.eau=1;
@@ -3380,7 +3384,6 @@ function portNext(){
  try{gameStore.setItem("elst",SV.st);gameStore.setItem("elcr",SV.cr?"1":"0")}catch(e){}
  saveSV();$("ov").style.display="none";$("ov").className="";
  if(step===0)rwShow(cardById("n:sag"),map,"Trouvé dans un vieux livre");
- else if(step===1)rwShow(cardById("n:cri"),map,"Donné par la marchande");
  else if(step===7){discover("s:eau:plu");saveSn();rwShow(cardById("s:eau:plu"),()=>{map();portScene()},"Appris à la fontaine")}
  else map()
 }
