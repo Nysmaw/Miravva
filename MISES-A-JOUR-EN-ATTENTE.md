@@ -1,5 +1,12 @@
 # Miravva — Mises à jour en attente
 
+## Alpha 0.7.11 · Build 344
+
+- [x] Départ Eau — Pluie s’apprend à l’académie, après la mission et avant la porte sud. La scène de la fontaine ne sert plus qu’à rencontrer le binôme.
+- [x] Départ Eau — l’hôtel de ville confie une mission : enquêter sur les problèmes à la carrière et faire un rapport. Au retour, l’étape devient « Fais ton rapport à l’hôtel de ville ».
+- [x] Cartes — un dialogue, un duel ou une visite ne s’ouvre que devant le lieu. De loin, toucher l’étape ou le bandeau du bas y fait marcher le personnage.
+- [x] Départ Eau — sur la route du littoral, le personnage est réduit : plus petit que les maisons, même taille qu’en ville.
+- [x] Départ Eau — le narrateur ne donne plus la carte d’Avva : elle est dans le vieux livre, avec le Parchemin.
 - [ ] Départ Eau — à faire : les rumeurs aux portes, et le binôme qui marche avec le voyageur.
 - [ ] Port-Écume — phare du port : rapporter l’ancre débloque une barque vers le phare du littoral, à décider avec Pierre.
 - [ ] Quêtes — récompense au retour de la denrée, à décider avec Pierre.

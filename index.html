@@ -819,9 +819,11 @@ html:not(.dvoff) .atlas209:not(.air) .scene209:after{content:"";position:absolut
 .town209.portN{background-size:250% auto;background-position:86% 74%}
 .town209.sudN,#adv.eau.sudN .scene209{background:url(art/carrefour-sud.webp) center/100% 100% no-repeat;filter:none}
 .town209.sudN{background-size:250% auto}
+/* Petit écran : l'image laisse la place au texte et au bouton. */
+@media(max-height:620px){.town209:is(.portN,.sudN){height:22dvh}}
 /* La rencontre : l'autre personnage attend devant la fontaine. Le joueur lui donne son nom. */
 .town209.mate340{position:relative;overflow:hidden}
-.town209.book342{background:url(art/parchemin-eau-229.webp) 50% 22%/cover no-repeat}
+.town209.book342{height:min(24dvh,190px);background:url(art/parchemin-eau-229.webp) 50% 22%/cover no-repeat}
 .mate340 img{position:absolute;left:50%;bottom:-34%;height:112%;width:auto;transform:translateX(-50%);filter:drop-shadow(0 3px 3px #2b160b99)}
 #mateName{display:block;margin:2px auto 0}
 /* Une ville en plein écran : plus grande que l’écran, elle glisse sous le voyageur dans les deux sens. */
@@ -833,6 +835,8 @@ html:not(.dvoff) .atlas209:not(.air) .scene209:after{content:"";position:absolut
 #adv:is(.portN,.sudN) :is(.breeze209,.mist209,.scene209:after){display:none}
 #adv:is(.portN,.sudN) #scroll209 #goal209{width:50px;font-size:28px}
 /* Le voyageur animé, puis son image fixe quand les animations sont réduites : même taille à l’écran. */
+/* Sur la route du littoral, la même taille qu'en ville : plus petit que les maisons. */
+#adv.eau #scroll209 .hero209{width:4.2%}
 #adv:is(.portN,.sudN) #scroll209 .hero209{width:calc(var(--w)*.019)}
 #adv:is(.portN,.sudN) #scroll209 .coastBoy{width:calc(var(--w)*.045);filter:drop-shadow(0 0 1.5px #fff6dccc) drop-shadow(0 2px 1px #461b1566)}
 .cityFront,.cityGates{position:absolute;inset:0;pointer-events:none}
@@ -1576,7 +1580,7 @@ html.duel256 body::before{background:#693b20 var(--avva-paper) center/100% 100% 
   <div id="actions204">
    <button id="play204">Jouer</button>
    <button id="account204">Retrouver ma progression</button>
-   <small id="gameVersion">Alpha 0.7.10 · Build 343</small>
+   <small id="gameVersion">Alpha 0.7.11 · Build 344</small>
   </div>
  </div>
 </dialog>
@@ -2100,10 +2104,10 @@ const LSP={feu:["bdf","fou","nue"],eau:["mar","sou","plu"],terre:["ebo","car","m
   return c
  }
  if(i===0&&e===SV.ord[0])return {["l:"+e]:5,"n:pro":1,"n:sag":1,"n:cri":2,"n:pel":2};const L="l:"+e,c={"n:pro":2,"n:sag":2,"n:cri":2,"n:pel":2,[L]:7};for(let j=1;j<Math.min(i,9);j++){const n=newC(e,j);c[n]=(c[n]||0)+2;c[L]++}if(i>=9)c[L]+=40-dkN(c);return c},
- // Départ Eau : Pluie s'apprend à la fontaine après le premier duel, au lieu du neuvième.
- rainEarly=e=>e==="eau"&&SV.ord[0]===e&&SV.st>4,
+ // Départ Eau : Pluie s'apprend à l'académie avant le premier duel, au lieu du neuvième.
+ rainEarly=e=>e==="eau"&&SV.ord[0]===e&&SV.st>2,
  prizeC=(e,i)=>{const id=newC(e,i);return id==="s:eau:plu"&&rainEarly(e)?null:id},
- heroDeckAt=(e,i)=>{const c=deckAt(e,i);if(i&&i<9&&rainEarly(e)&&!c["s:eau:plu"]){c["s:eau:plu"]=2;c["l:eau"]++}return c},
+ heroDeckAt=(e,i)=>{const c=deckAt(e,i);if(i<9&&rainEarly(e)&&!c["s:eau:plu"]){c["s:eau:plu"]=2;c["l:eau"]++}return c},
  compF=e=>(SV.ex[e]||0)>=10,dkN=c=>Object.values(c).reduce((a,b)=>a+b,0),
  EHP=[1,1,5,4,6,7,9,10,12,13,15,16,18,19,21,22,24,25,30],oppAt=(e,i,route=e)=>{
   const c=deckAt(e,i),n=newC(e,i);
@@ -2860,11 +2864,12 @@ function tutIntro(n,e0){const nm=esc(pname()==tr("Toi")?tr("voyageur"):pname()),
   const scroll=SV.ord.length===1&&e===SV.ord[0]&&!SV.ex[e]&&!SV.cr&&!H.sgS;
   const home=scroll&&e==="eau",name=ELA[e][0].toUpperCase()+ELA[e].slice(1);
   h=portrait203+(scroll?"<p>« "+name+"… Alors ton histoire commence "+(home?"chez toi, ":"")+"à <b>"+VIL[e]+"</b>. »</p>"+
-     "<p>« Prends cette carte d’Avva. Elle ne montre que les chemins que tu es prêt à emprunter. »</p>"+
+     // Au départ de l'Eau, la carte et le parchemin attendent tous les deux à la bibliothèque.
+     (home?"<p>« À la bibliothèque, un vieux livre prend la poussière. Commence par là. »</p>":"<p>« Prends cette carte d’Avva. Elle ne montre que les chemins que tu es prêt à emprunter. »</p>")+
      (home?"":"<p>« Et garde ce parchemin, il t’aidera pendant ta quête. »</p>"):
      "<h2>"+VIL[e]+"</h2><p>« "+name+" t’attend. À toi d’apprendre à le maîtriser. »</p>".replace("à le maîtriser",["eau","terre"].includes(e)?"à la maîtriser":"à le maîtriser")+
      (!SV.nt&&e===SV.ord[2]?"<p><small>Ta première partie t’apprendra les forces et les faiblesses des éléments.</small></p>":""))+
-    "<p class='bt'><button class='big' data-a='igo'>"+(scroll?"Prendre la carte":"En route !")+"</button></p>"
+    "<p class='bt'><button class='big' data-a='igo'>"+(scroll&&!home?"Prendre la carte":"En route !")+"</button></p>"
  }
  $("ov").className="intro";$("ovb").innerHTML=h;$("ov").style.display="flex"}
 function lvlQ(n){let h="";
@@ -3230,7 +3235,10 @@ function canTravel(e){return questOpen(e)&&!(fusionActive()&&fusionState().step<
 function questTravel(e){
  if(!canTravel(e))return;
  goTo(e);
- H.me=e;H.mi=null;H.bub=0;showHome("map");questScene(e)
+ H.me=e;H.mi=null;H.bub=0;showHome("map");focus209();
+ const pin=document.querySelector("#scroll209 .quest277[data-e='"+e+"']");
+ if(pin)$("scroll209").coastArrive?.(pin);
+ questScene(e)
 }
 function questPin(e,style){
  const next=!!questNext(e);
@@ -3316,35 +3324,36 @@ const passPath=[[215,1020],[205,1004],[185,984],[155,967],[120,954],[85,929],[56
 const portScenes=[
  {at:[76.6,23.8],view:[77,20],quest:"Passe à la bibliothèque",who:"La bibliothèque",button:"Ouvrir le livre",
   words:["Sur une étagère, un vieux livre dépasse. Sa couverture est usée, son titre presque effacé."],
-  inside:{who:"Un vieux livre",button:"Prendre le parchemin",note:"Le Parchemin rejoint ton deck.",
-   words:["Le livre parle des parchemins d’Avva. Mais ils ont tous disparu, page après page.","Tous, sauf un. Il est là, glissé à l’intérieur : le Parchemin des eaux."]}},
+  inside:{who:"Un vieux livre",button:"Prendre les deux",note:"Le Parchemin rejoint ton deck.<br>La carte d’Avva s’ouvre en bas à gauche.",
+   words:["Il parle des parchemins d’Avva. Un seul est encore là, glissé entre les pages : le Parchemin des eaux.","Juste derrière, une carte d’Avva. Elle ne montre que les chemins que tu es prêt à emprunter."]}},
  {at:[68.4,68],view:[74,65],quest:"Passe au marché",who:"La marchande",button:"Bon courage !",
   words:["« Pas grand-chose sur l’étal, aujourd’hui. Les caisses de Braiseval ne sont pas arrivées. »","« Et de la carrière, plus une seule pierre depuis trois jours. Il se passe quelque chose, dehors. »"]},
  {at:[86,75.6],view:[84,76],quest:"Va voir le pêcheur au port",who:"Le pêcheur",button:"Promis !",note:"Nouvelle quête sur la carte d’Avva, dans l’onglet Quêtes.",
   words:["« Ohé ! Moi, je reste à quai. »","« J’attends une ancre de Braiseval, et elle n’est jamais venue. Si un jour tu passes par la forge, rapporte-la-moi ! »"]},
- {at:[24.6,43.6],view:[24,38],quest:"Va à l’hôtel de ville",who:"À l’hôtel de ville",button:"J’y vais",
-  words:["« Le chantier de la carrière n’avance plus. Les ouvriers parlent de bruits, la nuit. Des rumeurs, sûrement. »","« Tu es d’ici, ils t’écouteront. Va voir, et remets-les au travail. »"]},
+ {at:[24.6,43.6],view:[24,38],quest:"Va à l’hôtel de ville",who:"À l’hôtel de ville",button:"J’accepte",
+  words:["« La carrière n’avance plus, et personne ne sait pourquoi. »","« Nous te confions une mission : enquêter sur les problèmes à la carrière et faire un rapport. »","« Avant de sortir, passe à l’académie : il te faut maîtriser la Pluie. »"]},
+ {at:[76.6,23.8],view:[77,20],quest:"Va à l’académie",who:"L’académie",button:"Apprendre la Pluie",note:"Pluie rejoint ton deck.",
+  words:["« Tu pars enquêter ? Alors regarde bien. »","L’eau du bassin monte, s’arrête un instant, puis retombe en gouttes fines.","Tu tends la main. Cette fois, la pluie te suit."]},
  {at:[50,82.8],quest:"Sors par la porte sud"},
  {at:[81,67.2],view:[83,54],land:"sudN",quest:"Va à la carrière",who:"La carrière",button:"Prendre le cristal",
   words:[],
   talk:"« Enfin quelqu’un ! Regarde l’entrée : il est là, et il ne bouge pas. Prends ce petit cristal. Il réagit à l’énergie, mais je n’ai jamais su m’en servir. L’énergie, moi, je sais où en trouver. On y va ensemble ? »"},
- {at:[24.6,43.6],view:[24,38],quest:"Va à l’hôtel de ville",who:"À l’hôtel de ville",button:"J’y vais",
-  words:["« Un élémentaire, si près de la ville ? … Et ce n’est pas la seule rumeur. »","« Il faut aller voir aux portes. Passe d’abord à la fontaine : tu ne partiras pas sans connaître la Pluie. »"]},
- {at:[50,51.4],view:[50,41],quest:"Passe à la fontaine",who:"La fontaine",button:"Apprendre la Pluie",note:"Pluie rejoint ton deck.",
-  words:["L’eau monte, s’arrête un instant, puis retombe en gouttes fines. Tu tends la main, et la pluie te suit."]},
+ {at:[24.6,43.6],view:[24,38],quest:"Fais ton rapport à l’hôtel de ville",who:"À l’hôtel de ville",button:"J’y vais",
+  words:["« Un élémentaire, si près de la ville ? … Et ce n’est pas la seule rumeur. »","« Il faut aller voir aux portes. Mais pas sans aide : quelqu’un t’attend à la fontaine. »"]},
  {at:[50,51.4],view:[50,41],quest:"Quelqu’un t’attend à la fontaine",who:"Une rencontre",button:"On y va !",mate:true,
   words:["« Alors c’est toi, la carrière ? On m’envoie avec toi. »","« Je ne sais pas me battre. Mais je sais regarder. »","« Moi, c’est… »"]}
 ];
+// SV.st : 1 le livre, 2 la mission, 2.5 la Pluie, 3 la porte sud, 4 le rapport, 6 le binôme. Le 5 vient d'anciennes parties.
 // L'étape suit ce que le joueur possède déjà : une partie commencée avant ces scènes reprend au bon endroit.
 function portStep(){
- return !SV.cr?+!!SV.st:!SV.q.eau?2:SV.st<2?3:SV.st<3?4:SV.ex.eau?3+Math.min(5,SV.st):5
+ return !SV.cr?+!!SV.st:!SV.q.eau?2:SV.st<2?3:SV.st<2.5?4:SV.st<3?5:SV.ex.eau?SV.st<4?7:8:6
 }
 // La carte en plein écran à montrer : la ville, puis le carrefour sud jusqu'à la fin du premier duel.
 function cityLand(e,d){
  if(e!=="eau"||SV.ord[0]!=="eau")return "";
  // Après le premier duel, le retour en ville, jusqu'à la rencontre du binôme.
  if(d||!crW(e)&&SV.ex.eau)return d===1&&SV.ex.eau===1&&SV.st>2&&SV.st<6?"portN":"";
- return H.town||crW(e)&&portStep()<5?"portN":"sudN"
+ return H.town||crW(e)&&portStep()<6?"portN":"sudN"
 }
 // Passer la porte sud, dans un sens ou dans l'autre.
 function portCross(out){
@@ -3364,9 +3373,9 @@ function portScene(inside){
 }
 function portNext(){
  const step=portStep(),map=()=>{H.me="eau";H.mi=null;showHome("map")};
- if(step===4)return portCross(1);
+ if(step===5)return portCross(1);
  // Le prospecteur confie le cristal, puis se joint au voyageur.
- if(step===5){
+ if(step===6){
   $("ov").style.display="none";$("ov").className="";
   return rwShow(cardById("n:cri"),()=>{},"Donné par le prospecteur",()=>act("mvil3",{}))
  }
@@ -3374,8 +3383,8 @@ function portNext(){
  if(step===1)SV.cr=1;
  if(step===2)SV.q.eau=1;
  if(step===3)SV.st=2;
- if(step===6)SV.st=4;
- if(step===7)SV.st=5;
+ if(step===4)SV.st=2.5;
+ if(step===7)SV.st=4;
  if(step===8){
   const field=$("mateName"),name=(field?.value||"").trim().slice(0,16);
   if(!name){field?.focus();return}
@@ -3384,7 +3393,7 @@ function portNext(){
  try{gameStore.setItem("elst",SV.st);gameStore.setItem("elcr",SV.cr?"1":"0")}catch(e){}
  saveSV();$("ov").style.display="none";$("ov").className="";
  if(step===0)rwShow(cardById("n:sag"),map,"Trouvé dans un vieux livre");
- else if(step===7){discover("s:eau:plu");saveSn();rwShow(cardById("s:eau:plu"),()=>{map();portScene()},"Appris à la fontaine")}
+ else if(step===4){discover("s:eau:plu");saveSn();rwShow(cardById("s:eau:plu"),map,"Apprise à l’académie")}
  else map()
 }
 // Après la victoire à la carrière, une fois la carte gagnée rangée.
@@ -3393,7 +3402,7 @@ function quarryEnd(){
  if(!H.quarry)return;
  H.quarry=0;
  $("ov").className="intro quest277";
- $("ovb").innerHTML=portView(portScenes[5].view,0,"sudN")+"<h2>La carrière</h2><div id='meet242'></div><div class='lines277'>"+questLines(["Les pioches restent par terre. Le soir, personne n’est revenu."])+"</div><p class='bt'><button class='big' data-a='close'>Continuer</button></p>";
+ $("ovb").innerHTML=portView(portScenes[6].view,0,"sudN")+"<h2>La carrière</h2><div id='meet242'></div><div class='lines277'>"+questLines(["Les pioches restent par terre. Le soir, personne n’est revenu."])+"</div><p class='bt'><button class='big' data-a='close'>Continuer</button></p>";
  $("ovb").scrollTop=0;$("ov").style.display="flex";
  speak242($("meet242"),"« Eh bien ! La voie est libre. Je vais prévenir les autres. »")
 }
@@ -3468,7 +3477,7 @@ const lands={
    {at:[473,122],out:[.6,-.8],arch:[468.5,479.5,118,119,110,103]},
    {at:[424,313],out:[.9,.4],arch:[456.5,475,338,322,317,308]},
    {at:[95,304],out:[-.9,.4],arch:[43.5,62.5,317,313,307,298]},
-   {at:[256,424],out:[0,1],arch:[247.5,261,460,460,450,443],open:()=>[4,5].includes(portStep()),go:()=>portCross(1)}
+   {at:[256,424],out:[0,1],arch:[247.5,261,460,460,450,443],open:()=>[5,6].includes(portStep()),go:()=>portCross(1)}
   ],
   fronts:[
    {base:238,shape:[[255,190],[259,196],[261,204],[268,206],[271,213],[268,218],[273,222],[286,227],[290,236],[288,246],[272,253],[256,256],[240,253],[224,246],[222,236],[226,227],[239,222],[244,218],[241,212],[244,206],[251,203],[252,196]]},
@@ -3889,13 +3898,14 @@ function mountCoast(panel,pin){
  // Les longues étapes se courent plus vite, pour ne pas devenir une attente.
  // Un petit geste fait marcher. Au-delà, l'allure monte jusqu'à la course.
  const allure=force=>force<.35?force/.35*22:22+(force-.35)/.65*(pace-22);
- const pace=Math.max(coastRun,Math.min(coastSprint,leg/3.7));
+ const swift=leg=>Math.max(coastRun,Math.min(coastSprint,leg/3.7));
+ let pace=swift(leg);
  const key=[SV.ord.join("/"),e,panel.dataset.coast,panel.dataset.goal,!!past,SV.avatar,SV.ms||0].join("-");
  // Au carrefour et au bout du chemin, le choix reste au joueur.
  const opens=!["mel","npick"].includes(pin.dataset.a);
  const kept=coastMemory?.key===key?coastMemory:null;
  let lane=kept?[route,...route.spurs][kept.lane]:origin.lane,s=kept?kept.s:origin.s;
- let push=null,latch=null,speed=0,target=null,raf=0,last=0,stride=0,face=1;
+ let push=null,latch=null,speed=0,target=null,then=null,raf=0,last=0,stride=0,face=1;
  const hint=document.createElement("div");
  hint.className="coastGuide";hint.textContent="Maintiens et glisse le long du chemin";
  const bubble=()=>{const b=root.querySelector(".abub");return !!b&&b.style.display!=="none"};
@@ -3935,7 +3945,7 @@ function mountCoast(panel,pin){
  }
  function resetCoastGesture(){release();push=null;latch=null}
  function stop(){
-  resetCoastGesture();target=null;speed=0;last=0;cancelAnimationFrame(raf);raf=0;
+  resetCoastGesture();target=then=null;speed=0;last=0;cancelAnimationFrame(raf);raf=0;
   if(panel.isConnected)draw()
  }
  // Le doigt choisit un sens sur le sentier. Ce sens tient dans les virages, tant que le doigt ne change pas de direction.
@@ -3974,9 +3984,9 @@ function mountCoast(panel,pin){
   const here=lane,demand=demandOf(),wanted=Math.sign(demand)*allure(Math.abs(demand));
   speed+= (wanted-speed)*(1-Math.exp(-dt*(demand?13:24)));
   if(!demand&&Math.abs(speed)<1)speed=0;
-  const before=s,old=coastAt(lane,s),end=limit(lane);
+  const before=s,old=coastAt(lane,s),end=limit(lane);let reached=false;
   s=clip(s+speed*dt,0,end);
-  if(target?.lane===lane&&(before-target.s)*(s-target.s)<=0){s=target.s;target=null;speed=0}
+  if(target?.lane===lane&&(before-target.s)*(s-target.s)<=0){s=target.s;target=null;speed=0;reached=!!then}
   const now=coastAt(lane,s),jump=now.veil||old.veil,dx=jump?0:now.x-old.x,dy=jump?0:now.y-old.y;
   const back=lane!==route&&s===0&&speed<0;
   if(back){s=lane.at;lane=route;latch=null}
@@ -3987,6 +3997,7 @@ function mountCoast(panel,pin){
   }
   const traveled=Math.hypot(dx,dy);
   draw(speed!==0,traveled,speed&&dt>0?traveled/dt:0,dx,dy,dt,!demand);
+  if(reached){const button=then;stop();button.click();return}
   if(lane===stage.lane&&!back&&s===end&&(before<end||demand>0)){
    stop();
    if(opens&&!root.querySelector('[data-a="resume"]'))pin.click();
@@ -3998,14 +4009,33 @@ function mountCoast(panel,pin){
   else last=0
  }
  function run(){hint.remove();coastHint=false;if(!raf)raf=requestAnimationFrame(tick)}
+ // Le point du sentier le plus proche d'un endroit de l'écran.
+ function nearest(x,y){
+  const b=road.getBoundingClientRect(),zoom=b.width/512,ty=(y-b.top)/zoom+top,tx=(x-b.left)/zoom;
+  return [route,...spurs].map(k=>({lane:k,...coastNear(k,tx,ty,k===route&&ty<portTop?route.floor:0)})).sort((a,b)=>a.away-b.away)[0]
+ }
+ function placeOf(button){
+  const b=button.getBoundingClientRect(),near=nearest(b.left+b.width/2,b.top+b.height/2);
+  return {lane:near.lane,s:clip(near.s,0,limit(near.lane))}
+ }
+ // Un voyage depuis l'onglet Quêtes dépose directement devant le village.
+ panel.coastArrive=button=>{
+  stop();({lane,s}=placeOf(button));
+  coastMemory={key,s,lane:lane===route?0:route.spurs.indexOf(lane)+1};
+  camera=null;draw()
+ };
  panel.coastFocus=()=>{measure();stop()};
  panel.coastWalk=()=>{if(blocked())return;stop();if(lane===stage.lane&&s>=stage.s)return pin.click();target=stage;run()};
  const release=coastControls(panel,pin,{blocked,stop,focus:panel.coastFocus,end:resetCoastGesture,gone:()=>cancelAnimationFrame(raf),
-  steer(v){push=v;if(v){target=null;run()}},
+  steer(v){push=v;if(v){target=then=null;run()}},
+  visit(button){
+   const place=button!==pin&&panel.contains(button)?placeOf(button):stage;
+   const gap=lane===place.lane?Math.abs(place.s-s):Math.abs(main(place)-main({lane,s}))+side(place)+side({lane,s});
+   if(gap<12)return false;
+   stop();target=place;then=button;pace=swift(gap);run();return true
+  },
   tap(e){
-   const b=road.getBoundingClientRect(),zoom=b.width/512;
-   const ty=(e.clientY-b.top)/zoom+top,tx=(e.clientX-b.left)/zoom;
-   const near=[route,...spurs].map(k=>({lane:k,...coastNear(k,tx,ty,k===route&&ty<portTop?route.floor:0)})).sort((a,b)=>a.away-b.away)[0];
+   const near=nearest(e.clientX,e.clientY);
    if(near.away<40){target={lane:near.lane,s:clip(near.s,0,limit(near.lane))};run()}
   }
  });
@@ -4013,11 +4043,18 @@ function mountCoast(panel,pin){
 }
 // Gestes communs aux sentiers et à la ville : maintenir et glisser, toucher, flèches du clavier, interruptions.
 // steer reçoit [x, y, force], ou null au centre. La fonction rendue oublie le geste en cours.
-function coastControls(panel,pin,{blocked,stop,focus,steer,end,tap,gone}){
+const coastPlaces=new Set(["mnode","mvil","mvil2","npick","questVisit","regionPass","regionNext","regionIceInfo","regionFight"]);
+function coastControls(panel,pin,{blocked,stop,focus,steer,end,tap,visit,gone}){
  let pointer=null,held=null;
  // Un geste peut partir de l'épingle : un appui l'ouvre, un glissement dirige le voyageur.
  let pinDrag=0;
  panel.addEventListener("click",e=>{if(e.isTrusted&&e.timeStamp-pinDrag<400){e.preventDefault();e.stopPropagation()}},true);
+ // Rien ne s'ouvre de loin : toucher une étape, ou le bandeau du bas, y conduit d'abord le voyageur.
+ panel.parentNode.addEventListener("click",e=>{
+  const button=e.isTrusted&&e.timeStamp-pinDrag>=400&&e.target.closest("#scroll209 [data-a],.scrollBar209 button:first-child");
+  if(!button||!coastPlaces.has(button.dataset.a)||blocked()||!visit(button))return;
+  e.preventDefault();e.stopPropagation()
+ },true);
  panel.addEventListener("pointerdown",e=>{
   const button=e.target.closest("button,[data-a]"),onPin=button===pin;
   if(blocked()||pointer||!e.isPrimary||e.button!==0||button&&!onPin)return;
@@ -4125,7 +4162,9 @@ function mountCity(panel,pin){
  let p=(({x,y})=>({x,y}))(streetSnap(net,from.x,from.y));
  let push=null,way=null,ground=net,speed=0,raf=0,last=0,face=1,dir=[0,1],settling=false,view=null,unit=1,foot=0,noted=0;
  const clip=(v,a,b)=>Math.max(a,Math.min(b,v)),away=()=>Math.hypot(p.x-goal.x,p.y-goal.y);
- let armed=away()>26;
+ // L'étape s'ouvre une fois devant le lieu, pas depuis la rue d'à côté.
+ const door=streetSnap(net,goal.x,goal.y),reach=Math.min(26,Math.hypot(door.x-goal.x,door.y-goal.y)+10);
+ let armed=away()>reach;
  const blocked=()=>!panel.isConnected||!panel.clientHeight||document.hidden||!!document.querySelector("dialog[open]")||$("ov")?.style.display==="flex";
  const hint=document.createElement("div");hint.className="coastGuide";hint.textContent=tr("Maintiens et glisse pour marcher");
  if(coastHint)root.append(hint);
@@ -4174,7 +4213,7 @@ function mountCity(panel,pin){
   }
  }
  // Le carrefour s'affiche sans attendre quand la porte s'ouvre.
- if(land===lands.portN&&portStep()>2)new Image().src="art/carrefour-sud.webp";
+ if(land===lands.portN&&portStep()>3)new Image().src="art/carrefour-sud.webp";
  // Une étape hors de l'écran est signalée au bord. Toucher la flèche y conduit.
  const arrow=document.createElement("button");
  arrow.type="button";arrow.className="cityGo";arrow.hidden=true;arrow.setAttribute("aria-label",tr("Marcher jusqu’à l’étape"));
@@ -4256,8 +4295,8 @@ function mountCity(panel,pin){
   if(moved){dir=[dx/moved,dy/moved];if(Math.abs(dx)>.02)face=dx>0?1:-1;cityMemory={key,step:portStep(),...p}}
   if(stuck){speed=0;knock();way=null;if(!panel.isConnected)return}
   const panning=draw(moved,moved/dt,dx,dy,dt,!lead||stuck),near=away();
-  if(near>34)armed=true;
-  if(armed&&near<26){
+  if(near>reach+8)armed=true;
+  if(armed&&near<reach){
    armed=false;stop();
    if(!root.querySelector('[data-a="resume"]'))pin.click();
    return
@@ -4265,9 +4304,10 @@ function mountCity(panel,pin){
   if(settling||panning||speed||way||(push&&!stuck))raf=requestAnimationFrame(tick);else last=0
  }
  panel.coastFocus=()=>{measure();stop()};
- panel.coastWalk=()=>{if(blocked())return;stop();if(away()<26)return pin.click();way=streetWay(net,p,goal);run()};
+ panel.coastWalk=()=>{if(blocked())return;stop();if(away()<reach)return pin.click();armed=true;way=streetWay(net,p,goal);run()};
  const release=coastControls(panel,pin,{blocked,stop,end,focus:panel.coastFocus,gone(){cancelAnimationFrame(raf);clearTimeout(noted)},
   steer(v){push=v;if(v){way=null;run()}},
+  visit(){if(away()<reach)return false;panel.coastWalk();return true},
   tap(e){
    const b=paper.getBoundingClientRect(),to={x:(e.clientX-b.left)/unit,y:(e.clientY-b.top)/unit};
    if(streetSnap(net,to.x,to.y).gap<24){way=streetWay(net,p,to);run()}
@@ -4361,7 +4401,7 @@ function atlas209(e,d,dialog){
  const firstRoad=later?approach.steps.map(onApproach).concat(stops[e]):routes209[e];
  const trail=firstRoad.concat([e==="air"?briseVent.mill:e==="eau"?[73,75]:e==="feu"?braise89.forge:rochemine.mine],routes209[e],[cross]);
  const other=brTo(e),more=done&&forkOk(e);
- const city=cityLand(e,d),town=city==="portN"||city&&crW(e),stage=portScenes[H.town?4:portStep()]||portScenes[5];
+ const city=cityLand(e,d),town=city==="portN"||city&&crW(e),stage=portScenes[H.town?5:portStep()]||portScenes[6];
  const village=crW(e)&&!SV.cr,prospector=crW(e)&&!!SV.cr,road=trail,air=e==="air",goal=city?stage.at:e==="feu"&&village?braise89.forge:e==="feu"&&prospector?braise89.prospector:e==="eau"&&village?[59,85]:e==="eau"&&prospector?[58,70]:village?(air?briseVent.mill:rochemine.mine):prospector?(air?briseVent.prospector:rochemine.prospector):upper?road[d]:fork||locked?cross:road[d];
  const pos=([x,y])=>"left:"+x+"%;top:"+y+"%";
  const lesson=villageStep(e,d);
@@ -4405,7 +4445,7 @@ function atlas209(e,d,dialog){
  const arrival=d===0&&!later&&(e!=="terre"||village);
  const fog=city?0:upper&&!done&&d<17?goal[1]-6:arrival?goal[1]-6:d>=8?0:goal[1]-(village?4:5);
  const offset=city?"":first?"margin-top:0":upper?"margin-bottom:0;margin-top:calc(38dvh - var(--w)*"+(fog*.03)+")":arrival?"":"margin-top:calc(38dvh - var(--w)*"+(fog*.03)+")";
- const before=city==="sudN"?(town?null:[81,84]):city?(H.town||portStep()===6?[50.4,75]:portScenes[portStep()-1]?.at):village||upper&&d===9?null:prospector?lands[e].village:d?road[d-1]:later?null:lands[e].prospector;
+ const before=city==="sudN"?(town?null:[81,84]):city?(H.town||portStep()===7?[50.4,75]:portScenes[portStep()-1]?.at):village||upper&&d===9?null:prospector?lands[e].village:d?road[d-1]:later?null:lands[e].prospector;
  const coastTitle=approaching&&e==="eau"?"<span class='coastTitle'>Littoral de Port-Écume<small>Pays de l’Eau</small></span>":"";
  const coastAttr=first?"":" data-land='"+(city||e)+"' data-coast='"+(approaching?d:"port")+"' data-later='"+(later?1:0)+"' data-goal='"+goal+"'"+(before?" data-from='"+before+"'":"");
  const villageName=approaching||city?"":"<div class='place209' style='top:"+(e==="terre"?92:96)+"%'>"+VIL[e]+"</div>";
@@ -4427,7 +4467,7 @@ function atlas209(e,d,dialog){
  "<img class='hero209' src='"+walker212()+"' alt='' style='"+pos(hero)+"'>"+
  (first?"":"<button id='goal209' "+attrs+" class='"+(mark==="♛"?"royal209":mark?"":"quest209")+"' aria-label='"+esc(quest)+"' style='"+pos(goal)+"'>"+face+(mark?"<span>"+mark+"</span>":"")+"</button>")+directions+
  "</div>"+previous+"</div>"+(extra?"<div class='extra262'>"+extra+"</div>":"")+"<div class='nav209'><div>"+choices+"</div>"+nav+coastTitle+"</div>"+
- (first?narratorDock(e):"<div class='avvaDock'>"+avvaGPS(e)+"<div class='scrollBar209'><button "+(paused?"data-a='resume'":attrs)+"><i>"+crest209(e)+"</i><span>"+(paused?"Combat en pause<br>Reprendre":badge+"<br>"+esc(quest))+"</span></button><button data-a='locate209' aria-label='Recentrer la carte'>⌖</button></div></div>")+
+ (first?narratorDock(e):"<div class='avvaDock'>"+(city&&!portStep()?"":avvaGPS(e))+"<div class='scrollBar209'><button "+(paused?"data-a='resume'":attrs)+"><i>"+crest209(e)+"</i><span>"+(paused?"Combat en pause<br>Reprendre":badge+"<br>"+esc(quest))+"</span></button><button data-a='locate209' aria-label='Recentrer la carte'>⌖</button></div></div>")+
  syncLabel()+dialog+"</div>"
 }
 function bossPortrait209(e,i){
@@ -6984,7 +7024,7 @@ else if(v=="cfam"){H.fam=a.dataset.k;homeR()}
  else if(v==="portOpen"){if(cityLand("eau",SV.ex.eau))portScene(true)}
  else if(v==="portNext"){if(cityLand("eau",SV.ex.eau))portNext()}
  else if(v=="mvil"){
-  if(SV.ord[0]==="eau"){if(H.town||portStep()===4)portCross(1);else portScene();return}
+  if(SV.ord[0]==="eau"){if(H.town||portStep()===5)portCross(1);else portScene();return}
   const e0=SV.ord[0],q=QUESTS[e0];
   $("ov").className="intro quest277";
   $("ovb").innerHTML=townView(e0)+"<h2>"+q.who+"</h2><div class='lines277'>"+questLines(q.ask.concat(q.crystal))+"</div><p class='note277'><small>Le Cristal d’appel rejoint ton deck.<br>Nouvelle quête sur la carte d’Avva, dans l’onglet Quêtes.</small></p><p class='bt'><button class='big' data-a='mvc'>Prendre le cristal</button></p>";
