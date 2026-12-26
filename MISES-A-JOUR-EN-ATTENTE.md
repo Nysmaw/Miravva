@@ -3,6 +3,12 @@
 - [ ] Port-Écume — phare du port : rapporter l’ancre débloque une barque vers le phare du littoral, à décider avec Pierre.
 - [ ] Quêtes — récompense au retour de la denrée, à décider avec Pierre.
 
+## Alpha 0.7.3 · Build 336
+
+- [x] Joystick — un glissement qui part du rond de l’étape dirige le voyageur. Un appui ouvre toujours l’étape.
+- [x] Combat — quitter le duel pendant l’annonce d’une carte la fait disparaître de l’écran.
+- [x] Affichage — panneau « Chapitre 3 » visible sur petit iPhone, repère d’Avva sans nom caché, bouton « Automatique » et titre « Le narrateur » à leur place.
+
 ## Alpha 0.7.2 · Build 335
 
 - [x] Port-Écume, départ Eau — nouvelle carte de la ville, avec ses six portes, avant le premier duel. L’ancienne carte reste pour la suite et pour l’Eau choisie plus tard.
