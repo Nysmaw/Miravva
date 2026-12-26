@@ -3412,6 +3412,41 @@ const lands={
    {r:4,path:[[253,352],[266,353],[279,351],[292,350],[306,353],[324,357],[345,363],[366,369],[388,375],[410,380],[432,385],[440,387]]},
    {r:3,path:[[249,349],[238,348],[224,344],[212,339],[200,333],[189,326],[177,317],[164,311],[152,314],[144,323],[140,336],[149,347],[160,356],[164,370],[150,374]]}
   ],
+  // Ruelles et petits ponts entre les maisons. Plus haut que 38, le voyageur sortirait de l'écran.
+  alleys:[
+   // Quartier de l'hôtel de ville, au nord-ouest.
+   [[243,117],[235,112],[227,108],[217,102],[207,95],[198,89],[190,82],[184,77],[179.5,70],[180,61],[184,54],[192,48],[201,44]],
+   [[224,76],[219,65],[212,54],[204,46],[197,40]],
+   [[142,38],[138,40],[126,44.5],[113,45],[102,43]],
+   [[113,47],[124,47.5],[134,51],[141,58],[143,67],[149,74],[160,75.5],[171,73.5],[181,68]],
+   [[175,74.5],[184,81],[192,88],[194,96],[189,103],[180,108],[170,113],[165,121],[167,132]],
+   [[170,113],[158,110.5],[147,105],[143,97],[147,89],[156,82],[167,77]],
+   [[238,130],[225,130],[214,132],[204,136],[192,139],[180,138],[172,135],[164,133.5],[156,137],[150,143],[146,151],[142,157]],
+   [[204,139],[212,149],[219,157],[224,166]],
+   [[179,192],[182,188],[187,181],[194,175],[203,169],[213,166.5],[224,168],[232,174],[238,180],[247,177]],
+   // Derrière l'académie, au nord.
+   [[267,92],[276,85],[287,82.5],[298,84],[306,89]],
+   [[297,83],[293,74],[288,65],[291,58],[300,55.5],[310,56],[320,53],[331,47],[343,39]],
+   // Entre l'académie et la place.
+   [[264,181],[271,176],[281,168],[294,161],[305,153],[314,147],[326,141.5],[340,138.5],[354,141],[365,146.5],[375,153],[384,160]],
+   [[252,126],[262,125],[272,133],[290,141],[302,143],[307,151]],
+   // Les canaux de l'est.
+   [[453,147],[454,157],[453,166],[446,176]],
+   [[398,180],[407,183],[418,187],[427,185],[436,180],[445,177.5],[454,180],[463,185],[470,191],[468,200],[463,204]],
+   [[463,203],[458,210],[456,217]],
+   [[404,236],[412,240],[423,243],[436,244.5],[445,240],[447,232],[447,225],[452,219],[460,217],[468,221],[472,231],[471,243],[469,252]],
+   [[342,211],[345,219],[350,228],[357,231],[366,232],[374,228.5],[385,227],[396,230],[404,236]],
+   [[404,293],[403,283],[407,273],[417,268],[428,270.5],[437,276],[448,279],[459,281]],
+   [[473,231],[482,229],[492,224],[501,218],[502,208],[497,200],[486,196],[476,194],[470,191]],
+   [[453,166],[462,166],[469,172],[470,182],[470,191]],
+   // Entre la place et le chantier naval.
+   [[248,300],[236,303],[224,304],[213,301],[203,296],[194,290],[184,286],[174,289],[167,297],[164,307],[164,311]],
+   [[185,277],[186,286]],
+   [[200,330],[203,321],[211,314],[219,307],[224,304]],
+   [[142,330],[133,333],[121,334],[110,328]],
+   // Derrière le marché.
+   [[350,287],[351,292],[346,300],[334,303],[321,307],[308,311],[298,311]]
+  ],
   gates:[
    {at:[256,70],out:[0,-1],arch:[249,262,62,62,55,48]},
    {at:[64,111],out:[-.8,-.6],arch:[55.5,66.5,112,107,101,94]},
@@ -4008,17 +4043,23 @@ function coastControls(panel,pin,{blocked,stop,focus,steer,end,tap,gone}){
 // Le plan d'une ville : des tronçons où marcher, et les croisements qui les relient.
 function streetNet(land){
  if(land.net)return land.net;
- const parts=[],nodes=[],link=(a,b)=>{const d=Math.hypot(a.x-b.x,a.y-b.y);a.links.push([b,d]);b.links.push([a,d])};
- land.streets.forEach(({r,path},street)=>path.forEach(([x,y],i)=>{
+ const parts=[],nodes=[],streets=land.streets.concat((land.alleys||[]).map(path=>({r:2.2,path,alley:true})));
+ // Un trajet automatique préfère les rues aux ruelles.
+ const link=(a,b)=>{const d=Math.hypot(a.x-b.x,a.y-b.y)*(streets[a.street].alley||streets[b.street].alley?1.6:1);a.links.push([b,d]);b.links.push([a,d])};
+ streets.forEach(({r,path},street)=>path.forEach(([x,y],i)=>{
   const n={x,y,street,links:[]},before=nodes.at(-1);
-  for(const k of nodes)if(k.street!==street&&Math.hypot(k.x-x,k.y-y)<11)link(k,n);
-  if(i){link(before,n);parts.push({a:before,b:n,r})}
+  if(i){link(before,n);parts.push({a:before,b:n,r,alley:streets[street].alley})}
   nodes.push(n)
  }));
+ // Deux chemins se rejoignent là où ils se touchent. Une ruelle ne coupe pas à travers une maison.
+ const open=(a,b)=>[.2,.35,.5,.65,.8].every(t=>streetSnap({parts},a.x+(b.x-a.x)*t,a.y+(b.y-a.y)*t).gap<1);
+ nodes.forEach((n,i)=>{for(const k of nodes.slice(0,i))if(k.street!==n.street&&Math.hypot(k.x-n.x,k.y-n.y)<11&&(!streets[n.street].alley||open(k,n)))link(k,n)});
  // Une rue qui se referme entoure un obstacle. On garde son centre.
- const loops=land.streets.map(({path})=>path[0].join()===path.at(-1).join()&&{x:path.reduce((n,k)=>n+k[0],0)/path.length,y:(Math.min(...path.map(k=>k[1]))+Math.max(...path.map(k=>k[1])))/2});
- const lanes=land.streets.map(({path:[[x,y],to,far]},street)=>{const d=Math.hypot(far[0]-x,far[1]-y);return {street,at:{x,y},to:{x:to[0],y:to[1]},way:[(far[0]-x)/d,(far[1]-y)/d]}}).filter(k=>!loops[k.street]);
- return land.net={parts,nodes,loops,lanes}
+ const loops=streets.map(({path})=>path[0].join()===path.at(-1).join()&&{x:path.reduce((n,k)=>n+k[0],0)/path.length,y:(Math.min(...path.map(k=>k[1]))+Math.max(...path.map(k=>k[1])))/2});
+ // Une ruelle se prend par ses deux bouts, et de plus près qu'une rue.
+ const lane=([[x,y],to,far=to],street,near)=>{const d=Math.hypot(far[0]-x,far[1]-y);return {street,near,alley:near<15,at:{x,y},to:{x:to[0],y:to[1]},way:[(far[0]-x)/d,(far[1]-y)/d]}};
+ const lanes=streets.flatMap(({path,alley},street)=>alley?[lane(path,street,9),lane(path.slice().reverse(),street,9)]:[lane(path,street,15)]).filter(k=>!loops[k.street]);
+ return land.net={parts,nodes,loops,lanes,main:{parts:parts.filter(k=>!k.alley)}}
 }
 // Point praticable le plus proche. Dans une rue, c'est le point demandé.
 function streetSnap(net,x,y){
@@ -4064,7 +4105,7 @@ function mountCity(panel,pin){
  // D'une étape à l'autre, le voyageur reste où il était. Une nouvelle partie repart du début.
  const kept=cityMemory?.key===key&&cityMemory.step<=portStep()?cityMemory:null,from=kept||place(panel.dataset.from||land.start.join());
  let p=(({x,y})=>({x,y}))(streetSnap(net,from.x,from.y));
- let push=null,way=null,speed=0,raf=0,last=0,face=1,dir=[0,1],settling=false,view=null,unit=1,foot=0,noted=0;
+ let push=null,way=null,ground=net,speed=0,raf=0,last=0,face=1,dir=[0,1],settling=false,view=null,unit=1,foot=0,noted=0;
  const clip=(v,a,b)=>Math.max(a,Math.min(b,v)),away=()=>Math.hypot(p.x-goal.x,p.y-goal.y);
  let armed=away()>26;
  const blocked=()=>!panel.isConnected||!panel.clientHeight||document.hidden||!!document.querySelector("dialog[open]")||$("ov")?.style.display==="flex";
@@ -4156,12 +4197,14 @@ function mountCity(panel,pin){
   const ox=p.x-loop.x,oy=p.y-loop.y,off=x*oy-y*ox,out=x*ox+y*oy>0;
   if(out&&Math.abs(off)<4)return p;
   const side=(off<0?-1:1)*(out?-1:1);
-  return streetStep(net,p,(x*.34-y*.94*side)*step,(y*.34+x*.94*side)*step)
+  return streetStep(ground,p,(x*.34-y*.94*side)*step,(y*.34+x*.94*side)*step)
  }
  // À l'entrée d'une rue, un geste dans son sens y conduit, même si le voyageur n'est pas tout à fait en face.
+ // Depuis une rue, une ruelle ne s'ouvre que si le geste va vers elle : on ne s'y perd pas en longeant le bord.
  function enter([x,y]){
-  const here=streetSnap(net,p.x,p.y).part.a.street;
-  const lane=net.lanes.find(({street,at,to,way})=>street!==here&&x*way[0]+y*way[1]>.82&&Math.hypot(p.x-at.x,p.y-at.y)<15&&x*(to.x-p.x)+y*(to.y-p.y)>0);
+  const road=streetSnap(net.main,p.x,p.y),off=road.gap>.01,here=(off?streetSnap(net,p.x,p.y):road).part.a.street;
+  const lane=net.lanes.find(({street,near,alley,at,to,way})=>street!==here&&x*way[0]+y*way[1]>(alley?.7:.82)&&Math.hypot(p.x-at.x,p.y-at.y)<near&&x*(to.x-p.x)+y*(to.y-p.y)>0);
+  ground=lane?.alley||off?net:net.main;
   if(!lane)return [x,y];
   const dx=lane.to.x-p.x,dy=lane.to.y-p.y,d=Math.hypot(dx,dy);
   return [dx/d,dy/d]
@@ -4185,7 +4228,8 @@ function mountCity(panel,pin){
   const force=lead?lead[2]:0,wanted=force<.35?force/.35*cityWalk:cityWalk+(force-.35)/.65*(cityRun-cityWalk);
   speed+=(wanted-speed)*(1-Math.exp(-dt*(lead?13:24)));
   if(!lead&&speed<1)speed=0;
-  const old=p;p=streetStep(net,p,dir[0]*speed*dt,dir[1]*speed*dt);
+  if(way)ground=net;
+  const old=p;p=streetStep(ground,p,dir[0]*speed*dt,dir[1]*speed*dt);
   if(lead&&p===old)p=skirt(dir,speed*dt);
   const dx=p.x-old.x,dy=p.y-old.y,moved=Math.hypot(dx,dy),stuck=!!lead&&speed>4&&moved<speed*dt*.1;
   if(moved){dir=[dx/moved,dy/moved];if(Math.abs(dx)>.02)face=dx>0?1:-1;cityMemory={key,step:portStep(),...p}}

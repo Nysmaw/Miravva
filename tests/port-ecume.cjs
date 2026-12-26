@@ -203,12 +203,32 @@ function city(cr,w=390,h=844,land="portN"){
   assert(Math.hypot(a.x-x,a.y-y)<1)
  }
 }
+// Chaque ruelle touche une rue, et chaque raccord entre deux chemins reste praticable.
+const clear=(a,b)=>{const n=Math.ceil(Math.hypot(b.x-a.x,b.y-a.y)*2)||1;let worst=0;for(let i=0;i<=n;i++)worst=Math.max(worst,streetSnap(net,a.x+(b.x-a.x)*i/n,a.y+(b.y-a.y)*i/n).gap);return worst};
+{
+ const bad=[];for(const n of net.nodes)for(const [k] of n.links)if(k.street>=lands.portN.streets.length&&clear(n,k)>1.5)bad.push([n.x,n.y,k.x,k.y,clear(n,k).toFixed(1)].join(" "));
+ assert.equal(bad.join(" | "),"");
+ for(const path of lands.portN.alleys)for(const [x,y] of [path[0],path.at(-1),path[path.length>>1]]){
+  let a={x:256,y:263};for(const b of streetWay(net,a,{x,y})){assert(clear(a,b)<3,"ruelle "+x+" "+y);a=b}
+  assert(Math.hypot(a.x-x,a.y-y)<1)
+ }
+}
 console.log("OK · Rues de Port-Écume reliées, six portes, académie, hôtel de ville, marché et chantier.");
 // Chaque porte s'atteint au doigt depuis la place, et reste fermée.
 for(const [k,x,y,n] of [[0,0,-1,600],[1,-.8,-.6,550],[2,.8,-.6,770],[3,.85,.53,440],[4,-.85,.53,440],[5,0,1,440]]){
  cityMemory=null;const a=city(0);a.push(x,y,n);
  const [gx,gy]=lands.portN.gates[k].at,q=a.at();
  assert(Math.hypot(q.x-gx,q.y-gy)<9,"porte "+k+" "+q.x+" "+q.y);assert(a.notes().includes("La porte est fermée pour l’instant."));assert(a.seen());assert.equal(queue.size,0)
+}
+// Chaque ruelle qui part d'une rue s'emprunte au doigt, dans son sens.
+{
+ let doors=0;
+ for(const lane of net.lanes.filter(k=>k.alley&&streetSnap(net.main,k.at.x,k.at.y).gap<2.2)){
+  SV.ord=["eau"];SV.ms=0;cityMemory=null;let a=city(0);a.push(0,1,20);cityMemory={...cityMemory,...streetSnap(net.main,lane.at.x,lane.at.y)};
+  a=city(0);a.push(...lane.way,28);const q=a.at();
+  assert(streetSnap(net.main,q.x,q.y).gap>1,"entrée "+JSON.stringify([lane.at,q]));doors++
+ }
+ console.log("OK ·",doors,"entrées de ruelles prises au doigt.")
 }
 // Des gestes au hasard : le voyageur reste dans les rues et à l'écran, sur trois tailles.
 let random=7;const dice=()=>(random=random*16807%2147483647)/2147483647;
