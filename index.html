@@ -820,7 +820,7 @@ html:not(.dvoff) .atlas209:not(.air) .scene209:after{content:"";position:absolut
 .town209.sudN,#adv.eau.sudN .scene209{background:url(art/carrefour-sud.webp) center/100% 100% no-repeat;filter:none}
 .town209.sudN{background-size:250% auto}
 /* Petit écran : l'image laisse la place au texte et au bouton. */
-@media(max-height:620px){.town209:is(.portN,.sudN){height:22dvh}}
+@media(max-height:620px){.town209:is(.portN,.sudN){height:22dvh}.town209.sudN:not(.mate340){height:13dvh!important}}
 /* La rencontre : l'autre personnage attend devant la fontaine. Le joueur lui donne son nom. */
 .town209.mate340{position:relative;overflow:hidden}
 .town209.book342{height:min(24dvh,190px);background:url(art/parchemin-eau-229.webp) 50% 22%/cover no-repeat}
@@ -1992,7 +1992,7 @@ function spinDrag(zone,body,{alive,ready=()=>true}){
 }
 function closeZoom(){$("ov").style.display="none";$("ov").classList.remove("spin279")}
 function fixOrd(){const o=SV.ord;if(o.length<2||o.slice(0,-1).every(e=>(SV.ex[e]||0)>=9))return false;const k=o.reduce((a,e)=>(SV.ex[e]||0)>(SV.ex[a]||0)?e:a,o[0]);o.forEach(e=>{if(e!=k){SV.ex[e]=0;if(SV.adk)delete SV.adk[e]}});SV.ord=[k];if(H.me!=k)H.me=k;H.mi=null;return true}
-function wipeSV(logout=false){SV.avatar=null;if(!logout){localWrite("avatar",null);localWrite("mate",null);localWrite("pro215",null)}SV.mate="";H.powerPath=null;H.fkq=null;if(!logout)LANDS.forEach(e=>localWrite("power-"+e,null));H.helpElement=null;H.helpAnswered=false;if(!logout){localWrite("helpChoice",null);localWrite("lessons",null);forgetFight()}if(G){G.over=true;endBlock(null);G=null;clearTimeout(AE);clearTimeout(AA)}unread.clear();if(!logout)saveUnread();H.sgS=0;H.helpNext=null;H.quarry=0;SV.st=0;SV.cr=0;SV.pr=0;SV.ct=0;SV.q={};try{gameStore.removeItem("elq");gameStore.removeItem("elcr");gameStore.removeItem("elpr");gameStore.removeItem("elct");gameStore.removeItem("elst")}catch(x){}LANDS.forEach(e=>SV.ex[e]=0);SV.ord=[];SV.fu=0;SV.sn=new Set();SV.adk={};SV.ms=0;MAPC=null;try{gameStore.removeItem("elms")}catch(e){}saveXp();saveSV();H.reset=false;M.sel=[];M.dk=null;H.me=null;H.mi=null;try{gameStore.removeItem("ellv");gameStore.removeItem("elnt")}catch(e){}SV.nt=0;}
+function wipeSV(logout=false){SV.avatar=null;if(!logout){localWrite("avatar",null);localWrite("mate",null);localWrite("pro215",null)}SV.mate="";H.powerPath=null;H.fkq=null;if(!logout)LANDS.forEach(e=>localWrite("power-"+e,null));H.helpElement=null;H.helpAnswered=false;if(!logout){localWrite("helpChoice",null);localWrite("lessons",null);forgetFight()}if(G){G.over=true;endBlock(null);G=null;clearTimeout(AE);clearTimeout(AA)}unread.clear();if(!logout)saveUnread();H.sgS=0;H.out=0;H.helpNext=null;H.quarry=0;SV.st=0;SV.cr=0;SV.pr=0;SV.ct=0;SV.q={};try{gameStore.removeItem("elq");gameStore.removeItem("elcr");gameStore.removeItem("elpr");gameStore.removeItem("elct");gameStore.removeItem("elst")}catch(x){}LANDS.forEach(e=>SV.ex[e]=0);SV.ord=[];SV.fu=0;SV.sn=new Set();SV.adk={};SV.ms=0;MAPC=null;try{gameStore.removeItem("elms")}catch(e){}saveXp();saveSV();H.reset=false;M.sel=[];M.dk=null;H.me=null;H.mi=null;try{gameStore.removeItem("ellv");gameStore.removeItem("elnt")}catch(e){}SV.nt=0;}
 function loginGate(){const rr=H.gate==1;H.gate=1;$("ovb").classList.toggle("gq",rr);$("ov").className="intro";$("ovb").innerHTML="<h2>"+tr(AC?"Mon compte":"Retrouver ma progression")+"</h2>"+(AC?"":"<p>Connecte-toi ou crée un compte pour sauvegarder ta progression.</p>")+"<div class='gpn'>"+accPanel().replace("<div class='pn'>","<div>")+"</div><p class='bt'><button class='g' data-a='back204'>"+tr("Retour à l’accueil")+"</button></p>";if(H.busy)$("ovb").querySelectorAll("button,input").forEach(el=>el.disabled=true);$("ov").style.display="flex"}
 async function loadProfile(){
  const owner=AC.id;
@@ -2011,7 +2011,7 @@ async function loadProfile(){
  if(x._avatar==="f"||x._avatar==="m"){SV.avatar=x._avatar;localWrite("avatar",SV.avatar)}
  LANDS.forEach(e=>{{let v=+x[e]||0;if(x._v!=2&&v>1)v++;if(v<=19)SV.ex[e]=Math.max(SV.ex[e]||0,v)}});if(Array.isArray(x._o))x._o.forEach(e=>{if(LANDS.includes(e)&&!SV.ord.includes(e))SV.ord.push(e)});if(x._f)SV.fu=1;
  for(const k of ["cr","pr","ct"])if(x["_"+k]===1){SV[k]=1;try{gameStore.setItem("el"+k,"1")}catch(e){}}
- SV.st=Math.max(SV.st||0,Math.min(6,+x._st||0));if(typeof x._mate==="string"&&x._mate&&!SV.mate){SV.mate=x._mate.slice(0,16);localWrite("mate",SV.mate)}try{gameStore.setItem("elst",SV.st)}catch(e){}
+ SV.st=Math.max(SV.st||0,Math.min(7,+x._st||0));if(typeof x._mate==="string"&&x._mate&&!SV.mate){SV.mate=x._mate.slice(0,16);localWrite("mate",SV.mate)}try{gameStore.setItem("elst",SV.st)}catch(e){}
  const quests=cleanQuests(x._q);
  for(const e in quests)SV.q[e]=Math.max(SV.q[e]||0,quests[e]);
  try{gameStore.setItem("elq",JSON.stringify(SV.q))}catch(e){}
@@ -2089,7 +2089,7 @@ const saveXp=(send=true)=>{SV.xp=Object.values(SV.ex).reduce((a,b)=>a+b,0);try{g
 const lvAt=x=>{x=Math.min(19,x||0);return x<3?1:x<9?2+((x-3)>>1):Math.min(10,5+((x-9)>>1))},elv=e=>lvAt(SV.ex[e]),isBoss=i=>i>=2&&i%2==0,bossK=i=>(i-2)/2,chOf=i=>i<3?1:i<9?2:3,CHO=[0,0,3,9],CHN=[0,3,6,10],elW=e=>ADV[e],elS=e=>Object.keys(ADV).find(k=>ADV[k]==e),elN=e=>LANDS.find(x=>x!=e&&x!=ADV[e]&&x!=elS(e)),oppEl=(e,i)=>i==0&&e==SV.ord[2]?elW(e):e,BN={feu:["Cendrelle","Pyros","Magmar","Dragon-Roi","Salamandre","Brasier","Ignis","Phénix","Seigneur des flammes"],eau:["Marée","Maëlstrom","Abyssia","Léviathan","Ondine","Kraken","Néréide","Hydre","Reine des marées"],terre:["Rocaille","Granitor","Gaïa-Mère","Titan ancien","Golem","Basalte","Gargouille","Béhémoth","Cœur de la montagne"],air:["Zéphyr","Éole","Cyclona","Roc suprême","Sylphe","Harpie","Griffon","Oiseau-tonnerre","Souverain des vents"]},BH=[20,26,28,28,32,34,36,38,40];
 const bossN=(e,k)=>"👹 "+tr(BN[e][k]),rewOf=(e,k)=>{const id=Object.keys(LK).filter(i=>i.split(":")[1]==e&&LK[i]==k+2)[0];return"🏆 "+tr("Niveau {0}",k+2)+(id?" · 🔓 "+tr(cardById(id).name):"")+(k==3?" · 🔓 "+tr("Tempête"):"")+(k==0?" · 🔓 "+tr("Mur"):"")+(k==8?" · 🔓 "+tr("Dragon"):"")};
 const LK={"s:feu:inc":8,"s:eau:tsu":8,"s:terre:sei":8,"s:air:cyc":8};
-SV.q=(()=>{try{return cleanQuests(JSON.parse(gameStore.getItem("elq")))}catch(e){return {}}})();SV.st=(()=>{try{return Math.min(6,+gameStore.getItem("elst")||0)}catch(e){return 0}})();SV.cr=(()=>{try{return gameStore.getItem("elcr")=="1"?1:0}catch(e){return 0}})();SV.ct=(()=>{try{return gameStore.getItem("elct")=="1"?1:0}catch(e){return 0}})();SV.pr=(()=>{try{return gameStore.getItem("elpr")=="1"?1:0}catch(e){return 0}})();const crW=x=>x==SV.ord[0]&&!(SV.ex[x]||0)&&(!SV.cr||!SV.pr),VIL={air:"Brisevent",eau:"Port-Écume",terre:"Rochemine",feu:"Braiseval"},introDk=e=>{const c={["l:"+e]:4};if(e!=="eau"||SV.st||SV.cr)c["n:sag"]=1;if(SV.pr)c["n:pro"]=1;if(SV.cr)c["n:cri"]=1;return c};
+SV.q=(()=>{try{return cleanQuests(JSON.parse(gameStore.getItem("elq")))}catch(e){return {}}})();SV.st=(()=>{try{return Math.min(7,+gameStore.getItem("elst")||0)}catch(e){return 0}})();SV.cr=(()=>{try{return gameStore.getItem("elcr")=="1"?1:0}catch(e){return 0}})();SV.ct=(()=>{try{return gameStore.getItem("elct")=="1"?1:0}catch(e){return 0}})();SV.pr=(()=>{try{return gameStore.getItem("elpr")=="1"?1:0}catch(e){return 0}})();const crW=x=>x==SV.ord[0]&&!(SV.ex[x]||0)&&(!SV.cr||!SV.pr),VIL={air:"Brisevent",eau:"Port-Écume",terre:"Rochemine",feu:"Braiseval"},introDk=e=>{const c={["l:"+e]:4};if(e!=="eau"||SV.st||SV.cr)c["n:sag"]=1;if(SV.pr)c["n:pro"]=1;if(SV.cr)c["n:cri"]=1;return c};
 const LSP={feu:["bdf","fou","nue"],eau:["mar","sou","plu"],terre:["ebo","car","mur"],air:["ven","bou","cou"]},svI=e=>"s:"+e+":sv"+e[0],RW=e=>{const A="s:"+e+":"+LSP[e][0],S=svI(e);return["n:pes",A,"n:ele",S,"n:esp","s:"+e+":"+LSP[e][1],"n:col","s:"+e+":"+LSP[e][2],"n:tmp"]},newC=(e,i)=>i>=1&&i<=9?RW(e)[i-1]:null,cpM=n=>n=="n:drg"?1:2,
  // Les neutres du premier parcours restent disponibles sur les trois branches du carrefour.
  second207=e=>!!e&&e===SV.ord[1],
@@ -3339,33 +3339,43 @@ const portScenes=[
   words:[],
   talk:"« Enfin quelqu’un ! Regarde l’entrée : il est là, et il ne bouge pas. Prends ce petit cristal. Il réagit à l’énergie, mais je n’ai jamais su m’en servir. L’énergie, moi, je sais où en trouver. On y va ensemble ? »"},
  {at:[24.6,43.6],view:[24,38],quest:"Fais ton rapport à l’hôtel de ville",who:"À l’hôtel de ville",button:"J’y vais",
-  words:["« Un élémentaire, si près de la ville ? … Et ce n’est pas la seule rumeur. »","« Il faut aller voir aux portes. Mais pas sans aide : quelqu’un t’attend à la fontaine. »"]},
+  words:["« Tu l’as chassé, et personne n’a repris le travail ? Alors l’enquête n’est pas finie. »","« Retourne à la carrière, mais pas sans aide : quelqu’un t’attend à la fontaine. »"]},
  {at:[50,51.4],view:[50,41],quest:"Quelqu’un t’attend à la fontaine",who:"Une rencontre",button:"On y va !",mate:true,
-  words:["« Alors c’est toi, la carrière ? On m’envoie avec toi. »","« Je ne sais pas me battre. Mais je sais regarder. »","« Moi, c’est… »"]}
+  words:["« Alors c’est toi, la carrière ? On m’envoie avec toi. »","« Je ne sais pas me battre. Mais je sais regarder. »","« On commence par la carrière ? Moi, c’est… »"]},
+ // L'enquête, à deux. friend : le binôme est là, et c'est lui qui parle quand la scène n'a pas de nom.
+ {at:[50,82.8],quest:"Retourne à la carrière"},
+ {at:[81,67.2],view:[83,54],land:"sudN",quest:"Va voir le prospecteur",who:"La carrière",button:"Continuer",
+  words:["Les pioches n’ont pas bougé. Le prospecteur est seul."],
+  talk:"« Vous tombez bien. Les autres ne reviendront pas, pas tant que ça continue. Un tailleur de pierre jure avoir vu une lueur bleue, la nuit, à la porte nord-est. Moi, je n’y crois pas trop… mais il court encore. »",
+  inside:{view:[83,54],land:"sudN",friend:true,button:"En route !",words:["« La porte nord-est ? On y va. »"]}},
+ {at:[90.8,25.8],view:[90,24],quest:"Va à la porte nord-est",friend:true,button:"S’approcher",
+  words:["« Attends. Le sol est mouillé, et il n’a pas plu depuis des jours. »","Une lueur bleue bouge derrière la porte."]}
 ];
-// SV.st : 1 le livre, 2 la mission, 2.5 la Pluie, 3 la porte sud, 4 le rapport, 6 le binôme. Le 5 vient d'anciennes parties.
+// SV.st : 1 le livre, 2 la mission, 2.5 la Pluie, 3 la porte sud, 4 le rapport, 6 le binôme, 7 la rumeur de la porte nord-est. Le 5 vient d'anciennes parties.
 // L'étape suit ce que le joueur possède déjà : une partie commencée avant ces scènes reprend au bon endroit.
 function portStep(){
- return !SV.cr?+!!SV.st:!SV.q.eau?2:SV.st<2?3:SV.st<2.5?4:SV.st<3?5:SV.ex.eau?SV.st<4?7:8:6
+ return !SV.cr?+!!SV.st:!SV.q.eau?2:SV.st<2?3:SV.st<2.5?4:SV.st<3?5:SV.ex.eau?SV.st<4?7:SV.st<6?8:SV.st<7?H.out?10:9:11:6
 }
 // La carte en plein écran à montrer : la ville, puis le carrefour sud jusqu'à la fin du premier duel.
 function cityLand(e,d){
  if(e!=="eau"||SV.ord[0]!=="eau")return "";
- // Après le premier duel, le retour en ville, jusqu'à la rencontre du binôme.
- if(d||!crW(e)&&SV.ex.eau)return d===1&&SV.ex.eau===1&&SV.st>2&&SV.st<6?"portN":"";
+ // Après le premier duel, le retour en ville, puis l'enquête en binôme jusqu'au deuxième duel.
+ if(d||!crW(e)&&SV.ex.eau)return d===1&&SV.ex.eau===1&&SV.st>2?portStep()===10?"sudN":"portN":"";
  return H.town||crW(e)&&portStep()<6?"portN":"sudN"
 }
 // Passer la porte sud, dans un sens ou dans l'autre.
 function portCross(out){
- cityMemory=null;H.town=out?0:1;
+ cityMemory=null;H.town=out||SV.ex.eau?0:1;H.out=out;
+ // Pendant l'enquête, on revient en ville par la porte sud.
+ if(!out&&SV.ex.eau)cityMemory={key:["portN",SV.ord.join("/"),SV.avatar,SV.ms||0].join("-"),step:portStep(),x:258,y:384};
  if(out&&SV.st<3){SV.st=3;try{gameStore.setItem("elst",3)}catch(e){}saveSV()}
  H.me="eau";H.mi=null;showHome("map")
 }
 function portScene(inside){
  const scene=portScenes[portStep()],s=inside?scene.inside:scene;
  $("ov").className="intro quest277";
- const view=inside?"<div class='town209 book342'></div>":portView(s.view,s.talk,s.land),friend="<img alt='' src='art/"+(SV.avatar==="f"?"gars":"fille")+"-212.webp'>";
- $("ovb").innerHTML=(s.mate?view.replace("portN'","portN mate340'").replace("></div>",">"+friend+"</div>"):view)+"<h2>"+s.who+"</h2><div class='lines277'>"+questLines(s.words)+"</div>"+
+ const view=!s.view?"<div class='town209 book342'></div>":portView(s.view,s.talk,s.land),friend="<img alt='' src='art/"+(SV.avatar==="f"?"gars":"fille")+"-212.webp'>";
+ $("ovb").innerHTML=(s.mate||s.friend?view.replace(/(portN|sudN)'/,"$1 mate340'").replace("></div>",">"+friend+"</div>"):view)+"<h2>"+(s.who||esc(SV.mate||tr("Ton binôme")))+"</h2><div class='lines277'>"+questLines(s.words)+"</div>"+
   (s.mate?"<input id='mateName' maxlength='16' autocomplete='off' aria-label='"+esc(tr("Choisis son prénom"))+"' placeholder='"+esc(tr("Choisis son prénom"))+"'>":"")+(s.talk?"<div id='meet242'></div>":"")+
   (s.note?"<p class='note277'><small>"+s.note+"</small></p>":"")+"<p class='bt'><button class='big' data-a='"+(s.inside?"portOpen":"portNext")+"'>"+s.button+"</button></p>";
  $("ovb").scrollTop=0;$("ov").style.display="flex";
@@ -3373,7 +3383,9 @@ function portScene(inside){
 }
 function portNext(){
  const step=portStep(),map=()=>{H.me="eau";H.mi=null;showHome("map")};
- if(step===5)return portCross(1);
+ if(step===5||step===9)return portCross(1);
+ // Le deuxième duel s'ouvre devant la porte nord-est.
+ if(step===11){$("ov").style.display="none";$("ov").className="";H.me="eau";H.mi=1;H.bub=1;return homeR()}
  // Le prospecteur confie le cristal, puis se joint au voyageur.
  if(step===6){
   $("ov").style.display="none";$("ov").className="";
@@ -3385,10 +3397,11 @@ function portNext(){
  if(step===3)SV.st=2;
  if(step===4)SV.st=2.5;
  if(step===7)SV.st=4;
+ if(step===10){SV.st=7;portCross(0)}
  if(step===8){
   const field=$("mateName"),name=(field?.value||"").trim().slice(0,16);
   if(!name){field?.focus();return}
-  SV.mate=name;localWrite("mate",name);SV.st=6;cityMemory=null
+  SV.mate=name;localWrite("mate",name);SV.st=6;H.out=0;cityMemory=null
  }
  try{gameStore.setItem("elst",SV.st);gameStore.setItem("elcr",SV.cr?"1":"0")}catch(e){}
  saveSV();$("ov").style.display="none";$("ov").className="";
@@ -3398,10 +3411,16 @@ function portNext(){
 }
 // Après la victoire à la carrière, une fois la carte gagnée rangée.
 function quarryEnd(){
+ const gate=H.quarry===2;
  if($("rw")){setTimeout(quarryEnd,150);return}
  if(!H.quarry)return;
  H.quarry=0;
  $("ov").className="intro quest277";
+ if(gate){
+  const s=portScenes[11];
+  $("ovb").innerHTML=portView(s.view).replace("portN'","portN mate340'").replace("></div>","><img alt='' src='art/"+(SV.avatar==="f"?"gars":"fille")+"-212.webp'></div>")+"<h2>"+esc(SV.mate||tr("Ton binôme"))+"</h2><div class='lines277'>"+questLines(["« Il ne nous attaquait pas. Il avait peur. »","« Celui de la carrière aussi, peut-être. Mais peur de quoi ? »"])+"</div><p class='bt'><button class='big' data-a='close'>Continuer</button></p>";
+  $("ovb").scrollTop=0;$("ov").style.display="flex";return
+ }
  $("ovb").innerHTML=portView(portScenes[6].view,0,"sudN")+"<h2>La carrière</h2><div id='meet242'></div><div class='lines277'>"+questLines(["Les pioches restent par terre. Le soir, personne n’est revenu."])+"</div><p class='bt'><button class='big' data-a='close'>Continuer</button></p>";
  $("ovb").scrollTop=0;$("ov").style.display="flex";
  speak242($("meet242"),"« Eh bien ! La voie est libre. Je vais prévenir les autres. »")
@@ -3474,10 +3493,10 @@ const lands={
   gates:[
    {at:[256,70],out:[0,-1],arch:[249,262,62,62,55,48]},
    {at:[64,111],out:[-.8,-.6],arch:[55.5,66.5,112,107,101,94]},
-   {at:[473,122],out:[.6,-.8],arch:[468.5,479.5,118,119,110,103]},
+   {at:[473,122],out:[.6,-.8],arch:[468.5,479.5,118,119,110,103],open:()=>portStep()===11,go:()=>portScene()},
    {at:[424,313],out:[.9,.4],arch:[456.5,475,338,322,317,308]},
    {at:[95,304],out:[-.9,.4],arch:[43.5,62.5,317,313,307,298]},
-   {at:[256,424],out:[0,1],arch:[247.5,261,460,460,450,443],open:()=>[5,6].includes(portStep()),go:()=>portCross(1)}
+   {at:[256,424],out:[0,1],arch:[247.5,261,460,460,450,443],open:()=>[5,6,9].includes(portStep()),go:()=>portCross(1)}
   ],
   fronts:[
    {base:238,shape:[[255,190],[259,196],[261,204],[268,206],[271,213],[268,218],[273,222],[286,227],[290,236],[288,246],[272,253],[256,256],[240,253],[224,246],[222,236],[226,227],[239,222],[244,218],[241,212],[244,206],[251,203],[252,196]]},
@@ -4401,7 +4420,7 @@ function atlas209(e,d,dialog){
  const firstRoad=later?approach.steps.map(onApproach).concat(stops[e]):routes209[e];
  const trail=firstRoad.concat([e==="air"?briseVent.mill:e==="eau"?[73,75]:e==="feu"?braise89.forge:rochemine.mine],routes209[e],[cross]);
  const other=brTo(e),more=done&&forkOk(e);
- const city=cityLand(e,d),town=city==="portN"||city&&crW(e),stage=portScenes[H.town?5:portStep()]||portScenes[6];
+ const city=cityLand(e,d),town=city==="portN"||city&&(crW(e)||d>0),stage=portScenes[H.town?5:portStep()]||portScenes[6];
  const village=crW(e)&&!SV.cr,prospector=crW(e)&&!!SV.cr,road=trail,air=e==="air",goal=city?stage.at:e==="feu"&&village?braise89.forge:e==="feu"&&prospector?braise89.prospector:e==="eau"&&village?[59,85]:e==="eau"&&prospector?[58,70]:village?(air?briseVent.mill:rochemine.mine):prospector?(air?briseVent.prospector:rochemine.prospector):upper?road[d]:fork||locked?cross:road[d];
  const pos=([x,y])=>"left:"+x+"%;top:"+y+"%";
  const lesson=villageStep(e,d);
@@ -6094,7 +6113,7 @@ function check(){
   result219(()=>victory222("tomap",mp.e,mp.i,mp.i+1));return
  }
  const before=mp?(SV.ex[mp.e]||0):SV.xp;
- if(mp&&w&&SV.ex[mp.e]==mp.i){SV.ex[mp.e]=mp.i+1;saveXp();if(mp.e==="eau"&&mp.e===SV.ord[0]&&!mp.i)H.quarry=1;const earned207=prizeC(mp.e,mp.i),nc=second207(mp.e)&&mp.i<9&&earned207?.startsWith("n:")?null:earned207;G.rwc=nc?cardById(nc.slice(0,2)=="n:"?"fm:"+nc.slice(2)+":"+mp.e:nc)||cardById(nc):G.intro==1?cardById("fm:pel:"+mp.e)||cardById("n:pel"):null;["l:"+mp.e,"n:pel","n:pro","n:sag","n:cri"].forEach(discover);if(nc)discover(nc);if(mp.i==18){discover("n:tmp");discover("n:drg");Object.keys(LK).filter(x=>x.split(":")[1]==mp.e).forEach(discover)}
+ if(mp&&w&&SV.ex[mp.e]==mp.i){SV.ex[mp.e]=mp.i+1;saveXp();if(mp.e==="eau"&&mp.e===SV.ord[0]&&(!mp.i||mp.i===1&&SV.st>6))H.quarry=mp.i+1;const earned207=prizeC(mp.e,mp.i),nc=second207(mp.e)&&mp.i<9&&earned207?.startsWith("n:")?null:earned207;G.rwc=nc?cardById(nc.slice(0,2)=="n:"?"fm:"+nc.slice(2)+":"+mp.e:nc)||cardById(nc):G.intro==1?cardById("fm:pel:"+mp.e)||cardById("n:pel"):null;["l:"+mp.e,"n:pel","n:pro","n:sag","n:cri"].forEach(discover);if(nc)discover(nc);if(mp.i==18){discover("n:tmp");discover("n:drg");Object.keys(LK).filter(x=>x.split(":")[1]==mp.e).forEach(discover)}
   if(mp.i===0&&G.arrivalUnknown){
    G.arrivalRewards=G.arrivalUnknown.filter(id=>SV.sn.has(id)).map(cardById).filter(Boolean);
    G.rwc=G.arrivalRewards[0]||null;
@@ -7024,7 +7043,7 @@ else if(v=="cfam"){H.fam=a.dataset.k;homeR()}
  else if(v==="portOpen"){if(cityLand("eau",SV.ex.eau))portScene(true)}
  else if(v==="portNext"){if(cityLand("eau",SV.ex.eau))portNext()}
  else if(v=="mvil"){
-  if(SV.ord[0]==="eau"){if(H.town||portStep()===5)portCross(1);else portScene();return}
+  if(SV.ord[0]==="eau"){if(H.town||[5,9].includes(portStep()))portCross(1);else portScene();return}
   const e0=SV.ord[0],q=QUESTS[e0];
   $("ov").className="intro quest277";
   $("ovb").innerHTML=townView(e0)+"<h2>"+q.who+"</h2><div class='lines277'>"+questLines(q.ask.concat(q.crystal))+"</div><p class='note277'><small>Le Cristal d’appel rejoint ton deck.<br>Nouvelle quête sur la carte d’Avva, dans l’onglet Quêtes.</small></p><p class='bt'><button class='big' data-a='mvc'>Prendre le cristal</button></p>";
