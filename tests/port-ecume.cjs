@@ -64,6 +64,8 @@ console.log("OK · 4 duels sur 4 formats, arrêt sans franchissement, une ouvert
 for(const el of ["eau","feu","air","terre"])for(const order of [[el,el==="feu"?"eau":"feu"],[el==="feu"?"eau":"feu",el]]){
  let last=0,well=false;
  for(let d=0;d<19;d++){
+  // Au départ de l'Eau, le premier duel se joue sur le carrefour sud, vérifié plus bas.
+  if(!d&&order[0]===el&&el==="eau"){well=true;continue}
   coastMemory=null;
   const a=rig(d,390,844,order,{},el);
   const there=()=>{const p=coastAt(a.goal.lane,a.end);return Math.hypot(a.at()[0]-p.x,a.at()[1]-p.y)};
@@ -163,27 +165,28 @@ let queue=new Map(),seq=0,now=1,keys={};window.addEventListener=(k,f)=>keys[k]=f
 requestAnimationFrame=f=>{queue.set(++seq,f);return seq};cancelAnimationFrame=id=>queue.delete(id);
 MutationObserver=class{observe(){}disconnect(){}};
 const box=(l,t,w,h)=>({left:l,top:t,width:w,height:h,right:l+w,bottom:t+h});
-const node=()=>({dataset:{},style:{},hidden:false,getContext:()=>null,setAttribute:noop,append:noop,remove:noop,addEventListener(k,f){this[k]=f}});
+const node=()=>({dataset:{},style:{setProperty:noop},hidden:false,getContext:()=>null,setAttribute:noop,append:noop,remove:noop,addEventListener(k,f){this[k]=f}});
 document.createElement=node;document.hidden=false;
 function frames(n){for(let i=0;i<n;i++){now+=16;const tasks=[...queue.values()];queue.clear();tasks.forEach(f=>f(now))}}
 const net=streetNet(lands.portN),inside=q=>streetSnap(net,q.x,q.y).gap<1e-6;
-function city(cr,w=390,h=844){
- SV.ord=["eau"];SV.ex={feu:0,eau:0,terre:0,air:0};SV.cr=cr;SV.pr=0;
- const out=atlas209("eau",0,""),data=k=>out.match(new RegExp("data-"+k+"='(.*?)'"))?.[1],side=Math.max(h*1.07,Math.min(w*2.2,1100));
- assert.equal(data("land"),"portN");
+function city(cr,w=390,h=844,land="portN"){
+ SV.ord=["eau"];SV.ex={feu:0,eau:0,terre:0,air:0};SV.cr=cr;if(land==="portN")SV.pr=0;
+ const {wide=512,tall}=lands[land],net=streetNet(lands[land]);
+ const out=atlas209("eau",0,""),data=k=>out.match(new RegExp("data-"+k+"='(.*?)'"))?.[1],side=Math.max(h*1.07,Math.min(w*2.2,1100))*wide/512,deep=side*tall/wide;
+ assert.equal(data("land"),land);
  const listeners={},added=[],dock={getBoundingClientRect:()=>box(9,h-92,w-18,72)};
  const root={querySelector:q=>q===".avvaDock"?dock:null,append:k=>added.push(k)};
  const shift=()=>(paper.style.transform.match(/-?[\\d.]+(?=px)/g)||[0,0]).map(Number);
- const paper={style:{transform:""},clientWidth:side,append:noop,getBoundingClientRect:()=>box(shift()[0],shift()[1],side,side)};
- const hero={isConnected:true,style:{},insertAdjacentHTML:(_,t)=>assert.equal(t.split("#8a5427").length-1,6),after:noop};
+ const paper={style:{transform:""},clientWidth:side,append:noop,getBoundingClientRect:()=>box(shift()[0],shift()[1],side,deep)};
+ const hero={isConnected:true,style:{},insertAdjacentHTML:(_,t)=>assert.equal(t.split("#8a5427").length-1,land==="sudN"?0:portStep()<4?6:5),after:noop};
  let count=0;const pin={dataset:{a:"mvil"},click:()=>count++};
  const panel={isConnected:true,clientWidth:w,clientHeight:h,parentNode:root,dataset:{land:data("land"),goal:data("goal"),from:data("from")},getBoundingClientRect:()=>box(0,0,w,h),querySelector:q=>q===".paper209"?paper:hero,addEventListener:(k,f)=>listeners[k]=f,setPointerCapture:noop};
  mountCity(panel,pin);
- const at=()=>({x:parseFloat(hero.style.left)*5.12,y:parseFloat(hero.style.top)*5.12});
+ const at=()=>({x:parseFloat(hero.style.left)*wide/100,y:parseFloat(hero.style.top)*tall/100});
  const event=(type,x,y)=>listeners[type]({clientX:x,clientY:y,isPrimary:true,button:0,pointerId:1,target:{closest:()=>null}});
  const push=(x,y,n)=>{event("pointerdown",195,400);event("pointermove",195+x*50,400+y*50);frames(n);event("pointerup",195+x*50,400+y*50);frames(40)};
- const seen=()=>{const [x,y]=shift(),q=at(),u=side/512;return q.x*u+x>=0&&q.x*u+x<=w&&q.y*u+y>40&&q.y*u+y<=h-92&&x<=.01&&y<=.01&&x>=w-side-.01};
- return {at,event,push,panel,seen,notes:()=>added.map(k=>k.textContent).filter(Boolean),hits:()=>count}
+ const seen=()=>{const [x,y]=shift(),q=at(),u=side/wide;return q.x*u+x>=0&&q.x*u+x<=w&&q.y*u+y>40&&q.y*u+y<=h-92&&x<=.01&&y<=.01&&x>=w-side-.01};
+ return {at,event,push,panel,seen,within:()=>streetSnap(net,at().x,at().y).gap<1e-6,notes:()=>added.map(k=>k.textContent).filter(Boolean),hits:()=>count}
 }
 {
  const known=new Set([net.nodes[0]]),todo=[net.nodes[0]];
@@ -222,18 +225,44 @@ console.log("OK · Portes atteintes au doigt, gestes au hasard sans sortir des r
  b.panel.coastWalk();frames(20);keys.blur();assert.equal(queue.size,0);b.panel.coastWalk();frames(1100);assert.equal(b.hits(),1);
  const c=city(0);assert(Math.hypot(c.at().x-256,c.at().y-263)<1)
 }
+// Le carrefour sud : la porte ouverte, la carrière, les deux routes dans la brume et le retour en ville.
+{
+ const opened=[],go=portCross;portCross=out=>{opened.push(out);go(out)};
+ SV.q={eau:1};SV.st=2;cityMemory=null;H.town=0;
+ const a=city(1);a.panel.coastWalk();frames(1100);assert.equal(a.hits(),1);act("mvil",{});assert.deepEqual(opened,[1]);assert.equal(portStep(),5);
+ const b=city(1,390,844,"sudN");b.panel.coastWalk();frames(1400);assert.equal(b.hits(),1);assert.equal(queue.size,0);
+ b.push(0,1,300);
+ for(const x of [-1,1]){
+  cityMemory=null;const c=city(1,390,844,"sudN");c.push(0,1,640);c.push(x,0,900);
+  const [gx,gy]=lands.sudN.gates[x<0?1:2].at,q=c.at();
+  assert(Math.hypot(q.x-gx,q.y-gy)<9,"brume "+x+" "+q.x+" "+q.y);assert(c.notes().includes("La brume est trop épaisse pour l’instant."));assert(c.seen())
+ }
+ cityMemory=null;const e=city(1,390,844,"sudN");e.push(0,-1,60);assert.deepEqual(opened,[1,0]);
+ const f=city(1);assert(Math.hypot(f.at().x-257,f.at().y-384)<9);assert.equal(f.hits(),0);f.push(0,1,120);assert.equal(f.hits(),1);act("mvil",{});assert.deepEqual(opened,[1,0,1]);
+ for(const [w,h] of [[320,568],[390,844],[820,1180],[1180,820]]){
+  cityMemory=null;const g=city(1,w,h,"sudN");
+  for(let i=0;i<120;i++){const t=dice()*Math.PI*2;g.push(Math.cos(t),Math.sin(t),30+dice()*60);if(H.town)break;assert(g.within());assert(g.seen(),w+" "+JSON.stringify(g.at()))}
+  H.town=0
+ }
+ // Une fois le prospecteur rencontré, le premier duel attend à la carrière. Après la victoire, l'ancienne carte revient.
+ SV.pr=1;const m=atlas209("eau",0,"");assert(m.includes("data-land='sudN'")&&m.includes("data-a='mnode' data-e='eau' data-i='0'"));
+ SV.ex.eau=1;assert(atlas209("eau",1,"").includes("data-land='eau'"));
+ portCross=go;SV.st=SV.pr=0;SV.q={};SV.ex.eau=0;cityMemory=null
+}
+console.log("OK · Porte sud ouverte, carrefour jusqu’à la carrière, brume sur les deux routes, retour en ville et premier duel.");
 console.log("OK · Marché puis porte de la carrière, une ouverture par passage, reprise sur place et nouvelle partie.");
 `)
 session(noop)(`
 // Les scènes de Port-Écume se suivent, et une ancienne partie reprend au bon endroit.
 rwShow=(c,done)=>done();speak242=noop;
 SV.ord=["eau"];SV.ex={feu:0,eau:0,terre:0,air:0};SV.st=SV.cr=SV.pr=0;SV.q={};
-for(let i=0;i<5;i++){
+for(let i=0;i<6;i++){
+ const land=cityLand("eau",0),{wide=512,tall}=lands[land];assert.equal(land,i<5?"portN":"sudN");
  assert.equal(portStep(),i);assert(atlas209("eau",0,"").includes(portScenes[i].quest));
- assert(streetSnap(streetNet(lands.portN),portScenes[i].at[0]*5.12,portScenes[i].at[1]*5.12).gap<20,"étape "+i);
- portScene();portNext()
+ assert(streetSnap(streetNet(lands[land]),portScenes[i].at[0]*wide/100,portScenes[i].at[1]*tall/100).gap<20,"étape "+i);
+ if(i!==4)portScene();portNext()
 }
-assert(!crW("eau")&&SV.cr&&SV.pr&&SV.st===2&&SV.q.eau===1);
+assert(!crW("eau")&&SV.cr&&SV.pr&&SV.st===3&&SV.q.eau===1);
 SV.st=0;SV.pr=0;assert.equal(portStep(),3);
 SV.q={};assert.equal(portStep(),2);
 wipeSV();assert.equal(SV.st,0);
