@@ -821,6 +821,7 @@ html:not(.dvoff) .atlas209:not(.air) .scene209:after{content:"";position:absolut
 .town209.sudN{background-size:250% auto}
 /* La rencontre : l'autre personnage attend devant la fontaine. Le joueur lui donne son nom. */
 .town209.mate340{position:relative;overflow:hidden}
+.town209.book342{background:url(art/parchemin-eau-229.webp) 50% 22%/cover no-repeat}
 .mate340 img{position:absolute;left:50%;bottom:-34%;height:112%;width:auto;transform:translateX(-50%);filter:drop-shadow(0 3px 3px #2b160b99)}
 #mateName{display:block;margin:2px auto 0}
 /* Une ville en plein écran : plus grande que l’écran, elle glisse sous le voyageur dans les deux sens. */
@@ -3312,8 +3313,10 @@ const passPath=[[215,1020],[205,1004],[185,984],[155,967],[120,954],[85,929],[56
 // skip : premiers points de la carte recouverts par l'approche. seam : fondu entre deux dessins dont les chemins ne se touchent pas.
 // Départ Eau : les étapes de Port-Écume, dans l'ordre. at : où aller, en % de la carte. view : ce que montre la scène.
 const portScenes=[
- {at:[76.6,23.8],view:[77,20],quest:"Passe à l’académie",who:"La bibliothécaire",button:"Prendre le livre",note:"Le Parchemin rejoint ton deck.",
-  words:["« Ce livre ? Il parle des parchemins d’Avva. Mais regarde, il n’en reste qu’un : celui des eaux. »","« Emporte-le. Ici, plus personne ne l’ouvre. »"]},
+ {at:[76.6,23.8],view:[77,20],quest:"Passe à la bibliothèque",who:"La bibliothèque",button:"Ouvrir le livre",
+  words:["Sur une étagère, un vieux livre dépasse. Sa couverture est usée, son titre presque effacé."],
+  inside:{who:"Un vieux livre",button:"Prendre le parchemin",note:"Le Parchemin rejoint ton deck.",
+   words:["Le livre parle des parchemins d’Avva. Mais ils ont tous disparu, page après page.","Tous, sauf un. Il est là, glissé à l’intérieur : le Parchemin des eaux."]}},
  {at:[68.4,68],view:[74,65],quest:"Passe au marché",who:"La marchande",button:"Prendre le cristal",note:"Le Cristal d’appel rejoint ton deck.",
   words:["« Pas grand-chose sur l’étal, aujourd’hui. Les caisses de Braiseval ne sont pas arrivées. »","« Tiens, ce cristal s’éclaire quand tu t’approches. Il ne l’a jamais fait pour moi. Garde-le, va. »"]},
  {at:[86,75.6],view:[84,76],quest:"Va voir le pêcheur au port",who:"Le pêcheur",button:"Promis !",note:"Nouvelle quête sur la carte d’Avva, dans l’onglet Quêtes.",
@@ -3348,13 +3351,13 @@ function portCross(out){
  if(out&&SV.st<3){SV.st=3;try{gameStore.setItem("elst",3)}catch(e){}saveSV()}
  H.me="eau";H.mi=null;showHome("map")
 }
-function portScene(){
- const s=portScenes[portStep()];
+function portScene(inside){
+ const scene=portScenes[portStep()],s=inside?scene.inside:scene;
  $("ov").className="intro quest277";
- const view=portView(s.view,s.talk,s.land),friend="<img alt='' src='art/"+(SV.avatar==="f"?"gars":"fille")+"-212.webp'>";
+ const view=inside?"<div class='town209 book342'></div>":portView(s.view,s.talk,s.land),friend="<img alt='' src='art/"+(SV.avatar==="f"?"gars":"fille")+"-212.webp'>";
  $("ovb").innerHTML=(s.mate?view.replace("portN'","portN mate340'").replace("></div>",">"+friend+"</div>"):view)+"<h2>"+s.who+"</h2><div class='lines277'>"+questLines(s.words)+"</div>"+
   (s.mate?"<input id='mateName' maxlength='16' autocomplete='off' aria-label='"+esc(tr("Choisis son prénom"))+"' placeholder='"+esc(tr("Choisis son prénom"))+"'>":"")+(s.talk?"<div id='meet242'></div>":"")+
-  (s.note?"<p class='note277'><small>"+s.note+"</small></p>":"")+"<p class='bt'><button class='big' data-a='portNext'>"+s.button+"</button></p>";
+  (s.note?"<p class='note277'><small>"+s.note+"</small></p>":"")+"<p class='bt'><button class='big' data-a='"+(s.inside?"portOpen":"portNext")+"'>"+s.button+"</button></p>";
  $("ovb").scrollTop=0;$("ov").style.display="flex";
  if(s.talk)speak242($("meet242"),s.talk)
 }
@@ -3375,7 +3378,7 @@ function portNext(){
  }
  try{gameStore.setItem("elst",SV.st);gameStore.setItem("elcr",SV.cr?"1":"0")}catch(e){}
  saveSV();$("ov").style.display="none";$("ov").className="";
- if(step===0)rwShow(cardById("n:sag"),map,"Trouvé à l’académie");
+ if(step===0)rwShow(cardById("n:sag"),map,"Trouvé dans un vieux livre");
  else if(step===1)rwShow(cardById("n:cri"),map,"Donné par la marchande");
  else if(step===7){discover("s:eau:plu");saveSn();rwShow(cardById("s:eau:plu"),()=>{map();portScene()},"Appris à la fontaine")}
  else map()
@@ -5896,7 +5899,7 @@ function showReward205(card,done,quiet,after){
  }).join("");
  d.innerHTML="<div id='rwt'>"+(card.preview?"Test de l’animation":"Nouvelle carte !")+"<small></small></div>"+
  "<div id='rwstage'><div id='rwh'></div><div id='rwc'><div aria-hidden='true' class='rwDust'>"+stars+"</div><div id='rwb'>"+card.back+"</div><div id='rwk'><div class='spinBody'><div class='spinFace'>"+card.front+"<i class='spinShine'></i></div><div class='spinFace spinBack'>"+card.back+"<i class='spinShine'></i></div></div></div></div></div>"+
- "<div id='rwcaption'><div id='rwn' role='status'></div><div id='rwhint'>Touche la carte pour la révéler</div><div id='rwspin'>Glisse pour la tourner<br>"+(card.preview?"Touche la carte pour fermer":"Touche la carte pour l’envoyer dans Mes decks")+"</div></div>"+
+ "<div id='rwcaption'><div id='rwn' role='status'></div><div id='rwhint'>Touche la carte pour la révéler</div><div id='rwspin'>Glisse pour la tourner<br>"+(card.preview?"Touche l’écran pour fermer":"Touche l’écran pour l’envoyer dans Mes decks")+"</div></div>"+
  "<div id='rwd'>"+card.back+(card.preview?"Aperçu<span id='rwplus'>✦":"Mes decks<span id='rwplus'>+1")+"</span></div>";
  const q=s=>d.querySelector(s);
  q("#rwt small").textContent=card.sub;q("#rwn").textContent=card.name;
@@ -5914,19 +5917,15 @@ function showReward205(card,done,quiet,after){
   d.classList.add("flying");notify();
   setTimeout(()=>{d.classList.add("award");setTimeout(()=>{d.remove();after?.()},quiet?60:620)},quiet?0:600)
  }
- // La carte révélée tourne sous le doigt. Elle attend un toucher sur elle pour rejoindre les decks.
+ // La carte révélée tourne sous le doigt. Elle attend un toucher, sur elle ou à côté, pour rejoindre les decks.
  q("#rwk .spinBack svg")?.setAttribute("preserveAspectRatio","none");
  const spin=spinDrag(d,q("#rwk .spinBody"),{
   alive:()=>d.isConnected,
   ready:()=>state==="face"&&performance.now()>=unlock
  });
- const onCard=e=>{
-  const b=q("#rwc").getBoundingClientRect(),m=12;
-  return e.clientX>=b.left-m&&e.clientX<=b.right+m&&e.clientY>=b.top-m&&e.clientY<=b.bottom+m
- };
  function advance(e){
   e.stopPropagation();
-  if(e.type==="click"&&(spin.dragged()||state==="face"&&!onCard(e)))return;
+  if(e.type==="click"&&spin.dragged())return;
   if(state==="back"){
    state="face";d.classList.add("open");d.setAttribute("aria-label",card.name+(card.preview?". Fermer l’aperçu":". Envoyer dans Mes decks"));
    unlock=performance.now()+(quiet?250:800);
@@ -6900,7 +6899,7 @@ else if(v=="cfam"){H.fam=a.dataset.k;homeR()}
   const openMap=()=>{if(SV.ord.length===1)H.me=e;H.mi=null;showHome("map")};
   if(!H.sgS&&SV.ord.length===1&&!SV.cr&&!SV.ex[e]){
    H.sgS=1;$("ov").style.display="none";$("ov").className="";
-   // Au départ de l'Eau, le Parchemin attend à l'académie.
+   // Au départ de l'Eau, le Parchemin attend à la bibliothèque.
    const begin=e==="eau"?openMap:()=>rwShow(cardById("n:sag"),openMap,"Cadeau du narrateur",()=>{
     if(SV.ord[0]!==e||SV.cr||SV.ex[e])return;
     $("ov").className="intro guide203";
@@ -6916,6 +6915,7 @@ else if(v=="cfam"){H.fam=a.dataset.k;homeR()}
   openMap()
  }
  else if(v==="locate209")focus209(true);
+ else if(v==="portOpen"){if(cityLand("eau",SV.ex.eau))portScene(true)}
  else if(v==="portNext"){if(cityLand("eau",SV.ex.eau))portNext()}
  else if(v=="mvil"){
   if(SV.ord[0]==="eau"){if(H.town||portStep()===4)portCross(1);else portScene();return}

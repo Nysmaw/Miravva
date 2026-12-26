@@ -260,7 +260,9 @@ for(let i=0;i<6;i++){
  const land=cityLand("eau",0),{wide=512,tall}=lands[land];assert.equal(land,i<5?"portN":"sudN");
  assert.equal(portStep(),i);assert(atlas209("eau",0,"").includes(portScenes[i].quest));
  assert(streetSnap(streetNet(lands[land]),portScenes[i].at[0]*wide/100,portScenes[i].at[1]*tall/100).gap<20,"étape "+i);
- if(i!==4)portScene();portNext()
+ if(i!==4)portScene();
+ if(!i){assert($("ovb").innerHTML.includes("data-a='portOpen'"));portScene(true);assert($("ovb").innerHTML.includes("Prendre le parchemin")&&$("ovb").innerHTML.includes("data-a='portNext'"))}
+ portNext()
 }
 assert(!crW("eau")&&SV.cr&&SV.pr&&SV.st===3&&SV.q.eau===1);
 // Après la victoire : l'hôtel de ville, Pluie, puis le prénom du binôme.
@@ -278,5 +280,5 @@ SV.st=3;assert.equal(prizeC("eau",8),"s:eau:plu");assert(!heroDeckAt("eau",1)["s
 SV.st=0;SV.pr=0;assert.equal(portStep(),3);
 SV.q={};assert.equal(portStep(),2);
 wipeSV();assert.equal(SV.st,0);assert.equal(SV.mate,"");assert.equal(localRead("mate"),null);
-console.log("OK · Académie, marché, port, hôtel de ville et porte sud dans l'ordre, retour en ville, Pluie, prénom du binôme et reprise d'une ancienne partie.");
+console.log("OK · Bibliothèque, marché, port, hôtel de ville et porte sud dans l'ordre, retour en ville, Pluie, prénom du binôme et reprise d'une ancienne partie.");
 `)

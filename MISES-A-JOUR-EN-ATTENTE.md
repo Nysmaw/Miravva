@@ -1,6 +1,8 @@
 # Miravva — Mises à jour en attente
 
 - [x] Port-Écume et carrefour sud — voyageur un peu plus petit (environ 15 %).
+- [x] Départ Eau — le Parchemin se trouve dans un vieux livre, à la bibliothèque.
+- [x] Carte gagnée — toucher à côté de la carte l’envoie aussi dans les decks.
 - [ ] Départ Eau — à faire : les rumeurs aux portes, et le binôme qui marche avec le voyageur.
 - [ ] Port-Écume — phare du port : rapporter l’ancre débloque une barque vers le phare du littoral, à décider avec Pierre.
 - [ ] Quêtes — récompense au retour de la denrée, à décider avec Pierre.
