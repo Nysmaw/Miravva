@@ -4,7 +4,7 @@
 - [x] Départ Eau — le Parchemin se trouve dans un vieux livre, à la bibliothèque.
 - [x] Départ Eau — le prospecteur donne le Cristal d’appel juste avant le premier duel. La marchande ne donne plus de carte.
 - [x] Carte gagnée — toucher à côté de la carte l’envoie aussi dans les decks.
-- [x] Port-Écume, départ Eau — ruelles, petits ponts et quais praticables dans toute la ville. La vue monte un peu plus en haut de la carte.
+- [x] Port-Écume, départ Eau — ruelles et petits ponts praticables entre les maisons. L’étape de l’hôtel de ville est maintenant dans la rue, au pied du bâtiment. La vue monte un peu plus en haut de la carte.
 - [ ] Port-Écume — passage vers le marché à redessiner sur l’image (retouche de Pierre attendue).
 - [ ] Départ Eau — à faire : les rumeurs aux portes, et le binôme qui marche avec le voyageur.
 - [ ] Port-Écume — phare du port : rapporter l’ancre débloque une barque vers le phare du littoral, à décider avec Pierre.

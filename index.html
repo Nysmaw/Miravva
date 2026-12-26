@@ -3322,13 +3322,13 @@ const portScenes=[
   words:["« Pas grand-chose sur l’étal, aujourd’hui. Les caisses de Braiseval ne sont pas arrivées. »","« Et de la carrière, plus une seule pierre depuis trois jours. Il se passe quelque chose, dehors. »"]},
  {at:[86,75.6],view:[84,76],quest:"Va voir le pêcheur au port",who:"Le pêcheur",button:"Promis !",note:"Nouvelle quête sur la carte d’Avva, dans l’onglet Quêtes.",
   words:["« Ohé ! Moi, je reste à quai. »","« J’attends une ancre de Braiseval, et elle n’est jamais venue. Si un jour tu passes par la forge, rapporte-la-moi ! »"]},
- {at:[24.6,44.3],view:[24,38],quest:"Va à l’hôtel de ville",who:"À l’hôtel de ville",button:"J’y vais",
+ {at:[29.5,34.4],view:[24,38],quest:"Va à l’hôtel de ville",who:"À l’hôtel de ville",button:"J’y vais",
   words:["« Le chantier de la carrière n’avance plus. Les ouvriers parlent de bruits, la nuit. Des rumeurs, sûrement. »","« Tu es d’ici, ils t’écouteront. Va voir, et remets-les au travail. »"]},
  {at:[50,82.8],quest:"Sors par la porte sud"},
  {at:[81,67.2],view:[83,54],land:"sudN",quest:"Va à la carrière",who:"La carrière",button:"Prendre le cristal",
   words:[],
   talk:"« Enfin quelqu’un ! Regarde l’entrée : il est là, et il ne bouge pas. Prends ce petit cristal. Il réagit à l’énergie, mais je n’ai jamais su m’en servir. L’énergie, moi, je sais où en trouver. On y va ensemble ? »"},
- {at:[24.6,44.3],view:[24,38],quest:"Va à l’hôtel de ville",who:"À l’hôtel de ville",button:"J’y vais",
+ {at:[29.5,34.4],view:[24,38],quest:"Va à l’hôtel de ville",who:"À l’hôtel de ville",button:"J’y vais",
   words:["« Un élémentaire, si près de la ville ? … Et ce n’est pas la seule rumeur. »","« Il faut aller voir aux portes. Passe d’abord à la fontaine : tu ne partiras pas sans connaître la Pluie. »"]},
  {at:[50,51.4],view:[50,41],quest:"Passe à la fontaine",who:"La fontaine",button:"Apprendre la Pluie",note:"Pluie rejoint ton deck.",
   words:["L’eau monte, s’arrête un instant, puis retombe en gouttes fines. Tu tends la main, et la pluie te suit."]},
@@ -3410,11 +3410,10 @@ const lands={
    {r:6,path:[[293,249],[306,261],[322,272],[342,281],[364,287],[386,293],[404,301],[424,313]]},
    {r:6,path:[[219,249],[208,261],[191,270],[171,276],[150,282],[130,288],[112,295],[95,304]]},
    {r:6.5,path:[[256,263],[257,276],[258,288],[255,301],[249,315],[246,330],[250,346],[256,360],[258,378],[257,400],[256,424]]},
-   // L'académie, l'hôtel de ville, le quai du marché et le chantier naval.
+   // L'académie, le quai du marché et le chantier naval.
    {r:4.5,path:[[399,158],[393,146],[392,122]]},
-   {r:3.5,path:[[205,220],[196,218],[187,214],[176,210],[165,210],[155,214],[142,220],[126,227]]},
    {r:4,path:[[253,352],[266,353],[279,351],[292,350],[306,353],[324,357],[345,363],[366,369],[388,375],[410,380],[432,385],[440,387]]},
-   {r:3,path:[[249,349],[238,348],[224,344],[212,339],[200,333],[189,326],[177,317],[164,311],[152,314],[144,323],[140,336],[149,347],[160,356],[164,370],[150,374]]}
+   {r:3,path:[[249,349],[238,348],[224,344],[212,339],[200,333],[189,326],[177,317],[164,311],[152,314],[144,323],[140,336],[149,347],[160,356]]}
   ],
   // Ruelles et petits ponts entre les maisons.
   alleys:[
@@ -3428,11 +3427,11 @@ const lands={
    [[204,139],[212,149],[219,157],[224,166]],
    [[179,192],[182,188],[187,181],[194,175],[203,169],[213,166.5],[224,168],[232,174],[238,180],[247,177]],
    // Derrière l'académie, au nord.
-   [[267,92],[276,85],[287,82.5],[298,84],[306,89]],
+   [[267,92],[276,85],[287,82.5],[298,84],[306,89],[306,96],[302,103],[294,108]],
    [[297,83],[293,74],[288,65],[291,58],[300,55.5],[310,56],[320,53],[331,47],[343,39],[354,33],[364,29.5],[378,26],[392,27],[403,34],[412,33],[422,28],[437,19],[450,13]],
    // Entre l'académie et la place.
    [[264,181],[271,176],[281,168],[294,161],[305,153],[314,147],[326,141.5],[340,138.5],[354,141],[365,146.5],[375,153],[384,160]],
-   [[252,126],[262,125],[272,133],[290,141],[302,143],[307,151]],
+   [[277,136],[290,141],[302,143],[307,151]],
    // Les canaux de l'est.
    [[453,147],[454,157],[453,166],[446,176]],
    [[398,180],[407,183],[418,187],[427,185],[436,180],[445,177.5],[454,180],[463,185],[470,191],[468,200],[463,204]],
@@ -3446,27 +3445,15 @@ const lands={
    [[248,300],[236,303],[224,304],[213,301],[203,296],[194,290],[184,286],[174,289],[167,297],[164,307],[164,311]],
    [[185,277],[186,286]],
    [[200,330],[203,321],[211,314],[219,307],[224,304]],
-   [[142,330],[133,333],[121,334],[110,328]],
-   // Derrière le marché.
-   [[350,287],[351,292],[346,300],[334,303],[321,307],[308,311],[298,311]],
-   [[299,311],[292,314],[287,321],[285,331],[286,340],[289,348]],
    // Le bout du marché et sa jetée.
    [[438,386],[446,393],[453,399],[455,408],[451,416],[443,422]],
    [[454,399],[462,398.5],[469,401]],
-   // Les quais de l'hôtel de ville, de l'académie et du chantier naval.
-   [[126,227],[114,228],[100,231],[84,231],[70,229],[54,226.5],[38,222],[27,216],[21,208]],
-   [[306,89],[306,96],[302,103],[294,108],[304,113],[316,117.5],[329,122.5],[349,131],[362,137.5]],
-   [[162,371],[168,379],[163,388],[152,393],[143,397]],
-   // Près des portes : les deux du nord-ouest, puis les maisons de l'ouest et de l'est.
-   [[61,116],[52,119],[40,124],[26,132],[12,145],[6,152]],
-   [[77,114],[82,107],[90,102],[99,99],[108,98]],
-   [[106,98],[99,91],[93,86],[92,82]],
+   // Près des portes : les maisons de l'ouest et de l'est.
    [[93,299],[84,292],[75,284],[66,277],[56,271],[45,267],[33,268],[22,271],[19,266]],
    [[469,250],[476,254],[480,262],[478,270],[471,279],[459,281]],
    [[475,254],[488,254],[496,262]],
-   // Le petit pont près de la place, et le devant des maisons au sud-est.
-   [[357,189],[351,183],[341,177.5],[331,178],[325,182],[324,192],[324,203],[322,209]],
-   [[341,277],[345,270],[355,271],[361,281]]
+   // Le petit pont près de la place.
+   [[357,189],[351,183],[341,177.5],[331,178],[325,182]]
   ],
   gates:[
    {at:[256,70],out:[0,-1],arch:[249,262,62,62,55,48]},
