@@ -1562,7 +1562,7 @@ html.duel256 body::before{background:#693b20 var(--avva-paper) center/100% 100% 
   <div id="actions204">
    <button id="play204">Jouer</button>
    <button id="account204">Retrouver ma progression</button>
-   <small id="gameVersion">Alpha 0.7.5 · Build 338</small>
+   <small id="gameVersion">Alpha 0.7.6 · Build 339</small>
   </div>
  </div>
 </dialog>
@@ -3450,6 +3450,8 @@ let coastMemory=null,coastHint=true;
 // Un cycle couvre la distance parcourue le long du sentier, virages compris.
 // Seuil de la foulée courue, puis allure normale et plus vive de la course, en unités de carte par seconde.
 const coastPace=32,coastRun=84,coastSprint=135;
+// En ville, le voyageur est plus petit et la vue plus proche : la même vitesse paraîtrait bien plus grande.
+const cityWalk=15,cityRun=46;
 function coastGait(rate,previous){
  if(rate<2)return "idle";
  return rate>=coastPace*(previous==="run" ? .70 : .75)?"run":"walk"
@@ -4072,7 +4074,7 @@ function mountCity(panel,pin){
   if(way&&!way.length)way=null;
   const lead=way?[way[0].x-p.x,way[0].y-p.y,.82]:push&&[...enter(push),push[2]],size=lead&&Math.hypot(lead[0],lead[1]);
   if(lead)dir=[lead[0]/size,lead[1]/size];
-  const force=lead?lead[2]:0,wanted=force<.35?force/.35*22:22+(force-.35)/.65*(coastRun-22);
+  const force=lead?lead[2]:0,wanted=force<.35?force/.35*cityWalk:cityWalk+(force-.35)/.65*(cityRun-cityWalk);
   speed+=(wanted-speed)*(1-Math.exp(-dt*(lead?13:24)));
   if(!lead&&speed<1)speed=0;
   const old=p;p=streetStep(net,p,dir[0]*speed*dt,dir[1]*speed*dt);

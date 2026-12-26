@@ -4,6 +4,10 @@
 - [ ] Port-Écume — phare du port : rapporter l’ancre débloque une barque vers le phare du littoral, à décider avec Pierre.
 - [ ] Quêtes — récompense au retour de la denrée, à décider avec Pierre.
 
+## Alpha 0.7.6 · Build 339
+
+- [x] Port-Écume, départ Eau — course presque deux fois plus lente, adaptée à la nouvelle taille du voyageur. Marche ralentie aussi.
+
 ## Alpha 0.7.5 · Build 338
 
 - [x] Port-Écume, départ Eau — voyageur presque moitié plus petit, à l’échelle des portes. Même taille quand les animations sont réduites.
