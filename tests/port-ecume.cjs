@@ -6,10 +6,16 @@ scripts.forEach(s=>new vm.Script(s));
 const noop=()=>{};
 function session(api,store=new Map()){
  const el=()=>({classList:{add:noop,remove:noop,toggle:noop,contains:()=>false},addEventListener:noop,style:{setProperty:noop},dataset:{},appendChild:noop,querySelector:()=>null,querySelectorAll:()=>[],getContext:()=>null,setAttribute:noop});
- const nodes={},context=vm.createContext({console,assert,api,noop,AbortController,URLSearchParams,URL,location:{hash:"",search:"",protocol:"https:"},navigator:{onLine:true},matchMedia:()=>({addEventListener:noop}),document:{...el(),body:el(),documentElement:el(),getElementById:k=>nodes[k]??=el(),createElement:el},
+ const nodes={},context=vm.createContext({console,assert,api,noop,touchPlace,AbortController,URLSearchParams,URL,location:{hash:"",search:"",protocol:"https:"},navigator:{onLine:true},matchMedia:()=>({addEventListener:noop}),document:{...el(),body:el(),documentElement:el(),getElementById:k=>nodes[k]??=el(),createElement:el},
  localStorage:{getItem:k=>store.get(k)??null,setItem:(k,v)=>store.set(k,String(v)),removeItem:k=>store.delete(k)},confirm:()=>true,addEventListener:noop,setTimeout:noop,clearTimeout:noop,requestAnimationFrame:noop,fetch:()=>new Promise(noop),Image:class{},MutationObserver:class{observe(){}}});
  context.window=context;
- const run=x=>vm.runInContext(x,context,{timeout:15000});
+ // Toucher une étape : rend le nombre d'ouvertures sur place, ou le bouton qui s'ouvrira à l'arrivée.
+function touchPlace(root,a){
+ const k={opened:0,held:false},button={dataset:{a},click:()=>k.opened++};
+ root.click({isTrusted:true,timeStamp:1e6,target:{closest:()=>button},preventDefault(){k.held=true},stopPropagation:noop});
+ return k
+}
+const run=x=>vm.runInContext(x,context,{timeout:15000});
  for(const s of scripts)run(s.split('welcome204();openRecovery();')[0]);
  run('sb=api;showHome=homeR=noop;AC={id:"test",exp:Infinity}');
  return run;
@@ -38,20 +44,31 @@ function rig(d,w=390,h=844,order=["feu","eau"],state={},el="eau",ice=null){
  if(ice)SV.adk={region:{pair:"air+eau",...ice}};
  const out=ice?fusionMap():atlas209(el,d,""),data=k=>out.match(new RegExp("data-"+k+"='(.*?)'"))?.[1];
  const tall=lands[data("land")].tall||1536;
- const hero={isConnected:true,style:{},after:s=>hero.visual=s},listeners={},root={querySelector:()=>null,append:noop};
+ const hero={isConnected:true,style:{},after:s=>hero.visual=s},listeners={},root={querySelector:()=>null,append:noop,addEventListener:(k,f)=>root[k]=f};
  const port=data("coast")==="port",above=out.includes("past262"),paper={style:{}},past=above?{style:{}}:null;
  const road={parentNode:paper,getBoundingClientRect:()=>({top:100+(port?0:lands[el].top*w/512)-panel.scrollTop+(parseFloat(paper.style.transform?.split(",")[1])||0),left:0,width:w})};
  let count=0;
- const panel={isConnected:true,clientHeight:h,scrollTop:0,parentNode:root,dataset:{coast:data("coast"),later:data("later"),land:data("land"),goal:data("goal"),from:data("from")},getBoundingClientRect:()=>({top:0}),querySelector:q=>({".hero209":hero,".past262":past,".mist209":null})[q]===undefined?road:({".hero209":hero,".past262":past})[q],addEventListener:(k,fn)=>listeners[k]=fn,setPointerCapture:noop};
+ const panel={isConnected:true,clientHeight:h,scrollTop:0,parentNode:root,dataset:{coast:data("coast"),later:data("later"),land:data("land"),goal:data("goal"),from:data("from")},getBoundingClientRect:()=>({top:0}),contains:()=>false,querySelector:q=>({".hero209":hero,".past262":past,".mist209":null})[q]===undefined?road:({".hero209":hero,".past262":past})[q],addEventListener:(k,fn)=>listeners[k]=fn,setPointerCapture:noop};
  const action=out.match(/<button id='goal209' data-a='(.*?)'/)[1];
  mountCoast(panel,{dataset:{a:action},click:()=>count++});
  const event=(type,y,x=55)=>listeners[type]({clientX:x,clientY:y,isPrimary:true,button:0,pointerId:1,target:{closest:()=>false}});
  const route=coastRoute(data("land"),order.indexOf(el)>0,above),px=k=>panel.dataset[k].split(",").map((v,i)=>v*(i?tall/100:5.12));
  const at=()=>[parseFloat(hero.style.left)*5.12,parseFloat(hero.style.top.replace("calc(",""))*tall/100];
- return {panel,event,hero,road,route,action,at,hits:()=>count,s:()=>coastNear(route,...at()).s,goal:coastPlace(route,...px("goal")),end:coastPlace(route,...px("goal")).s}
+ const tap=()=>touchPlace(root,action);
+ return {tap,panel,event,hero,road,route,action,at,hits:()=>count,s:()=>coastNear(route,...at()).s,goal:coastPlace(route,...px("goal")),end:coastPlace(route,...px("goal")).s}
 }
 const nearly=(a,b,gap=3)=>assert(Math.abs(a-b)<gap,a+" / "+b);
 const swipe=(a,x,y,n)=>{a.event("pointerdown",300,200);a.event("pointermove",300+y,200+x);frames(n)};
+{
+ // De loin, le bandeau du bas fait marcher. Il n'ouvre qu'à l'arrivée, une seule fois, et tout de suite une fois sur place.
+ for(const a of [(coastMemory=null,rig(1)),(coastMemory=null,rig(6)),(coastMemory=null,rig(9,390,844,["eau","feu"]))]){
+  const k=a.tap();assert(k.held);frames(10);assert.equal(k.opened,0);frames(1200);
+  assert.equal(k.opened,1);assert.equal(a.hits(),0);assert.equal(queue.size,0);assert(!a.tap().held)
+ }
+ coastMemory=null;const b=rig(1),k=b.tap();frames(10);swipe(b,0,70,20);b.event("pointerup",300,270);frames(600);assert.equal(k.opened,0);
+ coastMemory=null
+}
+console.log("OK · Rien ne s’ouvre de loin sur les sentiers.");
 for(const [w,h] of [[320,568],[390,844],[640,900],[440,360]]){
  coastMemory=null;
  for(let d=0;d<4;d++){
@@ -175,7 +192,7 @@ function city(cr,w=390,h=844,land="portN"){
  const out=atlas209("eau",0,""),data=k=>out.match(new RegExp("data-"+k+"='(.*?)'"))?.[1],side=Math.max(h*1.07,Math.min(w*2.2,1100))*wide/512,deep=side*tall/wide;
  assert.equal(data("land"),land);
  const listeners={},added=[],dock={getBoundingClientRect:()=>box(9,h-92,w-18,72)};
- const root={querySelector:q=>q===".avvaDock"?dock:null,append:k=>added.push(k)};
+ const root={querySelector:q=>q===".avvaDock"?dock:null,append:k=>added.push(k),addEventListener:(k,f)=>root[k]=f};
  const shift=()=>(paper.style.transform.match(/-?[\\d.]+(?=px)/g)||[0,0]).map(Number);
  const paper={style:{transform:""},clientWidth:side,append:noop,getBoundingClientRect:()=>box(shift()[0],shift()[1],side,deep)};
  const hero={isConnected:true,style:{},insertAdjacentHTML:(_,t)=>assert.equal(t.split("#8a5427").length-1,land==="sudN"?0:portStep()<4?6:5),after:noop};
@@ -186,7 +203,7 @@ function city(cr,w=390,h=844,land="portN"){
  const event=(type,x,y)=>listeners[type]({clientX:x,clientY:y,isPrimary:true,button:0,pointerId:1,target:{closest:()=>null}});
  const push=(x,y,n)=>{event("pointerdown",195,400);event("pointermove",195+x*50,400+y*50);frames(n);event("pointerup",195+x*50,400+y*50);frames(40)};
  const seen=()=>{const [x,y]=shift(),q=at(),u=side/wide;return q.x*u+x>=0&&q.x*u+x<=w&&q.y*u+y>(land==="portN"?100:40)&&q.y*u+y<=h-92&&x<=.01&&y<=(land==="portN"?100:.01)&&x>=w-side-.01};
- return {at,event,push,panel,seen,within:()=>streetSnap(net,at().x,at().y).gap<1e-6,notes:()=>added.map(k=>k.textContent).filter(Boolean),hits:()=>count}
+ return {tap:()=>touchPlace(root,"mvil"),at,event,push,panel,seen,within:()=>streetSnap(net,at().x,at().y).gap<1e-6,notes:()=>added.map(k=>k.textContent).filter(Boolean),hits:()=>count}
 }
 {
  const known=new Set([net.nodes[0]]),todo=[net.nodes[0]];
@@ -239,6 +256,8 @@ for(const [w,h] of [[320,568],[390,844],[820,1180]]){
 console.log("OK · Portes atteintes au doigt, gestes au hasard sans sortir des rues ni de l’écran.");
 {
  cityMemory=null;const a=city(0);a.panel.coastWalk();frames(750);assert.equal(a.hits(),1);assert.equal(queue.size,0);
+ assert(!a.tap().held);
+ cityMemory=null;{const far=city(0);assert(far.tap().held);frames(10);assert.equal(far.hits(),0);frames(1100);assert.equal(far.hits(),1)}
  // Rester sur place ne rouvre pas la fiche. S'éloigner puis revenir la rouvre.
  a.push(1,0,3);assert.equal(a.hits(),1);a.push(-1,0,220);a.panel.coastWalk();frames(550);assert.equal(a.hits(),2);
  const left=a.at(),b=city(1);assert(Math.hypot(b.at().x-left.x,b.at().y-left.y)<.01);
@@ -280,8 +299,9 @@ for(let i=0;i<6;i++){
  const land=cityLand("eau",0),{wide=512,tall}=lands[land];assert.equal(land,i<5?"portN":"sudN");
  assert.equal(portStep(),i);assert(atlas209("eau",0,"").includes(portScenes[i].quest));
  assert(streetSnap(streetNet(lands[land]),portScenes[i].at[0]*wide/100,portScenes[i].at[1]*tall/100).gap<20,"étape "+i);
+ if(i<5)assert.equal(atlas209("eau",0,"").includes("class='avvaGPS'"),i>0);
  if(i!==4)portScene();
- if(!i){assert($("ovb").innerHTML.includes("data-a='portOpen'"));portScene(true);assert($("ovb").innerHTML.includes("Prendre le parchemin")&&$("ovb").innerHTML.includes("data-a='portNext'"))}
+ if(!i){assert($("ovb").innerHTML.includes("data-a='portOpen'"));portScene(true);assert($("ovb").innerHTML.includes("Prendre les deux")&&$("ovb").innerHTML.includes("data-a='portNext'"))}
  portNext()
 }
 assert(!crW("eau")&&SV.cr&&SV.pr&&SV.st===3&&SV.q.eau===1);assert.equal(won.join(),"Parchemin,Cristal d’appel,Prospecteur");
