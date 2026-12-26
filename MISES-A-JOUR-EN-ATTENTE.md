@@ -1,5 +1,8 @@
 # Miravva — Mises à jour en attente
 
+- [x] Départ Eau — l’enquête en binôme : après la rencontre, retour à la carrière, rumeur du prospecteur, puis scène et duel 2 à la porte nord-est. Le binôme parle sous le prénom choisi.
+- [ ] Départ Eau — à faire : le décor derrière la porte nord-est, les rumeurs suivantes, et le binôme qui marche avec le voyageur.
+
 ## Alpha 0.7.11 · Build 344
 
 - [x] Départ Eau — Pluie s’apprend à l’académie, après la mission et avant la porte sud. La scène de la fontaine ne sert plus qu’à rencontrer le binôme.
@@ -7,7 +10,6 @@
 - [x] Cartes — un dialogue, un duel ou une visite ne s’ouvre que devant le lieu. De loin, toucher l’étape ou le bandeau du bas y fait marcher le personnage.
 - [x] Départ Eau — sur la route du littoral, le personnage est réduit : plus petit que les maisons, même taille qu’en ville.
 - [x] Départ Eau — le narrateur ne donne plus la carte d’Avva : elle est dans le vieux livre, avec le Parchemin.
-- [ ] Départ Eau — à faire : les rumeurs aux portes, et le binôme qui marche avec le voyageur.
 - [ ] Port-Écume — phare du port : rapporter l’ancre débloque une barque vers le phare du littoral, à décider avec Pierre.
 - [ ] Quêtes — récompense au retour de la denrée, à décider avec Pierre.
 
