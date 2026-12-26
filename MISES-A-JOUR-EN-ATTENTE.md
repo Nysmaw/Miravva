@@ -1,6 +1,9 @@
 # Miravva — Mises à jour en attente
 
-- [ ] Port-Écume, départ Eau — ville en plein écran. Le voyageur marche dans toutes les directions, la vue le suit, avec les six portes fermées. Le pêcheur est au marché, le prospecteur à la porte sud-est.
+- [ ] Port-Écume, départ Eau — ville en plein écran. Le voyageur marche dans toutes les directions, la vue le suit, avec les six portes fermées. 
+- [ ] Départ Eau — nouvelles scènes avant le premier duel : académie (Parchemin), marché (Cristal), port (quête de l’ancre), hôtel de ville (mission), porte sud (carrière et Prospecteur), puis une scène après la victoire.
+- [ ] Départ Eau — à faire : retour à l’hôtel de ville, Pluie à la fontaine, arrivée du binôme et rumeurs aux portes. Le premier duel passera sur le carrefour sud quand son image sera prête.
+- [ ] Début de partie — « Voici Avva », plus de Titan ancien, « carte d’Avva » pour la carte du monde, question sur l’aide posée avant les premiers conseils.
 - [ ] Port-Écume — phare du port : rapporter l’ancre débloque une barque vers le phare du littoral, à décider avec Pierre.
 - [ ] Quêtes — récompense au retour de la denrée, à décider avec Pierre.
 
