@@ -815,12 +815,13 @@ html:not(.dvoff) .atlas209:not(.air) .scene209:after{content:"";position:absolut
 .air .won209{width:clamp(28px,9%,42px);height:auto;aspect-ratio:1;font-size:17px}
 .atlas209:not(.air):not(.eau):not(.feu) .scene209:before{content:"";position:absolute;inset:0 0 auto;height:20.96354%;background:url(art/carrefours.webp) var(--fork-x,0%) top/300% 100% no-repeat;--blend:linear-gradient(#000 78%,transparent);mask-image:var(--blend);-webkit-mask-image:var(--blend);pointer-events:none}
 .eau .scene209,.town209.port46{background:url(art/port-ecume-v47.webp) center/100% 100% no-repeat}
-.town209.portN,#adv.eau.portN .scene209,.portN .cityFront{background:url(art/port-ecume-depart-n.webp) center/cover no-repeat;filter:none}
+.town209.portN,#adv.eau.portN .scene209,.portN .cityFront{background:url(art/port-ecume-depart-v2.webp) center/cover no-repeat;filter:none}
 .town209.portN{background-size:250% auto;background-position:86% 74%}
 .town209.sudN,#adv.eau.sudN .scene209{background:url(art/carrefour-sud.webp) center/100% 100% no-repeat;filter:none}
 .town209.sudN{background-size:250% auto}
 /* La rencontre : l'autre personnage attend devant la fontaine. Le joueur lui donne son nom. */
 .town209.mate340{position:relative;overflow:hidden}
+.town209.book342{background:url(art/parchemin-eau-229.webp) 50% 22%/cover no-repeat}
 .mate340 img{position:absolute;left:50%;bottom:-34%;height:112%;width:auto;transform:translateX(-50%);filter:drop-shadow(0 3px 3px #2b160b99)}
 #mateName{display:block;margin:2px auto 0}
 /* Une ville en plein écran : plus grande que l’écran, elle glisse sous le voyageur dans les deux sens. */
@@ -832,7 +833,7 @@ html:not(.dvoff) .atlas209:not(.air) .scene209:after{content:"";position:absolut
 #adv:is(.portN,.sudN) :is(.breeze209,.mist209,.scene209:after){display:none}
 #adv:is(.portN,.sudN) #scroll209 #goal209{width:50px;font-size:28px}
 /* Le voyageur animé, puis son image fixe quand les animations sont réduites : même taille à l’écran. */
-#adv:is(.portN,.sudN) #scroll209 .hero209{width:calc(var(--w)*.0225)}
+#adv:is(.portN,.sudN) #scroll209 .hero209{width:calc(var(--w)*.019)}
 #adv:is(.portN,.sudN) #scroll209 .coastBoy{width:calc(var(--w)*.045);filter:drop-shadow(0 0 1.5px #fff6dccc) drop-shadow(0 2px 1px #461b1566)}
 .cityFront,.cityGates{position:absolute;inset:0;pointer-events:none}
 .cityFront{z-index:2}
@@ -840,6 +841,7 @@ html:not(.dvoff) .atlas209:not(.air) .scene209:after{content:"";position:absolut
 .cityFog{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none}
 #adv.sudN #scroll209 #goal209{z-index:3}
 .cityGates{width:100%;height:100%}
+.citySky{position:absolute;z-index:1;left:0;bottom:calc(100% - 30px);width:100%;height:130px;background:radial-gradient(ellipse 90px 34px at 50% 55%,#fff9,#fff0) 0 0/150px 70px,radial-gradient(ellipse 120px 40px at 40% 60%,#d9cdbb88,#d9cdbb00) 40px 20px/230px 90px,#f3eade;-webkit-mask:linear-gradient(to top,#0000,#0006 14px,#000 28px);mask:linear-gradient(to top,#0000,#0006 14px,#000 28px);pointer-events:none}
 .cityGo{position:absolute;left:0;top:0;width:44px;height:44px;margin:-22px;padding:0;z-index:3;border-radius:50%;border:3px solid #fff3a1;background:radial-gradient(#fff8ad,#ffc20c);box-shadow:0 0 0 2px #b15c00,0 2px 8px #3b1c06aa}
 .cityGo:after{content:"";position:absolute;inset:0;margin:auto;width:0;height:0;border:9px solid transparent;border-left:14px solid #6b2d05;border-right:0}
 .town209.port46{background-size:100% auto;background-position:center 87%}
@@ -1574,7 +1576,7 @@ html.duel256 body::before{background:#693b20 var(--avva-paper) center/100% 100% 
   <div id="actions204">
    <button id="play204">Jouer</button>
    <button id="account204">Retrouver ma progression</button>
-   <small id="gameVersion">Alpha 0.7.8 · Build 341</small>
+   <small id="gameVersion">Alpha 0.7.9 · Build 342</small>
   </div>
  </div>
 </dialog>
@@ -3312,19 +3314,21 @@ const passPath=[[215,1020],[205,1004],[185,984],[155,967],[120,954],[85,929],[56
 // skip : premiers points de la carte recouverts par l'approche. seam : fondu entre deux dessins dont les chemins ne se touchent pas.
 // Départ Eau : les étapes de Port-Écume, dans l'ordre. at : où aller, en % de la carte. view : ce que montre la scène.
 const portScenes=[
- {at:[76.6,23.8],view:[77,20],quest:"Passe à l’académie",who:"La bibliothécaire",button:"Prendre le livre",note:"Le Parchemin rejoint ton deck.",
-  words:["« Ce livre ? Il parle des parchemins d’Avva. Mais regarde, il n’en reste qu’un : celui des eaux. »","« Emporte-le. Ici, plus personne ne l’ouvre. »"]},
- {at:[68.4,68],view:[74,65],quest:"Passe au marché",who:"La marchande",button:"Prendre le cristal",note:"Le Cristal d’appel rejoint ton deck.",
-  words:["« Pas grand-chose sur l’étal, aujourd’hui. Les caisses de Braiseval ne sont pas arrivées. »","« Tiens, ce cristal s’éclaire quand tu t’approches. Il ne l’a jamais fait pour moi. Garde-le, va. »"]},
+ {at:[76.6,23.8],view:[77,20],quest:"Passe à la bibliothèque",who:"La bibliothèque",button:"Ouvrir le livre",
+  words:["Sur une étagère, un vieux livre dépasse. Sa couverture est usée, son titre presque effacé."],
+  inside:{who:"Un vieux livre",button:"Prendre le parchemin",note:"Le Parchemin rejoint ton deck.",
+   words:["Le livre parle des parchemins d’Avva. Mais ils ont tous disparu, page après page.","Tous, sauf un. Il est là, glissé à l’intérieur : le Parchemin des eaux."]}},
+ {at:[68.4,68],view:[74,65],quest:"Passe au marché",who:"La marchande",button:"Bon courage !",
+  words:["« Pas grand-chose sur l’étal, aujourd’hui. Les caisses de Braiseval ne sont pas arrivées. »","« Et de la carrière, plus une seule pierre depuis trois jours. Il se passe quelque chose, dehors. »"]},
  {at:[86,75.6],view:[84,76],quest:"Va voir le pêcheur au port",who:"Le pêcheur",button:"Promis !",note:"Nouvelle quête sur la carte d’Avva, dans l’onglet Quêtes.",
   words:["« Ohé ! Moi, je reste à quai. »","« J’attends une ancre de Braiseval, et elle n’est jamais venue. Si un jour tu passes par la forge, rapporte-la-moi ! »"]},
- {at:[24.6,44.3],view:[24,38],quest:"Va à l’hôtel de ville",who:"À l’hôtel de ville",button:"J’y vais",
+ {at:[24.6,43.6],view:[24,38],quest:"Va à l’hôtel de ville",who:"À l’hôtel de ville",button:"J’y vais",
   words:["« Le chantier de la carrière n’avance plus. Les ouvriers parlent de bruits, la nuit. Des rumeurs, sûrement. »","« Tu es d’ici, ils t’écouteront. Va voir, et remets-les au travail. »"]},
  {at:[50,82.8],quest:"Sors par la porte sud"},
- {at:[81,67.2],view:[83,54],land:"sudN",quest:"Va à la carrière",who:"La carrière",button:"En route !",
-  words:["Un prospecteur attend devant la carrière."],
-  talk:"« Enfin quelqu’un ! Les autres sont partis ce matin. Des rumeurs ? Regarde l’entrée. Il est là, et il ne bouge pas. Ton cristal a besoin d’énergie, et moi, je sais où en trouver. On y va ensemble ? »"},
- {at:[24.6,44.3],view:[24,38],quest:"Va à l’hôtel de ville",who:"À l’hôtel de ville",button:"J’y vais",
+ {at:[81,67.2],view:[83,54],land:"sudN",quest:"Va à la carrière",who:"La carrière",button:"Prendre le cristal",
+  words:[],
+  talk:"« Enfin quelqu’un ! Regarde l’entrée : il est là, et il ne bouge pas. Prends ce petit cristal. Il réagit à l’énergie, mais je n’ai jamais su m’en servir. L’énergie, moi, je sais où en trouver. On y va ensemble ? »"},
+ {at:[24.6,43.6],view:[24,38],quest:"Va à l’hôtel de ville",who:"À l’hôtel de ville",button:"J’y vais",
   words:["« Un élémentaire, si près de la ville ? … Et ce n’est pas la seule rumeur. »","« Il faut aller voir aux portes. Passe d’abord à la fontaine : tu ne partiras pas sans connaître la Pluie. »"]},
  {at:[50,51.4],view:[50,41],quest:"Passe à la fontaine",who:"La fontaine",button:"Apprendre la Pluie",note:"Pluie rejoint ton deck.",
   words:["L’eau monte, s’arrête un instant, puis retombe en gouttes fines. Tu tends la main, et la pluie te suit."]},
@@ -3348,20 +3352,24 @@ function portCross(out){
  if(out&&SV.st<3){SV.st=3;try{gameStore.setItem("elst",3)}catch(e){}saveSV()}
  H.me="eau";H.mi=null;showHome("map")
 }
-function portScene(){
- const s=portScenes[portStep()];
+function portScene(inside){
+ const scene=portScenes[portStep()],s=inside?scene.inside:scene;
  $("ov").className="intro quest277";
- const view=portView(s.view,s.talk,s.land),friend="<img alt='' src='art/"+(SV.avatar==="f"?"gars":"fille")+"-212.webp'>";
+ const view=inside?"<div class='town209 book342'></div>":portView(s.view,s.talk,s.land),friend="<img alt='' src='art/"+(SV.avatar==="f"?"gars":"fille")+"-212.webp'>";
  $("ovb").innerHTML=(s.mate?view.replace("portN'","portN mate340'").replace("></div>",">"+friend+"</div>"):view)+"<h2>"+s.who+"</h2><div class='lines277'>"+questLines(s.words)+"</div>"+
   (s.mate?"<input id='mateName' maxlength='16' autocomplete='off' aria-label='"+esc(tr("Choisis son prénom"))+"' placeholder='"+esc(tr("Choisis son prénom"))+"'>":"")+(s.talk?"<div id='meet242'></div>":"")+
-  (s.note?"<p class='note277'><small>"+s.note+"</small></p>":"")+"<p class='bt'><button class='big' data-a='portNext'>"+s.button+"</button></p>";
+  (s.note?"<p class='note277'><small>"+s.note+"</small></p>":"")+"<p class='bt'><button class='big' data-a='"+(s.inside?"portOpen":"portNext")+"'>"+s.button+"</button></p>";
  $("ovb").scrollTop=0;$("ov").style.display="flex";
  if(s.talk)speak242($("meet242"),s.talk)
 }
 function portNext(){
  const step=portStep(),map=()=>{H.me="eau";H.mi=null;showHome("map")};
  if(step===4)return portCross(1);
- if(step===5)return act("mvil3",{});
+ // Le prospecteur confie le cristal, puis se joint au voyageur.
+ if(step===5){
+  $("ov").style.display="none";$("ov").className="";
+  return rwShow(cardById("n:cri"),()=>{},"Donné par le prospecteur",()=>act("mvil3",{}))
+ }
  if(step===0)SV.st=1;
  if(step===1)SV.cr=1;
  if(step===2)SV.q.eau=1;
@@ -3375,8 +3383,7 @@ function portNext(){
  }
  try{gameStore.setItem("elst",SV.st);gameStore.setItem("elcr",SV.cr?"1":"0")}catch(e){}
  saveSV();$("ov").style.display="none";$("ov").className="";
- if(step===0)rwShow(cardById("n:sag"),map,"Trouvé à l’académie");
- else if(step===1)rwShow(cardById("n:cri"),map,"Donné par la marchande");
+ if(step===0)rwShow(cardById("n:sag"),map,"Trouvé dans un vieux livre");
  else if(step===7){discover("s:eau:plu");saveSn();rwShow(cardById("s:eau:plu"),()=>{map();portScene()},"Appris à la fontaine")}
  else map()
 }
@@ -3403,11 +3410,57 @@ const lands={
    {r:6,path:[[293,249],[306,261],[322,272],[342,281],[364,287],[386,293],[404,301],[424,313]]},
    {r:6,path:[[219,249],[208,261],[191,270],[171,276],[150,282],[130,288],[112,295],[95,304]]},
    {r:6.5,path:[[256,263],[257,276],[258,288],[255,301],[249,315],[246,330],[250,346],[256,360],[258,378],[257,400],[256,424]]},
-   // L'académie, l'hôtel de ville, le quai du marché et le chantier naval.
+   // L'académie, l'hôtel de ville, le quai sous l'académie, celui du marché, puis l'escalier du chantier naval.
    {r:4.5,path:[[399,158],[393,146],[392,122]]},
-   {r:3.5,path:[[205,220],[196,218],[187,214],[176,210],[165,210],[155,214],[142,220],[126,227]]},
-   {r:4,path:[[253,352],[266,353],[279,351],[292,350],[306,353],[324,357],[345,363],[366,369],[388,375],[410,380],[432,385],[440,387]]},
-   {r:3,path:[[249,349],[238,348],[224,344],[212,339],[200,333],[189,326],[177,317],[164,311],[152,314],[144,323],[140,336],[149,347],[160,356],[164,370],[150,374]]}
+   {r:5,path:[[178,199],[168,204],[156,209],[144,214],[133,220],[125,224]]},
+   {r:3.8,path:[[266,91],[276,85.5],[287,81.5],[297,83],[305,88],[308.5,95],[309,104]]},
+   {r:4,path:[[309,104],[314,107],[323,111],[335,117],[347,123],[358,128.5],[368,134],[379,140],[391,146]]},
+   {r:4,path:[[253,350],[266,350],[279,348],[292,348.5],[306,353],[324,357],[345,363],[366,369],[388,375],[410,380],[432,385],[440,387]]},
+   {r:3,path:[[249,349],[238,348],[224,344],[212,339],[200,333],[189,326],[177,317],[164,311],[152,314],[144,323],[140,336],[146,345],[151,353],[157,364],[163,377]]}
+  ],
+  // Ruelles et petits ponts entre les maisons.
+  alleys:[
+   // Quartier de l'hôtel de ville, au nord-ouest.
+   [[243,117],[235,112],[227,108],[217,102],[207,95],[198,89],[190,82],[184,77],[179.5,70],[180,61],[184,54],[192,48],[201,44]],
+   [[224,76],[219,65],[212,54],[204,46],[195,38],[186,29],[177,24],[166,24.5],[155,28],[148,34],[138,40],[126,44.5],[113,45],[102,43]],
+   [[113,47],[124,47.5],[134,51],[141,58],[143,67],[149,74],[160,75.5],[171,73.5],[181,68]],
+   [[175,74.5],[184,81],[192,88],[194,96],[189,103],[180,108],[170,113],[165,121],[167,132]],
+   [[170,113],[158,110.5],[147,105],[143,97],[147,89],[156,82],[167,77]],
+   [[238,130],[225,130],[214,132],[204,136],[192,139],[180,138],[172,135],[164,133.5],[156,137],[150,143],[146,151],[142,157]],
+   [[204,139],[212,149],[219,157],[224,166]],
+   [[179,192],[182,188],[187,181],[194,175],[203,169],[213,166.5],[224,168],[230,173],[236,177.5],[247,177]],
+   // Derrière l'académie, au nord.
+   [[309,104],[302,105],[295,106]],
+   [[297,83],[294.5,74],[288.5,65],[291,58],[300,55.5],[310,56],[320,53],[331,47],[343,39],[354,33],[364,29.5],[378,26],[392,27],[403,34],[412,33],[422,28],[437,19],[450,13]],
+   // Entre l'académie et la place.
+   [[264,181],[271,176],[281,168],[294,161],[305,153],[314,147],[326,141.5],[340,138.5],[354,141],[365,146.5],[375,153],[384,160]],
+   [[277,136],[290,141],[302,143],[307,151]],
+   // Les canaux de l'est.
+   [[453,147],[454,157],[453,166],[446,176]],
+   [[398,180],[407,183],[418,187],[427,185],[436,180],[445,177.5],[454,180],[463,185],[470,191],[468,200],[463,204]],
+   [[463,203],[458,210],[456,217]],
+   [[404,236],[412,240],[423,243],[436,244.5],[445,240],[447,232],[447,225],[452,219],[460,217],[468,221],[472,231],[471,243],[469,252]],
+   [[342,211],[345,219],[350,228],[357,231],[366,232],[374,228.5],[385,227],[396,230],[404,236]],
+   [[404,293],[403,283],[407,273],[417,268],[428,270.5],[437,276],[448,279],[459,281]],
+   [[473,231],[482,229],[492,224],[501,218],[502,208],[497,200],[486,196],[476,194],[470,191]],
+   [[453,166],[462,166],[469,172],[470,182],[470,191]],
+   // Entre la place et le chantier naval.
+   [[248,300],[236,303],[224,304],[213,301],[203,296],[194,290],[184,286],[174,289],[167,297],[164,307],[164,311]],
+   [[185,277],[186,286]],
+   [[200,330],[203,321],[211,314],[219,307],[224,304]],
+   // Le bout du marché et sa jetée.
+   [[438,386],[446,393],[453,399],[455,408],[451,416],[443,422]],
+   [[454,399],[462,398.5],[469,401]],
+   // Le pont et le quai de l'hôtel de ville.
+   [[203,222],[197,218],[190,213.5],[181,211],[171,211],[163,213],[156,213]],
+   [[125,226],[114,228],[100,231],[84,231],[70,229],[54,226.5],[38,222],[27,216],[21,208]],
+   // Le ponton et le quai du chantier naval.
+   [[163,377],[171,383],[180,381],[189,378]],
+   [[163,378],[159,384],[153,388],[146,391]],
+   // Près des portes : les maisons de l'ouest et de l'est.
+   [[93,299],[84,292],[75,284],[66,277],[56,271],[45,267],[33,268],[22,271],[19,266]],
+   [[469,250],[476,254],[480,262],[478,270],[471,279],[459,281]],
+   [[475,254],[488,254],[496,262]]
   ],
   gates:[
    {at:[256,70],out:[0,-1],arch:[249,262,62,62,55,48]},
@@ -3419,7 +3472,10 @@ const lands={
   ],
   fronts:[
    {base:238,shape:[[255,190],[259,196],[261,204],[268,206],[271,213],[268,218],[273,222],[286,227],[290,236],[288,246],[272,253],[256,256],[240,253],[224,246],[222,236],[226,227],[239,222],[244,218],[241,212],[244,206],[251,203],[252,196]]},
-   {base:183,shape:[[108,183],[108,132],[110,128],[108,113],[111,110],[110,100],[113,98],[119,78],[116,70],[121,64],[128,70],[122,78],[129,98],[131,100],[131,110],[134,113],[132,128],[134,131],[133,183]]}
+   {base:183,shape:[[108,183],[108,132],[110,128],[108,113],[111,110],[110,100],[113,98],[119,78],[116,70],[121,64],[128,70],[122,78],[129,98],[131,100],[131,110],[134,113],[132,128],[134,131],[133,183]]},
+   {base:50,shape:[[378,28],[379,20],[382,15],[386,15],[389,20],[390,28],[400,37],[405,47],[364,47],[367,38],[373,31]]},
+   {base:297,shape:[[63,312],[63,291],[60,286],[66,276],[70,271],[69,265],[72,263],[76,266],[75,272],[80,276],[86,287],[85,292],[84,310]]},
+   {base:297,shape:[[26,310],[26,277],[25,269],[33,257],[33,250],[36,248],[39,251],[38,257],[48,268],[47,277],[44,310]]}
   ]},
  // Carrefour sud, à la même échelle que la ville : le pont en haut, Braiseval à gauche, Rochemine à droite. Le brouillard couvre tout ce qui n'a pas été exploré.
  // seen : dégagé dès l'arrivée, depuis l'entrée. sight : la carrière se découvre à mesure qu'on s'approche de near.
@@ -4005,17 +4061,23 @@ function coastControls(panel,pin,{blocked,stop,focus,steer,end,tap,gone}){
 // Le plan d'une ville : des tronçons où marcher, et les croisements qui les relient.
 function streetNet(land){
  if(land.net)return land.net;
- const parts=[],nodes=[],link=(a,b)=>{const d=Math.hypot(a.x-b.x,a.y-b.y);a.links.push([b,d]);b.links.push([a,d])};
- land.streets.forEach(({r,path},street)=>path.forEach(([x,y],i)=>{
+ const parts=[],nodes=[],streets=land.streets.concat((land.alleys||[]).map(path=>({r:2.2,path,alley:true})));
+ // Un trajet automatique préfère les rues aux ruelles.
+ const link=(a,b)=>{const d=Math.hypot(a.x-b.x,a.y-b.y)*(streets[a.street].alley||streets[b.street].alley?1.6:1);a.links.push([b,d]);b.links.push([a,d])};
+ streets.forEach(({r,path},street)=>path.forEach(([x,y],i)=>{
   const n={x,y,street,links:[]},before=nodes.at(-1);
-  for(const k of nodes)if(k.street!==street&&Math.hypot(k.x-x,k.y-y)<11)link(k,n);
-  if(i){link(before,n);parts.push({a:before,b:n,r})}
+  if(i){link(before,n);parts.push({a:before,b:n,r,alley:streets[street].alley})}
   nodes.push(n)
  }));
+ // Deux chemins se rejoignent là où ils se touchent. Une ruelle ne coupe pas à travers une maison.
+ const open=(a,b)=>[.2,.35,.5,.65,.8].every(t=>streetSnap({parts},a.x+(b.x-a.x)*t,a.y+(b.y-a.y)*t).gap<1);
+ nodes.forEach((n,i)=>{for(const k of nodes.slice(0,i))if(k.street!==n.street&&Math.hypot(k.x-n.x,k.y-n.y)<11&&(!streets[n.street].alley||open(k,n)))link(k,n)});
  // Une rue qui se referme entoure un obstacle. On garde son centre.
- const loops=land.streets.map(({path})=>path[0].join()===path.at(-1).join()&&{x:path.reduce((n,k)=>n+k[0],0)/path.length,y:(Math.min(...path.map(k=>k[1]))+Math.max(...path.map(k=>k[1])))/2});
- const lanes=land.streets.map(({path:[[x,y],to,far]},street)=>{const d=Math.hypot(far[0]-x,far[1]-y);return {street,at:{x,y},to:{x:to[0],y:to[1]},way:[(far[0]-x)/d,(far[1]-y)/d]}}).filter(k=>!loops[k.street]);
- return land.net={parts,nodes,loops,lanes}
+ const loops=streets.map(({path})=>path[0].join()===path.at(-1).join()&&{x:path.reduce((n,k)=>n+k[0],0)/path.length,y:(Math.min(...path.map(k=>k[1]))+Math.max(...path.map(k=>k[1])))/2});
+ // Une ruelle se prend par ses deux bouts, et de plus près qu'une rue.
+ const lane=([[x,y],to,far=to],street,near)=>{const d=Math.hypot(far[0]-x,far[1]-y);return {street,near,alley:near<15,at:{x,y},to:{x:to[0],y:to[1]},way:[(far[0]-x)/d,(far[1]-y)/d]}};
+ const lanes=streets.flatMap(({path,alley},street)=>alley?[lane(path,street,9),lane(path.slice().reverse(),street,9)]:[lane(path,street,15)]).filter(k=>!loops[k.street]);
+ return land.net={parts,nodes,loops,lanes,main:{parts:parts.filter(k=>!k.alley)}}
 }
 // Point praticable le plus proche. Dans une rue, c'est le point demandé.
 function streetSnap(net,x,y){
@@ -4061,7 +4123,7 @@ function mountCity(panel,pin){
  // D'une étape à l'autre, le voyageur reste où il était. Une nouvelle partie repart du début.
  const kept=cityMemory?.key===key&&cityMemory.step<=portStep()?cityMemory:null,from=kept||place(panel.dataset.from||land.start.join());
  let p=(({x,y})=>({x,y}))(streetSnap(net,from.x,from.y));
- let push=null,way=null,speed=0,raf=0,last=0,face=1,dir=[0,1],settling=false,view=null,unit=1,foot=0,noted=0;
+ let push=null,way=null,ground=net,speed=0,raf=0,last=0,face=1,dir=[0,1],settling=false,view=null,unit=1,foot=0,noted=0;
  const clip=(v,a,b)=>Math.max(a,Math.min(b,v)),away=()=>Math.hypot(p.x-goal.x,p.y-goal.y);
  let armed=away()>26;
  const blocked=()=>!panel.isConnected||!panel.clientHeight||document.hidden||!!document.querySelector("dialog[open]")||$("ov")?.style.display==="flex";
@@ -4073,6 +4135,9 @@ function mountCity(panel,pin){
   el.style.clipPath="polygon("+shape.map(([x,y])=>x/5.12+"% "+y/5.12+"%").join()+")";
   paper.append(el);return {base,el}
  });
+ // Tout en haut de la ville, la vue monte encore un peu et le dessin se fond dans la brume.
+ const sky=land===lands.portN;
+ if(sky){const el=document.createElement("div");el.className="citySky";paper.append(el)}
  // Un petit dessin agrandi suffit : le brouillard est flou.
  const fog=land.fog&&document.createElement("canvas"),mist=fog?.getContext("2d"),grain=.25;
  let lit=null;
@@ -4125,7 +4190,7 @@ function mountCity(panel,pin){
  }
  function look(dt){
   const w=panel.clientWidth,h=panel.clientHeight,side=wide*unit,deep=tall*unit;
-  const x=side<w?(side-w)/2:clip(p.x*unit-w/2,0,side-w),y=deep+foot<h?(deep+foot-h)/2:clip(p.y*unit-h*.52,0,deep+foot-h);
+  const x=side<w?(side-w)/2:clip(p.x*unit-w/2,0,side-w),y=deep+foot<h?(deep+foot-h)/2:clip(p.y*unit-h*.52,sky?Math.min(0,p.y*unit-110):0,deep+foot-h);
   const k=!view||DVOFF?1:1-Math.exp(-dt*10);
   view=view?[view[0]+(x-view[0])*k,view[1]+(y-view[1])*k]:[x,y];
   paper.style.transform="translate3d("+(-view[0]).toFixed(2)+"px,"+(-view[1]).toFixed(2)+"px,0)";
@@ -4153,12 +4218,14 @@ function mountCity(panel,pin){
   const ox=p.x-loop.x,oy=p.y-loop.y,off=x*oy-y*ox,out=x*ox+y*oy>0;
   if(out&&Math.abs(off)<4)return p;
   const side=(off<0?-1:1)*(out?-1:1);
-  return streetStep(net,p,(x*.34-y*.94*side)*step,(y*.34+x*.94*side)*step)
+  return streetStep(ground,p,(x*.34-y*.94*side)*step,(y*.34+x*.94*side)*step)
  }
  // À l'entrée d'une rue, un geste dans son sens y conduit, même si le voyageur n'est pas tout à fait en face.
+ // Depuis une rue, une ruelle ne s'ouvre que si le geste va vers elle : on ne s'y perd pas en longeant le bord.
  function enter([x,y]){
-  const here=streetSnap(net,p.x,p.y).part.a.street;
-  const lane=net.lanes.find(({street,at,to,way})=>street!==here&&x*way[0]+y*way[1]>.82&&Math.hypot(p.x-at.x,p.y-at.y)<15&&x*(to.x-p.x)+y*(to.y-p.y)>0);
+  const road=streetSnap(net.main,p.x,p.y),off=road.gap>.01,here=(off?streetSnap(net,p.x,p.y):road).part.a.street;
+  const lane=net.lanes.find(({street,near,alley,at,to,way})=>street!==here&&x*way[0]+y*way[1]>(alley?.7:.82)&&Math.hypot(p.x-at.x,p.y-at.y)<near&&x*(to.x-p.x)+y*(to.y-p.y)>0);
+  ground=lane?.alley||off?net:net.main;
   if(!lane)return [x,y];
   const dx=lane.to.x-p.x,dy=lane.to.y-p.y,d=Math.hypot(dx,dy);
   return [dx/d,dy/d]
@@ -4182,7 +4249,8 @@ function mountCity(panel,pin){
   const force=lead?lead[2]:0,wanted=force<.35?force/.35*cityWalk:cityWalk+(force-.35)/.65*(cityRun-cityWalk);
   speed+=(wanted-speed)*(1-Math.exp(-dt*(lead?13:24)));
   if(!lead&&speed<1)speed=0;
-  const old=p;p=streetStep(net,p,dir[0]*speed*dt,dir[1]*speed*dt);
+  if(way)ground=net;
+  const old=p;p=streetStep(ground,p,dir[0]*speed*dt,dir[1]*speed*dt);
   if(lead&&p===old)p=skirt(dir,speed*dt);
   const dx=p.x-old.x,dy=p.y-old.y,moved=Math.hypot(dx,dy),stuck=!!lead&&speed>4&&moved<speed*dt*.1;
   if(moved){dir=[dx/moved,dy/moved];if(Math.abs(dx)>.02)face=dx>0?1:-1;cityMemory={key,step:portStep(),...p}}
@@ -5032,7 +5100,7 @@ const isleCoast="M118 170C150 95 235 105 300 88C375 68 470 95 505 165C540 230 52
 const isleName=k=>VIL[k]||fusionVillages[k];
 const isleIcon=k=>(EL[k]||CB[k])[1];
 function avvaOverview(pick={}){
- const art={eau:SV.ord[0]==="eau"?["port-ecume-depart-n",-124,167]:["port-ecume-v47",-641],air:["brisevent-carriere",-531],terre:["rochemine-c14b",-603],feu:["braiseval-v89",-603],"air+eau":["clairgivre-b16",-655],"eau+feu":["fontbrume-f109",-500],"air+feu":["fendreciel-j",-570],"feu+terre":["cendrefer-z",-532],"air+terre":["souffledune-t",-597],"eau+terre":["chanteseve",-614]};
+ const art={eau:SV.ord[0]==="eau"?["port-ecume-depart-v2",-124,167]:["port-ecume-v47",-641],air:["brisevent-carriere",-531],terre:["rochemine-c14b",-603],feu:["braiseval-v89",-603],"air+eau":["clairgivre-b16",-655],"eau+feu":["fontbrume-f109",-500],"air+feu":["fendreciel-j",-570],"feu+terre":["cendrefer-z",-532],"air+terre":["souffledune-t",-597],"eau+terre":["chanteseve",-614]};
  const {spot,walk,home}=isleData(),at=isleAt(),places={},rand=rngM(SV.ms||1);
  for(const k of [...SV.ord,...islePairs()])places[isleNode(k,spot)]=k;
  const free=Object.keys(isleSides).filter(side=>!spot[side]);
@@ -5896,7 +5964,7 @@ function showReward205(card,done,quiet,after){
  }).join("");
  d.innerHTML="<div id='rwt'>"+(card.preview?"Test de l’animation":"Nouvelle carte !")+"<small></small></div>"+
  "<div id='rwstage'><div id='rwh'></div><div id='rwc'><div aria-hidden='true' class='rwDust'>"+stars+"</div><div id='rwb'>"+card.back+"</div><div id='rwk'><div class='spinBody'><div class='spinFace'>"+card.front+"<i class='spinShine'></i></div><div class='spinFace spinBack'>"+card.back+"<i class='spinShine'></i></div></div></div></div></div>"+
- "<div id='rwcaption'><div id='rwn' role='status'></div><div id='rwhint'>Touche la carte pour la révéler</div><div id='rwspin'>Glisse pour la tourner<br>"+(card.preview?"Touche la carte pour fermer":"Touche la carte pour l’envoyer dans Mes decks")+"</div></div>"+
+ "<div id='rwcaption'><div id='rwn' role='status'></div><div id='rwhint'>Touche la carte pour la révéler</div><div id='rwspin'>Glisse pour la tourner<br>"+(card.preview?"Touche l’écran pour fermer":"Touche l’écran pour l’envoyer dans Mes decks")+"</div></div>"+
  "<div id='rwd'>"+card.back+(card.preview?"Aperçu<span id='rwplus'>✦":"Mes decks<span id='rwplus'>+1")+"</span></div>";
  const q=s=>d.querySelector(s);
  q("#rwt small").textContent=card.sub;q("#rwn").textContent=card.name;
@@ -5914,19 +5982,15 @@ function showReward205(card,done,quiet,after){
   d.classList.add("flying");notify();
   setTimeout(()=>{d.classList.add("award");setTimeout(()=>{d.remove();after?.()},quiet?60:620)},quiet?0:600)
  }
- // La carte révélée tourne sous le doigt. Elle attend un toucher sur elle pour rejoindre les decks.
+ // La carte révélée tourne sous le doigt. Elle attend un toucher, sur elle ou à côté, pour rejoindre les decks.
  q("#rwk .spinBack svg")?.setAttribute("preserveAspectRatio","none");
  const spin=spinDrag(d,q("#rwk .spinBody"),{
   alive:()=>d.isConnected,
   ready:()=>state==="face"&&performance.now()>=unlock
  });
- const onCard=e=>{
-  const b=q("#rwc").getBoundingClientRect(),m=12;
-  return e.clientX>=b.left-m&&e.clientX<=b.right+m&&e.clientY>=b.top-m&&e.clientY<=b.bottom+m
- };
  function advance(e){
   e.stopPropagation();
-  if(e.type==="click"&&(spin.dragged()||state==="face"&&!onCard(e)))return;
+  if(e.type==="click"&&spin.dragged())return;
   if(state==="back"){
    state="face";d.classList.add("open");d.setAttribute("aria-label",card.name+(card.preview?". Fermer l’aperçu":". Envoyer dans Mes decks"));
    unlock=performance.now()+(quiet?250:800);
@@ -6900,7 +6964,7 @@ else if(v=="cfam"){H.fam=a.dataset.k;homeR()}
   const openMap=()=>{if(SV.ord.length===1)H.me=e;H.mi=null;showHome("map")};
   if(!H.sgS&&SV.ord.length===1&&!SV.cr&&!SV.ex[e]){
    H.sgS=1;$("ov").style.display="none";$("ov").className="";
-   // Au départ de l'Eau, le Parchemin attend à l'académie.
+   // Au départ de l'Eau, le Parchemin attend à la bibliothèque.
    const begin=e==="eau"?openMap:()=>rwShow(cardById("n:sag"),openMap,"Cadeau du narrateur",()=>{
     if(SV.ord[0]!==e||SV.cr||SV.ex[e])return;
     $("ov").className="intro guide203";
@@ -6916,6 +6980,7 @@ else if(v=="cfam"){H.fam=a.dataset.k;homeR()}
   openMap()
  }
  else if(v==="locate209")focus209(true);
+ else if(v==="portOpen"){if(cityLand("eau",SV.ex.eau))portScene(true)}
  else if(v==="portNext"){if(cityLand("eau",SV.ex.eau))portNext()}
  else if(v=="mvil"){
   if(SV.ord[0]==="eau"){if(H.town||portStep()===4)portCross(1);else portScene();return}

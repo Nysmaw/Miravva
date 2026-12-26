@@ -185,7 +185,7 @@ function city(cr,w=390,h=844,land="portN"){
  const at=()=>({x:parseFloat(hero.style.left)*wide/100,y:parseFloat(hero.style.top)*tall/100});
  const event=(type,x,y)=>listeners[type]({clientX:x,clientY:y,isPrimary:true,button:0,pointerId:1,target:{closest:()=>null}});
  const push=(x,y,n)=>{event("pointerdown",195,400);event("pointermove",195+x*50,400+y*50);frames(n);event("pointerup",195+x*50,400+y*50);frames(40)};
- const seen=()=>{const [x,y]=shift(),q=at(),u=side/wide;return q.x*u+x>=0&&q.x*u+x<=w&&q.y*u+y>40&&q.y*u+y<=h-92&&x<=.01&&y<=.01&&x>=w-side-.01};
+ const seen=()=>{const [x,y]=shift(),q=at(),u=side/wide;return q.x*u+x>=0&&q.x*u+x<=w&&q.y*u+y>(land==="portN"?100:40)&&q.y*u+y<=h-92&&x<=.01&&y<=(land==="portN"?100:.01)&&x>=w-side-.01};
  return {at,event,push,panel,seen,within:()=>streetSnap(net,at().x,at().y).gap<1e-6,notes:()=>added.map(k=>k.textContent).filter(Boolean),hits:()=>count}
 }
 {
@@ -193,7 +193,7 @@ function city(cr,w=390,h=844,land="portN"){
  while(todo.length)for(const [k] of todo.pop().links)if(!known.has(k)){known.add(k);todo.push(k)}
  assert.equal(known.size,net.nodes.length);
  // Aucun trajet automatique ne coupe hors des rues.
- for(const [x,y] of lands.portN.gates.map(k=>k.at).concat([[392,122],[126,227],[440,387],[150,374]])){
+ for(const [x,y] of lands.portN.gates.map(k=>k.at).concat([[392,122],[126,223],[440,387],[163,377],[335,117],[189,378]])){
   let a={x:256,y:263};
   for(const b of streetWay(net,a,{x,y})){
    const n=Math.ceil(Math.hypot(b.x-a.x,b.y-a.y));
@@ -203,12 +203,32 @@ function city(cr,w=390,h=844,land="portN"){
   assert(Math.hypot(a.x-x,a.y-y)<1)
  }
 }
+// Chaque ruelle touche une rue, et chaque raccord entre deux chemins reste praticable.
+const clear=(a,b)=>{const n=Math.ceil(Math.hypot(b.x-a.x,b.y-a.y)*2)||1;let worst=0;for(let i=0;i<=n;i++)worst=Math.max(worst,streetSnap(net,a.x+(b.x-a.x)*i/n,a.y+(b.y-a.y)*i/n).gap);return worst};
+{
+ const bad=[];for(const n of net.nodes)for(const [k] of n.links)if(k.street>=lands.portN.streets.length&&clear(n,k)>1.5)bad.push([n.x,n.y,k.x,k.y,clear(n,k).toFixed(1)].join(" "));
+ assert.equal(bad.join(" | "),"");
+ for(const path of lands.portN.alleys)for(const [x,y] of [path[0],path.at(-1),path[path.length>>1]]){
+  let a={x:256,y:263};for(const b of streetWay(net,a,{x,y})){assert(clear(a,b)<3,"ruelle "+x+" "+y);a=b}
+  assert(Math.hypot(a.x-x,a.y-y)<1)
+ }
+}
 console.log("OK · Rues de Port-Écume reliées, six portes, académie, hôtel de ville, marché et chantier.");
 // Chaque porte s'atteint au doigt depuis la place, et reste fermée.
 for(const [k,x,y,n] of [[0,0,-1,600],[1,-.8,-.6,550],[2,.8,-.6,770],[3,.85,.53,440],[4,-.85,.53,440],[5,0,1,440]]){
  cityMemory=null;const a=city(0);a.push(x,y,n);
  const [gx,gy]=lands.portN.gates[k].at,q=a.at();
  assert(Math.hypot(q.x-gx,q.y-gy)<9,"porte "+k+" "+q.x+" "+q.y);assert(a.notes().includes("La porte est fermée pour l’instant."));assert(a.seen());assert.equal(queue.size,0)
+}
+// Chaque ruelle qui part d'une rue s'emprunte au doigt, dans son sens.
+{
+ let doors=0;
+ for(const lane of net.lanes.filter(k=>k.alley&&streetSnap(net.main,k.at.x,k.at.y).gap<2.2)){
+  SV.ord=["eau"];SV.ms=0;cityMemory=null;let a=city(0);a.push(0,1,20);cityMemory={...cityMemory,...streetSnap(net.main,lane.at.x,lane.at.y)};
+  a=city(0);a.push(...lane.way,28);const q=a.at();
+  assert(streetSnap(net.main,q.x,q.y).gap>1,"entrée "+JSON.stringify([lane.at,q]));doors++
+ }
+ console.log("OK ·",doors,"entrées de ruelles prises au doigt.")
 }
 // Des gestes au hasard : le voyageur reste dans les rues et à l'écran, sur trois tailles.
 let random=7;const dice=()=>(random=random*16807%2147483647)/2147483647;
@@ -254,15 +274,17 @@ console.log("OK · Marché puis porte de la carrière, une ouverture par passage
 `)
 session(noop)(`
 // Les scènes de Port-Écume se suivent, et une ancienne partie reprend au bon endroit.
-rwShow=(c,done)=>done();speak242=noop;
+const won=[];rwShow=(c,done,sub,after)=>{won.push(c.name);done();after?.()};speak242=noop;
 SV.ord=["eau"];SV.ex={feu:0,eau:0,terre:0,air:0};SV.st=SV.cr=SV.pr=0;SV.q={};
 for(let i=0;i<6;i++){
  const land=cityLand("eau",0),{wide=512,tall}=lands[land];assert.equal(land,i<5?"portN":"sudN");
  assert.equal(portStep(),i);assert(atlas209("eau",0,"").includes(portScenes[i].quest));
  assert(streetSnap(streetNet(lands[land]),portScenes[i].at[0]*wide/100,portScenes[i].at[1]*tall/100).gap<20,"étape "+i);
- if(i!==4)portScene();portNext()
+ if(i!==4)portScene();
+ if(!i){assert($("ovb").innerHTML.includes("data-a='portOpen'"));portScene(true);assert($("ovb").innerHTML.includes("Prendre le parchemin")&&$("ovb").innerHTML.includes("data-a='portNext'"))}
+ portNext()
 }
-assert(!crW("eau")&&SV.cr&&SV.pr&&SV.st===3&&SV.q.eau===1);
+assert(!crW("eau")&&SV.cr&&SV.pr&&SV.st===3&&SV.q.eau===1);assert.equal(won.join(),"Parchemin,Cristal d’appel,Prospecteur");
 // Après la victoire : l'hôtel de ville, Pluie, puis le prénom du binôme.
 SV.ex.eau=1;const deck=JSON.stringify(deckAt("eau",1)),size=dkN(advDeck("eau"));
 for(let i=6;i<9;i++){
@@ -278,5 +300,5 @@ SV.st=3;assert.equal(prizeC("eau",8),"s:eau:plu");assert(!heroDeckAt("eau",1)["s
 SV.st=0;SV.pr=0;assert.equal(portStep(),3);
 SV.q={};assert.equal(portStep(),2);
 wipeSV();assert.equal(SV.st,0);assert.equal(SV.mate,"");assert.equal(localRead("mate"),null);
-console.log("OK · Académie, marché, port, hôtel de ville et porte sud dans l'ordre, retour en ville, Pluie, prénom du binôme et reprise d'une ancienne partie.");
+console.log("OK · Bibliothèque, marché, port, hôtel de ville et porte sud dans l'ordre, retour en ville, Pluie, prénom du binôme et reprise d'une ancienne partie.");
 `)
