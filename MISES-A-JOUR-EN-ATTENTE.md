@@ -1,5 +1,6 @@
 # Miravva — Mises à jour en attente
 
+- [ ] Carrefour sud — image de Pierre en haute définition, plus nette.
 - [ ] Départ Eau — à faire : retour à l’hôtel de ville, Pluie à la fontaine, arrivée du binôme et rumeurs aux portes.
 - [ ] Port-Écume — phare du port : rapporter l’ancre débloque une barque vers le phare du littoral, à décider avec Pierre.
 - [ ] Quêtes — récompense au retour de la denrée, à décider avec Pierre.
