@@ -4,11 +4,11 @@ const html=fs.readFileSync(__dirname+"/../index.html","utf8");
 const scripts=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m=>m[1]);
 scripts.forEach(s=>new vm.Script(s));
 const noop=()=>{};
-function session(api,store=new Map()){
+function session(api,store=new Map(),world="full"){
  const el=()=>({classList:{add:noop,remove:noop,toggle:noop,contains:()=>false},addEventListener:noop,style:{setProperty:noop},dataset:{},appendChild:noop,querySelector:()=>null,querySelectorAll:()=>[],getContext:()=>null,setAttribute:noop});
  const nodes={},context=vm.createContext({console,assert,api,noop,touchPlace,AbortController,URLSearchParams,URL,location:{hash:"",search:"",protocol:"https:"},navigator:{onLine:true},matchMedia:()=>({addEventListener:noop}),document:{...el(),body:el(),documentElement:el(),getElementById:k=>nodes[k]??=el(),createElement:el},
  localStorage:{getItem:k=>store.get(k)??null,setItem:(k,v)=>store.set(k,String(v)),removeItem:k=>store.delete(k)},confirm:()=>true,addEventListener:noop,setTimeout:noop,clearTimeout:noop,requestAnimationFrame:noop,fetch:()=>new Promise(noop),Image:class{},MutationObserver:class{observe(){}}});
- context.window=context;
+ context.window=context;context.document.documentElement.dataset={world};
  // Toucher une étape : rend le nombre d'ouvertures sur place, ou le bouton qui s'ouvrira à l'arrivée.
 function touchPlace(root,a){
  const k={opened:0,held:false},button={dataset:{a},click:()=>k.opened++};
@@ -369,4 +369,28 @@ assert(trail.includes("data-land='eau'")&&trail.includes("mist209")&&trail.inclu
 SV.ord=["feu","eau"];SV.ex.eau=0;
 assert(atlas209("eau",0,"").includes("approachRoad"));assert(townView("eau").includes("port46"));
 console.log("OK · Accès au binôme, pêcheur, sentier après le deuxième duel et littoral préservés.");
+`);
+
+// Même périmètre que la page livrée. Les scénarios précédents couvrent aussi les routes en chantier.
+session(noop,new Map(),html.match(/data-world="([^"]+)"/)[1])(`
+assert(PORT_ONLY);
+SV.ord=["eau"];SV.cr=SV.pr=SV.st=SV.ex.eau=0;SV.q={};
+tutIntro(2);assert($("ovb").innerHTML.includes("Entrer à Port-Écume"));
+assert(!cdOk());assert(mapTab().includes("Passe à la bibliothèque"));
+SV.st=2.5;SV.cr=SV.q.eau=1;assert(cdOk());assert(mapTab().includes("Retourne à l’hôtel de ville"));
+SV.st=2.7;assert(mapTab().includes("Va chez le prospecteur"));
+SV.pr=1;assert(questCards().includes("réouverture"));assert(missionsTab().includes("en construction"));
+for(const first of ["eau","air","terre","feu"]){
+ SV.ord=[first];
+ for(const d of [0,1,2,9,19]){
+  SV.ex[first]=d;
+  const previous=JSON.stringify(SV),out=mapTab();
+  assert(out.includes('data-land="portN"')&&out.includes("Exploration libre"));
+  assert(!/regionHub|data-a=.mel|data-a=.mvil|sudN|approachRoad|mnode/.test(out));
+  assert(lands.portN.gates.every(g=>!g.open?.()));
+  assert(!/NaN|undefined|port-ecume-v47/.test(avvaOverview().svg));
+  portCross(1);assert.equal(JSON.stringify(SV),previous)
+ }
+}
+console.log("OK · Capitale seule, six sorties fermées, exploration libre, carte et progression.");
 `);

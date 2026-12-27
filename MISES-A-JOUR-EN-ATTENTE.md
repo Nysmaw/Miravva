@@ -1,5 +1,13 @@
 # Miravva — Mises à jour en attente
 
+## Alpha 0.7.21 · Build 354
+
+- [x] Exploration libre de Port-Écume, six sorties fermées pendant la préparation des autres cartes.
+- [x] Décor animé, mer V7, personnages et réglages distincts pour la carte et les combats.
+- [x] Transitions, récompenses, bruitages et vibrations réglables.
+- [x] Conflits de sauvegarde, réinitialisation et reprise de partie.
+- [x] Fin du duel à zéro PV, y compris en découverte et lors de la pioche.
+
 ## Alpha 0.7.20 · Build 353
 
 - [x] Port-Écume — suppression du tangage hérité du parcours vertical dans la capitale et au carrefour sud.
