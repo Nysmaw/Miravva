@@ -5,6 +5,9 @@ Même cadrage exact, même angle de vue. Chaque rue, pont, mur, maison, arbre, c
 La partie déjà terminée reste identique, et on ne doit voir aucune limite entre elle et le reste.
 Les rues gardent leur largeur et restent vides. Les carrefours restent grands ouverts, sans bordure en travers.
 
+LES DEUX BANNIÈRES DE LA PORTE
+Chaque bannière bleue porte un seul signe, le symbole de l'eau : un triangle régulier, pointe vers le bas, tracé d'un contour blanc épais, avec du bleu à l'intérieur. Bien centré, net, identique sur les deux bannières. Aucun autre signe.
+
 LA FINESSE
 Contours nets à l'encre brune, tuiles des toits dessinées une par une, pierres des murs, pavés réguliers, fenêtres, balcons, feuillages, fleurs, vagues et reflets. Netteté égale partout, jusqu'aux bords de l'image.
 
