@@ -5,6 +5,9 @@
 - [ ] Départ Eau — le Conseil demande d’abord de maîtriser la Pluie, puis confie la mission au retour. Nouvelle étape chez le prospecteur avant la porte sud.
 - [ ] Départ Eau — deux Sentinelles remplacent le prospecteur au retour à la carrière.
 - [ ] Quêtes — le pêcheur attend des hameçons au lieu d’une ancre. Au départ de l’Eau, il ne demande rien : c’est une surprise.
+
+## Alpha 0.7.15 · Build 348
+
 - [x] Port-Écume — la vue reste stable quand la rue serpente, et le zoom ×5 est conservé.
 - [x] Port-Écume — les maisons et les arbres ne bougent plus quand le voyageur passe à côté.
 - [x] Port-Écume et carrefour sud — voyageur deux fois moins rapide.
