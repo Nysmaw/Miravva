@@ -314,3 +314,17 @@ SV.q={};assert.equal(portStep(),2);
 wipeSV();assert.equal(SV.st,0);assert.equal(SV.mate,"");assert.equal(localRead("mate"),null);
 console.log("OK · Bibliothèque, marché, port, hôtel de ville, Pluie à l'académie et porte sud dans l'ordre, rapport, prénom du binôme, enquête jusqu'à la porte nord-est et reprise d'une ancienne partie.");
 `)
+session(noop)(`
+AC=null;SV.ord=["eau"];SV.q={};
+const plain=()=>missionList().map(m=>m.title+" "+(m.done?"terminée":m.steps.filter(i=>i<=m.now).length)).join(" | ");
+const journey=[[0,0,0,""],[1,1,0,""],[2,1,0,"Enquête à la carrière 1"],[2.5,1,0,"Enquête à la carrière 1"],[3,1,0,"Enquête à la carrière 2"],[3,1,1,"Enquête à la carrière 3"],
+ [4,1,1,"Mission de reconnaissance 1 | Enquête à la carrière terminée"],[6,1,1,"Mission de reconnaissance 1 | Enquête à la carrière terminée"],[7,1,1,"Mission de reconnaissance 3 | Enquête à la carrière terminée"],
+ [7,1,2,"Mission de reconnaissance terminée | Enquête à la carrière terminée"],[0,1,9,""]];
+for(const [st,cr,ex,want] of journey){
+ SV.st=st;SV.cr=cr;SV.ex={eau:ex};SV.q=cr&&st>=1?{eau:1}:{};H.out=0;
+ assert.equal(plain(),want,"étape "+st+", duel "+ex);
+ assert.equal(questsTab().includes("missionCard"),!!want);
+}
+SV.ord=["feu","eau"];SV.st=7;assert.equal(missionList().length,0);
+`);
+console.log("OK · Missions du Conseil : elles s'ouvrent, avancent et se terminent sans rien dévoiler.");

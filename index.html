@@ -1508,6 +1508,11 @@ html:not(.dvoff) .lstack.paid203 .c.en.dbl .esy path[data-energy]{stroke:#7d8b92
 .questCard li b{flex:none;display:grid;place-items:center;width:20px;height:20px;border:2px solid #97622f;border-radius:50%;font:bold 13px/1 system-ui;color:#fff4d8}
 .questCard li.ok b{background:#7b451d}
 .questCard button{width:100%;margin-top:10px}
+.journalPart{margin:4px 2px 9px;font:700 17px/1.2 Georgia,serif;color:#522b14}
+.questCard+.journalPart{margin-top:18px}
+.missionCard{border:2px solid #9a6a24;background:linear-gradient(115deg,#fff0c4,#ffd98ccc)}
+.missionCard li.now{font-weight:700}
+.missionCard li.now b{border-color:#c98a10;background:#ffc93d}
 /* Cristal d’appel : garder le projecteur à l’intérieur de la carte. */
 #tu.reading .crystalGuide:is(.focus-cost,.focus-ztx) .zc{overflow:hidden;isolation:isolate}
 #tu.reading .crystalGuide.focus-cost .zc .cost{border-radius:50%}
@@ -3248,7 +3253,29 @@ function questPin(e,style){
  const next=!!questNext(e);
  return "<button class='won209 quest277"+(next?" due277":"")+"' style='"+style+"' data-a='questVisit' data-e='"+e+"' aria-label='"+esc("Retour à "+VIL[e]+(next?" · on t’attend":""))+"'>"+(next?"!":"<svg viewBox='0 0 40 40' aria-hidden='true'><path d='M6 20L20 7L34 20M10 17V33H30V17M17 33V24H23V33'/></svg>")+"</button>"
 }
+// Les missions du Conseil, au-dessus des quêtes. steps : les étapes de portScenes à suivre, la première ouvre la mission.
+const missions=[
+ {title:"Enquête à la carrière",note:"Enquêter sur les problèmes à la carrière et faire un rapport.",steps:[4,6,7]},
+ {title:"Mission de reconnaissance",note:"Retourner à la carrière en binôme et découvrir pourquoi personne n’a repris le travail.",steps:[8,10,11]}
+];
+// L'étape où en est le voyageur. Le deuxième duel termine la dernière mission. Une partie plus ancienne que ces missions n'en montre aucune.
+function missionStep(){
+ return SV.ord[0]!=="eau"?-1:SV.ex.eau>1?SV.st<7?-1:portScenes.length:portStep()
+}
+function missionList(){
+ const now=missionStep();
+ return missions.filter(m=>m.steps[0]<=now).map(m=>({...m,now,done:now>m.steps.at(-1)})).reverse()
+}
+// Seules les étapes déjà connues sont écrites.
+function missionsTab(){
+ return missionList().map(m=>"<article class='questCard missionCard state"+(m.done?3:1)+"'><header><i><svg viewBox='0 0 100 100' aria-hidden='true'><path d='M28 16H82C74 16 74 30 74 30V74C74 84 68 86 62 86H20C28 86 28 76 28 76V28C28 20 22 16 16 18C10 20 10 30 16 30H28M40 36H62M40 50H62M40 64H54'/></svg></i><div><h3>"+m.title+"</h3><small>Le Conseil · "+VIL.eau+"</small></div><em>"+(m.done?"Terminée":"En cours")+"</em></header>"+
+  "<p>"+m.note+"</p><ul>"+m.steps.filter(i=>i<=m.now).map(i=>"<li class='"+(i<m.now?"ok":"now")+"'><b>"+(i<m.now?"✓":"")+"</b>"+portScenes[i].quest+"</li>").join("")+"</ul></article>").join("")
+}
 function questsTab(){
+ const tasks=missionsTab(),quests=questCards();
+ return tasks?"<h3 class='journalPart'>Missions</h3>"+tasks+(questKeys().some(e=>SV.q[e])?"<h3 class='journalPart'>Quêtes</h3>"+quests:""):quests
+}
+function questCards(){
  const list=questKeys().filter(e=>SV.q[e]).sort((a,b)=>[0,2,1,3][SV.q[a]]-[0,2,1,3][SV.q[b]]||SV.ord.indexOf(a)-SV.ord.indexOf(b));
  if(!list.length)return "<div class='questCard'><h3>Aucune quête pour l’instant</h3><small>Rends visite aux villageois que tu connais.</small></div>";
  return list.map(e=>{
@@ -5331,7 +5358,7 @@ function openAvvaOverview(){
  let pick=start,map=avvaOverview(pick);
  const dlg=document.createElement("dialog");
  dlg.id="avvaScroll";dlg.setAttribute("aria-labelledby","avvaTitle");
- const pending=questKeys().filter(e=>SV.q[e]===1||SV.q[e]===2).length;
+ const pending=questKeys().filter(e=>SV.q[e]===1||SV.q[e]===2).length+missionList().filter(m=>!m.done).length;
  dlg.innerHTML="<div class='avvaTop'><header><div><h2 id='avvaTitle'>Carte d’Avva</h2></div><button data-close>Fermer</button></header>"+
  "<div class='avvaTabs' role='group' aria-label='Pages de la carte'><button data-page='map' aria-pressed='true'>Carte</button><button data-page='quests' aria-pressed='false'>Quêtes"+(pending?" · "+pending:"")+"</button></div></div>"+
  "<div class='avvaQuests' hidden tabindex='0' aria-label='Journal des quêtes'>"+questsTab()+"</div>"+
