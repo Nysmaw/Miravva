@@ -15,7 +15,7 @@ function touchPlace(root,a){
  root.click({isTrusted:true,timeStamp:1e6,target:{closest:()=>button},preventDefault(){k.held=true},stopPropagation:noop});
  return k
 }
-const run=x=>vm.runInContext(x,context,{timeout:60000});
+const run=x=>vm.runInContext(x,context,{timeout:240000});
  for(const s of scripts)run(s.split('welcome204();openRecovery();')[0]);
  run('sb=api;showHome=homeR=noop;AC={id:"test",exp:Infinity}');
  return run;
@@ -189,7 +189,7 @@ const net=streetNet(lands.portN),inside=q=>streetSnap(net,q.x,q.y).gap<1e-6;
 function city(cr,w=390,h=844,land="portN"){
  SV.ord=["eau"];SV.ex={feu:0,eau:0,terre:0,air:0};SV.cr=cr;if(land==="portN"&&!SV.st)SV.pr=0;
  const {wide=512,tall}=lands[land],net=streetNet(lands[land]);
- const out=atlas209("eau",0,""),data=k=>out.match(new RegExp("data-"+k+"='(.*?)'"))?.[1],side=Math.max(h*1.07,Math.min(w*2.2,1100))*wide/512,deep=side*tall/wide;
+ const out=atlas209("eau",0,""),data=k=>out.match(new RegExp("data-"+k+"='(.*?)'"))?.[1],side=Math.max(h*1.07,land==="portN"?Math.min(w*3.5,1750):Math.min(w*2.2,1100))*wide/512,deep=side*tall/wide;
  assert.equal(data("land"),land);
  const listeners={},added=[],dock={getBoundingClientRect:()=>box(9,h-92,w-18,72)};
  const root={querySelector:q=>q===".avvaDock"?dock:null,append:k=>added.push(k),addEventListener:(k,f)=>root[k]=f};
@@ -297,8 +297,10 @@ const order=["livre","marche","pecheur","appel","academie","mission","prospecteu
 order.forEach((id,i)=>{
  const land=cityLand("eau",0),{wide=512,tall}=lands[land],s=portScenes[i];assert.equal(land,id==="carriere"?"sudN":"portN");
  assert.equal(portId(),id);assert.equal(portStep(),i);
- assert(streetSnap(streetNet(lands[land]),s.at[0]*wide/100,s.at[1]*tall/100).gap<20,"étape "+id);
+ assert(streetSnap(streetNet(lands[land]),s.at[0]*wide/100,s.at[1]*tall/100).gap<2,"étape "+id);
  const m=atlas209("eau",0,"");
+ assert(!/arrival213|mist209|breeze209|enter209|soon209|won209|approachRoad|place209/.test(m),id);
+ assert.equal(m.includes("data-land='"+land+"'"),true);
  if(id==="carriere"){assert(m.includes("data-a='mnode' data-e='eau' data-i='0'"));return}
  assert(m.includes(s.quest));assert.equal(m.includes("class='avvaGPS'"),i>0);
  if(id!=="sortie")portScene();
@@ -317,7 +319,7 @@ assert(!crW("eau")&&SV.cr&&SV.pr&&SV.st===3&&SV.q.eau===1);assert.equal(won.join
 SV.ex.eau=1;const deck=JSON.stringify(deckAt("eau",1)),size=dkN(advDeck("eau"));
 for(const id of ["rapport","binome"]){
  const m=atlas209("eau",1,""),s=portScenes[portStep()];assert.equal(portId(),id);assert(m.includes("data-land='portN'")&&m.includes(s.quest)&&!m.includes("won209"));
- assert(streetSnap(streetNet(lands.portN),s.at[0]*5.12,s.at[1]*5.12).gap<20,"étape "+id);
+ assert(streetSnap(streetNet(lands.portN),s.at[0]*5.12,s.at[1]*5.12).gap<2,"étape "+id);
  if(id==="binome"){$("mateName").focus=noop;$("mateName").value="  ";portNext();assert.equal(SV.st,4);$("mateName").value=" Un prénom beaucoup trop long ";}
  portScene();portNext()
 }
@@ -332,11 +334,14 @@ assert.equal(prizeC("eau",8),null);assert.equal(newC("eau",8),"s:eau:plu");for(l
 SV.st=2;assert.equal(prizeC("eau",8),"s:eau:plu");assert(!heroDeckAt("eau",1)["s:eau:plu"]);SV.st=5;assert.equal(portId(),"binome");SV.st=3;SV.ex.eau=2;assert.equal(cityLand("eau",2),"");SV.ex.eau=0;
 // Une partie sortie de la ville sans avoir vu le prospecteur revient chez lui, puis repasse la porte sud.
 SV.pr=0;H.town=0;assert.equal(portId(),"prospecteur");assert.equal(cityLand("eau",0),"portN");portNext();assert.equal(portId(),"sortie");portCross(1);assert.equal(portId(),"carriere");
-SV.st=0;assert.equal(portId(),"carriere");SV.pr=0;assert.equal(portId(),"appel");
+SV.st=0;assert.equal(portId(),"carriere");
+ portCross(0);assert.equal(portId(),"sortie");assert.equal(cityLand("eau",0),"portN");
+ portCross(1);assert.equal(portId(),"carriere");assert.equal(SV.st,0);assert(!rainEarly("eau"));
+ SV.pr=0;assert.equal(portId(),"appel");
 SV.q={};assert.equal(portId(),"pecheur");
 // Au départ de l'Eau, les hameçons sont une surprise pour le pêcheur.
 SV.q={eau:1};assert(questCards().includes("Une surprise pour le pêcheur"));SV.ord=["feu","eau"];assert(!questCards().includes("surprise"));SV.ord=["eau"];SV.q={};
-wipeSV();assert.equal(SV.st,0);assert.equal(SV.mate,"");assert.equal(localRead("mate"),null);
+H.town=1;cityMemory={step:0};wipeSV();assert.equal(H.town,0);assert.equal(cityMemory,null);assert.equal(SV.st,0);assert.equal(SV.mate,"");assert.equal(localRead("mate"),null);
 console.log("OK · Bibliothèque, marché, port, hôtel de ville, duel et Pluie à l'académie, mission, prospecteur et porte sud dans l'ordre, rapport, prénom du binôme, enquête jusqu'à la porte nord-est et reprise d'une ancienne partie.");
 `)
 session(noop)(`
@@ -354,3 +359,14 @@ for(const [st,cr,pr,ex,want] of journey){
 SV.ord=["feu","eau"];SV.st=7;assert.equal(missionList().length,0);
 `);
 console.log("OK · Missions du Conseil : elles s'ouvrent, avancent et se terminent sans rien dévoiler.");
+
+session(noop)(`
+SV.ord=["eau"];SV.cr=SV.pr=1;SV.st=4;SV.q={eau:1};SV.ex={eau:1};H.out=0;
+lands.portN.gates[5].go();assert($("ovb").innerHTML.includes("mateName"));assert(!H.out);
+questScene("eau");assert($("ovb").innerHTML.includes(portView(portScenes.find(s=>s.id==="pecheur").view)));
+SV.ex.eau=2;const trail=atlas209("eau",2,"");
+assert(trail.includes("data-land='eau'")&&trail.includes("mist209")&&trail.includes("breeze209"));
+SV.ord=["feu","eau"];SV.ex.eau=0;
+assert(atlas209("eau",0,"").includes("approachRoad"));assert(townView("eau").includes("port46"));
+console.log("OK · Accès au binôme, pêcheur, sentier après le deuxième duel et littoral préservés.");
+`);

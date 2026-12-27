@@ -1,5 +1,10 @@
 # Miravva — Mises à jour en attente
 
+## Alpha 0.7.20 · Build 353
+
+- [x] Port-Écume — suppression du tangage hérité du parcours vertical dans la capitale et au carrefour sud.
+- [x] Départ Eau — repère du prospecteur, vue du pêcheur, binôme à la porte sud, recentrage et reprise des anciennes parties corrigés.
+
 ## Alpha 0.7.19 · Build 352
 
 - [x] Port-Écume — le héros G3 marche et court dans 16 directions. Il tourne progressivement, conserve sa foulée dans les virages et garde son orientation à l’arrêt.
