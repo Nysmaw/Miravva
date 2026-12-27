@@ -1,5 +1,6 @@
 # Miravva — Mises à jour en attente
 
+- [x] Départ Eau — à l’hôtel de ville, le héros est apprenti, puis devient Éclaireur après son rapport.
 - [x] Départ Eau — l’enquête en binôme : après la rencontre, retour à la carrière, rumeur du prospecteur, puis scène et duel 2 à la porte nord-est. Le binôme parle sous le prénom choisi.
 - [ ] Départ Eau — à faire : le décor derrière la porte nord-est, les rumeurs suivantes, et le binôme qui marche avec le voyageur.
 
