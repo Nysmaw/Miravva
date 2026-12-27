@@ -832,7 +832,8 @@ html:not(.dvoff) .atlas209:not(.air) .scene209:after{content:"";position:absolut
 #adv:is(.portN,.sudN) .paper209{--w:max(107dvh,min(220vw,1100px));position:absolute;inset:0 auto auto 0;width:var(--w);height:var(--w);margin:0}
 /* Le carrefour garde l’échelle de la ville : 835 × 479 unités au lieu de 512 × 512. */
 #adv.sudN .paper209{width:calc(var(--w)*835/512);height:calc(var(--w)*479/512)}
-#adv.portN .paper209:after{height:40dvh;background:linear-gradient(#0f8494,#0a5563)}
+/* La mer et les ponts continuent sous la ville, derrière la barre du bas. */
+#adv.portN .paper209:after{height:40dvh;background:url(art/port-ecume-mer-sud.webp) top/100% auto no-repeat,linear-gradient(#0f8494,#0a5563)}
 #adv.sudN .paper209:after{height:40dvh;background:linear-gradient(#e3c38c,#b58a55)}
 #adv:is(.portN,.sudN) :is(.breeze209,.mist209,.scene209:after){display:none}
 #adv:is(.portN,.sudN) #scroll209 #goal209{width:50px;font-size:28px}

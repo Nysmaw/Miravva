@@ -1,5 +1,8 @@
 # Miravva — Mises à jour en attente
 
+- [x] Port-Écume — la mer et les ponts continuent sous la ville, sans coupure derrière la barre du bas.
+- [x] Carte d’Avva, onglet Quêtes — les missions du Conseil au-dessus des quêtes, étape par étape.
+
 ## Alpha 0.7.14 · Build 347
 
 - [x] Port-Écume et carrefour sud — voyageur deux fois plus petit, à l’échelle des portes. Même vitesse, plus de pas.
