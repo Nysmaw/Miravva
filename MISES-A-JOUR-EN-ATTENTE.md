@@ -1,5 +1,9 @@
 # Miravva — Mises à jour en attente
 
+## Alpha 0.7.19 · Build 352
+
+- [x] Port-Écume — le héros G3 marche et court dans 16 directions. Il tourne progressivement, conserve sa foulée dans les virages et garde son orientation à l’arrêt.
+
 ## Alpha 0.7.18 · Build 351
 
 - [x] Départ Eau — dialogues relus un par un avec Pierre, de la bibliothèque à la porte nord-est. La scène après le deuxième duel est retirée.

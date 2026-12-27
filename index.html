@@ -1592,7 +1592,7 @@ html.duel256 body::before{background:#693b20 var(--avva-paper) center/100% 100% 
   <div id="actions204">
    <button id="play204">Jouer</button>
    <button id="account204">Retrouver ma progression</button>
-   <small id="gameVersion">Alpha 0.7.18 · Build 351</small>
+   <small id="gameVersion">Alpha 0.7.19 · Build 352</small>
   </div>
  </div>
 </dialog>
@@ -4022,15 +4022,32 @@ function coastAnimator(hero,port=false){
  if(!c)return null;
  sprite.className="coastBoy";sprite.setAttribute("aria-hidden","true");
  let ready=false,gait="idle",veil=false;
- // Port-Écume : quatre vues au repos, puis deux séries de 16 dessins en cases de 128 px.
- let g3=port&&!girl,profile=false,direction=1,cycle=0;
- function drawProfile(){
-  const frame=Math.floor(16*cycle);
-  const row=(gait==="run"?1:5)+Math.floor(frame/4);
+ // G3 : sud (face) = 0, est = 4, nord = 8, ouest = 12.
+ // 16 vues au repos ; 9 rangées de marche puis 9 de course, avec symétrie gauche.
+ let g3=port&&!girl,heading=8,angle=null,cycle=0;
+ function drawG3(){
+  const moving=gait!=="idle",mirror=moving&&heading>8;
+  const row=moving?(gait==="run"?10:1)+(mirror?16-heading:heading):0;
+  const frame=moving?Math.floor(16*cycle):heading;
   c.save();
-  c.translate(72,120);c.scale(direction,1);
-  c.drawImage(sheet,128*(frame%4),128*row,128,128,-64,-120,128,128);
+  c.translate(72,120);
+  if(mirror)c.scale(-1,1);
+  c.drawImage(sheet,128*frame,128*row,128,128,-64,-120,128,128);
   c.restore()
+ }
+ function advanceG3(distance,rate,dx,dy,dt){
+  if(dx||dy){
+   const target=Math.atan2(dx,dy)*8/Math.PI;
+   if(angle===null)angle=target;
+   // Tourner par le chemin le plus court, sans oscillation près des limites de secteur.
+   const delta=(target-angle+24)%16-8,step=Math.min(1,dt*40);
+   angle=(angle+Math.max(-step,Math.min(step,delta))+16)%16;
+   if(Math.abs((angle-heading+24)%16-8)>.57)heading=Math.round(angle)%16
+  }
+  gait=distance?coastGait(rate,gait):"idle";
+  // Le trajet est mesuré dans le repère du héros de la côte.
+  const length=(gait==="run"?cityRun*.64:cityWalk*.96)*(6.25/2.25);
+  cycle=gait==="idle"?0:(cycle+distance/length)%1
  }
  function paint(){
   const show=ready&&!DVOFF;
@@ -4041,11 +4058,7 @@ function coastAnimator(hero,port=false){
   sprite.dataset.view=s.front?"front":"back";
   if(!show)return;
   c.setTransform(1,0,0,1,16,16);c.clearRect(-16,-16,160,160);
-  if(g3&&gait==="idle"){
-   const view=(profile?2:0)+Number(s.front);
-   c.save();c.translate(72,120);c.scale(direction,1);
-   c.drawImage(sheet,128*view,0,128,128,-72,-120,128,128);c.restore()
-  }else if(g3&&profile)drawProfile();
+  if(g3)drawG3();
   else coastFigure(c,sheet,s,girl)
  }
  // Chaque appui soulève un peu de poussière, qui reste sur le chemin derrière le voyageur.
@@ -4061,14 +4074,16 @@ function coastAnimator(hero,port=false){
   dot.animate([{transform:at(0,.35),opacity:.45+.5*s.e},{transform:at(back*.7,.8),opacity:.4+.4*s.e,offset:.4},{transform:at(back,1),opacity:0}],{duration:420+140*s.e,easing:"ease-out"})
  }
  sheet.onload=()=>{
-  if(!hero.isConnected||sheet.naturalWidth!==512||sheet.naturalHeight!==(g3?1152:128))return;
-  s.g3=g3;
+  if(!hero.isConnected)return;
+  if(g3&&(sheet.naturalWidth!==2048||sheet.naturalHeight!==2432)){sheet.onerror();return}
+  if(!g3&&(sheet.naturalWidth!==512||sheet.naturalHeight!==128))return;
   ready=true;hero.after(sprite);paint()
  };
  if(g3)sheet.onerror=()=>{sheet.onerror=null;g3=false;sheet.src="art/foulee.webp"};
- sheet.src=g3?"art/g3-port-349.webp":girl?"art/foulee-fille.webp":"art/foulee.webp";
+ sheet.src=g3?"art/g3-port-360-v2.webp":girl?"art/foulee-fille.webp":"art/foulee.webp";
  return (distance,rate,dy=0,slope=0,dt=0,dx=0,release=false,hidden=false)=>{
   veil=hidden;
+  if(g3){advanceG3(distance,rate,dx,dy,dt);paint();return false}
   if(!dt||DVOFF||!release)s.stopTime=0;
   if(release&&dt&&!DVOFF&&!s.stopTime&&s.j>.55){
    s.stopTime=.0001;s.stopPhase=s.p;s.stopRun=s.j;s.stopRate=s.r;s.stopPush=s.e;
@@ -4080,19 +4095,8 @@ function coastAnimator(hero,port=false){
   else if(!rate&&!distance){s.w=0;s.r=0;s.j=0;s.e=0;s.feet=[null,null]}
   coastCloth(s,dt||.016);
   gait=s.stopTime?"walk":coastGait(rate,gait);
-  if(g3){
-   // Les rues obliques gardent la vue de profil. Éviter les changements de vue en bord de virage.
-   if(dx||dy){
-    profile=Math.abs(dx)>Math.abs(dy)*(profile? .40:.60);
-    if(profile)direction=Math.sign(dx)
-   }
-   if(!distance)gait="idle";
-   // Les déplacements en ville sont déjà multipliés par stride. Un cycle à pleine vitesse dure 640 ms.
-   const length=(gait==="run"?cityRun*.64:cityWalk*.96)*(6.25/2.25);
-   cycle=gait==="idle"?0:(cycle+distance/length)%1
-  }
   paint();
-  if(!(g3&&profile)&&s.strike&&ready&&!DVOFF&&!veil&&rate>coastPace)puff(s.strike,dx,dy)
+  if(s.strike&&ready&&!DVOFF&&!veil&&rate>coastPace)puff(s.strike,dx,dy)
   return !DVOFF&&release&&(s.stopTime>0||Math.abs(s.cloth+.20)>.002||Math.abs(s.clothSpeed)>.04||Math.abs(s.lean)>.001||s.pivot>0||Math.max(...s.views)<.995)
  }
 }
