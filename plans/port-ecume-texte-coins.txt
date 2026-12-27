@@ -1,0 +1,29 @@
+Cette image est un morceau d'une grande carte de ville. Une partie est déjà terminée : dessin net, soleil et ombres. Le reste est encore un peu flou et plat. Redessine tout le reste avec exactement la même finesse, la même lumière et les mêmes couleurs que la partie terminée. Image carrée, même taille.
+
+LE PLUS IMPORTANT : RIEN NE BOUGE
+Même cadrage exact, même angle de vue. Chaque rue, pont, mur, maison, arbre, canal et bateau garde sa place, sa taille et sa forme. Ne recentre pas, ne zoome pas. Ce qui touche un bord de l'image reste coupé exactement au même endroit, car ce morceau sera recollé à ses voisins. N'ajoute aucun objet et n'en enlève aucun.
+La route qui passe sous la porte et sort de la ville reste droite et touche le bord ou le coin de l'image exactement au même endroit.
+Les rues gardent leur largeur et restent vides. Les carrefours et les passages restent grands ouverts : les pavés se rejoignent, sans bordure ni trait en travers.
+La jonction avec la partie terminée est aussi nette que le reste : aucune bande floue, aucune limite visible. S'il reste une zone floue, rends-la nette aussi.
+
+LES DÉTAILS À SOIGNER
+- Les remparts sont de vrais murs de pierre verticaux avec des créneaux, jamais un chemin ni un escalier.
+- S'il y a des bannières bleues sur les tours, chacune porte un seul signe : un triangle régulier, pointe vers le bas, tracé d'un contour blanc, avec du bleu à l'intérieur.
+- Chaque toit repose proprement sur ses murs. Chaque arbre a un tronc planté dans la terre ou un pot.
+- Sous les balcons fleuris, il y a seulement des fleurs et des feuilles, aucune tache grise ou blanche.
+
+LA FINESSE
+Contours nets à l'encre brune, tuiles des toits dessinées une par une, pierres des murs, pavés réguliers, fenêtres, balcons, feuillages, fleurs, rochers, vagues, écume et reflets. Netteté égale partout, jusqu'aux bords de l'image.
+
+LA LUMIÈRE ET LE RELIEF
+- Le soleil vient d'en haut à gauche.
+- Chaque bâtiment a une façade claire à gauche et une façade plus sombre à droite. Chaque toit a un pan bleu clair et un pan bleu profond.
+- Chaque bâtiment, tour, mur et arbre projette une ombre courte et douce au sol, mauve clair, vers le bas à droite.
+- Creux plus sombres sous les bords de toit, les balcons, les arcades et les ponts. Eau plus foncée au pied des quais et sous les ponts.
+- Arbres ronds, clairs en haut à gauche, foncés en bas à droite.
+- Les rues restent la partie la plus claire du sol, leurs bords toujours visibles.
+
+LE STYLE
+Encre brune, aquarelle et crayon de couleur : pierre crème, toits bleu roi, eau turquoise, fleurs rose vif, rochers ocre. Lumière blanche et fraîche, sans voile jaune. Pas de rendu 3D, pas de photo, pas de plastique brillant.
+
+Aucun flou, aucun texte, aucun personnage, aucune bordure, aucun cadre.
