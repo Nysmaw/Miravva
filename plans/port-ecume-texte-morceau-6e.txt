@@ -1,9 +1,13 @@
-Cette image est un morceau d'une grande carte de ville. La partie à droite est déjà terminée : dessin net, soleil et ombres. Le reste est encore un peu flou et plat. Redessine le reste avec exactement la même finesse, la même lumière et les mêmes couleurs que la partie terminée. Image carrée, dans la plus grande taille possible.
+Cette image est un morceau d'une grande carte de ville. La partie à gauche est déjà terminée : dessin net, soleil et ombres. Le reste est encore un peu flou et plat. Redessine le reste avec exactement la même finesse, la même lumière et les mêmes couleurs que la partie terminée. Image carrée, dans la plus grande taille possible.
 
 LE PLUS IMPORTANT : RIEN NE BOUGE
 Même cadrage exact, même angle de vue. Chaque rue, pont, mur, maison, arbre, canal et bateau garde sa place, sa taille et sa forme. Ne recentre pas, ne zoome pas. Ce qui touche un bord de l'image reste coupé exactement au même endroit, car ce morceau sera recollé à ses voisins. N'ajoute aucun objet et n'en enlève aucun.
-La partie déjà terminée reste identique, et on ne doit voir aucune limite entre elle et le reste.
+La partie terminée s'arrête à 23 % de la largeur. Redessine tout ce qui est à droite de cette limite, sans laisser d'écart. La jonction doit être aussi nette que le reste : aucune bande floue, aucune limite visible. La partie terminée reste identique.
 Les rues gardent leur largeur et restent vides. Les carrefours restent grands ouverts, sans bordure en travers.
+
+DEUX PETITES CORRECTIONS
+- Le pont devant le marché s'ouvre largement sur le parvis : les pavés du pont et ceux du parvis se rejoignent, sans borne, muret ni bordure en travers.
+- Le toit du marché a une seule poutre de faîte, droite et continue, posée exactement à la jonction des deux pans bleus, du fronton jusqu'à l'autre bout.
 
 LA FINESSE
 Contours nets à l'encre brune, tuiles des toits dessinées une par une, pierres des murs, pavés réguliers, fenêtres, balcons, feuillages, fleurs, vagues et reflets. Netteté égale partout, jusqu'aux bords de l'image.

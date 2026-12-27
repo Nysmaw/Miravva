@@ -2,7 +2,7 @@ Cette image est un morceau d'une grande carte de ville. La partie en haut est d�
 
 LE PLUS IMPORTANT : RIEN NE BOUGE
 Même cadrage exact, même angle de vue. Chaque rue, pont, mur, maison, arbre, canal et bateau garde sa place, sa taille et sa forme. Ne recentre pas, ne zoome pas. Ce qui touche un bord de l'image reste coupé exactement au même endroit, car ce morceau sera recollé à ses voisins. N'ajoute aucun objet et n'en enlève aucun.
-La partie déjà terminée reste identique, et on ne doit voir aucune limite entre elle et le reste.
+La partie terminée s'arrête à 23 % de la hauteur. Redessine tout ce qui est en dessous de cette limite, sans laisser d'écart. La jonction doit être aussi nette que le reste : aucune bande floue, aucune limite visible. La partie terminée reste identique.
 Les rues gardent leur largeur et restent vides. Les carrefours restent grands ouverts, sans bordure en travers.
 
 DEUX PETITES CORRECTIONS
