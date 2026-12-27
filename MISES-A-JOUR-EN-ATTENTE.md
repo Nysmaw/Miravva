@@ -1,10 +1,18 @@
 # Miravva — Mises à jour en attente
 
-## Alpha 0.7.21 · Build 354
+## Alpha 0.7.22 · Build 355
 
 - [x] Au sud de Port-Écume — nouvelle carte dessinée par Pierre : hameau de pêcheurs, moulin, carrière, forêt, fort des Sentinelles en bois, terre rouge et geysers.
 - [x] Au sud de Port-Écume — on marche jusqu’au ponton, dans le fort et sur les deux routes du sud. Même échelle et même zoom que la ville. Le voyageur passe derrière la porte du fort, le donjon et le parapet du pont.
 - [x] Port-Écume — le pont sud et la mer rejoignent la nouvelle carte sans coupure.
+
+## Alpha 0.7.21 · Build 354
+
+- [x] Exploration libre de Port-Écume, six sorties fermées pendant la préparation des autres cartes.
+- [x] Décor animé, mer V7, personnages et réglages distincts pour la carte et les combats.
+- [x] Transitions, récompenses, bruitages et vibrations réglables.
+- [x] Conflits de sauvegarde, réinitialisation et reprise de partie.
+- [x] Fin du duel à zéro PV, y compris en découverte et lors de la pioche.
 
 ## Alpha 0.7.20 · Build 353
 
