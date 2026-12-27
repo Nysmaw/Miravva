@@ -839,8 +839,9 @@ html:not(.dvoff) .atlas209:not(.air) .scene209:after{content:"";position:absolut
 /* Le voyageur animé, puis son image fixe quand les animations sont réduites : même taille à l’écran. */
 /* Sur la route du littoral, la même taille qu'en ville : plus petit que les maisons. */
 #adv.eau #scroll209 .hero209{width:4.2%}
-#adv:is(.portN,.sudN) #scroll209 .hero209{width:calc(var(--w)*.019)}
-#adv:is(.portN,.sudN) #scroll209 .coastBoy{width:calc(var(--w)*.045);filter:drop-shadow(0 0 1.5px #fff6dccc) drop-shadow(0 2px 1px #461b1566)}
+#adv:is(.portN,.sudN) #scroll209 .hero209{width:calc(var(--w)*.0095)}
+#adv:is(.portN,.sudN) #scroll209 .coastBoy{width:calc(var(--w)*.0225);filter:drop-shadow(0 0 1px #fff6dccc) drop-shadow(0 1px 1px #461b1566)}
+#adv:is(.portN,.sudN) #scroll209 .coastDust{width:2.3%}
 .cityFront,.cityGates{position:absolute;pointer-events:none}
 .cityGates{inset:0}
 .cityFront{z-index:2}
@@ -4314,8 +4315,8 @@ function mountCity(panel,pin){
  arrow.type="button";arrow.className="cityGo";arrow.hidden=true;arrow.setAttribute("aria-label",tr("Marcher jusqu’à l’étape"));
  arrow.addEventListener("click",()=>panel.coastWalk());root.append(arrow);
  const animate=coastAnimator(hero);
- // Plus petit que sur les sentiers (4,5 % au lieu de 6,25 %), il fait plus de pas pour la même distance.
- const stride=6.25/4.5;
+ // Plus petit que sur les sentiers (2,25 % au lieu de 6,25 %), il fait plus de pas pour la même distance.
+ const stride=6.25/2.25;
  function measure(){
   unit=paper.clientWidth/wide;
   const dock=root.querySelector(".avvaDock");

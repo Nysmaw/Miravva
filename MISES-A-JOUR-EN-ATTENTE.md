@@ -1,5 +1,7 @@
 # Miravva — Mises à jour en attente
 
+- [x] Port-Écume et carrefour sud — voyageur deux fois plus petit, à l’échelle des portes. Même vitesse, plus de pas.
+
 ## Alpha 0.7.13 · Build 346
 
 - [x] Port-Écume, départ Eau — nouvelle ville capitale dessinée par Pierre en haute définition : cascade, académie, hôtel de ville, marché, chantier naval, deux ports et six portes. Toutes les rues sont praticables, avec les quais, les deux phares et le tour de l’académie.
