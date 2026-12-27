@@ -6,7 +6,7 @@ L'image jointe est la maquette. Reprends sa composition exactement : chaque rue,
 Les quatre portes des coins sont vues de biais, tournées vers les coins : la route passe entre les deux tours, en diagonale. Hors de la ville, ces quatre routes suivent les diagonales en ligne droite et sortent exactement dans la pointe des quatre coins. Les deux autres portes sont vues de face, et leurs routes sortent exactement au milieu du bord haut et du bord bas. Aucune autre route ne sort de la ville.
 
 2. UNE VILLE FERMÉE : REMPARTS EN HAUT ET DEVANT, EAU SUR LES CÔTÉS
-En haut : un haut rempart de pierre crème à créneaux relie les trois portes du haut. Il descend sur les côtés jusqu'aux deux ports et finit par une tour ronde à toit bleu, au bord de l'eau. Aucun trou, aucune petite falaise. En haut à gauche, la grande cascade tombe de ses rochers et entre dans la ville. Derrière ce rempart : une fine bande d'herbe avec quelques arbres. Aucune maison.
+En haut : un haut rempart de pierre crème à créneaux relie les trois portes du haut. Il descend sur les côtés comme un vrai mur vertical, jamais comme une route, jusqu'aux deux ports et finit par une tour ronde à toit bleu, au bord de l'eau. Aucun trou, aucune petite falaise, aucun toit coincé dans la muraille. En haut à gauche, la grande cascade tombe de ses rochers et entre dans la ville. Derrière ce rempart : une fine bande d'herbe avec quelques arbres. Aucune maison.
 Devant : la même muraille à créneaux relie les trois portes du bas. À ses pieds, des rochers, puis une fine bande de mer.
 Sur les côtés, en bas à gauche et en bas à droite : aucun rempart, pas de terre. La mer turquoise des ports continue le long de la ville jusqu'à la mer de devant et touche les bords de l'image. Les maisons y sont posées sur un quai de pierre, avec des poteaux rayés.
 
@@ -23,10 +23,19 @@ Les rochers devant la muraille, autour des deux phares et autour de la grande ca
 Garde la place et la taille des maisons, mais donne à chacune un dessin différent : palais vénitiens à fenêtres gothiques, tourelles, clochers, petites coupoles, balcons, arcades, terrasses, façades crème, rose pâle ou pêche. Toits bleu roi. Pas deux maisons identiques côte à côte.
 Monuments : hôtel de ville rose avec sa tour de l'horloge, académie à grand dôme bleu autour d'un jardin, marché couvert à verrière et auvents rayés, grande fontaine sur la place ronde du centre, chantier naval avec une coque en bois, deux phares rouge et blanc, trois grands voiliers.
 
-7. LES CANAUX ET LES RUES
-Canaux turquoise bordés de quais de pierre, avec gondoles et poteaux rayés. Sous la fontaine, à gauche de l'avenue du bas, il n'y a pas de canal : une promenade pavée avec des arbres et des fleurs roses. Le canal est seulement à droite de l'avenue. Un pont de pierre en arc partout où une rue croise un canal. Très important : les rues sont les chemins où le joueur marche. Elles sont étroites comme sur la maquette, toutes reliées entre elles et aux six portes, sans aucune coupure. Elles sont vides et entièrement visibles : aucun arbre, toit, tour, fleur ou poteau ne passe devant.
+7. LES RUES, LE PLUS IMPORTANT AVEC LES SORTIES
+Les rues sont les chemins où le joueur marche. Elles sont étroites comme sur la maquette, vides et entièrement visibles : aucun arbre, toit, tour, fleur, bateau ou poteau ne passe devant.
+À chaque carrefour, le passage est grand ouvert : les pavés des deux rues se rejoignent, sans aucune bordure, marche ni muret en travers. Les bordures suivent seulement les côtés des rues.
+Aucune rue ne s'arrête dans l'herbe, contre un toit ou contre l'eau. Le pavage et la largeur restent les mêmes d'un bout à l'autre.
 
-8. LE RENDU
+8. LES CANAUX ET LES PONTS
+Canaux turquoise bordés de quais de pierre, avec gondoles et poteaux rayés. Chaque pont porte une rue et relie deux rives : aucun pont ne finit sur un toit, un mur ou dans l'eau, aucun pont en double. L'eau passe sous le pont et continue de l'autre côté.
+Sous la fontaine, à gauche de l'avenue du bas : pas de canal, une promenade pavée avec des arbres en pot, ouverte sur l'avenue. À droite de l'avenue : un seul grand bassin avec une gondole.
+
+9. DES BÂTIMENTS LOGIQUES
+Chaque maison est entière et posée sur le sol, avec ses murs et sa porte. Aucune maison coupée, enfoncée dans l'eau ou collée de travers à une autre. Le marché a un seul toit bleu à deux pentes, avec une seule verrière. Chaque arbre a un tronc planté dans la terre ou un pot.
+
+10. LE RENDU
 Contours fins à l'encre brune, aquarelle et crayon de couleur. Couleurs riches et variées : pierre crème, bleu roi, turquoise profond, rose vif, ocre. Lumière blanche de midi. Très net partout, aucun flou, aucun voile jaune.
 
 Aucun texte, aucun personnage, aucune bordure.
