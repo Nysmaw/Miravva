@@ -316,7 +316,7 @@ for(let i=7;i<9;i++){
 assert.equal(SV.mate,"Un prénom beauco");assert.equal(localRead("mate"),SV.mate);assert.equal(SV.st,6);
 // L'enquête en binôme : la porte sud, la rumeur du prospecteur, puis la porte nord-est et le deuxième duel.
 const see=(i,land)=>{assert.equal(portStep(),i);const m=atlas209("eau",1,"");assert(m.includes("data-land='"+land+"'")&&m.includes(portScenes[i].quest)&&m.includes("id='goal209' data-a='mvil'"),i);const {wide=512,tall}=lands[land],[x,y]=portScenes[i].at;assert(streetSnap(streetNet(lands[land]),x*wide/100,y*tall/100).gap<20)};
-see(9,"portN");act("mvil",{});see(10,"sudN");portCross(0);see(9,"portN");portCross(1);
+see(10,"sudN");H.out=0;see(9,"portN");act("mvil",{});see(10,"sudN");portCross(0);see(9,"portN");portCross(1);
 portScene();assert($("ovb").innerHTML.includes("data-a='portOpen'"));portScene(true);assert($("ovb").innerHTML.includes(SV.mate)&&$("ovb").innerHTML.includes("data-a='portNext'"));portNext();
 assert.equal(SV.st,7);see(11,"portN");assert(cityMemory.y>370);portScene();let duel=0;const home=homeR;homeR=()=>duel++;portNext();homeR=home;assert.equal(duel,1);assert.equal(H.mi,1);H.bub=0;
 assert.equal(advDeck("eau")["s:eau:plu"],2);assert.equal(dkN(advDeck("eau")),size);assert.equal(JSON.stringify(deckAt("eau",1)),deck);

@@ -821,7 +821,7 @@ html:not(.dvoff) .atlas209:not(.air) .scene209:after{content:"";position:absolut
 .town209.sudN{background-size:250% auto}
 /* Petit écran : l'image laisse la place au texte et au bouton. */
 @media(max-height:620px){.town209:is(.portN,.sudN){height:22dvh}.town209.sudN:not(.mate340){height:13dvh!important}}
-/* La rencontre : l'autre personnage attend devant la fontaine. Le joueur lui donne son nom. */
+/* La rencontre : l'autre personnage attend à la porte sud. Le joueur lui donne son nom. */
 .town209.mate340{position:relative;overflow:hidden}
 .town209.book342{height:min(24dvh,190px);background:url(art/parchemin-eau-229.webp) 50% 22%/cover no-repeat}
 .mate340 img{position:absolute;left:50%;bottom:-34%;height:112%;width:auto;transform:translateX(-50%);filter:drop-shadow(0 3px 3px #2b160b99)}
@@ -3339,8 +3339,8 @@ const portScenes=[
   words:[],
   talk:"« Enfin quelqu’un ! Regarde l’entrée : il est là, et il ne bouge pas. Prends ce petit cristal. Il réagit à l’énergie, mais je n’ai jamais su m’en servir. L’énergie, moi, je sais où en trouver. On y va ensemble ? »"},
  {at:[24.6,43.6],view:[24,38],quest:"Fais ton rapport à l’hôtel de ville",who:"À l’hôtel de ville",button:"J’y vais",
-  words:["« Mission réussie. À partir d’aujourd’hui, tu es {Éclaireur|Éclaireuse}. »","« Mais personne n’a repris le travail. Retourne à la carrière. On part toujours à deux : quelqu’un t’attend à la fontaine. »"]},
- {at:[50,51.4],view:[50,41],quest:"Quelqu’un t’attend à la fontaine",who:"Une rencontre",button:"On y va !",mate:true,
+  words:["« Mission réussie. Je vais te confier une mission de reconnaissance, même si tu n’es pas encore {un Éclaireur|une Éclaireuse}. »","« Personne n’a repris le travail. Retourne à la carrière enquêter. Attends à la porte sud, je t’envoie ton binôme. »"]},
+ {at:[50,82.8],view:[50,76],quest:"Attends ton binôme à la porte sud",who:"Une rencontre",button:"On y va !",mate:true,
   words:["« Alors c’est toi, la carrière ? On m’envoie avec toi. »","« Je ne sais pas me battre. Mais je sais regarder. »","« On commence par la carrière ? Moi, c’est… »"]},
  // L'enquête, à deux. friend : le binôme est là, et c'est lui qui parle quand la scène n'a pas de nom.
  {at:[50,82.8],quest:"Retourne à la carrière"},
@@ -3401,12 +3401,14 @@ function portNext(){
  if(step===8){
   const field=$("mateName"),name=(field?.value||"").trim().slice(0,16);
   if(!name){field?.focus();return}
-  SV.mate=name;localWrite("mate",name);SV.st=6;H.out=0;cityMemory=null
+  SV.mate=name;localWrite("mate",name);SV.st=6
  }
  try{gameStore.setItem("elst",SV.st);gameStore.setItem("elcr",SV.cr?"1":"0")}catch(e){}
  saveSV();$("ov").style.display="none";$("ov").className="";
  if(step===0)rwShow(cardById("n:sag"),map,"Trouvé dans un vieux livre");
  else if(step===4){discover("s:eau:plu");saveSn();rwShow(cardById("s:eau:plu"),map,"Apprise à l’académie")}
+ // La rencontre a lieu à la porte sud : le binôme et le voyageur sortent ensemble.
+ else if(step===8)portCross(1);
  else map()
 }
 // Après la victoire à la carrière, une fois la carte gagnée rangée.
