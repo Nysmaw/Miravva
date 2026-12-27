@@ -1,5 +1,13 @@
 # Miravva — Mises à jour en attente
 
+## Alpha 0.7.18 · Build 351
+
+- [x] Départ Eau — dialogues relus un par un avec Pierre, de la bibliothèque à la porte nord-est. La scène après le deuxième duel est retirée.
+- [x] Départ Eau — la Pluie se gagne à l’académie dans un duel d’entraînement contre le professeur, le tout premier combat : cartes prêtées, 3 PV, il lance sa Pluie, puis on la pioche.
+- [x] Départ Eau — le Conseil demande d’abord de maîtriser la Pluie, puis confie la mission au retour. Nouvelle étape chez le prospecteur avant la porte sud.
+- [x] Départ Eau — deux Sentinelles remplacent le prospecteur au retour à la carrière.
+- [x] Quêtes — le pêcheur attend des hameçons au lieu d’une ancre. Au départ de l’Eau, il ne demande rien : c’est une surprise.
+
 ## Alpha 0.7.17 · Build 350
 
 - [x] Port-Écume — zoom ×3,5 au lieu de ×5, pour voir les monuments et les rues autour du voyageur.

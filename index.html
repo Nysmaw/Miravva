@@ -822,7 +822,7 @@ html:not(.dvoff) .atlas209:not(.air) .scene209:after{content:"";position:absolut
 /* La scène du prénom a plus de texte. */
 .town209:has(~#mateName){height:25dvh}
 /* Petit écran : l'image laisse la place au texte et au bouton. */
-@media(max-height:620px){.town209:is(.portN,.sudN){height:22dvh}.town209.sudN:not(.mate340){height:13dvh!important}.town209:has(~#mateName){height:11.5dvh}}
+@media(max-height:620px){.town209:is(.portN,.sudN){height:22dvh}.town209.sudN:not(.mate340){height:13dvh!important}.town209:has(~#mateName){height:11.5dvh}.town209.portN:has(~#meet242){height:12dvh!important}}
 /* La rencontre : l'autre personnage attend à la porte sud. Le joueur lui donne son nom. */
 .town209.mate340{position:relative;overflow:hidden}
 .town209.book342{height:min(24dvh,190px);background:url(art/parchemin-eau-229.webp) 50% 22%/cover no-repeat}
@@ -1592,7 +1592,7 @@ html.duel256 body::before{background:#693b20 var(--avva-paper) center/100% 100% 
   <div id="actions204">
    <button id="play204">Jouer</button>
    <button id="account204">Retrouver ma progression</button>
-   <small id="gameVersion">Alpha 0.7.17 · Build 350</small>
+   <small id="gameVersion">Alpha 0.7.18 · Build 351</small>
   </div>
  </div>
 </dialog>
@@ -2142,7 +2142,8 @@ const saveSV=()=>{try{gameStore.setItem("elord",JSON.stringify(SV.ord));gameStor
 const FMS=t=>["fm:pes:"+t,"fm:pel:"+t,"ty:"+t,"fm:esp:"+t,"fm:col:"+t,"fm:tmp:"+t,"fm:mrl:"+t,"fm:drg:"+t];
 const ALLIDS=()=>{const a=[];LANDS.forEach(e=>{a.push(...FMS(e));SP[e].forEach(r=>a.push("s:"+e+":"+r[0]));a.push("l:"+e)});NEU.forEach(x=>a.push("n:"+x[0]));Object.keys(CB).forEach(k=>{Object.keys(TYP).filter(t=>TYP[t].k==k).forEach(t=>a.push(...FMS(t)));a.push("hs:"+k,"dl:"+k)});return a};
 const ELD={feu:"Attaque rapide et dégâts directs.",eau:"Soins et résistance.",terre:"Créatures robustes et protection.",air:"Agilité, pioche et renvoi en main."};
-function disc(){if(!G)return;let n=0;const add=id=>{if(id&&!SV.sn.has(id)){discover(id);n++}};G.p[0].hand.forEach(c=>add(c.cid));
+// Les cartes prêtées par le professeur ne comptent pas dans la collection.
+function disc(){if(!G||G.prof)return;let n=0;const add=id=>{if(id&&!SV.sn.has(id)){discover(id);n++}};G.p[0].hand.forEach(c=>add(c.cid));
  G.p.forEach((p,i)=>{if(i===1&&G.map?.region)return;p.board.forEach(b=>{(b.src||[]).forEach(x=>add(x.cid));if(b.ty){const sid=((b.src||[])[0]||{}).id;add(sid&&sid!="ele"&&MST[sid]?"fm:"+sid+":"+b.ty:"ty:"+b.ty)}});p.disc.forEach(c=>{add(c.cid);if(c.ty&&c.id=="tmp")add("fm:tmp:"+c.ty)});const gs={};p.lands.forEach(l=>{add("l:"+l.el);if(l.g)(gs[l.g]=gs[l.g]||[]).push(l.el)});Object.values(gs).forEach(x=>{if(x.length==2)add("dl:"+key(x[0],x[1]))})});
  if(n){saveSn();if(AC){clearTimeout(syncDiscoveries);syncDiscoveries=setTimeout(()=>push(),1200)}}}
 const lkOf=id=>{if(id=="n:tmp")return fpOk()?0:5;if(id=="n:drg")return SV.ord.some(e=>elv(e)>=10)?0:10;if(id=="n:mrl")return SV.ord.some(e=>elv(e)>=2)?0:2;if(id.slice(0,3)=="dr:"){const T=TYP[id.slice(3)];return T&&T.els.every(e=>elv(e)>=10)?0:10}const m=LK[id];return m&&elv(id.split(":")[1])<m?m:0},elOk=els=>els.length<2||els.every(e=>elv(e)>=5);
@@ -2263,7 +2264,7 @@ const TUS3=[["adv",(g,me,en)=>!g.mull,"eh","t","🌀 Forces et faiblesses","Chaq
 const hasC=(me,id,pay)=>me.hand.some(c=>c.cid==id&&(!pay||canPayC(me,c))),hS=(me,f)=>{const ix=me.hand.findIndex(f);return ix<0?null:'#hand .c[data-k="h'+ix+'"]'},hC=id=>(g,me)=>hS(me,c=>c.cid==id),hL=(g,me)=>hS(me,c=>c.land),bR=(g,me)=>{const c=me.board.find(x=>x.can);return c?'#pb .c[data-k="b'+c.id+'"]':null},
 elN0=e=>tr(EL[e][0]).toLowerCase(),
 iOK=k=>!G||!G.intro||!!k&&G.allow===k,
-TUS5=[["goal",(g,me,en)=>g.mt==1,"eh","e","🎯 Ton premier duel","Pour gagner, ramène les points de vie du héros ennemi à zéro. Il ne lui reste qu’un point de vie ! Tu peux gagner même si des créatures ennemies sont encore en jeu."],
+TUS5=[["goal",(g,me,en)=>g.mt==1,"eh","e",()=>SV.st>2?"🎯 Un vrai duel":"🎯 Ton premier duel","Pour gagner, ramène les points de vie du héros ennemi à zéro. Il ne lui reste qu’un point de vie ! Tu peux gagner même si des créatures ennemies sont encore en jeu."],
 ["ownGoal",g=>g.mt==1,"ph","e","Ton héros","Tes points de vie sont ici. Si tu les perds tous, le duel est perdu. Tes créatures peuvent te protéger en bloquant les attaques."],
 ["seen0",(g,me,en)=>!g.turn&&g.mt==1&&en.board.length,"eb","e","👀 L’ennemi a joué en premier",(g,me,en)=>tr("Il a posé une énergie {0}, puis il a invoqué : {1}.",EL[en.els[0]][1]+" "+elN0(en.els[0]),"<b>"+tr(en.board[0].name)+"</b>")],
 ["board",(g,me,en)=>!g.turn&&g.mt==1,"board","e","🟫 Le plateau","En haut, le camp de l’adversaire ; en bas, le tien. Chaque camp a une ligne d’énergies (au bord) et une ligne de créatures (vers le centre)."],
@@ -2403,7 +2404,7 @@ function setHelp(disabled){
  SV.nt=disabled?1:0;
  try{gameStore.setItem("elnt",String(SV.nt))}catch(e){}
 }
-function guidanceOff(){return !!SV.nt&&!G?.practice203&&!G?.mini}
+function guidanceOff(){return !!SV.nt&&!G?.practice203&&(!G?.mini||!!G.prof)}
 let arrowEpoch=0;
 function clearArrow(){
  arrowEpoch++;
@@ -2806,7 +2807,7 @@ function speak242(host,text,help=""){
 function tut(){resetGuide();const bx=$("tu");document.querySelectorAll(".hl,.hlg").forEach(x=>x.classList.remove("hl","hlg"));
  if(!G||!G.tut||G.over||$("ov").style.display=="flex"||$("home").style.display=="flex"||(guidanceOff()&&!G.intro&&!G.libre&&!G.rocaille)){bx.style.display="none";return}
  if(G.union?.talk){unionBubble(bx);return}
- const me=G.p[0],en=G.p[1];G.tt=G.tt||{};const TL=G.rocaille||G.libre?freeSteps(G):G.intro===310?unionSteps(G,me):G.intro===207?routeLesson207(G,me):G.intro===4?fourthLesson(G,me):G.intro===3?thirdSteps:G.tut==10?TUS10.concat(TUS):G.tut==8?TUS8.concat(TUS):G.tut==9?TUS9.concat(TUS):G.tut==7?TUS7:G.tut==6?TUS6.concat(TUS):G.tut==5?TUS5:G.tut==4?TUS0:G.tut==2?TUS2:G.tut==3?TUS3:TUS;
+ const me=G.p[0],en=G.p[1];G.tt=G.tt||{};const TL=G.rocaille||G.libre?freeSteps(G):G.intro===310?unionSteps(G,me):G.intro===207?routeLesson207(G,me):G.intro===4?fourthLesson(G,me):G.intro===320?profSteps(G,me):G.intro===3?thirdSteps:G.tut==10?TUS10.concat(TUS):G.tut==8?TUS8.concat(TUS):G.tut==9?TUS9.concat(TUS):G.tut==7?TUS7:G.tut==6?TUS6.concat(TUS):G.tut==5?TUS5:G.tut==4?TUS0:G.tut==2?TUS2:G.tut==3?TUS3:TUS;
  if(G.tcur){const c0=TL.find(s=>s[0]==G.tcur);if(c0&&c0[6]=="a"&&!c0[1](G,me,en))G.tt[G.tcur]=1}
  // Sans tutoriel, passer les explications. Les bulles qui imposent une action restent affichées.
  const silent=guidanceOff();
@@ -2814,7 +2815,7 @@ function tut(){resetGuide();const bx=$("tu");document.querySelectorAll(".hl,.hlg
   if(G.tt[s[0]]||!s[1](G,me,en))return false;
   if(silent&&s[6]!=="a"&&s[0]!=="unionDone"){G.tt[s[0]]=1;return false}
   return true;
- })||(G.intro&&![4,207,310].includes(G.intro)?coach(G,me,en):null);
+ })||(G.intro&&![4,207,310,320].includes(G.intro)?coach(G,me,en):null);
  if(G.block&&G.tut===5&&G.block.att?.length===1){
   const ready=Object.keys(G.block.by).length>0;
   st=ready?["blk",null,"#side [data-a=bok]","e","🛡️ Blocage prêt","Le bouclier indique que ta créature protège ton héros. Touche « Valider » en bas à droite. Les deux créatures se frapperont en même temps.","a",null,"block"]:
@@ -2853,7 +2854,7 @@ function tut(){resetGuide();const bx=$("tu");document.querySelectorAll(".hl,.hlg
  const ac=st[6]=="a";bx.style.pointerEvents=ac?"none":"";
  const msg202=typeof st[5]=="function"?st[5](G,me,en):tr(st[5]);
 
- bx.innerHTML="<b class='h'>"+(silent?"":"Tutoriel · ")+tr(st[4]).replace(/^⚡/,nrgI())+"</b>"+msg202+(ac?"":"<button data-a='tuok'>"+tr("Compris")+"</button>");bx.style.display="block";if(fourthLocked()&&G.allow===G.lsp)tuPlace(bx,[document.querySelector("#eb .hlg")]);
+ bx.innerHTML="<b class='h'>"+(silent?"":"Tutoriel · ")+tr(typeof st[4]==="function"?st[4]():st[4]).replace(/^⚡/,nrgI())+"</b>"+msg202+(ac?"":"<button data-a='tuok'>"+tr("Compris")+"</button>");bx.style.display="block";if(fourthLocked()&&G.allow===G.lsp)tuPlace(bx,[document.querySelector("#eb .hlg")]);
  else if(!(ac&&st[2]=="hand"))tuPlace(bx,[h,document.querySelector(".hlg")]);hintStep=ac?st:null}
 function tuPlace(bx,els){const R=els.filter(Boolean).map(e=>e.getBoundingClientRect()).filter(r=>r.width&&r.height);if(!R.length)return;const t=Math.min(...R.map(r=>r.top)),b=Math.max(...R.map(r=>r.bottom)),bh=bx.offsetHeight,H=innerHeight,m=8,top0=52,dn=H-b-m,up=t-top0-m;
  let y;if(dn>=bh)y=b+m;else if(up>=bh)y=t-bh-m;else y=dn>up?Math.max(top0,H-bh-m):top0;bx.style.top=Math.round(Math.max(top0,Math.min(H-bh-m,y)))+"px";bx.style.bottom="auto";bx.style.transform=""}
@@ -3085,7 +3086,7 @@ const QUESTS={
   note:"« Même les livraisons de blé mettent du temps à arriver. »",
   ask:["« Salut {l’ami|l’amie} ! Tu voyages ? Par les temps qui courent, tu es bien {courageux|courageuse}… »","« Même les livraisons de blé mettent du temps à arriver. Si tu passes par les moulins, rapporte-nous-en. »"],
   crystal:["« Tiens, prends ce petit cristal avec toi, il te sera utile dehors. »"],
-  give:["« Une ancre pour Port-Écume ? J’en ai une toute prête. Quelqu’un devait venir la chercher, mais personne n’est passé… »"],
+  give:["« Des hameçons pour Port-Écume ? J’en ai une boîte toute prête. Quelqu’un devait venir la chercher, mais personne n’est passé… »"],
   back:["« Te revoilà, {l’ami|l’amie} ! Et avec le blé ! Tu n’as pas eu d’ennuis en route, au moins ? »"],
   wait:["« Toujours sur les routes, {l’ami|l’amie} ? Fais bien attention à toi. »"],
   done:["« Sers-toi, {l’ami|l’amie}, le pain est encore chaud ! »"]
@@ -3114,14 +3115,16 @@ const QUESTS={
  },
  eau:{
   place:"le port",who:"Le pêcheur",to:"au pêcheur",gift:"Donné par le pêcheur",
-  from:"feu",item:"Une ancre",icon:"ancre",
-  note:"« J’attends une ancre de Braiseval, et elle n’est jamais venue. »",
-  ask:["« Ohé ! Tu viens de loin ? Moi, je reste à quai. »","« J’attends une ancre de Braiseval, et elle n’est jamais venue. Si tu passes par la forge, rapporte-la-moi ! »"],
+  from:"feu",item:"Des hameçons",icon:"hamecon",
+  note:"« J’attends mes hameçons de Braiseval, et rien n’arrive. »",
+  // Au départ de l’Eau, il n’a rien demandé : lui en apporter est une surprise.
+  surprise:{note:"Une surprise pour le pêcheur : trouver des hameçons à la forge de Braiseval.",back:["« Des hameçons ? Pour moi ? Mais je ne t’avais rien demandé ! »","« Bon… Je sortirai demain. Ou après-demain, on verra. »"]},
+  ask:["« Ohé ! Tu viens de loin ? Moi, je reste à quai. »","« J’attends mes hameçons de Braiseval, et rien n’arrive. Si tu passes par la forge, rapporte-les-moi ! »"],
   crystal:["« Prends ce cristal, va. Mieux vaut ne pas partir les mains vides. »"],
   give:["« Du poisson séché pour Rochemine ? Sers-toi, j’en ai plein l’auvent ! La charrette ne vient plus… »"],
-  back:["« Mon ancre ! Je n’y croyais plus. Bon… Je sortirai demain. Ou après-demain, on verra. »"],
+  back:["« Mes hameçons ! Je n’y croyais plus. Bon… Je sortirai demain. Ou après-demain, on verra. »"],
   wait:["« Toujours à quai, comme tu vois. Il y a pire, hein ? »"],
-  done:["« Belle ancre, vraiment ! Je sors bientôt. Dès que ça se calme, au large. »"]
+  done:["« De beaux hameçons, vraiment ! Je sors bientôt. Dès que ça se calme, au large. »"]
  }
 };
 // Villages de fusion : un habitant enseigne le sort de la région, puis demande un objet.
@@ -3182,7 +3185,7 @@ const questIcons={
  ble:"<path d='M50 90V34M50 34C42 26 42 16 50 8C58 16 58 26 50 34ZM50 52C38 52 32 44 32 34C43 35 50 41 50 52ZM50 52C62 52 68 44 68 34C57 35 50 41 50 52ZM50 71C38 71 32 63 32 53C43 54 50 60 50 71ZM50 71C62 71 68 63 68 53C57 54 50 60 50 71Z'/>",
  meule:"<circle cx='50' cy='50' r='38'/><circle cx='50' cy='50' r='9'/><path d='M50 41V12M59 50H88M50 59V88M41 50H12M57 44L77 23M57 57L77 77M43 57L23 77M43 44L23 23'/>",
  poisson:"<path d='M10 50C26 24 56 24 72 50C56 76 26 76 10 50ZM72 50L91 32V68ZM35 34C43 44 43 56 35 66'/><circle cx='25' cy='46' r='2.5'/>",
- ancre:"<circle cx='50' cy='18' r='9'/><path d='M50 27V88M32 40H68M14 58C16 77 30 88 50 88C70 88 84 77 86 58M14 58L7 70M14 58L26 66M86 58L93 70M86 58L74 66'/>"
+ hamecon:"<circle cx='62' cy='16' r='8'/><path d='M62 24V62C62 80 50 90 38 90C24 90 16 78 18 60L30 70M18 60L10 74'/>"
 };
 function questIcon(e){return "<svg viewBox='0 0 100 100' aria-hidden='true'>"+questIcons[(QUESTS[e]||CRAFTS[e]).icon]+"</svg>"}
 function cleanQuests(q){
@@ -3218,12 +3221,14 @@ function townView(e){
 function craftView(pair){
  return "<div class='town209 craft311' style='--region:"+CB[pair][2]+"'>"+unkI(pair.split("+"))+"</div>"
 }
+// La version surprise d’une quête, quand l’habitant n’a rien demandé au joueur.
+function questGift(e){return SV.ord[0]===e?QUESTS[e]?.surprise:null}
 function questScene(e){
  const next=questNext(e),q=QUESTS[e];
  let words,note="",button="<button class='big' data-a='close'>Retour à la carte</button>";
  if(next){
   const label={back:"Continuer",give:"Merci",ask:"J’irai"}[next.kind];
-  words=q[next.kind];
+  words=(next.kind==="back"&&questGift(e)||q)[next.kind];
   if(next.kind==="give")note=questIcon(next.quest)+QUESTS[next.quest].item+" · à rapporter à "+VIL[next.quest];
   if(next.kind==="ask")note="Nouvelle quête sur la carte d’Avva, dans l’onglet Quêtes";
   if(next.kind==="back")note="Quête terminée";
@@ -3258,7 +3263,7 @@ function questPin(e,style){
 }
 // Les missions du Conseil, au-dessus des quêtes. Leurs étapes sont celles de portScenes qui portent leur nom (mission), la première ouvre la mission.
 const missions=[
- {key:"enquete",title:"Enquête à la carrière",note:"Enquêter sur les problèmes à la carrière et faire un rapport."},
+ {key:"enquete",title:"Enquête à la carrière",note:"Enquêter sur ce qui se passe à la carrière et faire un rapport."},
  {key:"reconnaissance",title:"Mission de reconnaissance",note:"Retourner à la carrière en binôme et découvrir pourquoi personne n’a repris le travail."}
 ];
 // L'étape où en est le voyageur. Le deuxième duel termine la dernière mission. Une partie plus ancienne que ces missions n'en montre aucune.
@@ -3288,7 +3293,7 @@ function questCards(){
   const craft=CRAFTS[e],q=craft||QUESTS[e],n=SV.q[e],target=craft?null:n===1?q.from:e;
   const step=(done,text)=>"<li class='"+(done?"ok":"")+"'><b>"+(done?"✓":"")+"</b>"+text+"</li>";
   return "<article class='questCard state"+n+"'><header><i>"+questIcon(e)+"</i><div><h3>"+q.item+"</h3><small>"+q.who+" · "+(craft?fusionVillages[e]:VIL[e])+"</small></div><em>"+["","En attente","À rapporter","Terminée"][n]+"</em></header>"+
-   "<p>"+q.note+"</p><ul>"+step(n>1,craft?"À trouver en chemin":"À trouver à "+VIL[q.from])+step(n>2,"À rapporter "+q.to)+"</ul>"+
+   "<p>"+(questGift(e)||q).note+"</p><ul>"+step(n>1,craft?"À trouver en chemin":"À trouver à "+VIL[q.from])+step(n>2,"À rapporter "+q.to)+"</ul>"+
    (target&&n<3&&canTravel(target)?"<button data-a='questTravel' data-e='"+target+"'>Aller à "+VIL[target]+"</button>":"")+"</article>"
  }).join("")
 }
@@ -3359,46 +3364,58 @@ const passPath=[[215,1020],[205,1004],[185,984],[155,967],[120,954],[85,929],[56
 // skip : premiers points de la carte recouverts par l'approche. seam : fondu entre deux dessins dont les chemins ne se touchent pas.
 // Départ Eau : les étapes de Port-Écume, dans l'ordre. at : où aller, en % de la carte. view : ce que montre la scène. mission : la mission du Conseil à laquelle appartient l’étape.
 const portScenes=[
- {at:[66.8,25.4],view:[70,20],quest:"Passe à la bibliothèque",who:"La bibliothèque",button:"Ouvrir le livre",
-  words:["Sur une étagère, un vieux livre dépasse. Sa couverture est usée, son titre presque effacé."],
+ {id:"livre",at:[66.8,25.4],view:[70,20],quest:"Passe à la bibliothèque",who:"La bibliothèque",button:"Ouvrir le livre",
+  words:["Un vieux livre dépasse de l’étagère. Son titre est presque effacé."],
   inside:{who:"Un vieux livre",button:"Prendre les deux",note:"Le Parchemin rejoint ton deck.<br>La carte d’Avva s’ouvre en bas à gauche.",
-   words:["Il parle des parchemins d’Avva. Un seul est encore là, glissé entre les pages : le Parchemin des eaux.","Juste derrière, une carte d’Avva. Elle ne montre que les chemins que tu es prêt à emprunter."]}},
- {at:[72,54.4],view:[74,46],quest:"Passe au marché",who:"La marchande",button:"Bon courage !",
-  words:["« Pas grand-chose sur l’étal, aujourd’hui. Les caisses de Braiseval ne sont pas arrivées. »","« Et de la carrière, plus une seule pierre depuis trois jours. Il se passe quelque chose, dehors. »"]},
- {at:[90.5,29.4],view:[90,34],quest:"Va voir le pêcheur au port",who:"Le pêcheur",button:"Promis !",note:"Nouvelle quête sur la carte d’Avva, dans l’onglet Quêtes.",
-  words:["« Ohé ! Moi, je reste à quai. »","« J’attends une ancre de Braiseval, et elle n’est jamais venue. Si un jour tu passes par la forge, rapporte-la-moi ! »"]},
- {at:[29.3,54.8],view:[27,46],quest:"Va à l’hôtel de ville",who:"Le Conseil",button:"Compris",
-  words:["« Nos Éclaireurs sont tous dehors. Il ne reste que toi, {l’apprenti|l’apprentie}. »","« Voici ta mission : enquêter sur les problèmes à la carrière et faire un rapport. »","« Avant de sortir, passe à l’académie : il te faut maîtriser la Pluie. »"]},
- {mission:"enquete",at:[66.8,25.4],view:[70,20],quest:"Va à l’académie",who:"L’académie",button:"Apprendre la Pluie",note:"Pluie rejoint ton deck.",
-  words:["« Tu pars enquêter ? Alors regarde bien. »","L’eau du bassin monte, s’arrête un instant, puis retombe en gouttes fines.","Tu tends la main. Cette fois, la pluie te suit."]},
- {mission:"enquete",at:[50,85.5],quest:"Sors par la porte sud"},
- {mission:"enquete",at:[81,67.2],view:[83,54],land:"sudN",quest:"Va à la carrière",who:"La carrière",button:"Prendre le cristal",
+   words:["Il parle des parchemins d’Avva. Les pages sont vides, sauf une : le Parchemin des eaux.","Une carte d’Avva en tombe. La plupart des chemins n’y sont pas tracés."]}},
+ {id:"marche",at:[72,54.4],view:[74,46],quest:"Passe au marché",who:"La marchande",button:"Bon courage !",
+  words:["« Rien de Braiseval, encore une fois. Et plus une pierre de la carrière depuis trois jours. »","« Il se passe quelque chose, dehors. »"]},
+ {id:"pecheur",at:[90.5,29.4],view:[90,34],quest:"Va voir le pêcheur au port",who:"Le pêcheur",button:"Bonne journée !",note:"Nouvelle quête sur la carte d’Avva, dans l’onglet Quêtes.",
+  words:["« Tiens, {un apprenti|une apprentie} ! Pas de leçon, aujourd’hui ? »","« Moi, j’attends mes hameçons. Ils viennent de la forge de Braiseval, et rien n’arrive. »"]},
+ {id:"appel",at:[29.3,54.8],view:[27,46],quest:"Va à l’hôtel de ville",who:"Le Conseil",button:"Compris",
+  words:["« Nos Éclaireurs sont tous dehors, et nous avons une mission à confier. »","« Il faut cependant maîtriser le sort de Pluie. Par les temps qui courent, c’est trop risqué de confier une telle mission à un novice. »","« Passe à l’académie, puis reviens nous voir. »"]},
+ // lesson : le duel d'entraînement contre le professeur, puis ce qu'il dit après la victoire.
+ {id:"academie",at:[66.8,25.4],view:[70,20],quest:"Va à l’académie",who:"Le professeur",button:"En garde !",
+  words:["« Le Conseil t’envoie ? Alors en garde. La Pluie ne s’apprend pas dans un livre. »"],
+  after:{who:"Le professeur",button:"Apprendre la Pluie",note:"Pluie rejoint ton deck.",view:[70,20],words:["« Tu as tenu sous ma Pluie. Maintenant, elle est à toi. »"]}},
+ {id:"mission",at:[29.3,54.8],view:[27,46],quest:"Retourne à l’hôtel de ville",who:"Le Conseil",button:"Continuer",
+  words:["« Tu as maîtrisé le sort de Pluie aussi vite ? Tu as peut-être l’étoffe {d’un éclaireur|d’une éclaireuse}… »","« La mission : enquête sur ce qui se passe à la carrière, et fais-nous ton rapport. »"],
+  inside:{view:[27,46],who:"Le Conseil",button:"J’y vais",words:["« Si nous envoyons les Sentinelles, toute la ville saura qu’il y a un problème. Toi, personne ne te remarquera. »","« Commence par le prospecteur. Il habite près de la porte sud. »"]}},
+ {id:"prospecteur",mission:"enquete",at:[53.5,81.5],view:[57,80],quest:"Va chez le prospecteur",who:"Chez le prospecteur",button:"Prendre le cristal",
   words:[],
-  talk:"« Enfin quelqu’un ! Regarde l’entrée : il est là, et il ne bouge pas. Prends ce petit cristal. Il réagit à l’énergie, mais je n’ai jamais su m’en servir. L’énergie, moi, je sais où en trouver. On y va ensemble ? »"},
- {mission:"enquete",at:[29.3,54.8],view:[27,46],quest:"Fais ton rapport à l’hôtel de ville",who:"Le Conseil",button:"J’y vais",
-  words:["« Mission réussie. Je vais te confier une mission de reconnaissance, même si tu n’es pas encore {un Éclaireur|une Éclaireuse}. »","« Personne n’a repris le travail. Retourne à la carrière enquêter. Attends à la porte sud, je t’envoie ton binôme. »"]},
- {mission:"reconnaissance",at:[50,85.5],view:[57,83],quest:"Attends ton binôme à la porte sud",who:"Une rencontre",button:"On y va !",mate:true,
+  talk:"« Le Conseil t’envoie ? Entre, entre. Un élémentaire s’est installé à l’entrée de la carrière. Depuis, plus personne n’ose y travailler. Prends ce petit cristal. Il réagit à l’énergie, mais je n’ai jamais su m’en servir. L’énergie, moi, je sais où en trouver. On y va ensemble ? »"},
+ {id:"sortie",mission:"enquete",at:[50,85.5],quest:"Sors par la porte sud"},
+ {id:"carriere",mission:"enquete",at:[81,67.2],view:[83,54],land:"sudN",quest:"Va à la carrière"},
+ {id:"rapport",mission:"enquete",at:[29.3,54.8],view:[27,46],quest:"Fais ton rapport à l’hôtel de ville",who:"Le Conseil",button:"Continuer",
+  words:["« Un élémentaire bloquait l’entrée, et tu l’as vaincu {seul|seule} ? Mission réussie. »","« Pourtant, on vient de nous l’apprendre : personne n’a repris le travail. »"],
+  inside:{view:[27,46],who:"Le Conseil",button:"J’y vais",words:["« Nous te confions une mission de reconnaissance, même si tu n’es pas encore {un éclaireur|une éclaireuse}. Retourne enquêter à la carrière. »","« Attends à la porte sud, nous t’envoyons ton binôme. »"]}},
+ {id:"binome",mission:"reconnaissance",at:[50,85.5],view:[57,83],quest:"Attends ton binôme à la porte sud",who:"Une rencontre",button:"On y va !",mate:true,
   words:["« {Apprentie|Apprenti} aussi. J’ai fini mes leçons avant toi, alors essaie de suivre. »","« J’ai entendu parler de ton exploit… Un élémentaire, tout seul ? La prochaine fois, tu m’en laisses un. »","« On commence par la carrière ? Moi, c’est… »"]},
  // L'enquête, à deux. friend : le binôme est là, et c'est lui qui parle quand la scène n'a pas de nom.
- {mission:"reconnaissance",at:[50,85.5],quest:"Retourne à la carrière"},
- {mission:"reconnaissance",at:[81,67.2],view:[83,54],land:"sudN",quest:"Va voir le prospecteur",who:"La carrière",button:"Continuer",
-  words:["Les pioches n’ont pas bougé. Le prospecteur est seul."],
-  talk:"« Vous tombez bien. Les autres ne reviendront pas, pas tant que ça continue. Un tailleur de pierre jure avoir vu une lueur bleue, la nuit, à la porte nord-est. Moi, je n’y crois pas trop… mais il court encore. »",
+ {id:"retour",mission:"reconnaissance",at:[50,85.5],quest:"Retourne à la carrière"},
+ {id:"sentinelles",mission:"reconnaissance",at:[81,67.2],view:[83,54],land:"sudN",quest:"Va jusqu’à la carrière",who:"Deux Sentinelles",button:"Continuer",
+  words:["Le chantier est vide. Deux Sentinelles gardent l’entrée.","« Halte ! Ah, c’est vous que le Conseil envoie. Les ouvriers ont trop peur pour revenir. »","« L’un d’eux jure avoir vu une lueur bleue, la nuit, à la porte nord-est. Mais nous ne pouvons pas quitter notre poste. »"],
   inside:{view:[83,54],land:"sudN",friend:true,button:"En route !",words:["« La porte nord-est ? On y va. »"]}},
- {mission:"reconnaissance",at:[88.7,12.4],view:[80,8],quest:"Va à la porte nord-est",friend:true,button:"S’approcher",
+ {id:"nordest",mission:"reconnaissance",at:[88.7,12.4],view:[80,8],quest:"Va à la porte nord-est",friend:true,button:"S’approcher",
   words:["« Attends. Le sol est mouillé, et il n’a pas plu depuis des jours. »","Une lueur bleue bouge derrière la porte."]}
 ];
-// SV.st : 1 le livre, 2 la mission, 2.5 la Pluie, 3 la porte sud, 4 le rapport, 6 le binôme, 7 la rumeur de la porte nord-est. Le 5 vient d'anciennes parties.
+// SV.st : 1 le livre, 2 l'appel du Conseil, 2.5 la Pluie, 2.7 la mission, 3 la porte sud, 4 le rapport, 6 le binôme, 7 la rumeur de la porte nord-est. Le 5 vient d'anciennes parties.
 // L'étape suit ce que le joueur possède déjà : une partie commencée avant ces scènes reprend au bon endroit.
-function portStep(){
- return !SV.cr?+!!SV.st:!SV.q.eau?2:SV.st<2?3:SV.st<2.5?4:SV.st<3?5:SV.ex.eau?SV.st<4?7:SV.st<6?8:SV.st<7?H.out?10:9:11:6
+function portId(){
+ const st=SV.st;
+ if(!SV.ex.eau&&SV.pr&&st<2.7)return "carriere";
+ if(!SV.cr)return st?"marche":"livre";
+ if(!SV.q.eau)return "pecheur";
+ if(SV.ex.eau)return st<4?"rapport":st<6?"binome":st<7?H.out?"sentinelles":"retour":"nordest";
+ return st<2?"appel":st<2.5?"academie":st<2.7?"mission":!SV.pr?"prospecteur":st<3||H.town?"sortie":"carriere"
 }
+function portStep(){const id=portId();return portScenes.findIndex(s=>s.id===id)}
 // La carte en plein écran à montrer : la ville, puis le carrefour sud jusqu'à la fin du premier duel.
 function cityLand(e,d){
  if(e!=="eau"||SV.ord[0]!=="eau")return "";
  // Après le premier duel, le retour en ville, puis l'enquête en binôme jusqu'au deuxième duel.
- if(d||!crW(e)&&SV.ex.eau)return d===1&&SV.ex.eau===1&&SV.st>2?portStep()===10?"sudN":"portN":"";
- return H.town||crW(e)&&portStep()<6?"portN":"sudN"
+ if(d||!crW(e)&&SV.ex.eau)return d===1&&SV.ex.eau===1&&SV.st>2?portId()==="sentinelles"?"sudN":"portN":"";
+ return portId()==="carriere"?"sudN":"portN"
 }
 // Passer la porte sud, dans un sens ou dans l'autre.
 function portCross(out){
@@ -3408,61 +3425,106 @@ function portCross(out){
  if(out&&SV.st<3){SV.st=3;try{gameStore.setItem("elst",3)}catch(e){}saveSV()}
  H.me="eau";H.mi=null;showHome("map")
 }
+// inside : la deuxième page de la scène, « inside » ou « after ».
 function portScene(inside){
- const scene=portScenes[portStep()],s=inside?scene.inside:scene;
+ const scene=portScenes[portStep()],s=inside?scene[inside]:scene;
  $("ov").className="intro quest277";
  const view=!s.view?"<div class='town209 book342'></div>":portView(s.view,s.talk,s.land),friend="<img alt='' src='art/"+(SV.avatar==="f"?"gars":"fille")+"-212.webp'>";
  $("ovb").innerHTML=(s.mate||s.friend?view.replace(/(portN|sudN)'/,"$1 mate340'").replace("></div>",">"+friend+"</div>"):view)+"<h2>"+(s.who||esc(SV.mate||tr("Ton binôme")))+"</h2><div class='lines277'>"+questLines(s.words)+"</div>"+
   (s.mate?"<input id='mateName' maxlength='16' autocomplete='off' aria-label='"+esc(tr("Choisis son prénom"))+"' placeholder='"+esc(tr("Choisis son prénom"))+"'>":"")+(s.talk?"<div id='meet242'></div>":"")+
-  (s.note?"<p class='note277'><small>"+s.note+"</small></p>":"")+"<p class='bt'><button class='big' data-a='"+(s.inside?"portOpen":"portNext")+"'>"+s.button+"</button></p>";
+  (s.note?"<p class='note277'><small>"+s.note+"</small></p>":"")+"<p class='bt'><button class='big' data-a='"+(s.inside?"portOpen":s.after?"portDuel":"portNext")+"'>"+s.button+"</button></p>";
  $("ovb").scrollTop=0;$("ov").style.display="flex";
  if(s.talk)speak242($("meet242"),s.talk)
 }
 function portNext(){
- const step=portStep(),map=()=>{H.me="eau";H.mi=null;showHome("map")};
- if(step===5||step===9)return portCross(1);
+ const step=portId(),map=()=>{H.me="eau";H.mi=null;showHome("map")};
+ if(step==="sortie"||step==="retour")return portCross(1);
  // Le deuxième duel s'ouvre devant la porte nord-est.
- if(step===11){$("ov").style.display="none";$("ov").className="";H.me="eau";H.mi=1;H.bub=1;return homeR()}
+ if(step==="nordest"){$("ov").style.display="none";$("ov").className="";H.me="eau";H.mi=1;H.bub=1;return homeR()}
  // Le prospecteur confie le cristal, puis se joint au voyageur.
- if(step===6){
+ if(step==="prospecteur"){
+  // Une ancienne partie déjà sortie de la ville y revient pour le rencontrer : elle repasse par la porte sud.
+  if(SV.st>=3)H.town=1;
   $("ov").style.display="none";$("ov").className="";
   return rwShow(cardById("n:cri"),()=>{},"Donné par le prospecteur",()=>act("mvil3",{}))
  }
- if(step===0)SV.st=1;
- if(step===1)SV.cr=1;
- if(step===2)SV.q.eau=1;
- if(step===3)SV.st=2;
- if(step===4)SV.st=2.5;
- if(step===7)SV.st=4;
- if(step===10){SV.st=7;portCross(0)}
- if(step===8){
+ if(step==="livre")SV.st=1;
+ if(step==="marche")SV.cr=1;
+ if(step==="pecheur")SV.q.eau=1;
+ if(step==="appel")SV.st=2;
+ if(step==="academie")SV.st=2.5;
+ if(step==="mission")SV.st=2.7;
+ if(step==="rapport")SV.st=4;
+ if(step==="sentinelles"){SV.st=7;portCross(0)}
+ if(step==="binome"){
   const field=$("mateName"),name=(field?.value||"").trim().slice(0,16);
   if(!name){field?.focus();return}
   SV.mate=name;localWrite("mate",name);SV.st=6
  }
  try{gameStore.setItem("elst",SV.st);gameStore.setItem("elcr",SV.cr?"1":"0")}catch(e){}
  saveSV();$("ov").style.display="none";$("ov").className="";
- if(step===0)rwShow(cardById("n:sag"),map,"Trouvé dans un vieux livre");
- else if(step===4){discover("s:eau:plu");saveSn();rwShow(cardById("s:eau:plu"),map,"Apprise à l’académie")}
+ if(step==="livre")rwShow(cardById("n:sag"),map,"Trouvé dans un vieux livre");
+ else if(step==="academie"){discover("s:eau:plu");saveSn();rwShow(cardById("s:eau:plu"),map,"Apprise à l’académie")}
  // La rencontre a lieu à la porte sud : le binôme et le voyageur sortent ensemble.
- else if(step===8)portCross(1);
+ else if(step==="binome")portCross(1);
  else map()
 }
 // Après la victoire à la carrière, une fois la carte gagnée rangée.
 function quarryEnd(){
- const gate=H.quarry===2;
  if($("rw")){setTimeout(quarryEnd,150);return}
  if(!H.quarry)return;
  H.quarry=0;
  $("ov").className="intro quest277";
- if(gate){
-  const s=portScenes[11];
-  $("ovb").innerHTML=portView(s.view).replace("portN'","portN mate340'").replace("></div>","><img alt='' src='art/"+(SV.avatar==="f"?"gars":"fille")+"-212.webp'></div>")+"<h2>"+esc(SV.mate||tr("Ton binôme"))+"</h2><div class='lines277'>"+questLines(["« Il ne nous attaquait pas. Il avait peur. »","« Celui de la carrière aussi, peut-être. Mais peur de quoi ? »"])+"</div><p class='bt'><button class='big' data-a='close'>Continuer</button></p>";
-  $("ovb").scrollTop=0;$("ov").style.display="flex";return
- }
- $("ovb").innerHTML=portView(portScenes[6].view,0,"sudN")+"<h2>La carrière</h2><div id='meet242'></div><div class='lines277'>"+questLines(["Les pioches restent par terre. Le soir, personne n’est revenu."])+"</div><p class='bt'><button class='big' data-a='close'>Continuer</button></p>";
+ $("ovb").innerHTML=portView([83,54],0,"sudN")+"<h2>La carrière</h2><div id='meet242'></div><p class='bt'><button class='big' data-a='close'>Continuer</button></p>";
  $("ovb").scrollTop=0;$("ov").style.display="flex";
  speak242($("meet242"),"« Eh bien ! La voie est libre. Je vais prévenir les autres. »")
+}
+// Le duel d'entraînement à l'académie : le tout premier combat, avec des cartes prêtées. Le professeur n'attaque pas.
+// Il lance sa Pluie au deuxième tour. Le joueur pioche la même carte juste après et s'en sert pour écarter le dernier bloqueur.
+function startProf(){
+ const l="l:eau",mk=ids=>ids.map(id=>cardById(id));
+ init(["eau"],null,["eau"],null,true);
+ const [me,en]=G.p;
+ me.hand=mk([l,l,"n:pes","n:pel"]);me.deck=mk(["n:pel",l,"s:eau:plu",l,l,"n:pel",l,l]).reverse();me.disc=[];me.hsz=4;
+ en.hand=mk([l,"n:pes","s:eau:plu"]);en.deck=mk(Array(10).fill(l));en.disc=[];en.hsz=3;en.hp=en.lifeStart=3;
+ Object.assign(G,{mini:1,prof:1,intro:320,eOnce:["s:eau:plu"],nofat:1,mt:0,tut:1,tt:{},tcur:null});
+ keepHand()
+}
+function profSteps(g,p){
+ // Pendant l’effet de la Pluie, son étape reste affichée : le sort vérifie encore qu’il est autorisé.
+ if(g.turn||g.mull||!g.mt||g.busy&&g.tcur!=="plu3")return [];
+ const n=g.mt,S="s:eau:plu",tell=(key,at,title,text)=>[key,()=>true,at,"e",title,text];
+ const play=(key,title,text,id,has=hasC(p,id,1))=>[key+n,()=>has,"hand","e",title,text,"a",id==="land"?hL:hC(id),id];
+ const land=text=>play("land","⚡ Pose ton énergie",text,"land",!p.landDone&&p.hand.some(c=>c.land));
+ const hit=text=>["hit"+n,()=>!g.atkd&&rdy(p)>0,"pb","e","⚔️ À l’attaque",text,"a",null,"atk"];
+ // ready : ce que le tour doit avoir montré. La fin de tour attend que la carte jouée ait fini son effet.
+ const end=(text,ready=true)=>["end"+n,()=>ready,"#side [data-a=end]","e","⏭️ Fin du tour",text,"a",null,"end"];
+ if(n===1)return [
+  tell("goal","eh","🎯 Ton premier duel","Le professeur a 3 points de vie. Ramène-les à zéro pour gagner. Il te prête ces cartes pour la leçon."),
+  tell("own","ph","Ton héros","Tes points de vie sont ici. Si tu les perds tous, le duel est perdu."),
+  land("Une énergie sert à payer tes cartes. Tu peux en poser une par tour. Fais-la glisser vers le haut."),
+  play("pes","🌱 Invoque une créature","Le Petit esprit coûte 1 énergie. Fais-le glisser sur le plateau : il te fait piocher une carte.","n:pes"),
+  end("Une créature attend un tour avant d’attaquer. Touche « Fin de tour » : le professeur va jouer.",p.board.length>0)];
+ if(n===2)return [
+  land("Tes énergies se rechargent à chaque tour. Avec celle-ci, tu en auras 2."),
+  play("pel","✨ Le Petit élémentaire","Il est plus solide : 1 en attaque, 3 points de vie. Invoque-le.","n:pel",p.board.length<2&&hasC(p,"n:pel",1)),
+  play("pelb","✨ Et un deuxième","Il te reste une énergie. Invoque ton autre Petit élémentaire.","n:pel"),
+  hit("Ton Petit esprit est prêt. Touche-le, puis touche « Attaquer »."),
+  end("Le Petit esprit du professeur a bloqué : les deux créatures se sont blessées. Touche « Fin de tour ».",g.atkd)];
+ if(n===3)return [
+  tell("rain","pb","🌧️ La Pluie du professeur","Elle inflige 1 dégât à toutes tes créatures, et ton Petit esprit n’a pas tenu. Elle soigne aussi les siennes. Regarde ta main : tu viens de piocher la même !"),
+  land("Il t’en faut 2 pour lancer la Pluie. Commence par poser celle-ci."),
+  hit("Tes deux Petits élémentaires sont prêts. Sélectionne-les, puis touche « Attaquer ». Le professeur n’a qu’un bloqueur."),
+  play("plu","🌧️ À toi la Pluie","Le Petit esprit du professeur est blessé. Lance ta Pluie : elle va l’éliminer et soigner tes créatures.",S,hasC(p,S)),
+  end("Le professeur n’a plus de créature pour se protéger. Touche « Fin de tour ».",p.disc.some(c=>c.cid===S))];
+ return [
+  hit("Plus personne ne protège le professeur. Attaque avec toutes tes créatures !"),
+  land("Pose ton énergie."),end("Touche « Fin de tour ».")]
+}
+// Une ancienne partie ou une fermeture en plein duel recommence simplement la leçon.
+function profEnd(won){
+ if(won&&portId()==="academie"){H.tab="map";H.me="eau";H.mi=null;$("home").style.display="flex";homeR();return portScene("after")}
+ $("ov").className="";$("ovb").innerHTML="<h2>Encore une fois ?</h2><p>« Ce n’est qu’une leçon. Reprends depuis le début. »</p><p class='bt'><button class='big' data-a='portDuel'>Recommencer</button><button class='g' data-a='tomap'>Retour à la carte</button></p>";$("ov").style.display="flex"
 }
 const lands={
  // Départ Eau : Port-Écume en plein écran, dans un repère de 512 × 512. Étapes et départ en % de l'image.
@@ -3529,10 +3591,10 @@ const lands={
   gates:[
    {at:[53.5,57.5],out:[-.6,-.8],arch:[46.8,58.2,54,54.8,45.5,40]},
    {at:[256.2,57.5],out:[0,-1],arch:[247.5,264.5,55,55,42,33.7]},
-   {at:[456.3,57.5],out:[.6,-.8],arch:[453.7,463.8,54,55.3,46.7,40.3],open:()=>portStep()===11,go:()=>portScene()},
+   {at:[456.3,57.5],out:[.6,-.8],arch:[453.7,463.8,54,55.3,46.7,40.3],open:()=>portId()==="nordest",go:()=>portScene()},
    {at:[48.7,441.7],out:[-.5,.85],arch:[42.8,55.8,462,465.8,453.7,446.7]},
    {at:[462.5,443.3],out:[.5,.85],arch:[456.2,469,465.8,461.5,453,446.7]},
-   {at:[255.8,442.5],out:[0,1],arch:[248.3,262.8,478,478,463,454.2],open:()=>[5,6,9].includes(portStep()),go:()=>portCross(1)}
+   {at:[255.8,442.5],out:[0,1],arch:[248.3,262.8,478,478,463,454.2],open:()=>["sortie","binome","retour"].includes(portId()),go:()=>portCross(1)}
   ],
   fronts:[
    {base:245,shape:[[228.5,250],[228.5,240],[233.5,232.5],[239.5,229],[242.5,222.5],[248.5,220.5],[248,214],[251.5,212],[255,210.5],[256.5,206.5],[258.5,210.5],[263.5,212.5],[264.5,215.5],[262.5,220],[268.5,222.5],[269.5,228],[276.5,231.5],[283.5,240],[283.5,250],[276.5,260],[256,263.5],[235,260]]},
@@ -4368,7 +4430,7 @@ function mountCity(panel,pin){
   }
  }
  // Le carrefour s'affiche sans attendre quand la porte s'ouvre.
- if(land===lands.portN&&portStep()>3)new Image().src="art/carrefour-sud.webp";
+ if(land===lands.portN&&SV.st>2)new Image().src="art/carrefour-sud.webp";
  // Une étape hors de l'écran est signalée au bord. Toucher la flèche y conduit.
  const arrow=document.createElement("button");
  arrow.type="button";arrow.className="cityGo";arrow.hidden=true;arrow.setAttribute("aria-label",tr("Marcher jusqu’à l’étape"));
@@ -4584,11 +4646,11 @@ function atlas209(e,d,dialog){
  const firstRoad=later?approach.steps.map(onApproach).concat(stops[e]):routes209[e];
  const trail=firstRoad.concat([e==="air"?briseVent.mill:e==="eau"?[73,75]:e==="feu"?braise89.forge:rochemine.mine],routes209[e],[cross]);
  const other=brTo(e),more=done&&forkOk(e);
- const city=cityLand(e,d),town=city==="portN"||city&&(crW(e)||d>0),stage=portScenes[H.town?5:portStep()]||portScenes[6];
+ const city=cityLand(e,d),town=city==="portN"||city&&(crW(e)||d>0),stage=portScenes[portStep()];
  const village=crW(e)&&!SV.cr,prospector=crW(e)&&!!SV.cr,road=trail,air=e==="air",goal=city?stage.at:e==="feu"&&village?braise89.forge:e==="feu"&&prospector?braise89.prospector:e==="eau"&&village?[59,85]:e==="eau"&&prospector?[58,70]:village?(air?briseVent.mill:rochemine.mine):prospector?(air?briseVent.prospector:rochemine.prospector):upper?road[d]:fork||locked?cross:road[d];
  const pos=([x,y])=>"left:"+x+"%;top:"+y+"%";
  const lesson=villageStep(e,d);
- const quest=locked?"Atteindre le niveau 5 en "+EL[other][0]:done?(more?"Choisir la suite":other?"Poursuivre en "+EL[other][0]:"Rejouer le dernier duel"):fork?"Écouter le narrateur":lesson?"Visite "+villagePlace(e):town?stage.quest:village?"Visite "+QUESTS[e].place+" de "+VIL[e]:prospector?"Rejoins le prospecteur":encounter209(e,d).name;
+ const quest=locked?"Atteindre le niveau 5 en "+EL[other][0]:done?(more?"Choisir la suite":other?"Poursuivre en "+EL[other][0]:"Rejouer le dernier duel"):fork?"Écouter le narrateur":lesson?"Visite "+villagePlace(e):city?stage.quest:village?"Visite "+QUESTS[e].place+" de "+VIL[e]:prospector?"Rejoins le prospecteur":encounter209(e,d).name;
  const badge=locked?"Chemin fermé":done?(e==="terre"?"Sommet de Rochemine":"Sanctuaire du dragon"):fork?(later?"Carrefour":"Premier carrefour"):lesson?"Chapitre 2":village||prospector||town?"Chapitre 1":"Duel "+(d+1)+(isBoss(d)?" · Boss":"");
  const attrs=locked||done&&other?"data-a='mel' data-e='"+other+"'":more?"data-a='npick'":done?"data-a='mnode' data-e='"+e+"' data-i='18'":fork?"data-a='npick'":town||village?"data-a='mvil'":prospector?"data-a='mvil2'":"data-a='mnode' data-e='"+e+"' data-i='"+d+"'";
  const paused=G&&!G.over;
@@ -4628,7 +4690,7 @@ function atlas209(e,d,dialog){
  const arrival=d===0&&!later&&(e!=="terre"||village);
  const fog=city?0:upper&&!done&&d<17?goal[1]-6:arrival?goal[1]-6:d>=8?0:goal[1]-(village?4:5);
  const offset=city?"":first?"margin-top:0":upper?"margin-bottom:0;margin-top:calc(38dvh - var(--w)*"+(fog*.03)+")":arrival?"":"margin-top:calc(38dvh - var(--w)*"+(fog*.03)+")";
- const before=city==="sudN"?(town?null:[81,84]):city?(H.town||portStep()===7?[50,80.8]:portScenes[portStep()-1]?.at):village||upper&&d===9?null:prospector?lands[e].village:d?road[d-1]:later?null:lands[e].prospector;
+ const before=city==="sudN"?null:city?(H.town||["rapport","nordest"].includes(portId())?[50,80.8]:portScenes[portStep()-1]?.at):village||upper&&d===9?null:prospector?lands[e].village:d?road[d-1]:later?null:lands[e].prospector;
  const coastTitle=approaching&&e==="eau"?"<span class='coastTitle'>Littoral de Port-Écume<small>Pays de l’Eau</small></span>":"";
  const coastAttr=first?"":" data-land='"+(city||e)+"' data-coast='"+(approaching?d:"port")+"' data-later='"+(later?1:0)+"' data-goal='"+goal+"'"+(before?" data-from='"+before+"'":"");
  const villageName=approaching||city?"":"<div class='place209' style='top:"+(e==="terre"?92:96)+"%'>"+VIL[e]+"</div>";
@@ -5583,6 +5645,7 @@ function restartDuel(button){
  delete button.duel;
  const {mini,practice203,map,tut}=G;
  $("shz")?.remove();
+ if(G.prof)return startProf();
  if(mini)return startMini();
  if(practice203&&map)return startIntro(map.e,true);
  if(map?.region)return fusionStart();
@@ -6271,13 +6334,13 @@ function check(){
   G.p[1].hp=1;
   G.note=discoveryHint();
  }
- const a=G.p[0].hp<=0,b=G.p[1].hp<=0;if((a||b)&&!G.over){document.documentElement.classList.remove("duel256");G.over=true;countPlay(true);forgetFight();if(G.tut)tutDone();disc();if(G.mini){result219(()=>miniEnd(!a));return}const w=!a,mp=G.map;
+ const a=G.p[0].hp<=0,b=G.p[1].hp<=0;if((a||b)&&!G.over){document.documentElement.classList.remove("duel256");G.over=true;countPlay(true);forgetFight();if(G.tut)tutDone();disc();if(G.mini){result219(()=>G.prof?profEnd(!a):miniEnd(!a));return}const w=!a,mp=G.map;
  if(mp?.region&&w){
   if(mp.region===fusionPair()&&mp.i===fusionState().step)saveFusion({step:mp.i+1});
   result219(()=>victory222("tomap",mp.e,mp.i,mp.i+1));return
  }
  const before=mp?(SV.ex[mp.e]||0):SV.xp;
- if(mp&&w&&SV.ex[mp.e]==mp.i){SV.ex[mp.e]=mp.i+1;saveXp();if(mp.e==="eau"&&mp.e===SV.ord[0]&&(!mp.i||mp.i===1&&SV.st>6))H.quarry=mp.i+1;const earned207=prizeC(mp.e,mp.i),nc=second207(mp.e)&&mp.i<9&&earned207?.startsWith("n:")?null:earned207;G.rwc=nc?cardById(nc.slice(0,2)=="n:"?"fm:"+nc.slice(2)+":"+mp.e:nc)||cardById(nc):G.intro==1?cardById("fm:pel:"+mp.e)||cardById("n:pel"):null;["l:"+mp.e,"n:pel","n:pro","n:sag","n:cri"].forEach(discover);if(nc)discover(nc);if(mp.i==18){discover("n:tmp");discover("n:drg");Object.keys(LK).filter(x=>x.split(":")[1]==mp.e).forEach(discover)}
+ if(mp&&w&&SV.ex[mp.e]==mp.i){SV.ex[mp.e]=mp.i+1;saveXp();if(mp.e==="eau"&&mp.e===SV.ord[0]&&!mp.i)H.quarry=1;const earned207=prizeC(mp.e,mp.i),nc=second207(mp.e)&&mp.i<9&&earned207?.startsWith("n:")?null:earned207;G.rwc=nc?cardById(nc.slice(0,2)=="n:"?"fm:"+nc.slice(2)+":"+mp.e:nc)||cardById(nc):G.intro==1?cardById("fm:pel:"+mp.e)||cardById("n:pel"):null;["l:"+mp.e,"n:pel","n:pro","n:sag","n:cri"].forEach(discover);if(nc)discover(nc);if(mp.i==18){discover("n:tmp");discover("n:drg");Object.keys(LK).filter(x=>x.split(":")[1]==mp.e).forEach(discover)}
   if(mp.i===0&&G.arrivalUnknown){
    G.arrivalRewards=G.arrivalUnknown.filter(id=>SV.sn.has(id)).map(cardById).filter(Boolean);
    G.rwc=G.arrivalRewards[0]||null;
@@ -6739,7 +6802,7 @@ function lifeBar225(i){
 }
 function r(){const me=G.p[0],en=G.p[1];$("mb").textContent="☰ "+tr("Menu");$("xp").innerHTML=barH();$("el").innerHTML=lh(en,1)+"<div class='pile dkb enemyDeck' id='enemyDeck' aria-label='Pioche adverse'><div class='stk'>"+(en.deck.length?MIR_BACK:"")+"</div><b>"+en.deck.length+"</b></div>";$("pl").innerHTML=lh(me,0)+"<div class='pile dkb' id='dkb' data-a='deckinfo'"+(G.nodk?" style='visibility:hidden'":"")+"><div class='stk'>"+(me.deck.length?playerBack(M.els):"")+"</div><b>"+me.deck.length+"</b></div>";
  $("eh").className="hero"+((G.decl&&G.decl.size&&!G.over)||tgs()=="ech"&&!fourthLocked()?" tg":"");$("ph").className="hero"+(SV.avatar==="f"?" f212":"")+(tgs()=="mch"?" tg":"");
- const boss210=G.map&&!G.map.region&&isBoss(G.map.i),x210=G.map&&(G.map.x||G.map.e)||en.els[0],name210=boss210?bossN(x210,bossK(G.map.i)).replace("👹 ",""):G.map?tr(enNm()):tr("Adversaire");
+ const boss210=G.map&&!G.map.region&&isBoss(G.map.i),x210=G.map&&(G.map.x||G.map.e)||en.els[0],name210=boss210?bossN(x210,bossK(G.map.i)).replace("👹 ",""):G.map?tr(enNm()):G.prof?"Le professeur":tr("Adversaire");
  const src210=ART[slug(name210)]||ART[slug(moName("pel",en.els[0]))]||portraits210["petit-elementaire-d-air"];
  const face210=boss210&&G.map.i<9?bossPortrait209(x210,G.map.i):"<img draggable='false' alt='' src='art/"+src210+"'>";
  $("eh").innerHTML="<button class='mn' data-a='pause' aria-label='Menu'>☰</button><button class='mn' data-a='lg' aria-label='Journal'>📜</button>"+lifeBar225(1)+"<div class='face210'>"+face210+"</div><span class='enm'>"+esc(name210)+"</span><small><div class='mana210'>"+mn(en)+"</div><i class='handBack' aria-label='Cartes en main'>"+MIR_BACK+"</i>"+en.hand.length+"</small>";
@@ -7204,10 +7267,11 @@ else if(v=="cfam"){H.fam=a.dataset.k;homeR()}
   openMap()
  }
  else if(v==="locate209")focus209(true);
- else if(v==="portOpen"){if(cityLand("eau",SV.ex.eau))portScene(true)}
+ else if(v==="portOpen"){if(cityLand("eau",SV.ex.eau))portScene("inside")}
+ else if(v==="portDuel"){if(cityLand("eau",SV.ex.eau)&&portId()==="academie")startProf()}
  else if(v==="portNext"){if(cityLand("eau",SV.ex.eau))portNext()}
  else if(v=="mvil"){
-  if(SV.ord[0]==="eau"){if(H.town||[5,9].includes(portStep()))portCross(1);else portScene();return}
+  if(SV.ord[0]==="eau"){if(["sortie","retour"].includes(portId()))portCross(1);else portScene();return}
   const e0=SV.ord[0],q=QUESTS[e0];
   $("ov").className="intro quest277";
   $("ovb").innerHTML=townView(e0)+"<h2>"+q.who+"</h2><div class='lines277'>"+questLines(q.ask.concat(q.crystal))+"</div><p class='note277'><small>Le Cristal d’appel rejoint ton deck.<br>Nouvelle quête sur la carte d’Avva, dans l’onglet Quêtes.</small></p><p class='bt'><button class='big' data-a='mvc'>Prendre le cristal</button></p>";
