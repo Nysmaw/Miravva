@@ -1,0 +1,15 @@
+Modifie cette image. Change seulement les falaises et les bords de la mer. Tout le reste garde exactement sa place, sa taille et son dessin : maisons, monuments, rues, routes, portes, muraille de devant, bateaux et phares.
+
+1. À GAUCHE ET À DROITE
+Enlève toutes les falaises. La mer turquoise continue jusqu'au bord de l'image, du haut jusqu'à la muraille de devant. Les maisons du bord sont posées sur un quai de pierre. La mer est d'un seul tenant : aucune ligne droite, aucun rocher coupé au milieu de l'eau.
+
+2. EN HAUT
+Remplace les hautes falaises par un petit bois serré de cyprès et de pins, sur une pente douce. Garde la cascade, avec seulement quelques rochers autour d'elle. Le bois touche les tours des portes. Les trois routes du haut le traversent et sortent aux mêmes endroits.
+
+3. PEU DE FLEURS
+N'ajoute aucune fleur. Les jardins sont surtout verts et calmes : herbe, petits buissons, quelques arbres. Laisse de l'herbe vide entre les maisons.
+
+4. NETTETÉ
+Contours fins et nets à l'encre brune. Aucun flou.
+
+Les six routes sortent toujours exactement dans les quatre coins, au milieu du haut et au milieu du bas. Ne dézoome pas. Aucun texte, aucun personnage, aucune bordure. Lumière blanche, sans voile jaune. Image carrée, 3072 x 3072.
