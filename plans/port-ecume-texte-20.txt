@@ -1,0 +1,25 @@
+Modifie cette image pour en faire la capitale d'un royaume de l'eau, une grande Venise de conte, pour un jeu mobile. Vue d'en haut de trois quarts. Garde le même style de dessin et les mêmes monuments.
+
+Les zones de couleur unie sont des consignes. Remplace-les toutes par du vrai dessin, dans le même style. Aucune ne doit rester visible.
+
+1. LES QUATRE PORTES DES COINS, LE PLUS IMPORTANT
+Elles sont tournées vers les coins. Garde exactement leur place et leur orientation : une tour de chaque côté de la route, et la route passe entre les deux tours, en diagonale. Ne les redresse pas de face. Donne-leur les mêmes bannières bleues que les portes du milieu.
+BLANC : les routes et les avenues, en pavés clairs. Hors de la ville, les quatre routes des coins suivent la diagonale en ligne droite et sortent exactement dans la pointe du coin. Les deux autres sortent exactement au milieu du haut et du bas. Aucune autre route ne sort de la ville.
+
+2. ROSE VIF : DES MAISONS, C'EST UNE CAPITALE
+Remplis chaque zone rose de maisons serrées les unes contre les autres, à deux, trois ou quatre étages, toutes différentes : palais vénitiens, tourelles, clochers, petites coupoles, balcons, terrasses. Aucune ne cache une rue.
+
+3. BLEU VIF : DES CANAUX VÉNITIENS
+De vrais canaux d'eau turquoise, bordés de quais de pierre, avec des gondoles et des poteaux rayés. Les façades ont les pieds dans l'eau. Chaque fois qu'une rue croise un canal, dessine un pont de pierre en arc, bien visible. Tout en bas de l'image, le bleu est une fine bande de mer.
+
+4. VERT VIF : DE L'HERBE ET DES ARBRES
+Dans la ville : de petits parcs avec une pelouse et de vrais arbres (pins, cyprès, orangers).
+Autour de la ville, en haut et sur les côtés : la terre ferme, avec des prairies, des bosquets et une petite butte de rochers bas contre la ville. Aucune maison, aucune montagne.
+La cascade en haut à gauche reste, avec quelques rochers autour d'elle.
+
+5. BRUN : des rochers clairs devant la muraille, au bord de l'eau.
+
+NE CHANGE PAS
+L'hôtel de ville, l'académie, le marché, la fontaine, les phares, les bateaux, le chantier naval, la muraille de devant et la largeur des rues. Les rues restent continues, vides et entièrement visibles. Ne dézoome pas.
+
+Très peu de fleurs. Contours fins et nets à l'encre brune, aucun flou. Lumière blanche, sans voile jaune. Aucun texte, aucun personnage, aucune bordure. Image carrée, 3072 x 3072.
