@@ -1,0 +1,22 @@
+Cette image est un morceau d'une grande carte de ville. La partie à droite est déjà terminée : dessin net, soleil et ombres. Le reste est encore un peu flou et plat. Redessine le reste avec exactement la même finesse, la même lumière et les mêmes couleurs que la partie terminée. Image carrée, dans la plus grande taille possible.
+
+LE PLUS IMPORTANT : RIEN NE BOUGE
+Même cadrage exact, même angle de vue. Chaque rue, pont, mur, maison, arbre, canal et bateau garde sa place, sa taille et sa forme. Ne recentre pas, ne zoome pas. Ce qui touche un bord de l'image reste coupé exactement au même endroit, car ce morceau sera recollé à ses voisins. N'ajoute aucun objet et n'en enlève aucun.
+La partie déjà terminée reste identique, et on ne doit voir aucune limite entre elle et le reste.
+Les rues gardent leur largeur et restent vides. Les carrefours restent grands ouverts, sans bordure en travers.
+
+LA FINESSE
+Contours nets à l'encre brune, tuiles des toits dessinées une par une, pierres des murs, pavés réguliers, fenêtres, balcons, feuillages, fleurs, vagues et reflets. Netteté égale partout, jusqu'aux bords de l'image.
+
+LA LUMIÈRE ET LE RELIEF
+- Le soleil vient d'en haut à gauche.
+- Chaque bâtiment a une façade claire à gauche et une façade plus sombre à droite. Chaque toit a un pan bleu clair et un pan bleu profond.
+- Chaque bâtiment, tour, mur et arbre projette une ombre courte et douce au sol, mauve clair, vers le bas à droite.
+- Creux plus sombres sous les bords de toit, les balcons, les arcades et les ponts. Eau plus foncée au pied des quais et sous les ponts.
+- Arbres ronds, clairs en haut à gauche, foncés en bas à droite.
+- Les rues restent la partie la plus claire du sol, leurs bords toujours visibles.
+
+LE STYLE
+Encre brune, aquarelle et crayon de couleur : pierre crème, toits bleu roi, eau turquoise, fleurs rose vif, rochers ocre. Lumière blanche et fraîche, sans voile jaune. Pas de rendu 3D, pas de photo, pas de plastique brillant.
+
+Aucun flou, aucun texte, aucun personnage, aucune bordure, aucun cadre.
