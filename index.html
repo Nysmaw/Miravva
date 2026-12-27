@@ -3254,10 +3254,10 @@ function questPin(e,style){
  const next=!!questNext(e);
  return "<button class='won209 quest277"+(next?" due277":"")+"' style='"+style+"' data-a='questVisit' data-e='"+e+"' aria-label='"+esc("Retour à "+VIL[e]+(next?" · on t’attend":""))+"'>"+(next?"!":"<svg viewBox='0 0 40 40' aria-hidden='true'><path d='M6 20L20 7L34 20M10 17V33H30V17M17 33V24H23V33'/></svg>")+"</button>"
 }
-// Les missions du Conseil, au-dessus des quêtes. steps : les étapes de portScenes à suivre, la première ouvre la mission.
+// Les missions du Conseil, au-dessus des quêtes. Leurs étapes sont celles de portScenes qui portent leur nom (mission), la première ouvre la mission.
 const missions=[
- {title:"Enquête à la carrière",note:"Enquêter sur les problèmes à la carrière et faire un rapport.",steps:[4,6,7]},
- {title:"Mission de reconnaissance",note:"Retourner à la carrière en binôme et découvrir pourquoi personne n’a repris le travail.",steps:[8,10,11]}
+ {key:"enquete",title:"Enquête à la carrière",note:"Enquêter sur les problèmes à la carrière et faire un rapport."},
+ {key:"reconnaissance",title:"Mission de reconnaissance",note:"Retourner à la carrière en binôme et découvrir pourquoi personne n’a repris le travail."}
 ];
 // L'étape où en est le voyageur. Le deuxième duel termine la dernière mission. Une partie plus ancienne que ces missions n'en montre aucune.
 function missionStep(){
@@ -3265,7 +3265,10 @@ function missionStep(){
 }
 function missionList(){
  const now=missionStep();
- return missions.filter(m=>m.steps[0]<=now).map(m=>({...m,now,done:now>m.steps.at(-1)})).reverse()
+ return missions.map(m=>{
+  const steps=portScenes.flatMap((s,i)=>s.mission===m.key?[i]:[]);
+  return {...m,now,steps,done:now>steps.at(-1)}
+ }).filter(m=>m.steps[0]<=now).reverse()
 }
 // Seules les étapes déjà connues sont écrites.
 function missionsTab(){
@@ -3352,7 +3355,7 @@ const icePath=[[245,1531],[245,1500],[246,1475],[262,1395,.35],[285,1387],[315,1
 const passPath=[[215,1020],[205,1004],[185,984],[155,967],[120,954],[85,929],[56,907],[37,882],[27,859],[28,836],[40,814],[70,796],[105,779],[150,764],[200,751],[250,742],[300,736],[350,727],[400,716],[432,706],[454,692],[457,676],[444,659],[410,644],[370,631],[330,623],[305,618],[285,614],[265,612],[245,612],[225,610],[200,602],[170,591],[130,574],[90,561],[55,546],[33,529],[26,512],[25,496],[34,473],[55,453],[90,437],[130,425],[175,414],[210,404],[235,392],[246,377],[243,359],[230,342],[205,325],[170,307],[135,289],[100,271],[65,249],[43,229],[35,212],[40,194],[58,177],[90,166],[140,158],[190,154],[230,147],[255,134],[256,117]];
 // Un pays (ou une région de fusion, sans approche) : son approche et la hauteur où elle commence, son sentier, ses chemins de traverse, son village et le prospecteur.
 // skip : premiers points de la carte recouverts par l'approche. seam : fondu entre deux dessins dont les chemins ne se touchent pas.
-// Départ Eau : les étapes de Port-Écume, dans l'ordre. at : où aller, en % de la carte. view : ce que montre la scène.
+// Départ Eau : les étapes de Port-Écume, dans l'ordre. at : où aller, en % de la carte. view : ce que montre la scène. mission : la mission du Conseil à laquelle appartient l’étape.
 const portScenes=[
  {at:[66.8,25.4],view:[70,20],quest:"Passe à la bibliothèque",who:"La bibliothèque",button:"Ouvrir le livre",
   words:["Sur une étagère, un vieux livre dépasse. Sa couverture est usée, son titre presque effacé."],
@@ -3364,23 +3367,23 @@ const portScenes=[
   words:["« Ohé ! Moi, je reste à quai. »","« J’attends une ancre de Braiseval, et elle n’est jamais venue. Si un jour tu passes par la forge, rapporte-la-moi ! »"]},
  {at:[29.3,54.8],view:[27,46],quest:"Va à l’hôtel de ville",who:"Le Conseil",button:"Compris",
   words:["« Nos Éclaireurs sont tous dehors. Il ne reste que toi, {l’apprenti|l’apprentie}. »","« Voici ta mission : enquêter sur les problèmes à la carrière et faire un rapport. »","« Avant de sortir, passe à l’académie : il te faut maîtriser la Pluie. »"]},
- {at:[66.8,25.4],view:[70,20],quest:"Va à l’académie",who:"L’académie",button:"Apprendre la Pluie",note:"Pluie rejoint ton deck.",
+ {mission:"enquete",at:[66.8,25.4],view:[70,20],quest:"Va à l’académie",who:"L’académie",button:"Apprendre la Pluie",note:"Pluie rejoint ton deck.",
   words:["« Tu pars enquêter ? Alors regarde bien. »","L’eau du bassin monte, s’arrête un instant, puis retombe en gouttes fines.","Tu tends la main. Cette fois, la pluie te suit."]},
- {at:[50,85.5],quest:"Sors par la porte sud"},
- {at:[81,67.2],view:[83,54],land:"sudN",quest:"Va à la carrière",who:"La carrière",button:"Prendre le cristal",
+ {mission:"enquete",at:[50,85.5],quest:"Sors par la porte sud"},
+ {mission:"enquete",at:[81,67.2],view:[83,54],land:"sudN",quest:"Va à la carrière",who:"La carrière",button:"Prendre le cristal",
   words:[],
   talk:"« Enfin quelqu’un ! Regarde l’entrée : il est là, et il ne bouge pas. Prends ce petit cristal. Il réagit à l’énergie, mais je n’ai jamais su m’en servir. L’énergie, moi, je sais où en trouver. On y va ensemble ? »"},
- {at:[29.3,54.8],view:[27,46],quest:"Fais ton rapport à l’hôtel de ville",who:"Le Conseil",button:"J’y vais",
+ {mission:"enquete",at:[29.3,54.8],view:[27,46],quest:"Fais ton rapport à l’hôtel de ville",who:"Le Conseil",button:"J’y vais",
   words:["« Mission réussie. Je vais te confier une mission de reconnaissance, même si tu n’es pas encore {un Éclaireur|une Éclaireuse}. »","« Personne n’a repris le travail. Retourne à la carrière enquêter. Attends à la porte sud, je t’envoie ton binôme. »"]},
- {at:[50,85.5],view:[57,83],quest:"Attends ton binôme à la porte sud",who:"Une rencontre",button:"On y va !",mate:true,
+ {mission:"reconnaissance",at:[50,85.5],view:[57,83],quest:"Attends ton binôme à la porte sud",who:"Une rencontre",button:"On y va !",mate:true,
   words:["« {Apprentie|Apprenti} aussi. J’ai fini mes leçons avant toi, alors essaie de suivre. »","« J’ai entendu parler de ton exploit… Un élémentaire, tout seul ? La prochaine fois, tu m’en laisses un. »","« On commence par la carrière ? Moi, c’est… »"]},
  // L'enquête, à deux. friend : le binôme est là, et c'est lui qui parle quand la scène n'a pas de nom.
- {at:[50,85.5],quest:"Retourne à la carrière"},
- {at:[81,67.2],view:[83,54],land:"sudN",quest:"Va voir le prospecteur",who:"La carrière",button:"Continuer",
+ {mission:"reconnaissance",at:[50,85.5],quest:"Retourne à la carrière"},
+ {mission:"reconnaissance",at:[81,67.2],view:[83,54],land:"sudN",quest:"Va voir le prospecteur",who:"La carrière",button:"Continuer",
   words:["Les pioches n’ont pas bougé. Le prospecteur est seul."],
   talk:"« Vous tombez bien. Les autres ne reviendront pas, pas tant que ça continue. Un tailleur de pierre jure avoir vu une lueur bleue, la nuit, à la porte nord-est. Moi, je n’y crois pas trop… mais il court encore. »",
   inside:{view:[83,54],land:"sudN",friend:true,button:"En route !",words:["« La porte nord-est ? On y va. »"]}},
- {at:[88.7,12.4],view:[80,8],quest:"Va à la porte nord-est",friend:true,button:"S’approcher",
+ {mission:"reconnaissance",at:[88.7,12.4],view:[80,8],quest:"Va à la porte nord-est",friend:true,button:"S’approcher",
   words:["« Attends. Le sol est mouillé, et il n’a pas plu depuis des jours. »","Une lueur bleue bouge derrière la porte."]}
 ];
 // SV.st : 1 le livre, 2 la mission, 2.5 la Pluie, 3 la porte sud, 4 le rapport, 6 le binôme, 7 la rumeur de la porte nord-est. Le 5 vient d'anciennes parties.
