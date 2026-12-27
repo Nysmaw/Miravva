@@ -1,0 +1,23 @@
+Modifie l'image 1 pour en faire la carte finale d'une ville portuaire, pour un jeu mobile. L'image 2 est la version d'origine : garde exactement son style, ses couleurs, ses bâtiments, ses maisons et leurs places.
+
+Dans l'image 1, les zones de couleur unie sont des consignes. Remplace-les toutes par du vrai dessin, dans le même style. Aucune ne doit rester visible.
+
+1. VERT VIF, au bord des rues : LES RUES SONT TROP LARGES
+Les six grandes rues, de la fontaine aux six portes, perdent la moitié de leur largeur sur toute leur longueur, même là où il n'y a pas de trait vert. L'espace gagné devient jardins, buissons, fleurs et petites terrasses. Les petites rues et les quais ne changent pas. Toutes les rues restent continues, vides et reliées entre elles, et chaque rue arrive bien sous l'arche de sa porte.
+
+2. BRUN, en haut et sur les côtés : LE RELIEF QUI FERME LA VILLE
+De hautes falaises de pierre claire, abruptes et serrées, avec des buissons et quelques cyprès. Elles touchent les tours des portes et ne laissent aucun passage. Aucune maison, aucun toit et aucune route sur les falaises ou derrière. Aucune muraille en haut ni sur les côtés.
+
+3. BLEU VIF, en haut : une grande cascade tombe des falaises et rejoint la cascade de la ville.
+BLEU VIF, à gauche et à droite : la mer continue jusqu'au bord de l'image.
+Petits traits BLEU VIF au bord des rues : le canal voisin continue.
+
+4. BLANC : LES ROUTES HORS DE LA VILLE
+Des routes pavées, aussi étroites que les rues. Elles sortent exactement dans la pointe des quatre coins de l'image, au milieu du bord haut et au milieu du bord bas. En haut, elles passent dans un étroit défilé entre les falaises. Il n'y a aucune autre route hors de la ville.
+
+5. VERT CLAIR, dans les coins du bas : la même herbe fleurie que devant la muraille.
+
+NE CHANGE PAS
+La muraille de devant, les six portes, l'hôtel de ville, l'académie, le marché, la fontaine, les phares, les bateaux et le chantier naval. La ville garde la même taille : elle remplit presque toute l'image, et les portes restent tout près des bords. Ne dézoome pas.
+
+Lumière blanche de midi, sans voile jaune. Aucun texte, aucun personnage, aucune bordure. Image carrée, 3072 x 3072.
