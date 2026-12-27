@@ -1,5 +1,11 @@
 # Miravva — Mises à jour en attente
 
+## Alpha 0.7.21 · Build 354
+
+- [x] Au sud de Port-Écume — nouvelle carte dessinée par Pierre : hameau de pêcheurs, moulin, carrière, forêt, fort des Sentinelles en bois, terre rouge et geysers.
+- [x] Au sud de Port-Écume — on marche jusqu’au ponton, dans le fort et sur les deux routes du sud. Même échelle et même zoom que la ville. Le voyageur passe derrière la porte du fort, le donjon et le parapet du pont.
+- [x] Port-Écume — le pont sud et la mer rejoignent la nouvelle carte sans coupure.
+
 ## Alpha 0.7.20 · Build 353
 
 - [x] Port-Écume — suppression du tangage hérité du parcours vertical dans la capitale et au carrefour sud.

@@ -189,7 +189,7 @@ const net=streetNet(lands.portN),inside=q=>streetSnap(net,q.x,q.y).gap<1e-6;
 function city(cr,w=390,h=844,land="portN"){
  SV.ord=["eau"];SV.ex={feu:0,eau:0,terre:0,air:0};SV.cr=cr;if(land==="portN"&&!SV.st)SV.pr=0;
  const {wide=512,tall}=lands[land],net=streetNet(lands[land]);
- const out=atlas209("eau",0,""),data=k=>out.match(new RegExp("data-"+k+"='(.*?)'"))?.[1],side=Math.max(h*1.07,land==="portN"?Math.min(w*3.5,1750):Math.min(w*2.2,1100))*wide/512,deep=side*tall/wide;
+ const out=atlas209("eau",0,""),data=k=>out.match(new RegExp("data-"+k+"='(.*?)'"))?.[1],side=Math.max(h*1.07,Math.min(w*3.5,1750))*wide/512,deep=side*tall/wide;
  assert.equal(data("land"),land);
  const listeners={},added=[],dock={getBoundingClientRect:()=>box(9,h-92,w-18,72)};
  const root={querySelector:q=>q===".avvaDock"?dock:null,append:k=>added.push(k),addEventListener:(k,f)=>root[k]=f};
@@ -202,7 +202,7 @@ function city(cr,w=390,h=844,land="portN"){
  const at=()=>({x:parseFloat(hero.style.left)*wide/100,y:parseFloat(hero.style.top)*tall/100});
  const event=(type,x,y)=>listeners[type]({clientX:x,clientY:y,isPrimary:true,button:0,pointerId:1,target:{closest:()=>null}});
  const push=(x,y,n)=>{event("pointerdown",195,400);event("pointermove",195+x*50,400+y*50);frames(n*2);event("pointerup",195+x*50,400+y*50);frames(40)};
- const seen=()=>{const [x,y]=shift(),q=at(),u=side/wide;return q.x*u+x>=0&&q.x*u+x<=w&&q.y*u+y>(land==="portN"?100:40)&&q.y*u+y<=h-92&&x<=.01&&y<=(land==="portN"?100:.01)&&x>=w-side-.01};
+ const seen=()=>{const [x,y]=shift(),q=at(),u=side/wide;return q.x*u+x>=0&&q.x*u+x<=w&&q.y*u+y>90&&q.y*u+y<=h-92&&x<=.01&&y<=110&&x>=w-side-.01};
  return {tap:()=>touchPlace(root,"mvil"),at,event,push,panel,seen,within:()=>streetSnap(net,at().x,at().y).gap<1e-6,notes:()=>added.map(k=>k.textContent).filter(Boolean),hits:()=>count}
 }
 {
@@ -270,9 +270,19 @@ console.log("OK · Portes atteintes au doigt, gestes au hasard sans sortir des r
  const b=city(1,390,844,"sudN");b.panel.coastWalk();frames(2800);assert.equal(b.hits(),1);assert.equal(queue.size,0);
  b.push(0,1,300);
  for(const x of [-1,1]){
-  cityMemory=null;const c=city(1,390,844,"sudN");c.push(0,1,640);c.push(x,0,700);
+  cityMemory=null;const c=city(1,390,844,"sudN");c.push(0,1,300);c.push(x*.72,.69,1000);
   const [gx,gy]=lands.sudN.gates[x<0?1:2].at,q=c.at();
   assert(Math.hypot(q.x-gx,q.y-gy)<9,"brume "+x+" "+q.x+" "+q.y);assert(c.notes().includes("La brume est trop épaisse pour l’instant."));assert(c.seen())
+ }
+ // Le ponton du hameau et le tour du donjon s'atteignent, sans quitter les chemins.
+ for(const [x,y] of [[60.5,67],[254,423.5],[14,498.5],[498.5,499]]){
+  const south=streetNet(lands.sudN);let a={x:255.5,y:31};
+  for(const b of streetWay(south,a,{x,y})){
+   const n=Math.ceil(Math.hypot(b.x-a.x,b.y-a.y))||1;
+   for(let i=0;i<=n;i++)assert(streetSnap(south,a.x+(b.x-a.x)*i/n,a.y+(b.y-a.y)*i/n).gap<3,"carrefour "+x+" "+y);
+   a=b
+  }
+  assert(Math.hypot(a.x-x,a.y-y)<4,"arrivée "+a.x+" "+a.y)
  }
  cityMemory=null;const e=city(1,390,844,"sudN");e.push(0,-1,60);assert.deepEqual(opened,[1,0]);
  const f=city(1);assert(Math.hypot(f.at().x-256,f.at().y-414)<9);assert.equal(f.hits(),0);f.push(0,1,120);assert.equal(f.hits(),1);act("mvil",{});assert.deepEqual(opened,[1,0,1]);

@@ -817,7 +817,7 @@ html:not(.dvoff) .atlas209:not(.air) .scene209:after{content:"";position:absolut
 .eau:not(.portN,.sudN) .scene209,.town209.port46{background:url(art/port-ecume-v47.webp) center/100% 100% no-repeat}
 .town209.portN,#adv.eau.portN .scene209,.portN .cityFront{background:url(art/port-ecume-capitale.webp) center/cover no-repeat;filter:none}
 .town209.portN{background-size:250% auto;background-position:40% 44%}
-.town209.sudN,#adv.eau.sudN .scene209{background:url(art/carrefour-sud.webp) center/100% 100% no-repeat;filter:none}
+.town209.sudN,#adv.eau.sudN .scene209,.sudN .cityFront{background:url(art/carrefour-sud-v2.webp) center/100% 100% no-repeat;filter:none}
 .town209.sudN{background-size:250% auto}
 /* La scène du prénom a plus de texte. */
 .town209:has(~#mateName){height:25dvh}
@@ -829,14 +829,13 @@ html:not(.dvoff) .atlas209:not(.air) .scene209:after{content:"";position:absolut
 .mate340 img{position:absolute;left:50%;bottom:-34%;height:112%;width:auto;transform:translateX(-50%);filter:drop-shadow(0 3px 3px #2b160b99)}
 #mateName{display:block;margin:2px auto 0}
 /* Une ville en plein écran : plus grande que l’écran, elle glisse sous le voyageur dans les deux sens. */
-#adv:is(.portN,.sudN) .paper209{--w:max(107dvh,min(220vw,1100px));position:absolute;inset:0 auto auto 0;width:var(--w);height:var(--w);margin:0}
-/* En ville, on voit une rue ou deux autour du voyageur. À l’horizontale, la vue ne grossit pas davantage. */
-#adv.portN .paper209{--w:max(107dvh,min(350vw,1750px))}
-/* Le carrefour conserve son cadrage : 835 × 479 unités au lieu de 512 × 512. */
-#adv.sudN .paper209{width:calc(var(--w)*835/512);height:calc(var(--w)*479/512)}
+/* On voit une rue ou deux autour du voyageur. À l’horizontale, la vue ne grossit pas davantage. */
+#adv:is(.portN,.sudN) .paper209{--w:max(107dvh,min(350vw,1750px));position:absolute;inset:0 auto auto 0;width:var(--w);height:var(--w);margin:0}
 /* La mer et les ponts continuent sous la ville, derrière la barre du bas. */
 #adv.portN .paper209:after{height:40dvh;background:url(art/port-ecume-mer-sud.webp) top/100% auto no-repeat,linear-gradient(#0f8494,#0a5563)}
-#adv.sudN .paper209:after{height:40dvh;background:linear-gradient(#e3c38c,#b58a55)}
+#adv.sudN .paper209:after{height:40dvh;background:url(art/carrefour-sud-bas.webp) top/100% auto no-repeat,linear-gradient(#0f8494,#0a5563)}
+/* Au nord du carrefour, le bas de la ville reste visible derrière le pont. */
+.cityNorth{position:absolute;left:0;bottom:calc(100% - 1px);width:100%;aspect-ratio:8;background:url(art/carrefour-sud-ville.webp) bottom/100% auto no-repeat;pointer-events:none}
 /* La ville et le carrefour n'utilisent ni le tangage du voilier ni le voile du parcours vertical. */
 #adv:is(.portN,.sudN) .scene209::after{content:none;animation:none}
 #adv:is(.portN,.sudN) #scroll209 #goal209{width:50px;font-size:28px}
@@ -850,7 +849,7 @@ html:not(.dvoff) .atlas209:not(.air) .scene209:after{content:"";position:absolut
 .cityGates{inset:0}
 .cityFront{z-index:2}
 /* Le brouillard de guerre : le voyageur le lève en marchant. L’étape brille à travers. */
-.cityFog{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none}
+.cityFog{position:absolute;left:0;top:-12.5%;width:100%;height:125%;z-index:2;pointer-events:none}
 #adv.sudN #scroll209 #goal209{z-index:3}
 .cityGates{width:100%;height:100%}
 .citySky{position:absolute;z-index:1;left:0;bottom:calc(100% - 30px);width:100%;height:130px;background:radial-gradient(ellipse 90px 34px at 50% 55%,#fff9,#fff0) 0 0/150px 70px,radial-gradient(ellipse 120px 40px at 40% 60%,#d9cdbb88,#d9cdbb00) 40px 20px/230px 90px,#f3eade;-webkit-mask:linear-gradient(to top,#0000,#0006 14px,#000 28px);mask:linear-gradient(to top,#0000,#0006 14px,#000 28px);pointer-events:none}
@@ -1593,7 +1592,7 @@ html.duel256 body::before{background:#693b20 var(--avva-paper) center/100% 100% 
   <div id="actions204">
    <button id="play204">Jouer</button>
    <button id="account204">Retrouver ma progression</button>
-   <small id="gameVersion">Alpha 0.7.20 · Build 353</small>
+   <small id="gameVersion">Alpha 0.7.21 · Build 354</small>
   </div>
  </div>
 </dialog>
@@ -3387,7 +3386,7 @@ const portScenes=[
   words:[],
   talk:"« Le Conseil t’envoie ? Entre, entre. Un élémentaire s’est installé à l’entrée de la carrière. Depuis, plus personne n’ose y travailler. Prends ce petit cristal. Il réagit à l’énergie, mais je n’ai jamais su m’en servir. L’énergie, moi, je sais où en trouver. On y va ensemble ? »"},
  {id:"sortie",mission:"enquete",at:[50,85.5],quest:"Sors par la porte sud"},
- {id:"carriere",mission:"enquete",at:[81,67.2],view:[83,54],land:"sudN",quest:"Va à la carrière"},
+ {id:"carriere",mission:"enquete",at:[68.6,28.4],view:[74,24],land:"sudN",quest:"Va à la carrière"},
  {id:"rapport",mission:"enquete",at:[29.3,54.8],view:[27,46],quest:"Fais ton rapport à l’hôtel de ville",who:"Le Conseil",button:"Continuer",
   words:["« Un élémentaire bloquait l’entrée, et tu l’as vaincu {seul|seule} ? Mission réussie. »","« Pourtant, on vient de nous l’apprendre : personne n’a repris le travail. »"],
   inside:{view:[27,46],who:"Le Conseil",button:"J’y vais",words:["« Nous te confions une mission de reconnaissance, même si tu n’es pas encore {un éclaireur|une éclaireuse}. Retourne enquêter à la carrière. »","« Attends à la porte sud, nous t’envoyons ton binôme. »"]}},
@@ -3395,9 +3394,9 @@ const portScenes=[
   words:["« {Apprentie|Apprenti} aussi. J’ai fini mes leçons avant toi, alors essaie de suivre. »","« J’ai entendu parler de ton exploit… Un élémentaire, tout seul ? La prochaine fois, tu m’en laisses un. »","« On commence par la carrière ? Moi, c’est… »"]},
  // L'enquête, à deux. friend : le binôme est là, et c'est lui qui parle quand la scène n'a pas de nom.
  {id:"retour",mission:"reconnaissance",at:[50,85.5],quest:"Retourne à la carrière"},
- {id:"sentinelles",mission:"reconnaissance",at:[81,67.2],view:[83,54],land:"sudN",quest:"Va jusqu’à la carrière",who:"Deux Sentinelles",button:"Continuer",
+ {id:"sentinelles",mission:"reconnaissance",at:[68.6,28.4],view:[74,24],land:"sudN",quest:"Va jusqu’à la carrière",who:"Deux Sentinelles",button:"Continuer",
   words:["Le chantier est vide. Deux Sentinelles gardent l’entrée.","« Halte ! Ah, c’est vous que le Conseil envoie. Les ouvriers ont trop peur pour revenir. »","« L’un d’eux jure avoir vu une lueur bleue, la nuit, à la porte nord-est. Mais nous ne pouvons pas quitter notre poste. »"],
-  inside:{view:[83,54],land:"sudN",friend:true,button:"En route !",words:["« La porte nord-est ? On y va. »"]}},
+  inside:{view:[74,24],land:"sudN",friend:true,button:"En route !",words:["« La porte nord-est ? On y va. »"]}},
  {id:"nordest",mission:"reconnaissance",at:[88.7,12.4],view:[80,8],quest:"Va à la porte nord-est",friend:true,button:"S’approcher",
   words:["« Attends. Le sol est mouillé, et il n’a pas plu depuis des jours. »","Une lueur bleue bouge derrière la porte."]}
 ];
@@ -3477,7 +3476,7 @@ function quarryEnd(){
  if(!H.quarry)return;
  H.quarry=0;
  $("ov").className="intro quest277";
- $("ovb").innerHTML=portView([83,54],0,"sudN")+"<h2>La carrière</h2><div id='meet242'></div><p class='bt'><button class='big' data-a='close'>Continuer</button></p>";
+ $("ovb").innerHTML=portView([74,24],0,"sudN")+"<h2>La carrière</h2><div id='meet242'></div><p class='bt'><button class='big' data-a='close'>Continuer</button></p>";
  $("ovb").scrollTop=0;$("ov").style.display="flex";
  speak242($("meet242"),"« Eh bien ! La voie est libre. Je vais prévenir les autres. »")
 }
@@ -3676,24 +3675,39 @@ const lands={
    {base:471.5,shape:[[43.5,450],[43.5,442],[50,443.5],[55.5,448.5],[50,445.5],[43.5,448.5]]},
    {base:471.5,shape:[[456.5,448.5],[456.5,446.5],[462.5,443.5],[468.5,442.5],[468.5,448.5],[462.5,445.5]]}
   ]},
- // Carrefour sud, à la même échelle que la ville : le pont en haut, Braiseval à gauche, Rochemine à droite. Le brouillard couvre tout ce qui n'a pas été exploré.
+ // Carrefour sud, juste sous la ville et à la même échelle : le pont en haut, le hameau à l'ouest, la carrière à l'est, le fort des Sentinelles au sud.
+ // Les deux routes du bas partent vers Braiseval et Rochemine. Le brouillard couvre tout ce qui n'a pas été exploré.
  // seen : dégagé dès l'arrivée, depuis l'entrée. sight : la carrière se découvre à mesure qu'on s'approche de near.
- // Avant le premier duel, seule la carrière se visite : les deux routes s'arrêtent dans la brume.
- sudN:{wide:835,tall:479,start:[50,17],fog:{seen:[417,419],sight:[700,235],near:[676,324],reach:185},
+ sudN:{tall:512,start:[49.9,6],fog:{seen:[253.5,257.5],sight:[400,115],near:[346,147.5],reach:125},
   streets:[
-   {r:8,path:[[388,419],[402,419],[417,419],[450,418],[500,414],[550,408],[600,409],[650,415],[676,418],[700,418],[716,418]]},
-   {r:9,path:[[417,419],[417,395],[417,360],[417,300],[417,240],[417,180],[417,120],[417,60]]},
-   // Le pont-levis, praticable sur toute sa largeur.
-   {r:30,path:[[417,180],[417,120],[417,90]]},
-   // Le sentier de la carrière.
-   {r:4.5,path:[[676,418],[676,398],[676,372],[676,350],[676,336],[676,324]]}
+   // Du pont à la place ronde.
+   {r:6.3,path:[[255.5,6],[255,20],[255,36.5],[256.5,53.5],[259,68.5],[262.5,85],[266.5,102],[269,116.5],[269.5,133],[268.5,150],[265.5,165],[262,180.5],[256.5,194.5],[252.5,209.5],[250.5,224.5],[251,238.5],[252.5,248.5],[253.5,257.5]]},
+   {r:14,path:[[253.5,256],[253.5,258.5]]},
+   // Le hameau : le chemin, le pont de pierre, puis le ponton.
+   {r:4,path:[[268.5,131.5],[260,128.5],[250,123],[241,117],[232.5,111],[221.5,107.5],[212,105]]},
+   {r:2.2,path:[[212,105],[203.5,102.5],[195.5,101],[187.5,102.5],[180,105.5]]},
+   {r:3.9,path:[[180,105.5],[166.5,108],[150,110],[133.5,112],[116.5,113],[100,113.5],[83.5,113.5],[71.5,110.5],[62.5,105],[60.5,96.5]]},
+   {r:2.6,path:[[60.5,96.5],[60.5,83.5],[60.5,66.5]]},
+   // Le chemin s'arrête à l'entrée de la carrière.
+   {r:4.8,path:[[267.5,176],[278.5,174.5],[291.5,173.5],[303,170],[314.5,165],[325.5,158],[336.5,153.5],[346,147.5]]},
+   // Vers Braiseval, puis vers Rochemine.
+   {r:5,path:[[253.5,257.5],[246,270.5],[237.5,280],[226.5,287.5],[213,293],[200,298],[186.5,304],[173,312.5],[162,322.5],[152,333.5],[144,346],[137.5,359.5],[131,372.5],[123.5,386],[115,398],[103.5,409.5],[89.5,419.5],[76.5,430.5],[63.5,442],[50,454],[36.5,468.5],[23.5,485],[14,498.5]]},
+   {r:5,path:[[253.5,257.5],[261.5,270.5],[270.5,280],[281.5,287.5],[294,296.5],[307,303.5],[320,312],[332.5,322],[343,334.5],[351.5,347.5],[359.5,361.5],[369,374.5],[378.5,388],[390,401],[403.5,412.5],[418.5,425],[433.5,437.5],[448.5,450],[463.5,463.5],[476.5,476.5],[488.5,489],[498.5,499]]},
+   // Le fort : la porte, puis le tour du donjon.
+   {r:4.6,path:[[253.5,257.5],[253.5,273.5],[253,290],[253.5,310],[253.5,330],[253.5,346.5],[254,361.5],[254,374]]},
+   {r:3.5,path:[[254,377],[240,381],[233,390],[232,405],[234,417],[242,422.5],[254,423.5],[264,422.5],[270.5,417],[272,405],[271.5,390],[266,381],[254,377]]}
   ],
   gates:[
-   {at:[417,60],reach:34,out:[0,-1],open:()=>true,go:()=>portCross(0)},
-   {at:[388,419],out:[-1,0],note:"La brume est trop épaisse pour l’instant."},
-   {at:[716,418],out:[1,0],note:"La brume est trop épaisse pour l’instant."}
+   {at:[255.5,6],reach:14,out:[0,-1],open:()=>true,go:()=>portCross(0)},
+   {at:[14,498.5],out:[-.7,.7],note:"La brume est trop épaisse pour l’instant."},
+   {at:[498.5,499],out:[.7,.7],note:"La brume est trop épaisse pour l’instant."}
   ],
-  fronts:[]},
+  // La porte du fort, le donjon et le parapet du pont de pierre.
+  fronts:[
+   {base:372,shape:[[241,347.5],[267,347.5],[267,372],[264,372],[263.5,363.5],[260,360.5],[248,360.5],[244.5,363.5],[244,372],[241,372]]},
+   {base:413.5,shape:[[243.5,388.5],[244,385.5],[253,380.5],[253,374.5],[260.5,375],[260.5,379],[254.5,379.5],[263.5,385.5],[263.5,413.5],[243.5,413.5]]},
+   {base:108,shape:[[180,105.5],[183.5,104.5],[189,103],[193.5,102.5],[198.5,102.5],[202.5,103.5],[207.5,105.5],[212,107.5],[212,109.5],[208.5,109],[202.5,106.5],[193.5,105.5],[185,106.5],[180.5,108.5]]}
+  ]},
  eau:{approach:coastPath.concat(coastBridge),top:1296,skip:4,path:portPath,spurs:portSpurs,village:[59,85],prospector:[58,70]},
  feu:{approach:plainPath,top:portTop,seam:.15,path:braisePath,spurs:[],village:braise89.forge,prospector:braise89.prospector},
  air:{approach:windClimb,top:portTop,seam:.12,path:windPath,village:briseVent.mill,prospector:briseVent.prospector,
@@ -4398,13 +4412,13 @@ function mountCity(panel,pin){
   el.className="cityFront";el.hidden=true;
   paper.append(el);return {base,el,shape,l,t,r:l+w,b:t+h}
  });
- // Tout en haut de la ville, la vue monte encore un peu et le dessin se fond dans la brume.
- const sky=land===lands.portN;
- if(sky){const el=document.createElement("div");el.className="citySky";paper.append(el)}
- // Un petit dessin agrandi suffit : le brouillard est flou.
- const fog=land.fog&&document.createElement("canvas"),mist=fog?.getContext("2d"),grain=.25;
+ // Tout en haut, la vue monte encore un peu : la ville se fond dans la brume, le carrefour montre les remparts.
+ const sky=document.createElement("div");
+ sky.className=land===lands.portN?"citySky":"cityNorth";paper.append(sky);
+ // Un petit dessin agrandi suffit : le brouillard est flou. Il dépasse en haut et en bas de la carte.
+ const fog=land.fog&&document.createElement("canvas"),mist=fog?.getContext("2d"),grain=.25,rim=tall/8;
  let lit=null;
- if(fog){fog.className="cityFog";fog.width=wide*grain;fog.height=tall*grain;paper.append(fog)}
+ if(fog){fog.className="cityFog";fog.width=wide*grain;fog.height=(tall+rim*2)*grain;paper.append(fog)}
  if(mist){
   mist.fillStyle="#eef0ec";mist.fillRect(0,0,fog.width,fog.height);
   for(let i=0;i<90;i++){
@@ -4421,7 +4435,7 @@ function mountCity(panel,pin){
   if(close)lift(nx+(sx-nx)*close,ny+(sy-ny)*close,reach*close)
  }
  function lift(x,y,r){
-  x*=grain;y*=grain;r*=grain;
+  x*=grain;y=(y+rim)*grain;r*=grain;
   const hole=mist.createRadialGradient(x,y,0,x,y,r);
   hole.addColorStop(0,"#000");hole.addColorStop(.5,"#000");hole.addColorStop(.75,"#0005");hole.addColorStop(1,"#0000");
   mist.fillStyle=hole;mist.fillRect(x-r,y-r,r*2,r*2)
@@ -4437,7 +4451,7 @@ function mountCity(panel,pin){
   }
  }
  // Le carrefour s'affiche sans attendre quand la porte s'ouvre.
- if(land===lands.portN&&SV.st>2)new Image().src="art/carrefour-sud.webp";
+ if(land===lands.portN&&SV.st>2)new Image().src="art/carrefour-sud-v2.webp";
  // Une étape hors de l'écran est signalée au bord. Toucher la flèche y conduit.
  const arrow=document.createElement("button");
  arrow.type="button";arrow.className="cityGo";arrow.hidden=true;arrow.setAttribute("aria-label",tr("Marcher jusqu’à l’étape"));
@@ -4464,7 +4478,7 @@ function mountCity(panel,pin){
   // La vue ignore les petits écarts du voyageur : elle ne se balance pas à chaque courbe de la rue.
   const calm=4.5*unit,near=(v,k)=>aim&&!DVOFF?clip(aim[k],v-calm,v+calm):v;
   aim=[near(p.x*unit,0),near(p.y*unit,1)];
-  const x=side<w?(side-w)/2:clip(aim[0]-w/2,0,side-w),y=deep+foot<h?(deep+foot-h)/2:clip(aim[1]-h*.52,sky?Math.min(0,p.y*unit-110):0,deep+foot-h);
+  const x=side<w?(side-w)/2:clip(aim[0]-w/2,0,side-w),y=deep+foot<h?(deep+foot-h)/2:clip(aim[1]-h*.52,Math.min(0,p.y*unit-110),deep+foot-h);
   const k=!view||DVOFF?1:1-Math.exp(-dt*10);
   view=view?[view[0]+(x-view[0])*k,view[1]+(y-view[1])*k]:[x,y];
   paper.style.transform="translate3d("+(-view[0]).toFixed(2)+"px,"+(-view[1]).toFixed(2)+"px,0)";
@@ -4697,7 +4711,7 @@ function atlas209(e,d,dialog){
  const arrival=!city&&d===0&&!later&&(e!=="terre"||village);
  const fog=city?0:upper&&!done&&d<17?goal[1]-6:arrival?goal[1]-6:d>=8?0:goal[1]-(village?4:5);
  const offset=city?"":first?"margin-top:0":upper?"margin-bottom:0;margin-top:calc(38dvh - var(--w)*"+(fog*.03)+")":arrival?"":"margin-top:calc(38dvh - var(--w)*"+(fog*.03)+")";
- // Ne jamais réutiliser les coordonnées de la carrière (835 × 479) dans la capitale carrée.
+ // Ne jamais réutiliser les coordonnées de la carrière dans la capitale.
  const prev=city&&portScenes[portStep()-1];
  const before=city==="sudN"?null:city?(H.town||prev?.land==="sudN"?[50,80.8]:prev?.at):village||upper&&d===9?null:prospector?lands[e].village:d?road[d-1]:later?null:lands[e].prospector;
  const coastTitle=approaching&&e==="eau"?"<span class='coastTitle'>Littoral de Port-Écume<small>Pays de l’Eau</small></span>":"";
