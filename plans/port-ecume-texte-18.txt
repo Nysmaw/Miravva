@@ -6,7 +6,7 @@ IMAGE 1 : LE PLAN. Suis-le exactement : chaque rue, porte, canal et bâtiment ga
 IMAGE 2 : LES MODÈLES. Copie leur dessin, leurs couleurs et leurs bâtiments. La couleur du cadre indique la zone du plan. Ne recopie ni les cadres ni leur disposition.
 
 1. LES SIX SORTIES, LE PLUS IMPORTANT
-Quatre routes sortent exactement dans la pointe des quatre coins de l'image. Deux routes sortent exactement au milieu du bord haut et du bord bas. Chaque route passe sous l'arche de sa porte, puis traverse l'eau sur un pont de pierre plat. Aucune autre route ne sort de la ville.
+Les quatre portes des coins sont centrées sur les deux diagonales de l'image. Derrière chacune, la route suit la diagonale en ligne droite, à 45 degrés, et sort exactement dans la pointe du coin : cette pointe est pavée. Les deux autres routes sont verticales et sortent exactement au milieu du bord haut et du bord bas. Chaque route passe sous l'arche de sa porte, puis traverse l'eau sur un pont de pierre plat. Aucune autre route ne sort de la ville.
 
 2. LES COULEURS DU PLAN
 Blanc : rues, quais et ponts en pavés clairs.
