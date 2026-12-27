@@ -10,7 +10,8 @@ Quatre routes sortent exactement par les quatre coins de l'image, en ligne droit
 2. LES COULEURS DU PLAN
 Blanc : rues, quais et ponts en pavés clairs.
 Bleu marine : les deux tours d'une porte, reliées par une arche ouverte.
-Gris foncé : muraille à créneaux, lisse et continue d'une porte à l'autre, sans aucune tour. Les seules tours de la muraille sont celles des six portes.
+Gris foncé : muraille à créneaux, lisse et continue entre les portes, sans tour intermédiaire.
+Ronds gris foncé : quatre tours rondes seulement, au bord de l'eau, là où la muraille s'arrête. Chacune est posée sur quelques rochers.
 Vert très clair, en haut : collines d'herbe douces, fleurs et cyprès, sans aucun rocher.
 Brun clair, en bas : rochers et buissons devant la muraille.
 Bleu : canaux et ports.
