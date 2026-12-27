@@ -1,0 +1,44 @@
+Peins la plus belle carte de ville portuaire possible, pour un jeu mobile. Vue d'en haut de trois quarts. Image carrée, 3072 x 3072.
+
+L'idée : une île élégante, traversée et protégée par l'eau. Une source jaillit sous l'académie, tombe en cascade, descend le grand canal près de la fontaine et rejoint la mer.
+
+IMAGE 1 : LE PLAN. Suis-le exactement : chaque rue, porte, canal et bâtiment garde sa place, sa forme et sa largeur. Ses couleurs sont un code, ne les peins pas.
+IMAGE 2 : LES MODÈLES. Copie leur dessin, leurs couleurs et leurs bâtiments. La couleur du cadre indique la zone du plan. Ne recopie ni les cadres ni leur disposition.
+
+1. LES SIX SORTIES, LE PLUS IMPORTANT
+Quatre routes sortent exactement dans la pointe des quatre coins de l'image. Deux routes sortent exactement au milieu du bord haut et du bord bas. Chaque route passe sous l'arche de sa porte, puis traverse l'eau sur un pont de pierre plat. Aucune autre route ne sort de la ville.
+
+2. LES COULEURS DU PLAN
+Blanc : rues, quais et ponts en pavés clairs.
+Bleu marine : les deux tours d'une porte, reliées par une arche ouverte.
+Bleu : mer et canaux, avec voiliers et gondoles.
+Bleu clair, au bord de la terrasse : une cascade.
+Violet clair : une haute terrasse de pierre, bien plus élevée que la ville, avec un grand escalier.
+Violet : l'académie, posée sur cette terrasse. C'est le plus grand bâtiment, on le voit en premier.
+Rose : hôtel de ville et sa tour de l'horloge, au bord du canal.
+Orange : marché couvert.
+Marron : chantier naval, les pieds dans l'eau.
+Rond bleu clair, au centre : fontaine.
+Rouge : un phare sur son îlot.
+Gris foncé : muraille basse, seulement devant.
+Beige, en bas : rochers. Une fine bande de mer les borde.
+Vert : maisons et jardins.
+Vert très clair : pelouse vide.
+
+3. DES RUES FACILES À SUIVRE
+Étroites et courbes comme sur le plan, continues, vides et entièrement visibles. Rien ne les cache : ni arbre, ni toit, ni poteau.
+
+4. QUATRE QUARTIERS DIFFÉRENTS
+En haut à gauche : grandes maisons calmes avec jardins.
+En haut à droite : le quartier de l'académie, avec des cours et des terrasses.
+En bas à gauche : maisons serrées au bord de l'eau, linge aux balcons.
+En bas à droite : maisons de marins, barques, filets et tonneaux.
+Peu de maisons, mais grandes et toutes différentes : un, deux ou trois étages, toits en L, tourelles, balcons. Pas deux identiques côte à côte.
+
+5. DU CALME
+Entre les maisons : de l'herbe unie, quelques cyprès et orangers. Pas de petits buissons partout, pas de cailloux. Presque pas de fleurs : trois arbres roses dans toute l'image, pas plus.
+
+6. LE RENDU
+Contours fins et nets à l'encre brune, aquarelle et crayon de couleur. Pierre crème, toits bleu roi, eau turquoise profonde. Lumière blanche du matin, ombres douces et bien marquées qui donnent du relief. Aucun flou, aucun voile jaune.
+
+INTERDIT : montagnes, falaises, texte, personnages, bordure, bâtiments vus de face, symétrie parfaite.
