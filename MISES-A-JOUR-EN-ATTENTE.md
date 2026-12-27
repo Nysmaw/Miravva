@@ -1,5 +1,10 @@
 # Miravva — Mises à jour en attente
 
+- [ ] Départ Eau — dialogues relus un par un avec Pierre, de la bibliothèque à la porte nord-est. La scène après le deuxième duel est retirée.
+- [ ] Départ Eau — la Pluie se gagne à l’académie dans un duel d’entraînement contre le professeur, le tout premier combat : cartes prêtées, 3 PV, il lance sa Pluie, puis on la pioche.
+- [ ] Départ Eau — le Conseil demande d’abord de maîtriser la Pluie, puis confie la mission au retour. Nouvelle étape chez le prospecteur avant la porte sud.
+- [ ] Départ Eau — deux Sentinelles remplacent le prospecteur au retour à la carrière.
+- [ ] Quêtes — le pêcheur attend des hameçons au lieu d’une ancre. Au départ de l’Eau, il ne demande rien : c’est une surprise.
 - [x] Port-Écume — la mer et les ponts continuent sous la ville, sans coupure derrière la barre du bas.
 - [x] Carte d’Avva, onglet Quêtes — les missions du Conseil au-dessus des quêtes, étape par étape.
 

@@ -187,7 +187,7 @@ document.createElement=node;document.hidden=false;
 function frames(n){for(let i=0;i<n;i++){now+=16;const tasks=[...queue.values()];queue.clear();tasks.forEach(f=>f(now))}}
 const net=streetNet(lands.portN),inside=q=>streetSnap(net,q.x,q.y).gap<1e-6;
 function city(cr,w=390,h=844,land="portN"){
- SV.ord=["eau"];SV.ex={feu:0,eau:0,terre:0,air:0};SV.cr=cr;if(land==="portN")SV.pr=0;
+ SV.ord=["eau"];SV.ex={feu:0,eau:0,terre:0,air:0};SV.cr=cr;if(land==="portN"&&!SV.st)SV.pr=0;
  const {wide=512,tall}=lands[land],net=streetNet(lands[land]);
  const out=atlas209("eau",0,""),data=k=>out.match(new RegExp("data-"+k+"='(.*?)'"))?.[1],side=Math.max(h*1.07,Math.min(w*2.2,1100))*wide/512,deep=side*tall/wide;
  assert.equal(data("land"),land);
@@ -195,7 +195,7 @@ function city(cr,w=390,h=844,land="portN"){
  const root={querySelector:q=>q===".avvaDock"?dock:null,append:k=>added.push(k),addEventListener:(k,f)=>root[k]=f};
  const shift=()=>(paper.style.transform.match(/-?[\\d.]+(?=px)/g)||[0,0]).map(Number);
  const paper={style:{transform:""},clientWidth:side,append:noop,getBoundingClientRect:()=>box(shift()[0],shift()[1],side,deep)};
- const hero={isConnected:true,style:{},insertAdjacentHTML:(_,t)=>assert.equal(t.split("#8a5427").length-1,land==="sudN"?0:portStep()<5?6:5),after:noop};
+ const hero={isConnected:true,style:{},insertAdjacentHTML:(_,t)=>assert.equal(t.split("#8a5427").length-1,land==="sudN"?0:["sortie","binome","retour"].includes(portId())?5:6),after:noop};
  let count=0;const pin={dataset:{a:"mvil"},click:()=>count++};
  const panel={isConnected:true,clientWidth:w,clientHeight:h,parentNode:root,dataset:{land:data("land"),goal:data("goal"),from:data("from")},getBoundingClientRect:()=>box(0,0,w,h),querySelector:q=>q===".paper209"?paper:hero,addEventListener:(k,f)=>listeners[k]=f,setPointerCapture:noop};
  mountCity(panel,pin);
@@ -254,8 +254,8 @@ console.log("OK · Portes atteintes au doigt, gestes au hasard sans sortir des r
 // Le carrefour sud : la porte ouverte, la carrière, les deux routes dans la brume et le retour en ville.
 {
  const opened=[],go=portCross;portCross=out=>{opened.push(out);go(out)};
- SV.q={eau:1};SV.st=2.5;cityMemory=null;H.town=0;
- const a=city(1);a.panel.coastWalk();frames(1100);assert.equal(a.hits(),1);act("mvil",{});assert.deepEqual(opened,[1]);assert.equal(portStep(),6);
+ SV.q={eau:1};SV.st=2.7;SV.pr=1;cityMemory=null;H.town=0;
+ const a=city(1);a.panel.coastWalk();frames(1100);assert.equal(a.hits(),1);act("mvil",{});assert.deepEqual(opened,[1]);assert.equal(portId(),"carriere");
  const b=city(1,390,844,"sudN");b.panel.coastWalk();frames(1400);assert.equal(b.hits(),1);assert.equal(queue.size,0);
  b.push(0,1,300);
  for(const x of [-1,1]){
@@ -271,7 +271,7 @@ console.log("OK · Portes atteintes au doigt, gestes au hasard sans sortir des r
   H.town=0
  }
  // Une fois le prospecteur rencontré, le premier duel attend à la carrière. Après la victoire, retour en ville, puis l'ancienne carte après la rencontre.
- SV.pr=1;const m=atlas209("eau",0,"");assert(m.includes("data-land='sudN'")&&m.includes("data-a='mnode' data-e='eau' data-i='0'"));
+ const m=atlas209("eau",0,"");assert(m.includes("data-land='sudN'")&&m.includes("data-a='mnode' data-e='eau' data-i='0'"));
  SV.ex.eau=1;assert(atlas209("eau",1,"").includes("data-land='portN'"));SV.st=6;assert(atlas209("eau",1,"").includes("Retourne à la carrière"));SV.ex.eau=2;assert(atlas209("eau",2,"").includes("data-land='eau'"));SV.ex.eau=1;
  portCross=go;SV.st=SV.pr=0;SV.q={};SV.ex.eau=0;cityMemory=null
 }
@@ -282,46 +282,60 @@ session(noop)(`
 // Les scènes de Port-Écume se suivent, et une ancienne partie reprend au bon endroit.
 const won=[];rwShow=(c,done,sub,after)=>{won.push(c.name);done();after?.()};speak242=noop;
 SV.ord=["eau"];SV.ex={feu:0,eau:0,terre:0,air:0};SV.st=SV.cr=SV.pr=0;SV.q={};
-for(let i=0;i<7;i++){
- const land=cityLand("eau",0),{wide=512,tall}=lands[land];assert.equal(land,i<6?"portN":"sudN");
- assert.equal(portStep(),i);assert(atlas209("eau",0,"").includes(portScenes[i].quest));
- assert(streetSnap(streetNet(lands[land]),portScenes[i].at[0]*wide/100,portScenes[i].at[1]*tall/100).gap<20,"étape "+i);
- if(i<6)assert.equal(atlas209("eau",0,"").includes("class='avvaGPS'"),i>0);
- if(i!==5)portScene();
- if(!i){assert($("ovb").innerHTML.includes("data-a='portOpen'"));portScene(true);assert($("ovb").innerHTML.includes("Prendre les deux")&&$("ovb").innerHTML.includes("data-a='portNext'"))}
+const order=["livre","marche","pecheur","appel","academie","mission","prospecteur","sortie","carriere"];
+order.forEach((id,i)=>{
+ const land=cityLand("eau",0),{wide=512,tall}=lands[land],s=portScenes[i];assert.equal(land,id==="carriere"?"sudN":"portN");
+ assert.equal(portId(),id);assert.equal(portStep(),i);
+ assert(streetSnap(streetNet(lands[land]),s.at[0]*wide/100,s.at[1]*tall/100).gap<20,"étape "+id);
+ const m=atlas209("eau",0,"");
+ if(id==="carriere"){assert(m.includes("data-a='mnode' data-e='eau' data-i='0'"));return}
+ assert(m.includes(s.quest));assert.equal(m.includes("class='avvaGPS'"),i>0);
+ if(id!=="sortie")portScene();
+ if(s.inside){assert($("ovb").innerHTML.includes("data-a='portOpen'"));portScene("inside");assert($("ovb").innerHTML.includes(s.inside.button)&&$("ovb").innerHTML.includes("data-a='portNext'"))}
+ if(id==="academie"){
+  // Le duel d'entraînement : la Pluie ne s'apprend qu'après la victoire, et les cartes prêtées ne sont pas découvertes.
+  assert($("ovb").innerHTML.includes("data-a='portDuel'"));const seen=SV.sn.size;keepHand=noop;startProf();
+  assert(G.prof&&G.p[1].hp===3&&G.p[0].deck.at(-3).cid==="s:eau:plu");disc();assert.equal(SV.sn.size,seen);
+  profEnd(false);assert.equal(portId(),id);assert($("ovb").innerHTML.includes("Recommencer"));
+  profEnd(true);assert($("ovb").innerHTML.includes("Apprendre la Pluie")&&SV.st===2);G=null
+ }
  portNext()
-}
+});
 assert(!crW("eau")&&SV.cr&&SV.pr&&SV.st===3&&SV.q.eau===1);assert.equal(won.join(),"Parchemin,Pluie,Cristal d’appel,Prospecteur");
 // Après la victoire : le rapport à l'hôtel de ville, puis le prénom du binôme.
 SV.ex.eau=1;const deck=JSON.stringify(deckAt("eau",1)),size=dkN(advDeck("eau"));
-for(let i=7;i<9;i++){
- const m=atlas209("eau",1,"");assert.equal(portStep(),i);assert(m.includes("data-land='portN'")&&m.includes(portScenes[i].quest)&&!m.includes("won209"));
- assert(streetSnap(streetNet(lands.portN),portScenes[i].at[0]*5.12,portScenes[i].at[1]*5.12).gap<20,"étape "+i);
- if(i===8){$("mateName").focus=noop;$("mateName").value="  ";portNext();assert.equal(SV.st,4);$("mateName").value=" Un prénom beaucoup trop long ";}
+for(const id of ["rapport","binome"]){
+ const m=atlas209("eau",1,""),s=portScenes[portStep()];assert.equal(portId(),id);assert(m.includes("data-land='portN'")&&m.includes(s.quest)&&!m.includes("won209"));
+ assert(streetSnap(streetNet(lands.portN),s.at[0]*5.12,s.at[1]*5.12).gap<20,"étape "+id);
+ if(id==="binome"){$("mateName").focus=noop;$("mateName").value="  ";portNext();assert.equal(SV.st,4);$("mateName").value=" Un prénom beaucoup trop long ";}
  portScene();portNext()
 }
 assert.equal(SV.mate,"Un prénom beauco");assert.equal(localRead("mate"),SV.mate);assert.equal(SV.st,6);
-// L'enquête en binôme : la porte sud, la rumeur du prospecteur, puis la porte nord-est et le deuxième duel.
-const see=(i,land)=>{assert.equal(portStep(),i);const m=atlas209("eau",1,"");assert(m.includes("data-land='"+land+"'")&&m.includes(portScenes[i].quest)&&m.includes("id='goal209' data-a='mvil'"),i);const {wide=512,tall}=lands[land],[x,y]=portScenes[i].at;assert(streetSnap(streetNet(lands[land]),x*wide/100,y*tall/100).gap<20)};
-see(10,"sudN");H.out=0;see(9,"portN");act("mvil",{});see(10,"sudN");portCross(0);see(9,"portN");portCross(1);
-portScene();assert($("ovb").innerHTML.includes("data-a='portOpen'"));portScene(true);assert($("ovb").innerHTML.includes(SV.mate)&&$("ovb").innerHTML.includes("data-a='portNext'"));portNext();
-assert.equal(SV.st,7);see(11,"portN");assert(cityMemory.y>370);portScene();let duel=0;const home=homeR;homeR=()=>duel++;portNext();homeR=home;assert.equal(duel,1);assert.equal(H.mi,1);H.bub=0;
+// L'enquête en binôme : la porte sud, les deux Sentinelles, puis la porte nord-est et le deuxième duel.
+const see=(id,land)=>{assert.equal(portId(),id);const i=portStep();const m=atlas209("eau",1,"");assert(m.includes("data-land='"+land+"'")&&m.includes(portScenes[i].quest)&&m.includes("id='goal209' data-a='mvil'"),i);const {wide=512,tall}=lands[land],[x,y]=portScenes[i].at;assert(streetSnap(streetNet(lands[land]),x*wide/100,y*tall/100).gap<20)};
+see("sentinelles","sudN");H.out=0;see("retour","portN");act("mvil",{});see("sentinelles","sudN");portCross(0);see("retour","portN");portCross(1);
+portScene();assert($("ovb").innerHTML.includes("data-a='portOpen'"));portScene("inside");assert($("ovb").innerHTML.includes(SV.mate)&&$("ovb").innerHTML.includes("data-a='portNext'"));portNext();
+assert.equal(SV.st,7);see("nordest","portN");assert(cityMemory.y>370);portScene();let duel=0;const home=homeR;homeR=()=>duel++;portNext();homeR=home;assert.equal(duel,1);assert.equal(H.mi,1);H.bub=0;
 assert.equal(advDeck("eau")["s:eau:plu"],2);assert.equal(dkN(advDeck("eau")),size);assert.equal(JSON.stringify(deckAt("eau",1)),deck);
 assert.equal(prizeC("eau",8),null);assert.equal(newC("eau",8),"s:eau:plu");for(let i=1;i<20;i++)assert.equal(heroDeckAt("eau",i)["s:eau:plu"],2);assert.equal(dkN(heroDeckAt("eau",9)),40);
-SV.st=2;assert.equal(prizeC("eau",8),"s:eau:plu");assert(!heroDeckAt("eau",1)["s:eau:plu"]);SV.st=5;assert.equal(portStep(),8);SV.st=3;SV.ex.eau=2;assert.equal(cityLand("eau",2),"");SV.ex.eau=0;
-SV.st=0;SV.pr=0;assert.equal(portStep(),3);
-SV.q={};assert.equal(portStep(),2);
+SV.st=2;assert.equal(prizeC("eau",8),"s:eau:plu");assert(!heroDeckAt("eau",1)["s:eau:plu"]);SV.st=5;assert.equal(portId(),"binome");SV.st=3;SV.ex.eau=2;assert.equal(cityLand("eau",2),"");SV.ex.eau=0;
+// Une partie sortie de la ville sans avoir vu le prospecteur revient chez lui, puis repasse la porte sud.
+SV.pr=0;H.town=0;assert.equal(portId(),"prospecteur");assert.equal(cityLand("eau",0),"portN");portNext();assert.equal(portId(),"sortie");portCross(1);assert.equal(portId(),"carriere");
+SV.st=0;assert.equal(portId(),"carriere");SV.pr=0;assert.equal(portId(),"appel");
+SV.q={};assert.equal(portId(),"pecheur");
+// Au départ de l'Eau, les hameçons sont une surprise pour le pêcheur.
+SV.q={eau:1};assert(questCards().includes("Une surprise pour le pêcheur"));SV.ord=["feu","eau"];assert(!questCards().includes("surprise"));SV.ord=["eau"];SV.q={};
 wipeSV();assert.equal(SV.st,0);assert.equal(SV.mate,"");assert.equal(localRead("mate"),null);
-console.log("OK · Bibliothèque, marché, port, hôtel de ville, Pluie à l'académie et porte sud dans l'ordre, rapport, prénom du binôme, enquête jusqu'à la porte nord-est et reprise d'une ancienne partie.");
+console.log("OK · Bibliothèque, marché, port, hôtel de ville, duel et Pluie à l'académie, mission, prospecteur et porte sud dans l'ordre, rapport, prénom du binôme, enquête jusqu'à la porte nord-est et reprise d'une ancienne partie.");
 `)
 session(noop)(`
 AC=null;SV.ord=["eau"];SV.q={};
 const plain=()=>missionList().map(m=>m.title+" "+(m.done?"terminée":m.steps.filter(i=>i<=m.now).length)).join(" | ");
-const journey=[[0,0,0,""],[1,1,0,""],[2,1,0,"Enquête à la carrière 1"],[2.5,1,0,"Enquête à la carrière 2"],[3,1,0,"Enquête à la carrière 3"],[3,1,1,"Enquête à la carrière 4"],
- [4,1,1,"Mission de reconnaissance 1 | Enquête à la carrière terminée"],[6,1,1,"Mission de reconnaissance 2 | Enquête à la carrière terminée"],[7,1,1,"Mission de reconnaissance 4 | Enquête à la carrière terminée"],
- [7,1,2,"Mission de reconnaissance terminée | Enquête à la carrière terminée"],[0,1,9,""]];
-for(const [st,cr,ex,want] of journey){
- SV.st=st;SV.cr=cr;SV.ex={eau:ex};SV.q=cr&&st>=1?{eau:1}:{};H.out=0;
+const journey=[[0,0,0,0,""],[2,1,0,0,""],[2.5,1,0,0,""],[2.7,1,0,0,"Enquête à la carrière 1"],[2.7,1,1,0,"Enquête à la carrière 2"],[3,1,1,0,"Enquête à la carrière 3"],[3,1,1,1,"Enquête à la carrière 4"],
+ [4,1,1,1,"Mission de reconnaissance 1 | Enquête à la carrière terminée"],[6,1,1,1,"Mission de reconnaissance 2 | Enquête à la carrière terminée"],[7,1,1,1,"Mission de reconnaissance 4 | Enquête à la carrière terminée"],
+ [7,1,1,2,"Mission de reconnaissance terminée | Enquête à la carrière terminée"],[0,1,1,9,""]];
+for(const [st,cr,pr,ex,want] of journey){
+ SV.st=st;SV.cr=cr;SV.pr=pr;H.town=0;SV.ex={eau:ex};SV.q=cr&&st>=1?{eau:1}:{};H.out=0;
  assert.equal(plain(),want,"étape "+st+", duel "+ex);
  assert.equal(questsTab().includes("missionCard"),!!want);
  if(want&&!want.startsWith("Mission de reconnaissance terminée"))assert(questsTab().includes("class='now'"),"étape en cours visible, étape "+st);
