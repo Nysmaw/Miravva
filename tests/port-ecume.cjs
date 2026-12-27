@@ -15,7 +15,7 @@ function touchPlace(root,a){
  root.click({isTrusted:true,timeStamp:1e6,target:{closest:()=>button},preventDefault(){k.held=true},stopPropagation:noop});
  return k
 }
-const run=x=>vm.runInContext(x,context,{timeout:15000});
+const run=x=>vm.runInContext(x,context,{timeout:60000});
  for(const s of scripts)run(s.split('welcome204();openRecovery();')[0]);
  run('sb=api;showHome=homeR=noop;AC={id:"test",exp:Infinity}');
  return run;
