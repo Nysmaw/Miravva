@@ -1,5 +1,7 @@
 # Miravva — Mises à jour en attente
 
+## Alpha 0.7.15 · Build 348
+
 - [x] Port-Écume — la vue reste stable quand la rue serpente, et le zoom ×5 est conservé.
 - [x] Port-Écume — les maisons et les arbres ne bougent plus quand le voyageur passe à côté.
 - [x] Port-Écume et carrefour sud — voyageur deux fois moins rapide.
