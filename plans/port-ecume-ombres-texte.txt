@@ -1,0 +1,19 @@
+Modifie seulement la lumière et les ombres de cette image, pour donner une vraie impression de relief, comme une maquette éclairée par le soleil. Garde tout le reste identique.
+
+CE QUI NE BOUGE PAS
+Même cadrage exact, même angle de vue. Chaque rue, pont, mur, maison, arbre, canal et bateau garde sa place, sa taille et sa forme. Ce qui touche un bord de l'image reste coupé exactement au même endroit. N'ajoute rien, n'enlève rien.
+
+LA LUMIÈRE
+- Le soleil vient d'en haut à gauche, sur toute l'image.
+- Chaque bâtiment a une façade claire au soleil, à gauche, et une façade nettement plus sombre à l'ombre, à droite, dans un ton beige rosé ou mauve doux.
+- Chaque toit a un pan bleu clair au soleil et un pan bleu profond à l'ombre.
+- Chaque bâtiment, tour, arbre et pot projette une ombre courte et douce au sol, vers le bas à droite.
+- Creux plus sombres : sous les bords de toit, les balcons, les arcades et les ponts. L'eau est plus foncée au pied des quais et sous les ponts.
+- Les arbres et les buissons sont ronds : clairs en haut à gauche, foncés en bas à droite.
+- La fontaine et les pots ont aussi un côté clair et un côté à l'ombre.
+- Les rues restent la partie la plus claire du sol. Une ombre peut les toucher légèrement, jamais les couvrir ni cacher leurs bords.
+
+LE STYLE
+Même dessin à l'encre brune, aquarelle et crayon de couleur, aussi net et détaillé. Mêmes couleurs vives. Lumière blanche et fraîche, sans voile jaune. Pas de rendu 3D, pas de photo, pas de plastique brillant.
+
+Aucun flou, aucun texte, aucun personnage, aucune bordure.
