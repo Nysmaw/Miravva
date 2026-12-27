@@ -819,8 +819,10 @@ html:not(.dvoff) .atlas209:not(.air) .scene209:after{content:"";position:absolut
 .town209.portN{background-size:250% auto;background-position:86% 74%}
 .town209.sudN,#adv.eau.sudN .scene209{background:url(art/carrefour-sud.webp) center/100% 100% no-repeat;filter:none}
 .town209.sudN{background-size:250% auto}
+/* La scène du prénom a plus de texte. */
+.town209:has(~#mateName){height:25dvh}
 /* Petit écran : l'image laisse la place au texte et au bouton. */
-@media(max-height:620px){.town209:is(.portN,.sudN){height:22dvh}.town209.sudN:not(.mate340){height:13dvh!important}}
+@media(max-height:620px){.town209:is(.portN,.sudN){height:22dvh}.town209.sudN:not(.mate340){height:13dvh!important}.town209:has(~#mateName){height:11.5dvh}}
 /* La rencontre : l'autre personnage attend à la porte sud. Le joueur lui donne son nom. */
 .town209.mate340{position:relative;overflow:hidden}
 .town209.book342{height:min(24dvh,190px);background:url(art/parchemin-eau-229.webp) 50% 22%/cover no-repeat}
@@ -3341,7 +3343,7 @@ const portScenes=[
  {at:[24.6,43.6],view:[24,38],quest:"Fais ton rapport à l’hôtel de ville",who:"Le Conseil",button:"J’y vais",
   words:["« Mission réussie. Je vais te confier une mission de reconnaissance, même si tu n’es pas encore {un Éclaireur|une Éclaireuse}. »","« Personne n’a repris le travail. Retourne à la carrière enquêter. Attends à la porte sud, je t’envoie ton binôme. »"]},
  {at:[50,82.8],view:[50,76],quest:"Attends ton binôme à la porte sud",who:"Une rencontre",button:"On y va !",mate:true,
-  words:["« Alors c’est toi, la carrière ? On m’envoie avec toi. »","« Je suis {apprentie|apprenti}, comme toi. Et oui, je sais me battre. »","« On commence par la carrière ? Moi, c’est… »"]},
+  words:["« {Apprentie|Apprenti} aussi. J’ai fini mes leçons avant toi, alors essaie de suivre. »","« J’ai entendu parler de ton exploit… Un élémentaire, tout seul ? La prochaine fois, tu m’en laisses un. »","« On commence par la carrière ? Moi, c’est… »"]},
  // L'enquête, à deux. friend : le binôme est là, et c'est lui qui parle quand la scène n'a pas de nom.
  {at:[50,82.8],quest:"Retourne à la carrière"},
  {at:[81,67.2],view:[83,54],land:"sudN",quest:"Va voir le prospecteur",who:"La carrière",button:"Continuer",

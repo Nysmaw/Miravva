@@ -1,6 +1,6 @@
 # Miravva — Mises à jour en attente
 
-- [x] Départ Eau — le binôme est apprenti lui aussi, et sait se battre.
+- [x] Départ Eau — le binôme est apprenti lui aussi, et a fini ses leçons avant le héros.
 - [x] Départ Eau — à l’hôtel de ville, c’est le Conseil de la ville qui parle et confie les missions.
 - [x] Départ Eau — à l’hôtel de ville, le héros est apprenti. Après son rapport, il reçoit une mission de reconnaissance et attend son binôme à la porte sud.
 - [x] Départ Eau — l’enquête en binôme : après la rencontre, retour à la carrière, rumeur du prospecteur, puis scène et duel 2 à la porte nord-est. Le binôme parle sous le prénom choisi.
