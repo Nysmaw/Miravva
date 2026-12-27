@@ -1,0 +1,31 @@
+Peins la carte d'une ville portuaire pour un jeu mobile, vue d'en haut de trois quarts. La ville est une île entourée d'eau, sans aucune muraille. Image carrée, la plus grande taille possible.
+
+Image 1 : le plan. Suis-le exactement. Chaque rue, porte, canal et bâtiment garde sa place, sa forme et sa largeur. Ses couleurs sont un code, ne les peins pas.
+
+Image 2 : les modèles. Copie leur style de dessin et leurs bâtiments. La couleur du cadre indique la zone du plan où va le modèle. Dans chaque extrait, prends seulement le sujet principal. Ne recopie ni les cadres ni leur disposition.
+
+1. LES SIX SORTIES, LE PLUS IMPORTANT
+Quatre routes sortent exactement par les quatre coins de l'image, en ligne droite à 45 degrés : la pointe de chaque coin est pavée. Deux routes sortent exactement au milieu du bord haut et du bord bas. Chaque route passe au centre de sa porte, puis traverse l'eau sur un pont de pierre. Il n'y a aucune autre route hors de la ville. La fontaine est au centre exact de l'image.
+
+2. LES COULEURS DU PLAN
+Blanc : rues, quais et ponts en pavés clairs.
+Bleu marine : les deux tours d'une porte, reliées par une arche ouverte. Chaque porte est seule, sans mur à côté.
+Bleu : mer, ports et canaux. En haut, un large canal sépare la ville des collines. En bas, la mer.
+Vert très clair, en haut : collines d'herbe douces, fleurs et cyprès, sans aucun rocher ni maison.
+Brun clair, en bas : rochers clairs et fleuris au bord de la ville. Les vagues se brisent devant.
+Vert moyen : maisons et jardins.
+Ronds gris foncé : quatre petites tours de guet au bord de l'eau, posées sur quelques rochers.
+Rond bleu clair : fontaine.
+Rose : hôtel de ville en pierre rose et blanche, deux étages d'arcades, marches devant, haute tour de l'horloge à gauche.
+Violet : académie à dôme bleu autour d'un jardin, le plus grand bâtiment.
+Orange : marché couvert en pierre, avec verrière sur le toit et auvents rayés.
+Marron foncé : chantier naval dans le port de droite, loin du marché. Coque de bateau en construction juste au bord de l'eau, grande grue en bois et ateliers.
+Rouge : un phare sur son îlot.
+
+3. LES RUES
+Étroites comme sur le plan, continues, vides et bien visibles, même sur les ponts et jusqu'aux bords de l'image. Rien ne les cache : ni arbre, ni fleur, ni toit, ni poteau. Un pont de pierre plat quand une rue croise l'eau.
+
+4. LA BEAUTÉ
+Maisons groupées en quartiers denses comme sur le modèle, toutes différentes : grandes et petites, un, deux ou trois étages, toits en L, cheminées, balcons, terrasses, cours. Pas de petits cubes identiques. Orangers, cyprès, bougainvilliers roses, voiliers et gondoles. Contours fins à l'encre brune, aquarelle et crayon de couleur. Pierre crème claire, eau turquoise, toits bleu roi. Lumière blanche de midi, sans voile jaune ni sépia.
+
+Aucune muraille, aucun rempart, aucun créneau entre les portes. Aucun texte, aucun personnage, aucune bordure.
