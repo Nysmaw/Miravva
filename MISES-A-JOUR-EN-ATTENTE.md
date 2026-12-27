@@ -1,5 +1,12 @@
 # Miravva — Mises à jour en attente
 
+## Alpha 0.7.13 · Build 346
+
+- [x] Port-Écume, départ Eau — nouvelle ville capitale dessinée par Pierre en haute définition : cascade, académie, hôtel de ville, marché, chantier naval, deux ports et six portes. Toutes les rues sont praticables, avec les quais, les deux phares et le tour de l’académie.
+- [x] Port-Écume — le voyageur passe derrière les maisons, les arbres, la fontaine et les tours des portes.
+- [x] Joystick en ville — un geste dans le sens d’une rue la suit jusqu’au bout, sans partir dans une rue de côté.
+- [x] Port-Écume — bibliothèque et académie devant le grand portail, marché devant les étals, pêcheur sur le quai est, Conseil sous les arcades de l’hôtel de ville.
+
 ## Alpha 0.7.12 · Build 345
 
 - [x] Départ Eau — le binôme est apprenti lui aussi, et a fini ses leçons avant le héros.
