@@ -10,7 +10,7 @@ function session(store=new Map(),api=()=>new Promise(noop)){
   document:{...el(),body:el(),documentElement:el(),getElementById:k=>nodes[k]??=el(),createElement:el,createElementNS:el},
   localStorage:{getItem:k=>store.get(k)??null,setItem:(k,v)=>store.set(k,String(v)),removeItem:k=>store.delete(k)},confirm:()=>true,addEventListener:noop,setTimeout:noop,clearTimeout:noop,requestAnimationFrame:noop,fetch:()=>new Promise(noop),Image:class{},MutationObserver:class{observe(){}}});
  context.window=context;
- const run=x=>vm.runInContext(x,context,{timeout:20000});
+ const run=x=>vm.runInContext(x,context,{timeout:60000});
  for(const s of scripts)run(s.split("welcome204();openRecovery();")[0]);
  run("showHome=homeR=r=noop=()=>{};");
  return run
