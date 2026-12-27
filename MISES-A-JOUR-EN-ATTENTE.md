@@ -1,5 +1,7 @@
 # Miravva — Mises à jour en attente
 
+- [x] Port-Écume et carrefour sud — voyageur deux fois moins rapide.
+- [x] Port-Écume — le trajet automatique ne se bloque plus à certains croisements.
 - [x] Port-Écume — la mer et les ponts continuent sous la ville, sans coupure derrière la barre du bas.
 - [x] Carte d’Avva, onglet Quêtes — les missions du Conseil au-dessus des quêtes, étape par étape.
 

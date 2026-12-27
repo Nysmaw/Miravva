@@ -184,7 +184,7 @@ MutationObserver=class{observe(){}disconnect(){}};
 const box=(l,t,w,h)=>({left:l,top:t,width:w,height:h,right:l+w,bottom:t+h});
 const node=()=>({dataset:{},style:{setProperty:noop},hidden:false,getContext:()=>null,setAttribute:noop,append:noop,remove:noop,addEventListener(k,f){this[k]=f}});
 document.createElement=node;document.hidden=false;
-function frames(n){for(let i=0;i<n;i++){now+=16;const tasks=[...queue.values()];queue.clear();tasks.forEach(f=>f(now))}}
+let beat=16;function frames(n){for(let i=0;i<n;i++){now+=beat;const tasks=[...queue.values()];queue.clear();tasks.forEach(f=>f(now))}}
 const net=streetNet(lands.portN),inside=q=>streetSnap(net,q.x,q.y).gap<1e-6;
 function city(cr,w=390,h=844,land="portN"){
  SV.ord=["eau"];SV.ex={feu:0,eau:0,terre:0,air:0};SV.cr=cr;if(land==="portN")SV.pr=0;
@@ -201,7 +201,7 @@ function city(cr,w=390,h=844,land="portN"){
  mountCity(panel,pin);
  const at=()=>({x:parseFloat(hero.style.left)*wide/100,y:parseFloat(hero.style.top)*tall/100});
  const event=(type,x,y)=>listeners[type]({clientX:x,clientY:y,isPrimary:true,button:0,pointerId:1,target:{closest:()=>null}});
- const push=(x,y,n)=>{event("pointerdown",195,400);event("pointermove",195+x*50,400+y*50);frames(n);event("pointerup",195+x*50,400+y*50);frames(40)};
+ const push=(x,y,n)=>{event("pointerdown",195,400);event("pointermove",195+x*50,400+y*50);frames(n*2);event("pointerup",195+x*50,400+y*50);frames(40)};
  const seen=()=>{const [x,y]=shift(),q=at(),u=side/wide;return q.x*u+x>=0&&q.x*u+x<=w&&q.y*u+y>(land==="portN"?100:40)&&q.y*u+y<=h-92&&x<=.01&&y<=(land==="portN"?100:.01)&&x>=w-side-.01};
  return {tap:()=>touchPlace(root,"mvil"),at,event,push,panel,seen,within:()=>streetSnap(net,at().x,at().y).gap<1e-6,notes:()=>added.map(k=>k.textContent).filter(Boolean),hits:()=>count}
 }
@@ -242,21 +242,32 @@ for(const [w,h] of [[320,568],[390,844],[820,1180]]){
 }
 console.log("OK · Portes atteintes au doigt, gestes au hasard sans sortir des rues ni de l’écran.");
 {
- cityMemory=null;const a=city(0);a.panel.coastWalk();frames(750);assert.equal(a.hits(),1);assert.equal(queue.size,0);
+ cityMemory=null;const a=city(0);a.panel.coastWalk();frames(1500);assert.equal(a.hits(),1);assert.equal(queue.size,0);
  assert(!a.tap().held);
- cityMemory=null;{const far=city(0);assert(far.tap().held);frames(10);assert.equal(far.hits(),0);frames(1100);assert.equal(far.hits(),1)}
+ cityMemory=null;{const far=city(0);assert(far.tap().held);frames(10);assert.equal(far.hits(),0);frames(2200);assert.equal(far.hits(),1)}
  // Rester sur place ne rouvre pas la fiche. S'éloigner puis revenir la rouvre.
- a.push(1,0,3);assert.equal(a.hits(),1);a.push(-1,0,220);a.panel.coastWalk();frames(550);assert.equal(a.hits(),2);
+ a.push(1,0,3);assert.equal(a.hits(),1);a.push(-1,0,220);a.panel.coastWalk();frames(1100);assert.equal(a.hits(),2);
  const left=a.at(),b=city(1);assert(Math.hypot(b.at().x-left.x,b.at().y-left.y)<.01);
- b.panel.coastWalk();frames(20);keys.blur();assert.equal(queue.size,0);b.panel.coastWalk();frames(1100);assert.equal(b.hits(),1);
+ b.panel.coastWalk();frames(20);keys.blur();assert.equal(queue.size,0);b.panel.coastWalk();frames(2200);assert.equal(b.hits(),1);
  const c=city(0);assert(Math.hypot(c.at().x-256,c.at().y-279.5)<2)
+}
+// Un trajet automatique arrive toujours, de n'importe où, sur un écran à 60 ou à 120 images par seconde.
+{
+ const lost=[];let trips=0;
+ for(const [ms,start] of [[16,0],[8,2]])for(let step=0;step<5;step++)for(let i=start+step;i<net.nodes.length;i+=211){
+  beat=ms;const n=net.nodes[i];cityMemory={key:["portN",SV.ord.join("/"),SV.avatar,SV.ms||0].join("-"),step:0,x:n.x,y:n.y};
+  const c=city(step),from=c.at();if(Math.hypot(from.x-n.x,from.y-n.y)>1){lost.push("départ "+i);continue}
+  c.panel.coastWalk();for(let k=0;k<48000/ms&&queue.size&&!c.hits();k+=20)frames(20);trips++;if(c.hits()!==1)lost.push(ms+" ms, étape "+step+", nœud "+i+" "+JSON.stringify(c.at()))
+ }
+ beat=16;cityMemory=null;assert(trips>20);
+ assert.equal(lost.length,0,lost.slice(0,4).join(" ; "));
 }
 // Le carrefour sud : la porte ouverte, la carrière, les deux routes dans la brume et le retour en ville.
 {
  const opened=[],go=portCross;portCross=out=>{opened.push(out);go(out)};
  SV.q={eau:1};SV.st=2.5;cityMemory=null;H.town=0;
- const a=city(1);a.panel.coastWalk();frames(1100);assert.equal(a.hits(),1);act("mvil",{});assert.deepEqual(opened,[1]);assert.equal(portStep(),6);
- const b=city(1,390,844,"sudN");b.panel.coastWalk();frames(1400);assert.equal(b.hits(),1);assert.equal(queue.size,0);
+ const a=city(1);a.panel.coastWalk();frames(2200);assert.equal(a.hits(),1);act("mvil",{});assert.deepEqual(opened,[1]);assert.equal(portStep(),6);
+ const b=city(1,390,844,"sudN");b.panel.coastWalk();frames(2800);assert.equal(b.hits(),1);assert.equal(queue.size,0);
  b.push(0,1,300);
  for(const x of [-1,1]){
   cityMemory=null;const c=city(1,390,844,"sudN");c.push(0,1,640);c.push(x,0,700);

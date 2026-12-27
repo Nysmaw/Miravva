@@ -3706,7 +3706,7 @@ let coastMemory=null,coastHint=true;
 // Seuil de la foulée courue, puis allure normale et plus vive de la course, en unités de carte par seconde.
 const coastPace=32,coastRun=84,coastSprint=135;
 // En ville, le voyageur est plus petit et la vue plus proche : la même vitesse paraîtrait bien plus grande.
-const cityWalk=15,cityRun=46;
+const cityWalk=7.5,cityRun=23;
 function coastGait(rate,previous){
  if(rate<2)return "idle";
  return rate>=coastPace*(previous==="run" ? .70 : .75)?"run":"walk"
@@ -4284,7 +4284,7 @@ function mountCity(panel,pin){
  // D'une étape à l'autre, le voyageur reste où il était. Une nouvelle partie repart du début.
  const kept=cityMemory?.key===key&&cityMemory.step<=portStep()?cityMemory:null,from=kept||place(panel.dataset.from||land.start.join());
  let p=(({x,y})=>({x,y}))(streetSnap(net,from.x,from.y));
- let push=null,way=null,ground=net,speed=0,raf=0,last=0,face=1,dir=[0,1],settling=false,view=null,unit=1,foot=0,noted=0;
+ let push=null,way=null,over=null,ground=net,speed=0,raf=0,last=0,face=1,dir=[0,1],settling=false,view=null,unit=1,foot=0,noted=0;
  const clip=(v,a,b)=>Math.max(a,Math.min(b,v)),away=()=>Math.hypot(p.x-goal.x,p.y-goal.y);
  // L'étape s'ouvre une fois devant le lieu, pas depuis la rue d'à côté.
  const door=streetSnap(net,goal.x,goal.y),reach=Math.min(26,Math.hypot(door.x-goal.x,door.y-goal.y)+10);
@@ -4428,9 +4428,14 @@ function mountCity(panel,pin){
   speed+=(wanted-speed)*(1-Math.exp(-dt*(lead?13:24)));
   if(!lead&&speed<1)speed=0;
   if(way)ground=net;
-  const old=p;p=streetStep(ground,p,dir[0]*speed*dt,dir[1]*speed*dt);
-  if(lead&&p===old)p=skirt(dir,speed*dt);
-  const dx=p.x-old.x,dy=p.y-old.y,moved=Math.hypot(dx,dy),stuck=!!lead&&speed>4&&moved<speed*dt*.1;
+  const old=p,ahead=()=>({x:p.x+dir[0]*speed*dt,y:p.y+dir[1]*speed*dt});
+  // Un trajet automatique qui bute à un croisement coupe tout droit jusqu'au point suivant.
+  if(way&&over===way[0])p=ahead();
+  else{
+   p=streetStep(ground,p,dir[0]*speed*dt,dir[1]*speed*dt);
+   if(lead&&p===old){if(way){over=way[0];p=ahead()}else p=skirt(dir,speed*dt)}
+  }
+  const dx=p.x-old.x,dy=p.y-old.y,moved=Math.hypot(dx,dy),stuck=!!lead&&speed>2&&moved<speed*dt*.1;
   if(moved){dir=[dx/moved,dy/moved];if(Math.abs(dx)>.02)face=dx>0?1:-1;cityMemory={key,step:portStep(),...p}}
   if(stuck){speed=0;knock();way=null;if(!panel.isConnected)return}
   const panning=draw(moved,moved/dt,dx,dy,dt,!lead||stuck),near=away();
