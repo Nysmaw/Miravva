@@ -1,5 +1,9 @@
 # Miravva — Mises à jour en attente
 
+## Alpha 0.7.17 · Build 350
+
+- [x] Port-Écume — zoom ×3,5 au lieu de ×5, pour voir les monuments et les rues autour du voyageur.
+
 ## Alpha 0.7.16 · Build 349
 
 - [x] Port-Écume — le héros porte l’uniforme G3 du bataillon d’exploration. De profil, la marche et la course utilisent chacune 16 dessins. Les déplacements de face et de dos conservent leur animation avec la nouvelle tenue.

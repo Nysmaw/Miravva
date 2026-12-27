@@ -830,7 +830,8 @@ html:not(.dvoff) .atlas209:not(.air) .scene209:after{content:"";position:absolut
 #mateName{display:block;margin:2px auto 0}
 /* Une ville en plein écran : plus grande que l’écran, elle glisse sous le voyageur dans les deux sens. */
 #adv:is(.portN,.sudN) .paper209{--w:max(107dvh,min(220vw,1100px));position:absolute;inset:0 auto auto 0;width:var(--w);height:var(--w);margin:0}
-#adv.portN .paper209{--w:500vw}
+/* En ville, on voit une rue ou deux autour du voyageur. À l’horizontale, la vue ne grossit pas davantage. */
+#adv.portN .paper209{--w:max(107dvh,min(350vw,1750px))}
 /* Le carrefour conserve son cadrage : 835 × 479 unités au lieu de 512 × 512. */
 #adv.sudN .paper209{width:calc(var(--w)*835/512);height:calc(var(--w)*479/512)}
 /* La mer et les ponts continuent sous la ville, derrière la barre du bas. */
@@ -1591,7 +1592,7 @@ html.duel256 body::before{background:#693b20 var(--avva-paper) center/100% 100% 
   <div id="actions204">
    <button id="play204">Jouer</button>
    <button id="account204">Retrouver ma progression</button>
-   <small id="gameVersion">Alpha 0.7.16 · Build 349</small>
+   <small id="gameVersion">Alpha 0.7.17 · Build 350</small>
   </div>
  </div>
 </dialog>
