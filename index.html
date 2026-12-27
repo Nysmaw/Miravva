@@ -4297,9 +4297,7 @@ function mountCity(panel,pin){
  const fronts=land.fronts.map(({base,shape})=>{
   const el=document.createElement("div"),xs=shape.map(k=>k[0]),ys=shape.map(k=>k[1]),l=Math.min(...xs),t=Math.min(...ys),w=Math.max(...xs)-l,h=Math.max(...ys)-t;
   el.className="cityFront";el.hidden=true;
-  Object.assign(el.style,{left:l/wide*100+"%",top:t/tall*100+"%",width:w/wide*100+"%",height:h/tall*100+"%",backgroundSize:wide/w*100+"% "+tall/h*100+"%",backgroundPosition:l/(wide-w)*100+"% "+t/(tall-h)*100+"%",
-   clipPath:"polygon("+shape.map(([x,y])=>(x-l)/w*100+"% "+(y-t)/h*100+"%").join()+")"});
-  paper.append(el);return {base,el,l,t,r:l+w,b:t+h}
+  paper.append(el);return {base,el,shape,l,t,r:l+w,b:t+h}
  });
  // Tout en haut de la ville, la vue monte encore un peu et le dessin se fond dans la brume.
  const sky=land===lands.portN;
@@ -4349,10 +4347,18 @@ function mountCity(panel,pin){
  // Plus petit que sur les sentiers (2,25 % au lieu de 6,25 %), il fait plus de pas pour la même distance.
  const stride=6.25/2.25;
  function measure(){
+  // Un côté en pixels entiers, pour que les décors et la ville tombent sur les mêmes points.
+  if(wide===tall){paper.style.width=paper.style.height="";paper.style.width=paper.style.height=paper.clientWidth+"px"}
   unit=paper.clientWidth/wide;
   const dock=root.querySelector(".avvaDock");
   foot=dock?Math.max(0,panel.getBoundingClientRect().bottom-dock.getBoundingClientRect().top):0;
-  view=null
+  view=null;
+  // En pixels entiers, un décor retombe exactement sur la ville : la maison ne bouge pas quand il apparaît.
+  for(const {el,shape,l,t,r,b} of fronts){
+   const x=Math.floor(l*unit),y=Math.floor(t*unit);
+   Object.assign(el.style,{left:x+"px",top:y+"px",width:Math.ceil(r*unit)-x+"px",height:Math.ceil(b*unit)-y+"px",backgroundSize:wide*unit+"px "+tall*unit+"px",backgroundPosition:-x+"px "+-y+"px",
+    clipPath:"polygon("+shape.map(k=>(k[0]*unit-x).toFixed(2)+"px "+(k[1]*unit-y).toFixed(2)+"px").join()+")"})
+  }
  }
  function look(dt){
   const w=panel.clientWidth,h=panel.clientHeight,side=wide*unit,deep=tall*unit;

@@ -1,5 +1,6 @@
 # Miravva — Mises à jour en attente
 
+- [x] Port-Écume — les maisons et les arbres ne bougent plus quand le voyageur passe à côté.
 - [x] Port-Écume et carrefour sud — voyageur deux fois moins rapide.
 - [x] Port-Écume — le trajet automatique ne se bloque plus à certains croisements.
 - [x] Port-Écume — la mer et les ponts continuent sous la ville, sans coupure derrière la barre du bas.
