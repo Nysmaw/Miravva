@@ -1,0 +1,9 @@
+Dessine l'intérieur de l'hôtel de ville rose de l'image jointe. L'image sert de modèle pour le style, les couleurs et l'architecture. Ne la recopie pas et ne montre pas l'extérieur.
+
+La scène : la salle du Conseil d'une riche cité portuaire, vue de face, comme si on venait de passer la porte. Au fond, une grande table en demi-cercle en bois clair, avec cinq conseillers assis qui nous regardent, trois femmes et deux hommes d'âges différents, en tenues élégantes bleu, crème et or. La personne du milieu est un peu plus haute que les autres, l'air calme et bienveillant.
+
+La salle : murs roses à motifs de losanges, hautes fenêtres vénitiennes en ogive avec vue sur la mer et un voilier, arcades en pierre crème, plafond en bois peint, sol en mosaïque blanche et bleue avec un soleil bleu, comme la place de la ville. Deux grandes bannières bleues bordées d'or, chacune avec un seul symbole : un simple triangle blanc, contour seulement, pointe vers le bas. Quelques fleurs roses aux fenêtres.
+
+Le style : le même dessin à l'encre brune et à l'aquarelle que l'image jointe, contours nets, couleurs vives, soleil qui entre par la gauche, ombres douces et relief marqué.
+
+Format paysage 3:2. Laisse le bas de l'image vide, juste le sol, pour pouvoir y placer un personnage vu de dos. Aucun texte, aucune lettre, aucun cadre, aucun autre symbole.
