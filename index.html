@@ -4347,7 +4347,7 @@ function mountCity(panel,pin){
  // D'une étape à l'autre, le voyageur reste où il était. Une nouvelle partie repart du début.
  const kept=cityMemory?.key===key&&cityMemory.step<=portStep()?cityMemory:null,from=kept||place(panel.dataset.from||land.start.join());
  let p=(({x,y})=>({x,y}))(streetSnap(net,from.x,from.y));
- let push=null,way=null,over=null,ground=net,speed=0,raf=0,last=0,face=1,dir=[0,1],settling=false,view=null,unit=1,foot=0,noted=0;
+ let push=null,way=null,over=null,ground=net,speed=0,raf=0,last=0,face=1,dir=[0,1],settling=false,view=null,aim=null,unit=1,foot=0,noted=0;
  const clip=(v,a,b)=>Math.max(a,Math.min(b,v)),away=()=>Math.hypot(p.x-goal.x,p.y-goal.y);
  // L'étape s'ouvre une fois devant le lieu, pas depuis la rue d'à côté.
  const door=streetSnap(net,goal.x,goal.y),reach=Math.min(26,Math.hypot(door.x-goal.x,door.y-goal.y)+10);
@@ -4415,7 +4415,7 @@ function mountCity(panel,pin){
   unit=paper.clientWidth/wide;
   const dock=root.querySelector(".avvaDock");
   foot=dock?Math.max(0,panel.getBoundingClientRect().bottom-dock.getBoundingClientRect().top):0;
-  view=null;
+  view=aim=null;
   // En pixels entiers, un décor retombe exactement sur la ville : la maison ne bouge pas quand il apparaît.
   for(const {el,shape,l,t,r,b} of fronts){
    const x=Math.floor(l*unit),y=Math.floor(t*unit);
@@ -4425,7 +4425,10 @@ function mountCity(panel,pin){
  }
  function look(dt){
   const w=panel.clientWidth,h=panel.clientHeight,side=wide*unit,deep=tall*unit;
-  const x=side<w?(side-w)/2:clip(p.x*unit-w/2,0,side-w),y=deep+foot<h?(deep+foot-h)/2:clip(p.y*unit-h*.52,sky?Math.min(0,p.y*unit-110):0,deep+foot-h);
+  // La vue ignore les petits écarts du voyageur : elle ne se balance pas à chaque courbe de la rue.
+  const calm=4.5*unit,near=(v,k)=>aim&&!DVOFF?clip(aim[k],v-calm,v+calm):v;
+  aim=[near(p.x*unit,0),near(p.y*unit,1)];
+  const x=side<w?(side-w)/2:clip(aim[0]-w/2,0,side-w),y=deep+foot<h?(deep+foot-h)/2:clip(aim[1]-h*.52,sky?Math.min(0,p.y*unit-110):0,deep+foot-h);
   const k=!view||DVOFF?1:1-Math.exp(-dt*10);
   view=view?[view[0]+(x-view[0])*k,view[1]+(y-view[1])*k]:[x,y];
   paper.style.transform="translate3d("+(-view[0]).toFixed(2)+"px,"+(-view[1]).toFixed(2)+"px,0)";
