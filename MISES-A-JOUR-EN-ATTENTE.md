@@ -2,8 +2,10 @@
 
 ## Alpha 0.7.23 · Build 356
 
-- [ ] Port-Écume — ville retouchée par Pierre : place de la fontaine sans les pots, petite arche, bordures, eau du grand bassin, maison fleurie sur la placette.
-- [ ] Port-Écume — les rues contournent la maison fleurie, et le voyageur passe derrière elle.
+- [x] Port-Écume — ville retouchée par Pierre : place de la fontaine sans les pots, petite arche, bordures, eau du grand bassin, maison fleurie sur la placette.
+- [x] Port-Écume — les rues contournent la maison fleurie, et le voyageur passe derrière elle.
+- [x] Le Cristal d’appel remis par le Prospecteur ouvre la porte sud. Les cinq autres portes restent fermées.
+- [x] Aller-retour au carrefour sud, duel de la carrière, rapport au Conseil et reconnaissance en binôme jusqu’aux Sentinelles.
 
 ## Alpha 0.7.22 · Build 355
 

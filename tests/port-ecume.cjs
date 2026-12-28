@@ -391,18 +391,32 @@ tutIntro(2);assert($("ovb").innerHTML.includes("Entrer à Port-Écume"));
 assert(!cdOk());assert(mapTab().includes("Passe à la bibliothèque"));
 SV.st=2.5;SV.cr=SV.q.eau=1;assert(cdOk());assert(mapTab().includes("Retourne à l’hôtel de ville"));
 SV.st=2.7;assert(mapTab().includes("Va chez le prospecteur"));
-SV.pr=1;assert(questCards().includes("réouverture"));assert(missionsTab().includes("en construction"));
+const gates=lands.portN.gates,south=gates[5],onlySouth=()=>assert.deepEqual(gates.filter(g=>g.open?.()),[south]);
+assert(gates.every(g=>!g.open?.()));portCross(1);assert.equal(portId(),"prospecteur");
+let accept;rwShow=(card,done,sub,after)=>{done();if(after)accept=after};
+portNext();assert(!south.open());accept();onlySouth();assert(questCards().includes("réouverture"));
+assert(mapTab().includes("Sors par la porte sud"));assert(!missionsTab().includes("en construction"));
+south.go();assert(mapTab().includes("data-land='sudN'"));assert.equal(portId(),"carriere");
+assert(lands.sudN.gates.slice(1).every(g=>!g.open?.()));
+lands.sudN.gates[0].go();assert(mapTab().includes("Sors par la porte sud"));onlySouth();
+act("mvil",{});act("mnode",{dataset:{e:"eau",i:"0"}});assert(mapTab().includes("data-a='mgo'"));
+H.helpAnswered=true;let fights=0;startMap=(e,i)=>{assert.equal(e,"eau");assert.equal(i,0);fights++};
+act("mgo",{dataset:{i:"1"}});assert.equal(fights,0);act("mgo",{dataset:{i:"0"}});assert.equal(fights,1);
+SV.ex.eau=1;H.out=0;assert(mapTab().includes("Fais ton rapport"));onlySouth();
+portNext();south.go();$("mateName").value="Lou";portNext();assert.equal(portId(),"sentinelles");assert(mapTab().includes("Va jusqu’à la carrière"));
+portNext();assert.equal(portId(),"nordest");onlySouth();assert(mapTab().includes("Exploration libre"));
+south.go();assert(mapTab().includes('data-land="sudN"'));portCross(0);
 for(const first of ["eau","air","terre","feu"]){
- SV.ord=[first];
- for(const d of [0,1,2,9,19]){
+ SV.ord=[first];SV.pr=first==="eau"?1:0;
+ for(const d of (first==="eau"?[2,9,19]:[0,1,2,9,19])){
   SV.ex[first]=d;
   const previous=JSON.stringify(SV),out=mapTab();
   assert(out.includes('data-land="portN"')&&out.includes("Exploration libre"));
   assert(!/regionHub|data-a=.mel|data-a=.mvil|sudN|approachRoad|mnode/.test(out));
-  assert(lands.portN.gates.every(g=>!g.open?.()));
+  if(first==="eau")onlySouth();else assert(gates.every(g=>!g.open?.()));
   assert(!/NaN|undefined|port-ecume-v47/.test(avvaOverview().svg));
-  portCross(1);assert.equal(JSON.stringify(SV),previous)
+  portCross(1);assert.equal(JSON.stringify(SV),previous);portCross(0)
  }
 }
-console.log("OK · Capitale seule, six sorties fermées, exploration libre, carte et progression.");
+console.log("OK · Seule la porte sud ouvre après la remise du cristal, aller-retour, carrière et binôme.");
 `);
