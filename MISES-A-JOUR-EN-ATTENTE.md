@@ -1,5 +1,10 @@
 # Miravva — Mises à jour en attente
 
+## Alpha 0.7.23 · Build 356
+
+- [ ] Port-Écume — ville retouchée par Pierre : place de la fontaine sans les pots, petite arche, bordures, eau du grand bassin, maison fleurie sur la placette.
+- [ ] Port-Écume — les rues contournent la maison fleurie, et le voyageur passe derrière elle.
+
 ## Alpha 0.7.22 · Build 355
 
 - [x] Au sud de Port-Écume — nouvelle carte dessinée par Pierre : hameau de pêcheurs, moulin, carrière, forêt, fort des Sentinelles en bois, terre rouge et geysers.

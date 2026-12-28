@@ -210,7 +210,7 @@ function city(cr,w=390,h=844,land="portN"){
  while(todo.length)for(const [k] of todo.pop().links)if(!known.has(k)){known.add(k);todo.push(k)}
  assert.equal(known.size,net.nodes.length);
  // Aucun trajet automatique ne coupe hors des rues.
- for(const [x,y] of lands.portN.gates.map(k=>k.at).concat([[342,132],[155,281],[368,280],[482,148],[51,258],[457,257],[330,57],[222,350],[410,390],[20,418]])){
+ for(const [x,y] of lands.portN.gates.map(k=>k.at).concat([[342,132],[155,281],[368,280],[482,148],[51,258],[457,257],[330,57],[226,334],[209,368],[200,343],[410,390],[20,418]])){
   let a={x:256,y:279};
   for(const b of streetWay(net,a,{x,y})){
    const n=Math.ceil(Math.hypot(b.x-a.x,b.y-a.y));
@@ -219,6 +219,8 @@ function city(cr,w=390,h=844,land="portN"){
   }
   assert(Math.hypot(a.x-x,a.y-y)<4,x+" "+y+" arrivée "+a.x+" "+a.y)
  }
+ // On fait le tour de la maison fleurie, jamais à travers.
+ for(const [x,y] of [[214,352],[221,356],[222,364],[230,358],[237,358]])assert(!inside({x,y}),"maison fleurie "+x+" "+y);
 }
 // Chaque raccord entre deux rues reste praticable.
 const clear=(a,b)=>{const n=Math.ceil(Math.hypot(b.x-a.x,b.y-a.y)*2)||1;let worst=0;for(let i=0;i<=n;i++)worst=Math.max(worst,streetSnap(net,a.x+(b.x-a.x)*i/n,a.y+(b.y-a.y)*i/n).gap);return worst};
