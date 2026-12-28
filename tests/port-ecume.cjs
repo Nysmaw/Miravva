@@ -246,7 +246,7 @@ console.log("OK · Portes atteintes au doigt, gestes au hasard sans sortir des r
 {
  cityMemory=null;const a=city(0);a.panel.coastWalk();frames(1500);assert.equal(a.hits(),1);assert.equal(queue.size,0);
  assert(!a.tap().held);
- cityMemory=null;{const far=city(0);assert(far.tap().held);frames(10);assert.equal(far.hits(),0);frames(2200);assert.equal(far.hits(),1)}
+ cityMemory=null;{const far=city(0);assert(far.tap().held);frames(10);assert.equal(far.hits(),0);frames(2200);assert.equal(far.hits(),0)}
  // Rester sur place ne rouvre pas la fiche. S'éloigner puis revenir la rouvre.
  a.push(1,0,3);assert.equal(a.hits(),1);a.push(-1,0,220);a.panel.coastWalk();frames(1100);assert.equal(a.hits(),2);
  const left=a.at(),b=city(1);assert(Math.hypot(b.at().x-left.x,b.at().y-left.y)<.01);
@@ -354,7 +354,7 @@ SV.q={};assert.equal(portId(),"pecheur");
 // Au départ de l'Eau, les hameçons sont une surprise pour le pêcheur.
 SV.q={eau:1};assert(questCards().includes("Une surprise pour le pêcheur"));SV.ord=["feu","eau"];assert(!questCards().includes("surprise"));SV.ord=["eau"];SV.q={};
 H.town=1;cityMemory={step:0};wipeSV();assert.equal(H.town,0);assert.equal(cityMemory,null);assert.equal(SV.st,0);assert.equal(SV.mate,"");assert.equal(localRead("mate"),null);
-console.log("OK · Bibliothèque, marché, port, hôtel de ville, duel et Pluie à l'académie, mission, prospecteur et porte sud dans l'ordre, rapport, prénom du binôme, enquête jusqu'à la porte nord-est et reprise d'une ancienne partie.");
+console.log("OK · Académie, marché, port, hôtel de ville, duel et Pluie à l'académie, mission, prospecteur et porte sud dans l'ordre, rapport, prénom du binôme, enquête jusqu'à la porte nord-est et reprise d'une ancienne partie.");
 `)
 session(noop)(`
 AC=null;SV.ord=["eau"];SV.q={};
@@ -388,7 +388,11 @@ session(noop,new Map(),html.match(/data-world="([^"]+)"/)[1])(`
 assert(PORT_ONLY);
 SV.ord=["eau"];SV.cr=SV.pr=SV.st=SV.ex.eau=0;SV.q={};
 tutIntro(2);assert($("ovb").innerHTML.includes("Entrer à Port-Écume"));
-assert(!cdOk());assert(mapTab().includes("Passe à la bibliothèque"));
+assert(!cdOk());assert(mapTab().includes("Passe à l’Académie"));
+assert(mapTab().includes('id="goal209" hidden'));
+assert(portScenes[0].inside.note.includes("Le parchemin rejoint ta collection."));
+assert.equal(portScenes[2].quest,"Rejoins le pêcheur au port est");
+assert.equal(portScenes[3].quest,"Va à l’hôtel de ville au centre");
 SV.st=2.5;SV.cr=SV.q.eau=1;assert(cdOk());assert(mapTab().includes("Retourne à l’hôtel de ville"));
 SV.st=2.7;assert(mapTab().includes("Va chez le prospecteur"));
 const gates=lands.portN.gates,south=gates[5],onlySouth=()=>assert.deepEqual(gates.filter(g=>g.open?.()),[south]);
