@@ -667,7 +667,7 @@ body:has(#pv[style*="block"],#ov[style*="flex"],#home[style*="flex"]) .tip203{di
 #ph.f212:before{background-image:url(art/portrait-212.webp)}
 .pair212{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px auto;max-width:360px}
 #ov .pair212 button{background:radial-gradient(ellipse at bottom,#496565,#112238);border:2px solid #8a6436;padding:6px 0 0;overflow:hidden;margin:0;color:#ffedc8}
-#ov .pair212 button[aria-pressed=true]{border-color:#ffde65;box-shadow:0 0 0 3px #8b5210,0 0 14px #ffa72b}
+#ov .pair212 button:focus-visible{border-color:#ffde65;box-shadow:0 0 0 3px #8b5210,0 0 14px #ffa72b}
 .pair212 img{display:block;width:100%;height:min(22dvh,37vw,154px);object-fit:cover;object-position:left top;pointer-events:none}
 .dvoff #launch204 *,.dvoff #launch204 *:after{animation:none!important}
 #hand .c.lessonWait{opacity:.52}#side button:disabled,#side button.wait3{opacity:.38}
@@ -840,6 +840,7 @@ html:not(.mapoff) .atlas209:not(.air) .scene209:after{content:"";position:absolu
 #adv:is(.portN,.sudN) #scroll209 .hero209{width:calc(var(--w)*.0095)}
 #adv:is(.portN,.sudN) #scroll209 .coastBoy{width:calc(var(--w)*.0225);filter:drop-shadow(0 0 1px #fff6dccc) drop-shadow(0 1px 1px #461b1566)}
 #adv:is(.portN,.sudN) #scroll209 .coastDust{width:2.3%}
+.academyGuide{position:absolute;z-index:4;pointer-events:none;width:19px;height:19px;margin-top:calc(-1 * var(--w) * .023 - 15px);filter:drop-shadow(0 1px 2px #122e49)}
 .cityFront,.cityGates{position:absolute;pointer-events:none}
 .cityGates{inset:0}
 .cityFront{z-index:2}
@@ -1459,10 +1460,6 @@ html:not(.dvoff) .lstack.paid203 .c.en.dbl .esy path[data-energy]{stroke:#7d8b92
 #shz>*{flex:none}
 #shz .lesson283{font:clamp(15px,2.1vh,19px)/1.35 Georgia,serif;color:#fff4d5;max-width:32em;text-align:center;margin:4px auto;text-wrap:pretty}
 @media(max-height:500px){#shz .shc{max-width:calc(190dvh - 350px);margin:4px auto}#shz .lesson283{max-width:95%}}
-.paper219 .amount252.usual283{position:relative}
-.usual283:after{content:"";position:absolute;width:115%;height:.18em;background:#f68161;transform:rotate(-42deg)}
-.paper219 .cost .amount252.free283{background:#ffda65;border-color:#fff1b1;color:#412308}
-.paper219 .cost:has(.free283){font-size:7.6cqw!important}
 /* Cartes encadrées : le nom occupe toute la largeur, sur une seule ligne, avec le coût à sa gauche. */
 :is(#pb,#eb,#hand,.gc) .c.paper219:not(.en) .hd,.c.paper219:not(.en) .hd{display:block;position:static;min-height:0;padding:0 1cqw}
 :is(#pb,#eb,#hand,.gc) .c.paper219:not(.en) .hd .n,.c.paper219:not(.en) .hd .n{display:block;height:13cqw;overflow:hidden;white-space:nowrap;line-height:13cqw!important;text-align:center}
@@ -1916,6 +1913,16 @@ function restoreFight(){
  if(!g.map&&!g.tut)return;
  if(g.map&&((PORT_ONLY&&!(southUnlocked()&&!SV.ex.eau&&g.map.e==="eau"&&g.map.i===0&&!g.map.region))||!Number.isInteger(g.map.i)||g.map.i<0||!SV.ord.includes(g.map.e)||g.map.i>SV.ex[g.map.e]&&!g.map.region))return;
  if(g.map?.region&&(!fusionActive()||g.map.region!==fusionPair()||g.map.i!==fusionState().step))return;
+ // Une ancienne main de départ proposait le Prospecteur gratuitement.
+ if(g.intro===1&&g.mt<=1){
+  const p=g.p[0],pro=p.hand.find(c=>c.cid==="n:pro"&&c.cc?.any===0);
+  if(pro){
+   delete pro.cc;
+   const i=p.hand.findIndex(c=>c.cid==="n:sag"),j=p.deck.findLastIndex(c=>c.land);
+   if(i>=0&&j>=0&&!p.lands.length)[p.hand[i],p.deck[j]]=[p.deck[j],p.hand[i]];
+   g.allow=g.tcur=null
+  }
+ }
  // Les sauvegardes du premier duel de Rocaille conservent le tour et les cartes en cours.
  if(g.intro===3&&g.map?.e==="terre"&&g.map.i===2){g.rocaille=true;g.intro=0;g.allow=null;g.tcur=null}
  // Rétablir les capacités des anciennes invocations et le bouclier après désérialisation.
@@ -2180,7 +2187,7 @@ const LSP={feu:["bdf","fou","nue"],eau:["mar","sou","plu"],terre:["ebo","car","m
  },
  mpInf=(e,i,bs,t0)=>{if(t0&&e==SV.ord[0])return quarryText(e);const n=prizeC(e,i),nm=n?tr(cardById(n).name):"";let s=(t0?tr("Affronte l’élément que le tien domine et découvre l’avantage élémentaire.")+"<br>":"")+tr(bs?"PV du boss : {0}":"PV de l’adversaire : {0}",enemyHP207(e,i));if(n&&!(second207(e)&&n.startsWith("n:")&&i<9))s+=" · "+tr("Carte à apprendre : {0}",nm)+(n=="n:tmp"?" · "+tr("ouvre « Mon deck »"):"");if(!compF(e))s+="<br>"+tr("Ton deck : {0} cartes",dkN(heroDeckAt(e,i)));return s};
 const fpOk=()=>SV.ord.some(e=>(SV.ex[e]||0)>=9),deckOk=els=>els.every(e=>(SV.ex[e]||0)>=9)&&(els.length<2||SV.ord.length!==2||hasFusionDeck());
-const quarryText=e=>tr(e==="eau"?"Un Petit élémentaire bloque l’entrée de la carrière. Chasse-le pour que le chantier reprenne.":"Un Petit élémentaire bloque l’entrée de la carrière. Chasse-le pour permettre au prospecteur de continuer son chemin.");
+const quarryText=e=>e==="eau"&&SV.mate?esc(SV.mate)+" <br>« Un Petit élémentaire bloque l’entrée ! Je surveille le chemin. Tu t’occupes de lui ? »":tr(e==="eau"?"Un Petit élémentaire bloque l’entrée de la carrière. Chasse-le pour que le chantier reprenne.":"Un Petit élémentaire bloque l’entrée de la carrière. Chasse-le pour permettre au prospecteur de continuer son chemin.");
 const M3=id=>/^c:\w+:1$/.test(id)?"n:esp":/^c:\w+:0$/.test(id)?"n:pes":/^c:\w+:2$/.test(id)||/^dr:/.test(id)?"n:drg":id,M3s=id=>/^c:\w+:2$/.test(id)?"fm:drg:"+id.split(":")[1]:/^dr:/.test(id)?"fm:drg:"+id.slice(3):M3(id),M3c=c=>{const n={};let t0=0;for(const id in c){t0+=c[id];const k=M3(id),cd=cardById(k);if(!cd)continue;n[k]=Math.min((n[k]||0)+c[id],k[0]=="l"?99:rarOf(cd)>=4?1:2)}const ls=Object.keys(n).filter(k=>k[0]=="l");let t=Object.values(n).reduce((a,b)=>a+b,0),q=0;while(ls.length&&t<Math.min(40,t0)){n[ls[q++%ls.length]]++;t++}return n};
 const saveSn=()=>{try{gameStore.setItem("elsn",JSON.stringify([...SV.sn]))}catch(e){}};
 const saveSV=(send=true)=>{try{gameStore.setItem("elord",JSON.stringify(SV.ord));gameStore.setItem("eladk",JSON.stringify(SV.adk||{}));gameStore.setItem("elfu",SV.fu?"1":"0");gameStore.setItem("elq",JSON.stringify(SV.q))}catch(e){}saveSn();if(send)push()};
@@ -2313,22 +2320,21 @@ elN0=e=>tr(EL[e][0]).toLowerCase(),
 iOK=k=>!G||!G.intro||!!k&&G.allow===k,
 TUS5=[["goal",(g,me,en)=>g.mt==1,"eh","e",()=>SV.st>2?"🎯 Un vrai duel":"🎯 Ton premier duel","Pour gagner, ramène les points de vie du héros ennemi à zéro. Il ne lui reste qu’un point de vie ! Tu peux gagner même si des créatures ennemies sont encore en jeu."],
 ["ownGoal",g=>g.mt==1,"ph","e","Ton héros","Tes points de vie sont ici. Si tu les perds tous, le duel est perdu. Tes créatures peuvent te protéger en bloquant les attaques."],
-["seen0",(g,me,en)=>!g.turn&&g.mt==1&&en.board.length,"eb","e","👀 L’ennemi a joué en premier",(g,me,en)=>tr("Il a posé une énergie {0}, puis il a invoqué : {1}.",EL[en.els[0]][1]+" "+elN0(en.els[0]),"<b>"+tr(en.board[0].name)+"</b>")],
 ["board",(g,me,en)=>!g.turn&&g.mt==1,"board","e","🟫 Le plateau","En haut, le camp de l’adversaire ; en bas, le tien. Chaque camp a une ligne d’énergies (au bord) et une ligne de créatures (vers le centre)."],
 ["info",(g,me,en)=>!g.turn&&g.mt==1,"ph","e","📊 Ta barre d’informations","La barre indique tes points de vie. S’ils tombent à 0, tu perds. À côté du symbole de ton élément : l’énergie que tu peux encore dépenser, puis ton total. L’adversaire a la même barre en haut."],
-["hand",(g,me,en)=>!g.turn&&g.mt==1,"hand","e","🃏 Ta main","Voici tes cartes de départ : le Prospecteur, le Parchemin et le Cristal. Touche longuement une carte pour la voir en grand."],
+["hand",(g,me,en)=>!g.turn&&g.mt==1,"hand","e","🃏 Ta main","Tu commences avec une énergie, le Prospecteur et le Cristal d’appel. Touche longuement une carte pour la voir en grand."],
 ["deck",(g,me,en)=>{if(!g.turn&&g.mt==1&&g.nodk){g.nodk=0;setTimeout(r,0)}return!g.turn&&g.mt==1&&hasC(me,"n:pro")},"dkb","e","📚 Voici ton deck","Ton deck est ta réserve de cartes. Piocher, c’est prendre la carte du dessus pour l’ajouter à ta main. Au début de chacun de tes tours, tu pioches une carte. Le chiffre indique combien il en reste."],
-["pro",(g,me,en)=>!g.turn&&g.mt==1&&hasC(me,"n:pro",1),"hand","e","⛏️ Joue le Prospecteur","Tu n’as pas encore d’énergie. Joue le Prospecteur : il va chercher une Énergie dans ton deck. Fais-le glisser sur le plateau.","a",hC("n:pro"),"n:pro"],
 lesson("lookLand",c=>c.land),
-["land",(g,me,en)=>!g.turn&&g.mt==1&&!me.landDone&&me.hand.some(c=>c.land),"hand","e","⚡ Pose ton énergie","Le Prospecteur t’a trouvé une Énergie. Fais-la glisser vers le haut. Tu peux en poser une seule par tour, et chacune te donne 1 énergie à chaque tour.","a",hL,"land"],
-lesson("lookSpell",c=>c.cid==="n:cri"),
-["cri",(g,me,en)=>!g.turn&&g.mt==1&&hasC(me,"n:cri",1),"hand","e","🔮 Le Cristal d’appel","Utilise ton énergie pour obtenir une créature qui protégera ton héros. Fais-le glisser sur le plateau.","a",hC("n:cri"),"n:cri"],
-lesson("lookCreature",c=>c.cid==="n:pel"),
-["got",(g,me,en)=>!g.turn&&g.mt==1&&hasC(me,"n:pel"),"hand","e","✨ Un Petit élémentaire !","Le Cristal t’a donné un Petit élémentaire. Ton énergie est grisée car tu viens de la dépenser. Elle retrouvera sa couleur au début de ton prochain tour.",null,hC("n:pel")],
+["land",(g,me,en)=>!g.turn&&g.mt==1&&!me.landDone&&me.hand.some(c=>c.land),"hand","e","⚡ Pose ton énergie","Fais glisser ton énergie vers le haut. Elle te donne 1 mana par tour. Tu peux poser une seule énergie par tour.","a",hL,"land"],
+["pro",(g,me,en)=>!g.turn&&g.mt==1&&hasC(me,"n:pro",1),"hand","e","⛏️ Joue le Prospecteur","Fais glisser le Prospecteur sur le plateau. Pour 1 mana, il va chercher une énergie dans ton deck.","a",hC("n:pro"),"n:pro"],
 ["end",(g,me,en)=>!g.turn&&g.mt==1,"#side [data-a=end]","e","⏭️ Fin du tour","Tu as tout fait pour ce tour. Touche « Fin de tour » : l’ennemi va jouer.","a",null,"end"],
-["hit2",(g,me,en)=>!g.turn&&g.mt==2&&me.hp<20,"ph","e","💥 Ton héros a perdu des points de vie","Tu n’avais pas de créature pour bloquer l’attaque. Ton héros a donc subi les dégâts."],
+["seen0",(g,me,en)=>!g.turn&&g.mt==2&&en.board.length,"eb","e","👀 Le premier tour de l’ennemi",(g,me,en)=>tr("Il a posé une énergie {0}, puis il a invoqué : {1}.",EL[en.els[0]][1]+" "+elN0(en.els[0]),"<b>"+tr(en.board[0].name)+"</b>")],
 ["drew",(g,me,en)=>!g.turn&&g.mt==2,"hand","e","🃏 Ta première pioche","Au début de ton tour, tu as pioché une carte."],
 ["land2",(g,me,en)=>!g.turn&&g.mt==2&&!me.landDone&&me.hand.some(c=>c.land),"hand","e","⚡ Une deuxième énergie","Pose ton Énergie : tu en auras 2 à dépenser ce tour.","a",hL,"land"],
+lesson("lookSpell",c=>c.cid==="n:cri",2),
+["cri",(g,me,en)=>!g.turn&&g.mt==2&&hasC(me,"n:cri",1),"hand","e","🔮 Le Cristal d’appel","Utilise ton énergie pour obtenir une créature qui protégera ton héros. Fais-le glisser sur le plateau.","a",hC("n:cri"),"n:cri"],
+lesson("lookCreature",c=>c.cid==="n:pel",2),
+["got",(g,me,en)=>!g.turn&&g.mt==2&&hasC(me,"n:pel"),"hand","e","✨ Un Petit élémentaire !","Le Cristal t’a donné un Petit élémentaire. Il te reste 1 mana pour l’invoquer.",null,hC("n:pel")],
 ["play",(g,me,en)=>!g.turn&&g.mt==2&&hasC(me,"n:pel",1),"hand","e","🐾 Invoque ta créature","Comme ton adversaire, tu peux invoquer un Petit élémentaire avec une énergie. C’est le coût d’invocation indiqué par ① en haut à gauche. Fais glisser le Petit élémentaire sur le plateau pour lui donner la forme de ton élément.","a",hC("n:pel"),"n:pel"],
 ["stats",(g,me,en)=>!g.turn&&g.mt==2&&me.board.length,"pb","e","🐾 Ta créature","Le premier chiffre est son attaque, le second ses points de vie. 💤 Ta créature attend ton prochain tour pour attaquer. Elle peut déjà bloquer une attaque."],
 ["end2",(g,me,en)=>!g.turn&&g.mt==2,"#side [data-a=end]","e","⏭️ Fin du tour","Tu as tout fait pour ce tour. Touche « Fin de tour ».","a",null,"end"],
@@ -2705,8 +2711,8 @@ function energyMeter(p){
  }).join(" ")
 }
 function recent(map,item){return map.has(item)&&Date.now()-map.get(item)<900}
-function lesson(key,match){
- return [key,(g,p)=>!g.turn&&g.mt===1&&p.hand.some(match)&&!localRead("lessons")?.[key],"hand","e","",""]
+function lesson(key,match,turn=1){
+ return [key,(g,p)=>!g.turn&&g.mt===turn&&p.hand.some(match)&&!localRead("lessons")?.[key],"hand","e","",""]
 }
 function readLesson(key,p,bx){
  const land=key==="lookLand",spell=key==="lookSpell";
@@ -2803,7 +2809,7 @@ function lessonCard(ix){
  const p=G.p[0];
  if(G.turn||G.over||G.busy||!G.allow||ix<0||!p.hand[ix])return false;
  if(G.intro===2&&G.allow==="n:cri"&&!seenN(G))return false;
- if(G.intro===1&&G.mt===1&&G.allow==="n:cri"&&!G.p[1].board.some(c=>c.src?.some(x=>x.cid==="n:pel")))return false;
+ if(G.intro===1&&G.mt===2&&G.allow==="n:cri"&&!G.p[1].board.some(c=>c.src?.some(x=>x.cid==="n:pel")))return false;
  const other=G.union?.t===2&&G.union.b;
  return ix===p.hand.findIndex(c=>c.land?G.allow==="land"&&(!other||c.el===other):c.cid===G.allow)
 }
@@ -2907,11 +2913,10 @@ function tuPlace(bx,els){const R=els.filter(Boolean).map(e=>e.getBoundingClientR
 const ELA={feu:"le Feu",eau:"l’Eau",terre:"la Terre",air:"l’Air"};
 function walker212(){return SV.avatar==="f"?"art/fille-212.webp":"art/gars-212.webp"}
 function askAvatar212(){
- H.pick212=SV.avatar||null;
  $("ov").className="intro";
  $("ovb").innerHTML="<h2>À quoi ressembles-tu ?</h2><div class='pair212'>"+
- [["m","avatar210","Aventurier"],["f","portrait-212","Aventurière"]].map(([id,file,name])=>"<button data-a='portrait212' data-v='"+id+"' aria-pressed='"+(H.pick212===id)+"'><img src='art/"+file+".webp' alt='"+name+"'></button>").join("")+
- "</div><p class='bt'><button id='confirm212' data-a='confirm212'"+(H.pick212?"":" disabled")+">Valider mon choix</button></p>";
+ [["m","avatar210","Aventurier"],["f","portrait-212","Aventurière"]].map(([id,file,name])=>"<button data-a='portrait212' data-v='"+id+"'><img src='art/"+file+".webp' alt='"+name+"'></button>").join("")+
+ "</div>";
  $("ov").style.display="flex"
 }
 function introName(){
@@ -3320,8 +3325,8 @@ function questPin(e,style){
 }
 // Les missions du Conseil, au-dessus des quêtes. Leurs étapes sont celles de portScenes qui portent leur nom (mission), la première ouvre la mission.
 const missions=[
- {key:"enquete",title:"Enquête à la carrière",note:"Enquêter sur ce qui se passe à la carrière et faire un rapport."},
- {key:"reconnaissance",title:"Mission de reconnaissance",note:"Retourner à la carrière en binôme et découvrir pourquoi personne n’a repris le travail."}
+ {key:"enquete",title:"Mission de reconnaissance",note:"Partir en binôme à la carrière et faire un rapport au Conseil."},
+ {key:"reconnaissance",title:"Le silence de la carrière",note:"Retourner à la carrière en binôme et découvrir pourquoi personne n’a repris le travail."}
 ];
 // L'étape où en est le voyageur. Le deuxième duel termine la dernière mission. Une partie plus ancienne que ces missions n'en montre aucune.
 function missionStep(){
@@ -3432,23 +3437,23 @@ const portScenes=[
   words:["« Tiens, {un apprenti|une apprentie} ! Pas de leçon, aujourd’hui ? »","« Moi, j’attends mes hameçons. Ils viennent de la forge de Braiseval, et rien n’arrive. »"]},
  {id:"appel",at:[29.3,54.8],view:[27,46],quest:"Va à l’hôtel de ville au centre",who:"Le Conseil",button:"Compris",
   words:["« Nos Éclaireurs sont tous dehors, et nous avons une mission à confier. »","« Il faut cependant maîtriser le sort de Pluie. Par les temps qui courent, c’est trop risqué de confier une telle mission à un novice. »","« Passe à l’Académie, puis reviens nous voir. »"]},
- // lesson : le duel d'entraînement contre le professeur, puis ce qu'il dit après la victoire.
- {id:"academie",at:[66.8,25.4],view:[70,20],quest:"Va à l’Académie",who:"Le professeur",button:"En garde !",
-  words:["« Le Conseil t’envoie ? Alors en garde. La Pluie ne s’apprend pas dans un livre. »"],
-  after:{who:"Le professeur",button:"Apprendre la Pluie",note:"Pluie rejoint ton deck.",view:[70,20],words:["« Tu as tenu sous ma Pluie. Maintenant, elle est à toi. »"]}},
+ // Leçon de Pluie, puis remise du sort.
+ {id:"academie",at:[66.8,25.4],view:[70,20],quest:"Va à l’Académie",who:"Le professeur",button:"Commencer la leçon",
+  words:["« Le Conseil t’envoie ? Prends ces deux énergies d’Eau. Voyons si tu arrives à faire tomber la pluie. »"],
+  after:{who:"Le professeur",button:"Apprendre la Pluie",note:"Pluie rejoint ton deck.",view:[70,20],words:["« Tu entends les gouttes sur le toit ? C’est toi qui les as fait tomber. En combat, ta Pluie inflige 1 dégât à chaque créature adverse et rend 1 PV à chacune des tiennes. »"]}},
  {id:"mission",at:[29.3,54.8],view:[27,46],quest:"Retourne à l’hôtel de ville",who:"Le Conseil",button:"Continuer",
-  words:["« Tu as maîtrisé le sort de Pluie aussi vite ? Tu as peut-être l’étoffe {d’un éclaireur|d’une éclaireuse}… »","« La mission : enquête sur ce qui se passe à la carrière, et fais-nous ton rapport. »"],
-  inside:{view:[27,46],who:"Le Conseil",button:"J’y vais",words:["« Si nous envoyons les Sentinelles, toute la ville saura qu’il y a un problème. Toi, personne ne te remarquera. »","« Commence par le prospecteur. Il habite près de la porte sud. »"]}},
+  words:["« Tu as maîtrisé le sort de Pluie aussi vite ? Tu as peut-être l’étoffe {d’un éclaireur|d’une éclaireuse}… »","« Ta première mission de reconnaissance se fera en binôme. Allez voir ce qui se passe à la carrière et revenez nous faire votre rapport. »"],
+  inside:{view:[27,46],who:"Le Conseil",button:"J’y vais",words:["« Si nous envoyons les Sentinelles, toute la ville saura qu’il y a un problème. Deux apprentis passeront plus facilement inaperçus. »","« Passe d’abord chez le prospecteur, puis retrouve ton binôme à la porte sud. »"]}},
  {id:"prospecteur",mission:"enquete",at:[50.8,81.5],view:[57,80],quest:"Va chez le prospecteur",who:"Chez le prospecteur",button:"Prendre le cristal",
   words:[],
-  talk:"« Le Conseil t’envoie ? Entre, entre. Un élémentaire s’est installé à l’entrée de la carrière. Depuis, plus personne n’ose y travailler. Prends ce petit cristal. Il réagit à l’énergie, mais je n’ai jamais su m’en servir. L’énergie, moi, je sais où en trouver. On y va ensemble ? »"},
+  talk:"« Le Conseil t’envoie ? Entre, entre. Un élémentaire s’est installé à l’entrée de la carrière. Depuis, plus personne n’ose y travailler. Prends ce petit cristal. Il réagit à l’énergie, mais je n’ai jamais su m’en servir. Pour trouver de l’énergie, tu peux compter sur moi. File, ton binôme t’attend à la porte sud ! »"},
+ {id:"binome",mission:"enquete",at:[50,85.5],view:[57,83],quest:"Retrouve ton binôme à la porte sud",who:"Une rencontre",button:"Partir ensemble",mate:true,
+  words:["« Tu viens de chez le prospecteur ? Alors c’est avec toi que je pars en reconnaissance ! »","« La carrière, c’est par là. On fait la course jusqu’au pont ? Au fait, moi c’est… »"]},
  {id:"sortie",mission:"enquete",at:[50,85.5],quest:"Sors par la porte sud"},
- {id:"carriere",mission:"enquete",at:[68.6,28.4],view:[74,24],land:"sudN",quest:"Va à la carrière"},
+ {id:"carriere",mission:"enquete",at:[68.6,28.4],view:[74,24],land:"sudN",quest:"Rejoins la carrière avec ton binôme"},
  {id:"rapport",mission:"enquete",at:[29.3,54.8],view:[27,46],quest:"Fais ton rapport à l’hôtel de ville",who:"Le Conseil",button:"Continuer",
-  words:["« Un élémentaire bloquait l’entrée, et tu l’as vaincu {seul|seule} ? Mission réussie. »","« Pourtant, on vient de nous l’apprendre : personne n’a repris le travail. »"],
-  inside:{view:[27,46],who:"Le Conseil",button:"J’y vais",words:["« Nous te confions une mission de reconnaissance, même si tu n’es pas encore {un éclaireur|une éclaireuse}. Retourne enquêter à la carrière. »","« Attends à la porte sud, nous t’envoyons ton binôme. »"]}},
- {id:"binome",mission:"reconnaissance",at:[50,85.5],view:[57,83],quest:"Attends ton binôme à la porte sud",who:"Une rencontre",button:"On y va !",mate:true,
-  words:["« {Apprentie|Apprenti} aussi. J’ai fini mes leçons avant toi, alors essaie de suivre. »","« J’ai entendu parler de ton exploit… Un élémentaire, tout seul ? La prochaine fois, tu m’en laisses un. »","« On commence par la carrière ? Moi, c’est… »"]},
+  words:["« Un élémentaire bloquait l’entrée de la carrière ? Vous avez bien fait de dégager le passage. »","« Pourtant, on vient de nous l’apprendre : personne n’a repris le travail. »"],
+  inside:{view:[27,46],who:"Le Conseil",button:"J’y vais",words:["« Retournez ensemble à la carrière. Cette fois, interrogez les Sentinelles. »"]}},
  // L'enquête, à deux. friend : le binôme est là, et c'est lui qui parle quand la scène n'a pas de nom.
  {id:"retour",mission:"reconnaissance",at:[50,85.5],quest:"Retourne à la carrière"},
  {id:"sentinelles",mission:"reconnaissance",at:[68.6,28.4],view:[74,24],land:"sudN",quest:"Va jusqu’à la carrière",who:"Deux Sentinelles",button:"Continuer",
@@ -3457,15 +3462,15 @@ const portScenes=[
  {id:"nordest",mission:"reconnaissance",at:[88.7,12.4],view:[80,8],quest:"Va à la porte nord-est",friend:true,button:"S’approcher",
   words:["« Attends. Le sol est mouillé, et il n’a pas plu depuis des jours. »","Une lueur bleue bouge derrière la porte."]}
 ];
-// SV.st : 1 le livre, 2 l'appel du Conseil, 2.5 la Pluie, 2.7 la mission, 3 la porte sud, 4 le rapport, 6 le binôme, 7 la rumeur de la porte nord-est. Le 5 vient d'anciennes parties.
+// SV.st : 1 le livre, 2 l'appel du Conseil, 2.5 la Pluie, 2.7 la mission, 3 la porte sud, 4 le rapport, 6 le retour en binôme, 7 la rumeur de la porte nord-est. Le 5 vient d'anciennes parties.
 // L'étape suit ce que le joueur possède déjà : une partie commencée avant ces scènes reprend au bon endroit.
 function portId(){
  const st=SV.st;
  if(!SV.ex.eau&&SV.pr&&st<2.7)return H.town?"sortie":"carriere";
  if(!SV.cr)return st?"marche":"livre";
  if(!SV.q.eau)return "pecheur";
- if(SV.ex.eau)return st<4?"rapport":st<6?"binome":st<7?H.out?"sentinelles":"retour":"nordest";
- return st<2?"appel":st<2.5?"academie":st<2.7?"mission":!SV.pr?"prospecteur":st<3||H.town?"sortie":"carriere"
+ if(SV.ex.eau)return st<4?"rapport":st<7?H.out?"sentinelles":"retour":"nordest";
+ return st<2?"appel":st<2.5?"academie":st<2.7?"mission":!SV.pr?"prospecteur":st<3&&!SV.mate?"binome":st<3||H.town?"sortie":"carriere"
 }
 function portStep(){const id=portId();return portScenes.findIndex(s=>s.id===id)}
 // La carte en plein écran à montrer : la ville, puis le carrefour sud jusqu'à la fin du premier duel.
@@ -3481,6 +3486,7 @@ function southUnlocked(){
 }
 function portCross(out){
  if(PORT_ONLY&&!southUnlocked())return;
+ if(out&&needsMate())return portScene();
  H.bub=0;
  cityMemory=null;H.town=out||SV.ex.eau?0:1;H.out=out;
  // Pendant l'enquête, on revient en ville par la porte sud.
@@ -3489,9 +3495,13 @@ function portCross(out){
  H.me="eau";H.mi=null;showHome("map")
 }
 // inside : la deuxième page de la scène, « inside » ou « after ».
+function needsMate(step=portId()){
+ // Les parties qui ont déjà passé la carrière sans binôme le rencontrent au retour.
+ return step==="binome"||(step==="retour"&&!SV.mate)
+}
 function portScene(inside){
  if(PORT_ONLY&&portFree())return;
- const scene=portScenes[portStep()],s=inside?scene[inside]:scene;
+ const scene=portScenes[portStep()],s=needsMate(scene.id)?portScenes.find(k=>k.id==="binome"):inside?scene[inside]:scene;
  $("ov").className="intro quest277";
  const view=!s.view?"<div class='town209 book342'></div>":portView(s.view,s.talk,s.land),friend="<img alt='' src='art/"+(SV.avatar==="f"?"gars":"fille")+"-212.webp'>";
  $("ovb").innerHTML=(s.mate||s.friend?view.replace(/(portN|sudN)'/,"$1 mate340'").replace("></div>",">"+friend+"</div>"):view)+"<h2>"+(s.who||esc(SV.mate||tr("Ton binôme")))+"</h2><div class='lines277'>"+questLines(s.words)+"</div>"+
@@ -3503,7 +3513,7 @@ function portScene(inside){
 function portNext(){
  if(PORT_ONLY&&portFree())return;
  const step=portId(),map=()=>{H.me="eau";H.mi=null;showHome("map")};
- if(step==="sortie"||step==="retour")return portCross(1);
+ if(step==="sortie"||step==="retour"&&!needsMate(step))return portCross(1);
  // Le deuxième duel s'ouvre devant la porte nord-est.
  if(step==="nordest"){$("ov").style.display="none";$("ov").className="";H.me="eau";H.mi=1;H.bub=1;return homeR()}
  // Le prospecteur confie le cristal, puis se joint au voyageur.
@@ -3519,19 +3529,19 @@ function portNext(){
  if(step==="appel")SV.st=2;
  if(step==="academie")SV.st=2.5;
  if(step==="mission")SV.st=2.7;
- if(step==="rapport")SV.st=4;
+ if(step==="rapport")SV.st=SV.mate?6:4;
  if(step==="sentinelles"){SV.st=7;portCross(0)}
- if(step==="binome"){
+ if(needsMate(step)){
   const field=$("mateName"),name=(field?.value||"").trim().slice(0,16);
   if(!name){field?.focus();return}
-  SV.mate=name;localWrite("mate",name);SV.st=6
+  SV.mate=name;localWrite("mate",name);if(step==="retour")SV.st=6
  }
  try{gameStore.setItem("elst",SV.st);gameStore.setItem("elcr",SV.cr?"1":"0")}catch(e){}
  saveSV();$("ov").style.display="none";$("ov").className="";
  if(step==="livre")rwShow(cardById("n:sag"),map,"Trouvé dans un vieux livre");
  else if(step==="academie"){discover("s:eau:plu");saveSn();rwShow(cardById("s:eau:plu"),map,"Apprise à l’Académie")}
  // La rencontre a lieu à la porte sud : le binôme et le voyageur sortent ensemble.
- else if(step==="binome")portCross(1);
+ else if(step==="binome"||step==="retour")portCross(1);
  else map()
 }
 // Après la victoire à la carrière, une fois la carte gagnée rangée.
@@ -3544,47 +3554,27 @@ function quarryEnd(){
  $("ovb").scrollTop=0;$("ov").style.display="flex";
  speak242($("meet242"),"« Eh bien ! La voie est libre. Je vais prévenir les autres. »")
 }
-// Le duel d'entraînement à l'académie : le tout premier combat, avec des cartes prêtées. Le professeur n'attaque pas.
-// Il lance sa Pluie au deuxième tour. Le joueur pioche la même carte juste après et s'en sert pour écarter le dernier bloqueur.
+// Exercice sans adversaire actif. Une énergie par tour, aucune pioche.
 function startProf(){
- const l="l:eau",mk=ids=>ids.map(id=>cardById(id));
  init(["eau"],null,["eau"],null,true);
  const [me,en]=G.p;
- me.hand=mk([l,l,"n:pes","n:pel"]);me.deck=mk(["n:pel",l,"s:eau:plu",l,l,"n:pel",l,l]).reverse();me.disc=[];me.hsz=4;
- en.hand=mk([l,"n:pes","s:eau:plu"]);en.deck=mk(Array(10).fill(l));en.disc=[];en.hsz=3;en.hp=en.lifeStart=3;
- Object.assign(G,{mini:1,prof:1,intro:320,eOnce:["s:eau:plu"],nofat:1,mt:0,tut:1,tt:{},tcur:null});
+ me.hand=["l:eau","l:eau","s:eau:plu"].map(cardById);
+ me.deck=[];me.hsz=3;
+ en.hand=[];en.deck=[];en.hsz=0;
+ Object.assign(G,{mini:1,prof:1,intro:320,nofat:1,mt:0,tut:1,tt:{},tcur:null});
  keepHand()
 }
 function profSteps(g,p){
- // Pendant l’effet de la Pluie, son étape reste affichée : le sort vérifie encore qu’il est autorisé.
- if(g.turn||g.mull||!g.mt||g.busy&&g.tcur!=="plu3")return [];
- const n=g.mt,S="s:eau:plu",tell=(key,at,title,text)=>[key,()=>true,at,"e",title,text];
- const play=(key,title,text,id,has=hasC(p,id,1))=>[key+n,()=>has,"hand","e",title,text,"a",id==="land"?hL:hC(id),id];
- const land=text=>play("land","⚡ Pose ton énergie",text,"land",!p.landDone&&p.hand.some(c=>c.land));
- const hit=text=>["hit"+n,()=>!g.atkd&&rdy(p)>0,"pb","e","⚔️ À l’attaque",text,"a",null,"atk"];
- // ready : ce que le tour doit avoir montré. La fin de tour attend que la carte jouée ait fini son effet.
- const end=(text,ready=true)=>["end"+n,()=>ready,"#side [data-a=end]","e","⏭️ Fin du tour",text,"a",null,"end"];
- if(n===1)return [
-  tell("goal","eh","🎯 Ton premier duel","Le professeur a 3 points de vie. Ramène-les à zéro pour gagner. Il te prête ces cartes pour la leçon."),
-  tell("own","ph","Ton héros","Tes points de vie sont ici. Si tu les perds tous, le duel est perdu."),
-  land("Une énergie sert à payer tes cartes. Tu peux en poser une par tour. Fais-la glisser vers le haut."),
-  play("pes","🌱 Invoque une créature","Le Petit esprit coûte 1 énergie. Fais-le glisser sur le plateau : il te fait piocher une carte.","n:pes"),
-  end("Une créature attend un tour avant d’attaquer. Touche « Fin de tour » : le professeur va jouer.",p.board.length>0)];
- if(n===2)return [
-  land("Tes énergies se rechargent à chaque tour. Avec celle-ci, tu en auras 2."),
-  play("pel","✨ Le Petit élémentaire","Il est plus solide : 1 en attaque, 3 points de vie. Invoque-le.","n:pel",p.board.length<2&&hasC(p,"n:pel",1)),
-  play("pelb","✨ Et un deuxième","Il te reste une énergie. Invoque ton autre Petit élémentaire.","n:pel"),
-  hit("Ton Petit esprit est prêt. Touche-le, puis touche « Attaquer »."),
-  end("Le Petit esprit du professeur a bloqué : les deux créatures se sont blessées. Touche « Fin de tour ».",g.atkd)];
- if(n===3)return [
-  tell("rain","pb","🌧️ La Pluie du professeur","Elle inflige 1 dégât à toutes tes créatures, et ton Petit esprit n’a pas tenu. Elle soigne aussi les siennes. Regarde ta main : tu viens de piocher la même !"),
-  land("Il t’en faut 2 pour lancer la Pluie. Commence par poser celle-ci."),
-  hit("Tes deux Petits élémentaires sont prêts. Sélectionne-les, puis touche « Attaquer ». Le professeur n’a qu’un bloqueur."),
-  play("plu","🌧️ À toi la Pluie","Le Petit esprit du professeur est blessé. Lance ta Pluie : elle va l’éliminer et soigner tes créatures.",S,hasC(p,S)),
-  end("Le professeur n’a plus de créature pour se protéger. Touche « Fin de tour ».",p.disc.some(c=>c.cid===S))];
- return [
-  hit("Plus personne ne protège le professeur. Attaque avec toutes tes créatures !"),
-  land("Pose ton énergie."),end("Touche « Fin de tour ».")]
+ if(g.turn||g.mull||!g.mt)return [];
+ if(!p.landDone)return [["land"+g.mt,()=>true,"hand","e","⚡ Énergie d’Eau",
+  g.mt===1?"Pose ta première énergie d’Eau. Tu peux en poser une par tour.":"Pose ta deuxième énergie d’Eau pour pouvoir lancer Pluie.","a",hL,"land"]];
+ if(g.mt===1)return [["end1",()=>true,"#side [data-a=end]","e","⏭️ Fin du tour","Touche « Fin de tour ». Je te laisse la main.","a",null,"end"]];
+ const id="s:eau:plu";
+ return [["plu2",()=>hasC(p,id),"hand","e","🌧️ À toi de jouer","Utilise tes deux énergies pour lancer Pluie. Pour cet exercice, tu peux la lancer sur le plateau vide.","a",hC(id),id]]
+}
+function finishRainLesson(){
+ document.documentElement.classList.remove("duel256");
+ G.over=true;countPlay(true);forgetFight();tutDone();r();profEnd(true)
 }
 // Une ancienne partie ou une fermeture en plein duel recommence simplement la leçon.
 function profEnd(won){
@@ -3662,7 +3652,7 @@ const lands={
    {at:[456.3,57.5],out:[.6,-.8],arch:[453.7,463.8,54,55.3,46.7,40.3],open:()=>!PORT_ONLY&&portId()==="nordest",go:()=>portScene()},
    {at:[48.7,441.7],out:[-.5,.85],arch:[42.8,55.8,462,465.8,453.7,446.7]},
    {at:[462.5,443.3],out:[.5,.85],arch:[456.2,469,465.8,461.5,453,446.7]},
-   {at:[255.8,442.5],out:[0,1],arch:[248.3,262.8,478,478,463,454.2],open:()=>PORT_ONLY?southUnlocked():["sortie","binome","retour"].includes(portId()),go:()=>portId()==="binome"?portScene():portCross(1)}
+   {at:[255.8,442.5],out:[0,1],arch:[248.3,262.8,478,478,463,454.2],open:()=>PORT_ONLY?southUnlocked():["sortie","binome","retour"].includes(portId()),go:()=>portCross(1)}
   ],
   fronts:[
    {base:245,shape:[[228.5,250],[228.5,240],[233.5,232.5],[239.5,229],[242.5,222.5],[248.5,220.5],[248,214],[251.5,212],[255,210.5],[256.5,206.5],[258.5,210.5],[263.5,212.5],[264.5,215.5],[262.5,220],[268.5,222.5],[269.5,228],[276.5,231.5],[283.5,240],[283.5,250],[276.5,260],[256,263.5],[235,260]]},
@@ -4735,6 +4725,25 @@ function portLife(scene,blocked){
 }
 let cityMemory=null;
 // Une ville où l'on marche librement, avec la vue qui suit dans les deux sens. Même voyageur et mêmes gestes que sur les sentiers.
+function academyGuide(paper,net,goal,reach){
+ const arrow=document.createElement("div");
+ arrow.className="academyGuide";
+ arrow.innerHTML='<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1 18 18 10 14 2 18Z" fill="#63efef" stroke="#103f55" stroke-width="2" stroke-linejoin="round"/><path d="M10 4 10 13 5 15Z" fill="#fff9dc"/></svg>';
+ paper.append(arrow);
+ let last,target;
+ return (p,hero,near)=>{
+  arrow.hidden=near<=reach;
+  if(arrow.hidden)return;
+  // Suivre les rues sans recalculer le trajet à chaque image.
+  if(!last||Math.hypot(last.x-p.x,last.y-p.y)>=3){
+   const route=streetWay(net,p,goal);
+   target=route.find(n=>Math.hypot(n.x-p.x,n.y-p.y)>=9)||route.at(-1)||goal;
+   last={x:p.x,y:p.y}
+  }
+  arrow.style.left=hero.style.left;arrow.style.top=hero.style.top;
+  arrow.style.transform="translate(-50%,-50%) rotate("+Math.atan2(target.x-p.x,p.y-target.y)+"rad)"
+ }
+}
 function mountCity(panel,pin){
  if(panel.coastFocus)return panel.coastFocus();
  const root=panel.parentNode,paper=panel.querySelector(".paper209"),hero=panel.querySelector(".hero209"),land=lands[panel.dataset.land];
@@ -4748,6 +4757,7 @@ function mountCity(panel,pin){
  const clip=(v,a,b)=>Math.max(a,Math.min(b,v)),away=()=>Math.hypot(p.x-goal.x,p.y-goal.y);
  // L'étape s'ouvre une fois devant le lieu, pas depuis la rue d'à côté.
  const door=streetSnap(net,goal.x,goal.y),reach=Math.min(26,Math.hypot(door.x-goal.x,door.y-goal.y)+10);
+ const guide=!free&&land===lands.portN&&portId()==="livre"?academyGuide(paper,net,goal,reach):null;
  let armed=away()>reach;
  const blocked=()=>!panel.isConnected||!panel.clientHeight||document.hidden||!!document.querySelector("dialog[open]")||$("ov")?.style.display==="flex";
  const hint=document.createElement("div");hint.className="coastGuide";hint.textContent=tr("Maintiens et glisse pour marcher");
@@ -4844,6 +4854,7 @@ function mountCity(panel,pin){
    const hide=p.y>=base||p.x<l-14||p.x>r+14||p.y<t-4||p.y>b+28;
    if(el.hidden!==hide)el.hidden=hide
   }
+  if(guide)guide(p,hero,away());
   clear(p);
   return look(dt)
  }
@@ -5564,7 +5575,7 @@ function seenProspector215(e){return localRead("pro215")?.includes(e)}
 function awaitsEnergy221(me){
  const e=G.map?.e;
  return !G.practice203&&G.map?.i===0&&!SV.ex[e]&&[1,207].includes(G.intro)&&
-  !me.lands.length&&!me.hand.some(c=>c.land)&&!G.pro215&&!seenProspector215(e)
+  (G.intro===1?me.lands.length===1:!me.lands.length)&&!me.hand.some(c=>c.land)&&!G.pro215&&!seenProspector215(e)
 }
 function prospectorStory221(e){
  const clue={
@@ -5573,7 +5584,7 @@ function prospectorStory221(e){
   terre:"Pose la main sur ce rocher. Tu sens ce battement ? C’est l’énergie de la Terre qui remonte des profondeurs.",
   air:"Écoute le vent dans les failles. Même au fond de la carrière, il fait chanter la pierre. C’est l’énergie de l’Air."
  }[e];
- return G.intro===1?clue+" Pour cette première leçon, je t’offre mes services ! D’habitude, il te faudra une énergie pour faire appel à moi. Tiens, je vais t’en confier un peu pour dégager le chemin.":
+ return G.intro===1?clue+" Donne-moi 1 mana et je te trouverai une autre énergie pour le prochain tour.":
   "Tu as remarqué ? Les élémentaires de cette région sont différents. "+clue+" Tiens, prends ça !"
 }
 function firstEnergy215(me,cd){
@@ -5713,11 +5724,11 @@ function fork0(){
  crossroads206(words,question,"<button data-a='fk3'>"+left+"</button><button data-a='fkn'>"+right+"</button>")
 }
 function startIntro(e,practice=false){const l="l:"+e;init([e],deckAt(e,0),[e],deckAt(e,0),true);const me=G.p[0],en=G.p[1],mk=L=>L.map(id=>cardById(id)).reverse();
- me.hand=mk(["n:pro","n:sag","n:cri"]).reverse();me.hand[0].cc={any:0};me.deck=mk([l,"n:cri",l,l,l,"n:pel","n:pel",l]);me.disc=[];me.hsz=3;
+ me.hand=[l,"n:pro","n:cri"].map(cardById);me.deck=mk(["n:sag","n:cri",l,l,l,"n:pel","n:pel",l]);me.disc=[];me.hsz=3;
  en.hand=mk([l,"n:pel"]);en.deck=mk(Array(10).fill("n:sag"));en.disc=[];en.hsz=2;en.hp=en.lifeStart=EHP[0];
  G.map={e,i:0,x:e};G.intro=1;G.practice203=practice;G.nofat=1;G.easy=true;G.mt=0;G.tut=5;G.tt={};G.tcur=null;G.nodk=1;G.nd1=1;G.mull=false;G.opening202=true;G.busy=true;G.msg="";r();startHand()}
 function enNm(){if(G.map.region)return fusionPath()[G.map.i].name;const X=G.map.x||G.map.e,n=newC(X,G.map.i)||"n:pel",id=n.split(":")[1],c=cardById(n);return["pel","pes","esp","ele","col","tmp","mrl","drg"].includes(id)?moName(id,X):c&&!c.sp?c.name:"Adversaire"}
-function startHand(){const C=G.p[0].hand,d=document.createElement("div");d.id="shz";d.innerHTML="<h2>🎒 "+tr("Tes cartes de départ")+"</h2><p class='lesson283'>J’ai préparé ta main et ta pioche pour t’apprendre les bases. Plus tard, tes cartes seront mélangées avant chaque combat.</p><div class='shc'>"+C.map(c=>cardH(mini(c),"",c.sp?"sp":"",c.land?"":guideCost283(c))).join("")+"</div><button class='big'>"+tr("Commencer")+"</button>";d.querySelector("button").onclick=e=>{e.stopPropagation();d.remove();G.opening202=false;G.busy=false;endTurn()};document.body.appendChild(d)}
+function startHand(){const C=G.p[0].hand,d=document.createElement("div");d.id="shz";d.innerHTML="<h2>🎒 "+tr("Tes cartes de départ")+"</h2><p class='lesson283'>Tu joues en premier. J’ai préparé ta main et ta pioche pour t’apprendre les bases. Plus tard, tes cartes seront mélangées avant chaque combat.</p><div class='shc'>"+C.map(c=>cardH(mini(c),"",c.sp?"sp":"",c.land?"":guideCost283(c))).join("")+"</div><button class='big'>"+tr("Commencer")+"</button>";d.querySelector("button").onclick=e=>{e.stopPropagation();d.remove();G.opening202=false;G.busy=false;banner(tr("Ton tour"));G.msg=tr("Tu commences. Pose ton énergie.");startTurn(0,true);r()};document.body.appendChild(d)}
 function fusStart(){const pr=SV.ord.slice(0,2);M.sel=pr;init(pr);G.tut=2;G.tt={};r()}
 // ----- decks tab
 const MAXC=2;
@@ -6200,7 +6211,7 @@ function playLand(i,ix){if(G.over)return false;if(i==0&&(!iOK("land")||!lessonCa
 function dealHand(p){p.deck.push(...p.hand);p.hand=[];shuf(p.deck);for(let k=0;k<p.hsz;k++){const c=p.deck.pop();c.fx="drw";p.hand.push(c)}}
 function mulligan(p){if(G&&p===G.p[1]&&!p.fm){p.fm=1;dealHand(p);return}p.hsz--;dealHand(p);if(G?.union&&p===G.p[0])unionHand(p)}
 // Duels 8, 10 et 15 : l’adversaire qui doit montrer sa carte commence, sans piocher.
-function keepHand(){G.mull=false;G.busy=false;G.lhp=null;if(G.discovery&&!G.intro&&[7,9,14].includes(G.map?.i)){G.foeFirst=true;return endTurn()}banner(tr("Ton tour"));G.msg=tr("À toi ! Pose d’abord une énergie, puis invoque avec l’énergie de son élément.");startTurn(0,true);r()}
+function keepHand(){G.mull=false;G.busy=false;G.lhp=null;if(G.discovery&&!G.intro&&[7,9,14].includes(G.map?.i)){G.foeFirst=true;return endTurn()}banner(tr("Ton tour"));G.msg=G.prof?tr("Pose ta première énergie d’Eau."):tr("À toi ! Pose d’abord une énergie, puis invoque avec l’énergie de son élément.");startTurn(0,true);r()}
 function init(els,cnt,oe,ocnt,deferRender=false){forgetFight();PK=null;resetPairs();if(G){G.over=true;endBlock(null)}M.els=els;M.cnt=cnt||null;G={p:[newP(els,cnt),newP(oe||[...new Set(els.map(e=>OPP[e]))],ocnt)],turn:0,sel:[],att:null,over:false,msg:tr("Garde ta main de départ ou reprends-en une avec une carte de moins."),busy:true,mull:true};
  G.p.forEach(p=>dealHand(p));const e=G.p[1],nl=()=>e.hand.filter(c=>c.land).length;while(e.hsz>4&&(nl()<2||nl()>5))mulligan(e);
  document.documentElement.classList.add("duel256");$("home").style.display="none";$("ov").className="";$("ov").style.display="none";if(!deferRender)r();countPlay(false)}
@@ -7051,8 +7062,6 @@ function spellType238(c,hybrid){
  return hybrid?"Sort hybride":"Sort"
 }
 function guideCost283(c){
- if(c.cid==="n:pro"&&c.cc?.any===0&&G?.intro===1&&G.p[0].hand.includes(c))
-  return "<span class='amount252 usual283' aria-label='Coût habituel 1'>1</span><span class='amount252 free283' aria-label='Gratuit pendant la leçon'>0</span>";
  return boardCost252(costOf(c))
 }
 function boardCost252(pc){
@@ -7232,7 +7241,7 @@ function aiBlock(c,t,lethal){const en=G.p[1],cand=en.board.filter(b=>canBlkA(b,c
  if(dmg(c,t)>=t.h){const k=surv.filter(b=>dmg(b,c)>=c.h);if(k.length)return best(k);return surv.length?best(surv):null}
  return null}
 function noUse(p,c){const o=G.p[p===G.p[0]?1:0],hurt=p.board.some(x=>x.h<x.mh);
- switch(c.id){case"ren":return !hurt&&p.hp>=heroMaxHP(p)?"Rien à soigner : ni toi ni tes créatures n’êtes blessés.":"";case"plu":return hurt||(G.p[0]===p?G.p[1]:G.p[0]).board.length?"":"Aucune cible : pas de créature adverse ni d’allié blessé.";
+ switch(c.id){case"ren":return !hurt&&p.hp>=heroMaxHP(p)?"Rien à soigner : ni toi ni tes créatures n’êtes blessés.":"";case"plu":return (G.prof&&p===G.p[0])||hurt||(G.p[0]===p?G.p[1]:G.p[0]).board.length?"":"Aucune cible : pas de créature adverse ni d’allié blessé.";
  case"car":case"fou":case"mur":case"tem":return p.board.length?"":"Tu n’as aucune créature en jeu.";
  case"nue":case"cou":case"cyc":case"tmp":case"gel":case"bou":case"eru":return o.board.length?"":"L’adversaire n’a aucune créature en jeu.";}return""}
 const drawTxt=n=>n>0?" "+tr(n>1?"Tu pioches {0} cartes.":"Tu pioches 1 carte.",n):"";
@@ -7366,7 +7375,9 @@ function doCast(i,idx,t){
  if(i==0&&G.intro&&(!lessonCard(idx)||!G.p[0].hand[idx].sp))return;const p=G.p[i],c=p.hand[idx],q=paid230.get(c);if(q){paid230.delete(c);if(c.mo)c.ty=q.ty;c.name=spellName230(c,q);p.hand.splice(idx,1);p.disc.push(c);eff(i,c,t,q);cleanup();return}if(c.mo){const al=(i==0&&G.pp)?G.pp:autoFormPayment(p,c);G.pp=null;c.ty=formSelection.get(al)||typeOf(al)||Object.keys(al)[0];c.name=moName(c.id,c.ty);p.hand.splice(idx,1);p.disc.push(c);payAl(p,al);eff(i,c,t);cleanup();return}p.hand.splice(idx,1);p.disc.push(c);const fr=p.lands.map(l=>l.t);pay(p,costOf(c));if(c.id=="sag"){const es=[...new Set(p.lands.filter((l,j)=>l.t&&!fr[j]).map(l=>l.el))].sort();c.name=PNM[es.join("+")]||"Parchemin"}eff(i,c,t);cleanup()}
 function endTemp(i){G.p.forEach(p=>p.board.forEach(c=>{if(c.kw=="reg"&&c.h>0&&c.h<c.mh)c.h=c.mh}));G.p[i].board.forEach(c=>{delete c.tini;if(c.tb){c.a-=c.tb;c.tb=0}if(c.bln){c.a+=c.bln;c.bln=0}});G.p[1-i].board.forEach(c=>{if(c.nob){c.nob--;if(!c.nob)delete c.nob}})}
 function castStart(){if(G.intro&&!lessonCard(G.sel[0])){tip("Joue d’abord la carte éclairée.","h"+G.sel[0]);G.sel=[];r();return}const me=G.p[0],idx=G.sel[0],c=me.hand[idx];G.sel=[];if(!c||!c.sp||!canPayC(me,c))return;const nu=noUse(me,c);if(nu){G.msg=tr("{0} : rien à faire pour l’instant.",tr(c.name))+" "+tr(nu);return}
- if(!c.tg){const go=()=>{const h0=me.hand.length;doCast(0,idx,null);G.msg=tr("Tu lances {0}.",tr(c.name))+(c.id=="sei"?" X = "+G.lx:"")+drawTxt(me.hand.length-(h0-1))};{const g=G;G.busy=true;syncProspectorGuide();spellFx(0,c,null).then(()=>{if(G!==g)return;G.busy=false;go();r()});return}}
+ if(!c.tg){const go=()=>{const h0=me.hand.length;doCast(0,idx,null);G.msg=tr("Tu lances {0}.",tr(c.name))+(c.id=="sei"?" X = "+G.lx:"")+drawTxt(me.hand.length-(h0-1))};{const g=G;G.busy=true;syncProspectorGuide();spellFx(0,c,null).then(()=>{if(G!==g)return;G.busy=false;go();
+  if(g.prof&&c.id==="plu"&&me.disc.includes(c))return finishRainLesson();
+  r()});return}}
  const ok=c.tg=="ec"?G.p[1].board.length:c.tg=="mc"?me.board.length:1;if(!ok){G.msg=tr("Aucune cible pour {0}.",tr(c.name));return}
  G.cast={idx};G.msg=tr("Choisis la cible de {0} (cibles entourées).",tr(c.name))}
 function castConfirm(tk){if(fourthLocked()&&tk!=="e"+fourthTarget()?.id){tip("Vise l’Élémentaire 3/3.");return}const me=G.p[0],en=G.p[1],c=me.hand[G.cast.idx];if(!c)return;const tn=tk=="eh"?tr("le héros adverse"):tk=="ph"?tr("ton héros"):tr(((tk[0]=="e"?en:me).board.find(x=>x.id==+tk.slice(1))||{}).name||"");G.ctk=tk;
@@ -7424,7 +7435,12 @@ function click(k){if(G.stg){const S=G.stg;if(S.ks.includes(k)){G.stg=null;if(S.a
  else if(G.decl&&k=="eh"){playerAttack();return}
  r()}
 const abTxt=c=>{if(c.ab=="dra")return"pioche 1 carte à l’invocation";if(ABS[c.ab]&&!/^dg/.test(c.ab)&&!Object.keys(CB).some(k=>CB[k][4]==c.ab))return ABS[c.ab];if(/^dg/.test(c.ab||""))return ABS[c.ab];for(const k in CB)if(CB[k][4]==c.ab)return CB[k][3];return""};
-async function endTurn(){if(G?.intro&&G.mt&&(!iOK("end")||G.turn||G.busy))return;const g=G;G.pp=null;G.decl=null;endTemp(0);G.cast=null;G.sel=[];G.att=null;G.turn=1;G.msg=tr("Tour de l’adversaire…");banner(tr("Tour adverse"));r();await sleepA(900);if(G!==g||g.over)return;{const first=!!g.foeFirst;delete g.foeFirst;startTurn(1,first||!!g.rocaille&&g.mt===0)}r();await sleepA(500);if(G!==g||g.over)return;await ai();if(G!==g)return;endTemp(1);if(g.over)return;
+async function endTurn(){if(G?.intro&&G.mt&&(!iOK("end")||G.turn||G.busy))return;if(G.prof){
+  if(G.over||G.mt!==1||!G.p[0].landDone)return;
+  G.sel=[];G.pp=null;endTemp(0);startTurn(0,true);
+  G.msg=tr("Pose ta deuxième énergie d’Eau.");banner(tr("Ton tour"));r();return
+ }
+ const g=G;G.pp=null;G.decl=null;endTemp(0);G.cast=null;G.sel=[];G.att=null;G.turn=1;G.msg=tr("Tour de l’adversaire…");banner(tr("Tour adverse"));r();await sleepA(900);if(G!==g||g.over)return;{const first=!!g.foeFirst;delete g.foeFirst;startTurn(1,first||!!g.rocaille&&g.mt===0)}r();await sleepA(500);if(G!==g||g.over)return;await ai();if(G!==g)return;endTemp(1);if(g.over)return;
  const firstHit=g.tut===5&&g.mt===1&&g.p[0].hp<20&&!g.tt?.hit2&&!guidanceOff();
  if(firstHit){
   banner(tr("Aïe !"));
@@ -7665,13 +7681,7 @@ else if(v=="cfam"){H.fam=a.dataset.k;homeR()}
  else if(v=="ntog"){setHelp(!SV.nt);if(H.helpAnswered||localRead("helpChoice")!==null)localWrite("helpChoice",SV.nt);refreshSettings209(a)}
  else if(v==="portrait212"){
   if(!["f","m"].includes(a.dataset.v))return;
-  H.pick212=a.dataset.v;
-  document.querySelectorAll(".pair212 button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.v===H.pick212)));
-  $("confirm212").disabled=false
- }
- else if(v==="confirm212"){
-  if(!["m","f"].includes(H.pick212))return;
-  SV.avatar=H.pick212;H.pick212=null;localWrite("avatar",SV.avatar);push();refresh204();tutIntro(1)
+  SV.avatar=a.dataset.v;localWrite("avatar",SV.avatar);push();refresh204();tutIntro(1)
  }
  else if(v=="inx"){const v2=introName();if(!v2)return;try{gameStore.setItem("elpn",v2)}catch(e){}if(SV.ord.length)tutIntro(1);else askAvatar212()}
  else if(v=="igo"){
