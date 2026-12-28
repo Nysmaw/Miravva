@@ -210,7 +210,7 @@ function city(cr,w=390,h=844,land="portN"){
  while(todo.length)for(const [k] of todo.pop().links)if(!known.has(k)){known.add(k);todo.push(k)}
  assert.equal(known.size,net.nodes.length);
  // Aucun trajet automatique ne coupe hors des rues.
- for(const [x,y] of lands.portN.gates.map(k=>k.at).concat([[342,132],[155,281],[368,280],[482,148],[51,258],[457,257],[330,57],[222,350],[410,390],[20,418]])){
+ for(const [x,y] of lands.portN.gates.map(k=>k.at).concat([[342,132],[155,281],[368,280],[482,148],[51,258],[457,257],[330,57],[226,334],[209,368],[200,343],[410,390],[20,418]])){
   let a={x:256,y:279};
   for(const b of streetWay(net,a,{x,y})){
    const n=Math.ceil(Math.hypot(b.x-a.x,b.y-a.y));
@@ -219,6 +219,8 @@ function city(cr,w=390,h=844,land="portN"){
   }
   assert(Math.hypot(a.x-x,a.y-y)<4,x+" "+y+" arrivée "+a.x+" "+a.y)
  }
+ // On fait le tour de la maison fleurie, jamais à travers.
+ for(const [x,y] of [[214,352],[221,356],[222,364],[230,358],[237,358]])assert(!inside({x,y}),"maison fleurie "+x+" "+y);
 }
 // Chaque raccord entre deux rues reste praticable.
 const clear=(a,b)=>{const n=Math.ceil(Math.hypot(b.x-a.x,b.y-a.y)*2)||1;let worst=0;for(let i=0;i<=n;i++)worst=Math.max(worst,streetSnap(net,a.x+(b.x-a.x)*i/n,a.y+(b.y-a.y)*i/n).gap);return worst};
@@ -393,18 +395,32 @@ assert.equal(portScenes[2].quest,"Rejoins le pêcheur au port est");
 assert.equal(portScenes[3].quest,"Va à l’hôtel de ville au centre");
 SV.st=2.5;SV.cr=SV.q.eau=1;assert(cdOk());assert(mapTab().includes("Retourne à l’hôtel de ville"));
 SV.st=2.7;assert(mapTab().includes("Va chez le prospecteur"));
-SV.pr=1;assert(questCards().includes("réouverture"));assert(missionsTab().includes("en construction"));
+const gates=lands.portN.gates,south=gates[5],onlySouth=()=>assert.deepEqual(gates.filter(g=>g.open?.()),[south]);
+assert(gates.every(g=>!g.open?.()));portCross(1);assert.equal(portId(),"prospecteur");
+let accept;rwShow=(card,done,sub,after)=>{done();if(after)accept=after};
+portNext();assert(!south.open());accept();onlySouth();assert(questCards().includes("réouverture"));
+assert(mapTab().includes("Sors par la porte sud"));assert(!missionsTab().includes("en construction"));
+south.go();assert(mapTab().includes("data-land='sudN'"));assert.equal(portId(),"carriere");
+assert(lands.sudN.gates.slice(1).every(g=>!g.open?.()));
+lands.sudN.gates[0].go();assert(mapTab().includes("Sors par la porte sud"));onlySouth();
+act("mvil",{});act("mnode",{dataset:{e:"eau",i:"0"}});assert(mapTab().includes("data-a='mgo'"));
+H.helpAnswered=true;let fights=0;startMap=(e,i)=>{assert.equal(e,"eau");assert.equal(i,0);fights++};
+act("mgo",{dataset:{i:"1"}});assert.equal(fights,0);act("mgo",{dataset:{i:"0"}});assert.equal(fights,1);
+SV.ex.eau=1;H.out=0;assert(mapTab().includes("Fais ton rapport"));onlySouth();
+portNext();south.go();$("mateName").value="Lou";portNext();assert.equal(portId(),"sentinelles");assert(mapTab().includes("Va jusqu’à la carrière"));
+portNext();assert.equal(portId(),"nordest");onlySouth();assert(mapTab().includes("Exploration libre"));
+south.go();assert(mapTab().includes('data-land="sudN"'));portCross(0);
 for(const first of ["eau","air","terre","feu"]){
- SV.ord=[first];
- for(const d of [0,1,2,9,19]){
+ SV.ord=[first];SV.pr=first==="eau"?1:0;
+ for(const d of (first==="eau"?[2,9,19]:[0,1,2,9,19])){
   SV.ex[first]=d;
   const previous=JSON.stringify(SV),out=mapTab();
   assert(out.includes('data-land="portN"')&&out.includes("Exploration libre"));
   assert(!/regionHub|data-a=.mel|data-a=.mvil|sudN|approachRoad|mnode/.test(out));
-  assert(lands.portN.gates.every(g=>!g.open?.()));
+  if(first==="eau")onlySouth();else assert(gates.every(g=>!g.open?.()));
   assert(!/NaN|undefined|port-ecume-v47/.test(avvaOverview().svg));
-  portCross(1);assert.equal(JSON.stringify(SV),previous)
+  portCross(1);assert.equal(JSON.stringify(SV),previous);portCross(0)
  }
 }
-console.log("OK · Capitale seule, six sorties fermées, exploration libre, carte et progression.");
+console.log("OK · Seule la porte sud ouvre après la remise du cristal, aller-retour, carrière et binôme.");
 `);

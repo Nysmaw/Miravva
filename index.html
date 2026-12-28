@@ -1605,7 +1605,7 @@ html:not(.dvoff) #rw.open:not(.quiet) #rwk::after{content:"";position:absolute;i
   <div id="actions204">
    <button id="play204">Jouer</button>
    <button id="account204">Retrouver ma progression</button>
-   <small id="gameVersion">Alpha 0.7.23 · Build 356</small>
+   <small id="gameVersion">Alpha 0.8.0 · Build 357</small>
   </div>
  </div>
 </dialog>
@@ -1922,7 +1922,7 @@ function restoreFight(){
     !g.p.every(p=>p&&Number.isFinite(p.hp)&&p.hp>0&&["hand","lands","board","deck","disc"].every(k=>Array.isArray(p[k])&&p[k].every(c=>c&&typeof c==="object")))||
     !Array.isArray(rec.els)||!Number.isSafeInteger(rec.uid))return;
  if(!g.map&&!g.tut)return;
- if(g.map&&(PORT_ONLY||!Number.isInteger(g.map.i)||g.map.i<0||!SV.ord.includes(g.map.e)||g.map.i>SV.ex[g.map.e]&&!g.map.region))return;
+ if(g.map&&((PORT_ONLY&&!(southUnlocked()&&!SV.ex.eau&&g.map.e==="eau"&&g.map.i===0&&!g.map.region))||!Number.isInteger(g.map.i)||g.map.i<0||!SV.ord.includes(g.map.e)||g.map.i>SV.ex[g.map.e]&&!g.map.region))return;
  if(g.map?.region&&(!fusionActive()||g.map.region!==fusionPair()||g.map.i!==fusionState().step))return;
  // Les sauvegardes du premier duel de Rocaille conservent le tour et les cartes en cours.
  if(g.intro===3&&g.map?.e==="terre"&&g.map.i===2){g.rocaille=true;g.intro=0;g.allow=null;g.tcur=null}
@@ -3328,7 +3328,6 @@ const missions=[
 ];
 // L'étape où en est le voyageur. Le deuxième duel termine la dernière mission. Une partie plus ancienne que ces missions n'en montre aucune.
 function missionStep(){
- if(PORT_ONLY&&portFree()&&SV.ord[0]==="eau"&&!SV.ex.eau)return portScenes.findIndex(s=>s.id==="sortie");
  return SV.ord[0]!=="eau"?-1:SV.ex.eau>1?SV.st<7?-1:portScenes.length:portStep()
 }
 function missionList(){
@@ -3340,8 +3339,8 @@ function missionList(){
 }
 // Seules les étapes déjà connues sont écrites.
 function missionsTab(){
- return missionList().map(m=>"<article class='questCard missionCard state"+(m.done?3:1)+"'><header><i><svg viewBox='0 0 100 100' aria-hidden='true'><path d='M28 16H82C74 16 74 30 74 30V74C74 84 68 86 62 86H20C28 86 28 76 28 76V28C28 20 22 16 16 18C10 20 10 30 16 30H28M40 36H62M40 50H62M40 64H54'/></svg></i><div><h3>"+m.title+"</h3><small>Le Conseil · "+VIL.eau+"</small></div><em>"+(m.done?"Terminée":PORT_ONLY&&portFree()?"En attente":"En cours")+"</em></header>"+
-  "<p>"+m.note+"</p><ul>"+m.steps.filter(i=>i<=m.now).map(i=>"<li class='"+(i<m.now?"ok":"now")+"'><b>"+(i<m.now?"✓":"")+"</b>"+(PORT_ONLY&&portScenes[i].id==="sortie"?"Le carrefour sud est en construction.":portScenes[i].quest)+"</li>").join("")+"</ul></article>").join("")
+ return missionList().map(m=>"<article class='questCard missionCard state"+(m.done?3:1)+"'><header><i><svg viewBox='0 0 100 100' aria-hidden='true'><path d='M28 16H82C74 16 74 30 74 30V74C74 84 68 86 62 86H20C28 86 28 76 28 76V28C28 20 22 16 16 18C10 20 10 30 16 30H28M40 36H62M40 50H62M40 64H54'/></svg></i><div><h3>"+m.title+"</h3><small>Le Conseil · "+VIL.eau+"</small></div><em>"+(m.done?"Terminée":PORT_ONLY&&portId()==="nordest"?"En attente":"En cours")+"</em></header>"+
+  "<p>"+m.note+"</p><ul>"+m.steps.filter(i=>i<=m.now).map(i=>"<li class='"+(i<m.now?"ok":"now")+"'><b>"+(i<m.now?"✓":"")+"</b>"+(PORT_ONLY&&portScenes[i].id==="nordest"?"La porte nord-est reste fermée.":portScenes[i].quest)+"</li>").join("")+"</ul></article>").join("")
 }
 function questsTab(){
  const tasks=missionsTab(),quests=questCards();
@@ -3445,7 +3444,7 @@ const portScenes=[
   inside:{view:[27,46],who:"Le Conseil",button:"J’y vais",words:["« Si nous envoyons les Sentinelles, toute la ville saura qu’il y a un problème. Toi, personne ne te remarquera. »","« Commence par le prospecteur. Il habite près de la porte sud. »"]}},
  {id:"prospecteur",mission:"enquete",at:[50.8,81.5],view:[57,80],quest:"Va chez le prospecteur",who:"Chez le prospecteur",button:"Prendre le cristal",
   words:[],
-  talk:"« Le Conseil t’envoie ? Entre, entre. Un élémentaire s’est installé à l’entrée de la carrière. Depuis, plus personne n’ose y travailler. Prends ce petit cristal. Il réagit à l’énergie, mais je n’ai jamais su m’en servir. L’énergie, moi, je sais où en trouver. "+(PORT_ONLY?"Je t’accompagnerai dès que la porte sud rouvrira. »":"On y va ensemble ? »")},
+  talk:"« Le Conseil t’envoie ? Entre, entre. Un élémentaire s’est installé à l’entrée de la carrière. Depuis, plus personne n’ose y travailler. Prends ce petit cristal. Il réagit à l’énergie, mais je n’ai jamais su m’en servir. L’énergie, moi, je sais où en trouver. On y va ensemble ? »"},
  {id:"sortie",mission:"enquete",at:[50,85.5],quest:"Sors par la porte sud"},
  {id:"carriere",mission:"enquete",at:[68.6,28.4],view:[74,24],land:"sudN",quest:"Va à la carrière"},
  {id:"rapport",mission:"enquete",at:[29.3,54.8],view:[27,46],quest:"Fais ton rapport à l’hôtel de ville",who:"Le Conseil",button:"Continuer",
@@ -3480,8 +3479,12 @@ function cityLand(e,d){
  return portId()==="carriere"?"sudN":"portN"
 }
 // Passer la porte sud, dans un sens ou dans l'autre.
+function southUnlocked(){
+ return SV.ord[0]==="eau"&&!!SV.pr
+}
 function portCross(out){
- if(PORT_ONLY)return;
+ if(PORT_ONLY&&!southUnlocked())return;
+ H.bub=0;
  cityMemory=null;H.town=out||SV.ex.eau?0:1;H.out=out;
  // Pendant l'enquête, on revient en ville par la porte sud.
  if(!out&&SV.ex.eau)cityMemory={key:["portN",SV.ord.join("/"),SV.avatar,SV.ms||0].join("-"),step:portStep(),x:256,y:414};
@@ -3646,8 +3649,9 @@ const lands={
    {r:3.9,path:[[124,287],[135.5,284],[147,281.5],[158.5,278.5],[171.5,276],[185,273.5],[194,277.5],[199,281]]},
    {r:3.3,path:[[322.5,284.5],[325.5,280.5],[331,275],[340,273.5],[351.5,276.5],[363.5,281.5],[376.5,283.5],[390,281.5]]},
    {r:1.9,path:[[390,281.5],[398.5,275],[404,266.5],[413.5,261.5],[424,260]]},
-   {r:4.3,path:[[211.5,326],[216.5,334],[221.5,341.5],[229,344.5],[236.5,347.5],[246,349],[256,351]]},
-   {r:4.3,path:[[188.5,357.5],[196.5,361],[205,364],[216.5,363.5],[221.5,351.5],[222.5,341.5]]},
+   {r:3.3,path:[[211.5,326],[214.5,328.5],[220,331],[226.5,334],[232.5,339],[236.5,342.5],[240.5,345],[246.5,347.5],[256,350]]},
+   {r:3.6,path:[[189,355.5],[199,361],[209,368],[220.5,376],[233,380.5],[244,382],[255,383]]},
+   {r:2.6,path:[[189,355.5],[196,348],[200,343],[205,337.5],[210,332.5],[214.5,328.5]]},
    {r:3.9,path:[[313.5,57],[323.5,56.5],[333.5,56],[343.5,55.5],[354.5,55.5],[365.5,55.5],[376.5,55.5],[386.5,56],[396.5,57],[406.5,57.5],[416.5,60.5]]},
    {r:2.9,path:[[55,429],[44,426.5],[33.5,424],[23.5,421],[18.5,413.5]]},
    {r:2.9,path:[[457,431.5],[466.5,432],[478.5,428],[490,424],[497.5,416.5]]},
@@ -3659,7 +3663,7 @@ const lands={
    {at:[456.3,57.5],out:[.6,-.8],arch:[453.7,463.8,54,55.3,46.7,40.3],open:()=>!PORT_ONLY&&portId()==="nordest",go:()=>portScene()},
    {at:[48.7,441.7],out:[-.5,.85],arch:[42.8,55.8,462,465.8,453.7,446.7]},
    {at:[462.5,443.3],out:[.5,.85],arch:[456.2,469,465.8,461.5,453,446.7]},
-   {at:[255.8,442.5],out:[0,1],arch:[248.3,262.8,478,478,463,454.2],note:PORT_ONLY?"Le carrefour sud est en construction.":"",open:()=>!PORT_ONLY&&["sortie","binome","retour"].includes(portId()),go:()=>portId()==="binome"?portScene():portCross(1)}
+   {at:[255.8,442.5],out:[0,1],arch:[248.3,262.8,478,478,463,454.2],open:()=>PORT_ONLY?southUnlocked():["sortie","binome","retour"].includes(portId()),go:()=>portId()==="binome"?portScene():portCross(1)}
   ],
   fronts:[
    {base:245,shape:[[228.5,250],[228.5,240],[233.5,232.5],[239.5,229],[242.5,222.5],[248.5,220.5],[248,214],[251.5,212],[255,210.5],[256.5,206.5],[258.5,210.5],[263.5,212.5],[264.5,215.5],[262.5,220],[268.5,222.5],[269.5,228],[276.5,231.5],[283.5,240],[283.5,250],[276.5,260],[256,263.5],[235,260]]},
@@ -3716,8 +3720,9 @@ const lands={
    {base:393.5,shape:[[368.5,381.5],[368.5,371],[370.5,368.5],[370.5,365.5],[371.5,364.5],[373,365.5],[372.5,368.5],[375,371],[375,381.5]]},
    {base:428.5,shape:[[427,403.5],[425,407.5],[420,410.5],[413.5,411.5],[407,410.5],[402,407.5],[400,403.5],[402,399.5],[407,396.5],[413.5,395.5],[420,396.5],[425,399.5]]},
    {base:338,shape:[[210.5,331],[209,334.5],[205.5,337],[200.5,337.5],[196,337],[192.5,334.5],[191,331],[192.5,327.5],[196,325],[200.5,324.5],[205.5,325],[209,327.5]]},
-   {base:358.5,shape:[[218,343],[216.5,347.5],[211.5,351],[205,352],[198.5,351],[194,347.5],[192,343],[194,339],[198.5,335.5],[205,334.5],[211.5,335.5],[216.5,339]]},
-   {base:364.5,shape:[[240.5,353.5],[239.5,357],[237,359],[233.5,360],[230,359],[227.5,357],[226.5,353.5],[227.5,350.5],[230,348],[233.5,347.5],[237,348],[239.5,350.5]]},
+   // La maison fleurie de la placette, puis le cyprès de l’avenue.
+   {base:355,shape:[[205,339],[214,332.5],[215.5,332.5],[226,336.5],[234,343.5],[232.5,344.5],[232.5,350],[239.5,353.5],[239,362.5],[230,365],[220.5,370],[217.5,368],[217.5,367.5],[214.5,366],[212,365.5],[212,363.5],[208.5,362.5],[208.5,360.5],[206,359.5],[205,355.5],[205.5,353],[205.5,340]]},
+   {base:410,shape:[[243.3,379.7],[245.5,387],[247,394.5],[247.5,403],[246,409],[241,409],[239.5,403],[240,394.5],[241.5,387]]},
    {base:185,shape:[[395.5,172.5],[394.5,175.5],[392,177.5],[388.5,178.5],[385,177.5],[382.5,175.5],[381.5,172.5],[382.5,169.5],[385,167.5],[388.5,166.5],[392,167.5],[394.5,169.5]]},
    {base:297.5,shape:[[174.5,285],[173.5,288],[170,290],[165.5,291],[161,290],[157.5,288],[156.5,285],[157.5,282],[161,280],[165.5,279],[170,280],[173.5,282]]},
    {base:281.5,shape:[[417.5,270.5],[416.5,273.5],[413,276],[408.5,276.5],[404,276],[401,273.5],[399.5,270.5],[401,267],[404,265],[408.5,264],[413,265],[416.5,267]]},
@@ -4792,7 +4797,7 @@ function mountCity(panel,pin){
   }
  }
  // Le carrefour s'affiche sans attendre quand la porte s'ouvre.
- if(!PORT_ONLY&&land===lands.portN&&SV.st>2)new Image().src="art/carrefour-sud-v2.webp";
+ if((!PORT_ONLY||southUnlocked())&&land===lands.portN&&SV.st>2)new Image().src="art/carrefour-sud-v2.webp";
  const animate=coastAnimator(hero,land===lands.portN);
  const life=land===lands.portN&&portLife(panel.querySelector(".scene209"),blocked);
  let walkDistance=0;
@@ -5463,17 +5468,20 @@ function fusionAction(v,a){
 }
 // Les sauvegardes déjà parties de la capitale peuvent la visiter sans rejouer les récompenses.
 function portFree(){
- return SV.ord[0]!=="eau"||!!SV.ex.eau||!!SV.pr||SV.st>=3
+ if(southUnlocked())return SV.ex.eau>1||portId()==="nordest"||(SV.ex.eau===1&&SV.st<3);
+ return SV.ord[0]!=="eau"||!!SV.ex.eau
 }
 function capitalMap(){
- const free=portFree(),step=portStep(),stage=free?null:portScenes[step];
- const goal=stage?.at||lands.portN.start,from=free?[50,80.8]:portScenes[step-1]?.at||lands.portN.start;
+ const south=southUnlocked()&&H.out&&!!SV.ex.eau&&portId()!=="sentinelles";
+ const land=south?"sudN":"portN",free=south||portFree(),step=portStep(),stage=free?null:portScenes[step];
+ if(!free&&stage.land==="sudN")return atlas209("eau",SV.ex.eau||0,stage.id==="carriere"&&H.bub?dialog209("eau",0,0,true):"");
+ const goal=stage?.at||lands[land].start,from=south?goal:free||H.town||portScenes[step-1]?.land==="sudN"?[50,80.8]:portScenes[step-1]?.at||lands.portN.start;
  const paused=G&&!G.over,action=paused?"resume":free?"locate209":"mvil";
- const label=paused?"Combat en pause<br>Reprendre":free?"Port-Écume<br>Exploration libre":"Chapitre 1<br>"+esc(stage.quest);
+ const label=paused?"Combat en pause<br>Reprendre":free?(south?"Carrefour sud":"Port-Écume")+"<br>Exploration libre":"Chapitre 1<br>"+esc(stage.quest);
  const pin=free?"disabled":"data-a='mvil'";
  setTimeout(()=>focus209(),0);
- return `<div id="adv" class="atlas209 eau portN" style="${paint209("eau")}">
- <div id="scroll209" data-land="portN" data-coast="port" data-free="${+free}" data-from="${from}" data-goal="${goal}">
+ return `<div id="adv" class="atlas209 eau ${land}" style="${paint209("eau")}">
+ <div id="scroll209" data-land="${land}" data-coast="port" data-free="${+free}" data-from="${from}" data-goal="${goal}">
  <div class="paper209"><div class="scene209"></div><img class="hero209" src="${walker212()}" alt="">
  <button id="goal209" hidden style="display:none" ${pin}></button></div></div>
  <div class="nav209"><div></div><div class="tools209">${mapTools221("eau")}</div></div>
@@ -6737,7 +6745,7 @@ function check(){
   result219(()=>victory222("tomap",mp.e,mp.i,mp.i+1));return
  }
  const before=mp?(SV.ex[mp.e]||0):SV.xp;
- if(mp&&w&&SV.ex[mp.e]==mp.i){SV.ex[mp.e]=mp.i+1;saveXp();if(mp.e==="eau"&&mp.e===SV.ord[0]&&!mp.i)H.quarry=1;const earned207=prizeC(mp.e,mp.i),nc=second207(mp.e)&&mp.i<9&&earned207?.startsWith("n:")?null:earned207;G.rwc=nc?cardById(nc.slice(0,2)=="n:"?"fm:"+nc.slice(2)+":"+mp.e:nc)||cardById(nc):G.intro==1?cardById("fm:pel:"+mp.e)||cardById("n:pel"):null;["l:"+mp.e,"n:pel","n:pro","n:sag","n:cri"].forEach(discover);if(nc)discover(nc);if(mp.i==18){discover("n:tmp");discover("n:drg");Object.keys(LK).filter(x=>x.split(":")[1]==mp.e).forEach(discover)}
+ if(mp&&w&&SV.ex[mp.e]==mp.i){SV.ex[mp.e]=mp.i+1;saveXp();if(mp.e==="eau"&&mp.e===SV.ord[0]&&!mp.i){H.quarry=1;H.out=0}const earned207=prizeC(mp.e,mp.i),nc=second207(mp.e)&&mp.i<9&&earned207?.startsWith("n:")?null:earned207;G.rwc=nc?cardById(nc.slice(0,2)=="n:"?"fm:"+nc.slice(2)+":"+mp.e:nc)||cardById(nc):G.intro==1?cardById("fm:pel:"+mp.e)||cardById("n:pel"):null;["l:"+mp.e,"n:pel","n:pro","n:sag","n:cri"].forEach(discover);if(nc)discover(nc);if(mp.i==18){discover("n:tmp");discover("n:drg");Object.keys(LK).filter(x=>x.split(":")[1]==mp.e).forEach(discover)}
   if(mp.i===0&&G.arrivalUnknown){
    G.arrivalRewards=G.arrivalUnknown.filter(id=>SV.sn.has(id)).map(cardById).filter(Boolean);
    G.rwc=G.arrivalRewards[0]||null;
@@ -7533,7 +7541,10 @@ function act(v,a){
  if(testMode&&["lin","lup","lforgot","lrecover","lout","sync"].includes(v))return;
  if(v==="deckShelf")return openDeckShelf();
  if(PORT_ONLY){
-  if(["nel","npick","mel","mnode","mgo","mgo3","mfork","fk3","fkn","questTravel","rewindFork","ownerWin","ownerWin3"].includes(v))return;
+  if(v==="mnode"||v==="mgo"){
+   if(!southUnlocked()||portId()!=="carriere"||+a.dataset.i!==0||(v==="mnode"?a.dataset.e:H.me)!=="eau")return
+  }
+  if(["nel","npick","mel","mgo3","mfork","fk3","fkn","questTravel","rewindFork","ownerWin","ownerWin3"].includes(v))return;
   if(v.startsWith("region")&&!["regionDeck","regionSwap","regionClose"].includes(v))return;
   if(portFree()&&["mvil","portOpen","portDuel","portNext"].includes(v))return
  }
