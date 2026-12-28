@@ -1,5 +1,10 @@
 # Miravva — Mises à jour en attente
 
+## Alpha 0.7.23 · Build 356
+
+- [x] Exploration de Port-Écume sans point jaune, flèche de direction ni marche automatique depuis le bandeau.
+- [x] Indications pour l’Académie, le port est et l’hôtel de ville. Message de collection du parchemin corrigé.
+
 ## Alpha 0.7.22 · Build 355
 
 - [x] Au sud de Port-Écume — nouvelle carte dessinée par Pierre : hameau de pêcheurs, moulin, carrière, forêt, fort des Sentinelles en bois, terre rouge et geysers.
