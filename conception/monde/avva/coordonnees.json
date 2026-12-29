@@ -2,133 +2,203 @@
   {
     "nom": "Eau",
     "xyz": [
-      0.5773502691896258,
-      0.5773502691896258,
-      0.5773502691896258
+      0.692609,
+      0.706021,
+      0.147737
     ],
-    "latitude": 35.264389682754654,
-    "longitude": 45,
-    "couleur": "#379fff",
-    "idRelief": 0
+    "latitude": 44.912,
+    "longitude": 12.041,
+    "type": "pays",
+    "idRegion": 0,
+    "couleur": "#3a8ce2",
+    "terrePourcentDuGlobe": 6.51
   },
   {
     "nom": "Air",
     "xyz": [
-      0.5773502691896258,
-      -0.5773502691896258,
-      -0.5773502691896258
+      0.64751,
+      -0.428941,
+      -0.629873
     ],
-    "latitude": -35.264389682754654,
-    "longitude": -45,
-    "couleur": "#88d6c9",
-    "idRelief": 1
+    "latitude": -25.4,
+    "longitude": -44.209,
+    "type": "pays",
+    "idRegion": 1,
+    "couleur": "#8edacc",
+    "terrePourcentDuGlobe": 7.7
   },
   {
     "nom": "Feu",
     "xyz": [
-      -0.5773502691896258,
-      0.5773502691896258,
-      -0.5773502691896258
+      -0.53678,
+      0.679476,
+      -0.500179
     ],
-    "latitude": 35.264389682754654,
-    "longitude": -135,
-    "couleur": "#f35349",
-    "idRelief": 2
+    "latitude": 42.803,
+    "longitude": -137.021,
+    "type": "pays",
+    "idRegion": 2,
+    "couleur": "#de4e3e",
+    "terrePourcentDuGlobe": 7.83
   },
   {
     "nom": "Terre",
     "xyz": [
-      -0.5773502691896258,
-      -0.5773502691896258,
-      0.5773502691896258
+      -0.544404,
+      -0.536293,
+      0.644991
     ],
-    "latitude": -35.264389682754654,
-    "longitude": 135,
-    "couleur": "#b47c48",
-    "idRelief": 3
+    "latitude": -32.432,
+    "longitude": 130.166,
+    "type": "pays",
+    "idRegion": 3,
+    "couleur": "#96683e",
+    "terrePourcentDuGlobe": 7.69
   },
   {
     "nom": "Glace",
     "xyz": [
-      1,
-      0,
-      0
+      0.786749,
+      0.415034,
+      -0.456916
     ],
-    "latitude": 0,
-    "longitude": 0,
-    "couleur": "#99e9ff",
-    "idRelief": 4
+    "latitude": 24.521,
+    "longitude": -30.146,
+    "type": "pays",
+    "idRegion": 4,
+    "couleur": "#ceeefa",
+    "terrePourcentDuGlobe": 6.96
   },
   {
     "nom": "Vapeur",
     "xyz": [
-      0,
-      1,
-      0
+      -0.225811,
+      0.956494,
+      0.18474
     ],
-    "latitude": 90,
-    "longitude": 0,
-    "couleur": "#b68ae8",
-    "idRelief": 5
-  },
-  {
-    "nom": "Bois",
-    "xyz": [
-      0,
-      0,
-      1
-    ],
-    "latitude": 0,
-    "longitude": 90,
-    "couleur": "#49bf66",
-    "idRelief": 7
+    "latitude": 73.037,
+    "longitude": 140.713,
+    "type": "pays",
+    "idRegion": 5,
+    "couleur": "#ac88da",
+    "terrePourcentDuGlobe": 7.03
   },
   {
     "nom": "Foudre",
     "xyz": [
-      0,
-      0,
-      -1
+      0.1361,
+      -0.001534,
+      -0.990694
     ],
-    "latitude": 0,
-    "longitude": -90,
-    "couleur": "#ffca29",
-    "idRelief": 6
+    "latitude": -0.088,
+    "longitude": -82.178,
+    "type": "pays",
+    "idRegion": 6,
+    "couleur": "#f4ce42",
+    "terrePourcentDuGlobe": 7.34
+  },
+  {
+    "nom": "Bois",
+    "xyz": [
+      0.02271,
+      -0.160372,
+      0.986795
+    ],
+    "latitude": -9.229,
+    "longitude": 88.682,
+    "type": "pays",
+    "idRegion": 7,
+    "couleur": "#4ca054",
+    "terrePourcentDuGlobe": 7.41
   },
   {
     "nom": "Sable",
     "xyz": [
-      0,
-      -1,
-      0
+      0.236222,
+      -0.904644,
+      0.354708
     ],
-    "latitude": -90,
-    "longitude": 0,
-    "couleur": "#e6b875",
-    "idRelief": 8
+    "latitude": -64.775,
+    "longitude": 56.338,
+    "type": "pays",
+    "idRegion": 8,
+    "couleur": "#eac88c",
+    "terrePourcentDuGlobe": 7.74
   },
   {
     "nom": "Lave",
     "xyz": [
-      -1,
-      0,
-      0
+      -0.932423,
+      0.323859,
+      0.160318
     ],
-    "latitude": 0,
-    "longitude": 180,
-    "couleur": "#ff7528",
-    "idRelief": 9
+    "latitude": 18.896,
+    "longitude": 170.244,
+    "type": "pays",
+    "idRegion": 9,
+    "couleur": "#f28238",
+    "terrePourcentDuGlobe": 7.31
+  },
+  {
+    "nom": "Île mystérieuse",
+    "xyz": [
+      -0.57735,
+      -0.57735,
+      -0.57735
+    ],
+    "latitude": -35.264,
+    "longitude": -135.0,
+    "type": "île",
+    "idRegion": 10,
+    "couleur": "#7a7096",
+    "terrePourcentDuGlobe": 0.34
+  },
+  {
+    "nom": "Carrefour 15",
+    "xyz": [
+      0.823708,
+      -0.338334,
+      0.455012
+    ],
+    "latitude": -19.775,
+    "longitude": 28.916,
+    "type": "carrefour",
+    "pays": [
+      "Eau",
+      "Bois",
+      "Sable"
+    ]
+  },
+  {
+    "nom": "Carrefour 18",
+    "xyz": [
+      0.369502,
+      0.830616,
+      -0.416587
+    ],
+    "latitude": 56.162,
+    "longitude": -48.428,
+    "type": "carrefour",
+    "pays": [
+      "Eau",
+      "Glace",
+      "Foudre"
+    ]
   },
   {
     "nom": "Carrefour 21",
     "xyz": [
-      -0.5773502691896258,
-      0.5773502691896258,
-      0.5773502691896258
+      -0.355603,
+      0.437237,
+      0.826057
     ],
-    "latitude": 35.264389682754654,
-    "longitude": 135,
-    "couleur": "#ffe290",
-    "idRelief": null
+    "latitude": 25.928,
+    "longitude": 113.291,
+    "type": "carrefour",
+    "pays": [
+      "Eau",
+      "Vapeur",
+      "Lave"
+    ]
   }
 ]
