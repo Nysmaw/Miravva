@@ -1,6 +1,6 @@
 # Miravva — Mises à jour en attente
 
-## Alpha 0.8.0 · Build 364
+## Alpha 0.8.0 · Build 365
 
 - [x] Carte d’Avva — le nouveau globe remplace l’ancienne île : dix pays, trois mers, le Grand Océan, les carrefours 15, 18 et 21 et l’île inconnue. On le tourne au doigt et on zoome.
 
