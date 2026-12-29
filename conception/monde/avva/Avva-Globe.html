@@ -1,0 +1,54 @@
+<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Avva • Les dix villages</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#091322;color:#fff;font:16px sans-serif;text-align:center}main{max-width:660px;margin:auto;padding:14px}h1{font:30px Georgia;margin:6px}p{color:#c3d5e4;margin:8px}canvas{width:min(100%,61vh);touch-action:none;cursor:grab}nav{display:flex;justify-content:center;flex-wrap:wrap;gap:6px}button{font:600 16px sans-serif;color:white;background:#18283b;border:1px solid #48566c;border-bottom:4px solid var(--c);border-radius:10px;padding:10px}button.active{background:#405675;outline:1px solid white}small{color:#eac580;letter-spacing:3px}@media(orientation:landscape) and (max-height:550px){main{max-width:none;display:flex;align-items:center;padding:0 12px}canvas{width:93vh}section{flex:1}}
+</style>
+<main><canvas width="840" height="840" aria-label="Globe tactile d’Avva"></canvas><section><small>MIRAVVA　/　ÉTUDE</small><h1>Les dix villages d’Avva</h1><p>Fais tourner le globe ou choisis un village.</p><nav></nav><p id="info"></p></section></main>
+<script>
+const names=['Eau','Air','Feu','Terre','Glace','Vapeur','Bois','Foudre','Sable','Lave'],colors='3d8fe1 60b6bf e8543c 99733e 5ec8ec a891d4 40ad56 eaba00 cca45b da451a'.split(' ').map(s=>'#'+s),rgb=colors.map(s=>s.slice(1).match(/../g).map(x=>parseInt(x,16)))
+const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],unit=a=>a.map(v=>v/Math.sqrt(dot(a,a))),cross=([a,b,c],[x,y,z])=>[b*z-c*y,c*x-a*z,a*y-b*x],add=(a,b,m=1)=>a.map((v,i)=>v+m*b[i])
+const V=[[1,1,1],[1,-1,-1],[-1,1,-1],[-1,-1,1]].map(unit),pairs=[]
+for(let i=0;i<4;i++)for(let j=i+1;j<4;j++){pairs.push([i,j]);V.push(unit(add(V[i],V[j])))}
+const canvas=document.querySelector('canvas'),ctx=canvas.getContext('2d'),nav=document.querySelector('nav'),info=document.querySelector('#info')
+let R,U,F
+function render(low=false){
+const n=low?280:840,im=ctx.createImageData(n,n),d=im.data,P=V.map(v=>[dot(v,R),dot(v,U),dot(v,F)])
+for(let y=0;y<n;y++)for(let x=0;x<n;x++){
+let a=(x+.5-n/2)/(.45*n),b=(n/2-y-.5)/(.45*n),z=1-a*a-b*b
+if(z<0)continue
+z=Math.sqrt(z)
+let hi=-2,next=-2,id
+for(let j=0;j<10;j++){let v=P[j],s=a*v[0]+b*v[1]+z*v[2];if(s>hi){next=hi;hi=s;id=j}else if(s>next)next=s}
+let l=.4+.43*z+.13*(b-a),edge= Math.max(0,1-(hi-next)*170)*66+65*(1-z)**5,idx=(x+n*y)*4
+for(let c=0;c<3;c++)d[idx+c]=rgb[id][c]*l+edge+[2,7,17][c]
+d[idx+3]=255
+}
+ctx.clearRect(0,0,840,840)
+if(low){let tmp=document.createElement('canvas');tmp.width=tmp.height=n;tmp.getContext('2d').putImageData(im,0,0);ctx.drawImage(tmp,0,0,840,840)}else ctx.putImageData(im,0,0)
+ctx.beginPath();ctx.arc(420,420,378,0,7);ctx.strokeStyle='#cbeaf9';ctx.lineWidth=2;ctx.stroke()
+ctx.textAlign='center'
+P.forEach(([a,b,z],i)=>{
+if(z<.02)return
+let x=420+378*a,y=420-378*b
+ctx.globalAlpha=Math.min(1,z*5)
+ctx.beginPath();ctx.arc(x,y,i<4?18:14,0,7);ctx.fillStyle=colors[i];ctx.fill();ctx.strokeStyle='white';ctx.lineWidth=5;ctx.stroke()
+let t=names[i],h=i<4?49:43
+ctx.font='bold '+h+'px sans-serif'
+let w=ctx.measureText(t).width+36,X=Math.max(w/2+4,Math.min(836-w/2,x)),Y=y+(b<-.34?-55:57)
+ctx.fillStyle='#081526ed';ctx.beginPath();ctx.roundRect(X-w/2,Y-33,w,66,21);ctx.fill()
+ctx.fillStyle='#fff';ctx.fillText(t,X,Y+h*.34)
+});ctx.globalAlpha=1
+}
+function select(i){
+F=V[i];let p=V[i<4?([4,4,7,8][i]):pairs[i-4][0]]
+R=unit(cross(p,F));U=cross(F,R)
+info.textContent=i<4?names[i]+'  ·  '+pairs.map((q,j)=>q.includes(i)?names[4+j]:'').filter(Boolean).join(' • '):names[i]+'  =  '+pairs[i-4].map(j=>names[j]).join(' + ')
+Array.from(nav.children).forEach((el,j)=>el.classList.toggle('active',i===j));render()
+}
+names.forEach((s,i)=>{let b=document.createElement('button');b.textContent=s;b.style.setProperty('--c',colors[i]);b.onclick=()=>select(i);nav.append(b)})
+let last
+canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);last=e}
+canvas.onpointermove=e=>{if(!last)return
+let k=2.6/canvas.clientWidth;F=unit(add(add(F,R,(last.clientX-e.clientX)*k),U,(e.clientY-last.clientY)*k));R=unit(cross(U,F));U=cross(F,R);last=e;info.textContent='Rotation libre';nav.querySelector('.active')?.classList.remove('active');render(true)}
+canvas.onpointerup=canvas.onpointercancel=()=>{last=null;render()}
+select(0)
+</script></html>

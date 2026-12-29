@@ -1,0 +1,6 @@
+const fs=require('fs'),{createCanvas}=require('@napi-rs/canvas'),h=fs.readFileSync('plans/h'),map=Buffer.alloc(2048*1024)
+for(let j=0;j<map.length;j++)map[j]=Math.min(255,Math.max(0,128+Math.floor(h.readFloatLE(j*4)*105)))
+const c=createCanvas(2000,2210),g=c.getContext('2d'),sp=createCanvas(1000,1000),ctx=sp.getContext('2d')
+g.fillStyle='#071221';g.fillRect(0,0,2000,2210);g.textAlign='center';g.fillStyle='#e6c286';g.font='bold 32px Lato';g.fillText('M I R A V V A     /     A T L A S',1000,63);g.font='bold 92px Cormorant Garamond';g.fillStyle='#fff7e6';g.fillText('Les dix régions d’Avva',1000,164)
+;[1,0,2,3].forEach((i,j)=>{view(i);draw(ctx,1000,map,2048);g.drawImage(sp,1000*(j%2),190+990*(j>>1))})
+fs.writeFileSync('Avva-Globe-4-vues.png',c.toBuffer('image/png'))

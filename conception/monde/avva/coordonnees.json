@@ -1,0 +1,134 @@
+[
+  {
+    "nom": "Eau",
+    "xyz": [
+      0.5773502691896258,
+      0.5773502691896258,
+      0.5773502691896258
+    ],
+    "latitude": 35.264389682754654,
+    "longitude": 45,
+    "couleur": "#379fff",
+    "idRelief": 0
+  },
+  {
+    "nom": "Air",
+    "xyz": [
+      0.5773502691896258,
+      -0.5773502691896258,
+      -0.5773502691896258
+    ],
+    "latitude": -35.264389682754654,
+    "longitude": -45,
+    "couleur": "#88d6c9",
+    "idRelief": 1
+  },
+  {
+    "nom": "Feu",
+    "xyz": [
+      -0.5773502691896258,
+      0.5773502691896258,
+      -0.5773502691896258
+    ],
+    "latitude": 35.264389682754654,
+    "longitude": -135,
+    "couleur": "#f35349",
+    "idRelief": 2
+  },
+  {
+    "nom": "Terre",
+    "xyz": [
+      -0.5773502691896258,
+      -0.5773502691896258,
+      0.5773502691896258
+    ],
+    "latitude": -35.264389682754654,
+    "longitude": 135,
+    "couleur": "#b47c48",
+    "idRelief": 3
+  },
+  {
+    "nom": "Glace",
+    "xyz": [
+      1,
+      0,
+      0
+    ],
+    "latitude": 0,
+    "longitude": 0,
+    "couleur": "#99e9ff",
+    "idRelief": 4
+  },
+  {
+    "nom": "Vapeur",
+    "xyz": [
+      0,
+      1,
+      0
+    ],
+    "latitude": 90,
+    "longitude": 0,
+    "couleur": "#b68ae8",
+    "idRelief": 5
+  },
+  {
+    "nom": "Bois",
+    "xyz": [
+      0,
+      0,
+      1
+    ],
+    "latitude": 0,
+    "longitude": 90,
+    "couleur": "#49bf66",
+    "idRelief": 7
+  },
+  {
+    "nom": "Foudre",
+    "xyz": [
+      0,
+      0,
+      -1
+    ],
+    "latitude": 0,
+    "longitude": -90,
+    "couleur": "#ffca29",
+    "idRelief": 6
+  },
+  {
+    "nom": "Sable",
+    "xyz": [
+      0,
+      -1,
+      0
+    ],
+    "latitude": -90,
+    "longitude": 0,
+    "couleur": "#e6b875",
+    "idRelief": 8
+  },
+  {
+    "nom": "Lave",
+    "xyz": [
+      -1,
+      0,
+      0
+    ],
+    "latitude": 0,
+    "longitude": 180,
+    "couleur": "#ff7528",
+    "idRelief": 9
+  },
+  {
+    "nom": "Carrefour 21",
+    "xyz": [
+      -0.5773502691896258,
+      0.5773502691896258,
+      0.5773502691896258
+    ],
+    "latitude": 35.264389682754654,
+    "longitude": 135,
+    "couleur": "#ffe290",
+    "idRelief": null
+  }
+]
