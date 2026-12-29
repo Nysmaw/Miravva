@@ -1,5 +1,15 @@
-function makeActor(make,{pal,count,faces,types,buffer,img}){
- const F=new Uint16Array(buffer,0,faces),A=new Int16Array(buffer,faces*2),n=count*6
+function makeActor(make,{pal,count,faces,types,buffer,img,runData}){
+ const F=new Uint16Array(buffer,0,faces),walk=new Int16Array(buffer,faces*2),n=count*6
+ const first=types.indexOf(32),compressed=new Int16Array(runData),run=new Int16Array(n*31),temp=new Float32Array(n*2)
+ temp.set(walk.subarray(0,n))
+ run.set(walk.subarray(0,n))
+ for(let i=0,pos=0;i<30;i++){
+  let start=(i+1)*n
+  for(let j=0;j<first*6;j+=6)for(let k=0;k<6;k++)run[start+j+k]=walk[j+k]+(k<3?compressed[pos+k]:0)
+  pos+=3
+  run.set(compressed.subarray(pos,pos+n-first*6),start+first*6)
+  pos+=n-first*6
+ }
  const fa=make(1200,1100).getContext('2d');fa.drawImage(img,0,0)
  const skin=fa.getImageData(0,0,1200,1100).data
  const frame=make(1,1),ctx=frame.getContext('2d')
@@ -7,10 +17,10 @@ function makeActor(make,{pal,count,faces,types,buffer,img}){
  const allocated=()=>new Float32Array(count)
  const X=allocated(),Y=allocated(),Z=allocated(),L=allocated(),ao=allocated(),col=pal.map(([k,m])=>[1,3,5].map(i=>parseInt(m.slice(i,i+2),16)))
  for(let i=0;i<count;i++){
-  const m=pal[types[i]][0],y=A[6*i+1]/32,x=Math.abs(A[6*i]/32),s=t=>Math.max(0,Math.min(1,t))
+  const m=pal[types[i]][0],y=walk[6*i+1]/32,x=Math.abs(walk[6*i]/32),s=t=>Math.max(0,Math.min(1,t))
   ao[i]=m.startsWith('Bras')?.24*s((467-y)/26):m.startsWith('Pantalon')?.2*s((626-y)/25)+.15*s((31-x)/29):m.startsWith('Botte')?.21*s((807-y)/21):m==='Tunique'?.16*s((369-y)/27)*s((47-x)/28):m.endsWith('Cou')?.17*s((349-y)/30):0
  }
- return function actor(g,u,v,size,yaw,phase,blend,time){
+ return function actor(g,u,v,size,yaw,phase,blend,time,mix=runMix){
  const start=performance.now()
  const {min,max,sin,cos,floor,ceil}=Math
  const C=cos(yaw),S=sin(yaw),c=cos(pitch),s=sin(pitch)
@@ -19,7 +29,17 @@ function makeActor(make,{pal,count,faces,types,buffer,img}){
   h=target;w=h*3/4;frame.width=w;frame.height=h
   pixels=ctx.createImageData(w,h);buf=pixels.data;D=new Float32Array(w*h);id=new Uint8Array(w*h)
  }
- const q=h/1080,base=h*.803,p=phase*60,l=floor(p),a=(1+l)*n,b=(1+(l+1)%60)*n,wb=(p-l)*blend,wa=blend-wb,wr=1-blend,breath=1.55*sin(time*2.1)*wr
+ const q=h/1080,base=h*.803
+ let A=mix===1?run:walk,p=phase*60,l=floor(p),a=(1+l)*n,b=(1+(l+1)%60)*n,wb=(p-l)*blend,wa=blend-wb,wr=1-blend,breath=1.55*sin(time*2.1)*wr
+ if(mix>0){
+  const rp=((phase+.904)%1)*30,rl=floor(rp),ra=(1+rl)*n,rb=(1+(rl+1)%30)*n
+  if(mix===1){a=ra;b=rb;wb=(rp-rl)*blend;wa=blend-wb}
+  else{
+   const f=p-l,r=rp-rl
+   for(let j=0;j<n;j++)temp[n+j]=((1-f)*walk[a+j]+f*walk[b+j])*(1-mix)+((1-r)*run[ra+j]+r*run[rb+j])*mix
+   A=temp;a=b=n;wb=0;wa=blend
+  }
+ }
  D.fill(-999);buf.fill(0)
  for(let i=0,j=0;i<count;i++,j+=6){
   const x=(wr*A[j]+wa*A[a+j]+wb*A[b+j])/32,y=(wr*A[j+1]+wa*A[a+j+1]+wb*A[b+j+1])/32-911.836,z=(wr*A[j+2]+wa*A[a+j+2]+wb*A[b+j+2])/32+12

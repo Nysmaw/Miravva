@@ -1,27 +1,103 @@
 const clamp=(v,l,h)=>Math.max(l,Math.min(v,h)),el=document.querySelector('canvas'),out=document.querySelector('output'),msg=document.querySelector('#msg'),button=document.querySelector('button')
 let yaw=.85,motion=0,cost=0,last=0,st=0,samples=[],elapsed=0,stickId,orbitId,orbit,scale0,level=0
 step=.25
-function clearInput(){stick=orbit=stickId=orbitId=null;keys.clear()}
+function clearInput(){active=null;stick=orbit=stickId=orbitId=null;keys.clear()}
 function fit(){let r=Math.min(devicePixelRatio||1,1660/el.clientWidth,1024/el.clientHeight)
  el.width=Math.round(el.clientWidth*r);el.height=Math.round(el.clientHeight*r);clearInput();last=0}
+const unit=1.68/780,walkLength=490,runLength=646.8
+let sprint=false,transition=0,runMix=0,rateBefore=1,active=null,autoBrake=false
+const gentle=t=>t*t*(3-2*t)
+function advance(dt,power,run,cap=Infinity){
+ const old=motion,mix=runMix
+ transition=clamp(transition+(run?1:-1)*dt*5,0,1)
+ runMix=gentle(transition)
+ level=clamp(level+(power?1:-1)*dt*5,0,1)
+ motion=gentle(level)
+ if(!old&&!motion){step=.25;return 0}
+ if(power)rateBefore=.46+.54*power
+ const r=(runMix+mix)*.5
+ const length=walkLength+(runLength-walkLength)*r
+ const speed=walkLength*rateBefore*(1-r)+980*r
+ const amount=(motion+old)*.5
+ const delta=speed*dt*amount/length
+ // Same supporting foot and fore-aft anchor at both speeds.
+ const mid=(step+delta*.5)%.5
+ const bias=(runMix-mix)*(runLength-walkLength)*(mid-.25)*amount
+ let distance=Math.min(cap,Math.max(0,unit*(delta*length+bias)))
+ step=(step+(distance/unit-bias)/length+1)%1
+ if(!motion){step=.25;rateBefore=1}
+ return distance
+}
+function travel(dx,dy,slide){
+ const n=Math.max(1,Math.ceil(Math.hypot(dx,dy)/.018))
+ const a=x,b=y
+ dx/=n;dy/=n
+ for(let i=0;i<n;i++){
+  if(free(x+dx,y+dy)){x+=dx;y+=dy}
+  else if(slide&&free(x+dx,y))x+=dx
+  else if(slide&&free(x,y+dy))y+=dy
+  else break
+ }
+ return Math.hypot(x-a,y-b)
+}
+function settle(dt){
+ // Finish the push, then settle over the supporting shoe, with both soles flat.
+ const p=step%.5, length=490+156.8*runMix, heading=Math.sin(yaw), forward=Math.cos(yaw)
+ let distance=0
+ if(p>.25&&motion>.25){
+  const progress=Math.min(.5-p,dt*Math.max(1.75,rateBefore))
+  step=(step+progress)%1
+  distance=progress*length*unit*motion
+ }else{
+  const prev=motion*Math.max(0,.25-p)*length
+  level=Math.max(0,level-dt*5)
+  motion=gentle(level)
+  const phase=Math.min(.25,p+dt*(490*(1-runMix)+980*runMix)/length*.65)
+  step=phase+(step>=.5?.5:0)
+  distance=Math.max(0,prev-motion*(.25-phase)*length)*unit
+ }
+ const moved=travel(heading*distance,forward*distance,false)
+ if(!motion||moved+.00001<distance){
+  if(!motion){step=.25;transition=runMix=0;rateBefore=1}
+  else {level=Math.max(0,level-dt*5);motion=gentle(level)}
+ }
+}
 function stepGame(dt,u,v){
- let strength=Math.hypot(u,v),power=clamp((strength-.08)/.72,0,1)
+ if(active)return approach(dt)
+ const strength=Math.hypot(u,v),power=clamp((strength-.08)/.72,0,1)
+ if(strength>.85)sprint=true
+ else if(strength<.70)sprint=false
  time+=dt
+ if(!power&&motion>0&&!autoBrake)return settle(dt)
  if(power>0){
+  autoBrake=false
   const turn=Math.atan2(u,v)-yaw
   yaw+=Math.atan2(Math.sin(turn),Math.cos(turn))*(1-Math.exp(-dt*21))
  }
- const before=motion
- level=clamp(level+(power?1:-1)*dt*5,0,1)
- motion=level*level*(3-2*level)
- const amount=(motion+before)/2
- if(!amount){step=.25;return}
- const rate=power?.46+.54*power:1
- let distance=dt*rate*amount*490*1.68/780
- let dx=Math.sin(yaw)*distance,dy=Math.cos(yaw)*distance
- if(!free(x+dx,y+dy)){if(free(x+dx,y))dy=0;else if(free(x,y+dy))dx=0;distance=Math.hypot(dx,dy)}
- if(free(x+dx,y+dy)){x+=dx;y+=dy;step=(step+distance*780/(1.68*490))%1}
- else {level=Math.max(0,level-(power?10:0)*dt);motion=level*level*(3-2*level);if(!level)step=.25}
+ const prev=step,before=level
+ const distance=advance(dt,power,sprint)
+ if(!distance)return
+ const actual=travel(Math.sin(yaw)*distance,Math.cos(yaw)*distance,true)
+ if(actual<distance-1e-8){
+   if(motion)step=(prev+((step-prev+1)%1)*actual/distance)%1
+   if(actual<1e-7){level=Math.max(0,before-dt*5);motion=gentle(level);if(!level)step=.25}
+ }
+}
+function approach(dt){
+ autoBrake=true
+ time+=dt
+ while(active.length&&Math.hypot(active[0][0]-x,active[0][1]-y)<1e-6)active.shift()
+ if(!active.length){active=null;sprint=false;return}
+ const [a,b]=active[0],d=Math.hypot(a-x,b-y)
+ let left=d
+ for(let i=1;i<active.length&&left<2.1;i++)left+=Math.hypot(active[i][0]-active[i-1][0],active[i][1]-active[i-1][1])
+ const remain=left-(target?1.05:0)
+ sprint=remain>.86
+ const length=advance(dt,remain>.102?1:0,sprint,d)
+ let turn=Math.atan2(a-x,b-y)-yaw
+ yaw+=Math.atan2(Math.sin(turn),Math.cos(turn))*(1-Math.exp(-dt*17))
+ const moved=travel((a-x)*length/d,(b-y)*length/d,false)
+ if(length>0&&moved<length-1e-6||!motion||remain<=.001){active=null;sprint=false;report()}
 }
 function controls(){
  el.onpointerdown=e=>{
@@ -45,7 +121,7 @@ function controls(){
  window.onresize=fit;window.onblur=clearInput;document.onvisibilitychange=clearInput
 }
 const targets={livre:[10,21.5],academie:[10,21.5],marche:[10,.45],pecheur:[20,5.75],appel:[-10,-.5],mission:[-10,-.5],rapport:[-10,-.5],prospecteur:[-8,20.8],binome:[0,22.7],retour:[0,22.7],sortie:[0,22.7],libre:[0,22.7]}
-let exit=false,active=null,options,target,near=false
+let exit=false,options,target,near=false
 function report(){options.change(near,!!active,exit)}
 function plan(sx,sy,[tx,ty]){
  const q=[[Math.round(sx*2),Math.round(sy*2),null]],seen=new Set()
@@ -64,18 +140,6 @@ function plan(sx,sy,[tx,ty]){
  }
  return null
 }
-function approach(dt){
- const [a,b]=active[0],d=Math.hypot(a-x,b-y),length=Math.min(dt*490*1.68/780,d)
- if(d>0){
-  let dx=(a-x)*length/d,dy=(b-y)*length/d
-  if(!free(x+dx,y+dy)){active=null;report();return}
-  x+=dx;y+=dy;time+=dt;level=Math.min(1,level+dt*5);motion=level*level*(3-2*level)
-  step=(step+length*780/(1.68*490))%1
-  let turn=Math.atan2(dx,dy)-yaw;yaw+=Math.atan2(Math.sin(turn),Math.cos(turn))*(1-Math.exp(-dt*17))
- }
- if(d<=length+.001)active.shift()
- if(!active.length)active=null
-}
 function mark(){
  if(!target)return
  let [a,b]=project(...target),dx=a-W/2,dy=b-H*.622
@@ -90,7 +154,7 @@ function mark(){
 }
 function frame(t){
  let delta=last?Math.min(.05,(t-last)/1000):1/60;last=t
- if(options.blocked()){clearInput();active=null;level=motion=0;report();requestAnimationFrame(frame);return}
+ if(options.blocked()){clearInput();active=null;level=motion=transition=runMix=0;sprint=false;report();requestAnimationFrame(frame);return}
  if(active)approach(delta);else update(delta)
  if(target){
   const at=Math.hypot(target[0]-x,target[1]-y)<1.32
@@ -108,10 +172,10 @@ async function enterPort(o){
  }
  const img=new Image()
  img.src=o.female?'../art/fille-212.webp':'face.png'
- const [meta,buffer]=await Promise.all([o.female?null:fetch('model.json').then(r=>r.json()),o.female?null:fetch('cycle.bin').then(r=>r.arrayBuffer()),img.decode()])
+ const [meta,buffer,runData]=await Promise.all([o.female?null:fetch('model.json').then(r=>r.json()),o.female?null:fetch('cycle.bin').then(r=>r.arrayBuffer()),o.female?null:fetch("run.bin").then(r=>r.arrayBuffer()),img.decode()])
  fit()
  if(o.female)makeActor=()=>((g,u,v,h)=>{const w=h*img.width/img.height;g.drawImage(img,u-w/2,v-h,w,h);return 0})
- init(el,{...meta,buffer,img},(w,h)=>Object.assign(document.createElement('canvas'),{width:w,height:h}))
+ init(el,{...meta,buffer,img,runData},(w,h)=>Object.assign(document.createElement('canvas'),{width:w,height:h}))
  controls();msg.hidden=true;button.hidden=false
  const reset=()=>{angle=.07;pitch=.67;zoom=1;button.textContent='Vue rapprochée'}
  o.ready({reset,route(){if(!target)return reset();active=active?null:plan(x,y,target);report()}})
