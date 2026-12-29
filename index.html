@@ -2052,7 +2052,7 @@ function wipeSV(logout=false,fromServer=false){
  if(!logout&&!fromServer&&!localWrite("rewind",Math.max(Date.now(),rewindStamp()+1))){
   H.msg="Stockage indisponible. Réinitialisation annulée.";return false
  }
- SV.avatar=null;if(!logout){localWrite("avatar",null);localWrite("mate",null);localWrite("pro215",null)}SV.mate="";H.powerPath=null;H.fkq=null;if(!logout)LANDS.forEach(e=>localWrite("power-"+e,null));H.helpElement=null;H.helpAnswered=false;if(!logout){localWrite("helpChoice",null);localWrite("lessons",null);forgetFight()}if(G){G.over=true;endBlock(null);G=null;clearTimeout(AE);clearTimeout(AA)}unread.clear();if(!logout)saveUnread();H.sgS=0;H.out=H.town=0;cityMemory=null;H.helpNext=null;H.quarry=0;SV.st=0;SV.cr=0;SV.pr=0;SV.ct=0;SV.q={};try{gameStore.removeItem("elq");gameStore.removeItem("elcr");gameStore.removeItem("elpr");gameStore.removeItem("elct");gameStore.removeItem("elst")}catch(x){}LANDS.forEach(e=>SV.ex[e]=0);SV.ord=[];SV.fu=0;SV.sn=new Set();SV.adk={};SV.ms=0;MAPC=null;try{gameStore.removeItem("elms")}catch(e){}saveXp(false);saveSV(!fromServer);H.reset=false;M.sel=[];M.dk=null;H.me=null;H.mi=null;try{gameStore.removeItem("ellv");gameStore.removeItem("elnt")}catch(e){}SV.nt=0;return true}
+ port3DMemo=null;SV.avatar=null;if(!logout){localWrite("avatar",null);localWrite("mate",null);localWrite("pro215",null)}SV.mate="";H.powerPath=null;H.fkq=null;if(!logout)LANDS.forEach(e=>localWrite("power-"+e,null));H.helpElement=null;H.helpAnswered=false;if(!logout){localWrite("helpChoice",null);localWrite("lessons",null);forgetFight()}if(G){G.over=true;endBlock(null);G=null;clearTimeout(AE);clearTimeout(AA)}unread.clear();if(!logout)saveUnread();H.sgS=0;H.out=H.town=0;cityMemory=null;H.helpNext=null;H.quarry=0;SV.st=0;SV.cr=0;SV.pr=0;SV.ct=0;SV.q={};try{gameStore.removeItem("elq");gameStore.removeItem("elcr");gameStore.removeItem("elpr");gameStore.removeItem("elct");gameStore.removeItem("elst")}catch(x){}LANDS.forEach(e=>SV.ex[e]=0);SV.ord=[];SV.fu=0;SV.sn=new Set();SV.adk={};SV.ms=0;MAPC=null;try{gameStore.removeItem("elms")}catch(e){}saveXp(false);saveSV(!fromServer);H.reset=false;M.sel=[];M.dk=null;H.me=null;H.mi=null;try{gameStore.removeItem("ellv");gameStore.removeItem("elnt")}catch(e){}SV.nt=0;return true}
 function loginGate(){const rr=H.gate==1;H.gate=1;$("ovb").classList.toggle("gq",rr);$("ov").className="intro";$("ovb").innerHTML="<h2>"+tr(AC?"Mon compte":"Retrouver ma progression")+"</h2>"+(AC?"":"<p>Connecte-toi ou crée un compte pour sauvegarder ta progression.</p>")+"<div class='gpn'>"+accPanel().replace("<div class='pn'>","<div>")+"</div><p class='bt'><button class='g' data-a='back204'>"+tr("Retour à l’accueil")+"</button></p>";if(H.busy)$("ovb").querySelectorAll("button,input").forEach(el=>el.disabled=true);$("ov").style.display="flex"}
 async function loadProfile(){
  const owner=AC.id;
@@ -3488,6 +3488,7 @@ function portCross(out){
  if(PORT_ONLY&&!southUnlocked())return;
  if(out&&needsMate())return portScene();
  H.bub=0;
+ port3DMemo=out?null:{key:JSON.stringify([SV.ord,SV.avatar,SV.ms,SV.mate&&SV.st<2]),index:0,state:{x:0,y:21,yaw:Math.PI}};
  cityMemory=null;H.town=out||SV.ex.eau?0:1;H.out=out;
  // Pendant l'enquête, on revient en ville par la porte sud.
  if(!out&&SV.ex.eau)cityMemory={key:["portN",SV.ord.join("/"),SV.avatar,SV.ms||0].join("-"),step:portStep(),x:256,y:414};
@@ -5484,10 +5485,62 @@ function portFree(){
  if(southUnlocked())return SV.ex.eau>1||portId()==="nordest"||(SV.ex.eau===1&&SV.st<3);
  return SV.ord[0]!=="eau"||!!SV.ex.eau
 }
+let port3DOff=false,port3DMemo=null
+function centre3D(free,stage,paused){
+ const code=free?"libre":stage.id,gate=southUnlocked(),key=JSON.stringify([SV.ord,SV.avatar,SV.ms,SV.mate&&SV.st<2])
+ const back=cityMemory?.x===256&&cityMemory?.y===414||!!H.quarry
+ if(back)cityMemory=null
+ const state=back?{x:0,y:21,yaw:Math.PI}:port3DMemo?.key===key&&port3DMemo.index<=portStep()?port3DMemo.state:null
+ const token="centre"+Math.random().toString(36).slice(2)
+ setTimeout(()=>{
+  const root=$(token)
+  if(!root)return
+  const frame=root.querySelector("iframe"),button=root.querySelector(".mission"),text=button.querySelector(".missionText")
+  let api=null,here=false,atGate=false
+  const fail=()=>{if(root.isConnected){port3DOff=true;homeR()}}
+  let timeout=setTimeout(fail,25000)
+  const obs=new MutationObserver(()=>{if(!root.isConnected){clearTimeout(timeout);obs.disconnect()}})
+  obs.observe($("hb"),{childList:true})
+  const label=free?"Port-Écume":tr(stage.quest)
+  const show=(near,auto,exit=false)=>{
+   atGate=exit&&gate&&!near&&!auto
+   here=near
+   text.textContent=paused?tr("Reprendre le combat"):atGate?"Franchir la porte sud":near?(free||code==="sortie"?"Franchir la porte sud":code==="retour"&&!needsMate()?"Retour à la carrière":"Interagir · "+label):auto?"Arrêter le trajet":label
+  }
+  frame.onload=()=>{
+   try{
+    frame.contentWindow.enterPort({
+     code,gate,state,female:SV.avatar==="f",blocked:()=>!root.isConnected||!root.getClientRects().length||$("ov").style.display==="flex"||!!$("rw")||!!document.querySelector("dialog[open]"),
+     save:p=>{if(root.isConnected)port3DMemo={key,index:portStep(),state:p}},
+     change:show,ready:a=>{clearTimeout(timeout);api=a;button.disabled=false;show(false,false)}
+    }).catch(fail)
+   }catch(e){fail()}
+  }
+  button.onclick=()=>{
+   if(!api||!root.isConnected)return
+   if(paused)return act("resume",button)
+   if(atGate&&southUnlocked())return portCross(1)
+   if(!here)return api.route()
+   if(free){if(gate&&southUnlocked())portCross(1);return}
+   if(portId()===code&&!portFree())act("mvil",button)
+  }
+  root.querySelector(".centreCam").onclick=()=>api?.reset()
+  frame.src="port3d/index.html"
+ },0)
+ return `<div id="adv" class="atlas209 eau" style="${paint209("eau")}">
+ <div id="${token}" style="position:absolute;inset:0">
+ <iframe title="Port-Écume en 3D" style="border:0;width:100%;height:100%;display:block"></iframe>
+ <div class="nav209"><div></div><div class="tools209">${mapTools221("eau")}</div></div>
+ <div class="avvaDock">${free||portStep()?avvaGPS("eau"):""}<div class="scrollBar209">
+ <button class="mission" disabled><i>${crest209("eau")}</i><span class="missionText">Port-Écume…</span></button><button class="centreCam" aria-label="Recentrer la caméra">⌖</button>
+ </div></div></div>${syncLabel()}</div>`
+}
+
 function capitalMap(){
  const south=southUnlocked()&&H.out&&!!SV.ex.eau&&portId()!=="sentinelles";
  const land=south?"sudN":"portN",free=south||portFree(),step=portStep(),stage=free?null:portScenes[step];
  if(!free&&stage.land==="sudN")return atlas209("eau",SV.ex.eau||0,stage.id==="carriere"&&H.bub?dialog209("eau",0,0,true):"");
+ if(!south&&!port3DOff)return centre3D(free,stage,G&&!G.over);
  const goal=stage?.at||lands[land].start,from=south?goal:free||H.town||portScenes[step-1]?.land==="sudN"?[50,80.8]:portScenes[step-1]?.at||lands.portN.start;
  const paused=G&&!G.over,action=paused?"resume":free?"locate209":"mvil";
  const label=paused?"Combat en pause<br>Reprendre":free?(south?"Carrefour sud":"Port-Écume")+"<br>Exploration libre":"Chapitre 1<br>"+esc(stage.quest);
