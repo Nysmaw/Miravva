@@ -1,8 +1,7 @@
 // Exécuter avec node tests/ile.cjs depuis le projet. Aucun réseau.
 // L'île : premier élément au centre, première fusion obligatoire, puis ordre libre jusqu'au retour.
 const fs=require("node:fs"),vm=require("node:vm"),assert=require("node:assert/strict");
-const html=fs.readFileSync(__dirname+"/../index.html","utf8");
-const scripts=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m=>m[1]);
+const scripts=require('./scripts.cjs');
 const noop=()=>{};
 function session(store=new Map(),api=()=>new Promise(noop)){
  const el=()=>({classList:{add:noop,remove:noop,toggle:noop,contains:()=>false},addEventListener:noop,style:{setProperty:noop},dataset:{},appendChild:noop,querySelector:()=>null,querySelectorAll:()=>[],getContext:()=>null,setAttribute:noop});

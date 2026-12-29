@@ -1,7 +1,6 @@
 // Exécuter avec node tests/port-ecume.cjs depuis le projet. Aucun réseau.
 const fs=require("node:fs"),vm=require("node:vm"),assert=require("node:assert/strict");
-const html=fs.readFileSync(__dirname+"/../index.html","utf8");
-const scripts=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m=>m[1]);
+const scripts=require('./scripts.cjs');
 scripts.forEach(s=>new vm.Script(s));
 const noop=()=>{};
 function session(api,store=new Map()){
