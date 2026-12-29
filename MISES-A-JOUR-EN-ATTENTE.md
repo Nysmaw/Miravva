@@ -1,5 +1,9 @@
 # Miravva — Mises à jour en attente
 
+## Alpha 0.8.0 · Build 364
+
+- [x] Carte d’Avva — le nouveau globe remplace l’ancienne île : dix pays, trois mers, le Grand Océan, les carrefours 15, 18 et 21 et l’île inconnue. On le tourne au doigt et on zoome.
+
 ## Alpha 0.8.0 · Build 357
 
 - [x] Port-Écume — ville retouchée par Pierre : place de la fontaine sans les pots, petite arche, bordures, eau du grand bassin, maison fleurie sur la placette.
