@@ -15,14 +15,17 @@ function makeActor(make,{pal,count,faces,types,buffer,img,runData}){
  const frame=make(1,1),ctx=frame.getContext('2d')
  let pixels,D,buf,id,w,h
  const allocated=()=>new Float32Array(count)
- const X=allocated(),Y=allocated(),Z=allocated(),L=allocated(),ao=allocated(),col=pal.map(([k,m])=>[1,3,5].map(i=>parseInt(m.slice(i,i+2),16)))
+ const upper=allocated(),neck=allocated(),X=allocated(),Y=allocated(),Z=allocated(),L=allocated(),ao=allocated(),col=pal.map(([k,m])=>[1,3,5].map(i=>parseInt(m.slice(i,i+2),16)))
  for(let i=0;i<count;i++){
   const m=pal[types[i]][0],y=walk[6*i+1]/32,x=Math.abs(walk[6*i]/32),s=t=>Math.max(0,Math.min(1,t))
+  upper[i]=/^(Bras|Pouce|Doigt)/.test(m)?1:s((548-y)/112)
+  neck[i]=s((356-y)/30)
   ao[i]=m.startsWith('Bras')?.24*s((467-y)/26):m.startsWith('Pantalon')?.2*s((626-y)/25)+.15*s((31-x)/29):m.startsWith('Botte')?.21*s((807-y)/21):m==='Tunique'?.16*s((369-y)/27)*s((47-x)/28):m.endsWith('Cou')?.17*s((349-y)/30):0
  }
  return function actor(g,u,v,size,yaw,phase,blend,time,mix=runMix){
  const start=performance.now()
  const {min,max,sin,cos,floor,ceil}=Math
+ const bank=bankAngle*blend,head=lead*blend,bc=cos(bank)-1,bs=sin(bank),hc=cos(head)-1,hs=sin(head)
  const C=cos(yaw),S=sin(yaw),c=cos(pitch),s=sin(pitch)
  let target=Math.min(448,Math.max(192,Math.ceil(size*2.3/32)*32))
  if(h!==target){
@@ -42,10 +45,23 @@ function makeActor(make,{pal,count,faces,types,buffer,img,runData}){
  }
  D.fill(-999);buf.fill(0)
  for(let i=0,j=0;i<count;i++,j+=6){
-  const x=(wr*A[j]+wa*A[a+j]+wb*A[b+j])/32,y=(wr*A[j+1]+wa*A[a+j+1]+wb*A[b+j+1])/32-911.836,z=(wr*A[j+2]+wa*A[a+j+2]+wb*A[b+j+2])/32+12
+  let x=(wr*A[j]+wa*A[a+j]+wb*A[b+j])/32,y=(wr*A[j+1]+wa*A[a+j+1]+wb*A[b+j+1])/32-911.836,z=(wr*A[j+2]+wa*A[a+j+2]+wb*A[b+j+2])/32+12
+  if(bank||head){
+   const f=neck[i],t=upper[i],dz=z-(2+31*mix)*blend
+   const xx=x+f*(hc*x+hs*dz)
+   z+=f*(hc*dz-hs*x)
+   x=xx+t*(bc*xx-bs*(y+398))
+   y+=t*(bs*xx+bc*(y+398))
+  }
   const d=C*z-S*x,yy=y+breath*min(1,max(0,(-y-370)/230))
   X[i]=w*.5+(C*x+S*z)*q;Y[i]=base+(c*yy+s*d)*q;Z[i]=c*d-s*yy
-  const nx=wr*A[j+3]+wa*A[a+j+3]+wb*A[b+j+3],ny=wr*A[j+4]+wa*A[a+j+4]+wb*A[b+j+4],nz=wr*A[j+5]+wa*A[a+j+5]+wb*A[b+j+5]
+  let nx=wr*A[j+3]+wa*A[a+j+3]+wb*A[b+j+3],ny=wr*A[j+4]+wa*A[a+j+4]+wb*A[b+j+4],nz=wr*A[j+5]+wa*A[a+j+5]+wb*A[b+j+5]
+  if(bank||head){
+   const f=neck[i],t=upper[i],xx=nx+f*(hc*nx+hs*nz)
+   nz+=f*(hc*nz-hs*nx)
+   nx=xx+t*(bc*xx-bs*ny)
+   ny+=t*(bs*xx+bc*ny)
+  }
   const nd=C*nz-S*nx,nz2=c*nd-s*ny
   L[i]=types[i]>=7&&types[i]<=32?ny/16000:(-.37*(C*nx+S*nz)-.64*(c*ny+s*nd)+.68*nz2)*(nz2<0?-1:1)/16000
  }
