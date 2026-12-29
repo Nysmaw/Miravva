@@ -2,7 +2,7 @@
 <html lang="fr" data-world="port"><head><meta charset="utf-8"><title>Miravva</title><link rel="preload" as="image" href="art/parchemin-eau-229.webp"><link rel="preload" as="image" href="art/prospecteur-215.webp">
 <meta name="claude:search" content="Jeu de cartes en duel contre une IA, basé sur quatre éléments (feu, eau, terre, air) que l’on fusionne pour créer des créatures hybrides comme glace, lave ou foudre. Menu principal avec niveau du joueur, collection de cartes par élément et lancement de partie. Pensé pour téléphone.">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Miravva"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#161b26"><link rel="manifest" href="manifest.json?v=217"><link rel="apple-touch-icon" href="apple-touch-icon.png?v=214"><link rel="icon" href="icon-192.png?v=214">
-<link rel="stylesheet" href="miravva.css?v=364"></head><body>
+<link rel="stylesheet" href="miravva.css?v=365"></head><body>
 <div id="vr" style="position:fixed;left:4px;bottom:1px;font-size:8px;color:#8a93a5;z-index:1;pointer-events:none"></div><div id="top"><button class="g" data-a="pause" id="mb"></button><div id="xp"></div></div>
 <div id="eh" class="hero" data-k="eh"></div>
 <div id="board"><div id="el" class="ln"></div>
@@ -30,7 +30,7 @@
   <div id="actions204">
    <button id="play204">Jouer</button>
    <button id="account204">Retrouver ma progression</button>
-   <small id="gameVersion">Alpha 0.8.0 · Build 364</small>
+   <small id="gameVersion">Alpha 0.8.0 · Build 365</small>
   </div>
  </div>
 </dialog>
@@ -4291,6 +4291,81 @@ function isleHome(){
  $("ovb").innerHTML=townView(e)+"<h2>Te voilà de retour à "+VIL[e]+"</h2><p>Dix villages, une seule boucle. Le chemin que tu as tracé n’appartient qu’à toi.</p><p class='bt'><button class='big' data-a='close'>Retour à la carte</button></p>";
  $("ovb").scrollTop=0;$("ov").style.display="flex"
 }
+// Globe d’Avva : six faces d’un cube dans art/avva-globe.webp, dessinées par la carte graphique.
+// Source : conception/monde/avva, branche conception-avva. Positions sur une sphère de rayon 1.
+const avvaPlaces=[["pays","Eau",.693,.706,.148],["pays","Air",.648,-.429,-.63],["pays","Feu",-.537,.679,-.5],["pays","Terre",-.544,-.536,.645],["pays","Glace",.787,.415,-.457],["pays","Vapeur",-.226,.956,.185],["pays","Foudre",.136,-.002,-.991],["pays","Bois",.023,-.16,.987],["pays","Sable",.236,-.905,.355],["pays","Lave",-.932,.324,.16],["ile","?",-.577,-.577,-.577],["carrefour","15",.824,-.338,.455],["carrefour","18",.37,.831,-.417],["carrefour","21",-.356,.437,.826],["mer","Mer froide",.897,.312,.312],["mer","Mer chaude",.337,.92,.202],["mer","Mer verte",.165,.385,.908],["mer","Grand Océan",-.791,-.433,-.433]];
+function avvaGlobe(panel){
+ // Vue de départ : l’Eau de face, le carrefour 21 vers le bas. [droite, haut, vers nous]
+ const home=[[.0916,-.6568,.7485],[.8332,-.3611,-.4189],[.5454,.662,.5142]];
+ const canvas=panel.querySelector("canvas"),gl=canvas.getContext("webgl",{antialias:false,alpha:true,premultipliedAlpha:true});
+ const names=avvaPlaces.map(([kind,name])=>{const s=document.createElement("span");s.className=kind;s.textContent=name;panel.appendChild(s);return s});
+ let axes=home.map(v=>[...v]),zoom=1,frame=0,ready=false,closed=false,at={};
+ if(gl){
+  const shader=(type,code)=>{const s=gl.createShader(type);gl.shaderSource(s,code);gl.compileShader(s);return s};
+  const program=gl.createProgram();
+  gl.attachShader(program,shader(gl.VERTEX_SHADER,"attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}"));
+  gl.attachShader(program,shader(gl.FRAGMENT_SHADER,`precision highp float;uniform samplerCube map;uniform vec2 size;uniform float radius;uniform mat3 axes;
+void main(){vec2 q=(gl_FragCoord.xy-size*.5)/radius;float d=length(q),edge=1.5/radius;
+ float glow=exp(-max(d-1.,0.)*22.)*.75;vec4 sky=vec4(vec3(.14,.42,.66)*glow,glow);
+ float z=sqrt(max(0.,1.-d*d));vec3 c=textureCube(map,axes*vec3(q,z)).rgb*(.64+.4*z);
+ float shine=pow(clamp(dot(vec3(q,z),vec3(-.42,.5,.76)),0.,1.),9.);c+=(1.-c)*shine*.14;
+ gl_FragColor=mix(vec4(c,1.),sky,smoothstep(1.-edge,1.,d));}`));
+  gl.linkProgram(program);gl.useProgram(program);
+  gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0);gl.bindAttribLocation(program,0,"p");gl.linkProgram(program);gl.useProgram(program);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
+  for(const u of ["size","radius","axes"])at[u]=gl.getUniformLocation(program,u);
+ }
+ const image=new Image();
+ image.onload=()=>{
+  if(closed||!gl)return;
+  const face=document.createElement("canvas"),side=face.width=face.height=image.width/3,pen=face.getContext("2d");
+  gl.bindTexture(gl.TEXTURE_CUBE_MAP,gl.createTexture());
+  for(let i=0;i<6;i++){
+   pen.drawImage(image,i%3*side,(i/3|0)*side,side,side,0,0,side,side);
+   gl.texImage2D(gl.TEXTURE_CUBE_MAP_POSITIVE_X+i,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,face)
+  }
+  gl.generateMipmap(gl.TEXTURE_CUBE_MAP);
+  gl.texParameteri(gl.TEXTURE_CUBE_MAP,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
+  ready=true;paint()
+ };
+ image.src="art/avva-globe.webp";
+ const radius=()=>Math.min(panel.clientWidth,panel.clientHeight)*.475*zoom;
+ function draw(){
+  frame=0;
+  const w=panel.clientWidth,h=panel.clientHeight,R=radius(),dpr=Math.min(3,window.devicePixelRatio||1);
+  if(closed||!w||!h)return;
+  if(gl){
+   const W=Math.round(w*dpr),H=Math.round(h*dpr);
+   if(canvas.width!==W||canvas.height!==H){canvas.width=W;canvas.height=H}
+   gl.viewport(0,0,W,H);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);
+   if(ready){gl.uniform2f(at.size,W,H);gl.uniform1f(at.radius,R*dpr);gl.uniformMatrix3fv(at.axes,false,axes.flat());gl.drawArrays(gl.TRIANGLES,0,3)}
+  }
+  avvaPlaces.forEach(([kind,,...p],i)=>{
+   const [x,y,z]=axes.map(v=>v[0]*p[0]+v[1]*p[1]+v[2]*p[2]);
+   const seen=Math.max(0,Math.min(1,(z-(kind==="mer"?.45:.2))*6));
+   names[i].style.opacity=seen;
+   names[i].style.transform=`translate(${w/2+x*R}px,${h/2-y*R}px) translate(-50%,-50%)`
+  })
+ }
+ function paint(){if(!frame&&!closed)frame=requestAnimationFrame(draw)}
+ // Tourne un axe vers un autre, puis redresse les trois axes pour éviter toute dérive.
+ function spin(i,angle){
+  const c=Math.cos(angle),s=Math.sin(angle),a=axes[i],f=axes[2];
+  axes[i]=a.map((v,n)=>v*c+f[n]*s);axes[2]=f.map((v,n)=>v*c-a[n]*s);
+  const unit=v=>{const l=Math.hypot(...v);return v.map(n=>n/l)},without=(v,u)=>{const d=v[0]*u[0]+v[1]*u[1]+v[2]*u[2];return v.map((n,k)=>n-d*u[k])};
+  axes[2]=unit(axes[2]);axes[0]=unit(without(axes[0],axes[2]));axes[1]=unit(without(without(axes[1],axes[2]),axes[0]))
+ }
+ return {
+  turn(a,b,ratio=1){
+   const R=radius();
+   spin(0,(b.x-a.x)/R);spin(1,(a.y-b.y)/R);
+   zoom=Math.max(1,Math.min(5,zoom*ratio));paint()
+  },
+  view(size=1){axes=home.map(v=>[...v]);zoom=size;paint()},
+  paint,
+  close(){closed=true;cancelAnimationFrame(frame);gl?.getExtension("WEBGL_lose_context")?.loseContext()}
+ }
+}
 function openAvvaOverview(){
  if($("avvaScroll")||!SV.ord.length)return;
  $("ov").style.display="none";$("ov").className="";
@@ -4303,12 +4378,13 @@ function openAvvaOverview(){
  dlg.innerHTML="<div class='avvaTop'><header><div><h2 id='avvaTitle'>Carte d’Avva</h2></div><button data-close>Fermer</button></header>"+
  "<div class='avvaTabs' role='group' aria-label='Pages de la carte'><button data-page='map' aria-pressed='true'>Carte</button><button data-page='quests' aria-pressed='false'>Quêtes"+(pending?" · "+pending:"")+"</button></div></div>"+
  "<div class='avvaQuests' hidden tabindex='0' aria-label='Journal des quêtes'>"+questsTab()+"</div>"+
- "<section tabindex='0' aria-label='Carte de l’île. Déplace la carte avec les flèches et utilise plus ou moins pour zoomer.'><svg xmlns='http://www.w3.org/2000/svg' role='img' text-anchor='middle' font-family='Georgia,serif' fill='#49250f'></svg></section>"+
+ (PORT_ONLY?"<section class='globe' tabindex='0' role='application' aria-label='Globe d’Avva : dix pays, trois mers, le Grand Océan et une île inconnue. Tourne-le avec les flèches et utilise plus ou moins pour zoomer.'><canvas></canvas></section>":"<section tabindex='0' aria-label='Carte de l’île. Déplace la carte avec les flèches et utilise plus ou moins pour zoomer.'><svg xmlns='http://www.w3.org/2000/svg' role='img' text-anchor='middle' font-family='Georgia,serif' fill='#49250f'></svg></section>")+
  (choices.any||choices.visit.length?"<div class='islePanel' aria-live='polite'></div>":"")+
- "<footer><button data-zoom='0.7' aria-label='Réduire'>−</button><button data-fit>Vue d’ensemble</button><button data-locate aria-label='Recentrer sur ma région'>⌖</button><button data-zoom='1.45' aria-label='Agrandir'>+</button></footer>";
- const panel=dlg.querySelector("section"),svg=panel.querySelector("svg"),points=new Map();
+ "<footer><button data-zoom='0.7' aria-label='Réduire'>−</button><button data-fit>Vue d’ensemble</button><button data-locate aria-label='Recentrer sur "+(PORT_ONLY?"l’Eau":"ma région")+"'>⌖</button><button data-zoom='1.45' aria-label='Agrandir'>+</button></footer>";
+ const panel=dlg.querySelector("section"),svg=panel.querySelector("svg"),points=new Map(),globe=PORT_ONLY?avvaGlobe(panel):null;
  let x,y,scale,minimum,tap=null;
  function choose(next){
+  if(globe)return;
   pick=next;map=avvaOverview(pick);
   svg.innerHTML=map.svg;svg.setAttribute("aria-label",map.label);
   const box=dlg.querySelector(".islePanel");
@@ -4333,12 +4409,14 @@ function openAvvaOverview(){
   svg.setAttribute("viewBox",[x-w/2,y-h/2,w,h].join(" "))
  }
  function fit(){
+  if(globe){globe.view();return}
   const b=map.box;
   minimum=Math.min(panel.clientWidth/b.w,panel.clientHeight/b.h);
   if(!minimum)return;
   scale=minimum;x=b.x;y=b.y;paint()
  }
  function move(a,b,ratio){
+  if(globe){globe.turn(a,b,ratio);return}
   const r=panel.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
   const old=scale;scale=Math.max(minimum,Math.min(Math.max(1.6,minimum*10),scale*ratio));
   x+=(a.x-cx)/old-(b.x-cx)/scale;y+=(a.y-cy)/old-(b.y-cy)/scale;
@@ -4360,7 +4438,8 @@ function openAvvaOverview(){
  panel.addEventListener("wheel",ev=>{ev.preventDefault();const p={x:ev.clientX,y:ev.clientY};move(p,p,ev.deltaY<0?1.15:1/1.15)},{passive:false});
  panel.onkeydown=ev=>{
   const dir={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[ev.key];
-  if(dir){ev.preventDefault();x+=dir[0]*52/scale;y+=dir[1]*52/scale;paint()}
+  if(dir&&globe){ev.preventDefault();globe.turn({x:0,y:0},{x:-dir[0]*40,y:-dir[1]*40})}
+  else if(dir){ev.preventDefault();x+=dir[0]*52/scale;y+=dir[1]*52/scale;paint()}
   if(ev.key==="+"||ev.key==="=")zoom(1.45);
   if(ev.key==="-")zoom(.7);
   if(ev.key==="Home")fit()
@@ -4373,7 +4452,7 @@ function openAvvaOverview(){
    dlg.querySelector(".avvaQuests").hidden=!journal;
    dlg.querySelectorAll("[data-page]").forEach(t=>t.setAttribute("aria-pressed",String(t===b)));
    points.clear();
-   if(!journal)fit();
+   if(!journal)globe?globe.paint():fit();
   }else if(b.dataset.a==="questTravel"){
    ev.stopPropagation();dlg.close();questTravel(b.dataset.e)
   }else if(b.dataset.a==="nel")return;
@@ -4383,11 +4462,11 @@ function openAvvaOverview(){
   else if(b.hasAttribute("data-leave"))leave(pick.to);
   else if(b.hasAttribute("data-close"))dlg.close();
   else if(b.hasAttribute("data-fit"))fit();
-  else if(b.hasAttribute("data-locate")){if(scale===minimum){fit();return}[x,y]=map.current;paint()}
+  else if(b.hasAttribute("data-locate")){if(globe){globe.view(2);return}if(scale===minimum){fit();return}[x,y]=map.current;paint()}
   else if(b.dataset.zoom)zoom(+b.dataset.zoom)
  };
- const observer=new ResizeObserver(()=>{if(dlg.open&&panel.clientWidth)fit()});
- dlg.onclose=()=>{observer.disconnect();dlg.remove()};
+ const observer=new ResizeObserver(()=>{if(dlg.open&&panel.clientWidth)globe?globe.paint():fit()});
+ dlg.onclose=()=>{observer.disconnect();globe?.close();dlg.remove()};
  document.body.appendChild(dlg);dlg.showModal();choose(start);fit();observer.observe(panel)
 }
 // Un choix par profil local, y compris pour les parties invitées.
