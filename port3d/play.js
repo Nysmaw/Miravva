@@ -311,6 +311,12 @@ function upperBody({types,count},run,rest,first,stride){
   run[base]=Math.round(32*head[0]);run[base+1]=Math.round(32*(head[1]-340));run[base+2]=Math.round(32*(head[2]+8))
   for(let j=first;j<count;j++){
    const m=types[j],arm=m>=34&&m<40||m>=43&&m<49
+   if(m===40||m===49){
+    // Affiner le haut du pantalon, caché sous la tunique, pour qu'il ne la traverse pas.
+    const under=ease((625-rest[6*j+1]/32)/45),at=offset(j)+2,mid=32*(hip[2]+2)
+    if(run[at]<mid)run[at]+=Math.round((mid-run[at])*.55*under)
+    continue
+   }
    if(!arm&&m!==32&&m!==33&&m!==52)continue
    const i=offset(j),v=[0,1,2,3,4,5].map(k=>rest[6*j+k]/(k<3?32:1)),x=v[0],h=v[1]
    const side=Math.sign(x)||1,far=Math.abs(x),b=side*back
@@ -333,7 +339,7 @@ function upperBody({types,count},run,rest,first,stride){
    place(v,arm?Math.min(h,400):h)
    // Le bas de la tunique garde le mouvement des cuisses.
    const hem=m===52&&!weight?ease((h-452)/76):0
-   if(hem&&v[2]<hip[2])run[i+2]-=32*17*hem
+   if(hem&&run[i+2]<32*(hip[2]-8))run[i+2]+=Math.round((32*(hip[2]-8)-run[i+2])*.3*hem)
    for(let k=0;k<6;k++)run[i+k]=Math.round((v[k]*(k<3?32:1))*(1-hem)+run[i+k]*hem)
   }
  }
