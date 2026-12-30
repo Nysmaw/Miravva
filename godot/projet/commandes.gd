@@ -30,7 +30,13 @@ func _ready() -> void:
 func _centre() -> Vector2:
 	return Vector2(148, size.y - 140)
 
+# Pendant un dialogue, le joystick disparaît et ne répond plus.
+func libre(oui: bool) -> void:
+	visible = oui
+	_pouce = -1; _vue = -1; dir = Vector2.ZERO
+
 func _input(e: InputEvent) -> void:
+	if not visible: return
 	if e is InputEventScreenTouch:
 		if e.pressed:
 			if _pouce < 0 and e.position.distance_to(_centre()) < 190:

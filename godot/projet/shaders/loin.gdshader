@@ -7,7 +7,7 @@ uniform float peint=0.;uniform sampler2D p_mur:filter_linear_mipmap_anisotropic,
 // Matière peinte, ramenée à sa couleur moyenne : la teinte de chaque pièce est gardée.
 vec3 lin(vec3 t){return pow(t,vec3(2.2));}
 vec3 matiere(vec3 t,vec3 moyenne,float force){return pow(clamp(lin(t)/moyenne,.2,2.2),vec3(force));}
-uniform float decale=0.;
+uniform float decale=0.;uniform float allume=1.;
 varying vec3 l;varying vec3 n;varying vec3 c;varying float ao;
 void vertex(){l=VERTEX;n=NORMAL;c=pow(COLOR.rgb,vec3(1.75));ao=COLOR.a;
 	int t=int(UV.x+.5);mur=t==0?1.:0.;pierre=t==1?1.:0.;bois=t==2?1.:0.;brillant=t==3?.9:0.;lueur=t==5?1.:0.;vert=t==6?1.:0.;
@@ -49,5 +49,5 @@ void fragment(){
 	EMISSION=k*vec3(.20,.13,.07)*smoothstep(.5,-.6,n.y)*smoothstep(5.,0.,l.y)*o;
 	ALBEDO=k;ROUGHNESS=1.;
 	if(vert>.5){ALBEDO=c;EMISSION=c*.06;BACKLIGHT=vec3(.25,.2,.2);}
-	if(lueur>.5){ALBEDO=vec3(0);EMISSION=vec3(1.,.78,.36)*1.1;}
+	if(lueur>.5){ALBEDO=vec3(0);EMISSION=mix(vec3(.10,.13,.15),vec3(1.,.78,.36)*1.1,allume);}
 }

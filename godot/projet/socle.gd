@@ -23,6 +23,7 @@ var vise := Vector3.ZERO
 @onready var cmd: Control = $Ecran/Commandes
 
 func _ready() -> void:
+	add_to_group("socle")
 	get_viewport().scaling_3d_scale = .8
 	corps = ShaderMaterial.new()
 	corps.shader = load("res://shaders/heros.gdshader")
