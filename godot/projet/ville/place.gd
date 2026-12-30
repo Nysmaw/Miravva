@@ -267,7 +267,7 @@ func cascade(dir: Vector3, r: float, y: float, fin: float, largeur: float, rayon
 			pose(a+ecart,Vector3(.052,.085,.052),EAU,"Ecume")
 
 func jardins():
-	for coord in [[-8.1,3.8],[8.6,7.8],[-4.2,-7.2],[3.3,-7.4],[-3.4,11.8],[14.5,-4.1],[-12,-1]]:
+	for coord in [[-8.6,1.15],[8.6,7.8],[-4.2,-7.2],[3.3,-7.4],[-3.4,11.8],[14.5,-4.1],[-12,-1]]:
 		var p = Vector3(coord[0],0,coord[1])
 		var terre = CylinderShape3D.new()
 		terre.radius = .94

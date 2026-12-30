@@ -50,6 +50,7 @@ const decks=[
   rise:t=>i>=16?3*t:i>=13?.06*Math.min(1,t*12):(i<7?1.05:.17)*Math.sin(Math.PI*t)}
 })
 const buildings=[
+ ['lou',-15.75,20.5,3.4,1.85,1],
  ['council',-29.4,-6.5,8.7,5.9,2],['academy',69.6,-37.9,15,6.4,2],['market',100,50,6.2,4.4,1.5],
  ['house',-95,6,5.25,3.5,1.4],['house',-75.7,-47.6,6.75,4.5,1.8],['house',-19.4,118.7,6.75,4.5,1.8],
  ['house',-39.5,80.6,3.75,2.5,1],['house',32,54,3.75,2.5,1]
@@ -325,7 +326,67 @@ function textures(make){
    }
   })
  }
- return {clock,glass,stalls,cloth,ground,road,sea,roof,front:wall(false,true),back:wall(false,false),side:wall(true,false),hall:gallery(),gate:gallery(true)}
+ // L'atelier est dessiné une seule fois à l'initialisation, sans modifier
+ // le générateur aléatoire du décor des autres quartiers.
+ function atelier(tour,devant){
+  const c=make(384,tour?570:384),g=c.getContext('2d')
+  const rect=(x,y,w,h,col)=>{g.fillStyle=col;g.fillRect(x,y,w,h)}
+  const rond=(x,y,r,col)=>{g.fillStyle=col;g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.fill()}
+  const or='#ffbc4a',bois='#a3542e',bleu='#153555',pierre='#d59356',creme='#ffebbd'
+  const H=c.height
+  rect(0,0,384,H,'#f8d59a')
+  for(let i=0;i<2;i++){
+   for(let j=0;j<H;j+=32)rect(i?359:0,j,25,30,creme)
+   rect(0,H-30-i*30,384,28,pierre)
+   for(let j=0;j<390;j+=59)rect(j+i*30,H-30-i*30,56,25,creme)
+  }
+  rect(0,0,384,27,bois);rect(0,28,384,9,or)
+  if(tour&&devant){
+   for(const [w,col] of [[112,pierre],[102,creme],[83,bois],[73,bleu]]){
+    rond(192,298,w,col);rect(192-w,298,2*w,570-298,col)
+   }
+   for(let j=-2;j<=2;j++){
+    const h=Math.sqrt(69**2-(j*26)**2)
+    rect(181+j*26,308-h,21,h,'#4eafc5')
+    rect(181+j*26,324,21,230,j%2?'#be6631':'#d78344')
+   }
+   for(const y of [318,370,504])rect(121,y,142,11,bois)
+   for(const x of [167,216])rond(x,436,8,or)
+   for(const x of [72,312]){
+    rect(x-12,283,24,280,creme);rect(x-25,288,50,21,pierre)
+    rect(x-20,505,40,65,pierre);rect(x-7,313,14,190,'#fff2cb')
+   }
+   for(const x of [37,347]){
+    rect(x-19,495,38,53,bois);rect(x-25,490,50,12,pierre)
+    for(let i=0;i<42;i++){
+     const a=i*2.4,r=Math.sqrt(i)*4.5
+     rond(x+Math.sin(a)*r,463+Math.cos(a)*r,9,['#355632','#55843a','#92ae3b','#ec4244','#dd2770'][i%5])
+    }
+   }
+   rect(75,61,234,86,or);rect(82,68,220,72,bleu)
+   g.font='bold 59px Georgia';g.textAlign='center';g.fillStyle=creme;g.fillText('L O U',192,124)
+  }else if(!tour&&devant){
+   rect(15,46,354,260,bois);rect(23,54,338,244,or);rect(29,60,326,232,bleu)
+   rect(10,302,364,25,bois)
+  }else{
+   for(const y of tour?[138,371]:[160]){
+    for(const x of [111,273]){
+     for(const [w,col] of [[62,pierre],[55,creme],[46,bois],[40,'#28688c']]){
+      rond(x,y,w,col);rect(x-w,y,w*2,113,col)
+     }
+     rect(x-4,y-42,8,155,bois);rect(x-43,y+8,86,8,bois)
+     rect(x-62,y+103,124,20,bois)
+     for(let j=0;j<29;j++)rond(x+52*Math.sin(j*2.7),y+90+10*Math.cos(j*2.3),9,['#468037','#c51d56','#ff8195','#67932d'][j%4])
+    }
+   }
+  }
+  return c
+ }
+ const lou={porte:atelier(true,true),tour:atelier(true,false),carte:atelier(false,true),aile:atelier(false,false)}
+ const planLou=new Image()
+ planLou.onload=()=>lou.carte.getContext('2d').drawImage(planLou,40,64,304,228)
+ planLou.src='../godot/projet/ville/atlas.svg'
+ return {lou,clock,glass,stalls,cloth,ground,road,sea,roof,front:wall(false,true),back:wall(false,false),side:wall(true,false),hall:gallery(),gate:gallery(true)}
 }
 function project(a,b,h=0){return [ox+k*(ca*a-sa*b),oy+k*((sa*a+ca*b)*sp-h*cp)]}
 function face(img,a,b,d,shade=0){
@@ -337,6 +398,55 @@ function face(img,a,b,d,shade=0){
 }
 function shadow(pts,color){
  G.beginPath();pts.forEach(([a,b],i)=>G[i?'lineTo':'moveTo'](...project(a,b)));G.closePath();G.fillStyle=color;G.fill()
+}
+// La tour de Lou fait face à la rue ouest, au nord de son quai.
+function atelierLou(){
+ const L=tex.lou
+ function mur(l,r,b,t,h,avant,cote){
+  if(ca>=0)face(avant,[l,b,h],[r,b,h],[l,b,0])
+  else face(cote,[r,t,h],[l,t,h],[r,t,0],.17)
+  const X=sa>0?r:l,F=sa>0?b:t
+  face(cote,[X,F,h],[X,b+t-F,h],[X,F,0],.14)
+ }
+ function galerie(){
+  mur(-3.4,-.31,1.85,-1.21,3.55,L.carte,L.aile)
+  face(tex.roof,[-3.63,-1.44,3.88],[-.1,-1.44,3.88],[-3.63,2.52,3.25])
+  if(ca>0)poly([[-3.63,2.52,3.25],[-.1,2.52,3.25],[-.1,2.52,3.07],[-3.63,2.52,3.07]],'#ae6028','#ffc361')
+ }
+ function tour(){
+  mur(-.3,3.4,1.85,-1.85,5.5,L.porte,L.tour)
+  const a=1.55,V=[a,0,7.77]
+  const pans=[[[-.7,2.25],[3.8,2.25],ca],[[3.8,2.25],[3.8,-2.25],sa],[[3.8,-2.25],[-.7,-2.25],-ca],[[-.7,-2.25],[-.7,2.25],-sa]]
+  for(const [[l,m],[r,n],dot] of pans.sort((a,b)=>a[2]-b[2])){
+   if(dot*cp+sp<0)continue
+   const P=[l,m,5.46],Q=[r,n,5.46]
+   G.save();G.beginPath();G.moveTo(...project(...P));G.lineTo(...project(...Q));G.lineTo(...project(...V));G.closePath();G.clip()
+   face(tex.roof,[a+(l-r)/2,(m-n)/2,7.77],[a+(r-l)/2,(n-m)/2,7.77],P,m===n&&m>0?0:.14)
+   G.restore();G.strokeStyle='#1d5794';G.lineWidth=k*.055;G.stroke()
+  }
+  // Armille, méridien et écliptique autour du globe turquoise.
+  function trait(points,c,w){
+   G.beginPath();points.forEach((v,i)=>G[i?'lineTo':'moveTo'](...project(...v)))
+   G.strokeStyle=c;G.lineWidth=k*w;G.stroke()
+  }
+  trait([[a,0,7.72],[a,0,10.3]],'#be732c',.12)
+  const [u,v]=project(a,0,9.12)
+  const sphere=G.createRadialGradient(u-.15*k,v-.2*k,.01*k,u,v,.43*k)
+  sphere.addColorStop(0,'#cdfafb');sphere.addColorStop(.5,'#21cbd3');sphere.addColorStop(1,'#0e577d')
+  G.fillStyle=sphere;G.beginPath();G.arc(u,v,k*.43,0,2*Math.PI);G.fill()
+  for(let j=0;j<3;j++){
+   const arc=[]
+   for(let i=0;i<=36;i++){
+    const r=.97-.13*j,t=i*Math.PI/18,p=r*Math.cos(t),q=r*Math.sin(t)
+    arc.push([a+(j===2?.56:1)*p,j===1?.89*q:j===2?-.83*p:0,9.12+(j===1?.45:1)*q])
+   }
+   trait(arc,'#804824',.095);trait(arc,'#ffd56a',.054)
+  }
+ }
+ ca=-ca;sa=-sa
+ try{
+  if(sa>=0){galerie();tour()}else{tour();galerie()}
+ }finally{ca=-ca;sa=-sa}
 }
 function house(){
  if(ca>=0)face(tex.front,[-3.75,.85,3.25],[3.75,.85,3.25],[-3.75,.85,0])
@@ -711,11 +821,12 @@ function draw(){
    shadow([[-l,r],[-l,-r],[-l+1.6,-r-1.3],[l+1.9,-r-1.3],[l+1.9,r-.98],[l,r]],'#56372c44')
   }
   G.save()
-  const top=z+s*({house:5.3,council:11.2,academy:9.75,market:5.65,fountain:2.6}[type])
+  const top=z+s*({lou:10.3,house:5.3,council:11.2,academy:9.75,market:5.65,fountain:2.6}[type])
   for(let f=0;f<w+d+22;f+=.2){
    if(Math.abs(x+sa*f-a)<w+.15&&Math.abs(y+ca*f-b)<d+.15&&f*sp/cp+elevation+.12<top){G.globalAlpha=.28;break}
   }
-  if(type==='house'||type==='academy'){
+  if(type==='lou')atelierLou()
+  else if(type==='house'||type==='academy'){
    const [m,n]=type==='house'?project(0,1.65):project(-15,3.65)
    ox=m;oy=n
    if(type==='house')house();else academy()
