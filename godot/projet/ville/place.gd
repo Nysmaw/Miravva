@@ -117,7 +117,7 @@ func quais():
 	for x in [-2.35,2.35]:
 		var bout: Vector3 = origine + rotation_sud.x*x
 		trace.append(Vector2(bout.x,bout.z))
-	for v in [[11,12.4],[15,9.3],[18,3.8],[17,-3.6],[15,-11.8],[12.5,-16.2],[11.25,-16.55],
+	for v in [[11,12.4],[15,9.3],[18,3.8],[17.243135,-5.34666],[14.89045,-10.207203],[12.5,-16.2],[11.25,-16.55],
 			[3.75,-15.8],[-3.75,-15.8],[-11.25,-16.35],[-21,-13],[-25,-6],[-25.7,-2.4],
 			[-23,3.1],[-22,10.7],[-19.8,13.2],[-16,13.8],[-11,13.45],[-6,14.4]]:
 		trace.append(Vector2(v[0],v[1]))
@@ -148,7 +148,8 @@ func quais():
 		var b := Vector3(v.x,0,v.y)
 		var rot := Basis(Vector3.UP,atan2(b.x-a.x,b.z-a.z))
 		pose((a+b)*.5-Vector3(0,.965,0),Vector3(.38,1.9,a.distance_to(b)+.1),CREME,"Dalles",rot)
-		if i == 0:
+		# Ouvertures des ponts sud et nord-est, centrées sur leurs tabliers.
+		if i == 0 or i == 5:
 			continue
 		if i in [8,9,10]:
 			var milieu := (a+b)*.5
@@ -268,7 +269,7 @@ func cascade(dir: Vector3, r: float, y: float, fin: float, largeur: float, rayon
 			pose(a+ecart,Vector3(.052,.085,.052),EAU,"Ecume")
 
 func jardins():
-	for coord in [[-8.6,1.15],[8.6,7.8],[-4.2,-7.2],[3.3,-7.4],[-3.4,11.8],[14.5,-4.1],[-12,-1]]:
+	for coord in [[-8.6,1.15],[8.6,7.8],[-4.2,-7.2],[3.3,-7.4],[-3.4,11.8],[15.5,-2.1],[-12,-1]]:
 		var p = Vector3(coord[0],0,coord[1])
 		var terre = CylinderShape3D.new()
 		terre.radius = .94
