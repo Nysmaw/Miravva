@@ -1,9 +1,9 @@
-// Le décor est un dessin de 2036 × 825. Toutes les positions sont en pixels du dessin.
-const DECOR={w:2036,h:825}
+// Le décor est un dessin de 1659 × 948. Toutes les positions sont en pixels du dessin.
+const DECOR={w:1659,h:948}
 // Contour de la zone où l'on marche : chemins, carrefour, pelouse et creux derrière la racine.
-const SOL=[[1243,-17],[1374,-17],[1330,78],[1257,195],[1282,214],[1358,225],[1355,293],[1322,338],[1232,366],[1211,393],[1290,419],[1385,458],[1479,493],[1595,535],[1679,592],[1836,671],[1957,760],[2052,823],[2052,865],[1458,865],[1453,760],[1311,734],[1227,792],[1206,865],[586,865],[628,771],[655,655],[691,592],[681,540],[628,493],[660,445],[691,398],[796,366],[933,324],[1070,204],[1175,78]]
+const SOL=[[1003,131],[1006,60],[1094,60],[1093,131],[1061,199],[1009,283],[1027,297],[1082,304],[1080,353],[1056,385],[992,406],[977,425],[1033,444],[1102,471],[1169,496],[1252,526],[1313,567],[1426,624],[1513,687],[1581,732],[1660,800],[1660,850],[1500,850],[1430,790],[1290,775],[1185,760],[1151,688],[1049,670],[989,711],[960,740],[890,735],[830,740],[770,775],[715,830],[680,880],[640,960],[430,960],[480,880],[530,790],[545,740],[559,697],[578,614],[604,569],[596,532],[558,498],[581,463],[603,430],[679,406],[777,376],[875,290],[950,199]]
 function libre(x,y){
- if(y<34||y>DECOR.h-8||x>DECOR.w-26)return false
+ if(y<72||y>DECOR.h-14||x>1565)return false
  let dedans=false
  for(let i=0,j=SOL.length-1;i<SOL.length;j=i++){
   const [a,b]=SOL[i],[c,d]=SOL[j]
@@ -11,10 +11,10 @@ function libre(x,y){
  }
  return dedans
 }
-// La racine (devant.png) passe devant le héros seulement s'il est derrière elle.
-const derriere=(x,y)=>y<372&&(x<1217||y<375-(x-1217)*.33)
+// devant.png : la racine (rouge) ne cache le héros que s'il est derrière elle, la branche (vert) toujours.
+const derriere=(x,y)=>y<410&&(x<981||y<412-(x-981)*.33)
 // Le héros rapetisse un peu vers le fond.
-const taille=y=>130*(.8+.4*y/DECOR.h)
+const taille=y=>93*(.8+.4*(y-145)/592)
 function marcheur(x,y){
  const a={x,y,yaw:0,phase:0,marche:false}
  a.move=(u,v,dt)=>{
