@@ -1,5 +1,9 @@
 # Miravva — Mises à jour en attente
 
+## Alpha 0.8.0 · Build 378
+
+- [x] Après la leçon du Mur — le professeur envoie le héros ranger la bibliothèque. Passage au noir, puis découverte du parchemin et de la carte d'Avva. Le vieux livre disparaît.
+
 ## Alpha 0.8.0 · Build 375
 
 - [x] Nouvelle ouverture — une seule page, puis la cloche de Port-Écume et la course jusqu'à l'Académie. Le professeur demande le prénom.
