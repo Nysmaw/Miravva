@@ -1,0 +1,71 @@
+[gd_scene format=3]
+[ext_resource type="Script" path="res://socle.gd" id="1"]
+[ext_resource type="Script" path="res://commandes.gd" id="2"]
+[ext_resource type="Shader" path="res://shaders/mer.gdshader" id="5"]
+[ext_resource type="Shader" path="res://shaders/ciel.gdshader" id="6"]
+[sub_resource type="ShaderMaterial" id="mm"]
+shader = ExtResource("5")
+[sub_resource type="PlaneMesh" id="pm"]
+material = SubResource("mm")
+size = Vector2(300, 300)
+[sub_resource type="ShaderMaterial" id="mc"]
+render_priority = -100
+shader = ExtResource("6")
+[sub_resource type="SphereMesh" id="sc"]
+material = SubResource("mc")
+radius = 190.0
+height = 380.0
+[sub_resource type="Environment" id="en"]
+background_mode = 1
+background_color = Color(0.6, 0.86, 0.9, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.62, 0.78, 0.96, 1)
+ambient_light_energy = 0.55
+fog_enabled = true
+fog_mode = 1
+fog_light_color = Color(0.6, 0.86, 0.9, 1)
+fog_density = 0.95
+fog_depth_begin = 30.0
+fog_depth_end = 140.0
+[sub_resource type="CapsuleShape3D" id="cap"]
+radius = 0.24
+height = 1.5
+[node name="Socle" type="Node3D"]
+script = ExtResource("1")
+[node name="Lumiere" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.7948, 0.4433, -0.4145, -0.0, 0.683, 0.7304, 0.6069, -0.5805, 0.5429, 0, 0, 0)
+light_color = Color(1, 0.89, 0.7, 1)
+light_energy = 0.98
+shadow_enabled = true
+shadow_bias = 0.03
+shadow_normal_bias = 1.0
+shadow_blur = 1.4
+directional_shadow_mode = 0
+directional_shadow_max_distance = 34.0
+[node name="Air" type="WorldEnvironment" parent="."]
+environment = SubResource("en")
+[node name="Ciel" type="MeshInstance3D" parent="."]
+cast_shadow = 0
+mesh = SubResource("sc")
+[node name="Mer" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.05, 0)
+cast_shadow = 0
+mesh = SubResource("pm")
+[node name="Camera" type="Camera3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.9, 0.4, 0, -0.4, 0.9, 0, 6, 14)
+fov = 46.0
+near = 0.3
+far = 260.0
+[node name="Heros" type="CharacterBody3D" parent="."]
+floor_snap_length = 0.35
+floor_max_angle = 0.9
+[node name="Forme" type="CollisionShape3D" parent="Heros"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 0)
+shape = SubResource("cap")
+[node name="Ecran" type="CanvasLayer" parent="."]
+[node name="Commandes" type="Control" parent="Ecran"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+script = ExtResource("2")
