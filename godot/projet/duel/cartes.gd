@@ -13,6 +13,12 @@ const MOTS := {
 
 # cible : "" = sans cible, "ech" = une créature ou le héros adverse.
 const CARTES := {
+	"prospecteur": {"type":"sort", "nom":"Prospecteur", "el":"eau", "cout":1, "cible":"",
+		"court":"Pioche une énergie", "texte":"Pioche une énergie de ton deck."},
+	"cristal": {"type":"sort", "nom":"Cristal d'appel", "el":"eau", "cout":1, "cible":"",
+		"court":"Pioche une créature de coût 1 ou 2", "texte":"Pioche une créature de coût 1 ou 2 de ton deck."},
+	"parchemin": {"type":"sort", "nom":"Parchemin", "el":"eau", "cout":2, "cible":"",
+		"court":"Pioche 2 cartes", "texte":"Pioche 2 cartes."},
 	"energie_eau": {"type": "energie", "nom": "Énergie eau", "el": "eau", "cout": 0},
 	"pel_eau": {"type": "creature", "nom": "Petit élémentaire d’eau", "el": "eau", "cout": 1, "a": 1, "h": 3, "mots": []},
 	"pes_eau": {"type": "creature", "nom": "Petit esprit de l’eau", "el": "eau", "cout": 1, "a": 1, "h": 2, "mots": ["dra"]},

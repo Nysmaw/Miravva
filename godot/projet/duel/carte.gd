@@ -19,6 +19,9 @@ var dessus := Node2D.new()
 var mouvement: Tween
 
 static func image_de(cle: String) -> Texture2D:
+	# Réutiliser les illustrations déjà présentes dans l’histoire.
+	if cle=="parchemin": return load("res://histoire/parchemin-eau-229.webp")
+	if cle=="cristal": return load("res://histoire/cristal219.webp")
 	return load("res://duel/images/%s.webp" % cle)
 
 func _init(carte) -> void:
