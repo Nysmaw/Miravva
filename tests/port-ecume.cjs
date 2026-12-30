@@ -350,7 +350,7 @@ order.forEach((id,i)=>{
  if(id==="academie"){
   // Le duel d'entraînement : la Pluie ne s'apprend qu'après la victoire, et les cartes prêtées ne sont pas découvertes.
   assert($("ovb").innerHTML.includes("data-a='portDuel'"));const seen=SV.sn.size;keepHand=noop;startProf();
-  assert(G.prof);assert.deepEqual(G.p[0].hand.map(c=>c.cid),["l:eau","l:eau","s:eau:plu"]);assert.equal(G.p[0].deck.length,0);assert.equal(G.p[1].hand.length,0);disc();assert.equal(SV.sn.size,seen);
+  assert(G.prof);assert.deepEqual(G.p[0].hand.map(c=>c.cid),["l:eau","l:eau","s:eau:plu"]);assert.equal(G.p[0].deck.length,0);assert.equal(G.p[1].hand.length,0);assert.deepEqual([...G.p[0].board,...G.p[1].board].map(c=>[c.name,c.h,c.mh]),[["Mur d’eau",3,5],["Petit élémentaire d’eau",3,3]]);disc();assert.equal(SV.sn.size,seen);
   profEnd(false);assert.equal(portId(),id);assert($("ovb").innerHTML.includes("Recommencer"));
   profEnd(true);assert($("ovb").innerHTML.includes("Apprendre la Pluie")&&SV.st===1);G=null
  }
