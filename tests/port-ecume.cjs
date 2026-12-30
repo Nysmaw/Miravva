@@ -249,8 +249,10 @@ console.log("OK · Portes atteintes au doigt, gestes au hasard sans sortir des r
  cityMemory=null;{const far=city(0);assert(far.tap().held);frames(10);assert.equal(far.hits(),0);frames(2200);assert.equal(far.hits(),0)}
  // Rester sur place ne rouvre pas la fiche. S'éloigner puis revenir la rouvre.
  a.push(1,0,3);assert.equal(a.hits(),1);a.push(-1,0,220);a.panel.coastWalk();frames(1100);assert.equal(a.hits(),2);
+ SV.st=2.5;SV.q={vu_place:1,vu_maison:1,vu_ecole:1};
  const left=a.at(),b=city(1);assert(Math.hypot(b.at().x-left.x,b.at().y-left.y)<.01);
  b.panel.coastWalk();frames(20);keys.blur();assert.equal(queue.size,0);b.panel.coastWalk();frames(2200);assert.equal(b.hits(),1);
+ SV.st=0;SV.q={};
  const c=city(0);assert(Math.hypot(c.at().x-256,c.at().y-279.5)<2)
 }
 // Un trajet automatique arrive toujours, de n'importe où, sur un écran à 60 ou à 120 images par seconde.
@@ -258,7 +260,8 @@ console.log("OK · Portes atteintes au doigt, gestes au hasard sans sortir des r
  const lost=[];let trips=0;
  for(const [ms,start] of [[16,0],[8,2]])for(let step=0;step<5;step++)for(let i=start+step;i<net.nodes.length;i+=211){
   beat=ms;const n=net.nodes[i];cityMemory={key:["portN",SV.ord.join("/"),SV.avatar,SV.ms||0].join("-"),step:0,x:n.x,y:n.y};
-  const c=city(step),from=c.at();if(Math.hypot(from.x-n.x,from.y-n.y)>1){lost.push("départ "+i);continue}
+  SV.st=[0,.5,1,2.5,2.7][step];SV.q={vu_place:1,vu_marche:1,vu_ecole:1};
+  const c=city(+(step>1)),from=c.at();if(Math.hypot(from.x-n.x,from.y-n.y)>1){lost.push("départ "+i);continue}
   c.panel.coastWalk();for(let k=0;k<48000/ms&&queue.size&&!c.hits();k+=20)frames(20);trips++;if(c.hits()!==1)lost.push(ms+" ms, étape "+step+", nœud "+i+" "+JSON.stringify(c.at()))
  }
  beat=16;cityMemory=null;assert(trips>20);
@@ -312,7 +315,7 @@ session(noop)(`
 // Les scènes de Port-Écume se suivent, et une ancienne partie reprend au bon endroit.
 const won=[];rwShow=(c,done,sub,after)=>{won.push(c.name);done();after?.()};speak242=noop;
 SV.ord=["eau"];SV.ex={feu:0,eau:0,terre:0,air:0};SV.st=SV.cr=SV.pr=0;SV.q={};
-const order=["mur","livre","marche","pecheur","appel","academie","mission","prospecteur","binome","carriere"];
+const order=["mur","livre","academie","visites","lettre","prospecteur","binome","carriere"];
 order.forEach((id,i)=>{
  const land=cityLand("eau",0),{wide=512,tall}=lands[land],s=portScenes.find(k=>k.id===id);assert.equal(land,id==="carriere"?"sudN":"portN");
  assert.equal(portId(),id);assert.equal(portScenes[portStep()],s);
@@ -322,6 +325,13 @@ order.forEach((id,i)=>{
  assert.equal(m.includes("data-land='"+land+"'"),true);
  if(id==="carriere"){assert(m.includes("data-a='mnode' data-e='eau' data-i='0'"));return}
  assert(m.includes(s.quest));assert.equal(m.includes("class='avvaGPS'"),i>1);
+ if(id==="visites"){
+  portChat("marche");
+  assert($("ovb").innerHTML.includes("Rien de Braiseval")&&$("ovb").innerHTML.includes("Il se passe quelque chose, dehors."));
+  portChat("marche");portChat("pecheur");assert.equal(portId(),"visites");
+  portChat("chantier");assert.equal(portId(),"lettre");assert.equal(SV.q.voiles,1);
+  portChat("capitaine");assert.equal(SV.q.ancre,1);assert.equal(portId(),"lettre");return
+ }
  if(id!=="sortie")portScene();
  if(s.inside){assert($("ovb").innerHTML.includes("data-a='portOpen'"));portScene("inside");assert($("ovb").innerHTML.includes(s.inside.button)&&$("ovb").innerHTML.includes(id==="mur"?"data-a='portDuel'":s.inside.next?"data-a='portOpen' data-p='"+s.inside.next+"'":"data-a='portNext'"))}
  if(s.inside?.next){portScene(s.inside.next);assert($("ovb").innerHTML.includes("data-a='portNext'"))}
@@ -342,7 +352,7 @@ order.forEach((id,i)=>{
   assert($("ovb").innerHTML.includes("data-a='portDuel'"));const seen=SV.sn.size;keepHand=noop;startProf();
   assert(G.prof);assert.deepEqual(G.p[0].hand.map(c=>c.cid),["l:eau","l:eau","s:eau:plu"]);assert.equal(G.p[0].deck.length,0);assert.equal(G.p[1].hand.length,0);disc();assert.equal(SV.sn.size,seen);
   profEnd(false);assert.equal(portId(),id);assert($("ovb").innerHTML.includes("Recommencer"));
-  profEnd(true);assert($("ovb").innerHTML.includes("Apprendre la Pluie")&&SV.st===2);G=null
+  profEnd(true);assert($("ovb").innerHTML.includes("Apprendre la Pluie")&&SV.st===1);G=null
  }
  if(id==="binome"){
   assert($("ovb").innerHTML.includes("mateName"));
@@ -372,12 +382,12 @@ SV.pr=0;H.town=0;assert.equal(portId(),"prospecteur");assert.equal(cityLand("eau
 SV.st=0;assert.equal(portId(),"carriere");
  portCross(0);assert.equal(portId(),"sortie");assert.equal(cityLand("eau",0),"portN");
  portCross(1);assert.equal(portId(),"carriere");assert.equal(SV.st,0);assert(!rainEarly("eau"));
- SV.pr=0;assert.equal(portId(),"appel");
-SV.q={};assert.equal(portId(),"pecheur");
+ SV.pr=0;assert.equal(portId(),"academie");
+SV.q={};assert.equal(portId(),"academie");
 // Au départ de l'Eau, les hameçons sont une surprise pour le pêcheur.
 SV.q={eau:1};assert(questCards().includes("Une surprise pour le pêcheur"));SV.ord=["feu","eau"];assert(!questCards().includes("surprise"));SV.ord=["eau"];SV.q={};
 H.town=1;cityMemory={step:0};wipeSV();assert.equal(H.town,0);assert.equal(cityMemory,null);assert.equal(portId(),"mur");assert.equal(SV.st,0);assert.equal(SV.mate,"");assert.equal(localRead("mate"),null);
-console.log("OK · Académie, marché, port, hôtel de ville, duel et Pluie à l'académie, mission, prospecteur et porte sud dans l'ordre, rapport en binôme, enquête jusqu'à la porte nord-est et reprise d'une ancienne partie.");
+console.log("OK · Académie, bibliothèque, Pluie, exploration libre, lettre du Conseil, prospecteur et porte sud dans l'ordre, rapport en binôme, enquête jusqu'à la porte nord-est et reprise d'une ancienne partie.");
 `)
 session(noop)(`
 AC=null;SV.ord=["eau"];SV.q={};
@@ -398,7 +408,7 @@ console.log("OK · Missions du Conseil : elles s'ouvrent, avancent et se termine
 session(noop)(`
 SV.ord=["eau"];SV.cr=SV.pr=1;SV.st=4;SV.q={eau:1};SV.ex={eau:1};H.out=0;
 lands.portN.gates[5].go();assert($("ovb").innerHTML.includes("mateName"));assert(!H.out);
-questScene("eau");assert($("ovb").innerHTML.includes(portView(portScenes.find(s=>s.id==="pecheur").view)));
+questScene("eau");assert($("ovb").innerHTML.includes(portView([90,34])));
 SV.ex.eau=2;const trail=atlas209("eau",2,"");
 assert(trail.includes("data-land='eau'")&&trail.includes("mist209")&&trail.includes("breeze209"));
 SV.ord=["feu","eau"];SV.ex.eau=0;
@@ -416,10 +426,14 @@ port3DOff=true; // Vérifier aussi les objectifs affichés sur la carte de secou
 assert(!cdOk());assert(mapTab().includes("Cours à l’Académie !"));SV.st=.5;assert(mapTab().includes("Retourne à l’Académie"));SV.st=0;
 assert(mapTab().includes('id="goal209" hidden'));
 assert(portScenes[1].find.note.includes("Le parchemin rejoint ta collection."));
-assert.equal(portScenes[3].quest,"Rejoins le pêcheur au port est");
-assert.equal(portScenes[4].quest,"Va à l’hôtel de ville au centre");
-SV.st=2.5;SV.cr=SV.q.eau=1;assert(cdOk());assert(mapTab().includes("Retourne à l’hôtel de ville"));
-SV.st=2.7;assert(mapTab().includes("Va chez le prospecteur"));
+assert(!portScenes.some(s=>s.id==="appel"||s.id==="mission"));
+SV.st=2.5;SV.cr=1;assert(cdOk());assert(mapTab().includes("Explorer Port-Écume"));
+portChat("maison");portChat("place");portChat("place");assert.equal(portId(),"visites");
+portChat("marche");assert.equal(portId(),"lettre");assert(!SV.q.eau&&!SV.q.voiles&&!SV.q.ancre);
+assert(mapTab().includes("Une lettre t’attend chez toi"));
+portScene();act("portOpen",{});assert($("ovb").innerHTML.includes("Lettre du Conseil"));
+portNext();assert.equal(SV.st,2.7);assert(mapTab().includes("Va chez le prospecteur"));
+portChat("pecheur");assert.equal(SV.q.eau,1);
 const gates=lands.portN.gates,south=gates[5],onlySouth=()=>assert.deepEqual(gates.filter(g=>g.open?.()),[south]);
 assert(gates.every(g=>!g.open?.()));portCross(1);assert.equal(portId(),"prospecteur");
 let accept;rwShow=(card,done,sub,after)=>{done();if(after)accept=after};

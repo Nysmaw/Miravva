@@ -5,6 +5,11 @@
 - [ ] Premier duel de l'Eau — il se joue avec le Mur et la Pluie appris à l'Académie, sans répéter les leçons. « Mes decks » montre ces cartes.
 - [ ] Histoire — la lueur bleue est vue à la porte est, et non plus à la porte nord-est.
 
+## Alpha 0.8.0 · Build 379
+
+- [x] Après la bibliothèque et Pluie, trois interactions au choix à Port-Écume font arriver la lettre du Conseil à la maison. Elle confie directement la mission en binôme. Le rapport reste à l’hôtel de ville.
+- [x] Quêtes facultatives des hameçons, des voiles et du minerai. La marchande conserve ses deux répliques sur Braiseval et la carrière.
+
 ## Alpha 0.8.0 · Build 378
 
 - [x] Après la leçon du Mur — le professeur envoie le héros ranger la bibliothèque. Passage au noir, puis découverte du parchemin et de la carte d'Avva. Le vieux livre disparaît.

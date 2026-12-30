@@ -119,7 +119,7 @@ function approach(dt){
  autoBrake=true
  time+=dt
  while(active.length&&Math.hypot(active[0][0]-x,active[0][1]-y)<1e-6)active.shift()
- if(!active.length){active=null;sprint=false;return}
+ if(!active.length){active=null;sprint=false;report();return}
  const [a,b]=active[0],d=Math.hypot(a-x,b-y)
  let left=d
  for(let i=1;i<active.length&&left<2.1;i++)left+=Math.hypot(active[i][0]-active[i-1][0],active[i][1]-active[i-1][1])
@@ -189,7 +189,7 @@ function controls(){
  window.onkeydown=e=>{active=null;keys.add(e.key);report()};window.onkeyup=e=>keys.delete(e.key)
  window.onresize=()=>{const kept=zoom<=1.3;fit();if(kept)aim(wide(),tilt)};window.onblur=clearInput;document.onvisibilitychange=clearInput
 }
-const targets={mur:[69.6,-29],livre:[69.6,-29],academie:[69.6,-29],marche:[100,56.5],pecheur:[-13,-20],appel:[-29.4,1.5],mission:[-29.4,1.5],rapport:[-29.4,1.5],prospecteur:[32,58.5],binome:[-3.7,149.5],retour:[-3.7,149.5],sortie:[-3.7,149.5],libre:[-3.7,149.5]}
+const targets={mur:[69.6,-29],livre:[69.6,-29],academie:[69.6,-29],marche:[100,56.5],pecheur:[-13,-20],lettre:[-19.4,125],rapport:[-29.4,1.5],prospecteur:[32,58.5],binome:[-3.7,149.5],retour:[-3.7,149.5],sortie:[-3.7,149.5],libre:[-3.7,149.5]}
 let exit=false,options,target,near=false,closed=false
 function report(){
  if(options.zone==='mer')return
@@ -467,6 +467,6 @@ async function enterPort(o){
  init(el,{...meta,buffer,img,runData},(w,h)=>Object.assign(document.createElement('canvas'),{width:w,height:h}))
  controls();msg.hidden=true;button.hidden=false;label(zoom)
  const reset=()=>aim(wide(),tilt0,.07)
- o.ready({reset,board(){if(o.landscape)south.board()},route(){if(!target)return reset();active=active?null:o.landscape?south.route(x,y,target):plan(x,y,target);report()}})
+ o.ready({reset,board(){if(o.landscape)south.board()},route(destination){if(destination&&o.code==="visites"){target=destination;near=false}if(!target)return reset();active=active?null:o.landscape?south.route(x,y,target):plan(x,y,target);report()}})
  requestAnimationFrame(frame)
 }
