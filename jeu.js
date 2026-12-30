@@ -1585,23 +1585,26 @@ function quarryEnd(){
  $("ovb").scrollTop=0;$("ov").style.display="flex";
  speak242($("meet242"),"« Eh bien ! La voie est libre. Je vais prévenir les autres. »")
 }
-// Exercice sans adversaire actif. Une énergie par tour, aucune pioche.
+// Exercice sans adversaire actif : un Mur et un Petit élémentaire en place. Une énergie par tour, aucune pioche.
 function startProf(){
  init(["eau"],null,["eau"],null,true);
  const [me,en]=G.p;
  me.hand=["l:eau","l:eau","s:eau:plu"].map(cardById);
  me.deck=[];me.hsz=3;
  en.hand=[];en.deck=[];en.hsz=0;
+ // La Pluie répare le Mur abîmé du joueur et blesse le Petit élémentaire du professeur.
+ const wall=morphC(cardById("n:mrl"),"eau");wall.h=wall.lh=3;
+ me.board=[wall];en.board=[morphC(cardById("n:pel"),"eau")];
  Object.assign(G,{mini:1,prof:1,intro:320,nofat:1,mt:0,tut:1,tt:{},tcur:null});
  keepHand()
 }
 function profSteps(g,p){
  if(g.turn||g.mull||!g.mt)return [];
  if(!p.landDone)return [["land"+g.mt,()=>true,"hand","e","⚡ Énergie d’Eau",
-  g.mt===1?"Pose ta première énergie d’Eau. Tu peux en poser une par tour.":"Pose ta deuxième énergie d’Eau pour pouvoir lancer Pluie.","a",hL,"land"]];
+  g.mt===1?"Ton Mur d’eau est abîmé, et mon élémentaire lui fait face. Pose ta première énergie.":"Pose ta deuxième énergie d’Eau pour pouvoir lancer Pluie.","a",hL,"land"]];
  if(g.mt===1)return [["end1",()=>true,"#side [data-a=end]","e","⏭️ Fin du tour","Touche « Fin de tour ». Je te laisse la main.","a",null,"end"]];
  const id="s:eau:plu";
- return [["plu2",()=>hasC(p,id),"hand","e","🌧️ À toi de jouer","Utilise tes deux énergies pour lancer Pluie. Pour cet exercice, tu peux la lancer sur le plateau vide.","a",hC(id),id]]
+ return [["plu2",()=>hasC(p,id),"hand","e","🌧️ À toi de jouer","Lance Pluie et regarde les points de vie : mon élémentaire en perd 1, ton Mur en regagne 1.","a",hC(id),id]]
 }
 // La leçon du Mur : le professeur invoque un Petit élémentaire, le Mur prend le coup. Impossible de perdre.
 function startWall(){
@@ -4421,7 +4424,10 @@ withForms(ART);
 
 function castStart(){if(G.intro&&!lessonCard(G.sel[0])){tip("Joue d’abord la carte éclairée.","h"+G.sel[0]);G.sel=[];r();return}const me=G.p[0],idx=G.sel[0],c=me.hand[idx];G.sel=[];if(!c||!c.sp||!canPayC(me,c))return;const nu=noUse(me,c);if(nu){G.msg=tr("{0} : rien à faire pour l’instant.",tr(c.name))+" "+tr(nu);return}
  if(!c.tg){const go=()=>{const h0=me.hand.length;doCast(0,idx,null);G.msg=tr("Tu lances {0}.",tr(c.name))+(c.id=="sei"?" X = "+G.lx:"")+drawTxt(me.hand.length-(h0-1))};{const g=G;G.busy=true;syncProspectorGuide();spellFx(0,c,null).then(()=>{if(G!==g)return;G.busy=false;go();
-  if(g.prof&&c.id==="plu"&&me.disc.includes(c))return finishLesson();
+  if(g.prof&&c.id==="plu"&&me.disc.includes(c)){
+   // Laisser le temps de voir les points de vie changer.
+   G.busy=true;r();setTimeout(()=>{if(G===g&&!g.over)finishLesson()},2600);return
+  }
   r()});return}}
  const ok=c.tg=="ec"?G.p[1].board.length:c.tg=="mc"?me.board.length:1;if(!ok){G.msg=tr("Aucune cible pour {0}.",tr(c.name));return}
  G.cast={idx};G.msg=tr("Choisis la cible de {0} (cibles entourées).",tr(c.name))}
