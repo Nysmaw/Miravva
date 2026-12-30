@@ -4,6 +4,8 @@ let x=0,y=0,time=0,step=0,angle=.07,pitch=.48,zoom=1
 let W,H,k,ca,sa,sp,cp,ox,oy,hero,G,canvas,stick=null,gesture=null,keys=new Set()
 const south=(()=>{
  const pi=Math.PI,tau=pi*2,{sin,cos,hypot,abs,min,max,floor,round}=Math
+ let country,zone='sud',extended=false,place,lastNotice,lastAction
+ const beyond=(a,b)=>extended&&(zone!=='sud'||b>=170&&(a>=-10||b>=282))
  const sat=t=>max(0,min(1,t)),ease=t=>sat(t)**2*(3-2*sat(t))
  const road=b=>b<90?7*sin(pi*b/90)**2:8*ease((b-105)/55)+3*sin((b-160)*.09)*ease((b-160)/25)
  const spur=a=>160+27*ease((6-a)/68)
@@ -30,10 +32,17 @@ const south=(()=>{
   const base=-.7+1.1*ease((bank+2.5)/3.6)+(land-.4)*ease(bank/11)
   const ramp=(1-ease((abs(a)-3.5)/2))*(1-ease((b-13)/8))*ease((b-9)/3)
   const end=(1-ease((abs(a)-2.8)/2))*(1-ease((abs(b-90)-9)/3))*ease((abs(b-90)-6)/3)
+  if(a>93&&b>115&&b<151){
+   const beach=ease((a-93)/9)*ease((18-abs(b-133))/9)
+   return base+beach*(.52*ease(bank+1)-.7*(1-ease(bank+1))-base)
+  }
   return base*(1-ramp-end)+ramp*.53+end*.5
  }
  const bridge=b=>.5+.78*sin(pi*(b-81)/18)
+ const pier=(a,b)=>a>=103&&a<=114.5&&abs(b-133)<=.92
  function height(a,b){
+  if(beyond(a,b))return country.ground(a,b)
+  if(pier(a,b))return .6
   if(abs(a)<=2.9&&b>=81&&b<=99)return bridge(b)
   if(abs(a)<=3.6&&b<=13)return 1.65-(b+3)*.07
   const r=radius(a,b)
@@ -49,15 +58,18 @@ const south=(()=>{
  const nx=1101,ny=1025,mask=new Uint8Array(nx*ny)
  const cell=(a,b)=>round((b+4)*4)*nx+round((a+155)*4)
  function walkable(a,b){
-  if(a< -152||a>110||b<0||b>246)return false
+  if(beyond(a,b))return country.valid(a,b)
+  if(a< -152||a>115||b<0||b>246)return false
   return mask[cell(a,b)]===1
  }
  function bake(){
   for(let i=0;i<ny;i++)for(let j=0;j<nx;j++){
    const a=j/4-155,b=i/4-4,r=radius(a,b)
+   if(!open&&b<=149&&b>river(a)&&(a>=48||a>=24&&abs(b-133)<6))continue
+   if(pier(a,b)){mask[cell(a,b)]=1;continue}
    if(b<0||b>244||a< -150||a>shore(b)-.8)continue
    if(b<13&&abs(a)>2.94||abs(b-river(a))<=width(a)+.65&&abs(a)>2.1)continue
-   if(b>169&&a> -12||a>25&&b>115&&b<157&&abs(b-133)<6)continue
+   if(b>169&&a> -12&&(!extended||a< -10))continue
    if(r<35.5&&!open)continue
    if(abs(r-35)<.55&&(abs(b-187)>2.15||a< -101))continue
    if(r>35&&r<50&&abs(b-187)>3.2&&a< -50)continue
@@ -115,7 +127,7 @@ const south=(()=>{
    }
    for(const k of moves){
     const p=j+k
-    if(!parents[p]&&walkable(X(p),Y(p))&&walkable((X(p)+u)/2,(Y(p)+v)/2)){
+    if(p>=0&&p<parents.length&&!parents[p]&&walkable(X(p),Y(p))&&walkable((X(p)+u)/2,(Y(p)+v)/2)){
      queue[tail++]=p;parents[p]=j
     }
    }
@@ -123,6 +135,12 @@ const south=(()=>{
   return null
  }
  function route(a,b,goal){
+  if(beyond(a,b)){
+   const back=country.back(a,b)
+   if(!back||zone!=='sud')return back
+   const rest=route(8,160,goal)
+   return rest&&back.concat(rest)
+  }
   // Conserver la grande route lors des déplacements guidés.
   const markers=[[0,12],[4,24],[7,45],[3,69],[0,81],[0,99],[.5,114],[4,133],[7,152],[8,160]]
   for(let a=1;a>=-63;a-=5)markers.push([a,spur(a)])
@@ -147,10 +165,11 @@ const south=(()=>{
  function tri(a,b,c,color,mat=0){
   const u=floor((a[0]+b[0]+c[0])/48),v=floor((a[1]+b[1]+c[1])/48)
   const key=u+64*v
-  if(!tiles.has(key))tiles.set(key,{a:u*16+8,b:v*16+8,data:[]})
-  const tile=tiles.get(key)
+  if(!building&&!tiles.has(key))tiles.set(key,{a:u*16+8,b:v*16+8,data:[]})
+  const tile=building||tiles.get(key)
+  if(abs(a[0]-b[0])>17||abs(a[0]-c[0])>17||abs(a[1]-c[1])>17)tile.wide=true
   const r=(color>>16)/255,g=(color>>8&255)/255,l=(color&255)/255
-  for(const p of [a,b,c])tile.data.push(...p,r,g,l,mat)
+  for(const p of [a,b,c])tile.data.push(...p,r,g,l,building?4:mat)
  }
  function quad(a,b,c,d,col,mat=0){tri(a,b,c,col,mat);tri(a,c,d,col,mat)}
  const wood=0x9b5932,oak=0xcf8848,light=0xffdaa0,iron=0x4d4644,stone=0xf5ebd3,blue=0x7f9cae
@@ -177,6 +196,8 @@ const south=(()=>{
  }
  function tree(a,b,s,pine){
   const z=field(a,b)
+  // Consommer le même tirage pour conserver la forêt hors du chemin.
+  if(extended&&b>=168&&a>=-10||a>48&&b>92&&b<149||a>18&&abs(b-133)<5){for(let i=0;i<(pine?1:7);i++)rnd();return}
   block(a,b,s*.2)
   shadow(a+.38*s,b+.24*s,s*1.65)
   ring(a,b,z-.3,.35*s,.13*s,3.8*s,0x845431,6)
@@ -280,7 +301,7 @@ const south=(()=>{
   }
   cart(-30,spur(-30)-3.3)
   // Traverse provisoire sur le prolongement vers le fort.
-  for(const b of [168,135]){
+  for(const b of (extended?[]:open?[168]:[168,133])){
    const a=b===168?road(b):24,t=b===168?0:pi/2
    const z=field(a,b)
    for(const v of [-2.4,2.4])box(a+v*cos(t),b+v*sin(t),z-.5,.24,.24,1.9,wood)
@@ -369,17 +390,90 @@ const south=(()=>{
    tri(p(i*tau/22),p((i+1)*tau/22),[-109.8,189.7,-2.95],0x87bdc7)
   }
  }
+ // Les bâtiments restent indivisibles au rendu, même à cheval sur deux lots.
+ let building=null
+ function cottage(a,b,roof,side,mill=false){
+  const z=zone==="sud"?field(a,b):1,w=mill?4:2.65+(a%4)*.21,d=mill?3.5:2.5,h=mill?4:2.8+(b%3)*.28
+  building={a,b,data:[],house:true}
+  tiles.set('maison/'+a+'/'+b,building)
+  block(a,b,w,d)
+  box(a,b,z-1.6,2*w+.2,2*d+.2,2,blue)
+  box(a,b,z+.4,2*w,2*d,h-.4,stone)
+  for(const s of [-1,1]){
+   const y=b+s*d
+   for(const i of [-1,1]){
+    box(a+i*(w-.08),y,z+.32,.21,.23,h-.26,wood)
+    box(a+i*1.78,y,z+1.23,1.14,.18,1.24,roof)
+    box(a+i*1.78,y,z+1.37,.68,.21,.95,0xffdd8a)
+    box(a+i*1.78,y,z+1.31,.08,.23,1.1,wood)
+    box(a+i*1.78,y,z+1.76,.81,.24,.08,wood)
+   }
+   box(a,y,z+h-.21,w*2,.24,.23,wood)
+   if(s===side){
+    box(a,y,z,1.38,.26,2.38,wood)
+    box(a,y,z+.04,1.08,.29,2.13,roof)
+    box(a+.36,y+s*.17,z+1,.12,.1,.12,light)
+    box(a,y+s*.22,z+.04,1.72,.6,.16,blue)
+   }
+   const x=a+s*(w+.46)
+   tri([x,b-d-.55,z+h],[x,b+d+.55,z+h],[x,b,z+h+2],light)
+   box(x,b,z+h,.14,.15,1.94,wood)
+   box(x,b,z+h-.06,.16,2*d+1.1,.16,wood)
+   for(let j=0;j<4;j++){
+    const p=(u,t)=>[a+u*(w+.51),b+s*t*(d+.64)/4,z+h+2.1-.5*t]
+    quad(p(-1,j),p(1,j),p(1,j+1),p(-1,j+1),mixColor(roof,(s>0?.81:1)-j*.04))
+   }
+  }
+  box(a,b,z+h+2,.28+2*(w+.5),.26,.24,roof)
+  box(a+(a%2?1.69:-1.69),b+.94,z+h,.64,.65,2.31,stone)
+  box(a+(a%2?1.69:-1.69),b+.94,z+h+2.3,.8,.82,.22,wood)
+  building=null
+ }
+ function hamlet(){
+  const sea=0x24778b,slate=0x365a83
+  for(const [a,b,col,s] of [[57,113,sea,1],[72,110,slate,1],[85,114,sea,1],
+   [64,125,slate,1],[83,125,0x378d99,1],[56,141,slate,-1],[72,142,sea,-1],[88,141,slate,-1]])
+   cottage(a,b,col,s)
+  cottage(62,98,0x885735,1,true)
+  // Roue dans le courant. Le matériau 5 tourne autour de l'axe en Y.
+  block(67,94.7,1.3,.55)
+  box(65,94.7,1.77,5,.36,.32,iron)
+  for(const a of [64.5,67.2])box(a,94.7,-.5,.26,.26,2.52,wood)
+  box(67,93.65,1.77,.32,2.5,.32,iron)
+  for(let i=0;i<16;i++){
+   const p=(t,r,v)=>[67+r*cos(t*tau/16),93.15+v,1.93+r*sin(t*tau/16)]
+   for(const v of [-.68,.68]){
+    quad(p(i,1.84,v),p(i,2.06,v),p(i+1,2.06,v),p(i+1,1.84,v),wood,5)
+    if(i%2===0)tri(p(i,0,v),p(i-.13,1.94,v),p(i+.13,1.94,v),oak,5)
+   }
+   quad(p(i,1.76,-.8),p(i,2.25,-.8),p(i,2.25,.8),p(i,1.76,.8),i%2?oak:wood,5)
+  }
+  for(let i=0;i<24;i++)box(103.25+i*.5,133,.4,.48,2.9,.2,i%3?oak:wood)
+  for(const u of [104,107.5,111,114.8])for(const v of [131.62,134.38]){
+   ring(u,v,-.8,.15,.14,1.8,wood)
+   ring(u,v,.86,.16,.16,.09,light)
+  }
+  for(const [u,v,col] of [[109,130,sea],[112,136,slate],[110,124,wood]]){
+   const p=(i,t)=>[u+2.26*cos(i*tau/10)*t,v+.87*sin(i*tau/10)*t,.05+(t-.7)*1.6]
+   for(let i=0;i<10;i++){
+    tri([u,v,.07],p(i,.7),p(i+1,.7),wood)
+    quad(p(i,.7),p(i,1),p(i+1,1),p(i+1,.7),col)
+    quad(p(i,.94),p(i,1),p(i+1,1),p(i+1,.94),light)
+   }
+   for(const s of [-1,1])box(u+s*.78,v,.43,.32,1.42,.09,oak)
+  }
+ }
  function build(){
   seed=2175;tiles.clear();obstacles.length=0;mask.fill(0)
   const p=(a,b)=>[a,b,field(a,b)]
   for(let a=-182;a<151;a+=2)for(let b=-36;b<282;b+=2){
-   if(radius(a,b)<31)continue
+   if(radius(a,b)<31||extended&&a>=-10&&b>=170)continue
    quad(p(a,b),p(a+2,b),p(a+2,b+2),p(a,b+2),0x92be55,1)
   }
   for(let a=-190;a<162;a+=16)for(let b=-40;b<280;b+=16)
-   if(b<18||abs(b-90)<30||a>80)
+   if(b<18||abs(b-90)<30||a>80&&(!extended||b<180))
     quad([a,b,0],[a+16,b,0],[a+16,b+16,0],[a,b+16,0],0x218fa2,2)
-  waterworks();wild();roadwork();quarry();bake()
+  waterworks();wild();roadwork();quarry();hamlet();bake()
  }
  const vertex=`
  attribute vec3 pos,col;
@@ -387,15 +481,20 @@ const south=(()=>{
  uniform vec3 eye;
  uniform vec4 axes;
  uniform vec2 scale;
- uniform float lineY;
+ uniform float lineY,clock;
  varying highp vec3 P;
  varying vec3 C;
  varying float M;
  void main(){
-  vec3 d=pos-eye;
+  vec3 point=pos;
+  if(mat>4.5&&mat<5.5){
+   float t=clock*.48;
+   point.xz=vec2(67.,1.93)+mat2(cos(t),sin(t),-sin(t),cos(t))*(pos.xz-vec2(67.,1.93));
+  }
+  vec3 d=point-eye;
   vec2 q=vec2(dot(d.xy,vec2(axes.x,-axes.y)),dot(d.xy,axes.yx));
   gl_Position=vec4(q.x*scale.x,lineY-(q.y*axes.z-d.z*axes.w)*scale.y,-(q.y*axes.w+d.z*axes.z)/240.,1.);
-  P=pos;C=col;M=mat;
+  P=point;C=col;M=mat;
  }`
  const fragment=`
  precision highp float;
@@ -403,6 +502,9 @@ const south=(()=>{
  varying float M;
  uniform float clock;
  uniform vec3 focus;
+ uniform sampler2D place21;
+ uniform vec2 origin;
+ uniform vec3 fog;
  float hash(vec2 p){vec3 q=fract(p.xyx*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
  float noise(vec2 p){vec2 i=floor(p),u=fract(p);u=u*u*(3.-2.*u);return mix(mix(hash(i),hash(i+vec2(1,0)),u.x),mix(hash(i+vec2(0,1)),hash(i+1.),u.x),u.y);}
  void main(){
@@ -420,7 +522,10 @@ const south=(()=>{
    float path=abs(a-mainX);
    float rail=abs(b-160.-27.*smoothstep(-6.,62.,-a));
    float edge=min(path-3.,a<8.&&a> -69.?rail-2.:100.);
-   if(a>3.&&a<51.)edge=min(edge,abs(b-133.-1.1*sin(a*.23))-1.55);
+   if(a>93.)c=mix(c,vec3(.97,.84,.59),smoothstep(93.,102.,a+n)*(1.-smoothstep(9.,18.,abs(b-133.))));
+   if(a>3.&&a<104.)edge=min(edge,abs(b-133.-1.1*sin(a*.23))-1.55);
+   if(a>54.&&a<89.)edge=min(edge,abs(b-119.)-1.25);
+   if(b>101.&&b<134.)edge=min(edge,abs(a-61.-5.*smoothstep(103.,107.,b)-8.*smoothstep(116.,122.,b))-1.3);
    vec3 sand=mix(vec3(.78,.57,.34),vec3(1.,.88,.63),.45*n+.55*f);
    sand-=.085*(1.-smoothstep(.055,.175,abs(path-1.02)))*smoothstep(-.1,.65,n);
    if(f>.82)sand+=.085;
@@ -444,6 +549,15 @@ const south=(()=>{
    vec2 q=gl_FragCoord.xy;
    if(distance(q,focus.xy)<focus.z&&gl_FragCoord.z<.499&&mod(floor(q.x)+floor(q.y)*2.,4.)>0.)discard;
   }
+
+  if(M>7.5)c=texture2D(place21,(P.xy-origin)*36./vec2(2560.,2048.)).rgb;
+  else if(M>6.5){
+   float gravel=noise(p*4.);
+   c*=.81+.16*gravel+.17*noise(p*.7);
+   if(gravel>.82)c+=.09;
+  }
+  else if(M>5.5)c*=.76+.22*noise(p*.36)+.18*noise(p*2.7);
+  if(fog.z>0.)c=mix(c,vec3(.87,.92,.9),smoothstep(fog.x,fog.x+18.,b*fog.y));
   gl_FragColor=vec4(c,1.);
  }`
  function renderer(screen){
@@ -461,6 +575,14 @@ const south=(()=>{
   gl.useProgram(program);gl.enable(gl.DEPTH_TEST)
   const uniform=name=>gl.getUniformLocation(program,name)
   const lineY=uniform('lineY'),eye=uniform('eye'),axes=uniform('axes'),scale=uniform('scale'),clock=uniform('clock'),focus=uniform('focus')
+  gl.bindTexture(gl.TEXTURE_2D,gl.createTexture())
+  if(place)gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,place)
+  else gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array(4))
+  for(const key of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,key,gl.CLAMP_TO_EDGE)
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR)
+  gl.uniform2f(uniform('origin'),...(country?.origin()||[0,0]))
+  const limit=zone==='mer'?329:country?.route.at(-91)?.[1]+(zone==='sud'?19:6)
+  gl.uniform3f(uniform('fog'),limit||0,zone==='mer'?-1:1,extended?1:0)
   const buf=gl.createBuffer()
   gl.bindBuffer(gl.ARRAY_BUFFER,buf)
   let length=0
@@ -482,17 +604,26 @@ const south=(()=>{
    gl.uniform3f(focus,W/2,H*(1-anchor)+.7*k,2.2*k)
    for(const t of tiles.values()){
     const u=t.a-x,v=t.b-y
-    if(abs(ca*u-sa*v)>W/(2*k)+16||abs((sa*u+ca*v)*sp)>H/k+16*sp+23)continue
+    if(t.house&&u*u+v*v>48*48)continue
+    if(abs(ca*u-sa*v)>W/(2*k)+(t.wide?85:16)||abs((sa*u+ca*v)*sp)>H/k+(t.wide?85:16)*sp+23)continue
     gl.drawArrays(gl.TRIANGLES,t.first,t.count)
    }
   }
  }
  let paint,friend,trail=[],racing=false,finish=false,runner=0,prior,notice
  function initWorld(o){
-  open=o.cleared;build()
+  open=o.cleared;zone=o.zone||'sud';extended=!!(open&&o.extended);place=o.place
+  if(!extended)zone='sud'
+  if(zone==='sud')build()
+  if(extended){
+   country=paysEau(zone,{box,tri,quad,ring,cottage,rnd,field})
+   country.restore(o.state)
+  }
   paint=renderer(document.getElementById('terrain'))
   target=o.code==='libre'?start:entry
   x=0;y=4;yaw=0
+  if(zone==='mer'){target=null;y=0;yaw=pi}
+  else if(zone!=='sud')target=[0,1]
   if(o.state&&walkable(o.state.x,o.state.y)){
    x=o.state.x;y=o.state.y;yaw=o.state.yaw
    angle=o.state.angle;setTilt(o.state.tilt??tilt0);zoom=o.state.zoom
@@ -512,7 +643,18 @@ const south=(()=>{
    if(motion>.1||runner>2)runner=min(81,runner+4.55*dt)
    if(y>=81){finish=true;racing=false;tip(runner>=81?'Ton binôme est arrivé en premier !':'Tu as gagné la course !')}
   }
-  if(!prior&&y>166&&abs(x-road(y))<4)tip('La route du fort est fermée.')
+  if(extended){
+   const label=country.status()
+   if(label&&label!==lastNotice)tip(label)
+   lastNotice=label
+   if(zone==='mer'){
+    const act=country.action()
+    if(act!==lastAction){options.waterAction(act);lastAction=act}
+    options.save({zone,x,y,yaw,angle,tilt,zoom,...country.state()})
+    return
+   }
+  }
+  if(!extended&&!prior&&y>166&&abs(x-road(y))<4)tip('La route du fort est fermée.')
   prior=y>165&&abs(x-road(y))<5
   const at=hypot(target[0]-x,target[1]-y)<(active ? .16 : 1.75)
   const doorway=y<2.8
@@ -521,7 +663,7 @@ const south=(()=>{
    if(near&&active){active=null;sprint=false}
    report()
   }
-  options.save({x,y,yaw,angle,tilt,zoom,runner,finished:finish})
+  options.save({zone,x,y,yaw,angle,tilt,zoom,runner,finished:finish})
  }
  function drawMate(){
   if(!friend||!friend.naturalWidth)return
@@ -538,7 +680,7 @@ const south=(()=>{
   G.beginPath();G.ellipse(u,v,.42*k,.15*k,0,0,tau);G.fillStyle='#18244455';G.fill()
   G.drawImage(friend,u-w/2,v-h-(racing&&runner<81||!racing&&motion ? .05*k*abs(sin(time*10)):0),w,h)
  }
- return {initWorld,walkable,height,route,tick,drawMate,paint:()=>paint()}
+ return {board:()=>country?.board(),sail:()=>country?.sails(),get sailing(){return country?.sailing},initWorld,walkable,height,route,tick,drawMate,paint:()=>paint()}
 })()
 function free(a,b){return south.walkable(a,b)}
 function heightAt(a,b){return south.height(a,b)}
@@ -550,16 +692,26 @@ function update(dt){
  const u=(stick?.u||0)+Number(keys.has('ArrowRight'))-Number(keys.has('ArrowLeft'))
  const v=(stick?.v||0)+Number(keys.has('ArrowDown'))-Number(keys.has('ArrowUp'))
  const c=Math.cos(angle),s=Math.sin(angle)
- stepGame(dt,c*u+s*v,c*v-s*u)
+ if(south.sailing){
+  time+=dt
+  const dx=c*u+s*v,dy=c*v-s*u,p=Math.min(1,Math.hypot(dx,dy))
+  if(p>.08){
+   const turn=Math.atan2(dx,dy)-yaw
+   yaw+=Math.atan2(Math.sin(turn),Math.cos(turn))*Math.min(1,dt*9)
+   travel(dx*dt*7/Math.max(1,Math.hypot(dx,dy)),dy*dt*7/Math.max(1,Math.hypot(dx,dy)),true)
+  }
+ }else stepGame(dt,c*u+s*v,c*v-s*u)
 }
 function draw(){
  W=canvas.width;H=canvas.height;k=H*.12/1.68*zoom*recul
  sa=Math.sin(angle);ca=Math.cos(angle);sp=Math.sin(pitch);cp=Math.cos(pitch)
  ox=W/2-k*(ca*x-sa*y);oy=H*anchor-k*((sa*x+ca*y)*sp-heightAt(x,y)*cp)
  south.paint();G.clearRect(0,0,W,H);south.drawMate()
+ if(!south.sail()){
  const u=W/2,v=H*anchor
  G.beginPath();G.ellipse(u,v,.44*k,k*.17,0,0,Math.PI*2);G.fillStyle='#28201862';G.fill()
  cost=hero(G,u,v,k*1.68,yaw-angle,step,motion,time)
+ }
  if(stick){
   const s=W/canvas.clientWidth
   G.save();G.scale(s,s);G.lineWidth=1.5;G.strokeStyle='#fff9';G.fillStyle='#fffc'

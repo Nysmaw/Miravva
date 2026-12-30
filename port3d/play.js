@@ -191,7 +191,11 @@ function controls(){
 }
 const targets={mur:[69.6,-29],livre:[69.6,-29],academie:[69.6,-29],marche:[100,56.5],pecheur:[-13,-20],appel:[-29.4,1.5],mission:[-29.4,1.5],rapport:[-29.4,1.5],prospecteur:[32,58.5],binome:[-3.7,149.5],retour:[-3.7,149.5],sortie:[-3.7,149.5],libre:[-3.7,149.5]}
 let exit=false,options,target,near=false,closed=false
-function report(){options.change(near,!!active,exit)}
+function report(){
+ if(options.zone==='mer')return
+ options.change(near,!!active,exit)
+ if(options.lastPassage)options.passage(options.lastPassage)
+}
 // Cases de 1 m, coordonnées signées décalées, bord extérieur non praticable.
 const cols=281,rows=251,idOf=(a,b)=>(b+80)*cols+a+140
 const backtrack=new Int32Array(cols*rows),queue=new Int32Array(cols*rows)
@@ -418,7 +422,8 @@ function frame(t){
  update(delta);moveCamera(delta)
  if(options.landscape)south.tick(delta)
  else {
- const locked=Math.hypot(x+126,y-27)<5||Math.hypot(x-119,y-24.1)<5
+ const west=Math.hypot(x+126,y-27)<5,east=Math.hypot(x-119,y-24.1)<5
+ const locked=!options.access&&(west||east)
  if(locked&&!closed){
   msg.textContent="Cette route n'est pas encore ouverte."
   msg.hidden=false;setTimeout(()=>{msg.hidden=true},2200)
@@ -430,6 +435,10 @@ function frame(t){
   if(at!==near||exit!==doorway){near=at;exit=doorway;if(near&&active){active=null;sprint=false};report()}
  }
  options.save({x,y,yaw,angle,tilt,zoom})
+ if(options.access){
+  const passage=active?"":west?"ouest":east?"est":Math.abs(x+4.5)<1.6&&y< -48?"mer":""
+  if(options.lastPassage!==passage){options.lastPassage=passage;options.passage(passage)}
+ }
  }
  draw();mark()
  requestAnimationFrame(frame)
@@ -446,13 +455,18 @@ async function enterPort(o){
  img.src=o.female?'../art/fille-212.webp':'face.png'
  const [meta,buffer,runData]=await Promise.all([o.female?null:fetch('model.json').then(r=>r.json()),o.female?null:fetch('cycle.bin').then(r=>r.arrayBuffer()),o.female?null:fetch("run.bin?v=360").then(r=>r.arrayBuffer()),img.decode()])
  if(meta)stridePoses(meta,runData,buffer)
- if(o.landscape)south.initWorld(o)
+ if(o.landscape){
+  if(o.extended&&o.zone==="sud"){
+   o.place=new Image();o.place.src="place21.webp?v=377";await o.place.decode()
+  }
+  south.initWorld(o)
+ }
  else {connect();if(target)prepareGoal(...target)}
  fit()
  if(o.female)makeActor=()=>((g,u,v,h)=>{const w=h*img.width/img.height;g.drawImage(img,u-w/2,v-h,w,h);return 0})
  init(el,{...meta,buffer,img,runData},(w,h)=>Object.assign(document.createElement('canvas'),{width:w,height:h}))
  controls();msg.hidden=true;button.hidden=false;label(zoom)
  const reset=()=>aim(wide(),tilt0,.07)
- o.ready({reset,route(){if(!target)return reset();active=active?null:o.landscape?south.route(x,y,target):plan(x,y,target);report()}})
+ o.ready({reset,board(){if(o.landscape)south.board()},route(){if(!target)return reset();active=active?null:o.landscape?south.route(x,y,target):plan(x,y,target);report()}})
  requestAnimationFrame(frame)
 }
