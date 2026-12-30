@@ -10,9 +10,10 @@ But final : une app iOS. La page `monde/` ne sert qu'à tester sur iPhone.
 |---|---|
 | `godot/projet/` | Le projet à ouvrir dans Godot |
 | `godot/projet/socle.tscn` | Commun à toutes les scènes : héros, caméra, joystick, ciel, mer, lumière |
-| `godot/projet/maison.scn` | La maison modèle, à poser autant de fois qu'on veut |
+| `godot/projet/maison.scn` | Modèle 1 : la grande maison fleurie, avec galerie et annexe |
+| `godot/projet/maison_tour.scn` | Modèle 2 : la petite maison-tour carrée, environ 4 m sur 4 m |
 | `godot/projet/decor.scn` | Cyprès, oranger, pieux et barque du quai d'essai |
-| `godot/projet/maison_seule.tscn` | La scène actuelle : la maison sur son quai. À prendre comme exemple |
+| `godot/projet/maison_seule.tscn` | Le quai d'essai : montre les modèles un par un. À prendre comme exemple |
 | `godot/fabrication/` | Les programmes qui fabriquent la maison, les photos et la page web |
 | `monde/` | La page web fabriquée. Ne jamais la modifier à la main |
 
@@ -28,12 +29,13 @@ Chacun reste dans sa partie. Pour changer celle de l'autre, le demander à Pierr
 
 1. Créer `godot/projet/ville/port_ecume.tscn`, avec un nœud `Node3D` à la racine.
 2. Y poser `socle.tscn`, en gardant le nom `Socle`, et régler `depart` (la position du héros).
-3. Poser les `maison.scn`. On peut les tourner. Ne pas les déformer.
+3. Poser les maisons modèles (`maison.scn`, `maison_tour.scn`), en les mélangeant. On peut les tourner. Ne pas les déformer. Leur ombre au sol est déjà dedans : le sol doit être plat et à la hauteur de la maison.
 4. Une unité vaut un mètre. Le haut des quais est à la hauteur 0, la mer à -1,05. La maison mesure environ 8 m sur 7 m. Sa façade regarde vers +Z.
 5. Le héros marche sur tout ce qui a un `StaticBody3D` avec une forme. Un escalier ou un pont bombé doit avoir une **pente** invisible comme forme, pas des marches.
-6. Tout bord d'eau a besoin d'un mur invisible. En secours, un héros tombé à l'eau revient au dernier endroit sûr.
+6. La caméra s'arrête devant les murs placés sur la **couche de collision 2** (les maisons l'ont déjà). Pour un nouveau grand bâtiment, mettre son `StaticBody3D` sur les couches 1 et 2. Ne pas le faire pour les murs invisibles, les pots ou les colonnes.
+7. Tout bord d'eau a besoin d'un mur invisible. En secours, un héros tombé à l'eau revient au dernier endroit sûr.
 
-La maison passe seule en version légère à plus de 20 m de la caméra (environ 17 000 triangles au lieu de 125 000). Ne pas enlever ce réglage.
+Chaque maison passe seule en version légère à plus de 17 m de la caméra (10 000 à 17 000 triangles au lieu de 60 000 à 125 000). Ne pas enlever ce réglage.
 
 ## Pour que ça reste fluide sur iPhone
 
@@ -50,9 +52,11 @@ La maison passe seule en version légère à plus de 20 m de la caméra (environ
 ```
 cd godot/fabrication
 ./photo.sh maison_seule.tscn '[[-1.8,5.8,-0.7,0.2,0.6]]'   # images dans photos/
-./maison.sh                                                # refabrique la maison
+./maison.sh maison_tour                                    # refabrique un modèle (sans nom : tous)
 ./publier.sh                                               # refabrique monde/ (Claude seulement)
 ```
+
+Une nouvelle maison est un fichier `fabrication/maison_xxx.py` : prendre `maison_tour.py` comme exemple. Les outils communs sont dans `atelier.py`. L'ajouter ensuite à la liste de `projet/maison_seule.gd`.
 
 Chaque vue de `photo.sh` s'écrit `[x, z, tour de caméra, hauteur de caméra, tour du héros]`, avec en option la hauteur du sol en sixième. Il faut `xvfb` sur une machine sans écran.
 

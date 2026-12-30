@@ -3,6 +3,11 @@ render_mode cull_disabled,specular_disabled;
 #include "commun.gdshaderinc"
 uniform sampler2D roche:source_color,filter_linear_mipmap,repeat_enable;
 varying flat float grain;varying flat float brillant;varying flat float usure;varying flat float mur;varying flat float bois;varying flat float pierre;varying flat float lueur;varying flat float vert;
+uniform float peint=0.;uniform sampler2D p_mur:filter_linear_mipmap_anisotropic,repeat_enable;uniform sampler2D p_bois:filter_linear_mipmap_anisotropic,repeat_enable;uniform sampler2D p_pierre:filter_linear_mipmap_anisotropic,repeat_enable;
+// Matière peinte, ramenée à sa couleur moyenne : la teinte de chaque pièce est gardée.
+vec3 lin(vec3 t){return pow(t,vec3(2.2));}
+vec3 matiere(vec3 t,vec3 moyenne,float force){return pow(clamp(lin(t)/moyenne,.2,2.2),vec3(force));}
+uniform float decale=0.;
 varying vec3 l;varying vec3 n;varying vec3 c;varying float ao;
 void vertex(){l=VERTEX;n=NORMAL;c=pow(COLOR.rgb,vec3(1.75));ao=COLOR.a;
 	int t=int(UV.x+.5);mur=t==0?1.:0.;pierre=t==1?1.:0.;bois=t==2?1.:0.;brillant=t==3?.9:0.;lueur=t==5?1.:0.;vert=t==6?1.:0.;
@@ -12,19 +17,24 @@ void fragment(){
 	if(cache(VERTEX,(VIEW_MATRIX*vec4(heros+vec3(0,.8,0),1.)).xyz,FRAGCOORD.xy))discard;
 	vec2 u=abs(n.x)>.6?l.zy:(abs(n.y)>.6?l.xz:l.xy);
 	float t=dot(texture(roche,u*.45).rgb,vec3(.33)),g=vb(u*.9)*.6+vb(u*2.7+3.)*.4;
-	vec3 k=c*mix(1.,.66+t*.9,grain);
+	vec3 k=c*mix(1.,.66+t*.9,grain*(1.-.8*peint));
 	k*=mix(vec3(1.),mix(vec3(.88,.84,.86),vec3(1.06,1.03,.97),g),usure);
+	if(peint>.5){
+		if(mur>.5)k*=matiere(texture(p_mur,u/3.4).rgb,vec3(.98,.80,.52),.9);
+		if(pierre>.5)k*=matiere(texture(p_pierre,u/1.5).rgb,vec3(.90,.70,.48),.95);
+		if(bois>.5)k=mix(k,vec3(.72,.25,.03),.6*step(c.b*2.2,c.r)*step(.12,c.r));
+	}
 	if(mur>.5&&abs(n.y)<.5){
 		// Crépi : grandes nuances ocre, coulures, et pierres qui réapparaissent par endroits.
-		k*=mix(vec3(1.03,.90,.74),vec3(1.),smoothstep(.2,.62,vb(u*vec2(.55,.4)+9.)*.7+vb(u*1.9)*.3));
+		k*=mix(mix(vec3(1.03,.90,.74),vec3(1.02,.96,.88),peint),vec3(1.),smoothstep(.2,.62,vb(u*vec2(.55,.4)+9.)*.7+vb(u*1.9)*.3));
 		k*=1.-.11*smoothstep(.5,.85,vb(vec2(u.x*5.,u.y*.55)))*smoothstep(.35,.7,vb(u*.7+20.));
-		float m=vb(u*.62+vec2(3.7,1.2))*.68+vb(u*3.1)*.2+vb(u*9.)*.12;
+		float m=vb(u*.62+vec2(3.7,1.2)+decale)*.68+vb(u*3.1)*.2+vb(u*9.)*.12;
 		float p=smoothstep(.69,.71,m);
 		vec2 q=u/vec2(.36,.17);q.x+=.5*mod(floor(q.y),2.);vec2 f=fract(q);float j=min(min(f.x,1.-f.x)*.36,min(f.y,1.-f.y)*.17);
 		vec3 b=mix(vec3(.50,.27,.15),vec3(.74,.48,.29),hb(floor(q)))*(.6+t*.8);b=mix(vec3(.44,.34,.25),b,smoothstep(.008,.02,j));
 		k=mix(k*(1.-.35*smoothstep(.66,.69,m)*(1.-p)),b,p);
 	}
-	if(pierre>.5){
+	if(pierre>.5&&peint<.5){
 		// Pierre : veines, éclats sombres, un peu de mousse vers le bas.
 		float e=vb(u*3.3+l.z)*.6+vb(u*11.)*.4;k*=mix(vec3(.88,.84,.80),vec3(1.05,1.04,1.0),smoothstep(.2,.7,e));
 		k=mix(k,k*vec3(.70,.80,.48),.6*smoothstep(.6,.8,vb(l.xz*2.1+l.y*1.7))*smoothstep(1.2,.1,l.y));
