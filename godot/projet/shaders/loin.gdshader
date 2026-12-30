@@ -3,6 +3,7 @@ render_mode cull_disabled,specular_disabled;
 #include "commun.gdshaderinc"
 uniform sampler2D roche:source_color,filter_linear_mipmap,repeat_enable;
 varying flat float grain;varying flat float brillant;varying flat float usure;varying flat float mur;varying flat float bois;varying flat float pierre;varying flat float lueur;varying flat float vert;
+uniform float decale=0.;
 varying vec3 l;varying vec3 n;varying vec3 c;varying float ao;
 void vertex(){l=VERTEX;n=NORMAL;c=pow(COLOR.rgb,vec3(1.75));ao=COLOR.a;
 	int t=int(UV.x+.5);mur=t==0?1.:0.;pierre=t==1?1.:0.;bois=t==2?1.:0.;brillant=t==3?.9:0.;lueur=t==5?1.:0.;vert=t==6?1.:0.;
@@ -18,7 +19,7 @@ void fragment(){
 		// Crépi : grandes nuances ocre, coulures, et pierres qui réapparaissent par endroits.
 		k*=mix(vec3(1.03,.90,.74),vec3(1.),smoothstep(.2,.62,vb(u*vec2(.55,.4)+9.)*.7+vb(u*1.9)*.3));
 		k*=1.-.11*smoothstep(.5,.85,vb(vec2(u.x*5.,u.y*.55)))*smoothstep(.35,.7,vb(u*.7+20.));
-		float m=vb(u*.62+vec2(3.7,1.2))*.68+vb(u*3.1)*.2+vb(u*9.)*.12;
+		float m=vb(u*.62+vec2(3.7,1.2)+decale)*.68+vb(u*3.1)*.2+vb(u*9.)*.12;
 		float p=smoothstep(.69,.71,m);
 		vec2 q=u/vec2(.36,.17);q.x+=.5*mod(floor(q.y),2.);vec2 f=fract(q);float j=min(min(f.x,1.-f.x)*.36,min(f.y,1.-f.y)*.17);
 		vec3 b=mix(vec3(.50,.27,.15),vec3(.74,.48,.29),hb(floor(q)))*(.6+t*.8);b=mix(vec3(.44,.34,.25),b,smoothstep(.008,.02,j));

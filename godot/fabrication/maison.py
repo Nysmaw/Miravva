@@ -319,9 +319,14 @@ def ao(p,n,K=56,R=2.6,dec=.015):
     return out/K
 for k in('murs','pierre','bois','toit','verre','qpierre','qbois'):
     v,n,u,c,f=M[k];c=c.copy();c[:,3]=ao(v,n,dec=.1 if k=='murs' else .015);M[k]=(v,n,u,c,f);print(k,len(f),c[:,3].mean().round(2))
-gx,gz=np.meshgrid(np.linspace(QX0,QX1,220),np.linspace(QZ0,QZ1,220));q=np.stack([gx.ravel(),0*gx.ravel()+.002,gz.ravel()],1);g=ao(q,np.tile([0.,1,0],(len(q),1)),48,2.2).reshape(220,220)
 import cv2
-if not LITE:cv2.imwrite(PROJET+'assets/sol_ombre.png',cv2.GaussianBlur((g*255).clip(0,255).astype(np.uint8),(0,0),.8))
+def ombre_sol(ks,x,z,l,pr,n,nom):     # ombre au pied d'un groupe d'objets, posée sur le sol
+    global RT
+    a=[M[k][0] for k in ks];o=np.cumsum([0]+[len(q) for q in a]);RT=RayMeshIntersector(trimesh.Trimesh(np.concatenate(a+[vv[-1]]),np.concatenate([M[k][4]+o[i] for i,k in enumerate(ks)]+[np.array([[0,1,2],[0,2,3]])+o[-1]]),process=False))
+    gx,gz=np.meshgrid(np.linspace(x,x+l,n),np.linspace(z,z+pr,n));q=np.stack([gx.ravel(),0*gx.ravel()+.002,gz.ravel()],1);g=ao(q,np.tile([0.,1,0],(len(q),1)),48,2.2).reshape(n,n)
+    if nom!='sol_ombre':t=np.linspace(0,1,n);e=np.clip(np.minimum(t,1-t)*8,0,1);g=1-(1-g)*np.minimum.outer(e,e)
+    cv2.imwrite(PROJET+'assets/'+nom+'.png',cv2.GaussianBlur((g*255).clip(0,255).astype(np.uint8),(0,0),.8))
+if not LITE:ombre_sol(('qpierre','qbois'),QX0,QZ0,QX1-QX0,QZ1-QZ0,220,'sol_ombre');ombre_sol(('murs','pierre','bois','toit','verre'),-6,-5,12.6,10.4,180,'ombre_maison')
 # légère irrégularité de l'ensemble
 for k in('murs','pierre','bois','toit','verre','lueur','qpierre','qbois'):
     v,n,u,c,f=M[k];x,y,z=v.T;w=np.where((abs(x)<5.2)&(z<4),1,0)*np.clip(y/1.5,0,1);v=v+np.stack([w*.028*np.sin(y*1.3+z*.9),w*.022*np.sin(x*1.4+z*1.1),w*.028*np.sin(y*1.1+x*1.2)],1);M[k]=(v,n,u,c,f)
@@ -380,4 +385,4 @@ if LITE:     # tout en un seul morceau : une seule consigne de dessin par maison
     glb('maison_loin.glb',{'loin':tuple(np.concatenate(x) for x in(V,Nn,U,C,Fa))})
 else:
     for b_,I_ in(('',IM),('q',IQ)):
-        for k,v in I_.items():np.array(v,'<f4').tofile(ICI+'pieces/i_'+b_+k+'.bin');print(b_+k,len(v))
+        for k,v in I_.items():np.array(v,'<f4').tofile(ICI+'pieces/i_'+('decor_' if b_ else 'maison_')+k+'.bin');print(b_+k,len(v))
