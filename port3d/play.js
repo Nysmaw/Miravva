@@ -4,7 +4,7 @@ step=.25
 function clearInput(){active=null;stick=orbit=stickId=orbitId=null;keys.clear();fingers.clear();pinch=null}
 function fit(){let r=Math.min(devicePixelRatio||1,1660/el.clientWidth,1024/el.clientHeight)
  el.width=Math.round(el.clientWidth*r);el.height=Math.round(el.clientHeight*r);clearInput();last=0}
-const unit=1.68/780,walkLength=490,runLength=1340,runSpeed=5.3/unit
+const unit=1.68/780,walkLength=490,runLength=1560,runSpeed=5.3/unit
 let sprint=false,transition=0,runMix=0,rateBefore=1,active=null,autoBrake=false
 const gentle=t=>t*t*(3-2*t)
 let angular=0,bankAngle=0,lead=0,drive=1,pivot=0
@@ -131,17 +131,25 @@ function approach(dt){
  if(length>0&&moved<length-1e-6||!motion||remain<=.001){active=null;sprint=false;report()}
 }
 // Caméra : vue large par défaut, zoom et inclinaison rejoints en douceur.
-const lowest=.36,highest=1.046,nearest=2.1,farthest=.5,tilt0=.48
+const lowest=.28,highest=1.046,nearest=2.1,farthest=.5,tilt0=.48
 const wide=()=>el.clientHeight>el.clientWidth?.58:.74
+// « tilt » descend sous l'inclinaison minimale : la vue se lève alors vers les toits.
+const rest=.622,raised=.89,skyward=.3
+let tilt=tilt0
+function setTilt(v){
+ tilt=clamp(v,lowest-skyward,highest);pitch=Math.max(lowest,tilt)
+ const up=Math.max(0,lowest-tilt)/skyward
+ anchor=rest+(raised-rest)*up;recul=1-.24*up
+}
 let glide=null,pinch=null,pressed=0
 const fingers=new Map()
 function label(z){button.textContent=z>1.3?'Vue du jeu':'Vue rapprochée'}
-function aim(z,p,a=angle){glide={zoom:z,pitch:p,angle:a};label(z)}
+function aim(z,p,a=angle){glide={zoom:z,tilt:p,angle:a};label(z)}
 function moveCamera(dt){
  if(!glide)return
  const f=1-Math.exp(-dt*9),turn=Math.atan2(Math.sin(glide.angle-angle),Math.cos(glide.angle-angle))
- zoom*=Math.pow(glide.zoom/zoom,f);pitch+=(glide.pitch-pitch)*f;angle+=turn*f
- if(Math.abs(glide.zoom/zoom-1)+Math.abs(glide.pitch-pitch)+Math.abs(turn)<.002){zoom=glide.zoom;pitch=glide.pitch;angle=glide.angle;glide=null}
+ zoom*=Math.pow(glide.zoom/zoom,f);setTilt(tilt+(glide.tilt-tilt)*f);angle+=turn*f
+ if(Math.abs(glide.zoom/zoom-1)+Math.abs(glide.tilt-tilt)+Math.abs(turn)<.002){zoom=glide.zoom;setTilt(glide.tilt);angle=glide.angle;glide=null}
 }
 function spread(){const [a,b]=[...fingers.values()];return Math.max(20,Math.hypot(a.x-b.x,a.y-b.y))}
 // Deux doigts à droite, ou posés presque ensemble avant toute marche : zoom.
@@ -149,7 +157,7 @@ function startPinch(){
  if(fingers.size!==2)return false
  const right=[...fingers.values()].every(f=>f.x>innerWidth*.5)
  const still=!stick||Math.hypot(stick.u,stick.v)<.3
- if(!right&&!(still&&performance.now()-pressed<90))return false
+ if(!right&&!(still&&performance.now()-pressed<150))return false
  stick=stickId=orbit=orbitId=null;glide=null
  pinch={spread:spread(),zoom}
  return true
@@ -168,7 +176,7 @@ function controls(){
  el.onpointermove=e=>{
   if(fingers.has(e.pointerId))fingers.set(e.pointerId,{x:e.clientX,y:e.clientY})
   if(pinch){if(fingers.size>1){zoom=clamp(pinch.zoom*spread()/pinch.spread,farthest,nearest);label(zoom)};return}
-  if(e.pointerId===orbitId){glide=null;angle+=(e.clientX-orbit.x)*.006;pitch=clamp(pitch+(e.clientY-orbit.y)*.003,lowest,highest);orbit={x:e.clientX,y:e.clientY}}
+  if(e.pointerId===orbitId){glide=null;angle-=(e.clientX-orbit.x)*.0045;setTilt(tilt+(e.clientY-orbit.y)*.0026);orbit={x:e.clientX,y:e.clientY}}
   if(e.pointerId===stickId){let u=e.clientX-stick.x,v=e.clientY-stick.y,d=Math.max(44,Math.hypot(u,v));stick.u=u/d;stick.v=v/d}
  }
  el.onpointerup=el.onlostpointercapture=el.onpointercancel=e=>{
@@ -179,7 +187,7 @@ function controls(){
  button.onclick=()=>{const z=glide?glide.zoom:zoom;z>1.3?aim(wide(),tilt0):aim(1.8,.44);msg.hidden=true}
  el.oncontextmenu=e=>e.preventDefault()
  window.onkeydown=e=>{active=null;keys.add(e.key);report()};window.onkeyup=e=>keys.delete(e.key)
- window.onresize=()=>{const kept=zoom<=1.3;fit();if(kept)aim(wide(),pitch)};window.onblur=clearInput;document.onvisibilitychange=clearInput
+ window.onresize=()=>{const kept=zoom<=1.3;fit();if(kept)aim(wide(),tilt)};window.onblur=clearInput;document.onvisibilitychange=clearInput
 }
 const targets={livre:[69.6,-29],academie:[69.6,-29],marche:[100,56.5],pecheur:[-13,-20],appel:[-29.4,1.5],mission:[-29.4,1.5],rapport:[-29.4,1.5],prospecteur:[32,58.5],binome:[-3.7,149.5],retour:[-3.7,149.5],sortie:[-3.7,149.5],libre:[-3.7,149.5]}
 let exit=false,options,target,near=false,closed=false
@@ -275,6 +283,67 @@ function plan(sx,sy,[tx,ty]){
  }
  return result
 }
+// Haut du corps reconstruit depuis la pose neutre : buste penché, épaules
+// opposées aux jambes, coudes pliés et poings à demi fermés.
+function upperBody({types,count},run,rest,first,stride){
+ const ease=t=>gentle(clamp(t,0,1)),leaning=.29
+ const hips=[]
+ for(let j=first;j<count;j++)if((types[j]===40||types[j]===49)&&rest[6*j+1]<562*32)hips.push(j)
+ // Rotation d'un point et de sa normale autour d'un axe passant par (b,c).
+ const turn=(v,i,j,angle,b,c)=>{
+  const u=Math.cos(angle),w=Math.sin(angle)
+  const p=v[i]-b,q=v[j]-c,n=v[i+3],o=v[j+3]
+  v[i]=b+u*p-w*q;v[j]=c+w*p+u*q;v[i+3]=u*n-w*o;v[j+3]=w*n+u*o
+ }
+ for(let frame=0;frame<30;frame++){
+  const base=frame*stride,offset=j=>base+3+6*(j-first)
+  const hip=[0,1,2].map(k=>hips.reduce((sum,j)=>sum+run[offset(j)+k]-rest[6*j+k],0)/(32*hips.length))
+  // 1 : bras au plus loin derrière, avec la jambe du même côté devant.
+  const back=Math.cos(2*Math.PI*(frame-1.5)/30)
+  // La tête suit l'inclinaison, mais garde le regard à l'horizontale.
+  const place=(v,h)=>{
+   const up=ease((560-h)/210)
+   turn(v,2,0,-.17*back*up,-8,0)
+   turn(v,1,2,-leaning,560,-10)
+   for(let k=0;k<3;k++)v[k]+=hip[k]
+  }
+  const head=[0,340,-8,0,0,0];place(head,340)
+  run[base]=Math.round(32*head[0]);run[base+1]=Math.round(32*(head[1]-340));run[base+2]=Math.round(32*(head[2]+8))
+  for(let j=first;j<count;j++){
+   const m=types[j],arm=m>=34&&m<40||m>=43&&m<49
+   if(m===40||m===49){
+    // Affiner le haut du pantalon, caché sous la tunique, pour qu'il ne la traverse pas.
+    const under=ease((625-rest[6*j+1]/32)/45),at=offset(j)+2,mid=32*(hip[2]+2)
+    if(run[at]<mid)run[at]+=Math.round((mid-run[at])*.55*under)
+    continue
+   }
+   if(!arm&&m!==32&&m!==33&&m!==52)continue
+   const i=offset(j),v=[0,1,2,3,4,5].map(k=>rest[6*j+k]/(k<3?32:1)),x=v[0],h=v[1]
+   const side=Math.sign(x)||1,far=Math.abs(x),b=side*back
+   if(m===32){for(let k=0;k<3;k++)run[i+k]=rest[6*j+k]+run[base+k];continue}
+   const weight=arm?1:m===52&&h<462?ease((far-52)/(12+20*ease((412-h)/42))):0
+   if(weight){
+    if(arm){
+     const finger=m!==35&&m!==44?1.12:.4
+     // Deux phalanges repliées vers la paume.
+     if(h>578&&m!==34&&m!==43){
+      turn(v,0,1,side*1.25*finger*ease((h-598)/10),side*(far-3),606)
+      turn(v,0,1,side*1.05*finger*ease((h-580)/12),side*96,590)
+     }
+     const bend=ease((h-446)/42)
+     turn(v,1,2,(1.78-.22*b)*bend,467,-10)
+     turn(v,2,0,-side*(.42-.34*b)*bend,-10,side*84)
+    }
+    turn(v,1,2,-(.3+.68*b)*weight,388,-8)
+   }
+   place(v,arm?Math.min(h,400):h)
+   // Le bas de la tunique garde le mouvement des cuisses.
+   const hem=m===52&&!weight?ease((h-452)/76):0
+   if(hem&&run[i+2]<32*(hip[2]-8))run[i+2]+=Math.round((32*(hip[2]-8)-run[i+2])*.3*hem)
+   for(let k=0;k<6;k++)run[i+k]=Math.round((v[k]*(k<3?32:1))*(1-hem)+run[i+k]*hem)
+  }
+ }
+}
 // Retouche des 30 poses CMU au chargement, dans le repère du modèle.
 // Les poids dépendent de la pose neutre, jamais de la hauteur animée.
 function stridePoses(meta,data,buffer){
@@ -294,13 +363,7 @@ function stridePoses(meta,data,buffer){
    const dt=p>20?p-36:p-6
    const shift=-dt*(runLength-735)/30*ease((9.5-Math.abs(dt))/6.5)
    const lift=ease((p-10)/6)*ease((24-p)/6)
-   const elbow=delay?43:34
-   let ey=0,ez=0,n=0
-   for(let j=types.indexOf(elbow);types[j]===elbow;j++){
-    if(Math.abs(rest[6*j+1]/32-466)>7)continue
-    ey+=run[offset(j)+1];ez+=run[offset(j)+2];n++
-   }
-   return {p,drive,shift,lift,ey:ey/(32*n),ez:ez/(32*n)}
+   return {p,drive,shift,lift}
   })
   const swing=Math.cos(tau*frame/30+.18)
   const sway=-5*Math.cos(tau*(frame-5)/30)
@@ -309,8 +372,9 @@ function stridePoses(meta,data,buffer){
    const m=types[j],i=offset(j),rh=rest[6*j+1]/32
    const x0=run[i]/32,y0=run[i+1]/32,z0=run[i+2]/32
    const sign=m===52||m<34?Math.sign(rest[j*6]):m>=43?1:-1
-   const {drive,shift,lift,ey,ez,p}=sides[+(sign>0)]
+   const {drive,shift,lift,p}=sides[+(sign>0)]
    let dx=0,dy=0,dz=0
+   if(m<40||m>=43&&m<49)continue
    if(m===32){dx=sway*.38}
    else if(m===33||m===52){
     const hip=ease((rh-410)/142)
@@ -322,15 +386,6 @@ function stridePoses(meta,data,buffer){
      dz+=hem*(shift*.16+drive*6+14*clamp((z0+5)/32,-1,1))
      dx+=hem*x0*.095
     }
-   }else if(m<40||m>=43&&m<49){
-    // Rotation progressive autour du coude, la main accompagne l'avant-bras.
-    const a=(-.055+.24*drive)*ease((rh-451)/47)
-    const c=Math.cos(a),s=Math.sin(a),hand=ease((rh-470)/91)
-    dy=(c-1)*(y0-ey)-s*(z0-ez)
-    dz=(c-1)*(z0-ez)+s*(y0-ey)-swing*.053*x0-19*ease((rh-402)/70)*Math.max(0,drive)
-    dx=sway*.4+sign*(5*ease((rh-402)/53)-hand*(12-4*drive))
-    const ny=run[i+4],nz=run[i+5]
-    run[i+4]=Math.round(c*ny-s*nz);run[i+5]=Math.round(s*ny+c*nz)
    }else{
     // Botte rigide. La poussée se propage au genou, puis s'amortit à la hanche.
     const low=m===40||m===49?ease((rh-690)/96):1
@@ -343,12 +398,13 @@ function stridePoses(meta,data,buffer){
    run[i]+=Math.round(dx*32);run[i+1]+=Math.round(dy*32);run[i+2]+=Math.round(dz*32)
   }
  }
+ upperBody(meta,run,rest,first,stride)
 }
 function mark(){
  if(!target)return
- let [a,b]=project(...target,heightAt(...target)),dx=a-W/2,dy=b-H*.622
- let r=Math.min(1,W*.42/Math.max(1,Math.abs(dx)),H*(dy<0?.39:.12)/Math.max(1,Math.abs(dy)))
- G.save();G.translate(W/2+r*dx,H*.622+r*dy);G.scale(H/450,H/450)
+ let [a,b]=project(...target,heightAt(...target)),dx=a-W/2,dy=b-H*anchor
+ let r=Math.min(1,W*.42/Math.max(1,Math.abs(dx)),H*(dy<0?anchor-.23:Math.min(.12,.95-anchor))/Math.max(1,Math.abs(dy)))
+ G.save();G.translate(W/2+r*dx,H*anchor+r*dy);G.scale(H/450,H/450)
  G.lineWidth=2;G.strokeStyle='#5e360d';G.fillStyle='#ffdd75'
  if(r===1){
   G.beginPath();G.ellipse(0,0,18,8,0,0,7);G.stroke();G.strokeStyle='#ffe28b';G.lineWidth=1.4;G.stroke()
@@ -371,16 +427,16 @@ function frame(t){
   const doorway=y>=148.4&&Math.abs(x+3.7)<2.95&&options.gate
   if(at!==near||exit!==doorway){near=at;exit=doorway;if(near&&active){active=null;sprint=false};report()}
  }
- draw();mark();options.save({x,y,yaw,angle,pitch,zoom})
+ draw();mark();options.save({x,y,yaw,angle,tilt,zoom})
  requestAnimationFrame(frame)
 }
 async function enterPort(o){
  options=o
- x=6;y=8;yaw=.85;zoom=wide();pitch=tilt0
+ x=6;y=8;yaw=.85;zoom=wide();setTilt(tilt0)
  target=o.code==='libre'&&!o.gate?null:targets[o.code]
  if(o.state&&free(o.state.x,o.state.y)){
   x=o.state.x;y=o.state.y;yaw=o.state.yaw??yaw;angle=o.state.angle??angle
-  if(o.state.zoom){pitch=clamp(o.state.pitch,lowest,highest);zoom=clamp(o.state.zoom,farthest,nearest)}
+  if(o.state.zoom){setTilt(o.state.tilt);zoom=clamp(o.state.zoom,farthest,nearest)}
  }
  const img=new Image()
  img.src=o.female?'../art/fille-212.webp':'face.png'
