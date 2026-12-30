@@ -37,10 +37,22 @@
     "collection": "Le Parchemin rejoint ta collection.",
     "suite": "Continuer"
   },
+  "invitation_bouton": "Commencer la leçon",
+  "guide_pluie": {
+    "energie": ["Pose une énergie", "Ton Mur d'eau est abîmé, et mon élémentaire lui fait face. Pose ta première énergie."],
+    "fin1": ["Fin du tour", "Touche « Fin de tour ». Je te laisse la main."],
+    "deuxieme": ["Pose la deuxième", "Pose ta deuxième énergie d'Eau pour pouvoir lancer Pluie."],
+    "pluie": ["À toi de jouer", "Lance Pluie et regarde les points de vie : mon élémentaire en perd 1, ton Mur en regagne 1."],
+    "titre": "Apprise à l'Académie",
+    "deck": "Pluie rejoint ton deck.",
+    "apprendre": "Apprendre la Pluie"
+  },
   "fin": "À suivre…",
   "rejouer": "Recommencer l'histoire",
   "debut": "question",
   "passages": {
+    "invitation": {"lignes":[["Le professeur","Encore un exercice avant de sortir, {nom}. Prends ces deux énergies d'Eau. Voyons si tu arrives à faire tomber la pluie."]]},
+    "apres_pluie": {"lignes":[["Le professeur","Tu entends les gouttes sur le toit ? C'est toi qui les as fait tomber. En combat, ta Pluie inflige 1 dégât à chaque créature adverse et rend 1 PV à chacune des tiennes."]]},
     "punition": {"lignes":[["Le professeur","C'est réussi. Mais tu es quand même en retard. File ranger la bibliothèque, pendant que les autres s'entraînent."]]},
     "apres_mur": {"lignes":[["Le professeur","Tu vois ? Il a tenu, et toi, tu n’as rien senti. Un Mur n’attaque pas, mais il protège."]]},
     "question": {"lignes":[["Le professeur","Il manque quelqu’un… Ah, enfin ! Ton nom ?"]]},

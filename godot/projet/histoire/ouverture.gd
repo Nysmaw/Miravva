@@ -2,10 +2,13 @@ extends Node3D
 signal lecon_du_mur
 
 const FICHIER := "user://histoire.cfg"
-const ETAPES := ["parchemin","ville","course","camera","objectif","question","saisie","reponse","retour","lecon","apres_mur","punition","trajet","salle","rangement","decouverte","carte_avva","fin","termine"]
+const ETAPES := ["parchemin","ville","course","camera","objectif","question","saisie","reponse","retour","lecon","apres_mur","punition","trajet","salle","rangement","decouverte","carte_avva","invitation","lecon_pluie","apres_pluie","carte_pluie","fin","termine"]
 var etape := ""
 var mur_appris := false
 var parchemin_pris := false
+var pluie_apprise := false
+var touche := false
+var gouttes := AudioStreamPlayer.new()
 var salle
 var carte_avva
 
@@ -41,6 +44,9 @@ func _ready():
 	cloche.max_db=-3.
 	academie.get_node("Cloche").add_child(cloche)
 	academie.sonnerie=cloche
+	gouttes.stream=preload("res://histoire/gouttes.wav")
+	add_child(gouttes)
+	dialogue.contact.connect(premier_contact,CONNECT_ONE_SHOT)
 	ui.textes=professeur.texte
 	$Socle/Ecran.add_child(ui)
 	ui.avance.connect(commencer)
@@ -60,10 +66,11 @@ func _ready():
 		prenom=cfg.get_value("ouverture","prenom","")
 		mur_appris=cfg.get_value("ouverture","mur_appris",false)
 		parchemin_pris=cfg.get_value("ouverture","parchemin_eaux",false)
-		if reprise in ["termine","fin"] and not parchemin_pris: reprise="retour"
+		pluie_apprise=cfg.get_value("ouverture","pluie_apprise",false)
+		if reprise in ["termine","fin"] and not pluie_apprise: reprise="retour"
 		if reprise in ["rangement","decouverte"]: reprise="salle"
 		if not reprise in ETAPES: reprise="parchemin"
-		if reprise in ["question","saisie","reponse","apres_mur","lecon","punition","trajet","salle","carte_avva","fin","termine"]:
+		if reprise in ["question","saisie","reponse","apres_mur","lecon","punition","trajet","salle","carte_avva","invitation","lecon_pluie","apres_pluie","carte_pluie","fin","termine"]:
 			placer(academie.to_global(Vector3(0,1.81,-1.7)),academie.rotation.y)
 			if prenom.is_empty() and reprise=="reponse": reprise="saisie"
 	dialogue.prenom=prenom
@@ -75,6 +82,11 @@ func _ready():
 		installer_salle()
 		if reprise=="carte_avva": ui.voile.hide()
 	passer(reprise)
+
+func premier_contact():
+	if not touche:
+		touche=true
+		if etape=="apres_pluie": gouttes.play()
 
 func placer(p:Vector3,angle:float):
 	heros.position=p
@@ -96,11 +108,12 @@ func passer(nouvelle:String):
 	cfg.set_value("ouverture","mur_appris",mur_appris)
 	cfg.set_value("ouverture","parchemin_eaux",parchemin_pris)
 	cfg.set_value("ouverture","carte_avva",parchemin_pris)
+	cfg.set_value("ouverture","pluie_apprise",pluie_apprise)
 	if cfg.save(FICHIER)!=OK: push_warning("Échec de sauvegarde de l’ouverture")
 	commandes.libre(etape in ["ville","course","camera","objectif","retour","rangement","termine"])
 	ui.affiche(etape)
 	ui.show()
-	if etape in ["question","saisie","reponse","apres_mur","punition"]:
+	if etape in ["question","saisie","reponse","apres_mur","punition","invitation","apres_pluie"]:
 		conversation.make_current()
 		dialogue.professeur = professeur
 	match etape:
@@ -109,8 +122,9 @@ func passer(nouvelle:String):
 			frapper()
 		"camera": depart_camera=commandes.yaw
 		"objectif","retour": prochain=6.
-		"question","reponse","apres_mur","punition":
-			if etape=="punition": dialogue.confirmer(ui.textes.punition_bouton)
+		"question","reponse","apres_mur","punition","invitation","apres_pluie":
+			if etape in ["punition","invitation"]: dialogue.confirmer(ui.textes[etape+"_bouton"])
+			if etape=="apres_pluie" and touche: gouttes.play()
 			dialogue.propose(professeur,"")
 			dialogue.ouvre(etape)
 		"saisie":
@@ -118,7 +132,8 @@ func passer(nouvelle:String):
 				ui.hide()
 				web=load("res://histoire/prenom_web.gd").new()
 				web.ouvrir(ui.textes,valider)
-		"lecon": lancer_lecon()
+		"lecon","lecon_pluie": lancer_lecon()
+		"carte_pluie": apprendre(true)
 		"trajet": aller_bibliotheque()
 		"salle": fondu(false)
 		"rangement": salle.actif=true
@@ -151,6 +166,8 @@ func apres_dialogue(lieu):
 			"reponse": passer("lecon")
 			"apres_mur": apprendre()
 			"punition": passer("trajet")
+			"invitation": passer("lecon_pluie")
+			"apres_pluie": passer("carte_pluie")
 
 func valider(entree:String):
 	if etape!="saisie": return
@@ -192,10 +209,13 @@ func lancer_lecon():
 	plateau.process_mode=Node.PROCESS_MODE_ALWAYS
 	add_child(plateau)
 	lecon=Lecon.new()
-	lecon.guide=ui.textes.guide
+	var pluie:=etape=="lecon_pluie"
+	lecon.pluie=pluie
+	lecon.guide=ui.textes.guide.merged(ui.textes.guide_pluie,true) if pluie else ui.textes.guide
 	plateau.add_child(lecon)
-	lecon_du_mur.emit()
+	if not pluie: lecon_du_mur.emit()
 	await lecon.terminee
+	if pluie: touche=true # Le dernier geste a lancé le sort.
 	lecon.set_process_input(false)
 	var noir := ColorRect.new()
 	plateau.add_child(noir)
@@ -217,18 +237,23 @@ func lancer_lecon():
 	conversation.make_current()
 	cadrer()
 	await fondu(false)
-	passer("apres_mur")
+	passer("apres_pluie" if pluie else "apres_mur")
 
-func apprendre():
+func apprendre(pluie:=false):
 	commandes.libre(false)
 	ui.hide()
 	var carte := preload("res://histoire/apprentissage.gd").new()
-	carte.guide=ui.textes.guide
+	carte.cle="pluie" if pluie else "mur_eau"
+	carte.guide=ui.textes.guide_pluie if pluie else ui.textes.guide
 	$Socle/Ecran.add_child(carte)
 	await carte.appris
 	carte.queue_free()
-	mur_appris=true
-	passer("punition")
+	if pluie:
+		pluie_apprise=true
+		passer("fin")
+	else:
+		mur_appris=true
+		passer("punition")
 
 func aller_bibliotheque():
 	ui.affiche("")
@@ -256,14 +281,18 @@ func montrer_parchemin():
 	await carte_avva.suite
 	carte_avva.queue_free()
 	carte_avva=null
-	passer("fin")
+	ui.show()
+	await fondu(true)
+	salle.quitter()
+	salle=null
+	conversation.make_current()
+	cadrer()
+	await fondu(false)
+	passer("invitation")
 
 func conclure():
 	ui.affiche("")
 	await fondu(true)
-	if salle:
-		salle.quitter()
-		salle=null
 	$Socle.cam.make_current()
 	ui.affiche("fin")
 	ui.voile.hide()
@@ -274,6 +303,8 @@ func conclure():
 
 func recommencer():
 	if dialogue.ligne>=0: return
+	pluie_apprise=false
+	gouttes.stop()
 	parchemin_pris=false
 	mur_appris=false
 	prenom=""
@@ -319,7 +350,7 @@ func _process(dt):
 			ui.queue_redraw()
 			if heros.global_position.distance_to(professeur.global_position)<2.05:
 				if etape=="retour":
-					passer("punition" if mur_appris else "lecon")
+					passer("invitation" if parchemin_pris else ("punition" if mur_appris else "lecon"))
 				else: passer("question")
 			elif temps>=prochain:
 				frapper()

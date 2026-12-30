@@ -6,11 +6,13 @@ const Regles = preload("res://duel/regles.gd")
 const Style = preload("res://duel/style.gd")
 const Hud = preload("res://duel/hud.gd")
 var guide: Dictionary
-var carte := Carte.new(Regles.Carte.new("mur_eau"))
+var cle := "mur_eau"
+var carte: Carte
 var bouton: Dictionary
 
 func _ready():
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	carte=Carte.new(Regles.Carte.new(cle))
 	add_child(carte)
 	resized.connect(dispose)
 	dispose()

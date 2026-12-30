@@ -53,15 +53,23 @@ func debut():
 		if attendue=="retour":
 			v.placer(v.academie.to_global(Vector3(0,1.81,-1.62)),v.academie.rotation.y)
 			await attendre(6)
-			assert(v.etape=="punition" and not v.lecon and signaux==0)
+			assert(v.etape==("invitation" if v.parchemin_pris else "punition") and not v.lecon and signaux==0)
+		if attendue=="lecon_pluie":
+			await attendre(12)
+			assert(v.lecon.pluie and v.lecon.phase=="energie" and v.lecon.R.j[0].main.size()==3)
+		if attendue=="carte_pluie": assert(v.get_node("Socle/Ecran").get_child(-1).cle=="pluie")
+		if attendue=="apres_pluie":
+			assert(v.gouttes.stream.get_length()>2.0 and not v.gouttes.playing)
+			clic(Vector2(50,150))
+			assert(v.gouttes.playing)
 		print("REPRISE OK ",attendue)
 		fin.call_deferred()
 		return
 	if v.etape=="termine":
-		assert(v.prenom=="Éloïse" and v.mur_appris and v.parchemin_pris)
+		assert(v.prenom=="Éloïse" and v.mur_appris and v.parchemin_pris and v.pluie_apprise)
 		clic(v.ui.bouton.get_global_rect().get_center())
 		await attendre(2)
-		assert(v.etape=="parchemin" and not v.mur_appris and not v.parchemin_pris and v.prenom=="")
+		assert(v.etape=="parchemin" and not v.mur_appris and not v.parchemin_pris and not v.pluie_apprise and v.prenom=="")
 		print("RESTART OK")
 		fin.call_deferred()
 		return
@@ -197,6 +205,7 @@ func parcours():
 	var k=carte.carte.scale.x / (1.13 if root.size.x>root.size.y else 1.26)
 	clic(carte.bouton.r.get_center()*k)
 	await bibliotheque()
+	await exercice_pluie()
 	await attendre(10)
 	await vue("25-suite")
 	await attendre(28)
@@ -291,9 +300,80 @@ func bibliotheque():
 
 func fin():
 	# Laisser le pilote audio terminer ses buffers avant la fermeture accélérée.
+	v.gouttes.stop()
 	v.academie.sonnerie.stop()
 	OS.delay_msec(150)
 	v.queue_free()
 	await process_frame
 	await process_frame
 	quit()
+
+func exercice_pluie():
+	await attendre(50)
+	assert(v.etape=="invitation" and v.dialogue.suite.visible)
+	await vue("34-invitation")
+	clic(v.dialogue.suite.get_global_rect().get_center())
+	await attendre(14)
+	var l=v.lecon
+	assert(l and l.pluie and root.disable_3d and signaux==1)
+	var j=l.R.j[0]
+	var prof=l.R.j[1]
+	assert(j.main.size()==3 and prof.main.is_empty() and j.pioche.is_empty() and prof.pioche.is_empty())
+	assert(j.plateau[0].h==3 and j.plateau[0].mh==5 and prof.plateau[0].h==3 and prof.plateau[0].mh==3)
+	for phase in ["energie","fin1","deuxieme","pluie"]:
+		await attendre(5)
+		print("PLUIE ",phase," reçu ",l.phase)
+		assert(l.phase==phase and j.pv==20 and prof.pv==20)
+		await vue("34-"+phase)
+		clic(l.noeuds[j.main.back()].position if phase!="pluie" else Vector2(30,40))
+		assert(l.phase==phase and l.rappel>0)
+		if phase=="fin1":
+			clic(l.boutons()[0].r.get_center())
+			continue
+		var p=l.noeuds[l.cible].position
+		if phase=="pluie":
+			touche(p)
+			glisse(Vector2(l.W/2,l.H-80))
+			touche(Vector2(l.W/2,l.H-80),false)
+			await attendre(4)
+			assert(l.phase==phase and j.main.size()==1)
+			if OS.has_environment("ROTATION"):
+				touche(p)
+				glisse(Vector2(l.W*.6,l.H*.45))
+				root.size=Vector2i(root.size.y,root.size.x)
+				await attendre(5)
+				touche(p,false)
+				assert(l.phase==phase and not l.tenue)
+				p=l.noeuds[l.cible].position
+		touche(p)
+		var q=Vector2(l.W*.6,l.H*.45)
+		glisse(q)
+		touche(q,false)
+		if phase!="pluie": await attendre(12)
+		elif OS.has_environment("ROTATION"):
+			await attendre(8)
+			root.size=Vector2i(root.size.y,root.size.x)
+			await attendre(3)
+			assert(l.en_vol and not l.noeuds.has(l.en_vol))
+	for i in 35:
+		if not l.variations.is_empty(): break
+		await process_frame
+	assert(l.variations=={0:1,1:-1} and j.plateau[0].h==4 and prof.plateau[0].h==2)
+	await attendre(6)
+	await vue("35-pluie")
+	if OS.has_environment("ROTATION"):
+		root.size=Vector2i(root.size.y,root.size.x)
+	await attendre(6)
+	assert(v.lecon==l and not l.variations.is_empty())
+	await attendre(65)
+	assert(v.etape=="apres_pluie" and not root.disable_3d and v.dialogue._fini())
+	await vue("36-toit")
+	clic(Vector2(45,170))
+	await attendre(4)
+	assert(v.etape=="carte_pluie" and not v.pluie_apprise)
+	await vue("37-apprise")
+	var carte=v.get_node("Socle/Ecran").get_child(-1)
+	var k=carte.carte.scale.x / (1.13 if root.size.x>root.size.y else 1.26)
+	clic(carte.bouton.r.get_center()*k)
+	assert(v.pluie_apprise and v.etape=="fin")
+	print("PLUIE OK")
