@@ -91,9 +91,6 @@ func dispose():
 			message.add_theme_font_size_override("font_size",police)
 		bouton.size=Vector2(202,44)
 		bouton.position=Vector2((w-202)/2,papier.end.y-69)
-	elif mode=="cristal":
-		bouton.size=Vector2(194,46)
-		bouton.position=Vector2((w-194)/2,h-75)
 	elif b:
 		message.size=Vector2(largeur-64,hauteur-125)
 		message.position=papier.position+Vector2(32,47)
@@ -173,8 +170,6 @@ func _draw():
 			draw_colored_polygon(PackedVector2Array([c+Vector2.UP*8,c+Vector2.RIGHT*6,c+Vector2.DOWN*8,c+Vector2.LEFT*6]),col)
 	elif mode in ["trajet","fin"]:
 		draw_rect(Rect2(Vector2.ZERO,size),Color.BLACK)
-	elif mode=="cristal":
-		dessiner_cristal()
 	elif mode in ["saisie","effacer"]:
 		draw_rect(Rect2(Vector2.ZERO,size),Color("0a203bea"))
 	elif message.text!="":
@@ -212,17 +207,4 @@ func _input(e):
 				rejoue.emit()
 			"salle": ranger.emit()
 			"decouverte": prendre.emit()
-			"maison","enveloppe","lettre","lettre_suite","cristal": conseil.emit()
-
-func dessiner_cristal():
-	# La fenêtre peut être minuscule au lancement. resized relance le dessin.
-	if size.x<80 or size.y<140: return
-	draw_rect(Rect2(Vector2.ZERO,size),Color("081c31f1"))
-	var k:=minf((size.y-108.)/384.,minf(1.3,(size.x-52.)/310.))
-	var rect:=Rect2((size-Vector2(310,384)*k-Vector2(0,68))/2,Vector2(310,384)*k)
-	fond(rect,bleu,or_fin,16)
-	var art:=preload("res://histoire/cristal219.webp")
-	draw_texture_rect(art,Rect2(rect.position+Vector2(10,83)*k,Vector2(290,193)*k),false)
-	var font:=get_theme_default_font()
-	for ligne in [[textes.nom_cristal,39,26],[textes.cout_cristal,68,19],[textes.effet_cristal,329,19]]:
-		draw_string(font,rect.position+Vector2(0,ligne[1]*k),ligne[0],HORIZONTAL_ALIGNMENT_CENTER,rect.size.x,roundi(ligne[2]*k),or_fin if ligne[1]==68 else Color("fff3db"))
+			"maison","enveloppe","lettre","lettre_suite": conseil.emit()

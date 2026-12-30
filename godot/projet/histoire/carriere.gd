@@ -6,6 +6,8 @@ const TERRE := Color("c99560")
 const PIERRE := Color("e4cda2")
 var ville := []
 var lots := {}
+var limite_entree:StaticBody3D
+var ombre_goutte:Sprite3D
 var goutte := Node3D.new()
 var temps := 0.
 var fixes
@@ -72,6 +74,7 @@ func mur(p:Vector3,taille:Vector3,rot:=Basis.IDENTITY):
 	b.add_child(forme)
 	b.transform=Transform3D(rot,p)
 	add_child(b)
+	return b
 
 func assembler(parent:Node3D):
 	for type in lots:
@@ -114,7 +117,11 @@ func construire():
 	rng.seed=210
 	mur(Vector3(5,-.51,33),Vector3(28,1,71))
 	mur(Vector3(0,1,-1.7),Vector3(6,3,.3))
-	mur(Vector3(10,1,67),Vector3(8,3,.4))
+	limite_entree=mur(Vector3(10,1,67),Vector3(8,3,.4))
+	mur(Vector3(10,1,70),Vector3(8,3,.4))
+	for s in [-1,1]:
+		mur(Vector3(10+s*2.35,1,68.3),Vector3(.4,3,3.8))
+		mur(Vector3(10+s*3.1,1,67),Vector3(1.9,3,.4))
 	# Le pont fait dix mètres. Deux tronçons de 28 et 31,6 m après le tablier.
 	for i in range(-5,32):
 		piece(Vector3(0,-.14,i*.32),Vector3(5.4,.28,.31),BOIS.lightened(rng.randf_range(.04,.27)))
@@ -172,7 +179,8 @@ func construire():
 	modeler_goutte()
 	ombre_heros=ombre(.53)
 	ombre_amie=ombre(.53)
-	ombre(.82).position=ENTREE+Vector3.UP*.018
+	ombre_goutte=ombre(.82)
+	ombre_goutte.position=ENTREE+Vector3.UP*.018
 	for s in [-1,1]:
 		piece(Vector3(.21*s,.04,-.567),Vector3(.16,.33,.13),Color.WHITE,Basis.IDENTITY,"rond")
 	assembler(goutte)
@@ -202,7 +210,7 @@ func _process(dt):
 	ombre_amie.visible=amie.visible
 	ombre_heros.position=socle.heros.get_global_transform_interpolated().origin+Vector3.UP*.03
 	ombre_amie.position=amie.get_global_transform_interpolated().origin+Vector3.UP*.02
-	if get_parent().etape!="chemin": return
+	if get_parent().etape not in ["chemin","termine"]: return
 	var p:Vector3=socle.heros.position
 	var cap:=Vector3.BACK.rotated(Vector3.UP,socle.tourne)
 	var droite:=Vector3(cap.z,0,-cap.x)
@@ -211,9 +219,10 @@ func _process(dt):
 	if absf(but.x-maxf(0,but.z-38)/3)>limite:
 		flanc=-flanc
 		but=p-cap*.94+droite*flanc*.91
-	but.z=clampf(but.z,-1.3,66.4)
+	but.z=clampf(but.z,-1.3,66.4 if goutte.visible else 69.25)
+	if but.z>66: limite=1.86
 	but.y=0
-	var axe:=maxf(0,but.z-38)/3
+	var axe:=minf(10,maxf(0,but.z-38)/3)
 	but.x=clampf(but.x,axe-limite,axe+limite)
 	var d:float=amie.position.distance_to(but)
 	retard=retard+dt if d>1.8 else 0.
@@ -269,3 +278,38 @@ func modeler_goutte():
 	mat.roughness=.21
 	corps.material_override=mat
 	goutte.add_child(corps)
+
+func liberer():
+	goutte.hide()
+	ombre_goutte.hide()
+	limite_entree.collision_layer=0
+
+func dissoudre():
+	var gerbe:=MultiMeshInstance3D.new()
+	var m:=MultiMesh.new()
+	m.transform_format=MultiMesh.TRANSFORM_3D
+	var bille:=SphereMesh.new()
+	bille.radial_segments=9
+	bille.rings=4
+	var mat:=StandardMaterial3D.new()
+	mat.albedo_color=Color("31baf9")
+	bille.material=mat
+	m.mesh=bille
+	m.instance_count=42
+	gerbe.multimesh=m
+	add_child(gerbe)
+	gerbe.position=goutte.position
+	var t:=create_tween()
+	t.tween_method(func(u:float):
+		goutte.scale=Vector3.ONE*maxf(.001,1.-u*2.5)
+		ombre_goutte.modulate.a=1.-u
+		for i in m.instance_count:
+			var a:=i*2.4
+			var p:=Vector3(sin(a),0,cos(a))*(.12+u*(.65+i%7*.19))
+			p.y=(i%5)*.12+(1.+i%9*.45)*u-6.*u*u
+			var r:=(.09+i%4*.035)*sin(PI*u)
+			m.set_instance_transform(i,Transform3D(Basis.IDENTITY.scaled(Vector3.ONE*maxf(.001,r)),p))
+	,0.,1.,1.15)
+	await t.finished
+	gerbe.queue_free()
+	liberer()

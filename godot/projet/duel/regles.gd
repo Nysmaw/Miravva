@@ -67,7 +67,19 @@ func piocher(i: int) -> void:
 	var p := j[i]
 	if p.pioche.is_empty():
 		p.pv -= 1; noter({"t": "pv", "i": i, "n": -1, "vide": true}); verifier(); return
-	var c: Carte = p.pioche.pop_back()
+	recevoir(i,p.pioche.pop_back())
+
+# Seule la carte trouvée quitte la pioche. Son sommet est en fin de tableau.
+func chercher(i:int, energie:bool):
+	var pile:=j[i].pioche
+	for k in range(pile.size()-1,-1,-1):
+		var m:=pile[k].m
+		if (m.type=="energie" if energie else m.type=="creature" and m.cout in [1,2]):
+			recevoir(i,pile.pop_at(k))
+			return
+
+func recevoir(i:int,c:Carte):
+	var p:=j[i]
 	if p.main.size() >= MAIN_MAX:
 		p.defausse.append(c); noter({"t": "brule", "i": i, "c": c})
 	else:
@@ -122,6 +134,10 @@ func lancer(i: int, c: Carte, cible: Carte = null) -> bool:
 	if cible and not cible in o.plateau: return false
 	payer(p, c.m.cout); p.main.erase(c); p.defausse.append(c)
 	match c.cle:
+		"prospecteur","cristal": chercher(i,c.cle=="prospecteur")
+		"parchemin":
+			piocher(i)
+			piocher(i)
 		"pluie":
 			for x in o.plateau: blesser(x, 1)
 			for x in p.plateau: soigner(x, 1)
