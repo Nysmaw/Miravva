@@ -10,13 +10,13 @@ void main(){
  vec3 c=texture(decor,q/dim).rgb;
  float bleu=smoothstep(.02,.16,c.b-c.r);
  // Cascade : des filets clairs qui descendent.
- float d=min(seg(q,vec2(318,20),vec2(300,165)),min(seg(q,vec2(298,165),vec2(255,265)),seg(q,vec2(255,265),vec2(222,350))));
- float eau=smoothstep(24.,8.,d)*smoothstep(.35,.62,c.b);
- float f=n(vec2((q.x+q.y*.3)*.16,q.y*.028-t*1.9))*.65+n(vec2((q.x+q.y*.3)*.4,q.y*.07-t*3.6))*.35;
+ float d=min(seg(q,vec2(344,145),vec2(322,263)),min(seg(q,vec2(320,263),vec2(290,335)),seg(q,vec2(290,335),vec2(267,396))));
+ float eau=smoothstep(17.,6.,d)*smoothstep(.35,.62,c.b);
+ float f=n(vec2((q.x+q.y*.3)*.22,q.y*.039-t*1.9))*.65+n(vec2((q.x+q.y*.3)*.56,q.y*.098-t*3.6))*.35;
  c+=eau*(f-.5)*vec3(.5,.52,.5);
  // Brume : elle ne glisse que sur les parties bleues du vide.
- float zone=max(smoothstep(430.,250.,q.x),smoothstep(330.,170.,q.y)*smoothstep(1050.,800.,q.x));
- vec2 m=q*.0055+vec2(t*.028,-t*.008);
+ float zone=max(smoothstep(415.,286.,q.x),smoothstep(382.,267.,q.y)*smoothstep(860.,681.,q.x));
+ vec2 m=q*.0077+vec2(t*.028,-t*.008);
  float b=n(m)*.6+n(m*2.3+7.)*.4;
  c=mix(c,vec3(.80,.92,.92),zone*bleu*(1.-eau)*smoothstep(.45,.85,b)*.42);
  o=vec4(c,1.);
@@ -37,14 +37,14 @@ void main(){
  vec3 sol=textureLod(decor,pied.xy/dim,5.).rgb;float l=dot(sol,vec3(.3,.59,.11));
  float s=smoothstep(-.35,.8,dot(n,normalize(vec3(-.45,.8,.45))));
  vec3 k=mix(vec3(.64,.67,.72),vec3(1.14,1.06,.93),s)*mix(.74,1.1,smoothstep(.22,.66,l));
- float a=1.-pied.w*texture(devant,q/dim).r;
+ vec2 d=texture(devant,q/dim).rg;float a=1.-max(pied.w*d.r,d.g);
  o=vec4(c*k*a,a);
 }`]
 const OMBRE=[`#version 300 es
 in vec2 p;uniform vec4 vue;uniform vec4 pied;out vec2 r,q;
 void main(){r=p*2.-1.;q=pied.xy+vec2(.16,.0)*pied.z*600.+r*vec2(330.,125.)*pied.z;vec2 s=(q-vue.xy)/vue.zw;gl_Position=vec4(s.x*2.-1.,1.-s.y*2.,0.,1.);}`,`#version 300 es
 precision highp float;in vec2 r,q;uniform sampler2D devant;uniform vec2 dim;uniform vec4 pied;out vec4 o;
-void main(){float a=.5*smoothstep(1.,.15,length(r))*(1.-pied.w*texture(devant,q/dim).r);o=vec4(vec3(.10,.09,.05)*a,a);}`]
+void main(){float a=.5*smoothstep(1.,.15,length(r))*(1.-max(pied.w*texture(devant,q/dim).r,texture(devant,q/dim).g));o=vec4(vec3(.10,.09,.05)*a,a);}`]
 function launch(decor,devant,model,cycle){
 const cv=document.querySelector('canvas'),gl=cv.getContext('webgl2',{alpha:false,antialias:true})
 if(!gl)throw Error('WebGL 2 indisponible')
@@ -86,7 +86,7 @@ gl.enableVertexAttribArray(heros.a('col'));gl.vertexAttribPointer(heros.a('col')
 gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,faces);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(cycle,0,model.faces),gl.STATIC_DRAW)
 gl.bindVertexArray(null)
 
-const a=marcheur(985,470)
+const a=marcheur(815,480)
 let sx=0,sy=0,doigt=null,images=0,depuis=0,avant=0,camX=null,camY=0
 const pad=$('stick'),knob=$('knob')
 const lacher=()=>{doigt=null;sx=sy=0;knob.style.transform=''}
@@ -107,7 +107,7 @@ function image(t){
  if(!depuis)depuis=t
  if(++images&&t-depuis>=750){$('fps').textContent=Math.round(1000*(images-1)/(t-depuis))+' FPS';depuis=t;images=1}
  // La caméra suit le héros sans jamais montrer le bord du dessin.
- const ratio=cv.width/cv.height,vh=Math.min(DECOR.h,ratio<1?DECOR.h:680,DECOR.w/ratio),vw=vh*ratio
+ const ratio=cv.width/cv.height,vh=Math.min(DECOR.h,ratio<1?760:520,DECOR.w/ratio),vw=vh*ratio
  const x=borne(a.x-vw*.5,DECOR.w-vw),y=borne(a.y-vh*.58,DECOR.h-vh),k=camX===null?1:1-Math.exp(-dt*6)
  camX=camX===null?x:borne(camX+(x-camX)*k,DECOR.w-vw);camY=borne(camY+(y-camY)*k,DECOR.h-vh)
  const h=taille(a.y)/912
@@ -136,6 +136,6 @@ requestAnimationFrame(image)
 async function load(){
  const get=async p=>{const r=await fetch(p);if(!r.ok)throw Error(p);return r}
  const img=async s=>{const i=new Image();i.src=s;await i.decode();return i}
- launch(...await Promise.all([img('decor.jpg?v=385'),img('devant.png?v=385'),get('../model.json').then(r=>r.json()),get('../cycle.bin').then(r=>r.arrayBuffer())]))
+ launch(...await Promise.all([img('decor.jpg?v=386'),img('devant.png?v=386'),get('../model.json').then(r=>r.json()),get('../cycle.bin').then(r=>r.arrayBuffer())]))
 }
 load().catch(e=>{console.error(e);$('msg').textContent='Carrefour indisponible. Reviens aux paramètres et réessaie.'})

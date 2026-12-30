@@ -1,5 +1,9 @@
 # Miravva — Mises à jour en attente
 
+## Alpha 0.8.0 · Build 386
+
+- [x] Carrefour peint — image d’origine, décor plus grand, chemins prolongés, passage sous la grande branche.
+
 ## Alpha 0.8.0 · Build 385
 
 - [x] Paramètres — « Essai : le carrefour peint » : décor dessiné, héros en 3D, cascade et brume animées. À comparer avec l’essai du col.

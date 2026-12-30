@@ -4542,7 +4542,7 @@ function pickR(){const{F,al,n,c}=PK,sm=Object.values(al).reduce((a,b)=>a+b,0),ch
 }
 function act(v,a){
  if(v==="colTrial")return openColTrial(a)
- if(v==="carrefourTrial")return openColTrial(a,"Essai : le carrefour peint","port3d/carrefour/index.html?v=385")
+ if(v==="carrefourTrial")return openColTrial(a,"Essai : le carrefour peint","port3d/carrefour/index.html?v=386")
  if(v==="finVisite"){$("ov").style.display="none";$("ov").className="";homeR();return}
 
  if(v==="feedback"){
