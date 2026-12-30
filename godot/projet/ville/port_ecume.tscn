@@ -1,0 +1,32 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://socle.tscn" id="1"]
+[ext_resource type="PackedScene" path="res://maison.scn" id="2"]
+[ext_resource type="Script" path="res://ville/place.gd" id="3"]
+
+[node name="PortEcume" type="Node3D"]
+
+[node name="Socle" parent="." instance=ExtResource("1")]
+depart = Vector3(-2.9, 0, 3.8)
+
+[node name="Place" type="Node3D" parent="."]
+script = ExtResource("3")
+
+[node name="MaisonOuest" parent="." instance=ExtResource("2")]
+position = Vector3(-14.3, 0, 7)
+rotation = Vector3(0, 2.0, 0)
+
+[node name="MaisonNordOuest" parent="." instance=ExtResource("2")]
+position = Vector3(-18, 0, -5)
+rotation = Vector3(0, 1.18, 0)
+
+[node name="MaisonNord" parent="." instance=ExtResource("2")]
+position = Vector3(-7.1, 0, -10.5)
+
+[node name="MaisonNordEst" parent="." instance=ExtResource("2")]
+position = Vector3(8.1, 0, -9.1)
+rotation = Vector3(0, -0.54, 0)
+
+[node name="MaisonEst" parent="." instance=ExtResource("2")]
+position = Vector3(11.6, 0, 2.95)
+rotation = Vector3(0, -1.89, 0)
