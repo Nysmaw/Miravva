@@ -1,7 +1,7 @@
 extends Control
 
 signal conseil
-const OBJECTIFS = ["objectif","retour","marche","maison","prospecteur","binome"]
+const OBJECTIFS = ["objectif","retour","marche","maison","prospecteur","binome","rapport"]
 const PAGES = ["lettre","lettre_suite"]
 var nom := ""
 signal ranger

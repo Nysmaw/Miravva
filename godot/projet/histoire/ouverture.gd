@@ -2,7 +2,10 @@ extends Node3D
 signal lecon_du_mur
 
 const FICHIER := "user://histoire.cfg"
-const ETAPES := ["parchemin","ville","course","camera","objectif","question","saisie","reponse","retour","lecon","apres_mur","punition","trajet","salle","rangement","decouverte","carte_avva","invitation","lecon_pluie","apres_pluie","carte_pluie","marche","maison","enveloppe","lettre","lettre_suite","prospecteur","accueil","explication","remise","cristal","binome","rencontre","course_pont","presentation","passage","chemin","elementaire","combat","dissolution","victoire","gain","fin","termine"]
+const CONSEIL := ["rapport_1","rapport_2","rapport_3"]
+var conseil
+var rapport_fait := false
+const ETAPES := ["parchemin","ville","course","camera","objectif","question","saisie","reponse","retour","lecon","apres_mur","punition","trajet","salle","rangement","decouverte","carte_avva","invitation","lecon_pluie","apres_pluie","carte_pluie","marche","maison","enveloppe","lettre","lettre_suite","prospecteur","accueil","explication","remise","cristal","binome","rencontre","course_pont","presentation","passage","chemin","elementaire","combat","dissolution","victoire","gain","rapport","fin","termine"]
 var amie
 var carriere
 var elementaire_gagne := false
@@ -91,7 +94,9 @@ func _ready():
 			reprise="marche" if pluie_apprise else "retour"
 		if reprise in ["termine","fin"] and not elementaire_gagne: reprise="elementaire"
 		if reprise in ["rangement","decouverte"]: reprise="salle"
-		if not reprise in ETAPES: reprise="parchemin"
+		rapport_fait=cfg.get_value("ouverture","rapport_fait",false)
+		if reprise in ["termine","fin"] and not rapport_fait: reprise="rapport"
+		if reprise not in ETAPES and reprise not in CONSEIL: reprise="parchemin"
 		if reprise in ["question","saisie","reponse","apres_mur","lecon","punition","trajet","salle","carte_avva","invitation","lecon_pluie","apres_pluie","carte_pluie","marche"]:
 			placer(academie.to_global(Vector3(0,1.81,-1.7)),academie.rotation.y)
 			if prenom.is_empty() and reprise=="reponse": reprise="saisie"
@@ -103,7 +108,7 @@ func _ready():
 			placer(Vector3(9.56,0,41),-PI/2)
 		elif reprise in ["rencontre","course_pont","presentation","passage"]:
 			placer(Vector3(7.7,0,48.6),PI)
-		elif reprise in ["chemin","elementaire","combat","dissolution","victoire","gain","fin","termine"]:
+		elif reprise in ["chemin","elementaire","combat","dissolution","victoire","gain"]:
 			await get_tree().process_frame
 			preparer_amie()
 			installer_carriere()
@@ -111,8 +116,12 @@ func _ready():
 				placer(Vector3(9,0,64),PI)
 				amie.position=Vector3(9.12,0,66.55)
 				amie.regarder(heros.position)
-				if reprise in ["victoire","gain","fin","termine"]: carriere.liberer()
-				if reprise!="termine": $Socle.corps3d.hide()
+				if reprise in ["victoire","gain"]: carriere.liberer()
+				$Socle.corps3d.hide()
+		elif reprise=="rapport":
+			placer(Vector3(7,0,50),0.)
+		elif reprise in CONSEIL or reprise in ["fin","termine"]:
+			placer($HotelDeVille.to_global(Vector3(-.57,0,4.48)),$HotelDeVille.rotation.y)
 	dialogue.prenom=prenom
 	# Les enfants de la ville doivent avoir terminé leur initialisation.
 	if reprise in ["salle","carte_avva"]:
@@ -152,8 +161,9 @@ func passer(nouvelle:String):
 	cfg.set_value("ouverture","cristal_appel",cristal_pris)
 	cfg.set_value("ouverture","binome",binome)
 	cfg.set_value("ouverture","elementaire_gagne",elementaire_gagne)
+	cfg.set_value("ouverture","rapport_fait",rapport_fait)
 	if cfg.save(FICHIER)!=OK: push_warning("Échec de sauvegarde de l’ouverture")
-	commandes.libre(etape in ["ville","course","camera","objectif","retour","rangement","termine","marche","maison","prospecteur","binome","chemin"])
+	commandes.libre(etape in ["ville","course","camera","objectif","retour","rangement","termine","marche","maison","prospecteur","binome","chemin","rapport"])
 	ui.nom=prenom
 	ui.affiche(etape)
 	ui.show()
@@ -219,7 +229,29 @@ func passer(nouvelle:String):
 			conversation.make_current()
 			await montrer_carte("pel_eau",ui.textes.guide_gain)
 			elementaire_gagne=true
-			passer("fin")
+			await fondu(true)
+			carriere.quitter()
+			carriere=null
+			$Sud.fermer()
+			$Socle.corps3d.show()
+			dialogue.professeur=professeur
+			placer(Vector3(7,0,50),0.)
+			$Socle.cam.make_current()
+			passer("rapport")
+			await fondu(false)
+			commandes.libre(true)
+		"rapport":
+			installer_conseil()
+			guider_rapport()
+		"rapport_1","rapport_2","rapport_3":
+			installer_conseil()
+			dialogue.professeur=conseil
+			$Socle.corps3d.hide()
+			cadrer()
+			conversation.make_current()
+			if etape=="rapport_3": dialogue.confirmer(ui.textes.conseil_ok)
+			dialogue.propose(conseil,"")
+			dialogue.ouvre(etape)
 		"carte_pluie": apprendre(true)
 		"marche","maison","prospecteur":
 			$Socle.cam.make_current()
@@ -261,6 +293,13 @@ func commencer():
 	commandes.libre(true)
 
 func apres_dialogue(lieu):
+	if conseil and lieu==conseil:
+		if etape=="rapport_3":
+			rapport_fait=true
+			passer("fin")
+		else:
+			passer(CONSEIL[CONSEIL.find(etape)+1])
+		return
 	if lieu==amie and amie:
 		match etape:
 			"rencontre": passer("course_pont")
@@ -423,6 +462,7 @@ func montrer_parchemin():
 func conclure():
 	ui.affiche("")
 	await fondu(true)
+	quitter_conseil()
 	$Socle.corps3d.show()
 	dialogue.professeur=professeur
 	$Socle.cam.make_current()
@@ -439,9 +479,8 @@ func recommencer():
 		carriere.quitter()
 		carriere=null
 		$Sud.fermer()
-	if amie:
-		amie.queue_free()
-		amie=null
+	quitter_conseil()
+	rapport_fait=false
 	elementaire_gagne=false
 	binome=""
 	cristal_pris=false
@@ -457,6 +496,10 @@ func recommencer():
 func cadrer():
 	# Décaler la caméra dans la cour pour laisser les visages au-dessus du texte.
 	var portrait:=get_viewport().get_visible_rect().size.aspect()<1.
+	if conseil:
+		conversation.global_position=$HotelDeVille.to_global(Vector3(-.38 if portrait else -1.32,1.96,8.48 if portrait else 6.65))
+		conversation.look_at($HotelDeVille.to_global(Vector3(-.06 if portrait else -1.38,1.49,2.8)))
+		return
 	if etape in ["rencontre","course_pont","presentation"]:
 		var p:Vector3=amie.global_position
 		var vers:Vector3=(heros.position-p).normalized().rotated(Vector3.UP,.76)
@@ -497,6 +540,7 @@ func _process(dt):
 		"ville":
 			if frappes<3 and temps>=frappes*1.35: frapper()
 			if temps>=4.6: passer("course")
+		"rapport": guider_rapport()
 		"binome": guider_porte()
 		"marche","maison","prospecteur": guider_sud()
 		"course":
@@ -594,3 +638,34 @@ func partir():
 func installer_carriere():
 	carriere=preload("res://histoire/carriere.tscn").instantiate()
 	add_child(carriere)
+
+func installer_conseil():
+	if conseil: return
+	conseil=preload("res://histoire/conseil.gd").new()
+	conseil.texte=ui.textes
+	$HotelDeVille.add_child(conseil)
+	conseil.position=Vector3(-.57,.48,2.85)
+	preparer_amie()
+	amie.position=$HotelDeVille.to_global(Vector3(.61,.48,2.85))
+	amie.show()
+	amie.regarder(heros.position)
+
+func quitter_conseil():
+	if conseil:
+		conseil.queue_free()
+		conseil=null
+	if amie:
+		amie.queue_free()
+		amie=null
+
+func guider_rapport():
+	amie.regarder(heros.position)
+	var p:Vector3=heros.position
+	var chemin:Array[Vector3]=[Vector3(7,0,50),Vector3(7,0,35),Vector3(6,0,26),
+		Vector3(3.4,0,15),Vector3(-1,0,7),Vector3(-5,0,2.7),Vector3(-6,0,-1.7),Vector3(-10,0,-3.6),
+		$HotelDeVille.to_global(Vector3(-.57,0,4.5)),conseil.global_position]
+	var d:=(prochain_point(p,chemin)-p).rotated(Vector3.UP,-commandes.yaw)
+	ui.direction=atan2(d.x,-d.z)
+	ui.queue_redraw()
+	if p.distance_to(conseil.global_position)<1.85 and $HotelDeVille.to_local(p).z>2.42:
+		passer("rapport_1")
