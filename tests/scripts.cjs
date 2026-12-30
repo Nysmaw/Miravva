@@ -5,5 +5,5 @@ const root = path.resolve(__dirname, '..');
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const scripts = Array.from(html.matchAll(/<script src="([^"?]+)(?:\?[^"]*)?"><\/script>/g),
   ([, file]) => fs.readFileSync(path.join(root, file), 'utf8'));
-if (scripts.length !== 3) throw Error('Vérifier le chargement des scripts de Miravva');
+if (scripts.length !== 4) throw Error('Vérifier le chargement des scripts de Miravva');
 module.exports = scripts;
