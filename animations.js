@@ -359,14 +359,13 @@ async function placeTerrain(i,ix){
  }
 }
 // Annonces de fusion indépendantes du décor du plateau.
-const fusionLabels={TA:"Fusion : désert",AF:"Fusion : orage",TF:"Fusion : terre brûlée",EF:"Fusion : vapeur",EA:"Fusion : givre",ET:"Fusion : forêt"};
 const previousPairs=[null,null];
 function resetPairs(){previousPairs.fill(null)}
-function showFusionNotice(i,p){
+function showFusionNotice(i,name){
  let b=$("dvban");
  if(!b){b=document.createElement("div");b.id="dvban";document.body.appendChild(b)}
  const r=$(i?"eb":"pb").getBoundingClientRect();
- b.textContent=tr(fusionLabels[p]);b.style.top=(r.top+r.height/2)+"px";
+ b.textContent=tr("Fusion : {0}",tr(name));b.style.top=(r.top+r.height/2)+"px";
  b.className="";void b.offsetWidth;b.className="go"
 }
 function updateFusionNotices(){
@@ -374,14 +373,21 @@ function updateFusionNotices(){
  placeDivider();
  G.p.forEach((player,i)=>{
   if(!i&&G.union?.talk)return; // L’annonce attend la fin de la réplique, comme l’animation.
-  const elements=new Set(player.lands.map(l=>l.el));
-  const [t,a,f,e]=["terre","air","feu","eau"].map(k=>elements.has(k));
-  const now=[t&&a&&"TA",t&&f&&"TF",a&&f&&"AF",e&&f&&"EF",e&&a&&"EA",e&&t&&"ET"].filter(Boolean);
+  // Seules les énergies du même terrain partagent un identifiant de fusion.
+  const groups=new Map();
+  for(const land of player.lands){
+   if(!land.g)continue;
+   if(!groups.has(land.g))groups.set(land.g,[]);
+   groups.get(land.g).push(land.el)
+  }
   const old=previousPairs[i];
-  previousPairs[i]=now;
+  previousPairs[i]=groups;
   if(!old)return;
-  const added=now.find(p=>!old.includes(p)&&!(p==="TF"&&a)&&(!e||p.startsWith("E")));
-  if(added)showFusionNotice(i,added)
+  for(const [id,els] of groups){
+   if(old.has(id))continue;
+   const fusion=CB[els.sort().join("+")];
+   if(fusion)showFusionNotice(i,fusion[0])
+  }
  })
 }
 
