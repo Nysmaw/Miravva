@@ -27,6 +27,7 @@ var vie_message := 0.0
 var zoom: Carte
 var zoom_carte
 
+var retrait_main := 58.0
 var W := 390.0
 var H := 680.0
 var couche := false     # écran en largeur
@@ -127,7 +128,7 @@ func placer(duree := 0.32) -> void:
 			if c in assaillants: leve.y = 7 if couche else 14
 			n.aller(g[1][k] + leve, g[0], 0, duree)
 	var m := R.j[0].main; var nb := m.size()
-	var centre := Vector2((W + 100) / 2, H - 58) if couche else Vector2(W / 2, H - 100)
+	var centre := Vector2((W + 100) / 2, H - retrait_main) if couche else Vector2(W / 2, H - 100)
 	var h := 128.0
 	var g := rangee(nb, centre, W - 400 if couche else W - 24, h, 2, true)
 	for k in nb:

@@ -1,0 +1,215 @@
+extends SceneTree
+var v
+var signaux:=0
+
+func _initialize():
+	# Ce test écrit dans user://, toujours utiliser un profil temporaire.
+	if OS.get_environment("MIRAVVA_TEST") != OS.get_user_data_dir() or OS.get_environment("MIRAVVA_TEST")=="":
+		quit(2)
+		return
+	seed(111)
+	RenderingServer.render_loop_enabled=false
+	debut.call_deferred()
+
+func vue(n):
+	await process_frame
+	print("VUE ",n)
+func touche(p,appui=true):
+	var e=InputEventScreenTouch.new()
+	e.position=root.get_final_transform()*p
+	e.pressed=appui
+	Input.parse_input_event(e)
+	Input.flush_buffered_events()
+
+func clic(p):
+	touche(p)
+	touche(p,false)
+
+func debut():
+	v=load("res://histoire/ouverture.tscn").instantiate()
+	root.add_child(v)
+	current_scene=v
+	print("SCENE")
+	v.lecon_du_mur.connect(func():signaux+=1)
+	for i in 4: await process_frame
+	print("REPRISE ",v.etape," ",v.prenom)
+	if v.etape=="termine":
+		assert(v.prenom=="Éloïse" and v.mur_appris)
+		clic(v.ui.bouton.get_global_rect().get_center())
+		await attendre(2)
+		assert(v.etape=="parchemin" and not v.mur_appris and v.prenom=="")
+		print("RESTART OK")
+		fin.call_deferred()
+		return
+	if v.etape=="retour":
+		assert(v.prenom=="Éloïse" and v.ui.message.text=="Retourne voir le professeur")
+		v.placer(v.academie.to_global(Vector3(0,1.81,-1.62)),v.academie.rotation.y)
+	if v.etape=="lecon" or v.etape=="retour":
+		await parcours()
+		return
+	if v.etape=="parchemin":
+		await vue("01-parchemin")
+		clic(v.ui.bouton.get_global_rect().get_center())
+		for i in 10: await process_frame
+		await vue("02-cloche")
+		for i in 43: await process_frame
+		await vue("03-course")
+		assert(v.frappes==3)
+
+	var c=Vector2(root.size.x*.23,root.size.y*.65)
+	touche(c)
+	glisse(c+Vector2(98,0))
+	for i in 5: await process_frame
+	touche(c,false)
+	await vue("04-camera")
+	var p=Vector2(root.size.x-38,root.size.y*.55)
+	touche(p)
+	var e:=InputEventScreenDrag.new()
+	e.position=p-Vector2(70,0)
+	Input.parse_input_event(e)
+	Input.flush_buffered_events()
+	touche(p,false)
+	for i in 4: await process_frame
+	await vue("05-objectif")
+	v.placer(v.academie.to_global(Vector3(0,.01,26)),v.academie.rotation.y)
+	for i in 6:await process_frame
+	await vue("06-pont")
+	v.placer(v.academie.to_global(Vector3(0,1.81,2.1)),v.academie.rotation.y)
+	for i in 6:await process_frame
+	await vue("07-cour")
+	v.placer(v.academie.to_global(Vector3(0,1.81,-1.62)),v.academie.rotation.y)
+	for i in 14:await process_frame
+	await vue("08-professeur")
+	clic(p)
+	await process_frame
+	await vue("09-prenom")
+	v.valider("  ")
+	assert(v.etape=="saisie")
+	v.valider("ABCDEFGHIJKLMNOPQ")
+	assert(v.etape=="saisie")
+	v.ui.champ.text="Éloïse"
+	clic(v.ui.bouton.get_global_rect().get_center())
+	for i in 5:
+		await process_frame
+		if not v.dialogue._fini():clic(p)
+		await vue(str(10+i)+"-dialogue")
+		clic(p)
+	await parcours()
+
+func glisse(p):
+	var e=InputEventScreenDrag.new()
+	e.position=root.get_final_transform()*p
+	Input.parse_input_event(e)
+	Input.flush_buffered_events()
+
+func attendre(n):
+	for i in n: await process_frame
+
+func parcours():
+	var avant=[root.content_scale_mode,root.content_scale_aspect,root.content_scale_size,Engine.max_fps]
+	await attendre(14)
+	var l=v.lecon
+	assert(l and root.disable_3d and not v.can_process() and signaux==1)
+	assert(l.R.j[0].main.size()==3 and l.R.j[1].main.size()==2)
+	var phases=["energie","fin1","deuxieme","mur","fin2","bloc","confirmer"]
+	var tour=0
+	for phase in phases:
+		await attendre(5)
+		if OS.has_environment("ROTATION") and tour in [1,3,5]:
+			root.size=Vector2i(root.size.y,root.size.x)
+			await attendre(3)
+			assert(root.size.x==l.W and root.size.y==l.H)
+			print("ROTATION ",root.size)
+		print("ATTEND ",phase," RECU ",l.phase)
+		assert(l.phase==phase)
+		assert(l.R.j[0].pv==20 and l.R.j[1].pv==20 and l.R.j[0].pioche.is_empty() and l.R.j[1].pioche.is_empty())
+		var pos=l.noeuds[l.cible].position if l.cible else l.boutons()[0].r.get_center()
+		if l.cible:
+			var n=l.noeuds[l.cible]
+			var taille=Vector2(200,284)*n.scale
+			assert(not l.bulle.intersects(Rect2(pos-taille/2,taille)))
+		else:
+			assert(not l.bulle.intersects(l.boutons()[0].r))
+		await vue(str(15+tour)+"-"+phase)
+		for i in 60:
+			var q=Vector2(randf()*l.W,randf()*l.H)
+			if q.distance_to(pos)>105: clic(q)
+		assert(l.phase==phase and l.rappel>0 and not l.zoom)
+		if tour==0:await vue("15-rappel")
+		if phase in ["energie","deuxieme","mur"]:
+			touche(pos)
+			await attendre(6)
+			glisse(Vector2(l.W*.6,l.H*.45))
+			assert(l.tenue)
+			touche(Vector2(l.W*.6,l.H*.45),false)
+		else: clic(pos)
+		if phase=="fin1":
+			await attendre(5)
+			await vue("16-prof-energie")
+			await attendre(9)
+			await vue("16-prof-invoque")
+			await attendre(20)
+		elif phase=="confirmer":
+			await attendre(10)
+			await vue("22-impact")
+			assert(l.R.j[0].pv==20 and l.R.j[0].plateau[0].h==4)
+		else: await attendre(10)
+		if phase=="deuxieme" and OS.has_environment("INTERROMPRE"):
+			print("ARRÊT ",v.etape)
+			fin.call_deferred()
+			return
+		tour+=1
+	await attendre(34)
+	print("RETOUR ",v.etape)
+	assert(avant==[root.content_scale_mode,root.content_scale_aspect,root.content_scale_size,Engine.max_fps])
+	assert(v.etape=="apres_mur" and not root.disable_3d)
+	var p=Vector2(45,170)
+	if not v.dialogue._fini():clic(p)
+	await vue("23-bravo")
+	clic(p)
+	await attendre(4)
+	await vue("24-carte")
+	var carte=v.get_node("Socle/Ecran").get_child(-1)
+	var k=carte.carte.scale.x / (1.13 if root.size.x>root.size.y else 1.26)
+	clic(carte.bouton.r.get_center()*k)
+	await attendre(10)
+	await vue("25-suite")
+	await attendre(28)
+	await vue("26-cour")
+	assert(v.mur_appris and v.etape=="termine" and v.commandes.visible and v.get_node("Socle").cam.current)
+	var c=Vector2(root.size.x*.23,root.size.y*.65)
+	touche(c)
+	assert(v.commandes.dir==Vector2.ZERO)
+	glisse(c+Vector2(75,0))
+	assert(v.commandes.dir.length()>.5)
+	touche(c,false)
+	var angle=v.commandes.yaw
+	touche(Vector2(root.size.x-40,160))
+	glisse(Vector2(root.size.x-115,160))
+	touche(Vector2(root.size.x-115,160),false)
+	assert(angle!=v.commandes.yaw)
+	print("OK MUR")
+	v.placer(v.get_node("QuartierDuPhare/Porte").global_position+Vector3.BACK*.5,.1)
+	for i in 6:await process_frame
+	clic(v.dialogue.bouton.get_global_rect().get_center())
+	for i in 12:await process_frame
+	await vue("15-gardien")
+	assert(v.dialogue.lieu==v.get_node("QuartierDuPhare/Porte") and v.dialogue.ligne==0)
+	for i in 3:
+		if not v.dialogue._fini():clic(p)
+		clic(p)
+		await process_frame
+	clic(p)
+	await process_frame
+	assert(v.dialogue.choix.size()==2)
+	print("OK GARDIEN")
+	fin.call_deferred()
+
+func fin():
+	# Laisser le pilote audio terminer ses buffers avant la fermeture accélérée.
+	v.academie.sonnerie.stop()
+	OS.delay_msec(150)
+	v.queue_free()
+	await process_frame
+	await process_frame
+	quit()

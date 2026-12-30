@@ -2,8 +2,11 @@ extends Node3D
 signal lecon_du_mur
 
 const FICHIER := "user://histoire.cfg"
-const ETAPES := ["parchemin","ville","course","camera","objectif","question","saisie","reponse","fin","termine"]
+const ETAPES := ["parchemin","ville","course","camera","objectif","question","saisie","reponse","retour","lecon","apres_mur","fin","termine"]
 var etape := ""
+var mur_appris := false
+const Lecon = preload("res://duel/lecon.gd")
+var lecon: Lecon
 var prenom := ""
 var temps := 0.
 var prochain := 0.
@@ -13,7 +16,7 @@ var web
 var conversation:=Camera3D.new()
 var professeur := preload("res://histoire/professeur.gd").new()
 var ui := preload("res://histoire/interface.gd").new()
-var dialogue := preload("res://dialogue/dialogue.gd").new()
+var dialogue := preload("res://histoire/bulle.gd").new()
 @onready var commandes = $Socle.cmd
 @onready var heros = $Socle.heros
 @onready var academie = $Academie
@@ -41,6 +44,7 @@ func _ready():
 	ui.saisie.connect(valider)
 	dialogue.name="Dialogue"
 	dialogue.commandes=commandes
+	dialogue.heros=heros
 	$Socle/Ecran.add_child(dialogue)
 	dialogue.termine.connect(apres_dialogue)
 	var cfg:=ConfigFile.new()
@@ -48,8 +52,10 @@ func _ready():
 	if cfg.load(FICHIER)==OK:
 		reprise=cfg.get_value("ouverture","etape","parchemin")
 		prenom=cfg.get_value("ouverture","prenom","")
+		mur_appris=cfg.get_value("ouverture","mur_appris",false)
+		if reprise in ["termine","fin"] and not mur_appris: reprise="retour"
 		if not reprise in ETAPES: reprise="parchemin"
-		if reprise in ["question","saisie","reponse"]:
+		if reprise in ["question","saisie","reponse","apres_mur","lecon","fin","termine"]:
 			placer(academie.to_global(Vector3(0,1.81,-1.7)),academie.rotation.y)
 			if prenom.is_empty() and reprise=="reponse": reprise="saisie"
 	dialogue.prenom=prenom
@@ -72,20 +78,21 @@ func passer(nouvelle:String):
 	var cfg:=ConfigFile.new()
 	cfg.set_value("ouverture","etape",etape)
 	cfg.set_value("ouverture","prenom",prenom)
+	cfg.set_value("ouverture","mur_appris",mur_appris)
 	if cfg.save(FICHIER)!=OK: push_warning("Échec de sauvegarde de l’ouverture")
-	commandes.libre(etape in ["ville","course","camera","objectif","termine"])
+	commandes.libre(etape in ["ville","course","camera","objectif","retour","termine"])
 	ui.affiche(etape)
 	ui.show()
-	if etape in ["question","saisie","reponse"]:
+	if etape in ["question","saisie","reponse","apres_mur"]:
 		conversation.make_current()
-		dialogue.mots.add_theme_constant_override("line_spacing",0)
+		dialogue.professeur = professeur
 	match etape:
 		"ville":
 			frappes=0
 			frapper()
 		"camera": depart_camera=commandes.yaw
-		"objectif": prochain=6.
-		"question","reponse":
+		"objectif","retour": prochain=6.
+		"question","reponse","apres_mur":
 			dialogue.propose(professeur,"")
 			dialogue.ouvre(etape)
 		"saisie":
@@ -93,6 +100,7 @@ func passer(nouvelle:String):
 				ui.hide()
 				web=load("res://histoire/prenom_web.gd").new()
 				web.ouvrir(ui.textes,valider)
+		"lecon": lancer_lecon()
 		"fin": conclure()
 
 func frapper():
@@ -116,7 +124,10 @@ func commencer():
 
 func apres_dialogue(lieu):
 	if lieu==professeur:
-		passer("saisie" if etape=="question" else "fin")
+		match etape:
+			"question": passer("saisie")
+			"reponse": passer("lecon")
+			"apres_mur": apprendre()
 
 func valider(entree:String):
 	if etape!="saisie": return
@@ -136,22 +147,80 @@ func valider(entree:String):
 	ui.show()
 	passer("reponse")
 
+func lancer_lecon():
+	await fondu(true)
+	var f := get_window()
+	var mode := f.content_scale_mode
+	var aspect := f.content_scale_aspect
+	var taille := f.content_scale_size
+	var fps := Engine.max_fps
+	var sans_3d := f.disable_3d
+	var traitement := process_mode
+	var couches := []
+	for c in find_children("*","CanvasLayer",true,false):
+		if c.visible:
+			couches.append(c)
+			c.hide()
+	# La branche ville ne reçoit plus de toucher ni de mise à jour.
+	process_mode=Node.PROCESS_MODE_DISABLED
+	f.disable_3d=true
+	var plateau := CanvasLayer.new()
+	plateau.layer=50
+	plateau.process_mode=Node.PROCESS_MODE_ALWAYS
+	add_child(plateau)
+	lecon=Lecon.new()
+	lecon.guide=ui.textes.guide
+	plateau.add_child(lecon)
+	lecon_du_mur.emit()
+	await lecon.terminee
+	lecon.set_process_input(false)
+	var noir := ColorRect.new()
+	plateau.add_child(noir)
+	noir.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	noir.color=Color(0,0,0,0)
+	var disparition := plateau.create_tween()
+	disparition.tween_property(noir,"color:a",1.,.45)
+	await disparition.finished
+	# Déconnecter le redimensionnement du duel avant de rétablir la fenêtre.
+	plateau.free()
+	lecon=null
+	f.content_scale_size=taille
+	f.content_scale_aspect=aspect
+	f.content_scale_mode=mode
+	Engine.max_fps=fps
+	f.disable_3d=sans_3d
+	process_mode=traitement
+	for c in couches: c.show()
+	conversation.make_current()
+	cadrer()
+	await fondu(false)
+	passer("apres_mur")
+
+func apprendre():
+	commandes.libre(false)
+	ui.hide()
+	var carte := preload("res://histoire/apprentissage.gd").new()
+	carte.guide=ui.textes.guide
+	$Socle/Ecran.add_child(carte)
+	await carte.appris
+	carte.queue_free()
+	mur_appris=true
+	passer("fin")
+
 func conclure():
 	ui.affiche("")
 	await fondu(true)
 	$Socle.cam.make_current()
-	dialogue.mots.remove_theme_constant_override("line_spacing")
 	ui.affiche("fin")
 	ui.voile.hide()
 	await get_tree().create_timer(2.).timeout
-	placer($Socle.depart,-.62)
 	ui.affiche("")
 	await fondu(false)
 	passer("termine")
-	lecon_du_mur.emit()
 
 func recommencer():
 	if dialogue.ligne>=0: return
+	mur_appris=false
 	prenom=""
 	dialogue.prenom=""
 	placer($Socle.depart,-.62)
@@ -182,7 +251,7 @@ func _process(dt):
 			if $Socle.course>.9 and $Socle.sprint: passer("camera")
 		"camera":
 			if absf(angle_difference(depart_camera,commandes.yaw))>.16: passer("objectif")
-		"objectif":
+		"objectif","retour":
 			var cible:Vector3=professeur.global_position
 			var local:Vector3=academie.to_local(heros.global_position)
 			if local.z>31.: cible=academie.to_global(Vector3(0,0,31))
@@ -191,7 +260,7 @@ func _process(dt):
 			ui.direction=atan2(d.x,-d.z)
 			ui.queue_redraw()
 			if heros.global_position.distance_to(professeur.global_position)<2.05:
-				passer("question")
+				passer("lecon" if etape=="retour" else "question")
 			elif temps>=prochain:
 				frapper()
 				prochain=temps+9.

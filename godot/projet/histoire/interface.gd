@@ -81,7 +81,7 @@ func dispose():
 		message.size=size
 		message.position=Vector2.ZERO
 	else:
-		var l:=minf(w-52,520 if mode!="objectif" else 242)
+		var l:=minf(w-52,520 if mode not in ["objectif","retour"] else 242)
 		message.size=Vector2(l,30)
 		message.size.y=maxf(28,message.get_line_count()*(message.get_line_height()+3))
 		message.position=Vector2((w-l)/2,66)
@@ -115,7 +115,7 @@ func _draw():
 		draw_rect(Rect2(Vector2.ZERO,size),Color("0a203bea"))
 	elif message.text!="":
 		fond(message.get_rect().grow(10),Color("0b2f48ed"),or_fin,15)
-		if mode=="objectif":
+		if mode in ["objectif","retour"]:
 			var centre:=Vector2(size.x*.5,message.get_rect().end.y+38)
 			draw_circle(centre,18,Color("0b2f48ce"))
 			draw_set_transform(centre,direction)

@@ -5,6 +5,9 @@ const Style = preload("style.gd")
 const HEROINE := preload("images/heroine.webp")
 const FEU := preload("images/feu.webp")
 const DOS := preload("images/dos.webp")
+var portrait: Texture2D
+var adversaire := "Adversaire"
+var element := "feu"
 var d   # le duel
 
 func _init(duel) -> void: d = duel
@@ -31,7 +34,7 @@ func _draw() -> void:
 		Style.texte(self, "Touche une carte pour la lire", d.W / 2, d.y_titre + 25, 14, Color(Style.BOIS, 0.8))
 	if d.zoom == null and d.etat != "fin":
 		for b in d.boutons(): bouton(self, b)
-	Style.texte(self, d.VERSION, 34, d.H - 6, 9, Color(1, 1, 1, 0.55), 0, 0, 0)
+	if not portrait: Style.texte(self, d.VERSION, 34, d.H - 6, 9, Color(1, 1, 1, 0.55), 0, 0, 0)
 
 static func bouton(ci: CanvasItem, b: Dictionary) -> void:
 	var on: bool = b.get("actif", true); var fort: bool = b.get("fort", false)
@@ -42,7 +45,7 @@ static func bouton(ci: CanvasItem, b: Dictionary) -> void:
 	Style.texte(ci, b.t, c.x, c.y, 17, Color(Style.CREME, 1.0 if on else 0.5), b.r.size.x - 12)
 
 func _joueur(i: int) -> void:
-	var p = d.R.j[i]; var l: Dictionary = d.place[i]; var el: String = ["eau", "feu"][i]
+	var p = d.R.j[i]; var l: Dictionary = d.place[i]; var el: String = ["eau", element][i]
 	draw_style_box(Style.boite(Style.BOIS, 15, Style.OR, 2, 6), l.barre)
 	# Portrait
 	var c: Vector2 = l.portrait
@@ -50,18 +53,19 @@ func _joueur(i: int) -> void:
 	if vise: draw_circle(c, 33 + sin(Time.get_ticks_msec() * 0.008) * 2, Color(Style.ROUGE, 0.75), true, -1, true)
 	draw_circle(c, 28, Style.OR, true, -1, true)
 	draw_circle(c, 25.5, Color("7a2415") if i else Color("9fc4d8"), true, -1, true)
-	if i: draw_texture_rect(FEU, Rect2(c - Vector2(24, 25), Vector2(48, 48)), false)
+	if i and portrait: draw_texture_rect(portrait, Rect2(c - Vector2(26, 26), Vector2(52, 52)), false)
+	elif i: draw_texture_rect(FEU, Rect2(c - Vector2(24, 25), Vector2(48, 48)), false)
 	else: draw_texture_rect(HEROINE, Rect2(c - Vector2(26, 34), Vector2(57, 59)), false)
 	# Points de vie
 	var r: Rect2 = l.pv; var k := clampf(d.pv_vus[i] / 20.0, 0, 1)
 	draw_style_box(Style.boite(Color("140a05"), 9, Color(Style.OR, 0.6), 1), r)
 	if k > 0.02: draw_style_box(Style.boite(Color("2f8f4e").lerp(Color("b8362a"), clampf(1.4 - k * 2.2, 0, 1)), 8), Rect2(r.position + Vector2(2, 2), Vector2(maxf(14, (r.size.x - 4) * k), r.size.y - 4)))
 	Style.texte(self, "%d PV" % maxi(roundi(d.pv_vus[i]), 0), r.get_center().x, r.get_center().y, 14, Color.WHITE, 0, 4)
-	if not (i and d.couche): Style.texte(self, "Adversaire" if i else "Toi", l.nom.x, l.nom.y, 13, Style.CREME, 0, 0, 0)
+	if not (i and d.couche) or portrait: Style.texte(self, adversaire if i else "Toi", l.nom.x, l.nom.y, 13, Style.CREME, 0, 0, 0)
 	# Énergies libres
 	Style.symbole(self, el, l.info + Vector2(8, 0), 9, Style.COULEURS[el], 0, true)
 	Style.texte(self, "%d/%d" % [p.libres(), p.energies.size()], l.info.x + 21, l.info.y, 16, Style.CREME, 0, 0, 0)
-	if i:
+	if i and not (portrait and d.couche):
 		draw_texture_rect(DOS, Rect2(l.info + Vector2(56, -11), Vector2(16, 22)), false)
 		Style.texte(self, str(p.main.size()), l.info.x + 77, l.info.y, 16, Style.CREME, 0, 0, 0)
 	if d.etat == "debut": return

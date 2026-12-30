@@ -8,14 +8,33 @@
   "prenom": "Ton prénom",
   "ok": "Valider",
   "erreur": "Écris ton prénom en 16 lettres au plus.",
+  "retour": "Retourne voir le professeur",
+  "guide": {
+    "professeur": "Le professeur",
+    "energie": ["Pose une énergie", "Fais-la glisser sur le plateau. Tu peux en poser une par tour."],
+    "fin1": ["Fin du tour", "Le Mur coûte 2 énergies, il t’en manque une. Touche « Fin de tour »."],
+    "deuxieme": ["Pose la deuxième", "Tu as maintenant 2 énergies."],
+    "mur": ["Invoque le Mur", "Fais-le glisser sur le plateau."],
+    "fin2": ["Fin du tour", "Mon élémentaire va attaquer. Touche « Fin de tour »."],
+    "bloc": ["Bloque !", "Touche ton Mur, puis « Bloquer ». Il prendra le coup à ta place."],
+    "rappel": "Suis l’action éclairée.",
+    "passer": "Fin de tour",
+    "bloquer": "Bloquer",
+    "titre": "Appris à l’Académie",
+    "deck": "Le Mur rejoint ton deck.",
+    "apprendre": "Apprendre le Mur"
+  },
   "fin": "À suivre…",
   "rejouer": "Recommencer l'histoire",
   "debut": "question",
   "passages": {
+    "apres_mur": {"lignes":[["Le professeur","Tu vois ? Il a tenu, et toi, tu n’as rien senti. Un Mur n’attaque pas, mais il protège."]]},
     "question": {"lignes":[["Le professeur","Il manque quelqu’un… Ah, enfin ! Ton nom ?"]]},
     "reponse": {"lignes":[
       ["Le professeur","{nom}. En retard, le jour de ta première leçon pratique."],
-      ["Le professeur","Jusqu’ici, vous n’avez vu que la théorie. Aujourd’hui, nous allons apprendre à invoquer un Mur d’eau. C’est une technique élémentaire de base, que vous devrez tous maîtriser pour réussir votre apprentissage."],
+      ["Le professeur","Jusqu’ici, vous n’avez vu que la théorie."],
+      ["Le professeur","Aujourd’hui, nous allons apprendre à invoquer un Mur d’eau."],
+      ["Le professeur","C’est une technique élémentaire de base, que vous devrez tous maîtriser pour réussir votre apprentissage."],
       ["Le professeur","Puisque tu es le dernier arrivé, tu passes en premier."]
     ]}
   }
