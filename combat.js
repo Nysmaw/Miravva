@@ -320,17 +320,19 @@ async function ai(){const g=G,p=G.p[1],dead=()=>G!==g||g.over;
   }
  }
  if(!dead()&&!G.intro)await aiCast();
- {const me=G.p[0],bls=p.unb?[]:me.board.filter(canBlk),tot=p.board.filter(x=>x.can&&x.h>0).reduce((u,x)=>u+x.a,0),att=p.board.filter(c=>c.can&&c.h>0&&!(me.hp>tot&&bls.some(b=>dmg(b,c)>=c.h&&dmg(c,b)<b.h)));if(((G.rocaille||G.libre)&&!G.eCast)||(G.intro&&!(G.intro==1&&(G.mt==2||G.nd1))))att.length=0;if(G.nd1&&G.p[0].board.length&&p.board.some(c=>c.h<=1))att.length=0;if(G.bs1)att.length=0;
+ {const me=G.p[0],bls=p.unb?[]:me.board.filter(canBlk),tot=p.board.filter(x=>x.can&&x.h>0).reduce((u,x)=>u+x.a,0),att=p.board.filter(c=>c.can&&c.h>0&&!(me.hp>tot&&bls.some(b=>dmg(b,c)>=c.h&&dmg(c,b)<b.h)));if(((G.rocaille||G.libre)&&!G.eCast)||(G.intro&&!(G.intro==1&&(G.mt==2||G.nd1))&&!(G.prof===2&&G.mt===2)))att.length=0;if(G.nd1&&G.p[0].board.length&&p.board.some(c=>c.h<=1))att.length=0;if(G.bs1)att.length=0;
   if(att.length&&!dead()){G.atkE=new Set(att.map(c=>c.id));G.msg=tr("L’adversaire déclare ses attaquants : {0}.",att.map(c=>tr(c.name)).join(", "));r();await sleepA(1300);if(dead())return;
    const bla=att.filter(c=>me.board.some(b=>canBlkA(b,c))),asg=!p.unb&&bla.length?await askBlocks(bla):{};if(dead())return;G.atkE=null;
    await resolveCombat(1,att.map(a=>({a,bs:asg[a.id]||[]})))}}}
 function endTemp(i){G.p.forEach(p=>p.board.forEach(c=>{if(c.kw=="reg"&&c.h>0&&c.h<c.mh)c.h=c.mh}));G.p[i].board.forEach(c=>{delete c.tini;if(c.tb){c.a-=c.tb;c.tb=0}if(c.bln){c.a+=c.bln;c.bln=0}});G.p[1-i].board.forEach(c=>{if(c.nob){c.nob--;if(!c.nob)delete c.nob}})}
-async function endTurn(){if(G?.intro&&G.mt&&(!iOK("end")||G.turn||G.busy))return;if(G.prof){
+async function endTurn(){if(G?.intro&&G.mt&&(!iOK("end")||G.turn||G.busy))return;if(G.prof===1){
   if(G.over||G.mt!==1||!G.p[0].landDone)return;
   G.sel=[];G.pp=null;endTemp(0);startTurn(0,true);
   G.msg=tr("Pose ta deuxième énergie d’Eau.");banner(tr("Ton tour"));r();return
  }
  const g=G;G.pp=null;G.decl=null;endTemp(0);G.cast=null;G.sel=[];G.att=null;G.turn=1;G.msg=tr("Tour de l’adversaire…");banner(tr("Tour adverse"));r();await sleepA(900);if(G!==g||g.over)return;{const first=!!g.foeFirst;delete g.foeFirst;startTurn(1,first||!!g.rocaille&&g.mt===0)}r();await sleepA(500);if(G!==g||g.over)return;await ai();if(G!==g)return;endTemp(1);if(g.over)return;
+ // Le Mur a tenu : la leçon s'arrête là.
+ if(g.prof===2&&g.mt===2){r();await sleep(900);if(G===g&&!g.over)finishLesson();return}
  const firstHit=g.tut===5&&g.mt===1&&g.p[0].hp<20&&!g.tt?.hit2&&!guidanceOff();
  if(firstHit){
   banner(tr("Aïe !"));

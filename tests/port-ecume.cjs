@@ -312,7 +312,7 @@ session(noop)(`
 // Les scènes de Port-Écume se suivent, et une ancienne partie reprend au bon endroit.
 const won=[];rwShow=(c,done,sub,after)=>{won.push(c.name);done();after?.()};speak242=noop;
 SV.ord=["eau"];SV.ex={feu:0,eau:0,terre:0,air:0};SV.st=SV.cr=SV.pr=0;SV.q={};
-const order=["livre","marche","pecheur","appel","academie","mission","prospecteur","binome","carriere"];
+const order=["mur","livre","marche","pecheur","appel","academie","mission","prospecteur","binome","carriere"];
 order.forEach((id,i)=>{
  const land=cityLand("eau",0),{wide=512,tall}=lands[land],s=portScenes.find(k=>k.id===id);assert.equal(land,id==="carriere"?"sudN":"portN");
  assert.equal(portId(),id);assert.equal(portScenes[portStep()],s);
@@ -321,9 +321,21 @@ order.forEach((id,i)=>{
  assert(!/arrival213|mist209|breeze209|enter209|soon209|won209|approachRoad|place209/.test(m),id);
  assert.equal(m.includes("data-land='"+land+"'"),true);
  if(id==="carriere"){assert(m.includes("data-a='mnode' data-e='eau' data-i='0'"));return}
- assert(m.includes(s.quest));assert.equal(m.includes("class='avvaGPS'"),i>0);
+ assert(m.includes(s.quest));assert.equal(m.includes("class='avvaGPS'"),i>1);
  if(id!=="sortie")portScene();
- if(s.inside){assert($("ovb").innerHTML.includes("data-a='portOpen'"));portScene("inside");assert($("ovb").innerHTML.includes(s.inside.button)&&$("ovb").innerHTML.includes("data-a='portNext'"))}
+ if(s.inside){assert($("ovb").innerHTML.includes("data-a='portOpen'"));portScene("inside");assert($("ovb").innerHTML.includes(s.inside.button)&&$("ovb").innerHTML.includes(id==="mur"?"data-a='portDuel'":"data-a='portNext'"))}
+ if(id==="mur"){
+  // Le prénom est obligatoire, puis le professeur s'en sert. Le Mur prend le coup, et ne s'apprend qu'à la fin.
+  $("inm").focus=noop;$("inm").value=" ";act("portOpen",{});assert(!gameStore.getItem("elpn"));
+  $("inm").value="Zoé <b>";SV.avatar="f";act("portOpen",{});assert.equal(gameStore.getItem("elpn"),"Zoé <b>");
+  assert($("ovb").innerHTML.includes("Zoé &lt;b")&&$("ovb").innerHTML.includes("la dernière arrivée"));
+  assert(!heroDeckAt("eau",1)["n:mrl"]&&lkOf("n:mrl")===2);
+  const seen=SV.sn.size,keep=keepHand;keepHand=noop;startWall();keepHand=keep;
+  assert.equal(G.prof,2);assert.deepEqual(G.p[0].hand.map(c=>c.cid),["l:eau","l:eau","n:mrl"]);assert.deepEqual(G.p[1].hand.map(c=>c.cid),["l:eau","n:pel"]);disc();assert.equal(SV.sn.size,seen);
+  profEnd(true);assert($("ovb").innerHTML.includes("Apprendre le Mur")&&!SV.st);G=null;
+  portNext();assert.equal(SV.st,.5);assert.equal(heroDeckAt("eau",1)["n:mrl"],2);assert.equal(lkOf("n:mrl"),0);assert.equal(dkN(heroDeckAt("eau",9)),40);assert(SV.sn.has("n:mrl"));
+  assert.equal(portId(),"livre");assert($("ovb").innerHTML.includes("Ouvrir le livre"));return
+ }
  if(id==="academie"){
   // Le duel d'entraînement : la Pluie ne s'apprend qu'après la victoire, et les cartes prêtées ne sont pas découvertes.
   assert($("ovb").innerHTML.includes("data-a='portDuel'"));const seen=SV.sn.size;keepHand=noop;startProf();
@@ -337,7 +349,7 @@ order.forEach((id,i)=>{
  }
  portNext()
 });
-assert(!crW("eau")&&SV.cr&&SV.pr&&SV.st===3&&SV.q.eau===1);assert.equal(won.join(),"Parchemin,Pluie,Cristal d’appel,Prospecteur");
+assert(!crW("eau")&&SV.cr&&SV.pr&&SV.st===3&&SV.q.eau===1);assert.equal(won.join(),"Mur d’eau,Parchemin,Pluie,Cristal d’appel,Prospecteur");
 // Le binôme nommé avant le premier duel accompagne déjà le héros au rapport.
 SV.ex.eau=1;H.out=0;const deck=JSON.stringify(deckAt("eau",1)),size=dkN(advDeck("eau"));
 assert.equal(portId(),"rapport");
@@ -363,7 +375,7 @@ SV.st=0;assert.equal(portId(),"carriere");
 SV.q={};assert.equal(portId(),"pecheur");
 // Au départ de l'Eau, les hameçons sont une surprise pour le pêcheur.
 SV.q={eau:1};assert(questCards().includes("Une surprise pour le pêcheur"));SV.ord=["feu","eau"];assert(!questCards().includes("surprise"));SV.ord=["eau"];SV.q={};
-H.town=1;cityMemory={step:0};wipeSV();assert.equal(H.town,0);assert.equal(cityMemory,null);assert.equal(SV.st,0);assert.equal(SV.mate,"");assert.equal(localRead("mate"),null);
+H.town=1;cityMemory={step:0};wipeSV();assert.equal(H.town,0);assert.equal(cityMemory,null);assert.equal(portId(),"mur");assert.equal(SV.st,0);assert.equal(SV.mate,"");assert.equal(localRead("mate"),null);
 console.log("OK · Académie, marché, port, hôtel de ville, duel et Pluie à l'académie, mission, prospecteur et porte sud dans l'ordre, rapport en binôme, enquête jusqu'à la porte nord-est et reprise d'une ancienne partie.");
 `)
 session(noop)(`
@@ -397,14 +409,14 @@ console.log("OK · Accès au binôme, pêcheur, sentier après le deuxième duel
 session(noop,new Map(),html.match(/data-world="([^"]+)"/)[1])(`
 assert(PORT_ONLY);
 SV.ord=["eau"];SV.cr=SV.pr=SV.st=SV.ex.eau=0;SV.q={};
-tutIntro(2);assert($("ovb").innerHTML.includes("Entrer à Port-Écume"));
+tutIntro(0);assert($("ovb").innerHTML.includes("ont façonné Avva")&&!$("ovb").innerHTML.includes("inm"));tutIntro(2);assert($("ovb").innerHTML.includes("portrait212"));
 assert(mapTab().includes("Port-Écume en 3D"));
 port3DOff=true; // Vérifier aussi les objectifs affichés sur la carte de secours.
-assert(!cdOk());assert(mapTab().includes("Passe à l’Académie"));
+assert(!cdOk());assert(mapTab().includes("Cours à l’Académie !"));SV.st=.5;assert(mapTab().includes("Passe à l’Académie"));SV.st=0;
 assert(mapTab().includes('id="goal209" hidden'));
-assert(portScenes[0].inside.note.includes("Le parchemin rejoint ta collection."));
-assert.equal(portScenes[2].quest,"Rejoins le pêcheur au port est");
-assert.equal(portScenes[3].quest,"Va à l’hôtel de ville au centre");
+assert(portScenes[1].inside.note.includes("Le parchemin rejoint ta collection."));
+assert.equal(portScenes[3].quest,"Rejoins le pêcheur au port est");
+assert.equal(portScenes[4].quest,"Va à l’hôtel de ville au centre");
 SV.st=2.5;SV.cr=SV.q.eau=1;assert(cdOk());assert(mapTab().includes("Retourne à l’hôtel de ville"));
 SV.st=2.7;assert(mapTab().includes("Va chez le prospecteur"));
 const gates=lands.portN.gates,south=gates[5],onlySouth=()=>assert.deepEqual(gates.filter(g=>g.open?.()),[south]);

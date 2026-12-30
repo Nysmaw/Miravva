@@ -317,7 +317,7 @@ function wipeSV(logout=false,fromServer=false){
  if(!logout&&!fromServer&&!localWrite("rewind",Math.max(Date.now(),rewindStamp()+1))){
   H.msg="Stockage indisponible. Réinitialisation annulée.";return false
  }
- port3DMemo=null;SV.avatar=null;if(!logout){localWrite("avatar",null);localWrite("mate",null);localWrite("pro215",null)}SV.mate="";H.powerPath=null;H.fkq=null;if(!logout)LANDS.forEach(e=>localWrite("power-"+e,null));H.helpElement=null;H.helpAnswered=false;if(!logout){localWrite("helpChoice",null);localWrite("lessons",null);forgetFight()}if(G){G.over=true;endBlock(null);G=null;clearTimeout(AE);clearTimeout(AA)}unread.clear();if(!logout)saveUnread();H.sgS=0;H.out=H.town=0;cityMemory=null;H.helpNext=null;H.quarry=0;SV.st=0;SV.cr=0;SV.pr=0;SV.ct=0;SV.q={};try{gameStore.removeItem("elq");gameStore.removeItem("elcr");gameStore.removeItem("elpr");gameStore.removeItem("elct");gameStore.removeItem("elst")}catch(x){}LANDS.forEach(e=>SV.ex[e]=0);SV.ord=[];SV.fu=0;SV.sn=new Set();SV.adk={};SV.ms=0;try{gameStore.removeItem("elms")}catch(e){}saveXp(false);saveSV(!fromServer);H.reset=false;M.sel=[];M.dk=null;H.me=null;H.mi=null;try{gameStore.removeItem("ellv");gameStore.removeItem("elnt")}catch(e){}SV.nt=0;return true}
+ port3DMemo=null;SV.avatar=null;if(!logout){localWrite("avatar",null);localWrite("mate",null);localWrite("pro215",null)}SV.mate="";H.powerPath=null;H.fkq=null;if(!logout)LANDS.forEach(e=>localWrite("power-"+e,null));H.helpElement=null;H.helpAnswered=false;if(!logout){localWrite("helpChoice",null);localWrite("lessons",null);forgetFight()}if(G){G.over=true;endBlock(null);G=null;clearTimeout(AE);clearTimeout(AA)}unread.clear();if(!logout)saveUnread();H.sgS=0;H.out=H.town=0;cityMemory=null;arrival374=0;H.helpNext=null;H.quarry=0;SV.st=0;SV.cr=0;SV.pr=0;SV.ct=0;SV.q={};try{gameStore.removeItem("elq");gameStore.removeItem("elcr");gameStore.removeItem("elpr");gameStore.removeItem("elct");gameStore.removeItem("elst")}catch(x){}LANDS.forEach(e=>SV.ex[e]=0);SV.ord=[];SV.fu=0;SV.sn=new Set();SV.adk={};SV.ms=0;try{gameStore.removeItem("elms")}catch(e){}saveXp(false);saveSV(!fromServer);H.reset=false;M.sel=[];M.dk=null;H.me=null;H.mi=null;try{gameStore.removeItem("ellv");gameStore.removeItem("elnt")}catch(e){}SV.nt=0;return true}
 function loginGate(){const rr=H.gate==1;H.gate=1;$("ovb").classList.toggle("gq",rr);$("ov").className="intro";$("ovb").innerHTML="<h2>"+tr(AC?"Mon compte":"Retrouver ma progression")+"</h2>"+(AC?"":"<p>Connecte-toi ou crée un compte pour sauvegarder ta progression.</p>")+"<div class='gpn'>"+accPanel().replace("<div class='pn'>","<div>")+"</div><p class='bt'><button class='g' data-a='back204'>"+tr("Retour à l’accueil")+"</button></p>";if(H.busy)$("ovb").querySelectorAll("button,input").forEach(el=>el.disabled=true);$("ov").style.display="flex"}
 async function loadProfile(){
  const owner=AC.id;
@@ -436,7 +436,9 @@ const LSP={feu:["bdf","fou","nue"],eau:["mar","sou","plu"],terre:["ebo","car","m
  // Départ Eau : Pluie s'apprend à l'académie avant le premier duel, au lieu du neuvième.
  rainEarly=e=>e==="eau"&&SV.ord[0]===e&&SV.st>2,
  prizeC=(e,i)=>{const id=newC(e,i);return id==="s:eau:plu"&&rainEarly(e)?null:id},
- heroDeckAt=(e,i)=>{const c=deckAt(e,i);if(i<9&&rainEarly(e)&&!c["s:eau:plu"]){c["s:eau:plu"]=2;c["l:eau"]++}return c},
+ // Et le Mur dès la toute première leçon. Un deck complet lui fait une place sans dépasser 40 cartes.
+ wallEarly=e=>e==="eau"&&SV.ord[0]===e&&SV.st>0,
+ heroDeckAt=(e,i)=>{const c=deckAt(e,i);if(i<9&&rainEarly(e)&&!c["s:eau:plu"]){c["s:eau:plu"]=2;c["l:eau"]++}if(wallEarly(e)){c["n:mrl"]=2;if(i<9)c["l:eau"]++;else{c["n:pel"]--;c["l:eau"]--}}return c},
  compF=e=>(SV.ex[e]||0)>=10,dkN=c=>Object.values(c).reduce((a,b)=>a+b,0),
  EHP=[1,1,5,4,6,7,9,10,12,13,15,16,18,19,21,22,24,25,30],oppAt=(e,i,route=e)=>{
   const c=deckAt(e,i),n=newC(e,i);
@@ -463,7 +465,7 @@ const ELD={feu:"Attaque rapide et dégâts directs.",eau:"Soins et résistance."
 function disc(){if(!G||G.prof)return;let n=0;const add=id=>{if(id&&!SV.sn.has(id)){discover(id);n++}};G.p[0].hand.forEach(c=>add(c.cid));
  G.p.forEach((p,i)=>{if(i===1&&G.map?.region)return;p.board.forEach(b=>{(b.src||[]).forEach(x=>add(x.cid));if(b.ty){const sid=((b.src||[])[0]||{}).id;add(sid&&sid!="ele"&&MST[sid]?"fm:"+sid+":"+b.ty:"ty:"+b.ty)}});p.disc.forEach(c=>{add(c.cid);if(c.ty&&c.id=="tmp")add("fm:tmp:"+c.ty)});const gs={};p.lands.forEach(l=>{add("l:"+l.el);if(l.g)(gs[l.g]=gs[l.g]||[]).push(l.el)});Object.values(gs).forEach(x=>{if(x.length==2)add("dl:"+key(x[0],x[1]))})});
  if(n){saveSn();if(AC){clearTimeout(syncDiscoveries);syncDiscoveries=setTimeout(()=>push(),1200)}}}
-const lkOf=id=>{if(id=="n:tmp")return fpOk()?0:5;if(id=="n:drg")return SV.ord.some(e=>elv(e)>=10)?0:10;if(id=="n:mrl")return SV.ord.some(e=>elv(e)>=2)?0:2;if(id.slice(0,3)=="dr:"){const T=TYP[id.slice(3)];return T&&T.els.every(e=>elv(e)>=10)?0:10}const m=LK[id];return m&&elv(id.split(":")[1])<m?m:0},elOk=els=>els.length<2||els.every(e=>elv(e)>=5);
+const lkOf=id=>{if(id=="n:tmp")return fpOk()?0:5;if(id=="n:drg")return SV.ord.some(e=>elv(e)>=10)?0:10;if(id=="n:mrl")return SV.ord.some(e=>elv(e)>=2||wallEarly(e))?0:2;if(id.slice(0,3)=="dr:"){const T=TYP[id.slice(3)];return T&&T.els.every(e=>elv(e)>=10)?0:10}const m=LK[id];return m&&elv(id.split(":")[1])<m?m:0},elOk=els=>els.length<2||els.every(e=>elv(e)>=5);
 function elBars(els){return"<div class='ebs'>"+els.map(e=>{const L=elv(e),x=SV.ex[e]||0,d=x<9?x/9*8:Math.min(8,(x-9)/10*8);return"<div class='eb' style='--c:"+EL[e][2]+"'><span class='ei'>"+EL[e][1]+"</span><div class='er'><b>"+tr("Niv. {0}",L)+"</b><i><b style='width:"+Math.round(d/8*100)+"%'></b></i></div></div>"}).join("")+"</div>"}
 const FUSN={"air+eau":"Élémentaire de glace","eau+feu":"Élémentaire de vapeur","feu+terre":"Élémentaire de lave","air+feu":"Élémentaire de foudre","eau+terre":"Élémentaire de bois","air+terre":"Élémentaire de sable"};
 const glacierArts=["b","c","e"];
@@ -824,7 +826,7 @@ function speak242(host,text,help=""){
 function tut(){resetGuide();const bx=$("tu");document.querySelectorAll(".hl,.hlg").forEach(x=>x.classList.remove("hl","hlg"));
  if(!G||!G.tut||G.over||$("ov").style.display=="flex"||$("home").style.display=="flex"||(guidanceOff()&&!G.intro&&!G.libre&&!G.rocaille)){bx.style.display="none";return}
  if(G.union?.talk){unionBubble(bx);return}
- const me=G.p[0],en=G.p[1];G.tt=G.tt||{};const TL=G.rocaille||G.libre?freeSteps(G):G.intro===310?unionSteps(G,me):G.intro===207?routeLesson207(G,me):G.intro===4?fourthLesson(G,me):G.intro===320?profSteps(G,me):G.intro===3?thirdSteps:G.tut==10?TUS10.concat(TUS):G.tut==8?TUS8.concat(TUS):G.tut==9?TUS9.concat(TUS):G.tut==7?TUS7:G.tut==6?TUS6.concat(TUS):G.tut==5?TUS5:G.tut==4?TUS0:G.tut==2?TUS2:G.tut==3?TUS3:TUS;
+ const me=G.p[0],en=G.p[1];G.tt=G.tt||{};const TL=G.rocaille||G.libre?freeSteps(G):G.intro===310?unionSteps(G,me):G.intro===207?routeLesson207(G,me):G.intro===4?fourthLesson(G,me):G.intro===320?profSteps(G,me):G.intro===330?wallSteps(G,me):G.intro===3?thirdSteps:G.tut==10?TUS10.concat(TUS):G.tut==8?TUS8.concat(TUS):G.tut==9?TUS9.concat(TUS):G.tut==7?TUS7:G.tut==6?TUS6.concat(TUS):G.tut==5?TUS5:G.tut==4?TUS0:G.tut==2?TUS2:G.tut==3?TUS3:TUS;
  if(G.tcur){const c0=TL.find(s=>s[0]==G.tcur);if(c0&&c0[6]=="a"&&!c0[1](G,me,en))G.tt[G.tcur]=1}
  // Sans tutoriel, passer les explications. Les bulles qui imposent une action restent affichées.
  const silent=guidanceOff();
@@ -832,7 +834,7 @@ function tut(){resetGuide();const bx=$("tu");document.querySelectorAll(".hl,.hlg
   if(G.tt[s[0]]||!s[1](G,me,en))return false;
   if(silent&&s[6]!=="a"&&s[0]!=="unionDone"){G.tt[s[0]]=1;return false}
   return true;
- })||(G.intro&&![4,207,310,320].includes(G.intro)?coach(G,me,en):null);
+ })||(G.intro&&![4,207,310,320,330].includes(G.intro)?coach(G,me,en):null);
  if(G.block&&G.tut===5&&G.block.att?.length===1){
   const ready=Object.keys(G.block.by).length>0;
   st=ready?["blk",null,"#side [data-a=bok]","e","🛡️ Blocage prêt","Le bouclier indique que ta créature protège ton héros. Touche « Valider » en bas à droite. Les deux créatures se frapperont en même temps.","a",null,"block"]:
@@ -888,18 +890,21 @@ function introName(){
  const value=($("inm")?.value||"").trim().slice(0,16);
  return /[^\s\u200B-\u200F\u2060]/.test(value)?value:""
 }
-function tutIntro(n,e0){const nm=esc(pname()==tr("Toi")?tr("voyageur"):pname()),e=e0||SV.ord[0];let h="";
+function tutIntro(n,e0){
+ // À Port-Écume, une seule page d'ouverture. Le professeur demandera le prénom.
+ if(PORT_ONLY&&n<2)n=1;
+ const nm=esc(pname()==tr("Toi")?tr("voyageur"):pname()),e=e0||SV.ord[0];let h="";
  if(n==0){
   h="<p><label for='inm'>"+tr("Quel est ton nom ?")+"</label></p><input id='inm' required maxlength='16' autocomplete='off' placeholder='"+esc(tr("Ton prénom"))+"'><p class='bt'><button id='introContinue' data-a='inx' disabled>"+tr("Continuer")+"</button></p>"}
- else if(n==1)h="<div class='ie ie4'>"+["feu","eau","terre","air"].map(e=>unkI([e])).join("")+"</div><h2>"+tr("Voici Avva, {0}.",nm)+"</h2><p>"+tr("Il y a bien longtemps, quatre forces ont façonné ce monde : le Feu, l’Eau, la Terre et l’Air. Aujourd’hui, leur équilibre vacille.")+"</p><p class='bt'><button data-a='tnext' data-n='2'>"+tr("En avant !")+"</button></p>";
- else if(n===2&&PORT_ONLY)h="<h2>Port-Écume</h2><p>« C’est dans la cité de l’Eau que commence ton aventure. »</p><p class='bt'><button class='big' data-a='tel' data-e='eau'>Entrer à Port-Écume</button></p>";
+ else if(n==1)h="<div class='ie ie4'>"+["feu","eau","terre","air"].map(e=>unkI([e])).join("")+"</div><p>"+tr("Il y a bien longtemps, quatre forces ont façonné Avva : le Feu, l’Eau, la Terre et l’Air. Aujourd’hui, leur équilibre vacille.")+"</p><p class='bt'><button data-a='tnext' data-n='2'>"+tr("En avant !")+"</button></p>";
+ else if(n===2&&PORT_ONLY)return askAvatar212();
  else if(n==2)h="<h2>"+tr("Dis-moi, {0}… quel est ton élément ?",nm)+"</h2><p>"+tr("Choisis celui qui t’appelle. Tu apprendras les autres plus tard.")+"</p>"+elPick("tel");
  else if(e){
   const scroll=SV.ord.length===1&&e===SV.ord[0]&&!SV.ex[e]&&!SV.cr&&!H.sgS;
   const home=scroll&&e==="eau",name=ELA[e][0].toUpperCase()+ELA[e].slice(1);
   h=(scroll?"<p>« "+name+"… Alors ton histoire commence "+(home?"chez toi, ":"")+"à <b>"+VIL[e]+"</b>. »</p>"+
      // Au départ de l'Eau, la carte et le parchemin attendent tous les deux à l’Académie.
-     (home?"<p>« Les apprentis de dernière année du village sont attendus à l’Académie aujourd’hui. Un cours théorique aura lieu à la bibliothèque. »</p>":"<p>« Prends cette carte d’Avva. Elle ne montre que les chemins que tu es prêt à emprunter. »</p>")+
+     (home?"":"<p>« Prends cette carte d’Avva. Elle ne montre que les chemins que tu es prêt à emprunter. »</p>")+
      (home?"":"<p>« Et garde ce parchemin, il t’aidera pendant ta quête. »</p>"):
      "<h2>"+VIL[e]+"</h2><p>« "+name+" t’attend. À toi d’apprendre à le maîtriser. »</p>".replace("à le maîtriser",["eau","terre"].includes(e)?"à la maîtriser":"à le maîtriser")+
      (!SV.nt&&e===SV.ord[2]?"<p><small>Ta première partie t’apprendra les forces et les faiblesses des éléments.</small></p>":""))+
@@ -1179,7 +1184,7 @@ function questNext(e){
  return SV.q[e]?null:{kind:"ask",quest:e}
 }
 function questLines(lines){
- return lines.map(t=>"<p"+(t[0]==="«"?"":" class='stage277'")+">"+t.replace(/{(.*?)\|(.*?)}/g,SV.avatar==="f"?"$2":"$1").replace(/« | (?=[»?!])/g,x=>x.replace(" ","\u00a0")).replace(/-(?=(le|la|moi|nous|en)\b)/g,"\u2011")+"</p>").join("")
+ return lines.map(t=>"<p"+(t[0]==="«"?"":" class='stage277'")+">"+t.replace("{nom}",()=>esc(pname())).replace(/{(.*?)\|(.*?)}/g,SV.avatar==="f"?"$2":"$1").replace(/« | (?=[»?!])/g,x=>x.replace(" ","\u00a0")).replace(/-(?=(le|la|moi|nous|en)\b)/g,"\u2011")+"</p>").join("")
 }
 // Un quartier de Port-Écume ou du carrefour, centré sur un point de la carte. Le cadre montre 40 % de la largeur.
 function portView([x,y],low,land="portN"){
@@ -1338,7 +1343,13 @@ const passPath=[[215,1020],[205,1004],[185,984],[155,967],[120,954],[85,929],[56
 // Un pays (ou une région de fusion, sans approche) : son approche et la hauteur où elle commence, son sentier, ses chemins de traverse, son village et le prospecteur.
 // skip : premiers points de la carte recouverts par l'approche. seam : fondu entre deux dessins dont les chemins ne se touchent pas.
 // Départ Eau : les étapes de Port-Écume, dans l'ordre. at : où aller, en % de la carte. view : ce que montre la scène. mission : la mission du Conseil à laquelle appartient l’étape.
+// ask : la scène demande le prénom du joueur, que {nom} rappelle ensuite.
 const portScenes=[
+ // La leçon du Mur, puis remise de la carte.
+ {id:"mur",at:[66.8,25.4],view:[70,20],quest:"Cours à l’Académie !",near:"Entrer dans l’Académie",who:"Le professeur",button:"Continuer",ask:true,
+  words:["« Il manque quelqu’un… Ah, enfin ! Ton nom ? »"],
+  inside:{who:"Le professeur",button:"Commencer la leçon",view:[70,20],duel:true,words:["« {nom}. En retard, le jour de ta première leçon pratique. »","« Aujourd’hui, nous allons apprendre à invoquer un Mur d’eau. C’est une technique élémentaire de base, que vous devrez tous maîtriser pour réussir votre apprentissage. »","« Puisque tu es {le dernier arrivé|la dernière arrivée}, tu passes en premier. »"]},
+  after:{who:"Le professeur",button:"Apprendre le Mur",note:"Le Mur rejoint ton deck.",view:[70,20],words:["« Tu vois ? Il a tenu, et toi, tu n’as rien senti. Un Mur n’attaque pas, mais il protège. »"]}},
  {id:"livre",at:[66.8,25.4],view:[70,20],quest:"Passe à l’Académie",who:"L’Académie",button:"Ouvrir le livre",
   words:["Un vieux livre dépasse de l’étagère. Son titre est presque effacé."],
   inside:{who:"Un vieux livre",button:"Prendre les deux",note:"Le parchemin rejoint ta collection.<br>La carte d’Avva s’ouvre en bas à gauche.",
@@ -1374,12 +1385,12 @@ const portScenes=[
  {id:"nordest",mission:"reconnaissance",at:[88.7,12.4],view:[80,8],quest:"Va à la porte nord-est",friend:true,button:"S’approcher",
   words:["« Attends. Le sol est mouillé, et il n’a pas plu depuis des jours. »","Une lueur bleue bouge derrière la porte."]}
 ];
-// SV.st : 1 le livre, 2 l'appel du Conseil, 2.5 la Pluie, 2.7 la mission, 3 la porte sud, 4 le rapport, 6 le retour en binôme, 7 la rumeur de la porte nord-est. Le 5 vient d'anciennes parties.
+// SV.st : 0.5 la leçon du Mur, 1 le livre, 2 l'appel du Conseil, 2.5 la Pluie, 2.7 la mission, 3 la porte sud, 4 le rapport, 6 le retour en binôme, 7 la rumeur de la porte nord-est. Le 5 vient d'anciennes parties.
 // L'étape suit ce que le joueur possède déjà : une partie commencée avant ces scènes reprend au bon endroit.
 function portId(){
  const st=SV.st;
  if(!SV.ex.eau&&SV.pr&&st<2.7)return H.town?"sortie":"carriere";
- if(!SV.cr)return st?"marche":"livre";
+ if(!SV.cr)return st>=1?"marche":st?"livre":"mur";
  if(!SV.q.eau)return "pecheur";
  if(SV.ex.eau)return st<4?"rapport":st<7?H.out?"sentinelles":"retour":"nordest";
  return st<2?"appel":st<2.5?"academie":st<2.7?"mission":!SV.pr?"prospecteur":st<3&&!SV.mate?"binome":st<3||H.town?"sortie":"carriere"
@@ -1418,8 +1429,8 @@ function portScene(inside){
  $("ov").className="intro quest277";
  const view=!s.view?"<div class='town209 book342'></div>":portView(s.view,s.talk,s.land),friend="<img alt='' src='art/"+(SV.avatar==="f"?"gars":"fille")+"-212.webp'>";
  $("ovb").innerHTML=(s.mate||s.friend?view.replace(/(portN|sudN)'/,"$1 mate340'").replace("></div>",">"+friend+"</div>"):view)+"<h2>"+(s.who||esc(SV.mate||tr("Ton binôme")))+"</h2><div class='lines277'>"+questLines(s.words)+"</div>"+
-  (s.mate?"<input id='mateName' maxlength='16' autocomplete='off' aria-label='"+esc(tr("Choisis son prénom"))+"' placeholder='"+esc(tr("Choisis son prénom"))+"'>":"")+(s.talk?"<div id='meet242'></div>":"")+
-  (s.note?"<p class='note277'><small>"+s.note+"</small></p>":"")+"<p class='bt'><button class='big' data-a='"+(s.inside?"portOpen":s.after?"portDuel":"portNext")+"'>"+s.button+"</button></p>";
+  (s.mate?"<input id='mateName' maxlength='16' autocomplete='off' aria-label='"+esc(tr("Choisis son prénom"))+"' placeholder='"+esc(tr("Choisis son prénom"))+"'>":"")+(s.ask?"<input id='inm' maxlength='16' autocomplete='off' aria-label='"+esc(tr("Ton prénom"))+"' placeholder='"+esc(tr("Ton prénom"))+"' value='"+esc(gameStore.getItem("elpn")||"")+"'>":"")+(s.talk?"<div id='meet242'></div>":"")+
+  (s.note?"<p class='note277'><small>"+s.note+"</small></p>":"")+"<p class='bt'><button class='big' data-a='"+(s.inside?"portOpen":s.duel||s.after?"portDuel":"portNext")+"'>"+s.button+"</button></p>";
  $("ovb").scrollTop=0;$("ov").style.display="flex";
  if(s.talk)speak242($("meet242"),s.talk)
 }
@@ -1436,6 +1447,7 @@ function portNext(){
   $("ov").style.display="none";$("ov").className="";
   return rwShow(cardById("n:cri"),()=>{},"Donné par le prospecteur",()=>act("mvil3",{}))
  }
+ if(step==="mur")SV.st=.5;
  if(step==="livre")SV.st=1;
  if(step==="marche")SV.cr=1;
  if(step==="pecheur")SV.q.eau=1;
@@ -1451,7 +1463,9 @@ function portNext(){
  }
  try{gameStore.setItem("elst",SV.st);gameStore.setItem("elcr",SV.cr?"1":"0")}catch(e){}
  saveSV();$("ov").style.display="none";$("ov").className="";
- if(step==="livre")rwShow(cardById("n:sag"),map,"Trouvé dans un vieux livre");
+ // Le vieux livre attend dans la même salle : la scène suivante s'ouvre aussitôt.
+ if(step==="mur"){discover("n:mrl");discover("fm:mrl:eau");saveSn();rwShow(cardById("fm:mrl:eau"),()=>{map();portScene()},"Appris à l’Académie")}
+ else if(step==="livre")rwShow(cardById("n:sag"),map,"Trouvé dans un vieux livre");
  else if(step==="academie"){discover("s:eau:plu");saveSn();rwShow(cardById("s:eau:plu"),map,"Apprise à l’Académie")}
  // La rencontre a lieu à la porte sud : le binôme et le voyageur sortent ensemble.
  else if(step==="binome"||step==="retour")portCross(1);
@@ -1485,13 +1499,36 @@ function profSteps(g,p){
  const id="s:eau:plu";
  return [["plu2",()=>hasC(p,id),"hand","e","🌧️ À toi de jouer","Utilise tes deux énergies pour lancer Pluie. Pour cet exercice, tu peux la lancer sur le plateau vide.","a",hC(id),id]]
 }
-function finishRainLesson(){
+// La leçon du Mur : le professeur invoque un Petit élémentaire, le Mur prend le coup. Impossible de perdre.
+function startWall(){
+ init(["eau"],null,["eau"],null,true);
+ const [me,en]=G.p;
+ me.hand=["l:eau","l:eau","n:mrl"].map(cardById);
+ me.deck=[];me.hsz=3;
+ en.hand=["l:eau","n:pel"].map(cardById);en.deck=[];en.hsz=2;
+ Object.assign(G,{mini:1,prof:2,intro:330,nofat:1,mt:0,tut:1,tt:{},tcur:null});
+ keepHand()
+}
+function wallSteps(g,p){
+ if(g.block){
+  const wall=p.board.find(canBlk),spot=wall&&'#pb .c[data-k="b'+wall.id+'"]';
+  return Object.keys(g.block.by).length?[["wallOk",()=>true,"#side [data-a=bok]","e","🛡️ Bloque !","Touche « Valider ». Il prendra le coup à ta place.","a",null,"block"]]:
+   [["wallBlock",()=>true,spot,"e","🛡️ Bloque !","Touche ton Mur, puis « Valider ». Il prendra le coup à ta place.","a",()=>spot,"block"]]
+ }
+ if(g.turn||g.mull||!g.mt)return [];
+ if(!p.landDone)return [["land"+g.mt,()=>true,"hand","e",g.mt===1?"⚡ Pose une énergie":"⚡ Pose la deuxième",
+  g.mt===1?"Fais-la glisser sur le plateau. Tu peux en poser une par tour.":"Tu as maintenant 2 énergies.","a",hL,"land"]];
+ if(g.mt===1)return [["end1",()=>true,"#side [data-a=end]","e","⏭️ Fin du tour","Le Mur coûte 2 énergies, il t’en manque une. Touche « Fin de tour ».","a",null,"end"]];
+ if(hasC(p,"n:mrl"))return [["wall2",()=>true,"hand","e","🧱 Invoque le Mur","Fais-le glisser sur le plateau. Payé avec de l’Eau, il devient un Mur d’eau.","a",hC("n:mrl"),"n:mrl"]];
+ return [["end2",()=>true,"#side [data-a=end]","e","⏭️ Fin du tour","Mon élémentaire va attaquer. Touche « Fin de tour ».","a",null,"end"]]
+}
+function finishLesson(){
  document.documentElement.classList.remove("duel256");
  G.over=true;countPlay(true);forgetFight();tutDone();r();profEnd(true)
 }
 // Une ancienne partie ou une fermeture en plein duel recommence simplement la leçon.
 function profEnd(won){
- if(won&&portId()==="academie"){H.tab="map";H.me="eau";H.mi=null;$("home").style.display="flex";homeR();return portScene("after")}
+ if(won&&["mur","academie"].includes(portId())){H.tab="map";H.me="eau";H.mi=null;$("home").style.display="flex";homeR();return portScene("after")}
  $("ov").className="";$("ovb").innerHTML="<h2>Encore une fois ?</h2><p>« Ce n’est qu’une leçon. Reprends depuis le début. »</p><p class='bt'><button class='big' data-a='portDuel'>Recommencer</button><button class='g' data-a='tomap'>Retour à la carte</button></p>";$("ov").style.display="flex"
 }
 const lands={
@@ -2062,6 +2099,38 @@ function cue(kind){
   src.connect(filter).connect(gain).connect(a.destination);src.start()
  }catch{}
 }
+// La cloche de l'Académie : trois coups, seulement si les bruitages sont activés.
+function bell374(){
+ const a=fxAudio;
+ if(!feedback.sound||!a||a.state!=="running"||document.hidden)return;
+ try{
+  for(let hit=0;hit<3;hit++)for(const [ratio,volume,span] of [[1,.07,2.6],[2.02,.035,1.7],[2.76,.022,1.1],[5.4,.01,.5]]){
+   const t=a.currentTime+hit*1.25,o=a.createOscillator(),gain=a.createGain();
+   o.frequency.value=392*ratio;
+   gain.gain.setValueAtTime(0,t);gain.gain.linearRampToValueAtTime(volume,t+.006);
+   gain.gain.exponentialRampToValueAtTime(.0001,t+span);
+   o.connect(gain).connect(a.destination);o.start(t);o.stop(t+span)
+  }
+ }catch{}
+}
+// L'arrivée en ville : la cloche, puis marcher, puis regarder. Chaque aide part quand le geste est fait.
+let arrival374=0;
+function arrival(box){
+ const lines=["🔔 Port-Écume. La cloche de l’Académie sonne… et tu n’y es pas.","🕹️ Glisse à gauche pour marcher. Pousse à fond pour courir !","👀 Glisse à droite pour regarder autour de toi."];
+ let shown=-1,since=0,done=0,last=null;
+ return p=>{
+  const now=performance.now();
+  if(shown!==arrival374){
+   if(!arrival374&&shown<0)bell374();
+   shown=arrival374;since=now;done=0;
+   box.textContent=lines[shown]||"";box.hidden=!lines[shown]
+  }
+  if(!lines[shown])return;
+  if(last)done+=shown===1?Math.hypot(p.x-last.x,p.y-last.y)/6:shown===2?Math.abs(p.angle-last.angle)/.6:0;
+  last=p;
+  if(shown?done>=1&&now-since>2200:now-since>5500)arrival374=!shown&&guidanceOff()?3:shown+1
+ }
+}
 function feedbackSettings(){
  return "<div class='pn'><h3>Sons et vibrations</h3><div class='chips'>"+[["sound","Bruitages"],["haptic","Vibrations"]].map(([key,title])=>
   "<button data-a='feedback' data-k='"+key+"' aria-pressed='"+feedback[key]+"' class='"+(feedback[key]?"on":"")+"'>"+title+" · "+(feedback[key]?"Oui":"Non")+"</button>").join("")+"</div></div>"
@@ -2100,7 +2169,7 @@ function mountCity(panel,pin){
  const clip=(v,a,b)=>Math.max(a,Math.min(b,v)),away=()=>Math.hypot(p.x-goal.x,p.y-goal.y);
  // L'étape s'ouvre une fois devant le lieu, pas depuis la rue d'à côté.
  const door=streetSnap(net,goal.x,goal.y),reach=Math.min(26,Math.hypot(door.x-goal.x,door.y-goal.y)+10);
- const guide=!free&&land===lands.portN&&portId()==="livre"?academyGuide(paper,net,goal,reach):null;
+ const guide=!free&&land===lands.portN&&["mur","livre"].includes(portId())?academyGuide(paper,net,goal,reach):null;
  let armed=away()>reach;
  const blocked=()=>!panel.isConnected||!panel.clientHeight||document.hidden||!!document.querySelector("dialog[open]")||$("ov")?.style.display==="flex";
  const hint=document.createElement("div");hint.className="coastGuide";hint.textContent=tr("Maintiens et glisse pour marcher");
@@ -2826,6 +2895,7 @@ function centre3D(free,stage,paused){
   if(!root)return
   const frame=root.querySelector("iframe"),button=root.querySelector(".mission"),text=button.querySelector(".missionText")
   let api=null,here=false,atGate=false
+  const guide=code==="mur"&&!paused?arrival(root.querySelector(".arrival374")):null
   const fail=()=>{if(root.isConnected){port3DOff=true;homeR()}}
   let timeout=setTimeout(fail,25000)
   const obs=new MutationObserver(()=>{if(!root.isConnected){clearTimeout(timeout);obs.disconnect()}})
@@ -2834,13 +2904,14 @@ function centre3D(free,stage,paused){
   const show=(near,auto,exit=false)=>{
    atGate=exit&&gate&&!near&&!auto
    here=near
-   text.textContent=paused?tr("Reprendre le combat"):atGate?"Franchir la porte sud":near?(free||code==="sortie"?"Franchir la porte sud":code==="retour"&&!needsMate()?"Retour à la carrière":"Interagir · "+label):auto?"Arrêter le trajet":label
+   if(near&&guide)arrival374=3
+   text.textContent=paused?tr("Reprendre le combat"):atGate?"Franchir la porte sud":near&&stage?.near?tr(stage.near):near?(free||code==="sortie"?"Franchir la porte sud":code==="retour"&&!needsMate()?"Retour à la carrière":"Interagir · "+label):auto?"Arrêter le trajet":label
   }
   frame.onload=()=>{
    try{
     frame.contentWindow.enterPort({
      code,gate,state,female:SV.avatar==="f",blocked:()=>!root.isConnected||!root.getClientRects().length||$("ov").style.display==="flex"||!!$("rw")||!!document.querySelector("dialog[open]"),
-     save:p=>{if(root.isConnected)port3DMemo={key,index:portStep(),state:p}},
+     save:p=>{if(root.isConnected){port3DMemo={key,index:portStep(),state:p};guide?.(p)}},
      change:show,ready:a=>{clearTimeout(timeout);api=a;button.disabled=false;show(false,false)}
     }).catch(fail)
    }catch(e){fail()}
@@ -2854,13 +2925,14 @@ function centre3D(free,stage,paused){
    if(portId()===code&&!portFree())act("mvil",button)
   }
   root.querySelector(".centreCam").onclick=()=>api?.reset()
-  frame.src="port3d/index.html?v=373"
+  frame.src="port3d/index.html?v=375"
  },0)
  return `<div id="adv" class="atlas209 eau" style="${paint209("eau")}">
  <div id="${token}" style="position:absolute;inset:0">
  <iframe title="Port-Écume en 3D" style="border:0;width:100%;height:100%;display:block"></iframe>
  <div class="nav209"><div></div><div class="tools209">${mapTools221("eau")}</div></div>
- <div class="avvaDock">${free||portStep()?avvaGPS("eau"):""}<div class="scrollBar209">
+ <p class="arrival374" role="status" hidden></p>
+ <div class="avvaDock">${free||portStep()>1?avvaGPS("eau"):""}<div class="scrollBar209">
  <button class="mission" disabled><i>${crest209("eau")}</i><span class="missionText">Port-Écume…</span></button><button class="centreCam" aria-label="Recentrer la caméra">⌖</button>
  </div></div></div>${syncLabel()}</div>`
 }
@@ -3510,7 +3582,7 @@ function restartDuel(button){
  delete button.duel;
  const {mini,practice203,map,tut}=G;
  $("shz")?.remove();
- if(G.prof)return startProf();
+ if(G.prof)return G.prof===2?startWall():startProf();
  if(mini)return startMini();
  if(practice203&&map)return startIntro(map.e,true);
  if(map?.region)return fusionStart();
@@ -4128,7 +4200,7 @@ withForms(ART);
 
 function castStart(){if(G.intro&&!lessonCard(G.sel[0])){tip("Joue d’abord la carte éclairée.","h"+G.sel[0]);G.sel=[];r();return}const me=G.p[0],idx=G.sel[0],c=me.hand[idx];G.sel=[];if(!c||!c.sp||!canPayC(me,c))return;const nu=noUse(me,c);if(nu){G.msg=tr("{0} : rien à faire pour l’instant.",tr(c.name))+" "+tr(nu);return}
  if(!c.tg){const go=()=>{const h0=me.hand.length;doCast(0,idx,null);G.msg=tr("Tu lances {0}.",tr(c.name))+(c.id=="sei"?" X = "+G.lx:"")+drawTxt(me.hand.length-(h0-1))};{const g=G;G.busy=true;syncProspectorGuide();spellFx(0,c,null).then(()=>{if(G!==g)return;G.busy=false;go();
-  if(g.prof&&c.id==="plu"&&me.disc.includes(c))return finishRainLesson();
+  if(g.prof&&c.id==="plu"&&me.disc.includes(c))return finishLesson();
   r()});return}}
  const ok=c.tg=="ec"?G.p[1].board.length:c.tg=="mc"?me.board.length:1;if(!ok){G.msg=tr("Aucune cible pour {0}.",tr(c.name));return}
  G.cast={idx};G.msg=tr("Choisis la cible de {0} (cibles entourées).",tr(c.name))}
@@ -4335,7 +4407,10 @@ else if(v=="cfam"){H.fam=a.dataset.k;homeR()}
  else if(v=="ntog"){setHelp(!SV.nt);if(H.helpAnswered||localRead("helpChoice")!==null)localWrite("helpChoice",SV.nt);refreshSettings209(a)}
  else if(v==="portrait212"){
   if(!["f","m"].includes(a.dataset.v))return;
-  SV.avatar=a.dataset.v;localWrite("avatar",SV.avatar);push();refresh204();tutIntro(1)
+  SV.avatar=a.dataset.v;localWrite("avatar",SV.avatar);push();refresh204();
+  if(!PORT_ONLY)return tutIntro(1);
+  if(!SV.ord.includes("eau"))SV.ord.push("eau");
+  saveSV();H.me="eau";H.mi=null;act("igo",a)
  }
  else if(v=="inx"){const v2=introName();if(!v2)return;try{gameStore.setItem("elpn",v2)}catch(e){}if(SV.ord.length)tutIntro(1);else askAvatar212()}
  else if(v=="igo"){
@@ -4358,8 +4433,20 @@ else if(v=="cfam"){H.fam=a.dataset.k;homeR()}
   openMap()
  }
  else if(v==="locate209")focus209(true);
- else if(v==="portOpen"){if(cityLand("eau",SV.ex.eau))portScene("inside")}
- else if(v==="portDuel"){if(cityLand("eau",SV.ex.eau)&&portId()==="academie")startProf()}
+ else if(v==="portOpen"){
+  if(!cityLand("eau",SV.ex.eau))return;
+  if(portId()==="mur"){
+   const name=introName();
+   if(!name){$("inm")?.focus();return}
+   try{gameStore.setItem("elpn",name)}catch(e){}
+  }
+  portScene("inside")
+ }
+ else if(v==="portDuel"){
+  if(!cityLand("eau",SV.ex.eau))return;
+  if(portId()==="academie")startProf();
+  else if(portId()==="mur")startWall()
+ }
  else if(v==="portNext"){if(cityLand("eau",SV.ex.eau))portNext()}
  else if(v=="mvil"){
   if(SV.ord[0]==="eau"){if(["sortie","retour"].includes(portId()))portCross(1);else portScene();return}

@@ -1,5 +1,10 @@
 # Miravva — Mises à jour en attente
 
+## Alpha 0.8.0 · Build 375
+
+- [x] Nouvelle ouverture — une seule page, puis la cloche de Port-Écume et la course jusqu'à l'Académie. Le professeur demande le prénom.
+- [x] Leçon du Mur avant le vieux livre. Le Mur rejoint le deck dès cette leçon au départ de l'Eau.
+
 ## Alpha 0.8.0 · Build 373
 
 - [x] Port-Écume — rotation de la caméra inversée et ralentie, vue qui se lève jusqu'aux toits.
