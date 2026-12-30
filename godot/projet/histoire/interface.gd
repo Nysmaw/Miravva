@@ -1,0 +1,139 @@
+extends Control
+
+signal avance
+signal rejoue
+signal saisie(valeur: String)
+
+var message := Label.new()
+var bouton := Label.new()
+var champ := LineEdit.new()
+var voile := ColorRect.new()
+var mode := ""
+var direction := 0.
+var textes: Dictionary
+var papier: Rect2
+var encre := Color("492c21")
+var or_fin := Color("efbd65")
+var bleu := Color("103953")
+
+func _ready():
+	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	mouse_filter=MOUSE_FILTER_IGNORE
+	for l in [message,bouton]:
+		add_child(l)
+		l.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+		l.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
+		l.mouse_filter=MOUSE_FILTER_IGNORE
+	message.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	message.clip_text=true
+	add_child(champ)
+	champ.alignment=HORIZONTAL_ALIGNMENT_CENTER
+	champ.add_theme_font_size_override("font_size",20)
+	champ.placeholder_text=textes.prenom
+	champ.max_length=16
+	champ.text_submitted.connect(func(v):saisie.emit(v))
+	champ.hide()
+	add_child(voile)
+	voile.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	voile.color=Color.BLACK
+	voile.mouse_filter=MOUSE_FILTER_IGNORE
+	voile.hide()
+	resized.connect(dispose)
+
+func affiche(etape:String):
+	mode=etape
+	message.text=textes.get(mode,"")
+	bouton.text={"parchemin":textes.depart,"saisie":textes.ok,"termine":textes.rejouer}.get(mode,"")
+	bouton.visible=bouton.text!=""
+	champ.visible=mode=="saisie" and not OS.has_feature("web")
+	if mode=="saisie":
+		champ.clear()
+		message.text=textes.prenom
+	dispose()
+
+func dispose():
+	var w:=size.x
+	var h:=size.y
+	var largeur:=minf(568,w-40)
+	var hauteur:=minf(h-36,340 if w<500 else 300)
+	papier=Rect2((w-largeur)/2,(h-hauteur)/2,largeur,hauteur)
+	var b:=mode=="parchemin"
+	var saisie:=mode=="saisie"
+	var fin:=mode=="termine"
+	var px:=18 if w>=500 else 16
+	message.add_theme_font_size_override("font_size", (23 if w>490 else 18) if b else (29 if mode=="fin" else px))
+	message.add_theme_color_override("font_color",encre if b else Color("fff3d4"))
+	bouton.add_theme_font_size_override("font_size",13 if fin else 18)
+	bouton.add_theme_color_override("font_color",Color("fff3d4"))
+	bouton.size=Vector2(184 if fin else 160,40 if fin else 46)
+	bouton.position=Vector2((w-bouton.size.x)/2,papier.end.y-76)
+	if b:
+		message.size=Vector2(largeur-64,hauteur-125)
+		message.position=papier.position+Vector2(32,47)
+	elif saisie:
+		var y:=minf(h*.25,116)
+		message.size=Vector2(w-20,48)
+		message.position=Vector2(10,y-51)
+		champ.size=Vector2(minf(w-48,300),44)
+		champ.position=Vector2((w-champ.size.x)/2,y)
+		bouton.position.y=y+58
+	elif mode=="fin":
+		message.size=size
+		message.position=Vector2.ZERO
+	else:
+		var l:=minf(w-52,520 if mode!="objectif" else 242)
+		message.size=Vector2(l,30)
+		message.size.y=maxf(28,message.get_line_count()*(message.get_line_height()+3))
+		message.position=Vector2((w-l)/2,66)
+		bouton.position=Vector2(10,8 if w>540 else 51)
+	queue_redraw()
+
+func fond(rect:Rect2,c:Color,bord:Color,r:int):
+	var s:=StyleBoxFlat.new()
+	s.bg_color=c
+	s.border_color=bord
+	s.set_border_width_all(1)
+	s.set_corner_radius_all(r)
+	draw_style_box(s,rect)
+
+func _draw():
+	if mode=="parchemin":
+		draw_rect(Rect2(Vector2.ZERO,size),Color("0b283bea"))
+		var p:=papier
+		fond(p,Color("f6dfae"),Color("87572c"),9)
+		draw_rect(p.grow(-13),Color("ad7944"),false,1.5)
+		for y in [p.position.y,p.end.y]:
+			fond(Rect2(p.position.x-8,y-7,p.size.x+16,16),Color("d59b55"),Color("744223"),8)
+			draw_line(Vector2(p.position.x,y-3),Vector2(p.end.x,y-3),Color("ffdb91"),3.)
+		for i in 4:
+			var c:=Vector2(size.x/2+(i-1.5)*29,p.position.y+33)
+			var col:Color=[Color("b94c29"),bleu,Color("50815b"),Color("65aab1")][i]
+			draw_colored_polygon(PackedVector2Array([c+Vector2.UP*8,c+Vector2.RIGHT*6,c+Vector2.DOWN*8,c+Vector2.LEFT*6]),col)
+	elif mode=="fin":
+		draw_rect(Rect2(Vector2.ZERO,size),Color.BLACK)
+	elif mode=="saisie":
+		draw_rect(Rect2(Vector2.ZERO,size),Color("0a203bea"))
+	elif message.text!="":
+		fond(message.get_rect().grow(10),Color("0b2f48ed"),or_fin,15)
+		if mode=="objectif":
+			var centre:=Vector2(size.x*.5,message.get_rect().end.y+38)
+			draw_circle(centre,18,Color("0b2f48ce"))
+			draw_set_transform(centre,direction)
+			draw_colored_polygon(PackedVector2Array([Vector2(0,-14),Vector2(10,10),Vector2(0,6),Vector2(-10,10)]),or_fin)
+			draw_set_transform(Vector2.ZERO)
+	if bouton.visible:
+		fond(bouton.get_rect(),bleu,or_fin,18)
+
+func _input(e):
+	if not visible or voile.visible or not (e is InputEventScreenTouch and e.pressed):return
+	if champ.visible and champ.get_global_rect().has_point(e.position):
+		champ.grab_focus()
+		if DisplayServer.has_feature(DisplayServer.FEATURE_VIRTUAL_KEYBOARD):
+			DisplayServer.virtual_keyboard_show(champ.text,champ.get_global_rect(),DisplayServer.KEYBOARD_TYPE_DEFAULT,16)
+		get_viewport().set_input_as_handled()
+	elif bouton.visible and bouton.get_global_rect().has_point(e.position):
+		get_viewport().set_input_as_handled()
+		match mode:
+			"parchemin": avance.emit()
+			"saisie": saisie.emit(champ.text)
+			"termine": rejoue.emit()

@@ -3,7 +3,21 @@ extends Node3D
 # Le héros marche sur tout ce qui a un StaticBody3D ; tombé à l'eau, il revient au dernier sol sûr.
 const A := "res://assets/"
 var corps: ShaderMaterial
-var phase := 0.0
+# Longueurs d’appui mesurées sur les semelles à l’échelle du modèle (1,55 m).
+const PAS := 490. * 1.55 / 912.
+const FOULEE := 3.36
+const APPUI := 6. / 30. + 1. - .904
+var vitesse_depart := 0.
+var demande := 0.
+var temps := 0.
+var vitesse := 0.
+var sprint := false
+var transition := 0.
+var course := 0.
+var inclinaison := 0.
+var phase_avant := APPUI
+
+var phase := APPUI
 var elan := 0.0
 var tourne := 0.6
 var cible := Vector3.ZERO
@@ -32,6 +46,11 @@ func _ready() -> void:
 	corps.set_shader_parameter("visage", load(A + "visage.png"))
 	corps.set_shader_parameter("poses", ImageTexture.create_from_image(Image.create_from_data(1024, 326, false, Image.FORMAT_RGBAH, FileAccess.get_file_as_bytes(A + "heros_pos.bin"))))
 	corps.set_shader_parameter("normales", ImageTexture.create_from_image(Image.create_from_data(1024, 326, false, Image.FORMAT_RGBA8, FileAccess.get_file_as_bytes(A + "heros_nor.bin"))))
+	for type in ["pos", "nor"]:
+		var format := Image.FORMAT_RGBAH if type == "pos" else Image.FORMAT_RGBA8
+		var data := FileAccess.get_file_as_bytes(A + "heros_course_" + type + ".bin")
+		var image := Image.create_from_data(1024, 316, false, format, data)
+		corps.set_shader_parameter("course_" + type, ImageTexture.create_from_image(image))
 	var s: Node = load(A + "heros.glb").instantiate()
 	var i := MeshInstance3D.new()
 	i.mesh = s.find_children("*", "MeshInstance3D", true, false)[0].mesh
@@ -51,8 +70,47 @@ func _ready() -> void:
 	pas = depart
 
 func _physics_process(dt: float) -> void:
-	heros.velocity = Vector3(vise.x * 3.4, 0.0 if heros.is_on_floor() else heros.velocity.y - 14.0 * dt, vise.z * 3.4)
+	var d: Vector2 = cmd.dir if cmd.visible else Vector2.ZERO
+	var force := d.length()
+	var seuil := .70 if sprint else .85
+	sprint = force >= seuil or is_equal_approx(force, seuil)
+	cmd.dore(sprint)
+	var cible_vitesse := 5.3 if sprint else 2.2 * minf(force / .8, 1.)
+	if force <= .12:
+		cible_vitesse = 0.
+	else:
+		vise = Vector3(d.x, 0, d.y).normalized().rotated(Vector3.UP, cmd.yaw)
+	var duree := .2
+	if not is_equal_approx(cible_vitesse, demande):
+		demande = cible_vitesse
+		vitesse_depart = vitesse
+		temps = 0.
+	temps = minf(temps + dt, duree)
+	vitesse = lerpf(vitesse_depart, demande, temps / duree)
+	if not cmd.visible:
+		vitesse = 0.
+		vitesse_depart = 0.
+	var origine := heros.position
+	var chute := 0. if heros.is_on_floor() else heros.velocity.y - 14. * dt
+	heros.velocity = vise * vitesse + Vector3.UP * chute
 	heros.move_and_slide()
+	var distance := origine.distance_to(heros.position) if heros.is_on_floor() else 0.
+	var precedent := course
+	transition = move_toward(transition, 1. if sprint and distance > .0001 else 0., dt / duree)
+	course = smoothstep(0., 1., transition)
+	elan = move_toward(elan, 1. if distance > .0001 else 0., dt / duree)
+	if demande == 0.:
+		elan = minf(elan, 1. - temps / duree)
+	phase_avant = phase
+	if distance > .0001:
+		# Comme advance() du jeu web, conserver l’ancrage du pied pendant le fondu.
+		var longueur := lerpf(PAS, FOULEE, (course + precedent) * .5)
+		var ecart := fposmod(phase + .5 * distance / longueur - APPUI + .25, .5) - .25
+		var biais := (course - precedent) * (FOULEE - PAS) * ecart * elan
+		phase += maxf(0., distance - biais) / longueur
+	elif elan == 0.:
+		phase = APPUI
+		phase_avant = APPUI
 	if heros.is_on_floor() and heros.position.y > -.5:
 		if heros.position.distance_to(pas) > .8:
 			sur = pas
@@ -64,17 +122,24 @@ func _physics_process(dt: float) -> void:
 
 func _process(dt: float) -> void:
 	dt = minf(dt, .06)
-	var d: Vector2 = cmd.dir
-	var v := Vector3(d.x, 0, d.y).rotated(Vector3.UP, cmd.yaw)
-	var f := v.length()
-	vise = v if f > .12 else Vector3.ZERO
-	if f > .12:
-		tourne = lerp_angle(tourne, atan2(v.x, v.z), 1 - exp(-dt * 12))
-		phase = fmod(phase + dt * 1.25 * f, 1.0)
-	elan = move_toward(elan, 1.0 if f > .12 else 0.0, dt * 6)
+	var angle := angle_difference(tourne, atan2(vise.x, vise.z)) if vitesse > 0. else 0.
+	var virage := angle * (1. - exp(-dt * 12.))
+	tourne += virage
+	var penche := clampf(virage / maxf(.001, dt * 12.), -1., 1.) * (.046 + .092 * course)
+	inclinaison = lerpf(inclinaison, penche * elan, 1. - exp(-dt * 23.))
+	var cycle := lerpf(phase_avant, phase, Engine.get_physics_interpolation_fraction())
+	# actor.js : même pied à +0,904. Les poses 3 à 9 sont en contact.
+	# Lire ce segment plus vite pour parcourir 3,36 m sans étirer le modèle.
+	var appui := fposmod(cycle - APPUI + .25, .5) - .25
+	var pente := FOULEE / (1560. * 1.55 / 912.)
+	var correction := (pente - 1.) * clampf(appui, -.10, .10)
+	correction *= 1. - smoothstep(.10, .25, absf(appui))
+	corps.set_shader_parameter("phase_course", fposmod(cycle + .904 + correction, 1.))
+	corps.set_shader_parameter("course", course)
+	corps.set_shader_parameter("inclinaison", inclinaison)
 	corps3d.rotation.y = tourne
 	var ou := heros.get_global_transform_interpolated().origin
-	corps.set_shader_parameter("pose", phase)
+	corps.set_shader_parameter("pose", fposmod(cycle, 1.))
 	corps.set_shader_parameter("marche", elan)
 	RenderingServer.global_shader_parameter_set("heros", ou)
 	var c := ou + Vector3(0, 1.9, 0)

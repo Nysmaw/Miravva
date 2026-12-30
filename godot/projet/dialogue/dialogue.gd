@@ -1,4 +1,6 @@
 extends Control
+signal termine(interlocuteur: Node)
+var prenom := ""
 # Bouton d'action et fenêtre de dialogue. Les textes viennent d'un fichier .json, le même pour le jeu web.
 var commandes: Control
 var lieu: Node = null
@@ -63,14 +65,16 @@ func ferme() -> void:
 	cadre.hide()
 	commandes.libre(true)
 	lieu.vu = true
+	var ancien := lieu
 	lieu = null
+	termine.emit(ancien)
 
 func _affiche() -> void:
 	for c in choix: c.queue_free()
 	choix.clear()
 	var l: Array = passage.lignes[ligne]
 	nom.text = l[0]
-	mots.text = l[1]
+	mots.text = str(l[1]).replace("{nom}", prenom)
 	mots.add_theme_color_override("font_color", Color("40281a") if l[0] != "" else Color("8a6240"))
 	mots.visible_characters = 0
 
