@@ -50,5 +50,13 @@ function perm(order){
 perm([]);console.log("OK",n,"compositions,",combats,"combats, initiation, personnalisation et fusion");
 SV.ord=["feu","eau"];SV.ex.eau=1;SV.adk={};startMap("eau",1);
 const p=G.p[0];p.disc.push(...p.deck,...p.hand);p.hand=[];p.deck=[cardById("n:cri"),cardById("n:pel")];
-useCrystal("n:pes");assert.equal(p.hand[0].cid,"n:pel");assert.equal(copies("n:pes"),2)
+useCrystal("n:pes");assert.equal(p.hand[0].cid,"n:pel");assert.equal(copies("n:pes"),2);
+// Premier duel de l'Eau : la main et la pioche contiennent exactement les cartes annoncées, plus deux Petits élémentaires.
+SV.ord=["eau"];SV.ex.eau=0;SV.st=3;SV.cr=1;SV.pr=1;startHand=()=>{};startIntro("eau");
+const duel={};for(const c of [...G.p[0].hand,...G.p[0].deck])duel[c.cid]=(duel[c.cid]||0)+1;
+assert.equal(duel["n:pel"],2);delete duel["n:pel"];
+const sorted=o=>JSON.stringify(Object.entries(o).sort());assert.equal(sorted(duel),sorted(advDeck("eau")));assert(duel["n:mrl"]&&duel["s:eau:plu"]);
+SV.st=.5;SV.cr=SV.pr=0;assert(!advDeck("eau")["n:sag"]&&advDeck("eau")["n:mrl"]);
+SV.ord=["air"];startIntro("air");assert(!G.city);
+console.log("OK · Premier duel de l'Eau avec le Mur et la Pluie")
 `)

@@ -443,6 +443,7 @@ body::before{background:radial-gradient(ellipse at 50% 45%,transparent 55%,rgba(
 #shz .shc .c{width:100%;max-width:none;box-shadow:0 6px 16px #0007;animation:deal241 .45s both}
 #shz .shc .c:nth-child(2){animation-delay:.2s}
 #shz .shc .c:nth-child(3){animation-delay:.4s}
+#shz .shc .c:nth-child(4){animation-delay:.6s}
 @keyframes deal241{from{opacity:0;transform:translateY(24px) scale(.86)}}
 @media(prefers-reduced-motion:reduce){#shz,#shz .shc .c{animation:none}}
 em.tap{position:absolute;left:62%;top:58%;font-style:normal;font-size:26px;pointer-events:none;animation:tapb 1.1s ease-in-out infinite;filter:drop-shadow(0 2px 3px #000a)}@keyframes tapb{50%{transform:translate(-4px,-6px) scale(.9)}}.abc .abt{margin:2px 0 4px;font-size:13px;line-height:1.3;color:#fff;text-shadow:0 1px 2px #000a}.sync202{display:block;font-size:11px;font-weight:600;line-height:1.45;opacity:.9}
@@ -1465,6 +1466,8 @@ html:not(.dvoff) .lstack.paid203 .c.en.dbl .esy path[data-energy]{stroke:#7d8b92
 #shz{overflow:auto;justify-content:safe center}
 #shz>*{flex:none}
 #shz .lesson283{font:clamp(15px,2.1vh,19px)/1.35 Georgia,serif;color:#fff4d5;max-width:32em;text-align:center;margin:4px auto;text-wrap:pretty}
+#shz .shc.four{grid-template-columns:repeat(2,minmax(0,1fr));max-width:min(330px,calc(72dvh - 170px))}
+@media(orientation:landscape){#shz .shc.four{grid-template-columns:repeat(4,minmax(0,1fr));max-width:min(620px,calc(250dvh - 440px))}}
 @media(max-height:500px){#shz .shc{max-width:calc(190dvh - 350px);margin:4px auto}#shz .lesson283{max-width:95%}}
 /* Cartes encadrées : le nom occupe toute la largeur, sur une seule ligne, avec le coût à sa gauche. */
 :is(#pb,#eb,#hand,.gc) .c.paper219:not(.en) .hd,.c.paper219:not(.en) .hd{display:block;position:static;min-height:0;padding:0 1cqw}

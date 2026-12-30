@@ -418,7 +418,7 @@ const saveXp=(send=true)=>{SV.xp=Object.values(SV.ex).reduce((a,b)=>a+b,0);try{g
 const lvAt=x=>{x=Math.min(19,x||0);return x<3?1:x<9?2+((x-3)>>1):Math.min(10,5+((x-9)>>1))},elv=e=>lvAt(SV.ex[e]),isBoss=i=>i>=2&&i%2==0,bossK=i=>(i-2)/2,chOf=i=>i<3?1:i<9?2:3,CHO=[0,0,3,9],CHN=[0,3,6,10],elW=e=>ADV[e],elS=e=>Object.keys(ADV).find(k=>ADV[k]==e),elN=e=>LANDS.find(x=>x!=e&&x!=ADV[e]&&x!=elS(e)),oppEl=(e,i)=>i==0&&e==SV.ord[2]?elW(e):e,BN={feu:["Cendrelle","Pyros","Magmar","Dragon-Roi","Salamandre","Brasier","Ignis","Phénix","Seigneur des flammes"],eau:["Marée","Maëlstrom","Abyssia","Léviathan","Ondine","Kraken","Néréide","Hydre","Reine des marées"],terre:["Rocaille","Granitor","Gaïa-Mère","Titan ancien","Golem","Basalte","Gargouille","Béhémoth","Cœur de la montagne"],air:["Zéphyr","Éole","Cyclona","Roc suprême","Sylphe","Harpie","Griffon","Oiseau-tonnerre","Souverain des vents"]},BH=[20,26,28,28,32,34,36,38,40];
 const bossN=(e,k)=>"👹 "+tr(BN[e][k]),rewOf=(e,k)=>{const id=Object.keys(LK).filter(i=>i.split(":")[1]==e&&LK[i]==k+2)[0];return"🏆 "+tr("Niveau {0}",k+2)+(id?" · 🔓 "+tr(cardById(id).name):"")+(k==3?" · 🔓 "+tr("Tempête"):"")+(k==0?" · 🔓 "+tr("Mur"):"")+(k==8?" · 🔓 "+tr("Dragon"):"")};
 const LK={"s:feu:inc":8,"s:eau:tsu":8,"s:terre:sei":8,"s:air:cyc":8};
-SV.q=(()=>{try{return cleanQuests(JSON.parse(gameStore.getItem("elq")))}catch(e){return {}}})();SV.st=(()=>{try{return Math.min(7,+gameStore.getItem("elst")||0)}catch(e){return 0}})();SV.cr=(()=>{try{return gameStore.getItem("elcr")=="1"?1:0}catch(e){return 0}})();SV.ct=(()=>{try{return gameStore.getItem("elct")=="1"?1:0}catch(e){return 0}})();SV.pr=(()=>{try{return gameStore.getItem("elpr")=="1"?1:0}catch(e){return 0}})();const crW=x=>x==SV.ord[0]&&!(SV.ex[x]||0)&&(!SV.cr||!SV.pr),VIL={air:"Brisevent",eau:"Port-Écume",terre:"Rochemine",feu:"Braiseval"},introDk=e=>{const c={["l:"+e]:4};if(e!=="eau"||SV.st||SV.cr)c["n:sag"]=1;if(SV.pr)c["n:pro"]=1;if(SV.cr)c["n:cri"]=1;return c};
+SV.q=(()=>{try{return cleanQuests(JSON.parse(gameStore.getItem("elq")))}catch(e){return {}}})();SV.st=(()=>{try{return Math.min(7,+gameStore.getItem("elst")||0)}catch(e){return 0}})();SV.cr=(()=>{try{return gameStore.getItem("elcr")=="1"?1:0}catch(e){return 0}})();SV.ct=(()=>{try{return gameStore.getItem("elct")=="1"?1:0}catch(e){return 0}})();SV.pr=(()=>{try{return gameStore.getItem("elpr")=="1"?1:0}catch(e){return 0}})();const crW=x=>x==SV.ord[0]&&!(SV.ex[x]||0)&&(!SV.cr||!SV.pr),VIL={air:"Brisevent",eau:"Port-Écume",terre:"Rochemine",feu:"Braiseval"},introDk=e=>{const c={["l:"+e]:4};if(e!=="eau"||SV.st>=1||SV.cr)c["n:sag"]=1;if(SV.pr)c["n:pro"]=1;if(SV.cr)c["n:cri"]=1;if(wallEarly(e))c["n:mrl"]=1;if(rainEarly(e))c["s:eau:plu"]=1;return c};
 const LSP={feu:["bdf","fou","nue"],eau:["mar","sou","plu"],terre:["ebo","car","mur"],air:["ven","bou","cou"]},svI=e=>"s:"+e+":sv"+e[0],RW=e=>{const A="s:"+e+":"+LSP[e][0],S=svI(e);return["n:pes",A,"n:ele",S,"n:esp","s:"+e+":"+LSP[e][1],"n:col","s:"+e+":"+LSP[e][2],"n:tmp"]},newC=(e,i)=>i>=1&&i<=9?RW(e)[i-1]:null,cpM=n=>n=="n:drg"?1:2,
  // Les neutres du premier parcours restent disponibles sur les trois branches du carrefour.
  second207=e=>!!e&&e===SV.ord[1],
@@ -545,8 +545,8 @@ TUS5=[["goal",(g,me,en)=>g.mt==1,"eh","e",()=>SV.st>2?"🎯 Un vrai duel":"🎯 
 ["hand",(g,me,en)=>!g.turn&&g.mt==1,"hand","e","🃏 Ta main","Tu commences avec une énergie, le Prospecteur et le Cristal d’appel. Touche longuement une carte pour la voir en grand."],
 ["deck",(g,me,en)=>{if(!g.turn&&g.mt==1&&g.nodk){g.nodk=0;setTimeout(r,0)}return!g.turn&&g.mt==1&&hasC(me,"n:pro")},"dkb","e","📚 Voici ton deck","Ton deck est ta réserve de cartes. Piocher, c’est prendre la carte du dessus pour l’ajouter à ta main. Au début de chacun de tes tours, tu pioches une carte. Le chiffre indique combien il en reste."],
 lesson("lookLand",c=>c.land),
-["land",(g,me,en)=>!g.turn&&g.mt==1&&!me.landDone&&me.hand.some(c=>c.land),"hand","e","⚡ Pose ton énergie","Fais glisser ton énergie vers le haut. Elle te donne 1 mana par tour. Tu peux poser une seule énergie par tour.","a",hL,"land"],
-["pro",(g,me,en)=>!g.turn&&g.mt==1&&hasC(me,"n:pro",1),"hand","e","⛏️ Joue le Prospecteur","Fais glisser le Prospecteur sur le plateau. Pour 1 mana, il va chercher une énergie dans ton deck.","a",hC("n:pro"),"n:pro"],
+["land",(g,me,en)=>!g.turn&&g.mt==1&&!me.landDone&&me.hand.some(c=>c.land),"hand","e","⚡ Pose ton énergie","Fais glisser ton énergie vers le haut. Elle te donne 1 énergie à dépenser par tour. Tu peux poser une seule énergie par tour.","a",hL,"land"],
+["pro",(g,me,en)=>!g.turn&&g.mt==1&&hasC(me,"n:pro",1),"hand","e","⛏️ Joue le Prospecteur","Fais glisser le Prospecteur sur le plateau. Pour 1 énergie, il va chercher une énergie dans ton deck.","a",hC("n:pro"),"n:pro"],
 ["end",(g,me,en)=>!g.turn&&g.mt==1,"#side [data-a=end]","e","⏭️ Fin du tour","Tu as tout fait pour ce tour. Touche « Fin de tour » : l’ennemi va jouer.","a",null,"end"],
 ["seen0",(g,me,en)=>!g.turn&&g.mt==2&&en.board.length,"eb","e","👀 Le premier tour de l’ennemi",(g,me,en)=>tr("Il a posé une énergie {0}, puis il a invoqué : {1}.",EL[en.els[0]][1]+" "+elN0(en.els[0]),"<b>"+tr(en.board[0].name)+"</b>")],
 ["drew",(g,me,en)=>!g.turn&&g.mt==2,"hand","e","🃏 Ta première pioche","Au début de ton tour, tu as pioché une carte."],
@@ -554,7 +554,7 @@ lesson("lookLand",c=>c.land),
 lesson("lookSpell",c=>c.cid==="n:cri",2),
 ["cri",(g,me,en)=>!g.turn&&g.mt==2&&hasC(me,"n:cri",1),"hand","e","🔮 Le Cristal d’appel","Utilise ton énergie pour obtenir une créature qui protégera ton héros. Fais-le glisser sur le plateau.","a",hC("n:cri"),"n:cri"],
 lesson("lookCreature",c=>c.cid==="n:pel",2),
-["got",(g,me,en)=>!g.turn&&g.mt==2&&hasC(me,"n:pel"),"hand","e","✨ Un Petit élémentaire !","Le Cristal t’a donné un Petit élémentaire. Il te reste 1 mana pour l’invoquer.",null,hC("n:pel")],
+["got",(g,me,en)=>!g.turn&&g.mt==2&&hasC(me,"n:pel"),"hand","e","✨ Un Petit élémentaire !","Le Cristal t’a donné un Petit élémentaire. Il te reste 1 énergie pour l’invoquer.",null,hC("n:pel")],
 ["play",(g,me,en)=>!g.turn&&g.mt==2&&hasC(me,"n:pel",1),"hand","e","🐾 Invoque ta créature","Comme ton adversaire, tu peux invoquer un Petit élémentaire avec une énergie. C’est le coût d’invocation indiqué par ① en haut à gauche. Fais glisser le Petit élémentaire sur le plateau pour lui donner la forme de ton élément.","a",hC("n:pel"),"n:pel"],
 ["stats",(g,me,en)=>!g.turn&&g.mt==2&&me.board.length,"pb","e","🐾 Ta créature","Le premier chiffre est son attaque, le second ses points de vie. 💤 Ta créature attend ton prochain tour pour attaquer. Elle peut déjà bloquer une attaque."],
 ["end2",(g,me,en)=>!g.turn&&g.mt==2,"#side [data-a=end]","e","⏭️ Fin du tour","Tu as tout fait pour ce tour. Touche « Fin de tour ».","a",null,"end"],
@@ -574,6 +574,29 @@ lesson("lookCreature",c=>c.cid==="n:pel",2),
  if(chosen)return "Sélectionne aussi les autres créatures entourées de vert, puis clique sur « Attaquer » en bas à droite.";
  return "Sélectionne tes attaquants en cliquant dessus, puis valide avec « Attaquer » en bas à droite. Tu peux aussi les faire glisser jusqu’à la barre d’informations de l’ennemi avant de valider.";
 },"a",null,"atk"]];
+// Départ Eau : premier duel joué avec ce que Port-Écume a appris. Le Mur tient, la Pluie ouvre la voie.
+// Rien de ce que les leçons ont montré n'est réexpliqué. Retirer une étape ne casse pas les suivantes.
+const cityT=n=>g=>!g.turn&&g.mt===n,
+ cityPlay=(key,n,id,title,text)=>[key,(g,me)=>cityT(n)(g)&&hasC(me,id,1),"hand","e",title,text,"a",hC(id),id],
+ cityLandStep=(n,title,text)=>["land"+n,(g,me)=>cityT(n)(g)&&!me.landDone&&me.hand.some(c=>c.land),"hand","e",title,text,"a",hL,"land"],
+ cityEnd=(n,text)=>["end"+n,cityT(n),"#side [data-a=end]","e","⏭️ Fin du tour",text,"a",null,"end"],
+CITY=[["goal",g=>g.mt===1,"eh","e","🎯 Un vrai duel","Fais tomber les points de vie de l’ennemi à zéro. Il ne lui en reste qu’un ! Toi, tu en as 20."],
+cityLandStep(1,"⚡ Pose ton énergie","Comme à l’Académie, une seule par tour."),
+cityPlay("pro",1,"n:pro","⛏️ Joue le Prospecteur","Pour 1 énergie, il va en chercher une autre dans ton deck."),
+cityEnd(1,"C’est à l’ennemi de jouer."),
+["drew",cityT(2),"hand","e","🃏 Tu pioches","Au début de chaque tour, tu prends la carte du dessus de ton deck."],
+cityLandStep(2,"⚡ Pose ton énergie","Il t’en faut 2 pour ton Mur."),
+cityPlay("wall",2,"n:mrl","🧱 Invoque ton Mur","Un élémentaire te fait face. Ton Mur va le retenir."),
+cityEnd(2,"Ton Mur est prêt. Laisse venir l’ennemi."),
+["blk",g=>!!g.block,"pb","e","🛡️ Il attaque !","Touche ton Mur, puis « Valider ».","a",null,"block"],
+cityLandStep(3,"⚡ Pose ton énergie","Tu en auras 3."),
+cityPlay("cri",3,"n:cri","🔮 Le Cristal d’appel","Ton Mur ne peut pas attaquer. Ce sort va chercher une créature dans ton deck."),
+cityPlay("play",3,"n:pel","🐾 Invoque ta créature","Elle a 1 en attaque et 3 points de vie. Elle pourra attaquer au prochain tour."),
+cityEnd(3,"Ton Mur tient encore."),
+cityLandStep(4,"⚡ Pose ton énergie","Tu en auras 4 : assez pour 2 sorts."),
+cityPlay("sag",4,"n:sag","📜 Le Parchemin","L’élémentaire protège toujours l’ennemi. Pioche 2 cartes pour trouver une solution."),
+cityPlay("rain",4,"s:eau:plu","🌧️ Ta Pluie !","1 dégât à chaque créature ennemie, et 1 PV rendu à chacune des tiennes. L’élémentaire n’a plus que 1 PV."),
+["fin",(g,me)=>!g.turn&&g.mt>=4&&!g.atkd&&me.board.some(c=>c.can),"pb","e","🏁 La voie est libre",g=>g.decl?.size?"Touche « Attaquer ».":"Touche ta créature, puis « Attaquer ».","a",null,"atk"]];
 const rdy=me=>me.board.filter(c=>c.can).length,
 TUS7=[["c2",(g,me,en)=>!g.turn&&g.mt==1,"eh","e","⚔️ Deuxième duel","Un deuxième ennemi est sur ton chemin. Lui aussi a l’air faible : il n’a qu’1 point de vie."],
 ["land",(g,me,en)=>!g.turn&&g.mt==1&&!me.landDone,"hand","e","⚡ Pose ton énergie","Comme d’habitude, commence par poser ton Énergie.","a",hL,"land"],
@@ -826,7 +849,7 @@ function speak242(host,text,help=""){
 function tut(){resetGuide();const bx=$("tu");document.querySelectorAll(".hl,.hlg").forEach(x=>x.classList.remove("hl","hlg"));
  if(!G||!G.tut||G.over||$("ov").style.display=="flex"||$("home").style.display=="flex"||(guidanceOff()&&!G.intro&&!G.libre&&!G.rocaille)){bx.style.display="none";return}
  if(G.union?.talk){unionBubble(bx);return}
- const me=G.p[0],en=G.p[1];G.tt=G.tt||{};const TL=G.rocaille||G.libre?freeSteps(G):G.intro===310?unionSteps(G,me):G.intro===207?routeLesson207(G,me):G.intro===4?fourthLesson(G,me):G.intro===320?profSteps(G,me):G.intro===330?wallSteps(G,me):G.intro===3?thirdSteps:G.tut==10?TUS10.concat(TUS):G.tut==8?TUS8.concat(TUS):G.tut==9?TUS9.concat(TUS):G.tut==7?TUS7:G.tut==6?TUS6.concat(TUS):G.tut==5?TUS5:G.tut==4?TUS0:G.tut==2?TUS2:G.tut==3?TUS3:TUS;
+ const me=G.p[0],en=G.p[1];G.tt=G.tt||{};const TL=G.rocaille||G.libre?freeSteps(G):G.intro===310?unionSteps(G,me):G.intro===207?routeLesson207(G,me):G.intro===4?fourthLesson(G,me):G.intro===320?profSteps(G,me):G.intro===330?wallSteps(G,me):G.intro===3?thirdSteps:G.tut==10?TUS10.concat(TUS):G.tut==8?TUS8.concat(TUS):G.tut==9?TUS9.concat(TUS):G.tut==7?TUS7:G.tut==6?TUS6.concat(TUS):G.tut==5?(G.city?CITY:TUS5):G.tut==4?TUS0:G.tut==2?TUS2:G.tut==3?TUS3:TUS;
  if(G.tcur){const c0=TL.find(s=>s[0]==G.tcur);if(c0&&c0[6]=="a"&&!c0[1](G,me,en))G.tt[G.tcur]=1}
  // Sans tutoriel, passer les explications. Les bulles qui imposent une action restent affichées.
  const silent=guidanceOff();
@@ -837,8 +860,8 @@ function tut(){resetGuide();const bx=$("tu");document.querySelectorAll(".hl,.hlg
  })||(G.intro&&![4,207,310,320,330].includes(G.intro)?coach(G,me,en):null);
  if(G.block&&G.tut===5&&G.block.att?.length===1){
   const ready=Object.keys(G.block.by).length>0;
-  st=ready?["blk",null,"#side [data-a=bok]","e","🛡️ Blocage prêt","Le bouclier indique que ta créature protège ton héros. Touche « Valider » en bas à droite. Les deux créatures se frapperont en même temps.","a",null,"block"]:
-    TUS5.find(s=>s[0]==="blk").slice();
+  st=ready?["blk",null,"#side [data-a=bok]","e","🛡️ Blocage prêt",G.city?"Touche « Valider » en bas à droite.":"Le bouclier indique que ta créature protège ton héros. Touche « Valider » en bas à droite. Les deux créatures se frapperont en même temps.","a",null,"block"]:
+    (G.city?CITY:TUS5).find(s=>s[0]==="blk").slice();
   if(!ready)st[7]=()=>{const c=me.board.find(canBlk);return c?'#pb .c[data-k="b'+c.id+'"]':null};
  }
  if(st&&(G.intro||G.libre||G.rocaille)&&st[8]==="atk"&&G.decl?.size===me.board.filter(c=>c.can).length)st=st.map((v,i)=>i===2?"#side [data-a=dgo]":v);
@@ -3084,7 +3107,7 @@ function prospectorStory221(e){
   terre:"Pose la main sur ce rocher. Tu sens ce battement ? C’est l’énergie de la Terre qui remonte des profondeurs.",
   air:"Écoute le vent dans les failles. Même au fond de la carrière, il fait chanter la pierre. C’est l’énergie de l’Air."
  }[e];
- return G.intro===1?clue+" Donne-moi 1 mana et je te trouverai une autre énergie pour le prochain tour.":
+ return G.intro===1?clue+" Donne-moi 1 énergie et je t’en trouverai une autre pour le prochain tour.":
   "Tu as remarqué ? Les élémentaires de cette région sont différents. "+clue+" Tiens, prends ça !"
 }
 function firstEnergy215(me,cd){
@@ -3226,9 +3249,12 @@ function fork0(){
 function startIntro(e,practice=false){const l="l:"+e;init([e],deckAt(e,0),[e],deckAt(e,0),true);const me=G.p[0],en=G.p[1],mk=L=>L.map(id=>cardById(id)).reverse();
  me.hand=[l,"n:pro","n:cri"].map(cardById);me.deck=mk(["n:sag","n:cri",l,l,l,"n:pel","n:pel",l]);me.disc=[];me.hsz=3;
  en.hand=mk([l,"n:pel"]);en.deck=mk(Array(10).fill("n:sag"));en.disc=[];en.hsz=2;en.hp=en.lifeStart=EHP[0];
- G.map={e,i:0,x:e};G.intro=1;G.practice203=practice;G.nofat=1;G.easy=true;G.mt=0;G.tut=5;G.tt={};G.tcur=null;G.nodk=1;G.nd1=1;G.mull=false;G.opening202=true;G.busy=true;G.msg="";r();startHand()}
+ // Après l'Académie, la main et la pioche contiennent les cartes que « Mes decks » annonce, plus deux Petits élémentaires.
+ const city=rainEarly(e);
+ if(city){me.hand=[l,"n:pro","n:mrl","n:cri"].map(cardById);me.deck=mk([l,l,"n:sag","s:eau:plu","n:pel","n:pel",l]);me.hsz=4}
+ G.map={e,i:0,x:e};G.intro=1;if(city)G.city=1;G.practice203=practice;G.nofat=1;G.easy=true;G.mt=0;G.tut=5;G.tt={};G.tcur=null;G.nodk=city?0:1;G.nd1=1;G.mull=false;G.opening202=true;G.busy=true;G.msg="";r();startHand()}
 function enNm(){if(G.map.region)return fusionPath()[G.map.i].name;const X=G.map.x||G.map.e,n=newC(X,G.map.i)||"n:pel",id=n.split(":")[1],c=cardById(n);return["pel","pes","esp","ele","col","tmp","mrl","drg"].includes(id)?moName(id,X):c&&!c.sp?c.name:"Adversaire"}
-function startHand(){const C=G.p[0].hand,d=document.createElement("div");d.id="shz";d.innerHTML="<h2>🎒 "+tr("Tes cartes de départ")+"</h2><p class='lesson283'>Tu joues en premier. J’ai préparé ta main et ta pioche pour t’apprendre les bases. Plus tard, tes cartes seront mélangées avant chaque combat.</p><div class='shc'>"+C.map(c=>cardH(mini(c),"",c.sp?"sp":"",c.land?"":guideCost283(c))).join("")+"</div><button class='big'>"+tr("Commencer")+"</button>";d.querySelector("button").onclick=e=>{e.stopPropagation();d.remove();G.opening202=false;G.busy=false;banner(tr("Ton tour"));G.msg=tr("Tu commences. Pose ton énergie.");startTurn(0,true);r()};document.body.appendChild(d)}
+function startHand(){const C=G.p[0].hand,d=document.createElement("div");d.id="shz";d.innerHTML="<h2>🎒 "+tr("Tes cartes de départ")+"</h2><p class='lesson283'>"+(G.city?"Tu joues en premier. Pour ce duel, ta pioche est déjà rangée. Plus tard, tes cartes seront mélangées avant chaque combat.":"Tu joues en premier. J’ai préparé ta main et ta pioche pour t’apprendre les bases. Plus tard, tes cartes seront mélangées avant chaque combat.")+"</p><div class='shc"+(C.length===4?" four":"")+"'>"+C.map(c=>cardH(mini(c),"",c.sp?"sp":"",c.land?"":guideCost283(c))).join("")+"</div><button class='big'>"+tr("Commencer")+"</button>";d.querySelector("button").onclick=e=>{e.stopPropagation();d.remove();G.opening202=false;G.busy=false;banner(tr("Ton tour"));G.msg=tr("Tu commences. Pose ton énergie.");startTurn(0,true);r()};document.body.appendChild(d)}
 function fusStart(){const pr=SV.ord.slice(0,2);M.sel=pr;init(pr);G.tut=2;G.tt={};r()}
 // ----- decks tab
 const MAXC=2;
