@@ -1,9 +1,10 @@
 # Miravva — Mises à jour en attente
 
-## À publier, numéro à fixer
+## Alpha 0.8.0 · Build 382
 
-- [ ] Le Cristal d'appel n'apparaît dans « Mes decks » qu'après la visite chez le prospecteur.
-- [ ] Lettre du Conseil — le héros doit enquêter, et non plus observer à distance.
+- [x] Le Cristal d'appel n'apparaît dans « Mes decks » qu'après la visite chez le prospecteur.
+- [x] Lettre du Conseil — le héros doit enquêter, et non plus observer à distance.
+- [x] Le professeur précise que les années précédentes étaient consacrées à la théorie.
 
 ## Alpha 0.8.0 · Build 381
 

@@ -1439,7 +1439,7 @@ const portScenes=[
  // La leçon du Mur, puis remise de la carte.
  {id:"mur",at:[66.8,25.4],view:[70,20],quest:"Cours à l’Académie !",near:"Entrer dans l’Académie",who:"Le professeur",button:"Continuer",ask:true,
   words:["« Il manque quelqu’un… Ah, enfin ! Ton nom ? »"],
-  inside:{who:"Le professeur",button:"Commencer la leçon",view:[70,20],duel:true,words:["« {nom}. En retard, le jour de ta première leçon pratique. »","« Aujourd’hui, nous allons apprendre à invoquer un Mur d’eau. C’est une technique élémentaire de base, que vous devrez tous maîtriser pour réussir votre apprentissage. »","« Puisque tu es {le dernier arrivé|la dernière arrivée}, tu passes en premier. »"]},
+  inside:{who:"Le professeur",button:"Commencer la leçon",view:[70,20],duel:true,words:["« {nom}. En retard, le jour de ta première leçon pratique. »","« Jusqu’ici, vous n’avez vu que la théorie. Aujourd’hui, nous allons apprendre à invoquer un Mur d’eau. C’est une technique élémentaire de base, que vous devrez tous maîtriser pour réussir votre apprentissage. »","« Puisque tu es {le dernier arrivé|la dernière arrivée}, tu passes en premier. »"]},
   after:{who:"Le professeur",button:"Apprendre le Mur",note:"Le Mur rejoint ton deck.",view:[70,20],words:["« Tu vois ? Il a tenu, et toi, tu n’as rien senti. Un Mur n’attaque pas, mais il protège. »"]}},
  // La punition : ranger la bibliothèque. wait : le passage au noir avant la page. next : la page suivante de la scène.
  {id:"livre",at:[66.8,25.4],view:[70,20],quest:"Retourne à l’Académie",who:"Le professeur",button:"J’y vais",
