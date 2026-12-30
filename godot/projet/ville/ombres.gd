@@ -39,6 +39,8 @@ func installer(socle: Node3D):
 	offset_bottom = 42
 	add_theme_font_size_override("font_size",13)
 	focus_mode = FOCUS_NONE
+	# Outil de comparaison : visible seulement quand le projet est lancé depuis Godot.
+	visible = OS.has_feature("editor")
 	# Le projet émule les touchers à la souris, pas l’inverse.
 	if not ProjectSettings.get_setting("input_devices/pointing/emulate_touch_from_mouse"):
 		pressed.connect(basculer)

@@ -64,6 +64,9 @@
   "effet_cristal": "Pioche une petite créature",
   "fin": "À suivre…",
   "rejouer": "Recommencer l'histoire",
+  "effacer": "Tout recommencer ? Ton prénom et ton avancée seront effacés.",
+  "effacer_bouton": "Oui, recommencer",
+  "effacer_non": "Annuler",
   "debut": "question",
   "passages": {
     "accueil": {"lignes":[["Le prospecteur","Entre donc ! Le Conseil m'a prévenu de ton passage."]]},

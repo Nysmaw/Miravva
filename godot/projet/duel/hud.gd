@@ -6,6 +6,7 @@ const HEROINE := preload("images/heroine.webp")
 const FEU := preload("images/feu.webp")
 const DOS := preload("images/dos.webp")
 var portrait: Texture2D
+var moi: Texture2D = HEROINE   # l’histoire met celui du garçon
 var adversaire := "Adversaire"
 var element := "feu"
 var d   # le duel
@@ -55,7 +56,7 @@ func _joueur(i: int) -> void:
 	draw_circle(c, 25.5, Color("7a2415") if i else Color("9fc4d8"), true, -1, true)
 	if i and portrait: draw_texture_rect(portrait, Rect2(c - Vector2(26, 26), Vector2(52, 52)), false)
 	elif i: draw_texture_rect(FEU, Rect2(c - Vector2(24, 25), Vector2(48, 48)), false)
-	else: draw_texture_rect(HEROINE, Rect2(c - Vector2(26, 34), Vector2(57, 59)), false)
+	else: draw_texture_rect(moi, Rect2(c - Vector2(26, 34), Vector2(57, 59)), false)
 	# Points de vie
 	var r: Rect2 = l.pv; var k := clampf(d.pv_vus[i] / 20.0, 0, 1)
 	draw_style_box(Style.boite(Color("140a05"), 9, Color(Style.OR, 0.6), 1), r)
