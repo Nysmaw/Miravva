@@ -47,7 +47,7 @@ function makeActor(make,{pal,count,faces,types,buffer,img,runData}){
  for(let i=0,j=0;i<count;i++,j+=6){
   let x=(wr*A[j]+wa*A[a+j]+wb*A[b+j])/32,y=(wr*A[j+1]+wa*A[a+j+1]+wb*A[b+j+1])/32-911.836,z=(wr*A[j+2]+wa*A[a+j+2]+wb*A[b+j+2])/32+12
   if(bank||head){
-   const f=neck[i],t=upper[i],dz=z-(2+31*mix)*blend
+   const f=neck[i],t=upper[i],dz=z-(2+51*mix)*blend
    const xx=x+f*(hc*x+hs*dz)
    z+=f*(hc*dz-hs*x)
    x=xx+t*(bc*xx-bs*(y+398))

@@ -4,7 +4,7 @@ step=.25
 function clearInput(){active=null;stick=orbit=stickId=orbitId=null;keys.clear();fingers.clear();pinch=null}
 function fit(){let r=Math.min(devicePixelRatio||1,1660/el.clientWidth,1024/el.clientHeight)
  el.width=Math.round(el.clientWidth*r);el.height=Math.round(el.clientHeight*r);clearInput();last=0}
-const unit=1.68/780,walkLength=490,runLength=1340,runSpeed=5.3/unit
+const unit=1.68/780,walkLength=490,runLength=1560,runSpeed=5.3/unit
 let sprint=false,transition=0,runMix=0,rateBefore=1,active=null,autoBrake=false
 const gentle=t=>t*t*(3-2*t)
 let angular=0,bankAngle=0,lead=0,drive=1,pivot=0
@@ -283,6 +283,61 @@ function plan(sx,sy,[tx,ty]){
  }
  return result
 }
+// Haut du corps reconstruit depuis la pose neutre : buste penché, épaules
+// opposées aux jambes, coudes pliés et poings à demi fermés.
+function upperBody({types,count},run,rest,first,stride){
+ const ease=t=>gentle(clamp(t,0,1)),leaning=.29
+ const hips=[]
+ for(let j=first;j<count;j++)if((types[j]===40||types[j]===49)&&rest[6*j+1]<562*32)hips.push(j)
+ // Rotation d'un point et de sa normale autour d'un axe passant par (b,c).
+ const turn=(v,i,j,angle,b,c)=>{
+  const u=Math.cos(angle),w=Math.sin(angle)
+  const p=v[i]-b,q=v[j]-c,n=v[i+3],o=v[j+3]
+  v[i]=b+u*p-w*q;v[j]=c+w*p+u*q;v[i+3]=u*n-w*o;v[j+3]=w*n+u*o
+ }
+ for(let frame=0;frame<30;frame++){
+  const base=frame*stride,offset=j=>base+3+6*(j-first)
+  const hip=[0,1,2].map(k=>hips.reduce((sum,j)=>sum+run[offset(j)+k]-rest[6*j+k],0)/(32*hips.length))
+  // 1 : bras au plus loin derrière, avec la jambe du même côté devant.
+  const back=Math.cos(2*Math.PI*(frame-1.5)/30)
+  // La tête suit l'inclinaison, mais garde le regard à l'horizontale.
+  const place=(v,h)=>{
+   const up=ease((560-h)/210)
+   turn(v,2,0,-.17*back*up,-8,0)
+   turn(v,1,2,-leaning,560,-10)
+   for(let k=0;k<3;k++)v[k]+=hip[k]
+  }
+  const head=[0,340,-8,0,0,0];place(head,340)
+  run[base]=Math.round(32*head[0]);run[base+1]=Math.round(32*(head[1]-340));run[base+2]=Math.round(32*(head[2]+8))
+  for(let j=first;j<count;j++){
+   const m=types[j],arm=m>=34&&m<40||m>=43&&m<49
+   if(!arm&&m!==32&&m!==33&&m!==52)continue
+   const i=offset(j),v=[0,1,2,3,4,5].map(k=>rest[6*j+k]/(k<3?32:1)),x=v[0],h=v[1]
+   const side=Math.sign(x)||1,far=Math.abs(x),b=side*back
+   if(m===32){for(let k=0;k<3;k++)run[i+k]=rest[6*j+k]+run[base+k];continue}
+   const weight=arm?1:m===52&&h<462?ease((far-52)/(12+20*ease((412-h)/42))):0
+   if(weight){
+    if(arm){
+     const finger=m!==35&&m!==44?1.12:.4
+     // Deux phalanges repliées vers la paume.
+     if(h>578&&m!==34&&m!==43){
+      turn(v,0,1,side*1.25*finger*ease((h-598)/10),side*(far-3),606)
+      turn(v,0,1,side*1.05*finger*ease((h-580)/12),side*96,590)
+     }
+     const bend=ease((h-446)/42)
+     turn(v,1,2,(1.78-.22*b)*bend,467,-10)
+     turn(v,2,0,-side*(.42-.34*b)*bend,-10,side*84)
+    }
+    turn(v,1,2,-(.3+.68*b)*weight,388,-8)
+   }
+   place(v,arm?Math.min(h,400):h)
+   // Le bas de la tunique garde le mouvement des cuisses.
+   const hem=m===52&&!weight?ease((h-452)/76):0
+   if(hem&&v[2]<hip[2])run[i+2]-=32*17*hem
+   for(let k=0;k<6;k++)run[i+k]=Math.round((v[k]*(k<3?32:1))*(1-hem)+run[i+k]*hem)
+  }
+ }
+}
 // Retouche des 30 poses CMU au chargement, dans le repère du modèle.
 // Les poids dépendent de la pose neutre, jamais de la hauteur animée.
 function stridePoses(meta,data,buffer){
@@ -302,13 +357,7 @@ function stridePoses(meta,data,buffer){
    const dt=p>20?p-36:p-6
    const shift=-dt*(runLength-735)/30*ease((9.5-Math.abs(dt))/6.5)
    const lift=ease((p-10)/6)*ease((24-p)/6)
-   const elbow=delay?43:34
-   let ey=0,ez=0,n=0
-   for(let j=types.indexOf(elbow);types[j]===elbow;j++){
-    if(Math.abs(rest[6*j+1]/32-466)>7)continue
-    ey+=run[offset(j)+1];ez+=run[offset(j)+2];n++
-   }
-   return {p,drive,shift,lift,ey:ey/(32*n),ez:ez/(32*n)}
+   return {p,drive,shift,lift}
   })
   const swing=Math.cos(tau*frame/30+.18)
   const sway=-5*Math.cos(tau*(frame-5)/30)
@@ -317,8 +366,9 @@ function stridePoses(meta,data,buffer){
    const m=types[j],i=offset(j),rh=rest[6*j+1]/32
    const x0=run[i]/32,y0=run[i+1]/32,z0=run[i+2]/32
    const sign=m===52||m<34?Math.sign(rest[j*6]):m>=43?1:-1
-   const {drive,shift,lift,ey,ez,p}=sides[+(sign>0)]
+   const {drive,shift,lift,p}=sides[+(sign>0)]
    let dx=0,dy=0,dz=0
+   if(m<40||m>=43&&m<49)continue
    if(m===32){dx=sway*.38}
    else if(m===33||m===52){
     const hip=ease((rh-410)/142)
@@ -330,15 +380,6 @@ function stridePoses(meta,data,buffer){
      dz+=hem*(shift*.16+drive*6+14*clamp((z0+5)/32,-1,1))
      dx+=hem*x0*.095
     }
-   }else if(m<40||m>=43&&m<49){
-    // Rotation progressive autour du coude, la main accompagne l'avant-bras.
-    const a=(-.055+.24*drive)*ease((rh-451)/47)
-    const c=Math.cos(a),s=Math.sin(a),hand=ease((rh-470)/91)
-    dy=(c-1)*(y0-ey)-s*(z0-ez)
-    dz=(c-1)*(z0-ez)+s*(y0-ey)-swing*.053*x0-19*ease((rh-402)/70)*Math.max(0,drive)
-    dx=sway*.4+sign*(5*ease((rh-402)/53)-hand*(12-4*drive))
-    const ny=run[i+4],nz=run[i+5]
-    run[i+4]=Math.round(c*ny-s*nz);run[i+5]=Math.round(s*ny+c*nz)
    }else{
     // Botte rigide. La poussée se propage au genou, puis s'amortit à la hanche.
     const low=m===40||m===49?ease((rh-690)/96):1
@@ -351,6 +392,7 @@ function stridePoses(meta,data,buffer){
    run[i]+=Math.round(dx*32);run[i+1]+=Math.round(dy*32);run[i+2]+=Math.round(dz*32)
   }
  }
+ upperBody(meta,run,rest,first,stride)
 }
 function mark(){
  if(!target)return

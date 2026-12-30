@@ -3,6 +3,7 @@
 ## Alpha 0.8.0 · Build 373
 
 - [ ] Port-Écume — rotation de la caméra inversée et ralentie, vue qui se lève jusqu'aux toits.
+- [ ] Course — buste penché, bras pliés qui balancent, poings à demi fermés, foulée plus longue à vitesse égale.
 
 ## Alpha 0.8.0 · Build 371
 
