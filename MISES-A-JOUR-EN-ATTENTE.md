@@ -2,7 +2,7 @@
 
 ## Alpha 0.8.0 · Build 371
 
-- [ ] Port-Écume — caméra plus éloignée et moins plongeante, rotation deux fois moins sensible, inclinaison limitée, zoom à deux doigts, vue rapprochée progressive.
+- [x] Port-Écume — caméra plus éloignée et moins plongeante, rotation deux fois moins sensible, inclinaison limitée, zoom à deux doigts, vue rapprochée progressive.
 
 ## Alpha 0.8.0 · Build 365
 
