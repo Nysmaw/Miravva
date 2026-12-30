@@ -4,6 +4,7 @@ render_mode specular_disabled,cull_disabled;
 global uniform vec3 heros;
 varying float exposition;
 uniform sampler2D poses:filter_nearest;uniform sampler2D normales:filter_nearest;uniform sampler2D visage:source_color,filter_linear_mipmap,repeat_disable;
+uniform int sommets = 10758; // Maillage historique par défaut, surcharge par matériau.
 uniform float pose=0.;uniform float marche=0.;
 uniform sampler2D course_pos:filter_nearest;
 uniform sampler2D course_nor:filter_nearest;
@@ -21,14 +22,14 @@ void vertex(){
 		if(course<1.){
 			float k=fract(pose)*30.;
 			int a=int(k)%30;
-			ivec2 u=ou(id+(1+a)*10758), v=ou(id+(1+(a+1)%30)*10758);
+			ivec2 u=ou(id+(1+a)*sommets), v=ou(id+(1+(a+1)%30)*sommets);
 			p=mix(texelFetch(poses,u,0).xyz,texelFetch(poses,v,0).xyz,fract(k));
 			n=mix(texelFetch(normales,u,0).xyz,texelFetch(normales,v,0).xyz,fract(k));
 		}
 		if(course>0.){
 			float k=fract(phase_course)*30.;
 			int a=int(k)%30;
-			ivec2 u=ou(id+a*10758), v=ou(id+(a+1)%30*10758);
+			ivec2 u=ou(id+a*sommets), v=ou(id+(a+1)%30*sommets);
 			p=mix(p,mix(texelFetch(course_pos,u,0).xyz,texelFetch(course_pos,v,0).xyz,fract(k)),course);
 			n=mix(n,mix(texelFetch(course_nor,u,0).xyz,texelFetch(course_nor,v,0).xyz,fract(k)),course);
 		}
