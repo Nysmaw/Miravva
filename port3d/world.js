@@ -480,7 +480,7 @@ function paintTile(a,b,z,side,size){
  const key=[a,b,z,side,size].join('/')
  let tile=tiles.get(key)
  if(tile){tiles.delete(key);tiles.set(key,tile);return tile}
- if(tiles.size>=22){
+ if(tiles.size>=44){
   const first=tiles.keys().next().value
   tile=tiles.get(first);tiles.delete(first)
   tile.width=tile.height=side+4
@@ -527,7 +527,7 @@ function pavement(z){
  const rx=(Math.abs(ca)*W+Math.abs(sa)*H*1.35/sp)/(2*k)
  const ry=(Math.abs(sa)*W+Math.abs(ca)*H*1.35/sp)/(2*k)
  // Vue rasante : élargir les dalles distantes plutôt que vider le cache.
- const size=sp<.09?64:sp<.25?32:16,side=512,unitSize=size*32
+ const size=sp<.09?64:sp<.25||k<34?32:16,side=512,unitSize=size*32
  flat(z)
  for(let a=Math.floor((cx-rx)/size);a<=(cx+rx)/size;a++)
   for(let b=Math.floor((cy-ry)/size);b<=(cy+ry)/size;b++){
