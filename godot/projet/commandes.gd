@@ -6,7 +6,7 @@ var pitch := 0.3
 var _pouce := -1
 var _vue := -1
 var _c := Vector2.ZERO
-const R := 76.0
+const R := 100.0
 var fps := Label.new()
 
 func _ready() -> void:
@@ -25,12 +25,12 @@ func _ready() -> void:
 	fps.position.x -= 60
 
 func _centre() -> Vector2:
-	return Vector2(124, size.y - 116)
+	return Vector2(148, size.y - 140)
 
 func _input(e: InputEvent) -> void:
 	if e is InputEventScreenTouch:
 		if e.pressed:
-			if _pouce < 0 and e.position.distance_to(_centre()) < 150:
+			if _pouce < 0 and e.position.distance_to(_centre()) < 190:
 				_pouce = e.index
 				_bouge(e.position)
 			elif _vue < 0:
@@ -46,8 +46,8 @@ func _input(e: InputEvent) -> void:
 		if e.index == _pouce:
 			_bouge(e.position)
 		elif e.index == _vue:
-			yaw -= e.relative.x * .0036
-			pitch = clampf(pitch + e.relative.y * .0022, .12, .95)
+			yaw -= e.relative.x * .0018
+			pitch = clampf(pitch + e.relative.y * .0011, .12, .95)
 
 func _bouge(p: Vector2) -> void:
 	dir = ((p - _centre()) / R).limit_length(1.0)
@@ -57,7 +57,7 @@ func _draw() -> void:
 	var c := _centre()
 	draw_circle(c, R + 14, Color(1, 1, 1, .10))
 	draw_arc(c, R + 14, 0, TAU, 64, Color(1, 1, 1, .5), 2, true)
-	draw_circle(c + dir * R, 36, Color(1, 1, 1, .62))
+	draw_circle(c + dir * R, 47, Color(1, 1, 1, .62))
 
 func _notification(q: int) -> void:
 	if q == NOTIFICATION_RESIZED: queue_redraw()
