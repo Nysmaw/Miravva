@@ -16,6 +16,8 @@
 [ext_resource type="Script" path="res://ville/sud.gd" id="18"]
 [ext_resource type="Script" path="res://ville/prospecteur.gd" id="19"]
 
+[ext_resource type="Script" path="res://ville/hotel.gd" id="20"]
+
 [node name="PortEcume" type="Node3D"]
 
 [node name="Socle" parent="." instance=ExtResource("1")]
@@ -29,9 +31,10 @@ position = Vector3(-14.3, 0, 7)
 rotation = Vector3(0, 2.0, 0)
 script = ExtResource("5")
 
-[node name="MaisonNordOuest" parent="." instance=ExtResource("2")]
+[node name="HotelDeVille" type="Node3D" parent="."]
+script = ExtResource("20")
 position = Vector3(-18, 0, -5)
-rotation = Vector3(0, 1.18, 0)
+rotation = Vector3(0, 1.2998495, 0)
 
 [node name="MaisonNord" parent="." instance=ExtResource("2")]
 position = Vector3(-7.1, 0, -10.5)

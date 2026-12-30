@@ -33,7 +33,7 @@ for paire in 'termine retour' 'punition punition' 'trajet trajet' 'salle salle' 
   if [[ "$1" =~ ^(v14|carte_avva|fin|invitation|.*_pluie)$ ]]; then
     printf 'parchemin_eaux=true\ncarte_avva=true\n' >>"$MIRAVVA_TEST/histoire.cfg"
   fi
-  if [ "$1" = fin ]; then printf 'elementaire_gagne=true\npluie_apprise=true\ncristal_appel=true\nbinome="Léa"\n' >>"$MIRAVVA_TEST/histoire.cfg"; fi
+  if [ "$1" = fin ]; then printf 'rapport_fait=true\nelementaire_gagne=true\npluie_apprise=true\ncristal_appel=true\nbinome="Léa"\n' >>"$MIRAVVA_TEST/histoire.cfg"; fi
   ETAPE="$2" essai 390x844 "REPRISE OK $2"
 done
 # Une fin V17 doit rouvrir le trajet vers le marché. Vérifier ensuite chaque reprise.
@@ -57,4 +57,13 @@ for etape in termine combat victoire gain; do
   printf '[ouverture]\netape="%s"\nprenom="Éloïse"\nmur_appris=true\nparchemin_eaux=true\ncarte_avva=true\npluie_apprise=true\ncristal_appel=true\nbinome="Léa"\n' "$etape" >"$MIRAVVA_TEST/histoire.cfg"
   if [ "$etape" = termine ]; then etape=elementaire; fi
   ETAPE="$etape" essai 390x844 "REPRISE OK $etape"
+done
+# Fin en version 21, guidage en ville et chacune des répliques du Conseil.
+for etape in termine rapport rapport_1 rapport_2 rapport_3; do
+  printf '[ouverture]\netape="%s"\nprenom="Éloïse"\nmur_appris=true\nparchemin_eaux=true\ncarte_avva=true\npluie_apprise=true\ncristal_appel=true\nbinome="Léa"\nelementaire_gagne=true\n' "$etape" >"$MIRAVVA_TEST/histoire.cfg"
+  if [ "$etape" = termine ]; then
+    essai 390x844 'REPRISE V21 OK'
+  else
+    ETAPE="$etape" essai 390x844 "REPRISE OK $etape"
+  fi
 done

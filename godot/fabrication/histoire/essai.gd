@@ -14,7 +14,7 @@ func _initialize():
 func vue(n):
 	await process_frame
 	print("VUE ",n)
-	if v.carriere or v.salle or n in ["39-rue","43-prospecteur"] or OS.has_environment("PHOTOS") or (OS.has_environment("SUD") and int(n.left(2))>=38):
+	if v.carriere or v.salle or n in ["60-dialogue","39-rue","43-prospecteur"] or OS.has_environment("PHOTOS") or (OS.has_environment("SUD") and int(n.left(2))>=38):
 		RenderingServer.force_draw()
 		var dessins=RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)
 		var triangles=RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)
@@ -23,6 +23,7 @@ func vue(n):
 		if v.salle:
 			assert(dessins<=60 and triangles<=150000)
 		if n in ["39-rue","43-prospecteur"]: assert(dessins<=150 and triangles<=1000000)
+		if n=="60-dialogue": assert(dessins<150 and triangles<1000000)
 		if OS.has_environment("SUD") and int(n.left(2))>=38:
 			root.get_texture().get_image().save_jpg(OS.get_environment("SUD")+"/"+n+".jpg",.96)
 		if OS.has_environment("PHOTOS"):
@@ -51,6 +52,9 @@ func debut():
 	if OS.has_environment("ETAPE"):
 		assert(v.prenom=="Éloïse" and v.mur_appris and signaux==0)
 		var attendue=OS.get_environment("ETAPE")
+		if attendue.begins_with("rapport"):
+			assert(v.elementaire_gagne and not v.rapport_fait and v.binome=="Léa" and not v.carriere)
+			if attendue in v.CONSEIL: assert(v.dialogue.nom.text=="Le Conseil")
 		assert(v.etape==attendue)
 		if attendue in ["passage","chemin","elementaire"]: assert(v.binome=="Léa")
 		if attendue in ["chemin","elementaire"]: assert(v.carriere and not v.academie.is_inside_tree())
@@ -79,12 +83,19 @@ func debut():
 		print("REPRISE OK ",attendue)
 		fin.call_deferred()
 		return
+	if v.etape=="rapport":
+		await rapport()
+		await attendre(42)
+		assert(v.etape=="termine" and v.rapport_fait and v.commandes.visible)
+		print("REPRISE V21 OK")
+		fin.call_deferred()
+		return
 	if v.etape=="elementaire":
 		await attendre(28)
 		clic(v.dialogue.suite.get_global_rect().get_center())
 		await combat()
 		await attendre(42)
-		assert(v.etape=="termine" and v.elementaire_gagne and v.carriere and v.commandes.visible)
+		assert(v.etape=="termine" and v.elementaire_gagne and not v.carriere and v.rapport_fait and v.commandes.visible)
 		fin.call_deferred()
 		return
 	if v.etape=="binome":
@@ -101,7 +112,7 @@ func debut():
 		fin.call_deferred()
 		return
 	if v.etape=="termine":
-		assert(v.elementaire_gagne and v.carriere and v.prenom=="Éloïse" and v.mur_appris and v.parchemin_pris and v.pluie_apprise and v.cristal_pris)
+		assert(v.elementaire_gagne and not v.carriere and v.rapport_fait and v.prenom=="Éloïse" and v.mur_appris and v.parchemin_pris and v.pluie_apprise and v.cristal_pris)
 		clic(v.ui.bouton.get_global_rect().get_center())
 		await attendre(2)
 		await vue("46-effacer")
@@ -112,7 +123,7 @@ func debut():
 		clic(v.ui.bouton.get_global_rect().get_center())
 		clic(v.ui.bouton.get_global_rect().get_center())
 		await attendre(2)
-		assert(v.etape=="parchemin" and not v.mur_appris and not v.parchemin_pris and not v.pluie_apprise and not v.cristal_pris and v.prenom=="" and v.binome=="" and not v.elementaire_gagne)
+		assert(v.etape=="parchemin" and not v.mur_appris and not v.parchemin_pris and not v.pluie_apprise and not v.cristal_pris and v.prenom=="" and v.binome=="" and not v.elementaire_gagne and not v.rapport_fait)
 		print("RESTART OK")
 		fin.call_deferred()
 		return
@@ -254,8 +265,8 @@ func parcours():
 	await attendre(10)
 	await vue("25-suite")
 	await attendre(28)
-	await vue("45-chemin")
-	assert(v.cristal_pris and v.elementaire_gagne and v.carriere and v.heros.position.distance_to(v.carriere.ENTREE)<5)
+	await vue("45-hotel")
+	assert(v.cristal_pris and v.elementaire_gagne and not v.carriere and v.rapport_fait and v.get_node("HotelDeVille").to_local(v.heros.position).length()<6)
 	assert(v.parchemin_pris and v.mur_appris and v.etape=="termine" and v.commandes.visible and v.get_node("Socle").cam.current)
 	var c=Vector2(root.size.x*.23,root.size.y*.65)
 	touche(c)
@@ -269,11 +280,6 @@ func parcours():
 	touche(Vector2(root.size.x-115,160),false)
 	assert(angle!=v.commandes.yaw)
 	print("OK MUR")
-	# Rétablir la ville uniquement pour le contrôle indépendant du gardien.
-	v.carriere.quitter()
-	v.carriere=null
-	v.amie.queue_free()
-	v.amie=null
 	v.placer(v.get_node("QuartierDuPhare/Porte").global_position+Vector3.BACK*.5,.1)
 	for i in 6:await process_frame
 	clic(v.dialogue.bouton.get_global_rect().get_center())
@@ -591,6 +597,21 @@ func combat():
 	assert(v.etape=="gain")
 	await vue("53-victoire")
 	recevoir("pel_eau")
+	await attendre(15)
 	var cfg=ConfigFile.new()
 	assert(cfg.load(v.FICHIER)==OK and cfg.get_value("ouverture","elementaire_gagne"))
 	print("DUEL CARRIERE OK")
+	await rapport()
+
+func rapport():
+	assert(v.etape=="rapport" and not v.carriere and v.elementaire_gagne)
+	assert(v.heros.position.distance_to(Vector3(7,0,50))<.2)
+	await suivre_fleche("rapport")
+	for etape in v.CONSEIL:
+		await attendre(33)
+		assert(v.etape==etape and v.dialogue.nom.text=="Le Conseil")
+		if etape=="rapport_1": await vue("60-dialogue")
+		if etape=="rapport_3": assert(v.dialogue.suite.text=="J'y vais")
+		clic(v.dialogue.suite.get_global_rect().get_center())
+		await attendre(2)
+	assert(v.rapport_fait and v.etape=="fin")
