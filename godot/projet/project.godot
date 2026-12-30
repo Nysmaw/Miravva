@@ -2,8 +2,8 @@ config_version=5
 
 [application]
 config/name="Miravva Godot"
-config/version="9"
-run/main_scene="res://ville/port_ecume.tscn"
+config/version="10"
+run/main_scene="res://histoire/ouverture.tscn"
 config/features=PackedStringArray("4.6", "GL Compatibility")
 boot_splash/show_image=false
 boot_splash/bg_color=Color(0.05, 0.2, 0.3, 1)
