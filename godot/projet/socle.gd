@@ -10,6 +10,8 @@ var cible := Vector3.ZERO
 var lent := 0.0
 var recul := 9.5
 var bras := 1.0   # part du recul réellement utilisée, réduite devant un mur
+var bulle := PhysicsShapeQueryParameters3D.new()
+var effacees := {}
 var boule := PhysicsShapeQueryParameters3D.new()
 @onready var cam: Camera3D = $Camera
 @export var depart := Vector3.ZERO
@@ -39,6 +41,9 @@ func _ready() -> void:
 	boule.shape = SphereShape3D.new()
 	boule.shape.radius = .18
 	boule.collision_mask = 2
+	bulle.shape = SphereShape3D.new()
+	bulle.shape.radius = .45
+	bulle.collision_mask = 2
 	sur = depart
 	pas = depart
 
@@ -76,10 +81,11 @@ func _process(dt: float) -> void:
 	# La caméra s'arrête devant les murs : vite pour s'approcher, doucement pour reculer.
 	boule.transform.origin = cible
 	boule.motion = loin
-	var part := maxf(.2, get_world_3d().direct_space_state.cast_motion(boule)[0] - .03)
+	var part := maxf(.32, get_world_3d().direct_space_state.cast_motion(boule)[0] - .03)
 	bras = lerpf(bras, part, 1 - exp(-dt * (22. if part < bras else 3.5)))
 	cam.position = cible + loin * bras
-	cam.look_at(cible + Vector3(0, .5, 0))
+	_efface()
+	cam.look_at(cible + Vector3(0, .5 - 1.6 * (1.0 - bras), 0))
 	$Ciel.position = cam.position
 	cmd.fps.text = "%d images/s" % Engine.get_frames_per_second()
 	if Engine.get_process_frames() > 180:
@@ -88,3 +94,19 @@ func _process(dt: float) -> void:
 		if lent > 2.5 and w.scaling_3d_scale > .5:
 			w.scaling_3d_scale = maxf(.5, w.scaling_3d_scale - .1)
 			lent = 0
+
+# Trop près d'un mur pour reculer : la maison où se trouve la caméra devient invisible, son ombre reste.
+func _efface() -> void:
+	bulle.transform.origin = cam.position
+	var ici := {}
+	for t in get_world_3d().direct_space_state.intersect_shape(bulle, 4):
+		var m: Node = t.collider.get_parent()
+		if m.has_node("DeLoin"): ici[m] = true
+	for m in ici: if not effacees.has(m): _montre(m, false)
+	for m in effacees: if not ici.has(m) and is_instance_valid(m): _montre(m, true)
+	effacees = ici
+
+func _montre(m: Node, oui: bool) -> void:
+	for g in m.get_children():
+		if g is GeometryInstance3D and g.name != "Ombre":
+			g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if oui else GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY

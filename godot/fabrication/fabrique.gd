@@ -1,7 +1,7 @@
 extends SceneTree
 # Assemble la maison en une seule scène, visible et déplaçable dans l'éditeur.
 var BOITE: AABB
-const SEUIL := 20.0
+const SEUIL := 17.0
 var regl := {"murs": [.55, 0., 1.], "pierre": [.5, 0., .6], "bois": [.35, .1, .0], "verre": [.1, .9, 0.], "toit": [.5, 0., 0.]}
 var f := {}
 func mat(k: String) -> ShaderMaterial:
@@ -23,13 +23,17 @@ func fleurs(k: String, forme: String) -> MultiMeshInstance3D:
 	var mm := MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D; mm.use_colors = true; mm.use_custom_data = true; mm.mesh = f[forme]; mm.instance_count = b.size() / 20; mm.buffer = b
 	var i := MultiMeshInstance3D.new(); i.multimesh = mm; return i
 # Corps solides : [x, z, largeur, profondeur, hauteur], vus de dessus.
-func solide(r: Node3D, boites: Array) -> void:
-	for gros in [true, false]:
-		var s := StaticBody3D.new(); s.name = "Murs" if gros else "Solide"; s.collision_layer = 3 if gros else 1; r.add_child(s); s.owner = r
-		for b in boites:
-			if (minf(b[2], b[3]) > 1.4 and b[4] > 2.) != gros: continue
-			var c := CollisionShape3D.new(); var q := BoxShape3D.new(); q.size = Vector3(b[2], b[4], b[3]); c.shape = q
-			c.position = Vector3(b[0] + b[2] / 2., b[4] / 2., b[1] + b[3] / 2.); s.add_child(c, true); c.owner = r
+func solide(r: Node3D, boites: Array, camera := []) -> void:
+	var gros := []; var petits := []
+	for b in boites: (gros if minf(b[2], b[3]) > 1.4 and b[4] > 2. else petits).append(b)
+	corps(r, "Murs", 3, gros); corps(r, "Solide", 1, petits); corps(r, "Camera", 2, camera)
+# [x, z, largeur, profondeur, hauteur, bas]
+func corps(r: Node3D, nom: String, couche: int, boites: Array) -> void:
+	if boites.is_empty(): return
+	var s := StaticBody3D.new(); s.name = nom; s.collision_layer = couche; r.add_child(s); s.owner = r
+	for b in boites:
+		var c := CollisionShape3D.new(); var q := BoxShape3D.new(); q.size = Vector3(b[2], b[4], b[3]); c.shape = q
+		c.position = Vector3(b[0] + b[2] / 2., b[4] / 2. + (b[5] if b.size() > 5 else 0.), b[1] + b[3] / 2.); s.add_child(c, true); c.owner = r
 func range_(r: Node3D, chemin: String) -> void:
 	var p := PackedScene.new(); p.pack(r); print("scene ", ResourceSaver.save(p, chemin, ResourceSaver.FLAG_COMPRESS)); r.free()
 func charge(chemin: String) -> void:
@@ -52,7 +56,7 @@ func maison(nom: String, fl: Material, ml: Material) -> void:
 	# Ombre douce au pied des murs, posée sur le sol quel qu'il soit.
 	var o := ShaderMaterial.new(); o.shader = load("res://shaders/ombre.gdshader"); o.set_shader_parameter("ombre", load("res://assets/ombre_" + nom + ".png"))
 	var p := PlaneMesh.new(); p.size = Vector2(b[3] + 2., b[5] + 2.); var s := maille(p); met(r, s, "Ombre", o, false); s.position = Vector3(b[0] + b[3] / 2., .02, b[2] + b[5] / 2.); s.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	solide(r, d.solides); range_(r, "res://" + nom + ".scn")
+	solide(r, d.solides, d.get("camera", [])); range_(r, "res://" + nom + ".scn")
 func _init():
 	var fl := ShaderMaterial.new(); fl.shader = load("res://shaders/fleur.gdshader")
 	var ml := ShaderMaterial.new(); ml.shader = load("res://shaders/lueur.gdshader")

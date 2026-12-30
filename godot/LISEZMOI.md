@@ -35,7 +35,7 @@ Chacun reste dans sa partie. Pour changer celle de l'autre, le demander à Pierr
 6. La caméra s'arrête devant les murs placés sur la **couche de collision 2** (les maisons l'ont déjà). Pour un nouveau grand bâtiment, mettre son `StaticBody3D` sur les couches 1 et 2. Ne pas le faire pour les murs invisibles, les pots ou les colonnes.
 7. Tout bord d'eau a besoin d'un mur invisible. En secours, un héros tombé à l'eau revient au dernier endroit sûr.
 
-Chaque maison passe seule en version légère à plus de 20 m de la caméra (10 000 à 17 000 triangles au lieu de 60 000 à 125 000). Ne pas enlever ce réglage.
+Chaque maison passe seule en version légère à plus de 17 m de la caméra (10 000 à 17 000 triangles au lieu de 60 000 à 125 000). Ne pas enlever ce réglage.
 
 ## Pour que ça reste fluide sur iPhone
 
