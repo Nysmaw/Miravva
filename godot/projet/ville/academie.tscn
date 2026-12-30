@@ -1,0 +1,15 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://ville/academie.gd" id="1"]
+
+[node name="Academie" type="Node3D"]
+script = ExtResource("1")
+
+[node name="Cloche" type="Node3D" parent="."]
+position = Vector3(8, 8.95, 8.6)
+
+[node name="Professeur" type="Node3D" parent="."]
+position = Vector3(0, 1.8, -3.4)
+
+[node name="EntreeAcademie" type="Node3D" parent="."]
+position = Vector3(0, 1.8, -4.85)

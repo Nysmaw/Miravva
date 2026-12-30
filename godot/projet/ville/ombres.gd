@@ -12,11 +12,15 @@ func installer(socle: Node3D):
 	couleur = soleil.light_color
 	materiaux.append(socle.corps)
 	for objet in ville.find_children("*","MeshInstance3D",true,false):
-		var mat = objet.material_override
+		var mat = objet.get_active_material(0) if objet.mesh and objet.mesh.get_surface_count() else null
 		if mat is ShaderMaterial and mat.shader == preload("res://ville/dalles.gdshader") and not materiaux.has(mat):
 			materiaux.append(mat)
 	# Les planches des pontons de la place sont dans le lot Pierre.
 	materiaux.append(ville.get_node("Place/Pierre").multimesh.mesh.material)
+	# Matériau commun au tablier et aux marches, distinct du dallage des deux niveaux.
+	var terrasse = ville.get_node_or_null("Academie/Terrasse/Pierre")
+	if terrasse:
+		materiaux.append(terrasse.material_override)
 	for nom in PlanOmbres.ILES:
 		var texture := load("res://ville/soleil_%s.png" % nom) as Texture2D
 		if not texture:

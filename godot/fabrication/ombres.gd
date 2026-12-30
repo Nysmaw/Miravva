@@ -14,7 +14,7 @@ func photographier():
 	var dossier := OS.get_environment("OMBRES_TMP")
 	sortie = FileAccess.open(dossier + "/triangles", FileAccess.WRITE)
 	for objet in ville.find_children("*", "GeometryInstance3D", true, false):
-		if not objet.cast_shadow or ville.get_node("Socle").is_ancestor_of(objet):
+		if objet.visibility_range_begin > 0. or not objet.cast_shadow or ville.get_node("Socle").is_ancestor_of(objet):
 			continue
 		if objet is MeshInstance3D:
 			projeter(objet.mesh.get_faces(), objet.global_transform)
