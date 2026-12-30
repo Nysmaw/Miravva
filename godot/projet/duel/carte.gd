@@ -1,0 +1,131 @@
+extends Node2D
+# Une carte à l'écran. Son origine est au centre, sa taille de base est 200 × 284.
+
+const Style = preload("style.gd")
+const Cartes = preload("cartes.gd")
+const FORME := preload("carte.gdshader")
+const L := 200.0
+const H := 284.0
+const TITRES := {"vdv": "Lien de vie", "cha": "Charge", "def": "Défenseur", "por": "Portée", "dra": "Pioche 1"}
+
+var c                      # la carte des règles
+var but := Transform2D()   # où la carte doit aller
+var halo := Color.TRANSPARENT: set = _halo
+var eteinte := false: set = _eteinte
+var detail := false        # grande carte : montre les valeurs d'origine
+var fond := Node2D.new()
+var image: Sprite2D
+var dessus := Node2D.new()
+var mouvement: Tween
+
+static func image_de(cle: String) -> Texture2D:
+	return load("res://duel/images/%s.webp" % cle)
+
+func _init(carte) -> void:
+	c = carte
+	fond.draw.connect(_dessine_fond); add_child(fond)
+	image = Sprite2D.new()
+	var mat := ShaderMaterial.new(); mat.shader = FORME
+	image.material = mat
+	if c.m.type == "energie":
+		image.texture = _degrade(c.m.el); _taille(Vector2(L - 8, H - 8), Vector2.ZERO)
+	else:
+		image.texture = image_de(c.cle)
+		if c.m.type == "sort": _taille(Vector2(L - 16, 150), Vector2(0, 5)); mat.set_shader_parameter("rayon", 6.0)
+		else: _taille(Vector2(L - 6, H - 6), Vector2.ZERO); mat.set_shader_parameter("voile", 1.0)
+	add_child(image)
+	dessus.draw.connect(_dessine_dessus); add_child(dessus)
+
+func _taille(t: Vector2, p: Vector2) -> void:
+	image.scale = t / image.texture.get_size(); image.position = p
+	image.material.set_shader_parameter("taille", t)
+
+static var _fonds := {}
+static func _degrade(el: String) -> Texture2D:
+	if not _fonds.has(el):
+		var g := Gradient.new()
+		var k: Array = {"eau": ["39b6ff", "0b4a94"], "feu": ["ff6a3c", "7a0f14"]}[el]
+		g.colors = PackedColorArray([Color(k[0]), Color(k[1])])
+		var t := GradientTexture2D.new()
+		t.gradient = g; t.width = 96; t.height = 136
+		t.fill = GradientTexture2D.FILL_RADIAL; t.fill_from = Vector2(0.5, 0.36); t.fill_to = Vector2(1.05, 1.0)
+		_fonds[el] = t
+	return _fonds[el]
+
+func _halo(v: Color) -> void:
+	if v != halo: halo = v; fond.queue_redraw()
+
+func _eteinte(v: bool) -> void:
+	if v == eteinte: return
+	eteinte = v; image.material.set_shader_parameter("gris", 0.85 if v else 0.0); dessus.queue_redraw()
+
+func rafraichir() -> void: dessus.queue_redraw()
+
+func eclair(force := 0.8) -> void:
+	var t := create_tween()
+	t.tween_method(func(v): image.material.set_shader_parameter("eclat", v), force, 0.0, 0.35)
+
+func aller(p: Vector2, taille := 1.0, tourne := 0.0, duree := 0.3, elan := Tween.TRANS_CUBIC) -> Tween:
+	if mouvement: mouvement.kill()
+	if duree <= 0:
+		position = p; scale = Vector2.ONE * taille; rotation = tourne; return null
+	mouvement = create_tween().set_parallel().set_trans(elan).set_ease(Tween.EASE_OUT)
+	mouvement.tween_property(self, "position", p, duree)
+	mouvement.tween_property(self, "scale", Vector2.ONE * taille, duree)
+	mouvement.tween_property(self, "rotation", tourne, duree)
+	return mouvement
+
+func contient(p: Vector2) -> bool:
+	return Rect2(-L / 2, -H / 2, L, H).has_point(to_local(p))
+
+func _dessine_fond() -> void:
+	var r := Rect2(-L / 2, -H / 2, L, H)
+	if halo.a > 0: fond.draw_style_box(Style.boite(halo, 22, Color.TRANSPARENT, 0, 16, Color(halo, 0.55)), r.grow(5))
+	var b := Color("f4f1e6")
+	var f := Color("0c1c30")
+	if c.m.type == "sort": f = Color("10395f") if c.m.el == "eau" else Color("5a1d12"); b = OR_SORT
+	fond.draw_style_box(Style.boite(f, 15, b, 4, 10), r)
+
+const OR_SORT := Color("e9c27a")
+
+func _dessine_dessus() -> void:
+	var d := dessus; var m: Dictionary = c.m
+	var pale := Color(1, 1, 1, 0.5 if eteinte else 1.0)
+	if m.type == "energie":
+		Style.symbole(d, m.el, Vector2(0, 0), 52, Color(1, 1, 1, 0.35 if eteinte else 1.0), 9)
+		return
+	# Coût : le symbole d'abord, puis le reste dans un rond.
+	var x := -L / 2 + 24; var y := -H / 2 + 24
+	d.draw_circle(Vector2(x, y), 16, Color(0.02, 0.05, 0.1, 0.75), true, -1, true)
+	Style.symbole(d, m.el, Vector2(x, y), 11.5, Style.COULEURS[m.el] * pale, 0, true)
+	if m.cout > 1:
+		d.draw_circle(Vector2(x + 31, y), 14, Style.CREME * pale, true, -1, true)
+		Style.texte(d, str(m.cout - 1), x + 31, y, 21, Color("33200f"))
+	if m.type == "sort":
+		Style.texte(d, m.nom, 0, -H / 2 + 54, 22, Style.CREME * pale, L - 24)
+		_paragraphe(m.court, 109, 18, pale)
+		return
+	Style.texte(d, m.nom, 0, -H / 2 + 55, 18, Color.WHITE * pale, L - 22, 7)
+	var mots: Array = m.mots.map(func(k): return TITRES[k])
+	var ym := H / 2 - 28 - (mots.size() - 1) * 9
+	for t in mots: Style.texte(d, t, 0, ym, 17, Style.CREME * pale, L - 100, 7); ym += 19
+	var a: int = m.a if detail else c.a; var h: int = m.h if detail else maxi(c.h, 0)
+	Style.texte(d, str(a), -L / 2 + 28, H / 2 - 30, 44, Color.WHITE * pale, 0, 11)
+	Style.texte(d, str(h), L / 2 - 28, H / 2 - 30, 44, (Style.ROUGE if h < c.mh and not detail else Color.WHITE) * pale, 0, 11)
+
+func _paragraphe(t: String, y: float, taille: int, teinte: Color) -> void:
+	var lignes := couper(t, taille, L - 26)
+	if lignes.size() > 2: taille -= 2; lignes = couper(t, taille, L - 26)
+	y -= (lignes.size() - 1) * taille * 0.6
+	for l in lignes: Style.texte(dessus, l, 0, y, taille, Style.CREME * teinte); y += taille * 1.2
+
+static func couper(t: String, taille: int, large: float) -> PackedStringArray:
+	var res := PackedStringArray()
+	for p in t.split("\n"):
+		var ligne := ""
+		for mot in p.split(" "):
+			var essai := mot if ligne == "" else ligne + " " + mot
+			if ligne != "" and Style.largeur(essai, taille) > large: res.append(ligne); ligne = mot
+			else: ligne = essai
+		res.append(ligne)
+	return res
