@@ -4,7 +4,7 @@ step=.25
 function clearInput(){active=null;stick=orbit=stickId=orbitId=null;keys.clear();fingers.clear();pinch=null}
 function fit(){let r=Math.min(devicePixelRatio||1,1660/el.clientWidth,1024/el.clientHeight)
  el.width=Math.round(el.clientWidth*r);el.height=Math.round(el.clientHeight*r);clearInput();last=0}
-const unit=1.68/780,walkLength=490,runLength=990,runSpeed=5.3/unit
+const unit=1.68/780,walkLength=490,runLength=1340,runSpeed=5.3/unit
 let sprint=false,transition=0,runMix=0,rateBefore=1,active=null,autoBrake=false
 const gentle=t=>t*t*(3-2*t)
 let angular=0,bankAngle=0,lead=0,drive=1,pivot=0
@@ -275,20 +275,72 @@ function plan(sx,sy,[tx,ty]){
  }
  return result
 }
-// Allonger la foulée sans étirer la chaussure. Translation rigide des bottes,
-// pondération progressive sur le pantalon jusqu'à la hanche.
-function stridePoses(meta,data){
- const start=meta.types.indexOf(32),poseSize=3+6*(meta.count-start),poses=new Int16Array(data)
- for(let j=start;j<meta.count;j++){
-  const name=meta.pal[meta.types[j]][0]
-  if(!/^(Botte|Semelle|Pantalon)/.test(name))continue
-  for(let i=0;i<30;i++){
-   const offset=i*poseSize+3+(j-start)*6
-   const phase=(i+(name.endsWith('_G')?15:0))%30
-   const t=(phase-12)/18
-   const shift=6-phase+(phase<=12?0:30*gentle(t))
-   const weight=name.startsWith('Pantalon')?gentle(clamp((poses[offset+1]/32-560)/175,0,1)):1
-   poses[offset+2]+=Math.round(32*weight*shift*(runLength-735)/30)
+// Retouche des 30 poses CMU au chargement, dans le repère du modèle.
+// Les poids dépendent de la pose neutre, jamais de la hauteur animée.
+function stridePoses(meta,data,buffer){
+ const {types,count,faces}=meta,first=types.indexOf(32)
+ const stride=3+(count-first)*6,run=new Int16Array(data)
+ const rest=new Int16Array(buffer,faces*2,count*6)
+ const ease=t=>gentle(clamp(t,0,1))
+ const tau=2*Math.PI
+ for(let frame=0;frame<30;frame++){
+  const base=frame*stride
+  const offset=j=>base+3+6*(j-first)
+  // Même déphasage des appuis que la marche. Contact mesuré de 3 à 9.
+  const sides=[0,15].map(delay=>{
+   const p=(frame+delay)%30
+   const phase=tau*p/30
+   const drive=Math.cos(phase+.18)
+   const dt=p>20?p-36:p-6
+   const shift=-dt*(runLength-735)/30*ease((9.5-Math.abs(dt))/6.5)
+   const lift=ease((p-10)/6)*ease((24-p)/6)
+   const elbow=delay?43:34
+   let ey=0,ez=0,n=0
+   for(let j=types.indexOf(elbow);types[j]===elbow;j++){
+    if(Math.abs(rest[6*j+1]/32-466)>7)continue
+    ey+=run[offset(j)+1];ez+=run[offset(j)+2];n++
+   }
+   return {p,drive,shift,lift,ey:ey/(32*n),ez:ez/(32*n)}
+  })
+  const swing=Math.cos(tau*frame/30+.18)
+  const sway=-5*Math.cos(tau*(frame-5)/30)
+  run[base]+=Math.round(32*sway*.38)
+  for(let j=first;j<count;j++){
+   const m=types[j],i=offset(j),rh=rest[6*j+1]/32
+   const x0=run[i]/32,y0=run[i+1]/32,z0=run[i+2]/32
+   const sign=m===52||m<34?Math.sign(rest[j*6]):m>=43?1:-1
+   const {drive,shift,lift,ey,ez,p}=sides[+(sign>0)]
+   let dx=0,dy=0,dz=0
+   if(m===32){dx=sway*.38}
+   else if(m===33||m===52){
+    const hip=ease((rh-410)/142)
+    const twist=(.053-.115*hip)*swing
+    dx=twist*(z0-10)+sway*(.38+.62*hip)
+    dz=-twist*x0
+    if(m===52&&rh>492){
+     const hem=ease((rh-492)/84)
+     dz+=hem*(shift*.16+drive*6+14*clamp((z0+5)/32,-1,1))
+     dx+=hem*x0*.095
+    }
+   }else if(m<40||m>=43&&m<49){
+    // Rotation progressive autour du coude, la main accompagne l'avant-bras.
+    const a=(-.055+.24*drive)*ease((rh-451)/47)
+    const c=Math.cos(a),s=Math.sin(a),hand=ease((rh-470)/91)
+    dy=(c-1)*(y0-ey)-s*(z0-ez)
+    dz=(c-1)*(z0-ez)+s*(y0-ey)-swing*.053*x0-19*ease((rh-402)/70)*Math.max(0,drive)
+    dx=sway*.4+sign*(5*ease((rh-402)/53)-hand*(12-4*drive))
+    const ny=run[i+4],nz=run[i+5]
+    run[i+4]=Math.round(c*ny-s*nz);run[i+5]=Math.round(s*ny+c*nz)
+   }else{
+    // Botte rigide. La poussée se propage au genou, puis s'amortit à la hanche.
+    const low=m===40||m===49?ease((rh-690)/96):1
+    const knee=ease((rh-565)/129)*(1-low)
+    const recovery=ease((p-14)/6)*ease((29-p)/5)
+    dz=shift*(low+.46*knee)+13*recovery*knee+sign*swing*2.1*(1-low)
+    dy=-lift*(21*low+5*knee)-recovery*(13*knee+8*low)
+    dx=sway*(1-low)-sign*(low*(13-4*lift)-knee*4)
+   }
+   run[i]+=Math.round(dx*32);run[i+1]+=Math.round(dy*32);run[i+2]+=Math.round(dz*32)
   }
  }
 }
@@ -333,7 +385,7 @@ async function enterPort(o){
  const img=new Image()
  img.src=o.female?'../art/fille-212.webp':'face.png'
  const [meta,buffer,runData]=await Promise.all([o.female?null:fetch('model.json').then(r=>r.json()),o.female?null:fetch('cycle.bin').then(r=>r.arrayBuffer()),o.female?null:fetch("run.bin?v=360").then(r=>r.arrayBuffer()),img.decode()])
- if(meta)stridePoses(meta,runData)
+ if(meta)stridePoses(meta,runData,buffer)
  connect()
  if(target)prepareGoal(...target)
  fit()
