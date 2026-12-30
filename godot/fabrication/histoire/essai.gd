@@ -14,11 +14,12 @@ func _initialize():
 func vue(n):
 	await process_frame
 	print("VUE ",n)
-	if v.salle or n in ["39-rue","43-prospecteur"] or OS.has_environment("PHOTOS") or (OS.has_environment("SUD") and int(n.left(2))>=38):
+	if v.carriere or v.salle or n in ["39-rue","43-prospecteur"] or OS.has_environment("PHOTOS") or (OS.has_environment("SUD") and int(n.left(2))>=38):
 		RenderingServer.force_draw()
 		var dessins=RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)
 		var triangles=RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)
 		print("MESURE ",n," ",dessins," ",triangles)
+		if v.carriere: assert(dessins<=100 and triangles<=300000)
 		if v.salle:
 			assert(dessins<=60 and triangles<=150000)
 		if n in ["39-rue","43-prospecteur"]: assert(dessins<=150 and triangles<=1000000)
@@ -51,6 +52,10 @@ func debut():
 		assert(v.prenom=="Éloïse" and v.mur_appris and signaux==0)
 		var attendue=OS.get_environment("ETAPE")
 		assert(v.etape==attendue)
+		if attendue in ["passage","chemin","elementaire"]: assert(v.binome=="Léa")
+		if attendue in ["chemin","elementaire"]: assert(v.carriere and not v.academie.is_inside_tree())
+		if attendue=="elementaire": assert(v.dialogue.nom.text=="Léa")
+		if attendue=="binome": assert(v.binome.is_empty() and v.amie.visible)
 		if OS.has_environment("SUD_REPRISE"): assert(v.pluie_apprise and v.cristal_pris==(attendue=="cristal"))
 		if attendue=="salle": assert(v.salle.restantes.size()==3 and not v.parchemin_pris)
 		if attendue=="carte_avva": assert(v.carte_avva and v.parchemin_pris)
@@ -67,6 +72,12 @@ func debut():
 			clic(Vector2(50,150))
 			assert(v.gouttes.playing)
 		print("REPRISE OK ",attendue)
+		fin.call_deferred()
+		return
+	if v.etape=="binome":
+		await excursion()
+		await attendre(40)
+		assert(v.etape=="termine" and v.binome=="Léa")
 		fin.call_deferred()
 		return
 	if v.etape=="marche":
@@ -88,7 +99,7 @@ func debut():
 		clic(v.ui.bouton.get_global_rect().get_center())
 		clic(v.ui.bouton.get_global_rect().get_center())
 		await attendre(2)
-		assert(v.etape=="parchemin" and not v.mur_appris and not v.parchemin_pris and not v.pluie_apprise and not v.cristal_pris and v.prenom=="")
+		assert(v.etape=="parchemin" and not v.mur_appris and not v.parchemin_pris and not v.pluie_apprise and not v.cristal_pris and v.prenom=="" and v.binome=="")
 		print("RESTART OK")
 		fin.call_deferred()
 		return
@@ -459,3 +470,44 @@ func mission():
 	assert(cfg.load(v.FICHIER)==OK and cfg.get_value("ouverture","cristal_appel"))
 	clic(v.ui.bouton.get_global_rect().get_center())
 	print("MISSION OK")
+	await excursion()
+
+func excursion():
+	assert(v.etape=="binome" and v.cristal_pris)
+	await suivre_fleche("binome")
+	for e in ["rencontre","course_pont"]:
+		await attendre(26)
+		assert(v.etape==e and v.dialogue.nom.text=="Une rencontre")
+		if e=="rencontre": await vue("47-rencontre")
+		clic(Vector2(50,150))
+		await attendre(3)
+	assert(v.etape=="presentation" and v.ui.champ.visible)
+	var bouton=v.ui.bouton.get_global_rect().get_center()
+	clic(bouton)
+	assert(v.etape=="presentation")
+	v.ui.champ.text="Léa"
+	clic(bouton)
+	await attendre(27)
+	assert(v.etape=="chemin" and not v.academie.is_inside_tree() and v.binome=="Léa")
+	await vue("48-pont")
+	var c=Vector2(root.size.x*.25,root.size.y*.61)
+	touche(c)
+	var photo=false
+	for i in 200:
+		if v.etape!="chemin": break
+		var p=v.heros.position
+		assert(p.y>-.1 and p.distance_to(v.amie.position)<3.5)
+		if i%20==0: print("CHEMIN ",p)
+		if p.z>19 and not photo:
+			await vue("49-chemin")
+			photo=true
+		var cible=Vector3(0,0,38) if p.z<37 else Vector3(10,0,68)
+		var d=(cible-p).rotated(Vector3.UP,-v.commandes.yaw)
+		glisse(c+Vector2(d.x,d.z).normalized()*(36 if i<9 else 87))
+		await process_frame
+	touche(c,false)
+	await attendre(30)
+	assert(v.etape=="elementaire" and v.dialogue.nom.text=="Léa")
+	await vue("50-elementaire")
+	clic(v.dialogue.suite.get_global_rect().get_center())
+	print("CARRIERE OK")

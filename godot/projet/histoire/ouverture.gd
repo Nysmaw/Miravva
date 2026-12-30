@@ -2,7 +2,10 @@ extends Node3D
 signal lecon_du_mur
 
 const FICHIER := "user://histoire.cfg"
-const ETAPES := ["parchemin","ville","course","camera","objectif","question","saisie","reponse","retour","lecon","apres_mur","punition","trajet","salle","rangement","decouverte","carte_avva","invitation","lecon_pluie","apres_pluie","carte_pluie","marche","maison","enveloppe","lettre","lettre_suite","prospecteur","accueil","explication","remise","cristal","fin","termine"]
+const ETAPES := ["parchemin","ville","course","camera","objectif","question","saisie","reponse","retour","lecon","apres_mur","punition","trajet","salle","rangement","decouverte","carte_avva","invitation","lecon_pluie","apres_pluie","carte_pluie","marche","maison","enveloppe","lettre","lettre_suite","prospecteur","accueil","explication","remise","cristal","binome","rencontre","course_pont","presentation","passage","chemin","elementaire","fin","termine"]
+var amie
+var carriere
+var binome := ""
 var etape := ""
 var mur_appris := false
 var parchemin_pris := false
@@ -78,6 +81,9 @@ func _ready():
 		parchemin_pris=cfg.get_value("ouverture","parchemin_eaux",false)
 		pluie_apprise=cfg.get_value("ouverture","pluie_apprise",false)
 		cristal_pris=cfg.get_value("ouverture","cristal_appel",false)
+		binome=cfg.get_value("ouverture","binome","")
+		if reprise in ["termine","fin"] and cristal_pris and binome.is_empty():
+			reprise="binome"
 		if reprise in ["termine","fin"] and not cristal_pris:
 			reprise="marche" if pluie_apprise else "retour"
 		if reprise in ["rangement","decouverte"]: reprise="salle"
@@ -89,8 +95,15 @@ func _ready():
 			placer($Marche.to_global(Vector3(-9.7,0,0)),1.1)
 		elif reprise in ["enveloppe","lettre","lettre_suite","prospecteur"]:
 			placer(Vector3(2.5,0,41),-PI/2 if reprise=="prospecteur" else PI/2)
-		elif reprise in BULLES_SUD or reprise in ["cristal","fin","termine"]:
+		elif reprise in BULLES_SUD or reprise in ["cristal","binome","fin","termine"]:
 			placer(Vector3(9.56,0,41),-PI/2)
+		elif reprise in ["rencontre","course_pont","presentation","passage"]:
+			placer(Vector3(7.7,0,48.6),PI)
+		elif reprise in ["chemin","elementaire"]:
+			await get_tree().process_frame
+			preparer_amie()
+			installer_carriere()
+			if reprise=="elementaire": placer(Vector3(9,0,64),PI)
 	dialogue.prenom=prenom
 	# Les enfants de la ville doivent avoir terminé leur initialisation.
 	if reprise in ["salle","carte_avva"]:
@@ -128,8 +141,9 @@ func passer(nouvelle:String):
 	cfg.set_value("ouverture","carte_avva",parchemin_pris)
 	cfg.set_value("ouverture","pluie_apprise",pluie_apprise)
 	cfg.set_value("ouverture","cristal_appel",cristal_pris)
+	cfg.set_value("ouverture","binome",binome)
 	if cfg.save(FICHIER)!=OK: push_warning("Échec de sauvegarde de l’ouverture")
-	commandes.libre(etape in ["ville","course","camera","objectif","retour","rangement","termine","marche","maison","prospecteur"])
+	commandes.libre(etape in ["ville","course","camera","objectif","retour","rangement","termine","marche","maison","prospecteur","binome","chemin"])
 	ui.nom=prenom
 	ui.affiche(etape)
 	ui.show()
@@ -148,11 +162,42 @@ func passer(nouvelle:String):
 			if etape=="apres_pluie" and touche: gouttes.play()
 			dialogue.propose(professeur,"")
 			dialogue.ouvre(etape)
-		"saisie":
+		"binome":
+			preparer_amie()
+			$Socle.cam.make_current()
+			guider_porte()
+		"rencontre","course_pont","elementaire":
+			preparer_amie()
+			if etape=="elementaire":
+				$Socle.corps3d.hide()
+				amie.visible=true
+				amie.position=Vector3(9.12,0,66.55)
+				amie.texte.passages.elementaire.lignes[0][0]=binome
+				dialogue.confirmer(ui.textes.suite_carriere)
+			amie.regarder(heros.position)
+			dialogue.professeur=amie
+			cadrer()
+			conversation.make_current()
+			dialogue.propose(amie,"")
+			dialogue.ouvre(etape)
+		"passage": partir()
+		"saisie","presentation":
+			var libelles:=ui.textes.duplicate()
+			if etape=="presentation":
+				preparer_amie()
+				amie.regarder(heros.position)
+				cadrer()
+				conversation.make_current()
+				libelles.prenom=ui.textes.son_prenom
+				libelles.ok=ui.textes.partir
+				ui.affiche("saisie")
+				ui.message.text=libelles.prenom
+				ui.bouton.text=libelles.ok
+			ui.champ.placeholder_text=libelles.prenom
 			if OS.has_feature("web"):
 				ui.hide()
 				web=load("res://histoire/prenom_web.gd").new()
-				web.ouvrir(ui.textes,valider)
+				web.ouvrir(libelles,valider)
 		"lecon","lecon_pluie": lancer_lecon()
 		"carte_pluie": apprendre(true)
 		"marche","maison","prospecteur":
@@ -192,6 +237,12 @@ func commencer():
 	commandes.libre(true)
 
 func apres_dialogue(lieu):
+	if lieu==amie and amie:
+		match etape:
+			"rencontre": passer("course_pont")
+			"course_pont": passer("presentation")
+			"elementaire": passer("fin")
+		return
 	if lieu==marchande and etape=="marche":
 		passer("maison")
 	elif lieu==prospecteur and etape in BULLES_SUD:
@@ -212,7 +263,7 @@ func apres_dialogue(lieu):
 			"apres_pluie": passer("carte_pluie")
 
 func valider(entree:String):
-	if etape!="saisie": return
+	if etape not in ["saisie","presentation"]: return
 	var valeur:=entree.strip_edges()
 	var regle:=RegEx.create_from_string("^[\\p{L}][\\p{L}\\p{M} ’'-]{0,15}$")
 	if not regle.search(valeur):
@@ -224,6 +275,10 @@ func valider(entree:String):
 	if ui.champ.has_focus(): ui.champ.release_focus()
 	if DisplayServer.has_feature(DisplayServer.FEATURE_VIRTUAL_KEYBOARD):
 		DisplayServer.virtual_keyboard_hide()
+	if etape=="presentation":
+		binome=valeur
+		passer("passage")
+		return
 	prenom=valeur
 	dialogue.prenom=prenom
 	ui.show()
@@ -335,6 +390,16 @@ func montrer_parchemin():
 func conclure():
 	ui.affiche("")
 	await fondu(true)
+	if carriere:
+		$Socle.corps3d.show()
+		carriere.quitter()
+		carriere=null
+		$Sud.fermer()
+		placer(Vector3(9.56,0,41),-PI/2)
+	if amie:
+		amie.queue_free()
+		amie=null
+	dialogue.professeur=professeur
 	$Socle.cam.make_current()
 	ui.affiche("fin")
 	ui.voile.hide()
@@ -345,6 +410,7 @@ func conclure():
 
 func recommencer():
 	if dialogue.ligne>=0: return
+	binome=""
 	cristal_pris=false
 	pluie_apprise=false
 	gouttes.stop()
@@ -358,6 +424,16 @@ func recommencer():
 func cadrer():
 	# Décaler la caméra dans la cour pour laisser les visages au-dessus du texte.
 	var portrait:=get_viewport().get_visible_rect().size.aspect()<1.
+	if etape in ["rencontre","course_pont","presentation"]:
+		var p:Vector3=amie.global_position
+		var vers:Vector3=(heros.position-p).normalized().rotated(Vector3.UP,.76)
+		conversation.global_position=p+vers*2.85+Vector3.UP*1.41
+		conversation.look_at(p+Vector3(0,.84 if portrait else .97,0))
+		return
+	if etape=="elementaire" or (etape=="fin" and carriere):
+		conversation.global_position=Vector3(9.61 if portrait else 8.7,1.55,60.25)
+		conversation.look_at(Vector3(9.6 if portrait else 8.87,.85,67))
+		return
 	if etape in BULLES_SUD:
 		var p:Vector3=prospecteur.global_position
 		conversation.global_position=p+Vector3(-2.1,1.66,-3.25 if portrait else -3.0)
@@ -373,17 +449,22 @@ func _process(dt):
 	if salle:
 		if etape=="rangement" and salle.restantes.is_empty(): ui.hide()
 		return
-	if conversation.current: cadrer()
+	if conversation.current and etape!="passage": cadrer()
+	if carriere:
+		if etape=="chemin" and heros.position.distance_to(carriere.ENTREE)<4.25:
+			passer("elementaire")
+		return
 	professeur.suivre(heros.global_position,dt)
 	if dialogue.ligne>=0:
 		ui.hide()
 		return
-	if etape!="saisie": ui.show()
+	if etape not in ["saisie","presentation"]: ui.show()
 	temps+=dt
 	match etape:
 		"ville":
 			if frappes<3 and temps>=frappes*1.35: frapper()
 			if temps>=4.6: passer("course")
+		"binome": guider_porte()
 		"marche","maison","prospecteur": guider_sud()
 		"course":
 			if $Socle.course>.9 and $Socle.sprint: passer("camera")
@@ -412,7 +493,7 @@ func suite_conseil():
 		"enveloppe": passer("lettre")
 		"lettre": passer("lettre_suite")
 		"lettre_suite": passer("prospecteur")
-		"cristal": passer("fin")
+		"cristal": passer("binome")
 
 func guider_sud():
 	var p:Vector3=heros.global_position
@@ -450,3 +531,34 @@ func prochain_point(p:Vector3,chemin:Array[Vector3])->Vector3:
 			but=q.move_toward(b,2.4)
 			if q.distance_to(b)<.85 and i+1<chemin.size(): but=b.move_toward(chemin[i+1],1.6)
 	return but
+
+func preparer_amie():
+	if amie: return
+	amie=preload("res://histoire/binome.gd").new()
+	amie.texte=ui.textes.duplicate(true)
+	amie.charger($Socle.corps)
+	add_child(amie)
+	amie.position=Vector3(7,0,50.4)
+
+func guider_porte():
+	amie.regarder(heros.position)
+	var d:Vector3=(amie.position-heros.position).rotated(Vector3.UP,-commandes.yaw)
+	ui.direction=atan2(d.x,-d.z)
+	ui.queue_redraw()
+	if d.length()<2.12: passer("rencontre")
+
+func partir():
+	preparer_amie()
+	amie.rotation.y=0
+	conversation.global_position=Vector3(7,2.1,44)
+	conversation.look_at(Vector3(7,1.7,53))
+	conversation.make_current()
+	await $Sud.ouvrir()
+	await fondu(true)
+	installer_carriere()
+	await fondu(false)
+	passer("chemin")
+
+func installer_carriere():
+	carriere=preload("res://histoire/carriere.tscn").instantiate()
+	add_child(carriere)

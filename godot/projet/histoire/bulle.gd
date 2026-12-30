@@ -80,11 +80,12 @@ func _process(dt):
 	suite.position = Vector2(largeur - marge - suite.size.x, hauteur - suite.size.y - 10 * echelle)
 	cadre.size = Vector2(largeur, hauteur)
 	var camera := get_viewport().get_camera_3d()
-	var bouche := camera.unproject_position(professeur.global_position + Vector3.UP * 1.45)
+	var partenaire:bool=professeur.get_script()==preload("res://histoire/binome.gd")
+	var bouche := camera.unproject_position(professeur.global_position + Vector3.UP * (1.06 if partenaire else 1.45))
 	var bord := (52 if choix and paysage else 12)*echelle
 	pointe.show()
 	if paysage:
-		var droite := camera.to_local(heros.global_position).x < 0
+		var droite := bouche.x < size.x*.49 if partenaire and choix else camera.to_local(heros.global_position).x < 0
 		var x := bouche.x + 44 * echelle if droite else bouche.x - largeur - 44 * echelle
 		cadre.position = Vector2(clampf(x, bord, size.x - largeur - bord), clampf(bouche.y - hauteur * .32, 12*echelle, size.y - hauteur - 22*echelle))
 		var y := clampf(bouche.y - cadre.position.y, 24 * echelle, hauteur - 24 * echelle)
