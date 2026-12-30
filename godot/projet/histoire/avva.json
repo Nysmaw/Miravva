@@ -24,10 +24,24 @@
     "deck": "Le Mur rejoint ton deck.",
     "apprendre": "Apprendre le Mur"
   },
+  "punition_bouton": "J'y vais",
+  "trajet": "À la bibliothèque de l'Académie…",
+  "salle": "Des piles de parchemins jusqu'au plafond. Il y en a pour des heures.",
+  "salle_bouton": "Commencer à ranger",
+  "rangement": "Range les piles de parchemins",
+  "decouverte": "Derrière une pile, un parchemin oublié : le Parchemin des eaux. Une carte d'Avva est enroulée dedans.",
+  "decouverte_bouton": "Prendre les deux",
+  "trouvaille": {
+    "titre": "Trouvé à la bibliothèque",
+    "effet": "Parchemin, coût 2, Pioche 2 cartes",
+    "collection": "Le Parchemin rejoint ta collection.",
+    "suite": "Continuer"
+  },
   "fin": "À suivre…",
   "rejouer": "Recommencer l'histoire",
   "debut": "question",
   "passages": {
+    "punition": {"lignes":[["Le professeur","C'est réussi. Mais tu es quand même en retard. File ranger la bibliothèque, pendant que les autres s'entraînent."]]},
     "apres_mur": {"lignes":[["Le professeur","Tu vois ? Il a tenu, et toi, tu n’as rien senti. Un Mur n’attaque pas, mais il protège."]]},
     "question": {"lignes":[["Le professeur","Il manque quelqu’un… Ah, enfin ! Ton nom ?"]]},
     "reponse": {"lignes":[

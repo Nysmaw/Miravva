@@ -14,6 +14,17 @@ func _initialize():
 func vue(n):
 	await process_frame
 	print("VUE ",n)
+	if v.salle or OS.has_environment("PHOTOS"):
+		RenderingServer.force_draw()
+		var dessins=RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)
+		var triangles=RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)
+		print("MESURE ",n," ",dessins," ",triangles)
+		if v.salle:
+			assert(dessins<=60 and triangles<=150000)
+		if OS.has_environment("PHOTOS"):
+			root.get_texture().get_image().save_jpg(OS.get_environment("PHOTOS")+"/"+n+".jpg",.95)
+
+
 func touche(p,appui=true):
 	var e=InputEventScreenTouch.new()
 	e.position=root.get_final_transform()*p
@@ -33,11 +44,24 @@ func debut():
 	v.lecon_du_mur.connect(func():signaux+=1)
 	for i in 4: await process_frame
 	print("REPRISE ",v.etape," ",v.prenom)
+	if OS.has_environment("ETAPE"):
+		assert(v.prenom=="Éloïse" and v.mur_appris and signaux==0)
+		var attendue=OS.get_environment("ETAPE")
+		assert(v.etape==attendue)
+		if attendue=="salle": assert(v.salle.restantes.size()==3 and not v.parchemin_pris)
+		if attendue=="carte_avva": assert(v.carte_avva and v.parchemin_pris)
+		if attendue=="retour":
+			v.placer(v.academie.to_global(Vector3(0,1.81,-1.62)),v.academie.rotation.y)
+			await attendre(6)
+			assert(v.etape=="punition" and not v.lecon and signaux==0)
+		print("REPRISE OK ",attendue)
+		fin.call_deferred()
+		return
 	if v.etape=="termine":
-		assert(v.prenom=="Éloïse" and v.mur_appris)
+		assert(v.prenom=="Éloïse" and v.mur_appris and v.parchemin_pris)
 		clic(v.ui.bouton.get_global_rect().get_center())
 		await attendre(2)
-		assert(v.etape=="parchemin" and not v.mur_appris and v.prenom=="")
+		assert(v.etape=="parchemin" and not v.mur_appris and not v.parchemin_pris and v.prenom=="")
 		print("RESTART OK")
 		fin.call_deferred()
 		return
@@ -172,11 +196,13 @@ func parcours():
 	var carte=v.get_node("Socle/Ecran").get_child(-1)
 	var k=carte.carte.scale.x / (1.13 if root.size.x>root.size.y else 1.26)
 	clic(carte.bouton.r.get_center()*k)
+	await bibliotheque()
 	await attendre(10)
 	await vue("25-suite")
 	await attendre(28)
 	await vue("26-cour")
-	assert(v.mur_appris and v.etape=="termine" and v.commandes.visible and v.get_node("Socle").cam.current)
+	assert(v.academie.is_inside_tree() and v.heros.global_position.distance_to(v.professeur.global_position)<2.1)
+	assert(v.parchemin_pris and v.mur_appris and v.etape=="termine" and v.commandes.visible and v.get_node("Socle").cam.current)
 	var c=Vector2(root.size.x*.23,root.size.y*.65)
 	touche(c)
 	assert(v.commandes.dir==Vector2.ZERO)
@@ -204,6 +230,64 @@ func parcours():
 	assert(v.dialogue.choix.size()==2)
 	print("OK GARDIEN")
 	fin.call_deferred()
+
+func avancer(point):
+	# Vrais gestes du pouce. Relâcher avant la cible pour tenir compte du freinage.
+	var centre=Vector2(root.size.x*.25,root.size.y*.66)
+	for pas in 30:
+		var ecart=point-v.heros.position
+		var d=Vector2(ecart.x,ecart.z)
+		if d.length()<.58 or v.etape!="rangement": break
+		touche(centre)
+		glisse(centre+d.normalized()*55)
+		await attendre(2)
+		touche(centre,false)
+	await attendre(4)
+
+func bibliotheque():
+	await attendre(32)
+	assert(v.etape=="punition" and v.dialogue.suite.visible)
+	await vue("27-punition")
+	clic(v.dialogue.suite.get_global_rect().get_center())
+	await attendre(10)
+	assert(v.etape=="trajet" and v.ui.message.text==v.ui.textes.trajet)
+	await vue("28-trajet")
+	await attendre(23)
+	assert(v.etape=="salle" and not v.commandes.visible and not v.academie.is_inside_tree())
+	await vue("29-salle")
+	clic(v.ui.bouton.get_global_rect().get_center())
+	await attendre(4)
+	assert(v.etape=="rangement" and v.commandes.visible)
+	await vue("30-rangement")
+	var b=v.salle
+	var ordre=[0,1,2] if root.size.x>root.size.y else [1,2,0]
+	var nb=3
+	for i in ordre:
+		await avancer(b.rayons.PILES[i])
+		nb-=1
+		print("PILE ",i," ",v.heros.position," reste ",b.restantes)
+		assert(b.restantes.size()==nb and not i in b.restantes)
+	assert(b.rayons.cachette.visible and v.etape=="rangement")
+	await vue("31-brille")
+	await avancer(b.rayons.cachette.position)
+	assert(v.etape=="decouverte" and not v.parchemin_pris)
+	await vue("32-decouverte")
+	clic(v.ui.bouton.get_global_rect().get_center())
+	await attendre(3)
+	assert(v.etape=="carte_avva" and v.parchemin_pris)
+	await vue("33-carte")
+	var cfg=ConfigFile.new()
+	assert(cfg.load(v.FICHIER)==OK and cfg.get_value("ouverture","carte_avva") and cfg.get_value("ouverture","parchemin_eaux"))
+	for x in [-4.46,4.46]:
+		for z in [-4.46,4.46]:
+			for i in 16:
+				v.commandes.yaw=TAU*i/16
+				v.commandes.pitch=.95 if i%2 else .12
+				b.cadrer(Vector3(x,0,z))
+				var q=b.vue.position
+				assert(absf(q.x)<=4.66 and absf(q.z)<=4.66 and q.y<=5.53)
+	clic(v.carte_avva.bouton.get_global_rect().get_center())
+	print("BIBLIOTHEQUE OK")
 
 func fin():
 	# Laisser le pilote audio terminer ses buffers avant la fermeture accélérée.
