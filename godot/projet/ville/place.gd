@@ -155,7 +155,7 @@ func quais():
 			var axe := (b-a).normalized()
 			bord(a,milieu-axe*1.65)
 			bord(milieu+axe*1.65,b)
-			ponton(milieu)
+			ponton(milieu, i == 10)   # le ponton ouest mène au phare
 		else:
 			bord(a,b)
 	repere = Transform3D(rotation_sud,origine-rotation_sud.z*11.)
@@ -173,7 +173,7 @@ func quais():
 				pose(p+Vector3(0,h,0),Vector3(.39,.075,.39),SABLE,"Colonnes")
 	repere = Transform3D.IDENTITY
 
-func ponton(p: Vector3):
+func ponton(p: Vector3, ouvert := false):
 	obstacle(p-Vector3(0,.15,3.85),Vector3(3.2,.3,8.5))
 	for i in 23:
 		pose(p+Vector3(0,-.091,-.36*i),Vector3(3.2,.18,.352),BOIS.lerp(OR,rng.randf()*.47))
@@ -185,7 +185,8 @@ func ponton(p: Vector3):
 			pose(pied,Vector3(.33,2.62,.33),BOIS,"Colonnes")
 			for h in [.99,1.09]:
 				pose(pied+Vector3(0,h,0),Vector3(.37,.08,.37),SABLE,"Colonnes")
-	obstacle(p+Vector3(0,1,-8.05),Vector3(3.3,3,.19))
+	if not ouvert:
+		obstacle(p+Vector3(0,1,-8.05),Vector3(3.3,3,.19))
 
 func hauteur(z: float) -> float:
 	return 1.28*(1.-pow((z-15.)/4.,2))

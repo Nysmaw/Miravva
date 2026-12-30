@@ -1,7 +1,7 @@
 extends SceneTree
 # Assemble la maison en une seule scène, visible et déplaçable dans l'éditeur.
 var BOITE: AABB
-const SEUIL := 23.0
+var SEUIL := 23.0
 var regl := {"murs": [.55, 0., 1.], "pierre": [.5, 0., .6], "bois": [.35, .1, .0], "verre": [.1, .9, 0.], "toit": [.5, 0., 0.]}
 var f := {}
 func mat(k: String) -> ShaderMaterial:
@@ -43,13 +43,15 @@ func charge(chemin: String) -> void:
 func maison(nom: String, fl: Material, ml: Material) -> void:
 	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(OS.get_environment("PIECES") + "/" + nom + ".json"))
 	var b: Array = d.boite; BOITE = AABB(Vector3(b[0], b[1], b[2]), Vector3(b[3], b[4], b[5]))
+	SEUIL = d.get("seuil", 23.0)
 	charge(nom); charge(nom + "_loin")
 	var r := Node3D.new(); r.name = nom.to_pascal_case()
 	for k in regl:
 		var q := mat(k); q.set_shader_parameter("decale", d.get("decale", 0.)); peindre(q, d.get("peint", false)); if k == "verre": q = ShaderMaterial.new(); q.shader = load("res://shaders/verre.gdshader")
 		met(r, maille(f[k]), k.capitalize(), q, true)
 	met(r, maille(f["lueur"]), "Lueur", ml, true)
-	met(r, fleurs(nom + "_petale", "petale"), "Petales", fl, true); met(r, fleurs(nom + "_feuille", "feuille"), "Feuilles", fl, true)
+	for k in ["petale", "feuille"]:
+		if FileAccess.get_file_as_bytes(OS.get_environment("PIECES") + "/i_" + nom + "_" + k + ".bin").size() > 0: met(r, fleurs(nom + "_" + k, k), k.capitalize() + "s", fl, true)
 	var lo := ShaderMaterial.new(); lo.shader = load("res://shaders/loin.gdshader"); lo.set_shader_parameter("decale", d.get("decale", 0.)); lo.set_shader_parameter("roche", load("res://assets/roche.jpg"))
 	peindre(lo, d.get("peint", false))
 	var i := maille(f["loin"]); met(r, i, "DeLoin", lo, false); i.custom_aabb = BOITE; i.visibility_range_begin = SEUIL; i.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF

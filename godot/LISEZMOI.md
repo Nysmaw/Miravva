@@ -62,3 +62,8 @@ Une nouvelle maison est un fichier `fabrication/maison_xxx.py` : prendre `maison
 Chaque vue de `photo.sh` s'écrit `[x, z, tour de caméra, hauteur de caméra, tour du héros]`, avec en option la hauteur du sol en sixième. Il faut `xvfb` sur une machine sans écran.
 
 Toujours regarder les photos de près **et** de loin avant de dire que c'est fini.
+
+## Le phare et les dialogues
+- `projet/phare/quartier.tscn` : l'îlot, la digue, le phare et la maison du gardien. `phare.tscn` a une case `allume`.
+- Le ponton ouest de `ville/place.gd` est ouvert au bout : il mène au phare.
+- Pour faire parler un lieu : ajouter un `Node3D` avec `dialogue/parler.gd` devant la porte, choisir le texte du bouton et un fichier `.json` sur le modèle de `dialogue/gardien.json`. Aucun code à écrire.
