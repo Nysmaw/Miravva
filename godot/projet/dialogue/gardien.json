@@ -1,0 +1,42 @@
+{
+  "debut": "porte",
+  "ensuite": "retour",
+  "passages": {
+    "porte": {
+      "lignes": [
+        ["", "Une chaise racle. Des pas lents. La porte reste fermée."],
+        ["Le gardien", "C'est ouvert."],
+        ["Le gardien", "Enfin, non. Mais je t'écoute."],
+        ["Le gardien", "Je note tous ceux qui passent au port. Toi, tu n'es pas dans mon registre."]
+      ],
+      "choix": [["Que fais-tu ici ?", "bateau"], ["Pourquoi l'autre phare est éteint ?", "eteint"]]
+    },
+    "eteint": {
+      "lignes": [
+        ["Le gardien", "Il n'est pas en panne, si c'est ce que tu crois."],
+        ["Le gardien", "On m'a demandé de l'éteindre. On ne m'a jamais dit pour qui."]
+      ],
+      "choix": [["Et celui-ci, pour qui brille-t-il ?", "bateau"], ["Je dois y aller.", "adieu"]]
+    },
+    "bateau": {
+      "lignes": [
+        ["Le gardien", "J'allume la lampe chaque soir. Un bateau doit rentrer."],
+        ["Le gardien", "Il est un peu en retard."]
+      ],
+      "choix": [["De combien ?", "age"], ["Je dois y aller.", "adieu"]]
+    },
+    "age": {
+      "lignes": [
+        ["Le gardien", "Quel âge as-tu, déjà ?"],
+        ["Toi", "Douze ans."],
+        ["", "Derrière la porte, une page se tourne. Puis plus rien."],
+        ["Le gardien", "Rentre avant la nuit, petit."]
+      ]
+    },
+    "adieu": {"lignes": [["Le gardien", "C'est ce qu'ils disent tous."]]},
+    "retour": {
+      "lignes": [["Le gardien", "Encore toi. Je t'ai noté dans le registre, cette fois."]],
+      "choix": [["Parle-moi du bateau.", "bateau"], ["Et l'autre phare ?", "eteint"], ["Bonne journée.", "adieu"]]
+    }
+  }
+}

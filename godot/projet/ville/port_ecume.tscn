@@ -3,6 +3,11 @@
 [ext_resource type="PackedScene" path="res://socle.tscn" id="1"]
 [ext_resource type="PackedScene" path="res://maison.scn" id="2"]
 [ext_resource type="Script" path="res://ville/place.gd" id="3"]
+[ext_resource type="PackedScene" path="res://maison_tour.scn" id="4"]
+[ext_resource type="Script" path="res://ville/lou.gd" id="5"]
+
+[ext_resource type="PackedScene" path="res://phare/quartier.tscn" id="14"]
+[ext_resource type="PackedScene" path="res://phare/phare.tscn" id="15"]
 
 [node name="PortEcume" type="Node3D"]
 
@@ -12,9 +17,10 @@ depart = Vector3(-2.9, 0, 3.8)
 [node name="Place" type="Node3D" parent="."]
 script = ExtResource("3")
 
-[node name="MaisonOuest" parent="." instance=ExtResource("2")]
+[node name="AtelierLou" parent="." instance=ExtResource("4")]
 position = Vector3(-14.3, 0, 7)
 rotation = Vector3(0, 2.0, 0)
+script = ExtResource("5")
 
 [node name="MaisonNordOuest" parent="." instance=ExtResource("2")]
 position = Vector3(-18, 0, -5)
@@ -30,3 +36,11 @@ rotation = Vector3(0, -0.54, 0)
 [node name="MaisonEst" parent="." instance=ExtResource("2")]
 position = Vector3(11.6, 0, 2.95)
 rotation = Vector3(0, -1.89, 0)
+
+[node name="QuartierDuPhare" parent="." instance=ExtResource("14")]
+position = Vector3(-11, 0, -46.1)
+
+[node name="PhareEteint" parent="." instance=ExtResource("15")]
+position = Vector3(14, 0, -47)
+rotation = Vector3(0, -0.5, 0)
+allume = false

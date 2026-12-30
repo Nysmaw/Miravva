@@ -215,6 +215,39 @@ def plantes():
         y=.5*sz
         if q=='boule':touffe((x,y+.42*sz,z),(.36*sz,.42*sz,.36*sz),int(420*sz),[0x4f8f2c],1.)
         else:touffe((x,y+.16*sz,z),(.34*sz,.24*sz,.34*sz),int(190*sz),ROUGE if q=='rouge' else ROSE,.4)
+def rocher(x,y,z,r,c=0xa8927a,plat=.7):
+    """Rocher anguleux, posé dans l'eau."""
+    k=9 if LITE else 13;b=B['pierre'];d=rng.uniform(0,6);f=[]
+    for j in range(5):
+        a=-.9+j*.62;f.append([np.array([x,y,z])+r*rng.uniform(.80,1.14)*np.array([np.cos(a)*np.cos(d+i*6.283/k),np.sin(a)*plat,np.cos(a)*np.sin(d+i*6.283/k)]) for i in range(k)])
+    h=np.array([x,y+r*plat*rng.uniform(.9,1.05),z]);t=hx(c)*rng.uniform(.82,1.1)
+    for j in range(4):
+        for i in range(k):
+            q=[f[j][i],f[j][(i+1)%k],f[j+1][(i+1)%k],f[j+1][i]];n=np.mean(q,0)-[x,y,z];co=t*(.62+.12*j)*rng.uniform(.93,1.06)
+            for tri in((0,1,2),(0,2,3)):
+                m=np.cross(q[tri[1]]-q[tri[0]],q[tri[2]]-q[tri[0]]);m/=np.linalg.norm(m)+1e-9;b.face([q[a] for a in tri],co,m if m@n>0 else -m)
+    for i in range(k):
+        q=[f[4][i],f[4][(i+1)%k],h];m=np.cross(q[1]-q[0],q[2]-q[0]);m/=np.linalg.norm(m)+1e-9;b.face(q,t*1.06,m if m[1]>0 else -m)
+def tonneau(x,z,s=1.):
+    tour(B['bois'],(x,0,z),[(.24*s,0),(.31*s,.22*s),(.33*s,.4*s),(.31*s,.58*s),(.25*s,.8*s),(.22*s,.8*s),(.22*s,.76*s),(0,.76*s)],hx(0xb87443)*rng.uniform(.9,1.08),14)
+    for y,r in((.16,.300),(.62,.312)):tour(B['bois'],(x,y*s,z),[(r*s,0),((r+.012)*s,.01),((r+.012)*s,.06*s),(r*s,.07*s)],FER,14)
+def caisse(x,z,s,a=0.,y=0.):
+    U=np.array([np.cos(a),0,np.sin(a)]);W=np.array([-U[2],0,U[0]]);o=np.array([x,y+s,z])
+    boite(B['bois'],hx(0xb98350)*rng.uniform(.9,1.06),o,U*s*.94,(0,s*.94,0),W*s*.94,.01)
+    for h in(-1,1):
+        for q in(U,W):
+            t=W if q is U else U
+            for g in(-1,1):boite(B['bois'],hx(0x96602f),o+q*s*.96*g+np.array([0,h*s*.86,0]),t*s,(0,s*.13,0),q*s*.05,.01)
+def bouee(c,n,R=.34,r=.085):
+    """Bouée de sauvetage rouge et blanche, plaquée sur un mur de normale n."""
+    c=np.array(c,float);n=np.array(n,float);u=np.cross([0,1,0],n);v=np.array([0,1.,0]);K=16 if LITE else 28;J=5 if LITE else 9
+    for i in range(K):
+        a,b=[6.2832*(i+q)/K for q in(0,1)];co=hx(0xe2523c) if (i*8//K)%2 else hx(0xfff1df)
+        for j in range(J):
+            q=[];m=[]
+            for x,y in((a,j),(b,j),(b,j+1),(a,j+1)):
+                d=u*np.cos(x)+v*np.sin(x);e=d*np.cos(6.2832*y/J)+n*np.sin(6.2832*y/J);q.append(c+d*R+e*r);m.append(e)
+            B['bois'].face(q,co,m,[[0,1,2],[0,2,3]])
 def versant(A,B_,C,D_,nd,larg=.36,ep=.055,dessous=0x9a5f38):
     """Pan de toit à quatre coins : A-B_ en haut (peuvent se toucher), D_-C en bas. Les tuiles se resserrent vers le haut."""
     A,B_,C,D_=(np.array(q,float) for q in(A,B_,C,D_));N=np.cross(C-D_,A-D_);N/=np.linalg.norm(N);N=N if N[1]>0 else -N;b=T
@@ -241,22 +274,24 @@ def arete(a,b,n,c=0x8cc2f4,l=.1):
     """Tuiles faîtières claires, de a vers b."""
     a,b=(np.array(q,float) for q in(a,b));d=(b-a)/n;w=np.cross(d,[0,1,0]);w/=np.linalg.norm(w);u=np.cross(w,d);u/=np.linalg.norm(u);u=u if u[1]>0 else -u
     for i in range(n):boite(T,hx(c)*rng.uniform(.9,1.05),a+d*(i+.5)+u*(.03+.012*(i%2)),d*.54,u*.05,w*l,.035)
-def finir(nom,solides,boite_,decale=0.):
+def finir(nom,solides,boite_,decale=0.,**autres):
     """Ombres douces, version de loin, ombre au sol, puis écriture des fichiers.
     solides : [x, z, largeur, profondeur, hauteur] ; boite_ : [x, y, z, largeur, hauteur, profondeur] ; decale : déplace les briques visibles."""
     global RT,vv,ff
     import cv2
+    for b in B.values():
+        if not b.v:b.face([[0,-1.5,0],[.01,-1.5,0],[0,-1.5,.01]],[0,0,0,])     # matière inutilisée : un point caché
     plantes();M={k:b.out() for k,b in B.items()}
     for k,L in(('murs',.4),('pierre',.6),('verre',9),('toit',9),('bois',.6)):M[k]=finesse(*M[k],L*(3 if LITE else 1))
     vv=[];ff=[];o=0
     for k in('murs','pierre','bois','toit','verre'):vv.append(M[k][0]);ff.append(M[k][4]+o);o+=len(M[k][0])
-    s_=60;sol=(np.array([[-s_,0,-s_],[s_,0,-s_],[s_,0,s_],[-s_,0,s_]]),np.array([[0,1,2],[0,2,3]])+o)
+    s_=60 if autres.get('sol',True) else .01;sol=(np.array([[-s_,0,-s_],[s_,0,-s_],[s_,0,s_],[-s_,0,s_]]),np.array([[0,1,2],[0,2,3]])+o)
     RT=RayMeshIntersector(trimesh.Trimesh(np.concatenate(vv+[sol[0]]),np.concatenate(ff+[sol[1]]),process=False));globals()['RT']=RT
     for k in('murs','pierre','bois','toit','verre'):v,n,u,c,f=M[k];c=c.copy();c[:,3]=ao(v,n,dec=.1 if k=='murs' else .015);M[k]=(v,n,u,c,f);print(k,len(f))
     if not LITE:
         x,y,l,p=boite_[0]-1,boite_[2]-1,boite_[3]+2,boite_[5]+2;a,b=np.meshgrid(np.linspace(x,x+l,160),np.linspace(y,y+p,160));q=np.stack([a.ravel(),0*a.ravel()+.002,b.ravel()],1);g=ao(q,np.tile([0.,1,0],(len(q),1)),48,2.2).reshape(160,160)
         t=np.linspace(0,1,160);e=np.clip(np.minimum(t,1-t)*8,0,1);g=1-(1-g)*np.minimum.outer(e,e);cv2.imwrite(PROJET+'assets/ombre_'+nom+'.png',cv2.GaussianBlur((g*255).clip(0,255).astype(np.uint8),(0,0),.8))
-        json.dump(dict(solides=solides,boite=boite_,decale=decale),open(ICI+'pieces/'+nom+'.json','w'))
+        json.dump(dict(solides=solides,boite=boite_,decale=decale,**autres),open(ICI+'pieces/'+nom+'.json','w'))
     for k in('murs','pierre','bois','toit','verre','lueur'):
         v,n,u,c,f=M[k];x,y,z=v.T;w=np.clip(y/1.5,0,1);v=v+np.stack([w*.028*np.sin(y*1.3+z*.9),w*.022*np.sin(x*1.4+z*1.1),w*.028*np.sin(y*1.1+x*1.2)],1);M[k]=(v,n,u,c,f)
     M['petale']=fleur();M['feuille']=feuille()
