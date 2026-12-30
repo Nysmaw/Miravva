@@ -9,6 +9,8 @@ var tourne := 0.6
 var cible := Vector3.ZERO
 var lent := 0.0
 var recul := 9.5
+var bras := 1.0   # part du recul réellement utilisée, réduite devant un mur
+var boule := PhysicsShapeQueryParameters3D.new()
 @onready var cam: Camera3D = $Camera
 @export var depart := Vector3.ZERO
 var sur := Vector3.ZERO
@@ -34,6 +36,9 @@ func _ready() -> void:
 	corps3d.add_child(i)
 	heros.add_child(corps3d)
 	heros.position = depart
+	boule.shape = SphereShape3D.new()
+	boule.shape.radius = .18
+	boule.collision_mask = 2
 	sur = depart
 	pas = depart
 
@@ -67,7 +72,13 @@ func _process(dt: float) -> void:
 	var c := ou + Vector3(0, 1.9, 0)
 	cible = c if cible == Vector3.ZERO else cible.lerp(c, 1 - exp(-dt * 7))
 	var debout := get_viewport().get_visible_rect().size.aspect() < 1
-	cam.position = cible + Vector3(0, sin(cmd.pitch), cos(cmd.pitch)).rotated(Vector3.UP, cmd.yaw) * recul * (1.2 if debout else 1.0)
+	var loin := Vector3(0, sin(cmd.pitch), cos(cmd.pitch)).rotated(Vector3.UP, cmd.yaw) * recul * (1.2 if debout else 1.0)
+	# La caméra s'arrête devant les murs : vite pour s'approcher, doucement pour reculer.
+	boule.transform.origin = cible
+	boule.motion = loin
+	var part := maxf(.2, get_world_3d().direct_space_state.cast_motion(boule)[0] - .03)
+	bras = lerpf(bras, part, 1 - exp(-dt * (22. if part < bras else 3.5)))
+	cam.position = cible + loin * bras
 	cam.look_at(cible + Vector3(0, .5, 0))
 	$Ciel.position = cam.position
 	cmd.fps.text = "%d images/s" % Engine.get_frames_per_second()

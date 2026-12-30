@@ -24,10 +24,12 @@ func fleurs(k: String, forme: String) -> MultiMeshInstance3D:
 	var i := MultiMeshInstance3D.new(); i.multimesh = mm; return i
 # Corps solides : [x, z, largeur, profondeur, hauteur], vus de dessus.
 func solide(r: Node3D, boites: Array) -> void:
-	var s := StaticBody3D.new(); s.name = "Solide"; r.add_child(s); s.owner = r
-	for b in boites:
-		var c := CollisionShape3D.new(); var q := BoxShape3D.new(); q.size = Vector3(b[2], b[4], b[3]); c.shape = q
-		c.position = Vector3(b[0] + b[2] / 2., b[4] / 2., b[1] + b[3] / 2.); s.add_child(c, true); c.owner = r
+	for gros in [true, false]:
+		var s := StaticBody3D.new(); s.name = "Murs" if gros else "Solide"; s.collision_layer = 3 if gros else 1; r.add_child(s); s.owner = r
+		for b in boites:
+			if (minf(b[2], b[3]) > 1.4 and b[4] > 2.) != gros: continue
+			var c := CollisionShape3D.new(); var q := BoxShape3D.new(); q.size = Vector3(b[2], b[4], b[3]); c.shape = q
+			c.position = Vector3(b[0] + b[2] / 2., b[4] / 2., b[1] + b[3] / 2.); s.add_child(c, true); c.owner = r
 func range_(r: Node3D, chemin: String) -> void:
 	var p := PackedScene.new(); p.pack(r); print("scene ", ResourceSaver.save(p, chemin, ResourceSaver.FLAG_COMPRESS)); r.free()
 func charge(chemin: String) -> void:
@@ -40,7 +42,8 @@ func maison(nom: String, fl: Material, ml: Material) -> void:
 	charge(nom); charge(nom + "_loin")
 	var r := Node3D.new(); r.name = nom.to_pascal_case()
 	for k in regl:
-		var q := mat(k); q.set_shader_parameter("decale", d.get("decale", 0.)); peindre(q, d.get("peint", false)); met(r, maille(f[k]), k.capitalize(), q, true)
+		var q := mat(k); q.set_shader_parameter("decale", d.get("decale", 0.)); peindre(q, d.get("peint", false)); if k == "verre": q = ShaderMaterial.new(); q.shader = load("res://shaders/verre.gdshader")
+		met(r, maille(f[k]), k.capitalize(), q, true)
 	met(r, maille(f["lueur"]), "Lueur", ml, true)
 	met(r, fleurs(nom + "_petale", "petale"), "Petales", fl, true); met(r, fleurs(nom + "_feuille", "feuille"), "Feuilles", fl, true)
 	var lo := ShaderMaterial.new(); lo.shader = load("res://shaders/loin.gdshader"); lo.set_shader_parameter("decale", d.get("decale", 0.)); lo.set_shader_parameter("roche", load("res://assets/roche.jpg"))

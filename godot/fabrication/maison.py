@@ -114,7 +114,9 @@ class Mur:
         gl=np.outer(1-np.clip(vv_,0,1),hx(0x3f8c98))+np.outer(np.clip(vv_,0,1),hx(0xa6dcd6))
         rid=np.abs(uu)>.52+.2*np.clip(vv_-.25,0,1)*(vv_>.25)-.10*(vv_<.25);pl=(.84+.16*np.sin(uu*42))[:,None]
         if not porte:gl=np.where(rid[:,None],hx(0xffeccd)*pl,gl)
-        B['verre'].face([s.P(*q,-E) for q in k],gl,s.N,t['triangles'])
+        if LITE:B['verre'].face([s.P(*q,-E) for q in k],gl,s.N,t['triangles'])
+        else:
+            q=[x for i_,x in enumerate(a) if np.hypot(x[0]-a[i_-1][0],x[1]-a[i_-1][1])>1e-6];q=[((a[0][0]+a[1][0])/2,v+h*.45)]+q+[q[0]];B['verre'].face([s.P(*x,-E) for x in q],[w/2,h/4,1. if porte else 0.],s.N,[[0,i,i+1] for i in range(1,len(q)-1)],u=[(x[0]-u,x[1]-v) for x in q])
         i=[(u+(x-u)*(1-.12/w*1.0),v+.05+(y-v-.05)*(1-.06/h)) for x,y in a];s.cadre(B['bois'],i,.075,-E,-E+.07,BRIQUE if not porte else BOIS)
         boite(B['bois'],BRIQUE if not porte else BOIS,s.P(u,v+h/2,-E+.035),s.U*.03,(0,h/2-.03,0),s.N*.035,.01)
         for k in((.36,.66) if not porte else(.72,)):boite(B['bois'],BRIQUE if not porte else BOIS,s.P(u,v+h*k,-E+.03),s.U*(w/2-.05),(0,.022,0),s.N*.026,.008)
@@ -294,13 +296,21 @@ for x,z,r in [(*AR[0],.5),(*AR[1],.5),(*ORANGER,.62),(*BOUG,.62)]:
     for k in range(10):a=k*.628;boite(P,CLAIR*rng.uniform(.82,.97),(x+r*np.cos(a),.07,z+r*np.sin(a)),(-np.sin(a)*r*.3,0,np.cos(a)*r*.3),(0,.11,0),(np.cos(a)*.09,0,np.sin(a)*.09),.03)
 M={k:b.out() for k,b in BM.items()};M.update({'q'+k:b.out() for k,b in B.items()})
 # ---------- fleurs : petites formes répétées, 12 flottants + couleur + (normale, hasard)
-def forme(n,R,cr,pli):
+def fleur():
+    """Cinq pétales en coupe, plus clairs au bord, et un cœur jaune (repéré par une opacité nulle)."""
     b=Bloc()
-    for i in range(n):
-        a=i*6.283/n;d=np.array([np.cos(a),0,np.sin(a)]);s=np.array([-d[2],0,d[0]])*R*cr;y=np.array([0,1,0])
-        b.face([d*0,d*R*.62-s*1.05+y*pli,d*R+y*pli*.8,d*R*.62+s*1.05+y*pli],[[.7]*3]+[[1]*3]*3,(0,1,0))
+    for i in range(5):
+        a=i*6.283/5;d=np.array([np.cos(a),0,np.sin(a)]);t=np.array([-d[2],0,d[0]]);y=np.array([0,1,0]);R=.098
+        b.face([d*.008,d*R*.68-t*R*.52+y*.030,d*R+y*.022,d*R*.68+t*R*.52+y*.034],[[.62]*3,[.92]*3,[1.]*3,[1.]*3],(0,1,0))
+    R=.024;b.face([[R,.022,0],[0,.022,R],[-R,.022,0],[0,.022,-R]],[1,1,1],(0,1,0));o=list(b.out());c=o[3];c[-4:,3]=0;return(o[0],o[1],o[2],np.clip(c,0,1),o[4])
+def feuille():
+    """Trois feuilles pliées sur leur nervure : un côté clair, un côté sombre."""
+    b=Bloc()
+    for i in range(3):
+        a=i*2.094;d=np.array([np.cos(a),0,np.sin(a)]);t=np.array([-d[2],0,d[0]]);y=np.array([0,1,0]);R=.135
+        for q,c in((-1,1.),(1,.72)):b.face([d*.01,d*R*.45+t*R*.36*q+y*.03,d*R-y*.012],[[.6*c]*3,[c]*3,[.95*c]*3],(0,1,0))
     return b.out()
-M['petale']=forme(4,.115,.62,.05);M['feuille']=forme(3,.15,.34,.02)
+M['petale']=fleur();M['feuille']=feuille()
 
 # ---------- découpage fin + ombres douces calculées par lancer de rayons
 import trimesh
@@ -342,12 +352,12 @@ def pose(k,p,n,s,c):
     n=n/np.linalg.norm(n);y=n+rng.normal(0,.38,3);y/=np.linalg.norm(y);x=np.cross(y,rng.normal(size=3));x/=np.linalg.norm(x);z=np.cross(x,y);m=np.stack([x,y,z],1)*s
     I[k].append(np.r_[m[0],p[0],m[1],p[1],m[2],p[2],c,1,n,rng.random()])
 def touffe(c,R,n,cols,vert=.4):
-    c=np.array(c,float);R=np.array(R,float)
+    c=np.array(c,float);R=np.array(R,float);n=int(n*(1.4 if vert<.9 else 1.15))
     for _ in range(n):
         q=rng.normal(size=3);q/=np.linalg.norm(q);r=rng.uniform(.82,1.04);r=rng.uniform(.55,1.08);b=(.50+.5*(r-.55)/.5)*(.82+.3*max(0,q[1]))
         if rng.random()<vert:pose('feuille',c+q*R*r*.95,q/R,rng.uniform(.8,1.3),hx([0x4f8f2c,0x6fae35,0x3c7a2a][rng.integers(3)])*b)
         else:pose('petale',c+q*R*r,q/R,rng.uniform(.75,1.2),hx(cols[rng.integers(len(cols))])*b)
-ROSE=[0xf874b8,0xff93cb,0xf05fa8,0xffb0da,0xfb84c2];ROUGE=[0xf5684a,0xff8560,0xea5038,0xff9f76]
+ROSE=[0xf874b8,0xff93cb,0xf05fa8,0xffb0da,0xfb84c2];ROUGE=[0xff4f34,0xff7048,0xf53a28,0xff5c40]
 for _ in range(17):     # bougainvillier : il déborde de la galerie et retombe
     z=rng.uniform(-2.6,2.7);h=rng.uniform(.28,.52);touffe((xg+rng.uniform(-.25,.35),3.05+h*.55,z),(h*1.15,h*.85,h*1.2),int(270*h),ROSE,.2)
 for z,y,h in [(-2.5,2.62,.32),(-1.0,2.55,.36),(-.8,2.2,.24),(.9,2.5,.38),(1.05,2.1,.27),(2.75,2.6,.36),(2.8,2.2,.26),(2.0,2.8,.3),(-1.8,2.8,.3),(0,2.82,.3)]:touffe((xg-.22,y,z),(h*.8,h,h),int(260*h),ROSE,.24)
@@ -383,7 +393,7 @@ if LITE:     # tout en un seul morceau : une seule consigne de dessin par maison
         global o
         V.append(v);Nn.append(n);C.append(c);U.append(np.tile([t,0.],(len(v),1)));Fa.append(np.array(f)+o);o+=len(v)
     for t,k in enumerate(('murs','pierre','bois','verre','toit','lueur')):v,n,u,c,f=M[k];aj(v,n,c,f,t)
-    for k,pas,gr in(('petale',3,1.55),('feuille',3,1.6)):
+    for k,pas,gr in(('petale',4,1.6),('feuille',3,1.6)):
         for q in np.array(IM[k])[::pas]:
             m=np.array([q[0:3],q[4:7],q[8:11]])*gr*.105;p=q[[3,7,11]];n=m[:,1]/np.linalg.norm(m[:,1])
             v=np.array([p+m@np.array(d,float) for d in((-1,.0,-.75),(1,.0,-.75),(1,.0,.75),(-1,.0,.75))]) if k=='petale' else np.array([p+m@np.array(d,float) for d in((-1.3,0,0),(0,.0,-.75),(1.3,0,0),(0,0,.75))])
