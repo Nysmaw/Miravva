@@ -1,13 +1,14 @@
 extends Control
-# Pouce gauche : le joystick. Autre doigt : tourner la caméra.
+# Un doigt posé à gauche, n'importe où : glisser pour marcher, plus loin pour courir.
+# À droite, ou avec un autre doigt : tourner la caméra. Rien n'est dessiné à l'écran.
 var dir := Vector2.ZERO
 var yaw := -0.62
 var pitch := 0.3
 var _pouce := -1
 var _vue := -1
 var _avant := Vector2.ZERO
-var _c := Vector2.ZERO
-const R := 100.0
+var _depart := Vector2.ZERO   # où le pouce s'est posé
+const R := 80.0               # glissé, en points, qui donne la pleine vitesse
 var fps := Label.new()
 
 func _ready() -> void:
@@ -25,11 +26,10 @@ func _ready() -> void:
 	m.grow_vertical = GROW_DIRECTION_BEGIN
 	fps.position.x -= 60
 
-func _centre() -> Vector2:
-	return Vector2(148, size.y - 140)
-
-# Pendant un dialogue, le joystick disparaît et ne répond plus.
+# Pendant un dialogue, les gestes ne déplacent plus rien.
 func libre(oui: bool) -> void:
+	# Déjà libre : garder les doigts posés, sinon le héros s'arrête en pleine course.
+	if oui and visible: return
 	visible = oui
 	_pouce = -1; _vue = -1; dir = Vector2.ZERO
 
@@ -43,11 +43,12 @@ func _input(e: InputEvent) -> void:
 			if e.index == _pouce:
 				_pouce = -1
 				dir = Vector2.ZERO
-			if _pouce < 0 and e.position.distance_to(_centre()) < 190:
+			if _pouce < 0 and e.position.x < size.x * .5:
 				_pouce = e.index
-				_bouge(e.position)
+				_depart = e.position
+				dir = Vector2.ZERO
 			else:
-				# Le nouveau toucher hors joystick reprend la vue, même après un geste perdu.
+				# Le nouveau toucher à droite reprend la vue, même après un geste perdu.
 				_vue = e.index
 				_avant = e.position
 		else:
@@ -56,7 +57,6 @@ func _input(e: InputEvent) -> void:
 				dir = Vector2.ZERO
 			if e.index == _vue:
 				_vue = -1
-		queue_redraw()
 	elif e is InputEventScreenDrag:
 		if e.index == _pouce:
 			_bouge(e.position)
@@ -69,24 +69,10 @@ func _input(e: InputEvent) -> void:
 			pitch = clampf(pitch + d.y * .0018, .12, .95)
 
 func _bouge(p: Vector2) -> void:
-	dir = ((p - _centre()) / R).limit_length(1.0)
-	queue_redraw()
-
-var course := false
-
-func dore(oui: bool) -> void:
-	if course != oui:
-		course = oui
-		queue_redraw()
-
-func _draw() -> void:
-	var c := _centre()
-	draw_circle(c, R + 14, Color(1, 1, 1, .10))
-	draw_arc(c, R + 14, 0, TAU, 64, Color("ffcc50") if course else Color(1, 1, 1, .5), 4 if course else 2, true)
-	draw_circle(c + dir * R, 47, Color(1, 1, 1, .62))
+	# Le point de départ suit un pouce qui va trop loin : revenir en arrière répond aussitôt.
+	_depart = p + (_depart - p).limit_length(R)
+	dir = (p - _depart) / R
 
 func _notification(q: int) -> void:
-	if q == NOTIFICATION_RESIZED: queue_redraw()
 	if q == NOTIFICATION_APPLICATION_FOCUS_OUT:
 		_pouce = -1; _vue = -1; dir = Vector2.ZERO
-		queue_redraw()

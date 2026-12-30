@@ -74,7 +74,6 @@ func _physics_process(dt: float) -> void:
 	var force := d.length()
 	var seuil := .70 if sprint else .85
 	sprint = force >= seuil or is_equal_approx(force, seuil)
-	cmd.dore(sprint)
 	var cible_vitesse := 5.3 if sprint else 2.2 * minf(force / .8, 1.)
 	if force <= .12:
 		cible_vitesse = 0.
