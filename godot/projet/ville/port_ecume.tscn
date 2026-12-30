@@ -9,6 +9,8 @@
 [ext_resource type="PackedScene" path="res://phare/quartier.tscn" id="14"]
 [ext_resource type="PackedScene" path="res://phare/phare.tscn" id="15"]
 
+[ext_resource type="PackedScene" path="res://ville/academie.tscn" id="16"]
+
 [node name="PortEcume" type="Node3D"]
 
 [node name="Socle" parent="." instance=ExtResource("1")]
@@ -30,8 +32,8 @@ rotation = Vector3(0, 1.18, 0)
 position = Vector3(-7.1, 0, -10.5)
 
 [node name="MaisonNordEst" parent="." instance=ExtResource("2")]
-position = Vector3(8.1, 0, -9.1)
-rotation = Vector3(0, -0.54, 0)
+position = Vector3(5.65, 0, -11.65)
+rotation = Vector3(0, -0.06, 0)
 
 [node name="MaisonEst" parent="." instance=ExtResource("2")]
 position = Vector3(11.6, 0, 2.95)
@@ -44,3 +46,7 @@ position = Vector3(-11, 0, -46.1)
 position = Vector3(14, 0, -47)
 rotation = Vector3(0, -0.5, 0)
 allume = false
+
+[node name="Academie" parent="." instance=ExtResource("16")]
+position = Vector3(43.969907, 0, -21.283088)
+rotation = Vector3(0, -1.12, 0)
