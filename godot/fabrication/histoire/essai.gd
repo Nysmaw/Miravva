@@ -245,7 +245,7 @@ func avancer(point):
 	var centre=Vector2(root.size.x*.25,root.size.y*.66)
 	for pas in 30:
 		var ecart=point-v.heros.position
-		var d=Vector2(ecart.x,ecart.z)
+		var d=Vector2(ecart.x,ecart.z).rotated(v.commandes.yaw)
 		if d.length()<.58 or v.etape!="rangement": break
 		touche(centre)
 		glisse(centre+d.normalized()*55)

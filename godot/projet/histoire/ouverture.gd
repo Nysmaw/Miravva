@@ -120,7 +120,7 @@ func passer(nouvelle:String):
 		"ville":
 			frappes=0
 			frapper()
-		"camera": depart_camera=commandes.yaw
+		"camera": depart_camera=commandes.geste_droit
 		"objectif","retour": prochain=6.
 		"question","reponse","apres_mur","punition","invitation","apres_pluie":
 			if etape in ["punition","invitation"]: dialogue.confirmer(ui.textes[etape+"_bouton"])
@@ -339,7 +339,7 @@ func _process(dt):
 		"course":
 			if $Socle.course>.9 and $Socle.sprint: passer("camera")
 		"camera":
-			if absf(angle_difference(depart_camera,commandes.yaw))>.16: passer("objectif")
+			if absf(angle_difference(depart_camera,commandes.geste_droit))>.16: passer("objectif")
 		"objectif","retour":
 			var cible:Vector3=professeur.global_position
 			var local:Vector3=academie.to_local(heros.global_position)
