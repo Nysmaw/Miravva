@@ -1,4 +1,5 @@
 extends MeshInstance3D
+const Dessin = preload("res://shaders/dessin.gd")
 var texte: Dictionary
 var vu := false
 var mat := ShaderMaterial.new()
@@ -13,6 +14,8 @@ func charger(source:ShaderMaterial):
 	var n:=data.decode_u32(0)
 	var couleurs:=data.slice(8,8+16*n).to_float32_array()
 	mat.shader=source.shader
+	mat.set_shader_parameter("visage_clair",true)
+	mat.set_shader_parameter("cheveux_mats",true)
 	mat.set_shader_parameter("visage",source.get_shader_parameter("visage"))
 	mat.set_shader_parameter("sommets",n)
 	var pos:=PackedVector3Array()
@@ -37,10 +40,11 @@ func charger(source:ShaderMaterial):
 	a[Mesh.ARRAY_INDEX]=data.slice(8+16*n).to_int32_array()
 	mesh=ArrayMesh.new()
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,a)
+	Dessin.tracer(mat)
 	material_override=mat
 	custom_aabb=AABB(Vector3(-.6,-.1,-.8),Vector3(1.2,1.8,1.6))
 
 func regarder(p:Vector3):
 	var d:=p-global_position
 	rotation.y=atan2(d.x,d.z)
-	mat.set_shader_parameter("marche",0.)
+	Dessin.regler(mat,"marche",0.)

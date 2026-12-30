@@ -1,58 +1,57 @@
 shader_type spatial;
-render_mode specular_disabled,cull_disabled;
+render_mode specular_disabled,cull_disabled,ambient_light_disabled;
 #include "res://ville/soleil.gdshaderinc"
 global uniform vec3 heros;
 varying float exposition;
-uniform sampler2D poses:filter_nearest;uniform sampler2D normales:filter_nearest;uniform sampler2D visage:source_color,filter_linear_mipmap,repeat_disable;
-uniform int sommets = 10758; // Maillage historique par défaut, surcharge par matériau.
-uniform float pose=0.;uniform float marche=0.;
-uniform sampler2D course_pos:filter_nearest;
-uniform sampler2D course_nor:filter_nearest;
-uniform float phase_course=0.;
-uniform float course=0.;
-uniform float inclinaison=0.;
-varying vec3 c;varying float peau;varying vec2 fv;
-ivec2 ou(int p){return ivec2(p%1024,p/1024);}
-void vertex(){
-	int id=int(round(UV.x))+1024*int(round(UV.y));
-	vec3 repos = texelFetch(poses,ou(id),0).xyz;
-	vec3 p = repos;
-	vec3 n = texelFetch(normales,ou(id),0).xyz;
-	if(marche>0.){
-		if(course<1.){
-			float k=fract(pose)*30.;
-			int a=int(k)%30;
-			ivec2 u=ou(id+(1+a)*sommets), v=ou(id+(1+(a+1)%30)*sommets);
-			p=mix(texelFetch(poses,u,0).xyz,texelFetch(poses,v,0).xyz,fract(k));
-			n=mix(texelFetch(normales,u,0).xyz,texelFetch(normales,v,0).xyz,fract(k));
-		}
-		if(course>0.){
-			float k=fract(phase_course)*30.;
-			int a=int(k)%30;
-			ivec2 u=ou(id+a*sommets), v=ou(id+(a+1)%30*sommets);
-			p=mix(p,mix(texelFetch(course_pos,u,0).xyz,texelFetch(course_pos,v,0).xyz,fract(k)),course);
-			n=mix(n,mix(texelFetch(course_nor,u,0).xyz,texelFetch(course_nor,v,0).xyz,fract(k)),course);
-		}
+#include "res://shaders/mouvement.gdshaderinc"
+uniform sampler2D visage:source_color,filter_linear_mipmap,repeat_disable;
+uniform bool cheveux_mats=false;
+uniform bool visage_clair=false;
+varying float machoire;
+varying vec3 c;varying vec3 vn;varying float meche;varying float peau;varying vec2 fv;
+// Dessiner une mèche : c = (ton, largeur, longueur). Traits et reflet aux bords nets.
+vec3 cheveu(vec3 m){
+	float w=m.g*2.-1.,v=m.b;
+	if(m.r>.9)return vec3(.105,.080,.080);
+	vec3 k=vec3(.188,.143,.133)*(.80+.44*m.r+.12*cos(w*3.1));
+	float fin=fwidth(w)*.7+.004;
+	// Les cheveux mats conservent le modelé, les traits et les ombres.
+	if(!cheveux_mats){
+		float arc=.302+.046*sin(m.r*24.)+.034*w*w+.015*sin(w*9.+m.r*20.);
+		float ep=.022*(1.-w*w*1.25)*(.75+.5*abs(sin(w*5.+m.r*11.)));
+		float fv2=fwidth(v)*.7+.002;
+		k=mix(k,vec3(.314,.249,.220),smoothstep(-fv2,fv2,ep-abs(v-arc)));
 	}
-	VERTEX=mix(repos,p,marche);
-	NORMAL=normalize(mix(texelFetch(normales,ou(id),0).xyz,n,marche)*2.-1.);
-	// Incliner le buste autour des hanches, sans déplacer les appuis.
-	float angle=-inclinaison*clamp((repos.y*912./1.55-363.836)/112.,0.,1.);
-	mat2 virage=mat2(vec2(cos(angle),sin(angle)),vec2(-sin(angle),cos(angle)));
-	vec2 pivot=vec2(0.,398.*1.55/912.);
-	VERTEX.xy=pivot+virage*(VERTEX.xy-pivot);
-	NORMAL.xy=virage*NORMAL.xy;
+	// Deux longs traits de pinceau suivent la mèche.
+	for(int i=0;i<2;i++){
+		float x=(i==0?-.42:.30)+.10*sin(v*5.+m.r*30.+float(i)*2.)+.12*(m.r-.5);
+		float l=.045*smoothstep(.40+.12*float(i),.62,v)*(1.-smoothstep(.86,.98,v));
+		k=mix(k,vec3(.085,.062,.062),1.-smoothstep(l-fin,l+fin,abs(w-x)+(l<.002?1.:0.)));
+	}
+	if(!cheveux_mats) k+=vec3(.043,.029,.017)*smoothstep(.42,.95,cos(14.*w+sin(v*9.+m.r)))*smoothstep(.09,.27,v)*(1.-smoothstep(.58,.93,v));
+	return k;
+}
+void vertex(){
+	vec3 repos;
+	animer(UV,VERTEX,NORMAL,repos);
 	vec3 z=repos*912./1.55;fv=vec2((600.+12.*z.x)/1200.,(-2664.+12.*(912.-z.y))/1100.);
-	c=pow(COLOR.rgb,vec3(1.75));peau=COLOR.a>.5&&NORMAL.z>.02?1.:0.;
+	c=COLOR.rgb;
+	meche=COLOR.a>.2&&COLOR.a<.4?1.:0.;
+	peau=COLOR.a>.5&&NORMAL.z>.02?1.:0.;
+	machoire=visage_clair&&COLOR.a>.5?1.-smoothstep(1.09,1.125,repos.y):0.;
+	vn=MODELVIEW_NORMAL_MATRIX*NORMAL;
 }
 void fragment(){
+	NORMAL=normalize(vn); // Certaines mèches ont leurs triangles retournés.
 	exposition = fixes ? soleil(heros) : 1.;
-	vec3 k=c;
+	vec3 k=meche>.5?cheveu(c):c;
 	if(peau>.99&&fv.x>0.&&fv.x<1.&&fv.y>0.&&fv.y<1.){vec4 v=texture(visage,fv);k=mix(k,v.rgb,v.a);}
-	ALBEDO=k;ROUGHNESS=1.;RIM=.4;
+	ALBEDO=k;ROUGHNESS=1.;
 }
-
-// À rugosité 1, le terme de contour du héros est constant.
+uniform float seuil=.05;
+// Deux tons nets, comme sur le dessin.
 void light(){
-	DIFFUSE_LIGHT += LIGHT_COLOR * (max(dot(NORMAL,LIGHT),0.) / PI + .4) * ATTENUATION * exposition;
+	float jour=smoothstep(seuil-.02,seuil+.02,dot(NORMAL,LIGHT)+2.*max(peau,machoire))*smoothstep(.4,.6,ATTENUATION*exposition);
+	vec3 teinte=mix(vec3(1.),LIGHT_COLOR/max(LIGHT_COLOR.r,max(LIGHT_COLOR.g,LIGHT_COLOR.b)),.25);
+	DIFFUSE_LIGHT+=1.1*teinte*mix(vec3(.71,.65,.62),vec3(1.),jour);
 }
