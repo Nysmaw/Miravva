@@ -151,6 +151,15 @@ func quais():
 		# Ouvertures des ponts sud et nord-est, centrées sur leurs tabliers.
 		if i == 0 or i == 5:
 			continue
+		# Départ du pont du marché, au sud de la maison est. Conserver
+		# la suite aléatoire du reste de la place après l’ouverture.
+		if i in [2,3]:
+			var etat := rng.state
+			if i == 2: bord(a,a.lerp(b,.68))
+			else: bord(a.lerp(b,.414),b)
+			rng.state = etat
+			for k in ceili(a.distance_to(b)/1.24): rng.randf()
+			continue
 		if i in [8,9,10]:
 			var milieu := (a+b)*.5
 			var axe := (b-a).normalized()
