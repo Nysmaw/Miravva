@@ -102,7 +102,7 @@ func _process(dt: float) -> void:
 		y += b.size.y + 7
 	suite.visible = _fini() and choix.is_empty()
 	suite.position = Vector2(l - suite.size.x - 18, y - 4)
-	var h := maxf(y + (22 if choix.is_empty() else 8), 112)
+	var h := maxf(y + (22 if choix.is_empty() else 8), 88)
 	cadre.size = Vector2(l, h)
 	cadre.position = Vector2((size.x - l) / 2, size.y - h - bas)
 
