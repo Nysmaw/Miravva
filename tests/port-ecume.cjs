@@ -328,7 +328,7 @@ order.forEach((id,i)=>{
   // Le prénom est obligatoire, puis le professeur s'en sert. Le Mur prend le coup, et ne s'apprend qu'à la fin.
   $("inm").focus=noop;$("inm").value=" ";act("portOpen",{});assert(!gameStore.getItem("elpn"));
   $("inm").value="Zoé <b>";SV.avatar="f";act("portOpen",{});assert.equal(gameStore.getItem("elpn"),"Zoé <b>");
-  assert($("ovb").innerHTML.includes("Zoé &lt;b")&&$("ovb").innerHTML.includes("la dernière arrivée"));
+  assert($("ovb").innerHTML.includes("Zoé &#60;b")&&$("ovb").innerHTML.includes("la dernière arrivée"));
   assert(!heroDeckAt("eau",1)["n:mrl"]&&lkOf("n:mrl")===2);
   const seen=SV.sn.size,keep=keepHand;keepHand=noop;startWall();keepHand=keep;
   assert.equal(G.prof,2);assert.deepEqual(G.p[0].hand.map(c=>c.cid),["l:eau","l:eau","n:mrl"]);assert.deepEqual(G.p[1].hand.map(c=>c.cid),["l:eau","n:pel"]);disc();assert.equal(SV.sn.size,seen);

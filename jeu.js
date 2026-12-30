@@ -317,7 +317,7 @@ function wipeSV(logout=false,fromServer=false){
  if(!logout&&!fromServer&&!localWrite("rewind",Math.max(Date.now(),rewindStamp()+1))){
   H.msg="Stockage indisponible. Réinitialisation annulée.";return false
  }
- port3DMemo=null;SV.avatar=null;if(!logout){localWrite("avatar",null);localWrite("mate",null);localWrite("pro215",null)}SV.mate="";H.powerPath=null;H.fkq=null;if(!logout)LANDS.forEach(e=>localWrite("power-"+e,null));H.helpElement=null;H.helpAnswered=false;if(!logout){localWrite("helpChoice",null);localWrite("lessons",null);forgetFight()}if(G){G.over=true;endBlock(null);G=null;clearTimeout(AE);clearTimeout(AA)}unread.clear();if(!logout)saveUnread();H.sgS=0;H.out=H.town=0;cityMemory=null;arrival374=0;H.helpNext=null;H.quarry=0;SV.st=0;SV.cr=0;SV.pr=0;SV.ct=0;SV.q={};try{gameStore.removeItem("elq");gameStore.removeItem("elcr");gameStore.removeItem("elpr");gameStore.removeItem("elct");gameStore.removeItem("elst")}catch(x){}LANDS.forEach(e=>SV.ex[e]=0);SV.ord=[];SV.fu=0;SV.sn=new Set();SV.adk={};SV.ms=0;try{gameStore.removeItem("elms")}catch(e){}saveXp(false);saveSV(!fromServer);H.reset=false;M.sel=[];M.dk=null;H.me=null;H.mi=null;try{gameStore.removeItem("ellv");gameStore.removeItem("elnt")}catch(e){}SV.nt=0;return true}
+ southMemo=null;port3DMemo=null;SV.avatar=null;if(!logout){localWrite("avatar",null);localWrite("mate",null);localWrite("pro215",null)}SV.mate="";H.powerPath=null;H.fkq=null;if(!logout)LANDS.forEach(e=>localWrite("power-"+e,null));H.helpElement=null;H.helpAnswered=false;if(!logout){localWrite("helpChoice",null);localWrite("lessons",null);forgetFight()}if(G){G.over=true;endBlock(null);G=null;clearTimeout(AE);clearTimeout(AA)}unread.clear();if(!logout)saveUnread();H.sgS=0;H.out=H.town=0;cityMemory=null;arrival374=0;H.helpNext=null;H.quarry=0;SV.st=0;SV.cr=0;SV.pr=0;SV.ct=0;SV.q={};try{gameStore.removeItem("elq");gameStore.removeItem("elcr");gameStore.removeItem("elpr");gameStore.removeItem("elct");gameStore.removeItem("elst")}catch(x){}LANDS.forEach(e=>SV.ex[e]=0);SV.ord=[];SV.fu=0;SV.sn=new Set();SV.adk={};SV.ms=0;try{gameStore.removeItem("elms")}catch(e){}saveXp(false);saveSV(!fromServer);H.reset=false;M.sel=[];M.dk=null;H.me=null;H.mi=null;try{gameStore.removeItem("ellv");gameStore.removeItem("elnt")}catch(e){}SV.nt=0;return true}
 function loginGate(){const rr=H.gate==1;H.gate=1;$("ovb").classList.toggle("gq",rr);$("ov").className="intro";$("ovb").innerHTML="<h2>"+tr(AC?"Mon compte":"Retrouver ma progression")+"</h2>"+(AC?"":"<p>Connecte-toi ou crée un compte pour sauvegarder ta progression.</p>")+"<div class='gpn'>"+accPanel().replace("<div class='pn'>","<div>")+"</div><p class='bt'><button class='g' data-a='back204'>"+tr("Retour à l’accueil")+"</button></p>";if(H.busy)$("ovb").querySelectorAll("button,input").forEach(el=>el.disabled=true);$("ov").style.display="flex"}
 async function loadProfile(){
  const owner=AC.id;
@@ -1411,6 +1411,7 @@ function portCross(out){
  if(PORT_ONLY&&!southUnlocked())return;
  if(out&&needsMate())return portScene();
  H.bub=0;
+ southMemo=null;
  port3DMemo=out?null:{key:JSON.stringify([SV.ord,SV.avatar,SV.ms,SV.mate&&SV.st<2]),index:0,state:{x:-3.7,y:136,yaw:Math.PI}};
  cityMemory=null;H.town=out||SV.ex.eau?0:1;H.out=out;
  // Pendant l'enquête, on revient en ville par la porte sud.
@@ -1475,7 +1476,8 @@ function portNext(){
 function quarryEnd(){
  if($("rw")){setTimeout(quarryEnd,150);return}
  if(!H.quarry)return;
- H.quarry=0;
+ if(!southOff&&southMemo&&SV.ex.eau&&PORT_ONLY){H.out=1;H.quarry=0;homeR()}
+ else H.quarry=0;
  $("ov").className="intro quest277";
  $("ovb").innerHTML=portView([74,24],0,"sudN")+"<h2>La carrière</h2><div id='meet242'></div><p class='bt'><button class='big' data-a='close'>Continuer</button></p>";
  $("ovb").scrollTop=0;$("ov").style.display="flex";
@@ -2505,7 +2507,7 @@ function atlas209(e,d,dialog){
  "<img class='hero209' src='"+walker212()+"' alt='' style='"+pos(hero)+"'>"+
  (first?"":city?"<button id='goal209' "+attrs+" hidden style='display:none'></button>":"<button id='goal209' "+attrs+" class='"+(mark==="♛"?"royal209":mark?"":"quest209")+"' aria-label='"+esc(quest)+"' style='"+pos(goal)+"'>"+face+(mark?"<span>"+mark+"</span>":"")+"</button>")+directions+
  "</div>"+previous+"</div>"+(extra?"<div class='extra262'>"+extra+"</div>":"")+"<div class='nav209'><div>"+choices+"</div>"+nav+coastTitle+"</div>"+
- (first?narratorDock(e):"<div class='avvaDock'>"+(city&&!portStep()?"":avvaGPS(e))+"<div class='scrollBar209'><button "+(paused?"data-a='resume'":attrs)+"><i>"+crest209(e)+"</i><span>"+(paused?"Combat en pause<br>Reprendre":badge+"<br>"+esc(quest))+"</span></button><button data-a='locate209' aria-label='Recentrer la carte'>⌖</button></div></div>")+
+ (first?narratorDock(e):"<div class='avvaDock'>"+(city&&portStep()<2?"":avvaGPS(e))+"<div class='scrollBar209'><button "+(paused?"data-a='resume'":attrs)+"><i>"+crest209(e)+"</i><span>"+(paused?"Combat en pause<br>Reprendre":badge+"<br>"+esc(quest))+"</span></button><button data-a='locate209' aria-label='Recentrer la carte'>⌖</button></div></div>")+
  syncLabel()+dialog+"</div>"
 }
 function bossPortrait209(e,i){
@@ -2937,9 +2939,64 @@ function centre3D(free,stage,paused){
  </div></div></div>${syncLabel()}</div>`
 }
 
+// Sortie sud en 3D. Le combat et les dialogues restent pilotés par le jeu.
+let southMemo=null,southOff=false
+function expedition3D(stage){
+ const token="expedition"+Math.random().toString(36).slice(2)
+ const code=stage?.id||"libre",paused=G&&!G.over
+ const quest=stage?.quest||"Retour à Port-Écume"
+ const duel=code==="carriere"&&H.bub?dialog209("eau",0,0,true):""
+ setTimeout(()=>{
+  const root=$(token)
+  if(!root)return
+  const frame=root.querySelector("iframe"),button=root.querySelector(".mission"),text=button.querySelector(".missionText")
+  let api,here=false,back=false
+  const fail=()=>{if(root.isConnected){southOff=true;homeR()}}
+  const timeout=setTimeout(fail,25000)
+  const obs=new MutationObserver(()=>{if(!root.isConnected){clearTimeout(timeout);obs.disconnect()}})
+  obs.observe($("hb"),{childList:true})
+  const show=(near,auto,exit)=>{
+   here=near;back=exit&&!auto
+   text.textContent=paused?"Reprendre le combat":back?"Rentrer à Port-Écume":auto?"Arrêter le trajet":near?(code==="carriere"?"Petit élémentaire":code==="sentinelles"?"Parler aux Sentinelles":"Rentrer à Port-Écume"):quest
+  }
+  frame.onload=()=>{
+   try{
+    frame.contentWindow.enterPort({
+     landscape:true,code,state:southMemo,cleared:!!SV.ex.eau,mate:!!SV.mate&&code==="carriere",female:SV.avatar==="f",
+     blocked:()=>!root.isConnected||!root.getClientRects().length||!!H.bub||$("ov").style.display==="flex"||!!$("rw")||!!document.querySelector("dialog[open]"),
+     save:p=>{if(root.isConnected)southMemo=p},
+     change:show,ready:a=>{clearTimeout(timeout);api=a;button.disabled=false;show(false,false,false)}
+    }).catch(fail)
+   }catch(e){fail()}
+  }
+  button.onclick=()=>{
+   if(!api||!root.isConnected)return
+   if(paused)return act("resume",button)
+   if(back||here&&code==="libre")return portCross(0)
+   if(!here)return api.route()
+   if(portId()!==code)return
+   if(code==="carriere")act("mnode",{dataset:{e:"eau",i:"0"}})
+   if(code==="sentinelles")act("mvil",button)
+  }
+  root.querySelector(".centreCam").onclick=()=>api?.reset()
+  frame.src="port3d/south.html?v=375"
+ },0)
+ return `<div id="adv" class="atlas209 eau"><div id="${token}" style="position:absolute;inset:0">
+ <iframe title="Route de la carrière" style="border:0;width:100%;height:100%;display:block"></iframe>
+ <div class="nav209"><div></div><div class="tools209">${mapTools221("eau")}</div></div>
+ <div class="avvaDock">${avvaGPS("eau")}<div class="scrollBar209">
+ <button class="mission" disabled><i>${crest209("eau")}</i><span class="missionText">${quest}</span></button>
+ <button class="centreCam" aria-label="Recentrer la caméra">⌖</button>
+ </div></div></div>${duel}${syncLabel()}</div>`
+}
+
 function capitalMap(){
  const south=southUnlocked()&&H.out&&!!SV.ex.eau&&portId()!=="sentinelles";
  const land=south?"sudN":"portN",free=south||portFree(),step=portStep(),stage=free?null:portScenes[step];
+ if(!port3DOff&&!southOff&&southUnlocked()){
+  if(south||H.quarry&&southMemo&&SV.ex.eau)return expedition3D(null)
+  if(!free&&stage.land==="sudN")return expedition3D(stage)
+ }
  if(!free&&stage.land==="sudN")return atlas209("eau",SV.ex.eau||0,stage.id==="carriere"&&H.bub?dialog209("eau",0,0,true):"");
  if(!south&&!port3DOff)return centre3D(free,stage,G&&!G.over);
  const goal=stage?.at||lands[land].start,from=south?goal:free||H.town||portScenes[step-1]?.land==="sudN"?[50,80.8]:portScenes[step-1]?.at||lands.portN.start;
@@ -2952,7 +3009,7 @@ function capitalMap(){
  <div class="paper209"><div class="scene209"></div><img class="hero209" src="${walker212()}" alt="">
  <button id="goal209" hidden style="display:none" ${pin}></button></div></div>
  <div class="nav209"><div></div><div class="tools209">${mapTools221("eau")}</div></div>
- <div class="avvaDock">${free||step?avvaGPS("eau"):""}<div class="scrollBar209">
+ <div class="avvaDock">${free||step>1?avvaGPS("eau"):""}<div class="scrollBar209">
  <button data-a="${action}"><i>${crest209("eau")}</i><span>${label}</span></button><button data-a="locate209" aria-label="Recentrer la carte">⌖</button>
  </div></div>${syncLabel()}</div>`
 }
