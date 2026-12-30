@@ -56,6 +56,8 @@ SV.ord=["eau"];SV.ex.eau=0;SV.st=3;SV.cr=1;SV.pr=1;startHand=()=>{};startIntro("
 const duel={};for(const c of [...G.p[0].hand,...G.p[0].deck])duel[c.cid]=(duel[c.cid]||0)+1;
 assert.equal(duel["n:pel"],2);delete duel["n:pel"];
 const sorted=o=>JSON.stringify(Object.entries(o).sort());assert.equal(sorted(duel),sorted(advDeck("eau")));assert(duel["n:mrl"]&&duel["s:eau:plu"]);
+// Le Cristal et le Prospecteur n'entrent dans le deck qu'une fois remis par le prospecteur.
+SV.st=2.7;SV.pr=0;assert(!advDeck("eau")["n:cri"]&&!advDeck("eau")["n:pro"]);SV.pr=1;assert(advDeck("eau")["n:cri"]&&advDeck("eau")["n:pro"]);
 SV.st=.5;SV.cr=SV.pr=0;assert(!advDeck("eau")["n:sag"]&&advDeck("eau")["n:mrl"]);
 SV.ord=["air"];startIntro("air");assert(!G.city);
 console.log("OK · Premier duel de l'Eau avec le Mur et la Pluie")
