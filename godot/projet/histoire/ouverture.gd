@@ -60,6 +60,9 @@ func _ready():
 	ui.ranger.connect(func(): passer("rangement"))
 	ui.prendre.connect(prendre)
 	ui.rejoue.connect(recommencer)
+	ui.hesite.connect(func(oui):
+		commandes.libre(not oui)
+		dialogue.set_process_input(not oui))
 	ui.saisie.connect(valider)
 	dialogue.name="Dialogue"
 	dialogue.commandes=commandes
@@ -131,6 +134,7 @@ func passer(nouvelle:String):
 	ui.affiche(etape)
 	ui.show()
 	if etape in ["question","saisie","reponse","apres_mur","punition","invitation","apres_pluie"]:
+		cadrer()   # avant d'afficher, sinon la première image montre le sol
 		conversation.make_current()
 		dialogue.professeur = professeur
 	match etape:

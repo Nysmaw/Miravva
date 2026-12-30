@@ -13,6 +13,7 @@ var bulle: Rect2
 func nouvelle_partie() -> void:
 	retrait_main = 74
 	hud.portrait = preload("images/professeur.png")
+	hud.moi = preload("images/heros.png")
 	hud.adversaire = guide.professeur
 	hud.element = "eau"
 	R = Regles.new("eau", "eau")

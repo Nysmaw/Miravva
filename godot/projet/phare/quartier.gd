@@ -22,7 +22,9 @@ func _ready() -> void:
 	boite(Vector3(3.6, 1.9, FIN - 5), Vector3(X, -.95, (FIN + 5) / 2))
 	boite(Vector3(3.2, .3, 7.4), Vector3(X, -.15, FIN + 3.4))
 	for s in [-1, 1]:
-		boite(Vector3(.3, 3, FIN - 6.4), Vector3(X + s * 1.75, 1, (FIN + 6.4) / 2))
+		# À droite, le bord rond de l'îlot s'éloigne plus tôt : le mur commence plus loin en arrière.
+		var debut := 5.2 if s > 0 else 6.4
+		boite(Vector3(.3, 3, FIN - debut), Vector3(X + s * 1.75, 1, (FIN + debut) / 2))
 		boite(Vector3(.22, 3, 7.4), Vector3(X + s * 1.56, 1, FIN + 3.4))
 	for i in 40:
 		var a := TAU * (i + .5) / 40

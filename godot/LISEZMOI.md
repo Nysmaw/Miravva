@@ -70,7 +70,7 @@ Toujours regarder les photos de près **et** de loin avant de dire que c'est fin
 
 ## Ombres de Port-Écume
 
-Au départ, **Ombres : fixes** indique le mode actif. Toucher ce bouton près du compteur pour revenir aux anciennes ombres, puis le toucher à nouveau pour comparer sans déplacer la caméra. Le changement est temporaire. Le quai de maison seule conserve son éclairage habituel.
+Le bouton **Ombres : fixes** n'apparaît que si le projet est lancé depuis Godot, jamais dans le jeu en ligne. Il indique le mode actif. Toucher ce bouton près du compteur pour revenir aux anciennes ombres, puis le toucher à nouveau pour comparer sans déplacer la caméra. Le changement est temporaire. Le quai de maison seule conserve son éclairage habituel.
 
 Après avoir déplacé un bâtiment, modifié sa silhouette `Portee`, un parapet ou l’orientation de `Socle/Lumiere`, enregistrer la scène et relancer depuis la racine du dépôt :
 

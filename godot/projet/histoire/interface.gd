@@ -8,10 +8,12 @@ signal ranger
 signal prendre
 signal avance
 signal rejoue
+signal hesite(oui: bool)
 signal saisie(valeur: String)
 
 var message := Label.new()
 var bouton := Label.new()
+var annuler := Label.new()
 var champ := LineEdit.new()
 var voile := ColorRect.new()
 var mode := ""
@@ -25,7 +27,7 @@ var bleu := Color("103953")
 func _ready():
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	mouse_filter=MOUSE_FILTER_IGNORE
-	for l in [message,bouton]:
+	for l in [message,bouton,annuler]:
 		add_child(l)
 		l.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
 		l.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
@@ -51,6 +53,8 @@ func affiche(etape:String):
 	message.text=str(textes.get(mode,"")).replace("{nom}",nom)
 	bouton.text={"parchemin":textes.depart,"saisie":textes.ok,"termine":textes.rejouer}.get(mode,textes.get(mode+"_bouton",""))
 	bouton.visible=bouton.text!=""
+	annuler.text=textes.effacer_non
+	annuler.visible=mode=="effacer"
 	champ.visible=mode=="saisie" and not OS.has_feature("web")
 	if mode=="saisie":
 		champ.clear()
@@ -100,6 +104,17 @@ func dispose():
 		champ.size=Vector2(minf(w-48,300),44)
 		champ.position=Vector2((w-champ.size.x)/2,y)
 		bouton.position.y=y+58
+	elif mode=="effacer":
+		message.size=Vector2(minf(w-60,320),0)
+		message.size.y=message.get_line_count()*(message.get_line_height()+4)
+		message.position=Vector2((w-message.size.x)/2,h*.5-message.size.y-30)
+		var y:=h*.5+4
+		for l in [bouton,annuler]:
+			l.add_theme_font_size_override("font_size",18)
+			l.add_theme_color_override("font_color",Color("fff3d4"))
+			l.size=Vector2(230,48)
+			l.position=Vector2((w-230)/2,y)
+			y+=60
 	elif mode in ["trajet","fin"]:
 		message.add_theme_font_size_override("font_size",23 if w>540 else 20)
 		message.size=Vector2(w-100,h)
@@ -159,7 +174,7 @@ func _draw():
 		draw_rect(Rect2(Vector2.ZERO,size),Color.BLACK)
 	elif mode=="cristal":
 		dessiner_cristal()
-	elif mode=="saisie":
+	elif mode in ["saisie","effacer"]:
 		draw_rect(Rect2(Vector2.ZERO,size),Color("0a203bea"))
 	elif message.text!="":
 		fond(message.get_rect().grow(10),Color("0b2f48ed"),or_fin,15)
@@ -169,8 +184,8 @@ func _draw():
 			draw_set_transform(centre,direction)
 			draw_colored_polygon(PackedVector2Array([Vector2(0,-14),Vector2(10,10),Vector2(0,6),Vector2(-10,10)]),or_fin)
 			draw_set_transform(Vector2.ZERO)
-	if bouton.visible:
-		fond(bouton.get_rect(),bleu,or_fin,18)
+	for l in [bouton,annuler]:
+		if l.visible: fond(l.get_rect(),bleu,or_fin,18)
 
 func _input(e):
 	if not visible or voile.visible or not (e is InputEventScreenTouch and e.pressed):return
@@ -179,12 +194,21 @@ func _input(e):
 		if DisplayServer.has_feature(DisplayServer.FEATURE_VIRTUAL_KEYBOARD):
 			DisplayServer.virtual_keyboard_show(champ.text,champ.get_global_rect(),DisplayServer.KEYBOARD_TYPE_DEFAULT,16)
 		get_viewport().set_input_as_handled()
+	elif annuler.visible and annuler.get_global_rect().has_point(e.position):
+		get_viewport().set_input_as_handled()
+		hesite.emit(false)
+		affiche("termine")
 	elif bouton.visible and bouton.get_global_rect().has_point(e.position):
 		get_viewport().set_input_as_handled()
 		match mode:
 			"parchemin": avance.emit()
 			"saisie": saisie.emit(champ.text)
-			"termine": rejoue.emit()
+			"termine":
+				hesite.emit(true)
+				affiche("effacer")
+			"effacer":
+				hesite.emit(false)
+				rejoue.emit()
 			"salle": ranger.emit()
 			"decouverte": prendre.emit()
 			"maison","enveloppe","lettre","lettre_suite","cristal": conseil.emit()
