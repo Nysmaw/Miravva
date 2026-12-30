@@ -1,0 +1,69 @@
+name: Application iPhone (essai sans clé)
+# Fabrique l'application sur un Mac de GitHub. Rien n'est signé ni envoyé à Apple.
+on:
+  workflow_dispatch:
+  push:
+    branches: [claude/project-thread-jpnl1j]
+    paths: [.github/workflows/iphone.yml, godot/fabrication/iphone/**]
+permissions:
+  contents: read
+concurrency:
+  group: iphone-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  fabriquer:
+    runs-on: macos-26
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        cible: [appareil, simulateur]
+    env:
+      GODOT_VERSION: 4.6.3-stable
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: godot
+      - name: Installer Godot et ses modèles
+        run: |
+          B=https://github.com/godotengine/godot-builds/releases/download/$GODOT_VERSION
+          curl -fsSL -o g.zip $B/Godot_v${GODOT_VERSION}_macos.universal.zip &
+          P=$!
+          curl -fsSL -o m.tpz $B/Godot_v${GODOT_VERSION}_export_templates.tpz
+          wait $P
+          unzip -q g.zip -d "$RUNNER_TEMP"
+          D="$HOME/Library/Application Support/Godot/export_templates/${GODOT_VERSION/-/.}"
+          mkdir -p "$D"; unzip -q -j m.tpz templates/ios.zip templates/version.txt -d "$D"; rm g.zip m.tpz
+          echo "GODOT=$RUNNER_TEMP/Godot.app/Contents/MacOS/Godot" >> "$GITHUB_ENV"
+          xcodebuild -version
+      - name: Fabriquer le projet Xcode
+        run: MODE=${{ matrix.cible == 'appareil' && 'release' || 'debug' }} godot/fabrication/iphone/projet.sh sortie
+      - name: Compiler pour un vrai iPhone, sans signature
+        if: matrix.cible == 'appareil'
+        run: |
+          set -o pipefail
+          xcodebuild -project sortie/Miravva.xcodeproj -scheme Miravva -configuration Release -destination 'generic/platform=iOS' \
+            -archivePath sortie/Miravva.xcarchive CODE_SIGNING_ALLOWED=NO archive | tail -40
+          A=$(ls -d sortie/Miravva.xcarchive/Products/Applications/*.app)
+          du -sh "$A"; ls -la "$A"; plutil -p "$A/Info.plist"; file "$A/Miravva"
+      - name: Compiler et ouvrir dans un iPhone simulé
+        if: matrix.cible == 'simulateur'
+        run: |
+          set -o pipefail
+          I=$(xcrun simctl list devices available | grep -E '^ +iPhone' | head -1 | grep -oE '[0-9A-F-]{36}')
+          xcrun simctl boot "$I" &
+          xcodebuild -project sortie/Miravva.xcodeproj -scheme Miravva -configuration Debug -sdk iphonesimulator -destination "id=$I" \
+            -derivedDataPath dd CODE_SIGNING_ALLOWED=NO build | tail -40
+          xcrun simctl bootstatus "$I"
+          xcrun simctl install "$I" "$(ls -d dd/Build/Products/Debug-iphonesimulator/*.app)"
+          xcrun simctl launch --console-pty "$I" com.miravva.jeu > journal.txt 2>&1 &
+          for n in 1 2 3; do sleep 25; xcrun simctl io "$I" screenshot vue$n.png; done
+          cat journal.txt
+          xcrun simctl spawn "$I" launchctl list | grep com.miravva.jeu
+      - uses: actions/upload-artifact@v4
+        if: always() && matrix.cible == 'simulateur'
+        with:
+          name: essai-simulateur
+          path: |
+            vue*.png
+            journal.txt
