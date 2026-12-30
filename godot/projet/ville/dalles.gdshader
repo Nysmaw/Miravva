@@ -1,6 +1,7 @@
 shader_type spatial;
 render_mode cull_disabled, specular_disabled;
 #include "res://shaders/commun.gdshaderinc"
+#include "res://ville/sol.gdshaderinc"
 uniform sampler2D roche : source_color, filter_linear_mipmap, repeat_enable;
 varying vec3 monde;
 varying vec3 normale;
@@ -14,6 +15,7 @@ float bande(float x, float r, float l, float aa){
 void fragment(){
 	vec2 p = monde.xz;
 	bool sol = normale.y > .7;
+	visibilite = sol ? eclairage_sol(monde) : 1.;
 	vec2 uv = sol ? p : vec2(monde.x + monde.z, monde.y);
 	float d = length(p);
 	float aa = clamp(fwidth(d)*.55,.002,.06);

@@ -205,7 +205,9 @@ func pont():
 		pose(axe-bas*.155,Vector3(4.7,.31,l+.01),CREME,"Dalles",rot)
 		# Voussoirs plus profonds aux culées.
 		var h := .50+1.25*pow(absf(axe.z-15.)/4.,4)
-		pose(axe-Vector3(0,h*.5+.20,0),Vector3(4.55,h,.56),SABLE,"Pierre",rot)
+		# La voûte est sous la chaussée et ne peut pas lui porter ombre.
+		if not OS.has_environment("OMBRES_TMP"):
+			pose(axe-Vector3(0,h*.5+.20,0),Vector3(4.55,h,.56),SABLE,"Pierre",rot)
 		for s in [-1,1]:
 			var p := axe+Vector3(s*2.15,0,0)
 			obstacle(p+Vector3(0,1,0),Vector3(.42,3,.54))

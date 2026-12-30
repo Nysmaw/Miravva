@@ -67,3 +67,19 @@ Toujours regarder les photos de près **et** de loin avant de dire que c'est fin
 - `projet/phare/quartier.tscn` : l'îlot, la digue, le phare et la maison du gardien. `phare.tscn` a une case `allume`.
 - Le ponton ouest de `ville/place.gd` est ouvert au bout : il mène au phare.
 - Pour faire parler un lieu : ajouter un `Node3D` avec `dialogue/parler.gd` devant la porte, choisir le texte du bouton et un fichier `.json` sur le modèle de `dialogue/gardien.json`. Aucun code à écrire.
+
+## Ombres de Port-Écume
+
+Au départ, **Ombres : fixes** indique le mode actif. Toucher ce bouton près du compteur pour revenir aux anciennes ombres, puis le toucher à nouveau pour comparer sans déplacer la caméra. Le changement est temporaire. Le quai de maison seule conserve son éclairage habituel.
+
+Après avoir déplacé un bâtiment, modifié sa silhouette `Portee`, un parapet ou l’orientation de `Socle/Lumiere`, enregistrer la scène et relancer depuis la racine du dépôt :
+
+```bash
+./godot/fabrication/ombres.sh
+```
+
+Utiliser Godot 4.6.3, Python 3, NumPy et Pillow. Si nécessaire, définir `GODOT` avec le chemin absolu de l’exécutable. Sous Linux sans écran, installer Xvfb et xauth. Le passage de projection utilise le pilote Compatibility, car le pilote sans rendu ne restitue pas les transformations des MultiMesh.
+
+Le script ouvre la ville, lit la direction du soleil, projette les triangles fixes sur le plan du quai et adoucit les silhouettes. Vérifier puis versionner les deux PNG en niveaux de gris `projet/ville/soleil_place.png` et `soleil_phare.png` (1024 × 1024). Les emprises en mètres sont dans `projet/ville/projection.gd`. Les ajuster si une île s’étend au-delà de son cadre. Le script ne reconstruit pas le site Web.
+
+Le shader des dalles corrige la projection selon la hauteur du sol, y compris sur le pont. Le héros reçoit la lumière échantillonnée à ses pieds et son ombre douce est calculée dans le sol. Les ombres de contact `Ombre` des maisons restent présentes. Ce masque à une seule hauteur ne représente ni les ombres sur les façades ni deux étages superposés. La voûte sous le pont est exclue de la projection. Contrôler en particulier la façade nord, le pied de l’atelier, le pont sud et le phare après chaque fabrication.
