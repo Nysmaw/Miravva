@@ -150,7 +150,7 @@ def coiffure():
         tons.append(t)
         total += len(p)
     tons = np.concatenate(tons)
-    couleurs = np.column_stack([tons[:, None]*[.285, .262, .290], np.zeros(len(tons))])
+    couleurs = np.column_stack([tons[:, None]*[.205, .188, .212], np.zeros(len(tons))])
     return np.vstack(points), np.vstack(faces), couleurs
 
 
