@@ -1,6 +1,7 @@
 shader_type spatial;
 render_mode specular_disabled;
 #include "res://shaders/commun.gdshaderinc"
+#include "res://ville/sol.gdshaderinc"
 uniform sampler2D roche:source_color,filter_linear_mipmap,repeat_enable;
 uniform bool feuillage = false;
 varying vec3 p;
@@ -11,6 +12,7 @@ void vertex(){
 	}
 }
 void fragment(){
+	visibilite = !feuillage && abs(p.y)<.01 ? eclairage_sol(p) : 1.;
 	vec3 c = COLOR.rgb;
 	if(feuillage){
 		vec2 u = p.xz + vec2(p.y*.51,-p.y*.82);
