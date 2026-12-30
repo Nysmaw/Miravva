@@ -1,5 +1,10 @@
 # Miravva — Mises à jour en attente
 
+## Alpha 0.8.0 · Build 375
+
+- [x] Nouvelle ouverture — une seule page, puis la cloche de Port-Écume et la course jusqu'à l'Académie. Le professeur demande le prénom.
+- [x] Leçon du Mur avant le vieux livre. Le Mur rejoint le deck dès cette leçon au départ de l'Eau.
+
 ## Alpha 0.8.0 · Build 373
 
 - [x] Port-Écume — rotation de la caméra inversée et ralentie, vue qui se lève jusqu'aux toits.
@@ -91,7 +96,7 @@
 - [x] Départ Eau — à l’hôtel de ville, le héros est apprenti. Après son rapport, il reçoit une mission de reconnaissance et attend son binôme à la porte sud.
 - [x] Départ Eau — l’enquête en binôme : après la rencontre, retour à la carrière, rumeur du prospecteur, puis scène et duel 2 à la porte nord-est. Le binôme parle sous le prénom choisi.
 - [x] Départ Eau — scène après la victoire au deuxième duel (texte à confirmer avec Pierre). Ajustements des dialogues sur petit écran et reprise du parcours avec les sauvegardes existantes.
-- [x] Départ Eau — à faire : le décor derrière la porte nord-est, les rumeurs suivantes, et le binôme qui marche avec le voyageur.
+- [ ] Départ Eau — à faire : le décor derrière la porte nord-est, les rumeurs suivantes, et le binôme qui marche avec le voyageur.
 
 ## Alpha 0.7.11 · Build 344
 
@@ -100,8 +105,8 @@
 - [x] Cartes — un dialogue, un duel ou une visite ne s’ouvre que devant le lieu. De loin, toucher l’étape ou le bandeau du bas y fait marcher le personnage.
 - [x] Départ Eau — sur la route du littoral, le personnage est réduit : plus petit que les maisons, même taille qu’en ville.
 - [x] Départ Eau — le narrateur ne donne plus la carte d’Avva : elle est dans le vieux livre, avec le Parchemin.
-- [x] Port-Écume — phare du port : rapporter l’ancre débloque une barque vers le phare du littoral, à décider avec Pierre.
-- [x] Quêtes — récompense au retour de la denrée, à décider avec Pierre.
+- [ ] Port-Écume — phare du port : rapporter l’ancre débloque une barque vers le phare du littoral, à décider avec Pierre.
+- [ ] Quêtes — récompense au retour de la denrée, à décider avec Pierre.
 
 ## Alpha 0.7.10 · Build 343
 
@@ -263,7 +268,7 @@
 ## Alpha 0.5.46 · Build 311
 
 - [x] Villages de fusion — un habitant reçoit le joueur à l’endroit central, lui apprend le sort de la région et ouvre une quête. Les six villages donnent maintenant leur sort. La région s’affiche par son symbole, en attendant les illustrations.
-- [x] Quêtes des villages de fusion — choisir le village d’où vient l’objet et ajouter le retour au village, à décider avec Pierre.
+- [ ] Quêtes des villages de fusion — choisir le village d’où vient l’objet et ajouter le retour au village, à décider avec Pierre.
 
 ## Alpha 0.5.45 · Build 310
 

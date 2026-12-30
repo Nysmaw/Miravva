@@ -819,6 +819,9 @@ html:not(.mapoff) .atlas209:not(.air) .scene209:after{content:"";position:absolu
 .town209.book342{height:min(24dvh,190px);background:url(art/parchemin-eau-229.webp) 50% 22%/cover no-repeat}
 .mate340 img{position:absolute;left:50%;bottom:-34%;height:112%;width:auto;transform:translateX(-50%);filter:drop-shadow(0 3px 3px #2b160b99)}
 #mateName{display:block;margin:2px auto 0}
+/* L'arrivée à Port-Écume : la cloche, puis les gestes. */
+.arrival374{position:absolute;left:50%;top:calc(64px + env(safe-area-inset-top,0px));transform:translateX(-50%);width:max-content;max-width:min(88%,380px);box-sizing:border-box;margin:0;padding:11px 16px;border-radius:14px;border:2px solid #985420;background:#fff3d6f2;color:#3a220f;font:17px/1.35 Georgia,serif;text-align:center;pointer-events:none;z-index:3}
+.arrival374[hidden]{display:none}
 /* Une ville en plein écran : plus grande que l’écran, elle glisse sous le voyageur dans les deux sens. */
 /* On voit une rue ou deux autour du voyageur. À l’horizontale, la vue ne grossit pas davantage. */
 #adv:is(.portN,.sudN) .paper209{--w:max(107dvh,min(350vw,1750px));position:absolute;inset:0 auto auto 0;width:var(--w);height:var(--w);margin:0}

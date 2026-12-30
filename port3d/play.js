@@ -189,7 +189,7 @@ function controls(){
  window.onkeydown=e=>{active=null;keys.add(e.key);report()};window.onkeyup=e=>keys.delete(e.key)
  window.onresize=()=>{const kept=zoom<=1.3;fit();if(kept)aim(wide(),tilt)};window.onblur=clearInput;document.onvisibilitychange=clearInput
 }
-const targets={livre:[69.6,-29],academie:[69.6,-29],marche:[100,56.5],pecheur:[-13,-20],appel:[-29.4,1.5],mission:[-29.4,1.5],rapport:[-29.4,1.5],prospecteur:[32,58.5],binome:[-3.7,149.5],retour:[-3.7,149.5],sortie:[-3.7,149.5],libre:[-3.7,149.5]}
+const targets={mur:[69.6,-29],livre:[69.6,-29],academie:[69.6,-29],marche:[100,56.5],pecheur:[-13,-20],appel:[-29.4,1.5],mission:[-29.4,1.5],rapport:[-29.4,1.5],prospecteur:[32,58.5],binome:[-3.7,149.5],retour:[-3.7,149.5],sortie:[-3.7,149.5],libre:[-3.7,149.5]}
 let exit=false,options,target,near=false,closed=false
 function report(){options.change(near,!!active,exit)}
 // Cases de 1 m, coordonnées signées décalées, bord extérieur non praticable.
