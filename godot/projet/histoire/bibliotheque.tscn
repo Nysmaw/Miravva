@@ -1,0 +1,15 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://histoire/bibliotheque.gd" id="1"]
+[ext_resource type="Script" path="res://histoire/rayonnages.gd" id="2"]
+
+[node name="Bibliotheque" type="Node3D"]
+script = ExtResource("1")
+
+[node name="Rayonnages" type="Node3D" parent="."]
+script = ExtResource("2")
+
+[node name="Vue" type="Camera3D" parent="."]
+near = 0.045
+far = 26.0
+fov = 58.0

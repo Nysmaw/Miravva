@@ -2,9 +2,13 @@ extends Node3D
 signal lecon_du_mur
 
 const FICHIER := "user://histoire.cfg"
-const ETAPES := ["parchemin","ville","course","camera","objectif","question","saisie","reponse","retour","lecon","apres_mur","fin","termine"]
+const ETAPES := ["parchemin","ville","course","camera","objectif","question","saisie","reponse","retour","lecon","apres_mur","punition","trajet","salle","rangement","decouverte","carte_avva","fin","termine"]
 var etape := ""
 var mur_appris := false
+var parchemin_pris := false
+var salle
+var carte_avva
+
 const Lecon = preload("res://duel/lecon.gd")
 var lecon: Lecon
 var prenom := ""
@@ -40,6 +44,8 @@ func _ready():
 	ui.textes=professeur.texte
 	$Socle/Ecran.add_child(ui)
 	ui.avance.connect(commencer)
+	ui.ranger.connect(func(): passer("rangement"))
+	ui.prendre.connect(prendre)
 	ui.rejoue.connect(recommencer)
 	ui.saisie.connect(valider)
 	dialogue.name="Dialogue"
@@ -53,12 +59,21 @@ func _ready():
 		reprise=cfg.get_value("ouverture","etape","parchemin")
 		prenom=cfg.get_value("ouverture","prenom","")
 		mur_appris=cfg.get_value("ouverture","mur_appris",false)
-		if reprise in ["termine","fin"] and not mur_appris: reprise="retour"
+		parchemin_pris=cfg.get_value("ouverture","parchemin_eaux",false)
+		if reprise in ["termine","fin"] and not parchemin_pris: reprise="retour"
+		if reprise in ["rangement","decouverte"]: reprise="salle"
 		if not reprise in ETAPES: reprise="parchemin"
-		if reprise in ["question","saisie","reponse","apres_mur","lecon","fin","termine"]:
+		if reprise in ["question","saisie","reponse","apres_mur","lecon","punition","trajet","salle","carte_avva","fin","termine"]:
 			placer(academie.to_global(Vector3(0,1.81,-1.7)),academie.rotation.y)
 			if prenom.is_empty() and reprise=="reponse": reprise="saisie"
 	dialogue.prenom=prenom
+	# Les enfants de la ville doivent avoir terminé leur initialisation.
+	if reprise in ["salle","carte_avva"]:
+		commandes.libre(false)
+		ui.voile.show()
+		await get_tree().process_frame
+		installer_salle()
+		if reprise=="carte_avva": ui.voile.hide()
 	passer(reprise)
 
 func placer(p:Vector3,angle:float):
@@ -79,11 +94,13 @@ func passer(nouvelle:String):
 	cfg.set_value("ouverture","etape",etape)
 	cfg.set_value("ouverture","prenom",prenom)
 	cfg.set_value("ouverture","mur_appris",mur_appris)
+	cfg.set_value("ouverture","parchemin_eaux",parchemin_pris)
+	cfg.set_value("ouverture","carte_avva",parchemin_pris)
 	if cfg.save(FICHIER)!=OK: push_warning("Échec de sauvegarde de l’ouverture")
-	commandes.libre(etape in ["ville","course","camera","objectif","retour","termine"])
+	commandes.libre(etape in ["ville","course","camera","objectif","retour","rangement","termine"])
 	ui.affiche(etape)
 	ui.show()
-	if etape in ["question","saisie","reponse","apres_mur"]:
+	if etape in ["question","saisie","reponse","apres_mur","punition"]:
 		conversation.make_current()
 		dialogue.professeur = professeur
 	match etape:
@@ -92,7 +109,8 @@ func passer(nouvelle:String):
 			frapper()
 		"camera": depart_camera=commandes.yaw
 		"objectif","retour": prochain=6.
-		"question","reponse","apres_mur":
+		"question","reponse","apres_mur","punition":
+			if etape=="punition": dialogue.confirmer(ui.textes.punition_bouton)
 			dialogue.propose(professeur,"")
 			dialogue.ouvre(etape)
 		"saisie":
@@ -101,6 +119,10 @@ func passer(nouvelle:String):
 				web=load("res://histoire/prenom_web.gd").new()
 				web.ouvrir(ui.textes,valider)
 		"lecon": lancer_lecon()
+		"trajet": aller_bibliotheque()
+		"salle": fondu(false)
+		"rangement": salle.actif=true
+		"carte_avva": montrer_parchemin()
 		"fin": conclure()
 
 func frapper():
@@ -128,6 +150,7 @@ func apres_dialogue(lieu):
 			"question": passer("saisie")
 			"reponse": passer("lecon")
 			"apres_mur": apprendre()
+			"punition": passer("trajet")
 
 func valider(entree:String):
 	if etape!="saisie": return
@@ -205,11 +228,42 @@ func apprendre():
 	await carte.appris
 	carte.queue_free()
 	mur_appris=true
+	passer("punition")
+
+func aller_bibliotheque():
+	ui.affiche("")
+	await fondu(true)
+	ui.affiche("trajet")
+	ui.voile.hide()
+	installer_salle()
+	await get_tree().create_timer(1.8).timeout
+	passer("salle")
+
+func installer_salle():
+	salle=preload("res://histoire/bibliotheque.tscn").instantiate()
+	add_child(salle)
+	salle.trouvaille.connect(func(): passer("decouverte"))
+
+func prendre():
+	parchemin_pris=true
+	passer("carte_avva")
+
+func montrer_parchemin():
+	ui.hide()
+	carte_avva=preload("res://histoire/decouverte.gd").new()
+	carte_avva.textes=ui.textes.trouvaille
+	$Socle/Ecran.add_child(carte_avva)
+	await carte_avva.suite
+	carte_avva.queue_free()
+	carte_avva=null
 	passer("fin")
 
 func conclure():
 	ui.affiche("")
 	await fondu(true)
+	if salle:
+		salle.quitter()
+		salle=null
 	$Socle.cam.make_current()
 	ui.affiche("fin")
 	ui.voile.hide()
@@ -220,6 +274,7 @@ func conclure():
 
 func recommencer():
 	if dialogue.ligne>=0: return
+	parchemin_pris=false
 	mur_appris=false
 	prenom=""
 	dialogue.prenom=""
@@ -236,6 +291,9 @@ func cadrer():
 	conversation.look_at(pivot+Vector3.UP*(1.12 if portrait else .95))
 
 func _process(dt):
+	if salle:
+		if etape=="rangement" and salle.restantes.is_empty(): ui.hide()
+		return
 	if conversation.current: cadrer()
 	professeur.suivre(heros.global_position,dt)
 	if dialogue.ligne>=0:
@@ -260,7 +318,9 @@ func _process(dt):
 			ui.direction=atan2(d.x,-d.z)
 			ui.queue_redraw()
 			if heros.global_position.distance_to(professeur.global_position)<2.05:
-				passer("lecon" if etape=="retour" else "question")
+				if etape=="retour":
+					passer("punition" if mur_appris else "lecon")
+				else: passer("question")
 			elif temps>=prochain:
 				frapper()
 				prochain=temps+9.

@@ -1,5 +1,7 @@
 extends Control
 
+signal ranger
+signal prendre
 signal avance
 signal rejoue
 signal saisie(valeur: String)
@@ -43,7 +45,7 @@ func _ready():
 func affiche(etape:String):
 	mode=etape
 	message.text=textes.get(mode,"")
-	bouton.text={"parchemin":textes.depart,"saisie":textes.ok,"termine":textes.rejouer}.get(mode,"")
+	bouton.text={"parchemin":textes.depart,"saisie":textes.ok,"termine":textes.rejouer}.get(mode,textes.get(mode+"_bouton",""))
 	bouton.visible=bouton.text!=""
 	champ.visible=mode=="saisie" and not OS.has_feature("web")
 	if mode=="saisie":
@@ -77,9 +79,28 @@ func dispose():
 		champ.size=Vector2(minf(w-48,300),44)
 		champ.position=Vector2((w-champ.size.x)/2,y)
 		bouton.position.y=y+58
-	elif mode=="fin":
-		message.size=size
-		message.position=Vector2.ZERO
+	elif mode in ["trajet","fin"]:
+		message.add_theme_font_size_override("font_size",23 if w>540 else 20)
+		message.size=Vector2(w-100,h)
+		message.position=Vector2(50,0)
+	elif mode in ["salle","decouverte","rangement"]:
+		var port:=h>w
+		var k:=minf(w/(390 if port else 740),h/(690 if port else 370))
+		var l:=minf(w-(44 if port else 122),550*k)
+		message.add_theme_font_size_override("font_size",roundi(19*k))
+		message.size=Vector2(l,0)
+		message.size.y=message.get_line_count()*(message.get_line_height()+4)
+		bouton.add_theme_font_size_override("font_size",roundi(18*k))
+		bouton.size=Vector2(240,48)*k
+		bouton.position=Vector2((w-bouton.size.x)/2,h-bouton.size.y-(48 if port else 32)*k)
+		var y:float=(80 if port else 21)*k if mode=="rangement" else bouton.position.y-message.size.y-24*k
+		message.position=Vector2((w-l)*.5,y)
+		if not port:
+			if mode=="rangement":
+				message.size.x=305*k
+				message.position.x=64*k
+			else:
+				message.position.y=25*k
 	else:
 		var l:=minf(w-52,520 if mode not in ["objectif","retour"] else 242)
 		message.size=Vector2(l,30)
@@ -109,7 +130,7 @@ func _draw():
 			var c:=Vector2(size.x/2+(i-1.5)*29,p.position.y+33)
 			var col:Color=[Color("b94c29"),bleu,Color("50815b"),Color("65aab1")][i]
 			draw_colored_polygon(PackedVector2Array([c+Vector2.UP*8,c+Vector2.RIGHT*6,c+Vector2.DOWN*8,c+Vector2.LEFT*6]),col)
-	elif mode=="fin":
+	elif mode in ["trajet","fin"]:
 		draw_rect(Rect2(Vector2.ZERO,size),Color.BLACK)
 	elif mode=="saisie":
 		draw_rect(Rect2(Vector2.ZERO,size),Color("0a203bea"))
@@ -137,3 +158,5 @@ func _input(e):
 			"parchemin": avance.emit()
 			"saisie": saisie.emit(champ.text)
 			"termine": rejoue.emit()
+			"salle": ranger.emit()
+			"decouverte": prendre.emit()
