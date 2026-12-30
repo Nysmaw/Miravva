@@ -1,7 +1,7 @@
 extends Control
 
 signal conseil
-const OBJECTIFS = ["objectif","retour","marche","maison","prospecteur"]
+const OBJECTIFS = ["objectif","retour","marche","maison","prospecteur","binome"]
 const PAGES = ["lettre","lettre_suite"]
 var nom := ""
 signal ranger
@@ -103,7 +103,8 @@ func dispose():
 		message.position=Vector2(10,y-51)
 		champ.size=Vector2(minf(w-48,300),44)
 		champ.position=Vector2((w-champ.size.x)/2,y)
-		bouton.position.y=y+58
+		bouton.size.x=201
+		bouton.position=Vector2((w-201)/2,y+58)
 	elif mode=="effacer":
 		message.size=Vector2(minf(w-60,320),0)
 		message.size.y=message.get_line_count()*(message.get_line_height()+4)

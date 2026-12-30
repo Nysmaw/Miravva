@@ -33,7 +33,7 @@ for paire in 'termine retour' 'punition punition' 'trajet trajet' 'salle salle' 
   if [[ "$1" =~ ^(v14|carte_avva|fin|invitation|.*_pluie)$ ]]; then
     printf 'parchemin_eaux=true\ncarte_avva=true\n' >>"$MIRAVVA_TEST/histoire.cfg"
   fi
-  if [ "$1" = fin ]; then printf 'pluie_apprise=true\ncristal_appel=true\n' >>"$MIRAVVA_TEST/histoire.cfg"; fi
+  if [ "$1" = fin ]; then printf 'pluie_apprise=true\ncristal_appel=true\nbinome="Léa"\n' >>"$MIRAVVA_TEST/histoire.cfg"; fi
   ETAPE="$2" essai 390x844 "REPRISE OK $2"
 done
 # Une fin V17 doit rouvrir le trajet vers le marché. Vérifier ensuite chaque reprise.
@@ -42,4 +42,13 @@ for etape in termine marche maison enveloppe lettre lettre_suite prospecteur acc
   if [ "$etape" = cristal ]; then printf 'cristal_appel=true\n' >>"$MIRAVVA_TEST/histoire.cfg"; fi
   if [ "$etape" = termine ]; then etape=marche; fi
   ETAPE="$etape" SUD_REPRISE=1 essai 390x844 "REPRISE OK $etape"
+done
+# Fin V19 et sauvegardes intermédiaires de la reconnaissance.
+for etape in termine binome rencontre course_pont presentation passage chemin elementaire; do
+  printf '[ouverture]\netape="%s"\nprenom="Éloïse"\nmur_appris=true\nparchemin_eaux=true\ncarte_avva=true\npluie_apprise=true\ncristal_appel=true\n' "$etape" >"$MIRAVVA_TEST/histoire.cfg"
+  case "$etape" in
+    termine) etape=binome ;;
+    passage|chemin|elementaire) printf 'binome="Léa"\n' >>"$MIRAVVA_TEST/histoire.cfg" ;;
+  esac
+  ETAPE="$etape" essai 390x844 "REPRISE OK $etape"
 done
