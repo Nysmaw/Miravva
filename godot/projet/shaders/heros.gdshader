@@ -1,5 +1,8 @@
 shader_type spatial;
 render_mode specular_disabled,cull_disabled;
+#include "res://ville/soleil.gdshaderinc"
+global uniform vec3 heros;
+varying float exposition;
 uniform sampler2D poses:filter_nearest;uniform sampler2D normales:filter_nearest;uniform sampler2D visage:source_color,filter_linear_mipmap,repeat_disable;
 uniform float pose=0.;uniform float marche=0.;
 varying vec3 c;varying float peau;varying vec2 fv;
@@ -15,7 +18,13 @@ void vertex(){
 	c=pow(COLOR.rgb,vec3(1.75));peau=COLOR.a>.5&&NORMAL.z>.02?1.:0.;
 }
 void fragment(){
+	exposition = fixes ? soleil(heros) : 1.;
 	vec3 k=c;
 	if(peau>.99&&fv.x>0.&&fv.x<1.&&fv.y>0.&&fv.y<1.){vec4 v=texture(visage,fv);k=mix(k,v.rgb,v.a);}
 	ALBEDO=k;ROUGHNESS=1.;RIM=.4;
+}
+
+// À rugosité 1, le terme de contour du héros est constant.
+void light(){
+	DIFFUSE_LIGHT += LIGHT_COLOR * (max(dot(NORMAL,LIGHT),0.) / PI + .4) * ATTENUATION * exposition;
 }

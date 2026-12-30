@@ -1,5 +1,7 @@
 shader_type spatial;
 render_mode cull_disabled, specular_disabled;
+global uniform vec3 heros;
+#include "res://ville/sol.gdshaderinc"
 uniform sampler2D roche:source_color, filter_linear_mipmap,repeat_enable;
 varying vec3 p;
 varying vec3 n;
@@ -10,6 +12,7 @@ void vertex(){
 	teinte = COLOR.rgb;
 }
 void fragment(){
+	visibilite = n.y > .7 && p.y >= -.01 && p.y <= 1.81 ? eclairage_sol(p) : 1.;
 	vec3 c = teinte;
 	vec2 uv = abs(n.y)>.62 ? p.xz : vec2(p.x*.9+p.z*.436+p.z*.1,p.y);
 	float grain = texture(roche,uv*.42).r;

@@ -132,6 +132,9 @@ func ile():
 				m.pose(fleur,Vector3(.52,.38,.45),Color("38872b"),"Fleurs")
 				m.pose(fleur+Vector3.UP*.15,Vector3(.31,.24,.31),Color("fe588a") if j%2 else Color("de1f2c"),"Fleurs")
 	for i in 12:
+		# La chaussée reçoit la projection. N’y imprimer que les rampes et les piliers.
+		if OS.has_environment("OMBRES_TMP"):
+			break
 		var h := H*(i+1)/12.
 		bloc(Vector3(0,h*.5-.035,18.2-(i+.5)*.35),Vector3(7.6,h-.07,.35),SABLE)
 		bloc(Vector3(0,h-.039,18.2-(i+.5)*.35),Vector3(7.66,.08,.374),IVOIRE)
