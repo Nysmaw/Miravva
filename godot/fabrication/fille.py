@@ -66,7 +66,7 @@ def courbe(points, n):
     return np.array(sortie)
 
 
-def meche(points, largeur, epaisseur, ton, anneaux=11, cotes=8, pointe=2.3):
+def meche(points, largeur, epaisseur, ton, anneaux=11, cotes=8, pointe=2.3, onde=0., phase=0.):
     # Une mèche : une lame bombée, large au milieu et pointue au bout.
     axe = courbe(np.array(points), anneaux)
     sens = np.gradient(axe, axis=0)
@@ -77,6 +77,10 @@ def meche(points, largeur, epaisseur, ton, anneaux=11, cotes=8, pointe=2.3):
     dehors /= np.linalg.norm(dehors, axis=1, keepdims=True)
     travers = np.cross(dehors, sens)
     t = np.linspace(0, 1, anneaux)
+    # Ondulation : elle naît aux tempes et grandit vers les pointes.
+    force = (onde*np.clip((t-.30)/.45, 0, 1))[:, None]
+    tour = 2*np.pi*(1.9*t**1.15+phase)
+    axe = axe+force*(.7*np.sin(tour+1.4)[:, None]*travers+np.sin(tour)[:, None]*dehors)
     profil = np.where(t < .5, .62+.38*np.sin(np.pi*t), 1-np.clip((t-.5)/.5, 0, 1)**pointe)
     a = np.arange(cotes)*2*np.pi/cotes
     forme = axe[:, None] + (np.cos(a)[None, :, None]*travers[:, None]*(largeur/2*profil)[:, None, None]
@@ -97,7 +101,7 @@ def calotte():
     nh, na = 12, 40
     az = np.linspace(0, 2*np.pi, na, endpoint=False)
     ecart = np.abs((az+np.pi) % (2*np.pi)-np.pi)
-    bas = np.interp(ecart, [0, .5, 1., 1.35, 1.7, np.pi], [.66, .60, -.10, -.30, -.45, -.62])
+    bas = np.interp(ecart, [0, .5, 1., 1.35, 1.7, np.pi], [.60, .50, .0, -.25, -.45, -.62])
     pts = [crane(0, np.pi/2, 1.05)]
     for i in range(1, nh+1):
         for a, b in zip(az, bas):
@@ -115,29 +119,25 @@ def coiffure():
     r = lambda k: hasard.uniform(-k, k)
     pieces = [calotte()]
     raie = -.32   # la raie, un peu à gauche du visage
-    # L'arrière : une couche dessous, puis de grandes mèches du sommet jusqu'aux épaules.
-    for couche, nombre, bas, large in [(0, 9, .996, .070), (1, 11, .984, .074)]:
+    # L'arrière : une couche dessous, puis de grandes mèches ondulées du sommet aux épaules.
+    for couche, nombre, bas, large in [(0, 9, .994, .072), (1, 11, .976, .066)]:
         for k in range(nombre):
-            az = np.interp(k, [0, nombre-1], [1.62-.27*couche, 2*np.pi-1.62+.27*couche])+r(.05)
+            az = np.interp(k, [0, nombre-1], [1.62-.20*couche, 2*np.pi-1.62+.20*couche])+r(.05)
             x, _, z = crane(az, 0, 1.)-CENTRE
-            relief = .035*(-1)**k*couche   # une mèche sur deux ressort
-            creux, pointe = 1.01+.07*couche+relief, 1.13+.15*couche+2*relief+r(.05)
-            bas_k = bas+r(.014)
+            relief = .030*(-1)**k*couche   # une mèche sur deux ressort
+            creux, pointe = 1.06+.08*couche+relief, 1.17+.17*couche+2*relief+r(.05)
             pli, fin = [np.array([x*p+dx, y, CENTRE[2]+z*p*(.86 if z < 0 else 1)])
-                        for p, y, dx in [(creux, 1.050, 0), (pointe, bas_k, r(.010))]]
-            debut = [crane(raie+(az-raie)*.25, 1.36, 1.05+.04*couche)]
-            pieces.append(meche(debut+[crane(az, 1.05, 1.06+.06*couche), crane(az, .55, 1.08+.07*couche+relief),
-                                       crane(az+r(.05), .02, 1.08+.09*couche+relief), pli, fin], large, .040, .88+.24*couche+3*relief+r(.10), 15, 8, 1.7))
-    # Deux mèches longues de chaque côté du visage, devant les oreilles.
-    for s, az, bas, ecarte in [(1, 1.12, .985, .108), (1, 1.36, 1.000, .110), (-1, 1.10, .990, .106), (-1, 1.36, 1.000, .110)]:
-        pieces.append(meche([crane(raie, 1.20, 1.07), crane(s*az*.80, .78, 1.14), crane(s*az, .12, 1.14),
-                             np.array([s*ecarte, 1.095, .070 if az < 1.2 else .040]), np.array([s*(ecarte-.010), 1.035, .072 if az < 1.2 else .040]),
-                             np.array([s*(ecarte-.022), bas, .084 if az < 1.2 else .054])], .052, .032, 1.06+r(.10), 14, 8, 1.6))
-    # La frange balayée : la plupart des mèches vont vers +x, deux de l'autre côté.
-    for debut, fin, bas, large, ray in [(-.30, -.06, .10, .044, .02), (-.24, .26, -.02, .056, .05), (-.18, .62, .02, .056, .02), (-.12, .95, -.30, .064, .06),
-                                        (-.38, -.40, -.02, .054, .04), (-.44, -.82, -.12, .058, .02), (-.46, -1.02, -.42, .056, .05)]:
-        pieces.append(meche([crane(raie+debut*.3, 1.22, 1.07), crane(debut*.75+fin*.25, .95, 1.12+ray), crane(debut*.4+fin*.6, .55, 1.15+ray),
-                             crane(fin*.88+debut*.12, bas+.24, 1.13+ray), crane(fin+.20*np.sign(fin), bas, 1.12)], large, .034, 1.08+r(.14), 13, 8, 1.35))
+                        for p, y, dx in [(creux, 1.055, 0), (pointe, bas+r(.014), r(.014))]]
+            pieces.append(meche([crane(raie+(az-raie)*.25, 1.36, 1.06+.04*couche), crane(az, 1.05, 1.07+.06*couche),
+                                 crane(az, .55, 1.09+.07*couche+relief), crane(az+r(.05), .02, 1.09+.08*couche+relief), pli, fin],
+                                large, .042, .88+.24*couche+3*relief+r(.10), 24, 8, 1.6, .010+.006*couche, .22+.12*(k%2)+r(.05)))
+    # Le devant : tout part de la raie, se soulève et retombe en rideau de chaque côté du front.
+    for s, haut, az, tempe, bas, ecarte, avance, large in [
+            (1, 1.10, 1.20, .30, .985, .126, .028, .074), (1, .88, 1.02, .24, 1.000, .120, .052, .070), (1, .68, .86, .16, .998, .113, .076, .060),
+            (-1, 1.10, 1.22, .28, .988, .126, .026, .072), (-1, .88, 1.08, .20, 1.004, .120, .050, .066), (-1, .68, .98, .10, 1.002, .113, .072, .056)]:
+        pieces.append(meche([crane(raie, haut, 1.06), crane(raie+(s*az-raie)*.36, haut-.02, 1.17), crane(raie+(s*az-raie)*.74, haut*.45+tempe*.6, 1.20),
+                             crane(s*az, tempe-.22, 1.16), np.array([s*ecarte, 1.085, avance]), np.array([s*(ecarte+.004), 1.035, avance-.006]),
+                             np.array([s*(ecarte+.016), bas, avance+.002])], large, .038, 1.10+r(.12), 24, 8, 1.6, .012, .16+.16*haut))
     points, faces, tons = [], [], []
     total = 0
     for p, f, t in pieces:
@@ -187,14 +187,111 @@ def charger(suffixe, dtype):
     return np.concatenate([lire("",31),lire("_course",30)])
 
 
+def habiller(couleurs):
+    # Les teintes de l'aventurière, par partie du corps.
+    teintes = {52: (.435, .470, .235), 40: (.545, .425, .300), 49: (.545, .425, .300),
+               41: (.430, .255, .150), 50: (.430, .255, .150), 42: (.270, .160, .100), 51: (.270, .160, .100)}
+    sorte = types[garder]
+    couleurs = couleurs.copy()
+    for k, teinte in teintes.items():
+        couleurs[sorte == k, :3] = teinte
+    return couleurs
+
+
+def ruban(centre, u, v, zone, largeur, epaisseur, teinte, corps_faces, pos, nor, arc=(0, 2*np.pi), n=36, depasse=0.):
+    """Une bande posée sur la tunique, accrochée à ses triangles pour la suivre dans chaque pose."""
+    ferme = arc[1]-arc[0] > 6.28
+    axe = np.cross(u, v)
+    repos = pos[0]
+    tri = repos[corps_faces]
+    f = corps_faces[zone(tri.mean(1))]
+    a, b, c = repos[f].transpose(1, 0, 2)
+    angles = np.linspace(*arc, n, endpoint=not ferme)
+    accroches, rayons = [], []
+    for hauteur in (-largeur/2, largeur/2):
+        o = centre+axe*hauteur
+        for angle in angles:
+            d = np.cos(angle)*u+np.sin(angle)*v
+            h = np.cross(d, c-a)
+            det = np.einsum("ij,ij->i", b-a, h)
+            det = np.where(abs(det) < 1e-12, 1e-12, det)
+            bu = np.einsum("ij,ij->i", o-a, h)/det
+            q = np.cross(o-a, b-a)
+            bv = q@d/det
+            t = np.einsum("ij,ij->i", c-a, q)/det
+            t[(bu < -.02) | (bv < -.02) | (bu+bv > 1.02)] = -1
+            k = t.argmax()
+            assert t[k] > 0, (centre, angle)
+            accroches.append((f[k], np.array([1-bu[k]-bv[k], bu[k], bv[k]]), d))
+            rayons.append(t[k])
+    # Lisser le rayon : la bande tend le tissu au lieu d'en suivre chaque creux.
+    r = np.array(rayons).reshape(2, n)
+    lisse = r.copy()
+    for _ in range(3):
+        voisins = np.pad(lisse, ((0, 0), (1, 1)), mode="wrap" if ferme else "edge")
+        lisse = np.maximum(r, (voisins[:, :-2]+voisins[:, 1:-1]+voisins[:, 2:])/3)
+    ecart = (lisse-r).ravel()
+    rangs = [(0, -.002), (0, epaisseur), (1, epaisseur), (1, -.002)]
+    sommets = np.zeros((len(pos), 4*n, 3))
+    normales = np.zeros_like(sommets)
+    for j, (bord, sortie_) in enumerate(rangs):
+        for k in range(n):
+            ids, poids, d = accroches[bord*n+k]
+            normale = np.einsum("j,ijk->ik", poids, nor[:, ids]/127.5-1)
+            normale /= np.linalg.norm(normale, axis=1, keepdims=True)
+            sommets[:, j*n+k] = np.einsum("j,ijk->ik", poids, pos[:, ids])+normale*(ecart[bord*n+k]+sortie_)
+            normales[:, j*n+k] = normale
+    # Prolonger la bande vers le bas, pour couvrir l'ourlet d'une manche.
+    if depasse:
+        bas, haut = (sommets[:, :2*n], sommets[:, 2*n:][:, np.r_[n:2*n, 0:n]])
+        if bas[0, :, 1].mean() > haut[0, :, 1].mean():
+            bas, haut = sommets[:, 2*n:], sommets[:, :2*n][:, np.r_[n:2*n, 0:n]]
+        bas += (bas-haut)*depasse
+    faces = []
+    for j in range(3):
+        for k in range(n if ferme else n-1):
+            p, q = j*n+k, j*n+(k+1) % n
+            faces += [[p, q, q+n], [p, q+n, p+n]]
+    return sommets, np.rint(127.5*(1+normales)), np.array(faces), np.tile([*teinte, 0.], (4*n, 1))
+
+
+def tenue(pos, nor, corps_faces):
+    X, Y, Z = np.eye(3)
+    faces = corps_faces[(types[garder][corps_faces] == 52).all(1)]
+    torse = lambda m: abs(m[:, 0]) < .128
+    cuir, or_, creme = (.400, .235, .130), (.800, .600, .260), (.860, .790, .640)
+    pieces = []
+    # Sangle : de l'épaule droite à la hanche gauche.
+    haut = np.array([-.066, .985, 0])-np.array([.078, .735, 0])
+    haut /= np.linalg.norm(haut)
+    pieces.append(ruban(np.array([.004, .862, .003]), haut, Z, torse, .022, .006, cuir, faces, pos, nor, n=48))
+    pieces.append(ruban(np.array([.004, .862, .003]), haut, Z, torse, .030, .010, or_, faces, pos, nor, (1.02, 1.30), 5))
+    # Ceinture et sa boucle.
+    pieces.append(ruban(np.array([0, .735, .004]), Z, X, torse, .026, .008, cuir, faces, pos, nor, n=40))
+    pieces.append(ruban(np.array([0, .735, .004]), Z, X, torse, .036, .012, or_, faces, pos, nor, (-.22, .22), 5))
+    # Revers crème au bout des manches.
+    for s in (-1, 1):
+        bras = np.array([s*.30, -.954, 0])
+        cote = np.array([.954, s*.30, 0])
+        pieces.append(ruban(np.array([s*.128, .830, .004]), cote, Z, lambda m, s=s: (m[:, 0]*s > .070) & (m[:, 1] < .90) & (m[:, 1] > .77), .026, .006, creme, faces, pos, nor, n=22, depasse=.75))
+    return pieces
+
+
 couleur, indices = corps()
 points, faces, teintes = coiffure()
 pos = charger("pos","<f2").astype(float)
 nor = charger("nor","u1")
 p, normals = animer(pos,points,faces)
-positions = np.concatenate([pos[:,garder],p],axis=1)
-normales = np.concatenate([nor[:,garder],normals],axis=1)
-triangles = np.vstack([indices,faces+len(couleur)])
+couleur = habiller(couleur)
+morceaux = tenue(pos[:, garder], nor[:, garder].astype(float), indices)
+positions = np.concatenate([pos[:,garder],p]+[m[0] for m in morceaux],axis=1)
+normales = np.concatenate([nor[:,garder],normals]+[m[1] for m in morceaux],axis=1)
+listes, total = [indices, faces+len(couleur)], len(couleur)+len(points)
+for m in morceaux:
+    listes.append(m[2]+total)
+    total += m[0].shape[1]
+triangles = np.vstack(listes)
+teintes = np.vstack([teintes]+[m[3] for m in morceaux])
 with (sortie / "fille.meshbin").open("wb") as f:
     np.array([positions.shape[1],triangles.size],"<i4").tofile(f)
     np.vstack([couleur,teintes]).astype("<f4").tofile(f)
