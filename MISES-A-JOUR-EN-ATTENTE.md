@@ -1,5 +1,9 @@
 # Miravva — Mises à jour en attente
 
+## Alpha 0.8.0 · Build 373
+
+- [ ] Port-Écume — rotation de la caméra inversée et ralentie, vue qui se lève jusqu'aux toits.
+
 ## Alpha 0.8.0 · Build 371
 
 - [x] Port-Écume — caméra plus éloignée et moins plongeante, rotation deux fois moins sensible, inclinaison limitée, zoom à deux doigts, vue rapprochée progressive.

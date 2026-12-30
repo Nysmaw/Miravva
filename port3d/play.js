@@ -131,17 +131,25 @@ function approach(dt){
  if(length>0&&moved<length-1e-6||!motion||remain<=.001){active=null;sprint=false;report()}
 }
 // Caméra : vue large par défaut, zoom et inclinaison rejoints en douceur.
-const lowest=.36,highest=1.046,nearest=2.1,farthest=.5,tilt0=.48
+const lowest=.28,highest=1.046,nearest=2.1,farthest=.5,tilt0=.48
 const wide=()=>el.clientHeight>el.clientWidth?.58:.74
+// « tilt » descend sous l'inclinaison minimale : la vue se lève alors vers les toits.
+const rest=.622,raised=.89,skyward=.3
+let tilt=tilt0
+function setTilt(v){
+ tilt=clamp(v,lowest-skyward,highest);pitch=Math.max(lowest,tilt)
+ const up=Math.max(0,lowest-tilt)/skyward
+ anchor=rest+(raised-rest)*up;recul=1-.24*up
+}
 let glide=null,pinch=null,pressed=0
 const fingers=new Map()
 function label(z){button.textContent=z>1.3?'Vue du jeu':'Vue rapprochée'}
-function aim(z,p,a=angle){glide={zoom:z,pitch:p,angle:a};label(z)}
+function aim(z,p,a=angle){glide={zoom:z,tilt:p,angle:a};label(z)}
 function moveCamera(dt){
  if(!glide)return
  const f=1-Math.exp(-dt*9),turn=Math.atan2(Math.sin(glide.angle-angle),Math.cos(glide.angle-angle))
- zoom*=Math.pow(glide.zoom/zoom,f);pitch+=(glide.pitch-pitch)*f;angle+=turn*f
- if(Math.abs(glide.zoom/zoom-1)+Math.abs(glide.pitch-pitch)+Math.abs(turn)<.002){zoom=glide.zoom;pitch=glide.pitch;angle=glide.angle;glide=null}
+ zoom*=Math.pow(glide.zoom/zoom,f);setTilt(tilt+(glide.tilt-tilt)*f);angle+=turn*f
+ if(Math.abs(glide.zoom/zoom-1)+Math.abs(glide.tilt-tilt)+Math.abs(turn)<.002){zoom=glide.zoom;setTilt(glide.tilt);angle=glide.angle;glide=null}
 }
 function spread(){const [a,b]=[...fingers.values()];return Math.max(20,Math.hypot(a.x-b.x,a.y-b.y))}
 // Deux doigts à droite, ou posés presque ensemble avant toute marche : zoom.
@@ -149,7 +157,7 @@ function startPinch(){
  if(fingers.size!==2)return false
  const right=[...fingers.values()].every(f=>f.x>innerWidth*.5)
  const still=!stick||Math.hypot(stick.u,stick.v)<.3
- if(!right&&!(still&&performance.now()-pressed<90))return false
+ if(!right&&!(still&&performance.now()-pressed<150))return false
  stick=stickId=orbit=orbitId=null;glide=null
  pinch={spread:spread(),zoom}
  return true
@@ -168,7 +176,7 @@ function controls(){
  el.onpointermove=e=>{
   if(fingers.has(e.pointerId))fingers.set(e.pointerId,{x:e.clientX,y:e.clientY})
   if(pinch){if(fingers.size>1){zoom=clamp(pinch.zoom*spread()/pinch.spread,farthest,nearest);label(zoom)};return}
-  if(e.pointerId===orbitId){glide=null;angle+=(e.clientX-orbit.x)*.006;pitch=clamp(pitch+(e.clientY-orbit.y)*.003,lowest,highest);orbit={x:e.clientX,y:e.clientY}}
+  if(e.pointerId===orbitId){glide=null;angle-=(e.clientX-orbit.x)*.0045;setTilt(tilt+(e.clientY-orbit.y)*.0026);orbit={x:e.clientX,y:e.clientY}}
   if(e.pointerId===stickId){let u=e.clientX-stick.x,v=e.clientY-stick.y,d=Math.max(44,Math.hypot(u,v));stick.u=u/d;stick.v=v/d}
  }
  el.onpointerup=el.onlostpointercapture=el.onpointercancel=e=>{
@@ -179,7 +187,7 @@ function controls(){
  button.onclick=()=>{const z=glide?glide.zoom:zoom;z>1.3?aim(wide(),tilt0):aim(1.8,.44);msg.hidden=true}
  el.oncontextmenu=e=>e.preventDefault()
  window.onkeydown=e=>{active=null;keys.add(e.key);report()};window.onkeyup=e=>keys.delete(e.key)
- window.onresize=()=>{const kept=zoom<=1.3;fit();if(kept)aim(wide(),pitch)};window.onblur=clearInput;document.onvisibilitychange=clearInput
+ window.onresize=()=>{const kept=zoom<=1.3;fit();if(kept)aim(wide(),tilt)};window.onblur=clearInput;document.onvisibilitychange=clearInput
 }
 const targets={livre:[69.6,-29],academie:[69.6,-29],marche:[100,56.5],pecheur:[-13,-20],appel:[-29.4,1.5],mission:[-29.4,1.5],rapport:[-29.4,1.5],prospecteur:[32,58.5],binome:[-3.7,149.5],retour:[-3.7,149.5],sortie:[-3.7,149.5],libre:[-3.7,149.5]}
 let exit=false,options,target,near=false,closed=false
@@ -346,9 +354,9 @@ function stridePoses(meta,data,buffer){
 }
 function mark(){
  if(!target)return
- let [a,b]=project(...target,heightAt(...target)),dx=a-W/2,dy=b-H*.622
- let r=Math.min(1,W*.42/Math.max(1,Math.abs(dx)),H*(dy<0?.39:.12)/Math.max(1,Math.abs(dy)))
- G.save();G.translate(W/2+r*dx,H*.622+r*dy);G.scale(H/450,H/450)
+ let [a,b]=project(...target,heightAt(...target)),dx=a-W/2,dy=b-H*anchor
+ let r=Math.min(1,W*.42/Math.max(1,Math.abs(dx)),H*(dy<0?anchor-.23:Math.min(.12,.95-anchor))/Math.max(1,Math.abs(dy)))
+ G.save();G.translate(W/2+r*dx,H*anchor+r*dy);G.scale(H/450,H/450)
  G.lineWidth=2;G.strokeStyle='#5e360d';G.fillStyle='#ffdd75'
  if(r===1){
   G.beginPath();G.ellipse(0,0,18,8,0,0,7);G.stroke();G.strokeStyle='#ffe28b';G.lineWidth=1.4;G.stroke()
@@ -371,16 +379,16 @@ function frame(t){
   const doorway=y>=148.4&&Math.abs(x+3.7)<2.95&&options.gate
   if(at!==near||exit!==doorway){near=at;exit=doorway;if(near&&active){active=null;sprint=false};report()}
  }
- draw();mark();options.save({x,y,yaw,angle,pitch,zoom})
+ draw();mark();options.save({x,y,yaw,angle,tilt,zoom})
  requestAnimationFrame(frame)
 }
 async function enterPort(o){
  options=o
- x=6;y=8;yaw=.85;zoom=wide();pitch=tilt0
+ x=6;y=8;yaw=.85;zoom=wide();setTilt(tilt0)
  target=o.code==='libre'&&!o.gate?null:targets[o.code]
  if(o.state&&free(o.state.x,o.state.y)){
   x=o.state.x;y=o.state.y;yaw=o.state.yaw??yaw;angle=o.state.angle??angle
-  if(o.state.zoom){pitch=clamp(o.state.pitch,lowest,highest);zoom=clamp(o.state.zoom,farthest,nearest)}
+  if(o.state.zoom){setTilt(o.state.tilt);zoom=clamp(o.state.zoom,farthest,nearest)}
  }
  const img=new Image()
  img.src=o.female?'../art/fille-212.webp':'face.png'

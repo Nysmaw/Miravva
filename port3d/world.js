@@ -1,4 +1,6 @@
 let x=6,y=8,time=0,step=0,angle=.07,pitch=.67,zoom=1,overview=0
+// Hauteur du héros à l'écran : plus elle est basse, plus on voit haut.
+let anchor=.622,recul=1
 let W,H,k,ca,sa,sp,cp,ox,oy,hero,G,tex,canvas
 const blocks=[{x:10,z:-3.65,w:2.5,d:2.5,h:4.85},{x:15,z:-3.65,w:2.5,d:3.2,h:6.53},{x:20,z:-3.65,w:2.5,d:2.5,h:4.85}]
 // Plan en mètres. Même courbe échantillonnée pour le rendu et la navigation.
@@ -524,10 +526,10 @@ function paintTile(a,b,z,side,size){
 function pavement(z){
  const depth=(z-heightAt(x,y))*cp/sp
  const cx=x+sa*depth,cy=y+ca*depth
- const rx=(Math.abs(ca)*W+Math.abs(sa)*H*1.35/sp)/(2*k)
- const ry=(Math.abs(sa)*W+Math.abs(ca)*H*1.35/sp)/(2*k)
+ const rx=(Math.abs(ca)*W+Math.abs(sa)*H*2.17*anchor/sp)/(2*k)
+ const ry=(Math.abs(sa)*W+Math.abs(ca)*H*2.17*anchor/sp)/(2*k)
  // Vue rasante : élargir les dalles distantes plutôt que vider le cache.
- const size=sp<.09?64:sp<.25||k<34?32:16,side=512,unitSize=size*32
+ const size=sp<.09?64:sp<.32||k<34?32:16,side=512,unitSize=size*32
  flat(z)
  for(let a=Math.floor((cx-rx)/size);a<=(cx+rx)/size;a++)
   for(let b=Math.floor((cy-ry)/size);b<=(cy+ry)/size;b++){
@@ -629,11 +631,11 @@ function span(t){
 }
 function draw(){
  W=canvas.width;H=canvas.height
- const scale=zoom*(1-.405*overview)
+ const scale=zoom*recul*(1-.405*overview)
  k=H*.12/1.68*scale;sa=Math.sin(angle);ca=Math.cos(angle);sp=Math.sin(pitch);cp=Math.cos(pitch)
  let elevation=heightAt(x,y)
  ox=W/2-k*(ca*x-sa*y)
- oy=H*(.622+.09*overview)-k*((sa*x+ca*y)*sp-elevation*cp)
+ oy=H*(anchor+.09*overview)-k*((sa*x+ca*y)*sp-elevation*cp)
  sea()
  islands.forEach((p,i)=>{if(visible(...p.box))bank(p,i)})
  pavement(0)
