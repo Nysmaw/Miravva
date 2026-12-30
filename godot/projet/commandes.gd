@@ -72,10 +72,17 @@ func _bouge(p: Vector2) -> void:
 	dir = ((p - _centre()) / R).limit_length(1.0)
 	queue_redraw()
 
+var course := false
+
+func dore(oui: bool) -> void:
+	if course != oui:
+		course = oui
+		queue_redraw()
+
 func _draw() -> void:
 	var c := _centre()
 	draw_circle(c, R + 14, Color(1, 1, 1, .10))
-	draw_arc(c, R + 14, 0, TAU, 64, Color(1, 1, 1, .5), 2, true)
+	draw_arc(c, R + 14, 0, TAU, 64, Color("ffcc50") if course else Color(1, 1, 1, .5), 4 if course else 2, true)
 	draw_circle(c + dir * R, 47, Color(1, 1, 1, .62))
 
 func _notification(q: int) -> void:
