@@ -1,10 +1,15 @@
 // Exécuter avec node tests/route-sud.cjs. Aucun navigateur requis.
 const fs=require('node:fs'),assert=require('node:assert/strict')
 const read=file=>fs.readFileSync(__dirname+'/../port3d/'+file,'utf8')
-const world=read('south.js').replace('return {initWorld,','return {build,path,entry,start,unlock(){open=true;bake()},initWorld,')
+// Garder l'initialisation réelle des collisions, sans créer de contexte WebGL.
+const source=read('south.js')
+const world=source.replace(/paint\s*=\s*renderer\(document\.getElementById\('terrain'\)\)/,
+ 'Object.assign(south,{path,entry,start})')
+assert.notEqual(world,source,'Point de remplacement du rendu WebGL introuvable')
 function test(){
- south.build()
  options={change(){}}
+ south.initWorld({zone:'sud',code:'carriere',cleared:false})
+ assert.equal(target,south.entry)
  assert(!free(-101,187))
  assert(!south.path(-64,187,[-101,187]))
  for(let a=-140;a<=95;a+=.25){
@@ -31,7 +36,8 @@ function test(){
   assert(t>43&&t<49)
   trip(south.entry,south.start,fps)
  }
- south.unlock()
+ south.initWorld({zone:'sud',code:'libre',cleared:true})
+ assert.equal(target,south.start)
  assert(free(-101,187))
  assert.equal(heightAt(-101,187),-3)
  for(const fps of [30,60,120]){

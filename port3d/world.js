@@ -115,7 +115,63 @@ function heightAt(a,b){
  const t=decks[s-3]
  return t.rise(Math.min(1,Math.max(0,t.along(a,b)/t.l)))
 }
-let seed=876
+// Calcaire de Port-Écume. Deux motifs générés une seule fois par scène.
+const limestone={
+ road:['#ecdaba','#f0dfc1','#e6d3b4','#eadac2','#e1cfae','#f3e5cd','#e5d7c3'],
+ ground:['#ceb998','#d9c6a9','#c9b698','#dfceb1','#d2bfa5'],
+ joint:'#ad9c84',trim:'#947855',band:'#f9edce',inlay:'#418285'
+}
+function limestoneTiles(make){
+ let state=481,rand=()=>((state=Math.imul(state,1664525)+1013904223>>>0)/4294967296)
+ function paving(main){
+  const n=512,cv=make(n,n),g=cv.getContext('2d'),colors=main?limestone.road:limestone.ground
+  g.fillStyle=limestone.joint;g.fillRect(0,0,n,n)
+  function poly(p,c,t){
+   g.beginPath();for(const [x,y] of p)g.lineTo(x,y)
+   if(t){g.strokeStyle=c;g.lineWidth=t;g.stroke()}else{g.fillStyle=c;g.fill()}
+  }
+  function block(p){
+   const color=colors[Math.floor(rand()*colors.length)],wear=rand(),moss=rand()
+   const cx=p.reduce((s,v)=>s+v[0],0)/p.length,cy=p.reduce((s,v)=>s+v[1],0)/p.length
+   const outline=[]
+   for(let j=0;j<p.length;j++){
+    const [x,y]=p[j]
+    for(const dir of [-1,1]){
+     const [a,b]=p[(j+dir+p.length)%p.length],d=(.65+rand()*1.5)/Math.hypot(a-x,b-y)
+     outline.push([x+(a-x)*d+(cx-x)*.038,y+(b-y)*d+(cy-y)*.06])
+    }
+   }
+   for(const dx of cx<50?[0,n]:cx>n-50?[0,-n]:[0])for(const dy of cy<50?[0,n]:cy>n-50?[0,-n]:[0]){
+    g.save();g.translate(dx,dy)
+    poly(outline,color)
+    poly(outline.slice(0,4),'#ffffef99',.95)
+    poly(outline.slice(4,8),'#60482e33',.9)
+    if(wear<.15)poly([outline[1],[outline[1][0]+2,outline[1][1]+2.4],[outline[1][0]+4,outline[1][1]]],'#70675048')
+    if(moss<(main ? .012 : .057))poly(outline.slice(5,7),'#74763788',1.45)
+    g.restore()
+   }
+  }
+
+  const rows=main?28:34,h=n/rows
+  for(let j=0;j<rows;j++){
+   const count=Math.floor(14+rand()*6)+(main?0:4),w=n/count
+   const offset=(j%2)*w*.47
+   let left=offset
+   for(let i=1;i<=count;i++){
+    const right=offset+i*w+(i===count?0:(rand()-.5)*w*.36),y=j*h
+    block([[left,y],[right,y],[right,y+h],[left,y+h]])
+    left=right
+   }
+  }
+  for(let i=0;i<15000;i++){
+   g.fillStyle=rand()<.5?'#5c44231c':'#ffffff33';g.fillRect(rand()*n,rand()*n,rand()*2.9,.8)
+  }
+  return G.createPattern(cv,'repeat')
+ }
+ return {road:paving(true),ground:paving(false)}
+}
+// Même état aléatoire qu’au Build 377 avant la génération de la mer et des façades.
+let seed=3623893628
 function rnd(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
 function textures(make){
  function paint(w,h,fn){
@@ -131,26 +187,14 @@ function textures(make){
   for(let i=0;i<w*h*.035;i++)rect(rnd()*w,rnd()*h,1+rnd()*3,1,rnd()<.5?'#ffedbc2a':'#3e2d3720')
   return c
  }
- function tile(base,tones,water=false){
-  const c=paint(256,256,(g,r,d,p,o)=>{
-   r(0,0,256,256,base)
-   for(let j=0;j<16;j++)for(let i=-1;i<8;i++){
-    const a=32*i+16*(j%2),b=j*16
-    if(!water){
-     g.fillStyle=tones[Math.floor(rnd()*tones.length)]
-     g.beginPath();g.roundRect(a+.6,b+.6,31,15,2);g.fill()
-     r(a+3,b+1,26,1,'#fffbd74d')
-    }else{
-     const u=rnd()*244,v=rnd()*250
-     p([[u,v],[u+5,v-2],[u+11,v]],tones[i%2===0?0:1],1.3)
-    }
-   }
-  })
-  return G.createPattern(c,'repeat')
- }
- const ground=tile('#bca27b',['#e8c994','#e5c28d','#edcf9f','#e9c895'])
- const road=tile('#cfb991',['#ffebc1','#fbe6b9','#f8e2b2','#ffedc5'])
- const sea=tile('#168eaa',['#68e0db77','#00597e55'],true)
+ const {ground,road}=limestoneTiles(make)
+ const sea=G.createPattern(paint(256,256,(g,r,d,p)=>{
+  r(0,0,256,256,'#168eaa')
+  for(let j=0;j<16;j++)for(let i=-1;i<8;i++){
+   const u=rnd()*244,v=rnd()*250
+   p([[u,v],[u+5,v-2],[u+11,v]],i%2===0?'#68e0db77':'#00597e55',1.3)
+  }
+ }),'repeat')
  const clock=paint(320,320,(g,r,d,p,o)=>{
   r(0,0,320,320,'#e28d78')
   for(let a of [0,295])r(a,0,25,320,'#ffe5bc')
@@ -504,14 +548,27 @@ function paintTile(a,b,z,side,size){
   ctx.closePath()
  }
  ctx.fillStyle=tex.ground;ctx.fill();ctx.save();ctx.clip()
- for(const [color,width] of [['#bd895a',7.46],['#fff2cd',7.25],[tex.road,7]]){
+ for(const [color,width] of [[limestone.trim,7.88],[limestone.band,7.73],[limestone.trim,7.12],[tex.road,7]]){
   for(const p of streets)if(near(p)){path(p);line(color,width)}
  }
  if(!z&&Math.abs(a+.5)<2&&Math.abs(b+.5)<2){
-  for(const r of [16,15.55,13.7,6,5.6]){
-   ctx.beginPath();ctx.arc(0,0,r*32,0,Math.PI*2)
-   if(r===16){ctx.fillStyle=tex.road;ctx.fill()}
-   line(r===15.55||r===5.6?'#fff9dc':'#ce995f',.16)
+  ctx.beginPath();ctx.arc(0,0,16*32,0,Math.PI*2)
+  ctx.fillStyle=tex.road;ctx.fill()
+  const circle=(r,w,c)=>{ctx.beginPath();ctx.arc(0,0,r*32,0,Math.PI*2);line(c,w)}
+  for(const r of [5.8,15.4]){
+   circle(r,.88,limestone.trim);circle(r,.78,limestone.band)
+   const count=Math.round(2*Math.PI*r/.82)
+   for(let i=0;i<count;i++){
+    let t=i*Math.PI*2/count
+    ctx.beginPath();ctx.moveTo((r-.4)*32*Math.cos(t),(r-.4)*32*Math.sin(t));ctx.lineTo((r+.4)*32*Math.cos(t),(r+.4)*32*Math.sin(t));line(limestone.trim,.038)
+   }
+   if(r>6)circle(r-.59,.09,limestone.inlay)
+   if(r<6){
+    circle(r-.95,.5,limestone.inlay)
+    for(let i=0;i<48;i++){
+     ctx.save();ctx.rotate(i*Math.PI/24);ctx.translate(0,(r-.95)*32);ctx.rotate(Math.PI/4);ctx.fillStyle=limestone.band;ctx.fillRect(-4,-4,8,8);ctx.restore()
+    }
+   }
   }
  }
  ctx.restore()

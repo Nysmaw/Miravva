@@ -146,6 +146,50 @@ function paysEau(zone,{box,tri,quad,ring,cottage,rnd,field}){
   }
   return true
  }
+ // Décor derrière la limite de marche. Le retour en ville reste géré à y < 2,8.
+ function portGate(){
+  const iron=0x354554,gold=0xe3aa50
+  box(0,-18,.04,94,36,.95,0xd5c29f)
+  // Silhouettes des toitures, sans intérieurs ni collisions.
+  for(const [a,b,w,h] of [[-15,-7,3.8,4.3],[-7,-7,3.1,4.6],[1,-9,3.7,3.9],[9,-6.8,3.8,4.1],[17,-7,3.6,4.6]]){
+   const u=est?a:-a
+   box(u,b,.96,2*w-.8,5.4,h-.96,cream)
+   for(const s of [-1,1]){
+    for(let i=0;i<4;i++){
+     const p=(v,j)=>[u+v*w,b+s*j*.8,h+3-j*.75]
+     quad(p(-1,i),p(1,i),p(1,i+1),p(-1,i+1),[0x3684af,0x307ba6,0x2a719c,0x246893][i])
+    }
+    const l=u+s*w
+    tri([l,b-3.2,h],[l,b+3.2,h],[l,b,h+3],cream)
+   }
+   box(u,b,h+2.9,w*2+.12,.32,.28,blue)
+   box(u+w*.55,b-.6,h,.62,.7,3.36,rock)
+   box(u+w*.55,b-.6,h+3.36,.84,.9,.24,cream)
+   box(u-.8,b+2,h+.3,1.35,1.25,1.42,cream)
+   box(u-.8,b+2.65,h+.6,.62,.08,.92,blue)
+   box(u-.8,b+2,h+1.72,1.7,1.65,.23,blue)
+  }
+  box(0,-2,1,5.1,.64,5.5,0x452a20)
+  for(const s of [-1,1]){
+   box(s*17,-2,1,28,2,4.7,rock)
+   box(s*17,-2,5.7,28,2.25,.25,cream)
+   box(s*4,-2,1,3,3,7,cream)
+   box(s*4,-2,7.55,3.45,3.45,.46,rock)
+   ring(s*4,-2,8,2.7,.1,3,blue,8)
+   box(s*4,-.48,5.65,.32,.1,1.15,iron)
+   for(let j=0;j<6;j++)
+    box(s*(.23+.405*j),-1.6,1,.384,.26,5.22,[0x9e5c30,0xb36d38,0xa36134][j%3])
+   box(s*.1,-1.42,1,.16,.17,5.3,wood)
+   for(const h of [1.45,3.46,5.65]){
+    box(s*1.35,-1.36,h,2.23,.14,.19,iron)
+    for(const a of [.45,1.46,2.24])box(s*a,-1.26,h+.05,.09,.08,.09,gold)
+   }
+   box(s*.43,-1.35,2.66,.3,.2,.48,iron)
+   box(s*.43,-1.21,2.79,.16,.18,.18,gold)
+  }
+  box(0,-1.9,6.2,5.3,1.9,.56,cream)
+  box(0,-1.9,6.76,5.5,2.15,.25,blue)
+ }
  function roadMesh(){
   const first=sud?10:0
   water(-145,165,sud?180:-65,route[length][1]+90)
@@ -194,13 +238,7 @@ function paysEau(zone,{box,tri,quad,ring,cottage,rnd,field}){
   }
   castle()
   if(!sud){
-   // Talus au départ, côté porte de la ville.
-   box(0,-6,.05,94,12,.94,0x80a651)
-   for(const side of [-1,1]){
-    box(side*17,-2,1,28,2,4.7,rock)
-    box(side*4,-2,1,3,3,7,cream)
-    ring(side*4,-2,8,2.7,.1,3,blue,8)
-   }
+   portGate()
    for(let j=0;j<20;j++){
     const [u,v]=route[village]
     const b=v-15+j*1.6

@@ -23,8 +23,8 @@ session(noop,new Map(),"port")(`
 SV.ord=['eau'];SV.ex={eau:0};SV.q={eau:1};SV.cr=1;SV.pr=1;SV.st=2.7;
 SV.mate="Ana";portCross(1)
 assert.equal(portId(),"carriere")
-assert(mapTab().includes("Route de la carrière"))
-southMemo={x:-64,y:187,yaw:0}
+assert(mapTab().includes('<iframe title="Pays de l’Eau"'))
+southMemo={zone:"sud",x:-64,y:187,yaw:0}
 act('mnode',{dataset:{e:'eau',i:'0'}})
 assert(mapTab().includes("data-a='mgo'"))
 H.bub=0;SV.ex.eau=1;H.quarry=1;H.out=0

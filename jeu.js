@@ -3049,7 +3049,7 @@ function centre3D(free,stage,paused){
    if(portId()===code&&!portFree())act("mvil",button)
   }
   root.querySelector(".centreCam").onclick=()=>api?.reset()
-  frame.src="port3d/index.html?v=379"
+  frame.src="port3d/index.html?v=380"
  },0)
  return `<div id="adv" class="atlas209 eau" style="${paint209("eau")}">
  <div id="${token}" style="position:absolute;inset:0">
@@ -3115,7 +3115,7 @@ function expedition3D(stage){
    if(code==="sentinelles")act("mvil",button)
   }
   root.querySelector(".centreCam").onclick=()=>api?.reset()
-  frame.src="port3d/south.html?v=377"
+  frame.src="port3d/south.html?v=380"
  },0)
  return `<div id="adv" class="atlas209 eau"><div id="${token}" style="position:absolute;inset:0">
  <iframe title="Pays de l’Eau" style="border:0;width:100%;height:100%;display:block"></iframe>
