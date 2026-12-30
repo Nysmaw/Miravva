@@ -1152,7 +1152,69 @@ const CRAFTS={
  }
 };
 // Lue dès le chargement de la sauvegarde, avant CRAFTS : partir des paires déjà définies.
-function questKeys(){return [...LANDS,...Object.keys(CB)]}
+// Les visites sont sauvegardées séparément des états des quêtes (1 découverte, 2 objet, 3 retour).
+function portVisitIds(){return ["marche","pecheur","chantier","capitaine","place","ecole","maison","portes","mairie","pros"]}
+function letterWaiting(){return portVisitIds().filter(k=>SV.q["vu_"+k]).length>=3}
+const portJobs={
+ voiles:{icon:"toile",item:"Les voiles de Brisevent",who:"Le charpentier",from:"air",
+  note:"Retrouver les voiles du charpentier chez les tisserands de Brisevent.",
+  give:"« Les voiles du chantier de Port-Écume ? Elles sont prêtes. Tu peux les emporter. »",
+  back:"« Mes voiles ! Avec la marée de demain, on pourra enfin faire un essai. »",done:"« Le bateau a filé comme une flèche dès que le vent s’est levé. »"},
+ ancre:{icon:"minerai",item:"Le minerai de Rochemine",who:"Le capitaine",from:"terre",
+  note:"Trouver à la mine de Rochemine le minerai nécessaire pour reforger l’ancre du capitaine.",
+  give:"« Pour une ancre de navire ? Prends ce minerai. Le forgeron du port saura quoi en faire. »",
+  back:"« Du minerai de Rochemine ! Je l’apporte à la forge avant la fermeture. »",done:"« Cette fois, l’ancre tiendra bon. »"}
+};
+// Coordonnées au sol en mètres, puis en pixels sur le plan de secours.
+const portStops={
+ marche:["Le marché",[100,56.5],[369,279],"La marchande",["« Rien de Braiseval, encore une fois. Et plus une pierre de la carrière depuis trois jours. »","« Il se passe quelque chose, dehors. »"]],
+ pecheur:["Le pêcheur",[-13,-20],[463,151],"Le pêcheur","« Tu vois ce bout de fil ? Il y avait encore un hameçon au bout ce matin. C’était mon dernier. Et ceux de Braiseval se font attendre… »","eau"],
+ chantier:["Le chantier naval",[101,80],[403,306],"Le charpentier","« La coque est prête. Il ne me manque plus que les voiles. Les tisserands de Brisevent devaient les livrer à la dernière marée. »","voiles"],
+ capitaine:["Le quai ouest",[-108,23],[80,220],"Le capitaine","« Regarde cette fissure. Un coup de mer et l’ancre casse en deux. Le forgeron pourrait m’en faire une neuve, s’il avait du minerai de Rochemine. »","ancre"],
+ place:["La fontaine",[0,5],[256,279],"La fontaine","Au fond du bassin, les pièces brillent entre les branches d’une rose des vents."],
+ ecole:["L’Académie",[69.6,-29],[342,130],"Le professeur","« Tu peux ranger tes affaires, {nom}. On a fini pour aujourd’hui. »"],
+ maison:["La maison",[-19.4,125],[152,399],"Chez toi","Tu poses un instant ton sac près de la porte. La maison est calme."],
+ portes:["Les portes",[-3.7,149.5],[256,442],"Les portes de Port-Écume","Un avis est placardé sur la porte. Les sorties sont réservées aux voyageurs en mission."],
+ mairie:["L’hôtel de ville",[-29.4,1.5],[150,281],"L’hôtel de ville","La salle du Conseil est fermée. Des voix étouffées traversent la porte."],
+ pros:["Le prospecteur",[32,58.5],[260,417],"Le prospecteur","« Je rentre à peine de la carrière. Laisse-moi au moins le temps de vider mes bottes ! »"]
+};
+function portNearby(x,y,flat=false){
+ let best=flat?18:4.5,id="";
+ const check=(key,[a,b])=>{const d=Math.hypot(a-x,b-y);if(d<best){best=d;id=key}};
+ for(const k in portStops)check(k,portStops[k][flat?2:1]);
+ if(flat)for(const g of lands.portN.gates)check("portes",g.at);
+ else for(const g of [[-123,26],[116,24]])check("portes",g);
+ return id
+}
+function portChat(id){
+ const stage=portId(),spot=portStops[id];
+ if(!spot||SV.st<2.5||SV.ord[0]!=="eau")return;
+ if(id==="maison"&&stage==="lettre")return portScene();
+ if(stage!=="visites"&&!spot[5])return;
+ const [,,xy,who,line,key]=spot,job=portJobs[key]||QUESTS[key],n=SV.q[key]||0;
+ let words=Array.isArray(line)?line:[line],notes=[],changed=false;
+ if(key&&!n){SV.q[key]=1;changed=true;notes.push("Nouvelle quête · "+job.item)}
+ if(key&&n===2){
+  SV.q[key]=3;changed=true;words=key==="eau"?job.surprise.back:[job.back];notes.push("Quête terminée · "+job.item)
+ }else if(key&&n===3)words=key==="eau"?job.done:[job.done];
+ if(stage==="visites"&&!SV.q["vu_"+id]){
+  SV.q["vu_"+id]=1;changed=true;
+  if(letterWaiting())notes.push("Une lettre du Conseil t’attend à la maison.")
+ }
+ if(changed)saveSV();
+ $("ov").className="intro quest277";
+ $("ovb").innerHTML=portView(xy.map(v=>v/5.12),true)+"<h2>"+who+"</h2><div class='lines277'>"+questLines(words)+"</div>"+
+ notes.map(t=>"<p class='note277'>"+t+"</p>").join("")+"<p class='bt'><button class='big' data-a='finVisite'>Continuer</button></p>";
+ $("ovb").scrollTop=0;$("ov").style.display="flex"
+}
+function portDirectory(go){
+ $("ov").className="intro quest277";
+ $("ovb").innerHTML="<h2>Port-Écume</h2><p>Où veux-tu aller ?</p><div style='display:grid;grid-template-columns:1fr 1fr;gap:6px'>"+
+ Object.entries(portStops).map(([k,s])=>"<button data-place='"+k+"'>"+s[0]+"</button>").join("")+"</div><p class='bt'><button data-a='close'>Fermer</button></p>";
+ for(const b of $("ovb").querySelectorAll("[data-place]"))b.onclick=()=>{$("ov").style.display="none";go(b.dataset.place)};
+ $("ovb").scrollTop=0;$("ov").style.display="flex"
+}
+function questKeys(){return [...LANDS,...Object.keys(CB),"voiles","ancre"]}
 const questIcons={
  pierre:"<path d='M10 62L62 34L90 48V62L38 90L10 76ZM10 62L38 76L90 48M38 76V90M24 30L34 18M40 24L46 10M14 42L4 34'/>",
  cordage:"<circle cx='46' cy='52' r='36'/><circle cx='46' cy='52' r='24'/><circle cx='46' cy='52' r='12'/><path d='M82 52C82 70 84 80 94 88'/>",
@@ -1165,10 +1227,10 @@ const questIcons={
  poisson:"<path d='M10 50C26 24 56 24 72 50C56 76 26 76 10 50ZM72 50L91 32V68ZM35 34C43 44 43 56 35 66'/><circle cx='25' cy='46' r='2.5'/>",
  hamecon:"<circle cx='62' cy='16' r='8'/><path d='M62 24V62C62 80 50 90 38 90C24 90 16 78 18 60L30 70M18 60L10 74'/>"
 };
-function questIcon(e){return "<svg viewBox='0 0 100 100' aria-hidden='true'>"+questIcons[(QUESTS[e]||CRAFTS[e]).icon]+"</svg>"}
+function questIcon(e){return "<svg viewBox='0 0 100 100' aria-hidden='true'>"+questIcons[(QUESTS[e]||CRAFTS[e]||portJobs[e]).icon]+"</svg>"}
 function cleanQuests(q){
  const out={};
- if(q&&typeof q==="object")for(const e of questKeys()){const n=Math.floor(Number(q[e]));if(n>=1)out[e]=Math.min(3,n)}
+ if(q&&typeof q==="object")for(const e of [...questKeys(),...portVisitIds().map(k=>"vu_"+k)]){const n=Math.floor(Number(q[e]));if(n>=1)out[e]=Math.min(3,n)}
  return out
 }
 function questOpen(e){
@@ -1181,6 +1243,8 @@ function questNext(e){
  if(SV.q[e]===2)return {kind:"back",quest:e};
  const client=LANDS.find(x=>QUESTS[x].from===e&&SV.q[x]===1);
  if(client)return {kind:"give",quest:client};
+ const job=Object.keys(portJobs).find(k=>portJobs[k].from===e&&SV.q[k]===1);
+ if(job)return {kind:"give",quest:job};
  return SV.q[e]?null:{kind:"ask",quest:e}
 }
 function questLines(lines){
@@ -1207,14 +1271,16 @@ function questScene(e){
  if(next){
   const label={back:"Continuer",give:"Merci",ask:"J’irai"}[next.kind];
   words=(next.kind==="back"&&questGift(e)||q)[next.kind];
-  if(next.kind==="give")note=questIcon(next.quest)+QUESTS[next.quest].item+" · à rapporter à "+VIL[next.quest];
+  if(next.kind==="give"&&!portJobs[next.quest])note=questIcon(next.quest)+QUESTS[next.quest].item+" · à rapporter à "+VIL[next.quest];
+  const delivery=portJobs[next.quest];
+  if(delivery){words=[delivery.give];note=questIcon(next.quest)+delivery.item+" · à rapporter à Port-Écume"}
   if(next.kind==="ask")note="Nouvelle quête sur la carte d’Avva, dans l’onglet Quêtes";
   if(next.kind==="back")note="Quête terminée";
   button="<button class='big' data-a='questStep' data-e='"+e+"' data-k='"+next.kind+"' data-q='"+next.quest+"'>"+label+"</button>"
  }else words=SV.q[e]===3?q.done:q.wait;
  H.bub=0;
  $("ov").className="intro quest277";
- const view=e==="eau"&&SV.ord[0]==="eau"?portView(portScenes.find(s=>s.id==="pecheur").view):townView(e);
+ const view=e==="eau"&&SV.ord[0]==="eau"?portView([90,34]):townView(e);
  $("ovb").innerHTML=view+"<h2>"+q.who+"</h2><div class='lines277'>"+questLines(words)+"</div>"+
   (note?"<p class='note277'><small>"+note+"</small></p>":"")+"<p class='bt'>"+button+"</p>";
  $("ovb").scrollTop=0;$("ov").style.display="flex"
@@ -1269,7 +1335,9 @@ function questCards(){
  const list=questKeys().filter(e=>SV.q[e]).sort((a,b)=>[0,2,1,3][SV.q[a]]-[0,2,1,3][SV.q[b]]||SV.ord.indexOf(a)-SV.ord.indexOf(b));
  if(!list.length)return "<div class='questCard'><h3>Aucune quête pour l’instant</h3><small>Rends visite aux villageois que tu connais.</small></div>";
  return list.map(e=>{
-  const craft=CRAFTS[e],q=craft||QUESTS[e],n=SV.q[e],target=craft?null:n===1?q.from:e;
+  const craft=CRAFTS[e],q=craft||QUESTS[e]||portJobs[e],n=SV.q[e],target=craft?null:n===1?q.from:e;
+  const job=portJobs[e];
+  if(job)return "<article class='questCard state"+n+"'><header><i>"+questIcon(e)+"</i><div><h3>"+job.item+"</h3><small>"+job.who+" · Port-Écume</small></div><em>"+["","En attente","À rapporter","Terminée"][n]+"</em></header><p>"+(n===1?job.note:n===2?"Retrouver "+job.who.toLowerCase()+" à Port-Écume.":job.done)+"</p></article>";
   if(PORT_ONLY&&n<3)return "<article class='questCard state1'><header><i>"+questIcon(e)+"</i><div><h3>"+q.item+"</h3><small>"+q.who+"</small></div><em>En attente</em></header><p>"+(e==="eau"&&n===1?"Les hameçons du pêcheur attendront la réouverture de la route vers Braiseval.":"Cette quête reprendra à la réouverture des routes d’Avva.")+"</p></article>";
   const step=(done,text)=>"<li class='"+(done?"ok":"")+"'><b>"+(done?"✓":"")+"</b>"+text+"</li>";
   return "<article class='questCard state"+n+"'><header><i>"+questIcon(e)+"</i><div><h3>"+q.item+"</h3><small>"+q.who+" · "+(craft?fusionVillages[e]:VIL[e])+"</small></div><em>"+["","En attente","À rapporter","Terminée"][n]+"</em></header>"+
@@ -1357,22 +1425,24 @@ const portScenes=[
    words:["Des piles de parchemins jusqu’au plafond. Il y en a pour des heures."]},
   find:{who:"Un parchemin oublié",button:"Prendre les deux",note:"Le parchemin rejoint ta collection.<br>La carte d’Avva s’ouvre en bas à gauche.",
    words:["Derrière une pile, un parchemin oublié : le Parchemin des eaux.","Une carte d’Avva est enroulée dedans."]}},
- {id:"marche",at:[72,54.4],view:[74,46],quest:"Passe au marché",who:"La marchande",button:"Bon courage !",
-  words:["« Rien de Braiseval, encore une fois. Et plus une pierre de la carrière depuis trois jours. »","« Il se passe quelque chose, dehors. »"]},
- {id:"pecheur",at:[90.5,29.4],view:[90,34],quest:"Rejoins le pêcheur au port est",who:"Le pêcheur",button:"Bonne journée !",note:"Nouvelle quête sur la carte d’Avva, dans l’onglet Quêtes.",
-  words:["« Tiens, {un apprenti|une apprentie} ! La leçon est déjà finie ? »","« Moi, j’attends mes hameçons. Ils viennent de la forge de Braiseval, et rien n’arrive. »"]},
- {id:"appel",at:[29.3,54.8],view:[27,46],quest:"Va à l’hôtel de ville au centre",who:"Le Conseil",button:"Compris",
-  words:["« Nos Éclaireurs sont tous dehors, et nous avons une mission à confier. »","« Il faut cependant maîtriser le sort de Pluie. Par les temps qui courent, c’est trop risqué de confier une telle mission à un novice. »","« Passe à l’Académie, puis reviens nous voir. »"]},
  // Leçon de Pluie, puis remise du sort.
  {id:"academie",at:[66.8,25.4],view:[70,20],quest:"Va à l’Académie",who:"Le professeur",button:"Commencer la leçon",
-  words:["« Le Conseil t’envoie ? Prends ces deux énergies d’Eau. Voyons si tu arrives à faire tomber la pluie. »"],
+  words:["« Encore un exercice avant de sortir, {nom}. Prends ces deux énergies d’Eau. Voyons si tu arrives à faire tomber la pluie. »"],
   after:{who:"Le professeur",button:"Apprendre la Pluie",note:"Pluie rejoint ton deck.",view:[70,20],words:["« Tu entends les gouttes sur le toit ? C’est toi qui les as fait tomber. En combat, ta Pluie inflige 1 dégât à chaque créature adverse et rend 1 PV à chacune des tiennes. »"]}},
- {id:"mission",at:[29.3,54.8],view:[27,46],quest:"Retourne à l’hôtel de ville",who:"Le Conseil",button:"Continuer",
-  words:["« Tu as maîtrisé le sort de Pluie aussi vite ? Tu as peut-être l’étoffe {d’un éclaireur|d’une éclaireuse}… »","« Ta première mission de reconnaissance se fera en binôme. Allez voir ce qui se passe à la carrière et revenez nous faire votre rapport. »"],
-  inside:{view:[27,46],who:"Le Conseil",button:"J’y vais",words:["« Si nous envoyons les Sentinelles, toute la ville saura qu’il y a un problème. Deux apprentis passeront plus facilement inaperçus. »","« Passe d’abord chez le prospecteur, puis retrouve ton binôme à la porte sud. »"]}},
+ {id:"visites",at:[50,54.6],quest:"Explorer Port-Écume"},
+ {id:"lettre",at:[29.7,77.9],view:[29.7,77.9],quest:"Une lettre t’attend chez toi",near:"Lire la lettre du Conseil",who:"Chez toi",button:"Ouvrir la lettre",
+  words:["Sur la table, une enveloppe à ton nom porte le sceau du Conseil."],
+  inside:{view:[29.7,77.9],who:"Lettre du Conseil",button:"Ranger la lettre",words:[
+   "{nom},",
+   "Les ouvriers de la carrière ont suspendu le travail après avoir aperçu des élémentaires près de l’entrée.",
+   "Dans le cadre de ta dernière année à l’Académie, nous te confions une première mission de reconnaissance en binôme.",
+   "Passe chez le prospecteur récupérer le cristal d’appel, puis retrouve ton binôme à la porte sud.",
+   "Observez les élémentaires à distance. En cas de danger, repliez-vous. À votre retour, présentez votre rapport à l’hôtel de ville.",
+   "Le Conseil de Port-Écume"
+  ]}},
  {id:"prospecteur",mission:"enquete",at:[50.8,81.5],view:[57,80],quest:"Va chez le prospecteur",who:"Chez le prospecteur",button:"Prendre le cristal",
   words:[],
-  talk:"« Le Conseil t’envoie ? Entre, entre. Un élémentaire s’est installé à l’entrée de la carrière. Depuis, plus personne n’ose y travailler. Prends ce petit cristal. Il réagit à l’énergie, mais je n’ai jamais su m’en servir. Pour trouver de l’énergie, tu peux compter sur moi. File, ton binôme t’attend à la porte sud ! »"},
+  talk:"« Entre donc ! Le Conseil m’a prévenu de ton passage. Tiens, voilà le cristal d’appel. Il réagit à l’énergie, mais je n’ai jamais su m’en servir. Pour trouver de l’énergie, tu peux compter sur moi. File, ton binôme t’attend à la porte sud ! »"},
  {id:"binome",mission:"enquete",at:[50,85.5],view:[57,83],quest:"Retrouve ton binôme à la porte sud",who:"Une rencontre",button:"Partir ensemble",mate:true,
   words:["« Tu viens de chez le prospecteur ? Alors c’est avec toi que je pars en reconnaissance ! »","« La carrière, c’est par là. On fait la course jusqu’au pont ? Au fait, moi c’est… »"]},
  {id:"sortie",mission:"enquete",at:[50,85.5],quest:"Sors par la porte sud"},
@@ -1388,15 +1458,14 @@ const portScenes=[
  {id:"nordest",mission:"reconnaissance",at:[88.7,12.4],view:[80,8],quest:"Va à la porte nord-est",friend:true,button:"S’approcher",
   words:["« Attends. Le sol est mouillé, et il n’a pas plu depuis des jours. »","Une lueur bleue bouge derrière la porte."]}
 ];
-// SV.st : 0.5 la leçon du Mur, 1 la bibliothèque, 2 l'appel du Conseil, 2.5 la Pluie, 2.7 la mission, 3 la porte sud, 4 le rapport, 6 le retour en binôme, 7 la rumeur de la porte nord-est. Le 5 vient d'anciennes parties.
+// SV.st : 0.5 la leçon du Mur, 1 la bibliothèque, 2 ancien passage au Conseil, 2.5 la Pluie, 2.7 la mission, 3 la porte sud, 4 le rapport, 6 le retour en binôme, 7 la rumeur de la porte nord-est. Le 5 vient d'anciennes parties.
 // L'étape suit ce que le joueur possède déjà : une partie commencée avant ces scènes reprend au bon endroit.
 function portId(){
  const st=SV.st;
  if(!SV.ex.eau&&SV.pr&&st<2.7)return H.town?"sortie":"carriere";
- if(!SV.cr)return st>=1?"marche":st?"livre":"mur";
- if(!SV.q.eau)return "pecheur";
+ if(!SV.cr&&st<1&&!SV.ex.eau)return st?"livre":"mur";
  if(SV.ex.eau)return st<4?"rapport":st<7?H.out?"sentinelles":"retour":"nordest";
- return st<2?"appel":st<2.5?"academie":st<2.7?"mission":!SV.pr?"prospecteur":st<3&&!SV.mate?"binome":st<3||H.town?"sortie":"carriere"
+ return st<2.5?"academie":st<2.7?(letterWaiting()?"lettre":"visites"):!SV.pr?"prospecteur":st<3&&!SV.mate?"binome":st<3||H.town?"sortie":"carriere"
 }
 function portStep(){const id=portId();return portScenes.findIndex(s=>s.id===id)}
 // La carte en plein écran à montrer : la ville, puis le carrefour sud jusqu'à la fin du premier duel.
@@ -1437,6 +1506,7 @@ function blackPause(text,then){
 // inside : une page suivante de la scène, « inside », « find » ou « after ».
 function portScene(inside){
  if(PORT_ONLY&&portFree())return;
+ if(portId()==="visites")return;
  const scene=portScenes[portStep()],s=needsMate(scene.id)?portScenes.find(k=>k.id==="binome"):inside?scene[inside]:scene;
  $("ov").className="intro quest277";
  const view=!s.view?"<div class='town209 book342'></div>":portView(s.view,s.talk,s.land),friend="<img alt='' src='art/"+(SV.avatar==="f"?"gars":"fille")+"-212.webp'>";
@@ -1449,6 +1519,7 @@ function portScene(inside){
 function portNext(){
  if(PORT_ONLY&&portFree())return;
  const step=portId(),map=()=>{H.me="eau";H.mi=null;showHome("map")};
+ if(step==="visites")return;
  if(step==="sortie"||step==="retour"&&!needsMate(step))return portCross(1);
  // Le deuxième duel s'ouvre devant la porte nord-est.
  if(step==="nordest"){$("ov").style.display="none";$("ov").className="";H.me="eau";H.mi=1;H.bub=1;return homeR()}
@@ -1460,12 +1531,9 @@ function portNext(){
   return rwShow(cardById("n:cri"),()=>{},"Donné par le prospecteur",()=>act("mvil3",{}))
  }
  if(step==="mur")SV.st=.5;
- if(step==="livre")SV.st=1;
- if(step==="marche")SV.cr=1;
- if(step==="pecheur")SV.q.eau=1;
- if(step==="appel")SV.st=2;
- if(step==="academie")SV.st=2.5;
- if(step==="mission")SV.st=2.7;
+ if(step==="livre"){SV.st=1;SV.cr=1}
+ if(step==="academie"){SV.st=2.5;SV.cr=1}
+ if(step==="lettre")SV.st=2.7;
  if(step==="rapport")SV.st=SV.mate?6:4;
  if(step==="sentinelles"){SV.st=7;portCross(0)}
  if(needsMate(step)){
@@ -1475,9 +1543,9 @@ function portNext(){
  }
  try{gameStore.setItem("elst",SV.st);gameStore.setItem("elcr",SV.cr?"1":"0")}catch(e){}
  saveSV();$("ov").style.display="none";$("ov").className="";
- // Le professeur enchaîne : la punition s'ouvre aussitôt.
+ // La punition s'ouvre aussitôt.
  if(step==="mur"){discover("n:mrl");discover("fm:mrl:eau");saveSn();rwShow(cardById("fm:mrl:eau"),()=>{map();portScene()},"Appris à l’Académie")}
- else if(step==="livre")rwShow(cardById("n:sag"),map,"Trouvé à la bibliothèque");
+ else if(step==="livre")rwShow(cardById("n:sag"),()=>{map();if(portId()==="academie")portScene()},"Trouvé à la bibliothèque");
  else if(step==="academie"){discover("s:eau:plu");saveSn();rwShow(cardById("s:eau:plu"),map,"Apprise à l’Académie")}
  // La rencontre a lieu à la porte sud : le binôme et le voyageur sortent ensemble.
  else if(step==="binome"||step==="retour")portCross(1);
@@ -2265,7 +2333,12 @@ function mountCity(panel,pin){
   life?.view?.(view[0],view[1],side,w,h);
   return Math.abs(x-view[0])+Math.abs(y-view[1])>.5
  }
+ const strollingCity=root.querySelector('[data-a="promenade"]'),nearby=portContact(root,true,!!strollingCity);
+ if(strollingCity)strollingCity.onclick=()=>{stop();portDirectory(k=>{
+  const [x,y]=portStops[k][2];way=streetWay(net,p,{x,y});run()
+ })};
  function draw(distance=0,rate=0,dx=0,dy=0,dt=0,still=false){
+  nearby(p.x,p.y);
   hero.style.left=p.x/wide*100+"%";hero.style.top=p.y/tall*100+"%";
   hero.style.transform="translate(-50%,-100%) scaleX("+face+")";
   const slope=(dir[1]>0?-1:1)*clip(dir[0]/Math.max(.05,Math.abs(dir[1])),-4,4);
@@ -2899,6 +2972,25 @@ function portFree(){
 // Exploration locale après le premier duel, en dehors des scènes imposées.
 const routesEau=()=>southUnlocked()&&!!SV.ex.eau&&portFree()&&!needsMate()
 let port3DOff=false,port3DMemo=null
+// Lors de la promenade, le joueur choisit son trajet ou se déplace au joystick.
+// Le bouton de proximité reste disponible pour les quêtes après la lettre.
+function portContact(root,flat,strolling){
+ const btn=root.querySelector(".portContact");
+ if(!btn)return ()=>{};
+ let current=null;
+ btn.onclick=()=>{if(current)portChat(current)};
+ return (x,y,busy=false)=>{
+  const near=busy?"":portNearby(x,y,flat);
+  const id=strolling||portStops[near]?.[5]?near:"";
+  if(current===id)return;
+  current=id;btn.hidden=!id;btn.style.display=id?"block":"none";
+  btn.textContent=id?portStops[id][0]:""
+ }
+}
+function contactButton(enabled){
+ return enabled&&SV.ord[0]==="eau"&&SV.st>=2.5?
+ '<button hidden class="portContact" style="display:none;position:absolute;z-index:25;left:50%;transform:translateX(-50%);bottom:calc(88px + env(safe-area-inset-bottom));white-space:nowrap;pointer-events:auto"></button>':""
+}
 function centre3D(free,stage,paused){
  const code=free?"libre":stage.id,gate=southUnlocked(),key=JSON.stringify([SV.ord,SV.avatar,SV.ms,SV.mate&&SV.st<2])
  const back=cityMemory?.x===256&&cityMemory?.y===414||!!H.quarry
@@ -2909,7 +3001,9 @@ function centre3D(free,stage,paused){
   const root=$(token)
   if(!root)return
   const frame=root.querySelector("iframe"),button=root.querySelector(".mission"),text=button.querySelector(".missionText")
-  let api=null,here=false,atGate=false,passage=""
+  let api=null,here=false,atGate=false,passage="",walking=false
+  const visit=portContact(root,false,code==="visites")
+
   const guide=code==="mur"&&!paused?arrival(root.querySelector(".arrival374")):null
   const fail=()=>{if(root.isConnected){port3DOff=true;homeR()}}
   let timeout=setTimeout(fail,25000)
@@ -2918,8 +3012,9 @@ function centre3D(free,stage,paused){
   const label=free?"Port-Écume":tr(stage.quest)
   const show=(near,auto,exit=false)=>{
    atGate=exit&&gate&&!near&&!auto
-   here=near
+   here=near;walking=auto
    if(near&&guide)arrival374=3
+   if(code==="visites"&&!paused){text.textContent=auto?"Arrêter le trajet":label;return}
    text.textContent=paused?tr("Reprendre le combat"):atGate?"Franchir la porte sud":near&&stage?.near?tr(stage.near):near?(free||code==="sortie"?"Franchir la porte sud":code==="retour"&&!needsMate()?"Retour à la carrière":"Interagir · "+label):auto?"Arrêter le trajet":label
   }
   frame.onload=()=>{
@@ -2931,7 +3026,9 @@ function centre3D(free,stage,paused){
       else show(here,false,atGate)
      },
      code,gate,state,female:SV.avatar==="f",blocked:()=>!root.isConnected||!root.getClientRects().length||$("ov").style.display==="flex"||!!$("rw")||!!document.querySelector("dialog[open]"),
-     save:p=>{if(root.isConnected){port3DMemo={key,index:portStep(),state:p};guide?.(p)}},
+     save:p=>{if(root.isConnected){port3DMemo={key,index:portStep(),state:p};guide?.(p)
+      visit(p.x,p.y,!!passage||walking||atGate||here&&code!=="visites")
+     }},
      change:show,ready:a=>{clearTimeout(timeout);api=a;button.disabled=false;show(false,false)}
     }).catch(fail)
    }catch(e){fail()}
@@ -2943,18 +3040,23 @@ function centre3D(free,stage,paused){
     southMemo=null;H.out=passage;H.town=0;return homeR()
    }
    if(atGate&&southUnlocked())return portCross(1)
+   if(code==="visites"){
+    if(walking)return api.route()
+    return portDirectory(id=>api.route(portStops[id][1]))
+   }
    if(!here)return api.route()
    if(free){if(gate&&southUnlocked())portCross(1);return}
    if(portId()===code&&!portFree())act("mvil",button)
   }
   root.querySelector(".centreCam").onclick=()=>api?.reset()
-  frame.src="port3d/index.html?v=377"
+  frame.src="port3d/index.html?v=379"
  },0)
  return `<div id="adv" class="atlas209 eau" style="${paint209("eau")}">
  <div id="${token}" style="position:absolute;inset:0">
  <iframe title="Port-Écume en 3D" style="border:0;width:100%;height:100%;display:block"></iframe>
  <div class="nav209"><div></div><div class="tools209">${mapTools221("eau")}</div></div>
  <p class="arrival374" role="status" hidden></p>
+ ${contactButton(!paused)}
  <div class="avvaDock">${free||portStep()>1?avvaGPS("eau"):""}<div class="scrollBar209">
  <button class="mission" disabled><i>${crest209("eau")}</i><span class="missionText">Port-Écume…</span></button><button class="centreCam" aria-label="Recentrer la caméra">⌖</button>
  </div></div></div>${syncLabel()}</div>`
@@ -3033,16 +3135,18 @@ function capitalMap(){
  }
  if(!free&&stage.land==="sudN")return atlas209("eau",SV.ex.eau||0,stage.id==="carriere"&&H.bub?dialog209("eau",0,0,true):"");
  if(!south&&!port3DOff)return centre3D(free,stage,G&&!G.over);
+ const strolling=stage?.id==="visites";
  const goal=stage?.at||lands[land].start,from=south?goal:free||H.town||portScenes[step-1]?.land==="sudN"?[50,80.8]:portScenes[step-1]?.at||lands.portN.start;
- const paused=G&&!G.over,action=paused?"resume":free?"locate209":"mvil";
+ const paused=G&&!G.over,action=paused?"resume":strolling?"promenade":free?"locate209":"mvil";
  const label=paused?"Combat en pause<br>Reprendre":free?(south?"Carrefour sud":"Port-Écume")+"<br>Exploration libre":"Chapitre 1<br>"+esc(stage.quest);
  const pin=free?"disabled":"data-a='mvil'";
  setTimeout(()=>focus209(),0);
  return `<div id="adv" class="atlas209 eau ${land}" style="${paint209("eau")}">
- <div id="scroll209" data-land="${land}" data-coast="port" data-free="${+free}" data-from="${from}" data-goal="${goal}">
+ <div id="scroll209" data-land="${land}" data-coast="port" data-free="${+(free||strolling)}" data-from="${from}" data-goal="${goal}">
  <div class="paper209"><div class="scene209"></div><img class="hero209" src="${walker212()}" alt="">
  <button id="goal209" hidden style="display:none" ${pin}></button></div></div>
  <div class="nav209"><div></div><div class="tools209">${mapTools221("eau")}</div></div>
+ ${contactButton(!paused&&!south)}
  <div class="avvaDock">${free||step>1?avvaGPS("eau"):""}<div class="scrollBar209">
  <button data-a="${action}"><i>${crest209("eau")}</i><span>${label}</span></button><button data-a="locate209" aria-label="Recentrer la carte">⌖</button>
  </div></div>${syncLabel()}</div>`
@@ -4357,6 +4461,8 @@ function pickR(){const{F,al,n,c}=PK,sm=Object.values(al).reduce((a,b)=>a+b,0),ch
  $("ov").style.display="flex"
 }
 function act(v,a){
+ if(v==="finVisite"){$("ov").style.display="none";$("ov").className="";homeR();return}
+
  if(v==="feedback"){
   const k=a.dataset.k;
   if(!["sound","haptic"].includes(k))return;
