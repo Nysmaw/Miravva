@@ -1,10 +1,10 @@
 # Miravva — Mises à jour en attente
 
-## À publier, numéro à fixer
+## Alpha 0.8.0 · Build 381
 
-- [ ] Premier duel de l'Eau — il se joue avec le Mur et la Pluie appris à l'Académie, sans répéter les leçons. « Mes decks » montre ces cartes.
-- [ ] Histoire — la lueur bleue est vue à la porte est, et non plus à la porte nord-est.
-- [ ] Leçon de la Pluie — ton Mur d'eau abîmé regagne 1 PV, et le Petit élémentaire du professeur en perd 1.
+- [x] Premier duel de l'Eau — il se joue avec le Mur et la Pluie appris à l'Académie, sans répéter les leçons. « Mes decks » montre ces cartes.
+- [x] Histoire — la lueur bleue est vue à la porte est, et non plus à la porte nord-est.
+- [x] Leçon de la Pluie — ton Mur d'eau abîmé regagne 1 PV, et le Petit élémentaire du professeur en perd 1.
 
 ## Alpha 0.8.0 · Build 379
 
