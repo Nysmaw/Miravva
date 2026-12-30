@@ -290,7 +290,26 @@ const south=(()=>{
   }
   for(let i=0;i<5;i++)box(a-.82+i*.41,b,z+1.23,.52,.7,.33+rnd()*.4,stone,rnd())
  }
+ // Au bord nord du chemin, hors de la trajectoire guidée vers la carrière.
+ const signX=8,signY=130.6
+ function hamletSign(){
+  if(zone!=='sud'||hypot(x-signX,y-signY)>20)return
+  const [u,v]=project(signX,signY,field(signX,signY)+1.85)
+  // Face lisible même en vue rasante. La flèche suit l'est projeté par la caméra.
+  const scale=max(k/38,H/640,W/canvas.clientWidth*.8)
+  G.save();G.translate(u,v);G.scale(scale,scale)
+  G.fillStyle='#653a21';G.strokeStyle='#422819';G.lineWidth=2
+  G.beginPath();G.roundRect(-47,-12,94,24,3);G.fill();G.stroke()
+  G.fillStyle='#daa366';G.fillRect(-44,-10,88,1)
+  G.font='bold 15px Georgia, serif';G.textAlign='center';G.textBaseline='middle'
+  G.fillStyle='#fff3ce';G.fillText('Hameau',ca>=0?-10:10,1,66)
+  G.translate(ca>=0?34:-34,0);G.rotate(Math.atan2(sa*sp,ca))
+  G.beginPath();G.moveTo(-7,0);G.lineTo(7,0);G.moveTo(1,-5);G.lineTo(7,0);G.lineTo(1,5)
+  G.strokeStyle='#ffd377';G.lineWidth=2.5;G.stroke();G.restore()
+ }
  function roadwork(){
+  block(signX,signY,.12)
+  box(signX,signY,field(signX,signY)-.24,.19,.19,2.2,wood)
   for(let a=-65;a<=-1;a+=.75){
    const b=spur(a)+.52,t=Math.atan2(spur(a+.5)-spur(a-.5),1)
    box(a,b,height(a,b)+.015,.17,1.34,.075,wood,t)
@@ -680,7 +699,7 @@ const south=(()=>{
   G.beginPath();G.ellipse(u,v,.42*k,.15*k,0,0,tau);G.fillStyle='#18244455';G.fill()
   G.drawImage(friend,u-w/2,v-h-(racing&&runner<81||!racing&&motion ? .05*k*abs(sin(time*10)):0),w,h)
  }
- return {board:()=>country?.board(),sail:()=>country?.sails(),get sailing(){return country?.sailing},initWorld,walkable,height,route,tick,drawMate,paint:()=>paint()}
+ return {board:()=>country?.board(),sail:()=>country?.sails(),get sailing(){return country?.sailing},initWorld,walkable,height,route,tick,hamletSign,drawMate,paint:()=>paint()}
 })()
 function free(a,b){return south.walkable(a,b)}
 function heightAt(a,b){return south.height(a,b)}
@@ -706,7 +725,7 @@ function draw(){
  W=canvas.width;H=canvas.height;k=H*.12/1.68*zoom*recul
  sa=Math.sin(angle);ca=Math.cos(angle);sp=Math.sin(pitch);cp=Math.cos(pitch)
  ox=W/2-k*(ca*x-sa*y);oy=H*anchor-k*((sa*x+ca*y)*sp-heightAt(x,y)*cp)
- south.paint();G.clearRect(0,0,W,H);south.drawMate()
+ south.paint();G.clearRect(0,0,W,H);south.hamletSign();south.drawMate()
  if(!south.sail()){
  const u=W/2,v=H*anchor
  G.beginPath();G.ellipse(u,v,.44*k,k*.17,0,0,Math.PI*2);G.fillStyle='#28201862';G.fill()
