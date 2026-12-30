@@ -12,12 +12,16 @@ concurrency:
   cancel-in-progress: true
 jobs:
   fabriquer:
-    runs-on: macos-26
+    # Les Mac arm64 manquent parfois : on demande plusieurs machines, la première réussite suffit.
+    runs-on: ${{ matrix.machine }}
+    name: ${{ matrix.cible }} (${{ matrix.machine }})
     timeout-minutes: 40
     strategy:
       fail-fast: false
       matrix:
-        cible: [appareil, simulateur]
+        # Ajouter « simulateur » pour ouvrir aussi l'application dans un iPhone simulé.
+        cible: [appareil]
+        machine: [macos-26-intel, macos-15-intel, macos-latest]
     env:
       GODOT_VERSION: 4.6.3-stable
     steps:
@@ -35,6 +39,8 @@ jobs:
           D="$HOME/Library/Application Support/Godot/export_templates/${GODOT_VERSION/-/.}"
           mkdir -p "$D"; unzip -q -j m.tpz templates/ios.zip templates/version.txt -d "$D"; rm g.zip m.tpz
           echo "GODOT=$RUNNER_TEMP/Godot.app/Contents/MacOS/Godot" >> "$GITHUB_ENV"
+          X=$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)
+          sudo xcode-select -s "$X"
           xcodebuild -version
       - name: Fabriquer le projet Xcode
         run: MODE=${{ matrix.cible == 'appareil' && 'release' || 'debug' }} godot/fabrication/iphone/projet.sh sortie
