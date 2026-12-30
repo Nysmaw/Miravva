@@ -35,6 +35,7 @@ class Bloc:
         s.v.append(P);s.n.append(n);s.c.append(np.c_[c,np.ones(len(P))]);s.f.append(F+k);s.u.append(np.zeros((len(P),2)) if u is None else np.array(u,float))
     def out(s):return tuple(np.concatenate(x) for x in(s.v,s.n,s.u,s.c,s.f))
 B={k:Bloc() for k in('murs','pierre','bois','verre','toit')}
+HU=np.random.default_rng(9)
 def boite(b,c,o,U,V,W,e=.03):
     if LITE:
         o,U,V,W=(np.array(q,float) for q in(o,U,V,W));A=[U,V,W]
@@ -45,6 +46,11 @@ def boite(b,c,o,U,V,W,e=.03):
         return
     # boîte aux arêtes adoucies, axes U V W en demi-longueurs
     o,U,V,W=(np.array(q,float) for q in(o,U,V,W));A=[U,V,W];L=[np.linalg.norm(a) for a in A];D=[a/l for a,l in zip(A,L)];e=min(e,min(L)*.6)
+    g_=int(np.argmax(L));du,dv=(HU.integers(8)+.5)/8+10,HU.random()+10     # sens des veines : la plus grande longueur
+    def uv(q,i):
+        t=[(np.array(x)-o)@D[m] for x in q for m in range(3)];t=np.array(t).reshape(-1,3);a,c_=[m for m in range(3) if m!=i]
+        if a==g_:a,c_=c_,a
+        return np.stack([t[:,a]+du,t[:,c_]+dv],1)
     P=lambda s,k:o+sum(D[i]*s[i]*(L[i]-(0 if i==k else e)) for i in range(3))
     for i in range(3):
         j,k=(i+1)%3,(i+2)%3
@@ -52,12 +58,12 @@ def boite(b,c,o,U,V,W,e=.03):
             q=[]
             for x,y in((-1,-1),(1,-1),(1,1),(-1,1)):
                 s=[0]*3;s[i]=a;s[j]=x;s[k]=y;q.append(P(s,i))
-            b.face(q,c,D[i]*a)
+            b.face(q,c,D[i]*a,u=uv(q,i))
             for t in(-1,1):   # chanfreins entre la face i et la face j
                 q=[]
                 for m,l in((i,-1),(i,1),(j,1),(j,-1)):
                     s=[0]*3;s[i]=a;s[j]=t;s[k]=l;q.append(P(s,m))
-                n=D[i]*a+D[j]*t;b.face(q,np.array(c)*1.1,n/np.linalg.norm(n))
+                n=D[i]*a+D[j]*t;b.face(q,np.array(c)*1.1,n/np.linalg.norm(n),u=uv(q,i))
     for x in(-1,1):
         for y in(-1,1):
             for z in(-1,1):n=D[0]*x+D[1]*y+D[2]*z;b.face([P((x,y,z),i) for i in range(3)],c,n/np.linalg.norm(n))

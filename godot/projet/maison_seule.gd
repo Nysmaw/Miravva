@@ -1,7 +1,8 @@
 extends Node3D
 # Montre les maisons modèles une par une sur le quai d'essai.
-const MODELES := ["maison", "maison_tour"]
-@export var numero := 1
+# [scène, nom du bouton, matières peintes]
+const MODELES := [["maison", "Maison 1, peinte", true], ["maison", "Maison 1, avant", false], ["maison_tour", "Maison 2", false]]
+@export var numero := 0
 var maison: Node3D
 var bouton := Button.new()
 
@@ -24,11 +25,16 @@ func _input(e: InputEvent) -> void:
 		montre((numero + 1) % MODELES.size())
 
 func montre(n: int) -> void:
+	# Même maison : on reste sur place, pour bien comparer.
+	var pareil: bool = maison != null and MODELES[n][0] == MODELES[numero][0]
 	numero = n
-	if maison: maison.queue_free()
-	maison = load("res://" + MODELES[n] + ".scn").instantiate()
-	add_child(maison)
-	bouton.text = "Maison %d sur %d  ›" % [n + 1, MODELES.size()]
-	var h: CharacterBody3D = $Socle.heros
-	h.position = $Socle.depart
-	h.reset_physics_interpolation()
+	if not pareil:
+		if maison: maison.queue_free()
+		maison = load("res://" + MODELES[n][0] + ".scn").instantiate()
+		add_child(maison)
+		var h: CharacterBody3D = $Socle.heros
+		h.position = $Socle.depart
+		h.reset_physics_interpolation()
+	for m in maison.find_children("*", "MeshInstance3D", true, false):
+		if m.material_override.get_shader_parameter("p_mur"): m.material_override.set_shader_parameter("peint", 1. if MODELES[n][2] else 0.)
+	bouton.text = MODELES[n][1] + "  ›"

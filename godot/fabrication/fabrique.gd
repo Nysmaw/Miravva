@@ -12,6 +12,10 @@ func met(r: Node3D, i: GeometryInstance3D, nom: String, m: Material, pres: bool)
 	i.name = nom; i.material_override = m
 	if pres: i.custom_aabb = BOITE; i.visibility_range_end = SEUIL
 	r.add_child(i); i.owner = r
+func peindre(m: ShaderMaterial, oui: bool) -> void:
+	if not oui: return
+	m.set_shader_parameter("peint", 1.)
+	for k in ["mur", "bois", "pierre"]: m.set_shader_parameter("p_" + k, load("res://assets/peint_" + k + ".jpg"))
 func maille(q: Mesh) -> MeshInstance3D:
 	var i := MeshInstance3D.new(); i.mesh = q; return i
 func fleurs(k: String, forme: String) -> MultiMeshInstance3D:
@@ -36,10 +40,11 @@ func maison(nom: String, fl: Material, ml: Material) -> void:
 	charge(nom); charge(nom + "_loin")
 	var r := Node3D.new(); r.name = nom.to_pascal_case()
 	for k in regl:
-		var q := mat(k); q.set_shader_parameter("decale", d.get("decale", 0.)); met(r, maille(f[k]), k.capitalize(), q, true)
+		var q := mat(k); q.set_shader_parameter("decale", d.get("decale", 0.)); peindre(q, d.get("peint", false)); met(r, maille(f[k]), k.capitalize(), q, true)
 	met(r, maille(f["lueur"]), "Lueur", ml, true)
 	met(r, fleurs(nom + "_petale", "petale"), "Petales", fl, true); met(r, fleurs(nom + "_feuille", "feuille"), "Feuilles", fl, true)
 	var lo := ShaderMaterial.new(); lo.shader = load("res://shaders/loin.gdshader"); lo.set_shader_parameter("decale", d.get("decale", 0.)); lo.set_shader_parameter("roche", load("res://assets/roche.jpg"))
+	peindre(lo, d.get("peint", false))
 	var i := maille(f["loin"]); met(r, i, "DeLoin", lo, false); i.custom_aabb = BOITE; i.visibility_range_begin = SEUIL
 	# Ombre douce au pied des murs, posée sur le sol quel qu'il soit.
 	var o := ShaderMaterial.new(); o.shader = load("res://shaders/ombre.gdshader"); o.set_shader_parameter("ombre", load("res://assets/ombre_" + nom + ".png"))
