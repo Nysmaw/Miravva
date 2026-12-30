@@ -1,6 +1,8 @@
 // Projection sur le plan y=0, dans le sens opposé à la source lumineuse.
 uniform bool fixes = false;
 uniform vec2 pente_soleil;
+uniform vec4 cadre_sud;
+uniform sampler2D soleil_sud : hint_default_white, filter_linear, repeat_disable;
 uniform vec4 cadre_marche;
 uniform sampler2D soleil_marche : hint_default_white, filter_linear, repeat_disable;
 uniform vec4 cadre_place;
@@ -12,6 +14,9 @@ uniform sampler2D soleil_phare : hint_default_white, filter_linear, repeat_disab
 
 float soleil(vec3 position) {
 	vec2 p = position.xz - position.y * pente_soleil;
+	if (p.y > 25. && p.x < 25.) {
+		return texture(soleil_sud, (p - cadre_sud.xy) / cadre_sud.zw).r;
+	}
 	if (p.x > 19. && p.y > 5.5) {
 		return texture(soleil_marche, (p - cadre_marche.xy) / cadre_marche.zw).r;
 	}

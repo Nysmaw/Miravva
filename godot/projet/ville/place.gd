@@ -43,9 +43,7 @@ func _ready():
 	formes = {"Pierre": BoxMesh.new(), "Dalles": BoxMesh.new(), "Colonnes": cyl,
 		"Feuillage": boule, "Jets": filet, "Vasques": cyl.duplicate(), "Ecume": boule.duplicate(), "Finitions": goutte.duplicate()}
 	pavage = dalle
-	quais()
-	fontaine()
-	jardins()
+	construire()
 	for nom in lots:
 		var mm := MultiMesh.new()
 		mm.transform_format = MultiMesh.TRANSFORM_3D
@@ -110,17 +108,12 @@ const SUD = .225
 var repere := Transform3D.IDENTITY
 var pavage: ShaderMaterial
 
-func quais():
-	var rotation_sud := Basis(Vector3.UP,SUD)
-	var origine := rotation_sud * Vector3(0,0,15.5)
-	var trace := PackedVector2Array()
-	for x in [-2.35,2.35]:
-		var bout: Vector3 = origine + rotation_sud.x*x
-		trace.append(Vector2(bout.x,bout.z))
-	for v in [[11,12.4],[15,9.3],[18,3.8],[17.243135,-5.34666],[14.89045,-10.207203],[12.5,-16.2],[11.25,-16.55],
-			[3.75,-15.8],[-3.75,-15.8],[-11.25,-16.35],[-21,-13],[-25,-6],[-25.7,-2.4],
-			[-23,3.1],[-22,10.7],[-19.8,13.2],[-16,13.8],[-11,13.45],[-6,14.4]]:
-		trace.append(Vector2(v[0],v[1]))
+func construire():
+	quais()
+	fontaine()
+	jardins()
+
+func daller(trace: PackedVector2Array):
 	var surface := SurfaceTool.new()
 	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var tris := Geometry2D.triangulate_polygon(trace)
@@ -141,6 +134,19 @@ func quais():
 	ile.mesh = surface.commit()
 	ile.material_override = pavage
 	add_child(ile)
+
+func quais():
+	var rotation_sud := Basis(Vector3.UP,SUD)
+	var origine := rotation_sud * Vector3(0,0,15.5)
+	var trace := PackedVector2Array()
+	for x in [-2.35,2.35]:
+		var bout: Vector3 = origine + rotation_sud.x*x
+		trace.append(Vector2(bout.x,bout.z))
+	for v in [[11,12.4],[15,9.3],[18,3.8],[17.243135,-5.34666],[14.89045,-10.207203],[12.5,-16.2],[11.25,-16.55],
+			[3.75,-15.8],[-3.75,-15.8],[-11.25,-16.35],[-21,-13],[-25,-6],[-25.7,-2.4],
+			[-23,3.1],[-22,10.7],[-19.8,13.2],[-16,13.8],[-11,13.45],[-6,14.4]]:
+		trace.append(Vector2(v[0],v[1]))
+	daller(trace)
 	for i in trace.size():
 		var u := trace[i]
 		var v := trace[(i+1)%trace.size()]
@@ -170,9 +176,10 @@ func quais():
 			bord(a,b)
 	repere = Transform3D(rotation_sud,origine-rotation_sud.z*11.)
 	pont()
-	# Palier de sortie fermé en attendant le prochain quartier.
+	# Le palier débouche sur la rue du quartier sud.
 	quai(0,20.65,6,3.3)
-	bord(Vector3(-3,0,22.3),Vector3(3,0,22.3))
+	# Conserver le tirage des cinq anciens blocs pour les jardins.
+	for i in 5: rng.randf()
 	for s in [-1,1]:
 		bord(Vector3(3*s,0,19),Vector3(3*s,0,22.3))
 		obstacle(Vector3(s*2.59,1,19),Vector3(1.0,3,.4))
