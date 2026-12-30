@@ -4,7 +4,7 @@ step=.25
 function clearInput(){active=null;stick=orbit=stickId=orbitId=null;keys.clear()}
 function fit(){let r=Math.min(devicePixelRatio||1,1660/el.clientWidth,1024/el.clientHeight)
  el.width=Math.round(el.clientWidth*r);el.height=Math.round(el.clientHeight*r);clearInput();last=0}
-const unit=1.68/780,walkLength=490,runLength=735
+const unit=1.68/780,walkLength=490,runLength=990,runSpeed=5.3/unit
 let sprint=false,transition=0,runMix=0,rateBefore=1,active=null,autoBrake=false
 const gentle=t=>t*t*(3-2*t)
 let angular=0,bankAngle=0,lead=0,drive=1,pivot=0
@@ -45,7 +45,7 @@ function advance(dt,power,run,cap=Infinity,gain=1){
  if(power)rateBefore=.46+.54*power
  const r=(runMix+mix)*.5
  const length=walkLength+(runLength-walkLength)*r
- const speed=walkLength*rateBefore*(1-r)+1225*r
+ const speed=walkLength*rateBefore*(1-r)+runSpeed*r
  const amount=(motion+old)*.5
  const delta=speed*dt*amount*gain/length
  // Same supporting foot and fore-aft anchor at both speeds.
@@ -70,17 +70,17 @@ function travel(dx,dy,slide){
 }
 function settle(dt){
  // Finish the push, then settle over the supporting shoe, with both soles flat.
- const p=step%.5, length=490+245*runMix, heading=Math.sin(yaw), forward=Math.cos(yaw)
+ const p=step%.5, length=walkLength+(runLength-walkLength)*runMix, heading=Math.sin(yaw), forward=Math.cos(yaw)
  let distance=0
  if(p>.25&&motion>.25&&drive>.4){
-  const progress=Math.min(.5-p,dt*(490*rateBefore*(1-runMix)+1225*runMix)/length)
+  const progress=Math.min(.5-p,dt*(490*rateBefore*(1-runMix)+runSpeed*runMix)/length)
   step=(step+progress)%1
   distance=progress*length*unit*motion
  }else{
   const prev=motion*Math.max(0,.25-p)*length
   level=Math.max(0,level-dt*5.8)
   motion=gentle(level)
-  const phase=Math.min(.25,p+dt*(490*(1-runMix)+1225*runMix)/length*.65)
+  const phase=Math.min(.25,p+dt*(490*(1-runMix)+runSpeed*runMix)/length*.65)
   step=phase+(step>=.5?.5:0)
   distance=Math.max(0,prev-motion*(.25-phase)*length)*unit
  }
@@ -123,8 +123,8 @@ function approach(dt){
  const [a,b]=active[0],d=Math.hypot(a-x,b-y)
  let left=d
  for(let i=1;i<active.length&&left<2.1;i++)left+=Math.hypot(active[i][0]-active[i-1][0],active[i][1]-active[i-1][1])
- const remain=left-(target?1.05:0)
- sprint=remain>1.08
+ const remain=left
+ sprint=remain>1.25
  const gain=steer(dt,Math.atan2(a-x,b-y),true)
  const length=advance(dt,remain>.102?1:0,sprint,d,gain)
  const moved=travel((a-x)*length/d,(b-y)*length/d,false)
@@ -151,29 +151,120 @@ function controls(){
  window.onkeydown=e=>{active=null;keys.add(e.key);report()};window.onkeyup=e=>keys.delete(e.key)
  window.onresize=fit;window.onblur=clearInput;document.onvisibilitychange=clearInput
 }
-const targets={livre:[10,21.5],academie:[10,21.5],marche:[10,.45],pecheur:[20,5.75],appel:[-10,-.5],mission:[-10,-.5],rapport:[-10,-.5],prospecteur:[-8,20.8],binome:[0,22.7],retour:[0,22.7],sortie:[0,22.7],libre:[0,22.7]}
-let exit=false,options,target,near=false
+const targets={livre:[69.6,-29],academie:[69.6,-29],marche:[100,56.5],pecheur:[-13,-20],appel:[-29.4,1.5],mission:[-29.4,1.5],rapport:[-29.4,1.5],prospecteur:[32,58.5],binome:[-3.7,149.5],retour:[-3.7,149.5],sortie:[-3.7,149.5],libre:[-3.7,149.5]}
+let exit=false,options,target,near=false,closed=false
 function report(){options.change(near,!!active,exit)}
-function plan(sx,sy,[tx,ty]){
- const q=[[Math.round(sx*2),Math.round(sy*2),null]],seen=new Set()
- for(let n=0;n<q.length;n++){
-  let node=q[n], [a,b]=node
-  if(Math.hypot(a/2-tx,b/2-ty)<.55){
-   let path=[[tx,ty]]
-   while(node){path.push([node[0]/2,node[1]/2]);node=node[2]}
-   return path.reverse()
+// Cases de 1 m, coordonnées signées décalées, bord extérieur non praticable.
+const cols=281,rows=251,idOf=(a,b)=>(b+80)*cols+a+140
+const backtrack=new Int32Array(cols*rows),queue=new Int32Array(cols*rows)
+const links=new Uint8Array(cols*rows),dirs=[1,cols,cols+1,cols-1,-1,-cols,-cols-1,1-cols]
+// Parcours de toutes les cellules touchées, y compris les coins en diagonale.
+function clearLine(a,b,c,d){
+ const dx=(c-a)*10,dy=(d-b)*10,s=Math.sign(dx),t=Math.sign(dy)
+ let u=Math.round(a*10),v=Math.round(b*10),p=cell(u,v)
+ const ex=Math.round(c*10),ey=Math.round(d*10)
+ let ax=dx?(u+.5*s-a*10)/dx:Infinity,ay=dy?(v+.5*t-b*10)/dy:Infinity
+ const sx=1/Math.abs(dx),sy=1/Math.abs(dy)
+ while(u!==ex||v!==ey){
+  if(v===ey||u!==ex&&ax<ay){
+   if(Math.abs(ax-ay)<1e-8&&!mask[p+t*stride])return false
+   u+=s;p+=s;ax+=sx
+  }else{
+   if(Math.abs(ax-ay)<1e-8&&!mask[p+s])return false
+   v+=t;p+=t*stride;ay+=sy
   }
-  for(const [dx,dy] of [[1,0],[0,1],[0,-1],[-1,0],[1,1],[-1,1],[1,-1],[-1,-1]]){
-   const u=a+dx,v=b+dy,id=u*256+v
-   if(seen.has(id)||!free(u/2,v/2)||!free((a+u)/4,(b+v)/4))continue
-   seen.add(id);q.push([u,v,q[n]])
+  if(!mask[p])return false
+ }
+ return true
+}
+function connect(){
+ const offsets=[10,10*stride,10*stride+10,10*stride-10]
+ for(let b=-72;b<=154;b++)for(let a=-130;a<=125;a++){
+  const m=cell(10*a,10*b)
+  if(!mask[m])continue
+  const p=idOf(a,b)
+  for(let i=0;i<4;i++){
+   if(!mask[m+offsets[i]])continue
+   const q=p+dirs[i],step=offsets[i]/10
+   let j=m
+   for(;j!==m+offsets[i];j+=step){
+    if(!mask[j]||i>=2&&(!mask[j+stride]||!mask[j+step-stride]))break
+   }
+   if(j!==m+offsets[i])continue
+   links[p]|=1<<i
+   links[q]|=16<<i
   }
  }
- return null
+}
+// Un seul objectif actif par scène. Construire son arbre à l'entrée :
+// toucher la mission ne parcourt plus toutes les cases de la ville.
+let goalX,goalY
+function prepareGoal(tx,ty){
+ if(tx===goalX&&ty===goalY)return
+ goalX=tx;goalY=ty
+ backtrack.fill(0)
+ let end=0
+ for(let b=Math.ceil(ty-1);b<=ty+1;b++)for(let a=Math.ceil(tx-1);a<=tx+1;a++){
+  const p=idOf(a,b)
+  if(links[p]&&clearLine(tx,ty,a,b)){backtrack[p]=-1;queue[end++]=p}
+ }
+ for(let i=0;i<end;i++){
+  const p=queue[i],bits=links[p]
+  for(let j=0;j<8;j++){
+   const q=p+dirs[j]
+   if((bits&(1<<j))&&!backtrack[q]){backtrack[q]=p;queue[end++]=q}
+  }
+ }
+}
+function plan(sx,sy,[tx,ty]){
+ if(!free(tx,ty)||!free(sx,sy))return null
+ if(clearLine(sx,sy,tx,ty))return [[tx,ty]]
+ prepareGoal(tx,ty)
+ let next=0,best=Infinity
+ for(let b=Math.floor(sy)-1;b<=sy+2;b++)for(let a=Math.floor(sx)-1;a<=sx+2;a++){
+  const p=idOf(a,b),d=(a-sx)**2+(b-sy)**2
+  if(backtrack[p]&&d<best&&clearLine(sx,sy,a,b)){next=p;best=d}
+ }
+ if(!next)return null
+ const raw=[]
+ for(let j=next;j>0;j=backtrack[j])raw.push([j%cols-140,Math.floor(j/cols)-80])
+ raw.push([tx,ty])
+ let result=[],from=[sx,sy]
+ for(let j=0;j<raw.length;j++){
+  // Recherche exponentielle, puis dichotomie pour éviter un coût quadratique.
+  let stop=1
+  while(j+stop<raw.length&&clearLine(...from,...raw[j+stop]))stop*=2
+  let hi=Math.min(j+stop,raw.length)
+  j+=stop>>1
+  while(hi>j+1){
+   const mid=(hi+j)>>1
+   if(clearLine(...from,...raw[mid]))j=mid
+   else hi=mid
+  }
+  from=raw[j];result.push(from)
+ }
+ return result
+}
+// Allonger la foulée sans étirer la chaussure. Translation rigide des bottes,
+// pondération progressive sur le pantalon jusqu'à la hanche.
+function stridePoses(meta,data){
+ const start=meta.types.indexOf(32),poseSize=3+6*(meta.count-start),poses=new Int16Array(data)
+ for(let j=start;j<meta.count;j++){
+  const name=meta.pal[meta.types[j]][0]
+  if(!/^(Botte|Semelle|Pantalon)/.test(name))continue
+  for(let i=0;i<30;i++){
+   const offset=i*poseSize+3+(j-start)*6
+   const phase=(i+(name.endsWith('_G')?15:0))%30
+   const t=(phase-12)/18
+   const shift=6-phase+(phase<=12?0:30*gentle(t))
+   const weight=name.startsWith('Pantalon')?gentle(clamp((poses[offset+1]/32-560)/175,0,1)):1
+   poses[offset+2]+=Math.round(32*weight*shift*(runLength-735)/30)
+  }
+ }
 }
 function mark(){
  if(!target)return
- let [a,b]=project(...target),dx=a-W/2,dy=b-H*.622
+ let [a,b]=project(...target,heightAt(...target)),dx=a-W/2,dy=b-H*.622
  let r=Math.min(1,W*.42/Math.max(1,Math.abs(dx)),H*(dy<0?.39:.12)/Math.max(1,Math.abs(dy)))
  G.save();G.translate(W/2+r*dx,H*.622+r*dy);G.scale(H/450,H/450)
  G.lineWidth=2;G.strokeStyle='#5e360d';G.fillStyle='#ffdd75'
@@ -187,23 +278,33 @@ function frame(t){
  let delta=last?Math.min(.05,(t-last)/1000):1/60;last=t
  if(options.blocked()){clearInput();active=null;level=motion=transition=runMix=0;sprint=false;resetSteering();report();requestAnimationFrame(frame);return}
  update(delta)
+ const locked=Math.hypot(x+126,y-27)<5||Math.hypot(x-119,y-24.1)<5
+ if(locked&&!closed){
+  msg.textContent="Cette route n'est pas encore ouverte."
+  msg.hidden=false;setTimeout(()=>{msg.hidden=true},2200)
+ }
+ closed=locked
  if(target){
-  const at=Math.hypot(target[0]-x,target[1]-y)<1.32
-  const doorway=y>21.6&&Math.abs(x)<1.4&&options.gate
-  if(at!==near||exit!==doorway){near=at;exit=doorway;if(near)active=null;report()}
+  const at=Math.hypot(target[0]-x,target[1]-y)<(active ? .14 : 1.55)
+  const doorway=y>=148.4&&Math.abs(x+3.7)<2.95&&options.gate
+  if(at!==near||exit!==doorway){near=at;exit=doorway;if(near&&active){active=null;sprint=false};report()}
  }
  draw();mark();options.save({x,y,yaw,angle,pitch,zoom})
  requestAnimationFrame(frame)
 }
 async function enterPort(o){
  options=o
+ x=6;y=8;yaw=.85
  target=o.code==='libre'&&!o.gate?null:targets[o.code]
  if(o.state&&free(o.state.x,o.state.y)){
-  x=o.state.x;y=o.state.y;yaw=o.state.yaw;angle=o.state.angle??angle;pitch=o.state.pitch??pitch;zoom=o.state.zoom??zoom
+  x=o.state.x;y=o.state.y;yaw=o.state.yaw??yaw;angle=o.state.angle??angle;pitch=o.state.pitch??pitch;zoom=o.state.zoom??zoom
  }
  const img=new Image()
  img.src=o.female?'../art/fille-212.webp':'face.png'
  const [meta,buffer,runData]=await Promise.all([o.female?null:fetch('model.json').then(r=>r.json()),o.female?null:fetch('cycle.bin').then(r=>r.arrayBuffer()),o.female?null:fetch("run.bin?v=360").then(r=>r.arrayBuffer()),img.decode()])
+ if(meta)stridePoses(meta,runData)
+ connect()
+ if(target)prepareGoal(...target)
  fit()
  if(o.female)makeActor=()=>((g,u,v,h)=>{const w=h*img.width/img.height;g.drawImage(img,u-w/2,v-h,w,h);return 0})
  init(el,{...meta,buffer,img,runData},(w,h)=>Object.assign(document.createElement('canvas'),{width:w,height:h}))

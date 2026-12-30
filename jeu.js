@@ -1400,7 +1400,7 @@ function portCross(out){
  if(PORT_ONLY&&!southUnlocked())return;
  if(out&&needsMate())return portScene();
  H.bub=0;
- port3DMemo=out?null:{key:JSON.stringify([SV.ord,SV.avatar,SV.ms,SV.mate&&SV.st<2]),index:0,state:{x:0,y:21,yaw:Math.PI}};
+ port3DMemo=out?null:{key:JSON.stringify([SV.ord,SV.avatar,SV.ms,SV.mate&&SV.st<2]),index:0,state:{x:-3.7,y:136,yaw:Math.PI}};
  cityMemory=null;H.town=out||SV.ex.eau?0:1;H.out=out;
  // Pendant l'enquête, on revient en ville par la porte sud.
  if(!out&&SV.ex.eau)cityMemory={key:["portN",SV.ord.join("/"),SV.avatar,SV.ms||0].join("-"),step:portStep(),x:256,y:414};
@@ -2819,7 +2819,7 @@ function centre3D(free,stage,paused){
  const code=free?"libre":stage.id,gate=southUnlocked(),key=JSON.stringify([SV.ord,SV.avatar,SV.ms,SV.mate&&SV.st<2])
  const back=cityMemory?.x===256&&cityMemory?.y===414||!!H.quarry
  if(back)cityMemory=null
- const state=back?{x:0,y:21,yaw:Math.PI}:port3DMemo?.key===key&&port3DMemo.index<=portStep()?port3DMemo.state:null
+ const state=back?{x:-3.7,y:136,yaw:Math.PI}:port3DMemo?.key===key&&port3DMemo.index<=portStep()?port3DMemo.state:null
  const token="centre"+Math.random().toString(36).slice(2)
  setTimeout(()=>{
   const root=$(token)
@@ -2854,7 +2854,7 @@ function centre3D(free,stage,paused){
    if(portId()===code&&!portFree())act("mvil",button)
   }
   root.querySelector(".centreCam").onclick=()=>api?.reset()
-  frame.src="port3d/index.html?v=360"
+  frame.src="port3d/index.html?v=370"
  },0)
  return `<div id="adv" class="atlas209 eau" style="${paint209("eau")}">
  <div id="${token}" style="position:absolute;inset:0">
