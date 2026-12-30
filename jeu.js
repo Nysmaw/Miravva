@@ -4269,13 +4269,7 @@ const combatPortraits={
   "colosse-des-abysses": "full-art/colosse-des-abysses.webp?v=685fd794",
   "colosse-de-granit": "full-art/colosse-de-granit.webp?v=406e3102",
   "colosse-des-vents": "full-art/colosse-des-vents.webp?v=83bc7b45",
-  "colosse-de-glace": "full-art/colosse-de-glace.webp?v=97afec82",
-  "colosse-de-vapeur": "full-art/colosse-de-vapeur.webp",
-  "colosse-de-sable": "full-art/colosse-de-sable.webp",
-  "colosse-de-foudre": "full-art/colosse-de-foudre.webp",
-  "colosse-de-lave": "full-art/colosse-de-lave.webp",
-  "colosse-de-bois": "full-art/colosse-de-bois.webp",
-  "dragon-des-vents": "full-art/dragon-des-vents.webp"
+  "colosse-de-glace": "full-art/colosse-de-glace.webp?v=97afec82"
 };
 const singleKeywords=new Set(["vol","vdv","cha","pie","ini","reg","gel","cam","bcl","tox","por","def"]);
 // Un Mur porte toujours ses deux mots-clés entre l’attaque et la défense.
