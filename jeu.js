@@ -4097,6 +4097,7 @@ portraits210["mur-de-feu"]="mur-de-feu.webp";
 portraits210["mur-d-eau"]="mur-d-eau.webp";
 portraits210["mur-de-vent"]="mur-de-vent.webp";
 portraits210["mur-de-glace"]="mur-de-glace.webp";
+portraits210["mur-de-vapeur"]="mur-de-vapeur.webp";
 portraits210["mur"]="mur-neutre.webp";
 portraits210["tempete"]="tempete-neutre.webp";
 portraits210["tempete-de-feu"]="tempete-de-feu.webp";
@@ -4258,7 +4259,8 @@ const fullArtFiles={
   "mur-d-eau.webp": "mur-d-eau.webp",
   "mur-de-pierre.webp": "mur-de-pierre.webp",
   "mur-de-vent.webp": "mur-de-vent.webp",
-  "mur-de-glace.webp": "mur-de-glace.webp"
+  "mur-de-glace.webp": "mur-de-glace.webp",
+  "mur-de-vapeur.webp": "mur-de-vapeur.webp"
 };
 const fullArtFocus={"mur-d-eau.webp":"30% top"};
 // Portraits réservés au plateau pour les formes sans illustration classique.
