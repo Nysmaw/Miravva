@@ -3851,13 +3851,13 @@ function refreshSettings209(a){
  else homeR()
 }
 function testExit(){return "<button class='testExit' data-a='exitOwnerTest'>Mode test · Retrouver ma partie</button>"}
-function openColTrial(trigger){
+function openColTrial(trigger,title="Essai : le col",page="port3d/col/index.html?v=384"){
  if($("colTrial"))return
  const panel=document.createElement("dialog")
  panel.id="colTrial"
- panel.setAttribute("aria-label","Essai : le col")
+ panel.setAttribute("aria-label",title)
  panel.style.cssText="margin:0;padding:0;border:0;max-width:none;max-height:none;width:100%;height:100%;background:#102429;color:white;overflow:hidden"
- panel.innerHTML=`<iframe title="Essai : le col" style="display:block;width:100%;height:100%;border:0"></iframe>
+ panel.innerHTML=`<iframe title="${title}" style="display:block;width:100%;height:100%;border:0"></iframe>
  <button type="button" style="position:absolute;top:max(10px,env(safe-area-inset-top));left:max(12px,env(safe-area-inset-left));padding:10px 15px;min-height:44px;background:#102429dd;color:white;border:1px solid #fff7;border-radius:22px;font:600 15px system-ui">← Retour</button>`
  const frame=panel.querySelector("iframe")
  panel.querySelector("button").onclick=()=>panel.close()
@@ -3867,10 +3867,10 @@ function openColTrial(trigger){
  }
  document.body.appendChild(panel)
  panel.showModal()
- frame.src="port3d/col/index.html?v=384"
+ frame.src=page
 }
 function setTab(){
- const trial="<div class='pn'><button type='button' data-a='colTrial'>Essai : le col</button></div>";
+ const trial="<div class='pn'><button type='button' data-a='colTrial'>Essai : le col</button> <button type='button' data-a='carrefourTrial'>Essai : le carrefour peint</button></div>";
  if(testMode)return trial+"<div class='pn'><h3>Mode test</h3><p>Toutes les cartes sont disponibles. La progression et les decks de test disparaîtront à la fermeture.</p>"+testExit()+"</div>"+animationSettings207()+feedbackSettings()+helpSettings209();
  const group=(title,body)=>"<section class='prefGroup'><h2>"+tr(title)+"</h2>"+body+"</section>";
  return group("Préférences",trial+animationSettings207()+feedbackSettings()+helpSettings209()+countSettings())+
@@ -4542,6 +4542,7 @@ function pickR(){const{F,al,n,c}=PK,sm=Object.values(al).reduce((a,b)=>a+b,0),ch
 }
 function act(v,a){
  if(v==="colTrial")return openColTrial(a)
+ if(v==="carrefourTrial")return openColTrial(a,"Essai : le carrefour peint","port3d/carrefour/index.html?v=385")
  if(v==="finVisite"){$("ov").style.display="none";$("ov").className="";homeR();return}
 
  if(v==="feedback"){
