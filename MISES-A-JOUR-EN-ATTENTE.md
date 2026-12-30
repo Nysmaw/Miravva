@@ -1,5 +1,10 @@
 # Miravva — Mises à jour en attente
 
+## À publier, numéro à fixer
+
+- [ ] Le Cristal d'appel n'apparaît dans « Mes decks » qu'après la visite chez le prospecteur.
+- [ ] Lettre du Conseil — le héros doit enquêter, et non plus observer à distance.
+
 ## Alpha 0.8.0 · Build 381
 
 - [x] Premier duel de l'Eau — il se joue avec le Mur et la Pluie appris à l'Académie, sans répéter les leçons. « Mes decks » montre ces cartes.
