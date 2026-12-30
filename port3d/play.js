@@ -416,6 +416,8 @@ function frame(t){
  let delta=last?Math.min(.05,(t-last)/1000):1/60;last=t
  if(options.blocked()){clearInput();active=null;level=motion=transition=runMix=0;sprint=false;resetSteering();report();requestAnimationFrame(frame);return}
  update(delta);moveCamera(delta)
+ if(options.landscape)south.tick(delta)
+ else {
  const locked=Math.hypot(x+126,y-27)<5||Math.hypot(x-119,y-24.1)<5
  if(locked&&!closed){
   msg.textContent="Cette route n'est pas encore ouverte."
@@ -427,7 +429,9 @@ function frame(t){
   const doorway=y>=148.4&&Math.abs(x+3.7)<2.95&&options.gate
   if(at!==near||exit!==doorway){near=at;exit=doorway;if(near&&active){active=null;sprint=false};report()}
  }
- draw();mark();options.save({x,y,yaw,angle,tilt,zoom})
+ options.save({x,y,yaw,angle,tilt,zoom})
+ }
+ draw();mark()
  requestAnimationFrame(frame)
 }
 async function enterPort(o){
@@ -442,13 +446,13 @@ async function enterPort(o){
  img.src=o.female?'../art/fille-212.webp':'face.png'
  const [meta,buffer,runData]=await Promise.all([o.female?null:fetch('model.json').then(r=>r.json()),o.female?null:fetch('cycle.bin').then(r=>r.arrayBuffer()),o.female?null:fetch("run.bin?v=360").then(r=>r.arrayBuffer()),img.decode()])
  if(meta)stridePoses(meta,runData,buffer)
- connect()
- if(target)prepareGoal(...target)
+ if(o.landscape)south.initWorld(o)
+ else {connect();if(target)prepareGoal(...target)}
  fit()
  if(o.female)makeActor=()=>((g,u,v,h)=>{const w=h*img.width/img.height;g.drawImage(img,u-w/2,v-h,w,h);return 0})
  init(el,{...meta,buffer,img,runData},(w,h)=>Object.assign(document.createElement('canvas'),{width:w,height:h}))
  controls();msg.hidden=true;button.hidden=false;label(zoom)
  const reset=()=>aim(wide(),tilt0,.07)
- o.ready({reset,route(){if(!target)return reset();active=active?null:plan(x,y,target);report()}})
+ o.ready({reset,route(){if(!target)return reset();active=active?null:o.landscape?south.route(x,y,target):plan(x,y,target);report()}})
  requestAnimationFrame(frame)
 }
