@@ -8,7 +8,7 @@ export XDG_DATA_HOME="$profil"
 export MIRAVVA_TEST="$profil/godot/app_userdata/Miravva Godot"
 export LC_ALL=C.UTF-8
 essai() {
-  timeout 150 "${GODOT:-godot}" --path ../../projet --audio-driver Dummy --resolution "$1" --fixed-fps 10 --quit-after 950 --script "$PWD/essai.gd" >"$profil/log" 2>&1 || { cat "$profil/log"; exit 1; }
+  timeout 150 "${GODOT:-godot}" --path ../../projet --audio-driver Dummy --resolution "$1" --fixed-fps 10 --quit-after 1300 --script "$PWD/essai.gd" >"$profil/log" 2>&1 || { cat "$profil/log"; exit 1; }
   cat "$profil/log"
   ! grep -q 'ERROR:' "$profil/log" || exit 1
   grep -q "$2" "$profil/log"
@@ -25,11 +25,14 @@ ROTATION=1 essai 844x390 'OK GARDIEN'
 grep -q 'REPRISE lecon Éloïse' "$profil/log"
 essai 390x844 'RESTART OK'
 # Les versions 12 et 13 ont exactement la même sauvegarde de fin.
-for paire in 'termine retour' 'punition punition' 'trajet trajet' 'salle salle' 'rangement salle' 'decouverte salle' 'carte_avva carte_avva' 'fin fin'; do
+for paire in 'termine retour' 'punition punition' 'trajet trajet' 'salle salle' 'rangement salle' 'decouverte salle' 'carte_avva carte_avva' 'fin fin' 'v14 retour' 'invitation invitation' 'lecon_pluie lecon_pluie' 'apres_pluie apres_pluie' 'carte_pluie carte_pluie'; do
   set -- $paire
-  printf '[ouverture]\netape="%s"\nprenom="Éloïse"\nmur_appris=true\n' "$1" >"$MIRAVVA_TEST/histoire.cfg"
-  if [ "$1" = carte_avva ] || [ "$1" = fin ]; then
+  etape=$1
+  if [ "$1" = v14 ]; then etape=termine; fi
+  printf '[ouverture]\netape="%s"\nprenom="Éloïse"\nmur_appris=true\n' "$etape" >"$MIRAVVA_TEST/histoire.cfg"
+  if [[ "$1" =~ ^(v14|carte_avva|fin|invitation|.*_pluie)$ ]]; then
     printf 'parchemin_eaux=true\ncarte_avva=true\n' >>"$MIRAVVA_TEST/histoire.cfg"
   fi
+  if [ "$1" = fin ]; then printf 'pluie_apprise=true\n' >>"$MIRAVVA_TEST/histoire.cfg"; fi
   ETAPE="$2" essai 390x844 "REPRISE OK $2"
 done

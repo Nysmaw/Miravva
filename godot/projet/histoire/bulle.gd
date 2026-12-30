@@ -1,6 +1,7 @@
 extends "res://dialogue/dialogue.gd"
 
 # Laisser le gardien et les autres lieux utiliser l'interface d'origine.
+signal contact
 var professeur: Node3D
 var heros: Node3D
 var pointe := Polygon2D.new()
@@ -16,6 +17,7 @@ func confirmer(texte: String):
 	suite.add_theme_color_override("font_color",Color("fff3d9"))
 
 func _input(e:InputEvent):
+	if e is InputEventScreenTouch and e.pressed: contact.emit()
 	if reponse!="" and e is InputEventScreenTouch and e.pressed and _fini():
 		if not suite.visible or not suite.get_global_rect().has_point(e.position):
 			get_viewport().set_input_as_handled()
