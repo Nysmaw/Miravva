@@ -7,6 +7,5 @@ void vertex(){
 	VERTEX.x+=.012*sin(TIME*1.7+o.x*3.+o.z*4.);VERTEX.y+=.01*sin(TIME*1.3+o.z*5.);
 }
 void fragment(){
-	if(cache(VERTEX,(VIEW_MATRIX*vec4(heros+vec3(0,.8,0),1.)).xyz,FRAGCOORD.xy))discard;
 	NORMAL=normalize((VIEW_MATRIX*vec4(normalize(g+vec3(0,.35,0)),0.)).xyz);vec3 k=mix(c,vec3(1.,.66,.10),step(.5,coeur));k=mix(k,k*1.3+vec3(.03,.015,.02),smoothstep(.2,.9,clair));ALBEDO=k;ROUGHNESS=1.;BACKLIGHT=vec3(.25,.2,.2);EMISSION=k*(.06+.14*clair);
 }

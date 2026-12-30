@@ -23,7 +23,7 @@ var vise := Vector3.ZERO
 @onready var cmd: Control = $Ecran/Commandes
 
 func _ready() -> void:
-	get_viewport().scaling_3d_scale = .85
+	get_viewport().scaling_3d_scale = .8
 	corps = ShaderMaterial.new()
 	corps.shader = load("res://shaders/heros.gdshader")
 	corps.set_shader_parameter("visage", load(A + "visage.png"))
@@ -88,11 +88,12 @@ func _process(dt: float) -> void:
 	cam.look_at(cible + Vector3(0, .5 - 1.6 * (1.0 - bras), 0))
 	$Ciel.position = cam.position
 	cmd.fps.text = "%d images/s" % Engine.get_frames_per_second()
+	# L'image baisse un peu de finesse tant que l'iPhone n'atteint pas 55 images par seconde.
 	if Engine.get_process_frames() > 180:
-		lent = lent + dt if Engine.get_frames_per_second() < 42 else 0.0
+		lent = lent + dt if Engine.get_frames_per_second() < 55 else 0.0
 		var w := get_viewport()
-		if lent > 2.5 and w.scaling_3d_scale > .5:
-			w.scaling_3d_scale = maxf(.5, w.scaling_3d_scale - .1)
+		if lent > 2.0 and w.scaling_3d_scale > .56:
+			w.scaling_3d_scale = maxf(.55, w.scaling_3d_scale - .05)
 			lent = 0
 
 # Trop près d'un mur pour reculer : la maison où se trouve la caméra devient invisible, son ombre reste.
@@ -108,5 +109,4 @@ func _efface() -> void:
 
 func _montre(m: Node, oui: bool) -> void:
 	for g in m.get_children():
-		if g is GeometryInstance3D and g.name != "Ombre":
-			g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if oui else GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+		if g is GeometryInstance3D and g.name != "Ombre" and g.name != "Portee": g.visible = oui
