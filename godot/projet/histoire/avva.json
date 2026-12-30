@@ -1,4 +1,6 @@
 {
+  "rapport": "Fais ton rapport à l'hôtel de ville",
+  "conseil_ok": "J'y vais",
   "parchemin": "Il y a bien longtemps, quatre forces ont façonné Avva : le Feu, l’Eau, la Terre et l’Air. Aujourd’hui, leur équilibre vacille.",
   "depart": "En avant !",
   "ville": "Port-Écume. La cloche de l’Académie sonne… et tu n’y es pas.",
@@ -94,6 +96,9 @@
   "suite_carriere": "Continuer",
   "passages": {
     "victoire": {"lignes":[["{binome}","Eh bien ! La voie est libre."]]},
+    "rapport_1": {"lignes":[["Le Conseil","Un élémentaire bloquait l'entrée de la carrière ? Vous avez bien fait de dégager le passage."]]},
+    "rapport_2": {"lignes":[["Le Conseil","Pourtant, on vient de nous l'apprendre : personne n'a repris le travail."]]},
+    "rapport_3": {"lignes":[["Le Conseil","Retournez ensemble à la carrière. Cette fois, interrogez les Sentinelles."]] },
     "rencontre": {"lignes":[["Une rencontre","Tu viens de chez le prospecteur ? Alors c'est avec toi que je pars en reconnaissance !"]]},
     "course_pont": {"lignes":[["Une rencontre","La carrière, c'est par là. On fait la course jusqu'au pont ? Au fait, moi c'est…"]]},
     "elementaire": {"lignes":[["{binome}","Un Petit élémentaire bloque l'entrée ! Je surveille le chemin. Tu t'occupes de lui ?"]]},

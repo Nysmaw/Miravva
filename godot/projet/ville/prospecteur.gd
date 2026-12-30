@@ -26,6 +26,17 @@ func _ready():
 	pied.add_child(forme)
 	add_child(pied)
 	tissu.begin(Mesh.PRIMITIVE_TRIANGLES)
+	habiller()
+	tissu.generate_normals()
+	modele.mesh=tissu.commit()
+	var mat:=StandardMaterial3D.new()
+	mat.vertex_color_use_as_albedo=true
+	mat.vertex_color_is_srgb=true
+	mat.cull_mode=BaseMaterial3D.CULL_DISABLED
+	modele.material_override=mat
+	add_child(modele)
+
+func habiller():
 	for s in [-1,1]:
 		rond(.127*s,.55,0,.13,.43,.144,NUIT)
 		rond(.127*s,.27,0,.139,.24,.15,CUIR)
@@ -54,14 +65,6 @@ func _ready():
 	rond(-.24,.879,.146,.11,.135,.085,CUIR)
 	barre(Vector3(-.27,.85,-.22),Vector3(.37,1.63,-.22),.058,CUIR)
 	barre(Vector3(.156,1.74,-.22),Vector3(.52,1.44,-.22),.081,METAL)
-	tissu.generate_normals()
-	modele.mesh=tissu.commit()
-	var mat:=StandardMaterial3D.new()
-	mat.vertex_color_use_as_albedo=true
-	mat.vertex_color_is_srgb=true
-	mat.cull_mode=BaseMaterial3D.CULL_DISABLED
-	modele.material_override=mat
-	add_child(modele)
 
 func barre(a:Vector3,b:Vector3,r:float,c:Color):
 	piece(BoxMesh.new(),(a+b)*.5,Vector3(r,a.distance_to(b),r),c,Basis(Quaternion(Vector3.UP,a.direction_to(b))))

@@ -86,6 +86,7 @@ func _process(dt):
 	pointe.show()
 	if paysage:
 		var droite := bouche.x < size.x*.49 if partenaire and choix else camera.to_local(heros.global_position).x < 0
+		if professeur.get_script()==preload("res://histoire/conseil.gd"): droite=false
 		var x := bouche.x + 44 * echelle if droite else bouche.x - largeur - 44 * echelle
 		cadre.position = Vector2(clampf(x, bord, size.x - largeur - bord), clampf(bouche.y - hauteur * .32, 12*echelle, size.y - hauteur - 22*echelle))
 		var y := clampf(bouche.y - cadre.position.y, 24 * echelle, hauteur - 24 * echelle)
