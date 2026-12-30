@@ -1,4 +1,5 @@
 extends Node3D
+const Dessin = preload("res://shaders/dessin.gd")
 # Socle commun à toutes les scènes : héros, caméra, commandes, ciel, mer, lumière.
 # Le héros marche sur tout ce qui a un StaticBody3D ; tombé à l'eau, il revient au dernier sol sûr.
 const A := "res://assets/"
@@ -55,6 +56,7 @@ func _ready() -> void:
 	var i := MeshInstance3D.new()
 	i.mesh = s.find_children("*", "MeshInstance3D", true, false)[0].mesh
 	s.free()
+	Dessin.tracer(corps)
 	i.material_override = corps
 	i.custom_aabb = AABB(Vector3(-1, -.2, -1), Vector3(2, 2.2, 2))
 	corps3d.add_child(i)
@@ -134,13 +136,13 @@ func _process(dt: float) -> void:
 	var pente := FOULEE / (1560. * 1.55 / 912.)
 	var correction := (pente - 1.) * clampf(appui, -.10, .10)
 	correction *= 1. - smoothstep(.10, .25, absf(appui))
-	corps.set_shader_parameter("phase_course", fposmod(cycle + .904 + correction, 1.))
-	corps.set_shader_parameter("course", course)
-	corps.set_shader_parameter("inclinaison", inclinaison)
+	Dessin.regler(corps,"phase_course", fposmod(cycle + .904 + correction, 1.))
+	Dessin.regler(corps,"course", course)
+	Dessin.regler(corps,"inclinaison", inclinaison)
 	corps3d.rotation.y = tourne
 	var ou := heros.get_global_transform_interpolated().origin
-	corps.set_shader_parameter("pose", fposmod(cycle, 1.))
-	corps.set_shader_parameter("marche", elan)
+	Dessin.regler(corps,"pose", fposmod(cycle, 1.))
+	Dessin.regler(corps,"marche", elan)
 	RenderingServer.global_shader_parameter_set("heros", ou)
 	var c := ou + Vector3(0, 1.9, 0)
 	cible = c if cible == Vector3.ZERO else cible.lerp(c, 1 - exp(-dt * 7))

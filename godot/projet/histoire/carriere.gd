@@ -233,7 +233,7 @@ func _process(dt):
 		amie.position=amie.position.lerp(but,1-exp(-dt*13))
 	amie.rotation.y=lerp_angle(amie.rotation.y,socle.tourne,1-exp(-dt*14))
 	for cle in ["pose","phase_course","course","marche","inclinaison"]:
-		amie.mat.set_shader_parameter(cle,socle.corps.get_shader_parameter(cle))
+		amie.Dessin.regler(amie.mat,cle,socle.corps.get_shader_parameter(cle))
 	# Hors du couloir entre l'objectif et le héros, même en demi-tour.
 	var vers_camera:Vector3=socle.cam.position-p
 	vers_camera.y=0
