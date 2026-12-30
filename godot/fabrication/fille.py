@@ -45,48 +45,113 @@ def corps():
     return couleurs[garder], (garder.cumsum()-1)[faces[:, ::-1]]
 
 
+# Le crâne, arrondi : azimut 0 devant, positif vers +x ; hauteur en radians.
+CENTRE = np.array([0., 1.17, .008])
+RAYONS = np.array([.108, .112, .124])
+
+
+def crane(az, haut, r):
+    return CENTRE + r*RAYONS*np.array([np.cos(haut)*np.sin(az), np.sin(haut), np.cos(haut)*np.cos(az)])
+
+
+def courbe(points, n):
+    # Courbe lisse qui passe par tous les points.
+    p = np.vstack([2*points[0]-points[1], points, 2*points[-1]-points[-2]])
+    sortie = []
+    for t in np.linspace(0, len(points)-1, n):
+        i = min(int(t), len(points)-2)
+        u = t-i
+        a, b, c, d = p[i:i+4]
+        sortie.append(.5*(2*b+(c-a)*u+(2*a-5*b+4*c-d)*u*u+(3*b-a-3*c+d)*u**3))
+    return np.array(sortie)
+
+
+def meche(points, largeur, epaisseur, ton, anneaux=11, cotes=8, pointe=2.3):
+    # Une mèche : une lame bombée, large au milieu et pointue au bout.
+    axe = courbe(np.array(points), anneaux)
+    sens = np.gradient(axe, axis=0)
+    sens /= np.linalg.norm(sens, axis=1, keepdims=True)
+    dehors = axe-(CENTRE+[0, -.02, 0])
+    dehors[:, 1] *= np.where(axe[:, 1] > CENTRE[1], 1, .15)
+    dehors -= (dehors*sens).sum(1, keepdims=True)*sens
+    dehors /= np.linalg.norm(dehors, axis=1, keepdims=True)
+    travers = np.cross(dehors, sens)
+    t = np.linspace(0, 1, anneaux)
+    profil = np.where(t < .5, .62+.38*np.sin(np.pi*t), 1-np.clip((t-.5)/.5, 0, 1)**pointe)
+    a = np.arange(cotes)*2*np.pi/cotes
+    forme = axe[:, None] + (np.cos(a)[None, :, None]*travers[:, None]*(largeur/2*profil)[:, None, None]
+                            + np.sin(a)[None, :, None]*dehors[:, None]*(epaisseur/2*profil**.6)[:, None, None])
+    sommets = forme.reshape(-1, 3)
+    ids = np.arange(len(sommets)).reshape(anneaux, cotes)
+    s = np.roll(ids, -1, 1)
+    q = np.stack([ids[:-1], ids[1:], s[1:], s[:-1]], 2).reshape(-1, 4)
+    faces = np.vstack([q[:, [0, 1, 2]], q[:, [0, 2, 3]]])
+    # Le dessus bombé est plus clair que les bords ; un reflet passe à mi-hauteur.
+    reflet = np.exp(-((t-.36)/.13)**2)[:, None]*np.maximum(0, np.sin(a))[None]**2
+    nuance = ton*(.82+.20*np.maximum(0, np.sin(a))[None]+.95*reflet-.12*(1-t)[:, None])
+    return sommets, faces, nuance.ravel()
+
+
+def calotte():
+    # Le fond sombre sous les mèches. Le front et les tempes restent dégagés.
+    nh, na = 12, 40
+    az = np.linspace(0, 2*np.pi, na, endpoint=False)
+    ecart = np.abs((az+np.pi) % (2*np.pi)-np.pi)
+    bas = np.interp(ecart, [0, .5, 1., 1.35, 1.7, np.pi], [.66, .60, -.10, -.30, -.45, -.62])
+    pts = [crane(0, np.pi/2, 1.05)]
+    for i in range(1, nh+1):
+        for a, b in zip(az, bas):
+            pts.append(crane(a, np.pi/2+(b-np.pi/2)*i/nh, 1.05))
+    faces = [[0, 1+(k+1) % na, 1+k] for k in range(na)]
+    for i in range(nh-1):
+        for k in range(na):
+            a, b = 1+i*na+k, 1+i*na+(k+1) % na
+            faces += [[a, b, b+na], [a, b+na, a+na]]
+    return np.array(pts), np.array(faces), np.full(len(pts), .62)
+
+
 def coiffure():
-    # Anneaux de la raie vers les épaules. L'ouverture s'élargit aux tempes.
-    largeur = 112
-    angle = np.linspace(0, 2*np.pi, largeur+1)
-    anneaux = []
-    nuances = []
-    for i in range(31):
-        t = i/30
-        v = min(1., t/.44)
-        h = max(0., (t-.44)/.56)
-        ouverture = 1.22 * (1 - np.exp(-3.7*v**3.8))
-        a = ouverture + angle*(1-ouverture/np.pi)
-        a += -.36*(1-v) + h*.12*np.sin(6*h+2*angle)
-        boucle = 13*a + 1.07*np.sin(9*t + a*2) + .38*np.sin(5*a)
-        onde = np.cos(boucle)
-        rayon = np.sin(v*np.pi/2)
-        r = rayon*(1 + .043*onde + .026*np.sin(a*4+5*t) +
-                   h*(.15+.09*np.sin(10*h+2*a)) - .08*h**14)
-        x = .130*r*np.sin(a) - .023*(1-v)**2
-        y = 1.149 + .152*np.cos(v*np.pi/2) - h*(.163+.009*np.sin(5*a)+.007*onde)
-        z = .012 + .136*r*np.cos(a) - .027*h
-        # Mèche de devant balayée de côté, le front reste dégagé.
-        y -= .032*np.maximum(np.cos(a),0)**3*rayon*(1+.45*np.sin(3*a))
-        z += .015*np.maximum(np.cos(a),0)**3*rayon
-        anneaux.append(np.stack((x,y,z), axis=1))
-        nuances.append((.91+.115*onde+.04*np.cos(4*a)+.09*(1-t))[:,None])
-    surface = np.array(anneaux)
-    # Retourner les bords vers le crâne pour donner de l'épaisseur aux pointes.
-    bord = np.vstack([surface[:-1,0],surface[-1],surface[-2::-1,-1]])
-    interieur = bord.copy()
-    interieur[:,[0,2]] *= .74
-    interieur[:,1] += np.clip((1.14-interieur[:,1])*.32,-.035,.04)
-    points = np.vstack([surface.reshape(-1,3), interieur])
-    ids = np.arange(surface.size//3).reshape(surface.shape[:2])
-    contour = np.r_[ids[:-1,0],ids[-1],ids[-2::-1,-1]]
-    quads = np.vstack([np.stack([ids[:-1,:-1],ids[:-1,1:],ids[1:,1:],ids[1:,:-1]],2).reshape(-1,4),
-                       np.array([[a,b,len(ids.flat)+i+1,len(ids.flat)+i]
-                                 for i,(a,b) in enumerate(zip(contour,contour[1:]))])])
-    faces = np.vstack([quads[:,[0,1,2]],quads[:,[0,2,3]]])
-    tons = np.r_[np.array(nuances).ravel(),np.full(len(bord),.73)]
-    couleurs = np.column_stack([tons[:,None]*[.286,.263,.276],np.zeros(len(tons))])
-    return points, faces, couleurs
+    hasard = np.random.default_rng(12)
+    r = lambda k: hasard.uniform(-k, k)
+    pieces = [calotte()]
+    raie = -.32   # la raie, un peu à gauche du visage
+    # L'arrière : une couche dessous, puis de grandes mèches du sommet jusqu'aux épaules.
+    for couche, nombre, bas, large in [(0, 9, .996, .070), (1, 11, .984, .074)]:
+        for k in range(nombre):
+            az = np.interp(k, [0, nombre-1], [1.62-.27*couche, 2*np.pi-1.62+.27*couche])+r(.05)
+            x, _, z = crane(az, 0, 1.)-CENTRE
+            relief = .035*(-1)**k*couche   # une mèche sur deux ressort
+            creux, pointe = 1.01+.07*couche+relief, 1.13+.15*couche+2*relief+r(.05)
+            bas_k = bas+r(.014)
+            pli, fin = [np.array([x*p+dx, y, CENTRE[2]+z*p*(.86 if z < 0 else 1)])
+                        for p, y, dx in [(creux, 1.050, 0), (pointe, bas_k, r(.010))]]
+            debut = [crane(raie+(az-raie)*.25, 1.36, 1.05+.04*couche)]
+            pieces.append(meche(debut+[crane(az, 1.05, 1.06+.06*couche), crane(az, .55, 1.08+.07*couche+relief),
+                                       crane(az+r(.05), .02, 1.08+.09*couche+relief), pli, fin], large, .040, .88+.24*couche+3*relief+r(.10), 15, 8, 1.7))
+    # Deux mèches longues de chaque côté du visage, devant les oreilles.
+    for s, az, bas, ecarte in [(1, 1.12, .985, .108), (1, 1.36, 1.000, .110), (-1, 1.10, .990, .106), (-1, 1.36, 1.000, .110)]:
+        pieces.append(meche([crane(raie, 1.20, 1.07), crane(s*az*.80, .78, 1.14), crane(s*az, .12, 1.14),
+                             np.array([s*ecarte, 1.095, .070 if az < 1.2 else .040]), np.array([s*(ecarte-.010), 1.035, .072 if az < 1.2 else .040]),
+                             np.array([s*(ecarte-.022), bas, .084 if az < 1.2 else .054])], .052, .032, 1.06+r(.10), 14, 8, 1.6))
+    # La frange balayée : la plupart des mèches vont vers +x, deux de l'autre côté.
+    for debut, fin, bas, large, ray in [(-.30, -.06, .10, .044, .02), (-.24, .26, -.02, .056, .05), (-.18, .62, .02, .056, .02), (-.12, .95, -.30, .064, .06),
+                                        (-.38, -.40, -.02, .054, .04), (-.44, -.82, -.12, .058, .02), (-.46, -1.02, -.42, .056, .05)]:
+        pieces.append(meche([crane(raie+debut*.3, 1.22, 1.07), crane(debut*.75+fin*.25, .95, 1.12+ray), crane(debut*.4+fin*.6, .55, 1.15+ray),
+                             crane(fin*.88+debut*.12, bas+.24, 1.13+ray), crane(fin+.20*np.sign(fin), bas, 1.12)], large, .034, 1.08+r(.14), 13, 8, 1.35))
+    points, faces, tons = [], [], []
+    total = 0
+    for p, f, t in pieces:
+        # Orienter chaque pièce vers l'extérieur, comme le calcul des normales plus bas.
+        a, b, c = p[f[:, 0]], p[f[:, 1]], p[f[:, 2]]
+        if np.einsum("ij,ij->i", np.cross(c-a, b-a), (a+b+c)/3-p.mean(0)).sum() < 0:
+            f = f[:, [0, 2, 1]]
+        points.append(p)
+        faces.append(f+total)
+        tons.append(t)
+        total += len(p)
+    tons = np.concatenate(tons)
+    couleurs = np.column_stack([tons[:, None]*[.285, .262, .290], np.zeros(len(tons))])
+    return np.vstack(points), np.vstack(faces), couleurs
 
 
 def animer(source, cheveux, faces):
