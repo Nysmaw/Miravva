@@ -11,6 +11,8 @@
 
 [ext_resource type="PackedScene" path="res://ville/academie.tscn" id="16"]
 
+[ext_resource type="Script" path="res://ville/marche.gd" id="17"]
+
 [node name="PortEcume" type="Node3D"]
 
 [node name="Socle" parent="." instance=ExtResource("1")]
@@ -50,3 +52,8 @@ allume = false
 [node name="Academie" parent="." instance=ExtResource("16")]
 position = Vector3(43.969907, 0, -21.283088)
 rotation = Vector3(0, -1.12, 0)
+
+[node name="Marche" type="Node3D" parent="."]
+position = Vector3(44.054, 0, 23.517)
+rotation = Vector3(0, -0.472488, 0)
+script = ExtResource("17")
