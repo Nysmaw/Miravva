@@ -1507,7 +1507,7 @@ function portCross(out){
  if(out&&needsMate())return portScene();
  H.bub=0;
  southMemo=null;
- port3DMemo=out?null:{key:JSON.stringify([SV.ord,SV.avatar,SV.ms,SV.mate&&SV.st<2]),index:0,state:{x:-3.7,y:136,yaw:Math.PI}};
+ port3DMemo=out?null:{key:portMemoKey(),index:0,state:{x:-3.7,y:136,yaw:Math.PI}};
  cityMemory=null;H.town=out||SV.ex.eau?0:1;H.out=out;
  // Pendant l'enquête, on revient en ville par la porte sud.
  if(!out&&SV.ex.eau)cityMemory={key:["portN",SV.ord.join("/"),SV.avatar,SV.ms||0].join("-"),step:portStep(),x:256,y:414};
@@ -2998,6 +2998,34 @@ function portFree(){
 // Exploration locale après le premier duel, en dehors des scènes imposées.
 const routesEau=()=>southUnlocked()&&!!SV.ex.eau&&portFree()&&!needsMate()
 let port3DOff=false,port3DMemo=null
+function portMemoKey(){return JSON.stringify([SV.ord,SV.avatar,SV.ms,SV.mate&&SV.st<2])}
+// Dépasser le rayon de sortie (5 m aux portes, y < -48 au ponton).
+function returnToPort(zone){
+ const [x,y,yaw]={
+  ouest:[-120.4,26,Math.atan2(32.6,-6.3)],
+  est:[113.4,24.65,Math.atan2(-30.2,3)],
+  mer:[-4.5,-47,0]
+ }[zone]
+ H.out=0;H.quarry=0;southMemo=null;cityMemory=null
+ port3DMemo={key:portMemoKey(),index:portStep(),state:{x,y,yaw,angle:yaw-Math.PI}}
+ homeR()
+}
+// Mesures dans le repère de l’iframe, indépendantes de la densité du canevas.
+function seaMapSpace(root,frame){
+ const tools=root.querySelector(".tools209"),dock=root.querySelector(".avvaDock")
+ const space={}
+ function measure(){
+  const rect=frame.getBoundingClientRect()
+  if(!rect.height)return
+  space.top=(tools.getBoundingClientRect().bottom-rect.top+12)/rect.height
+  space.bottom=(dock.getBoundingClientRect().top-rect.top-12)/rect.height
+ }
+ const observer=new ResizeObserver(measure)
+ for(const node of [frame,tools,dock])observer.observe(node)
+ window.addEventListener("resize",measure)
+ measure()
+ return {space,close(){observer.disconnect();window.removeEventListener("resize",measure)}}
+}
 // Lors de la promenade, le joueur choisit son trajet ou se déplace au joystick.
 // Le bouton de proximité reste disponible pour les quêtes après la lettre.
 function portContact(root,flat,strolling){
@@ -3018,7 +3046,7 @@ function contactButton(enabled){
  '<button hidden class="portContact" style="display:none;position:absolute;z-index:25;left:50%;transform:translateX(-50%);bottom:calc(88px + env(safe-area-inset-bottom));white-space:nowrap;pointer-events:auto"></button>':""
 }
 function centre3D(free,stage,paused){
- const code=free?"libre":stage.id,gate=southUnlocked(),key=JSON.stringify([SV.ord,SV.avatar,SV.ms,SV.mate&&SV.st<2])
+ const code=free?"libre":stage.id,gate=southUnlocked(),key=portMemoKey()
  const back=cityMemory?.x===256&&cityMemory?.y===414||!!H.quarry
  if(back)cityMemory=null
  const state=back?{x:-3.7,y:136,yaw:Math.PI}:port3DMemo?.key===key&&port3DMemo.index<=portStep()?port3DMemo.state:null
@@ -3094,7 +3122,7 @@ function expedition3D(stage){
  const zone=!stage&&routesEau()&&["est","ouest","mer"].includes(H.out)?H.out:"sud"
  const leave=()=>{
   if(zone==="sud")return portCross(0)
-  H.out=0;southMemo=null;cityMemory=null;homeR()
+  returnToPort(zone)
  }
  const token="expedition"+Math.random().toString(36).slice(2)
  const code=stage?.id||"libre",paused=G&&!G.over
@@ -3104,10 +3132,11 @@ function expedition3D(stage){
   const root=$(token)
   if(!root)return
   const frame=root.querySelector("iframe"),button=root.querySelector(".mission"),text=button.querySelector(".missionText")
+  const chart=zone==="mer"?seaMapSpace(root,frame):null
   let api,here=false,back=false,actionEau=""
   const fail=()=>{if(root.isConnected){southOff=true;homeR()}}
   const timeout=setTimeout(fail,25000)
-  const obs=new MutationObserver(()=>{if(!root.isConnected){clearTimeout(timeout);obs.disconnect()}})
+  const obs=new MutationObserver(()=>{if(!root.isConnected){clearTimeout(timeout);chart?.close();obs.disconnect()}})
   obs.observe($("hb"),{childList:true})
   const show=(near,auto,exit)=>{
    here=near;back=exit&&!auto
@@ -3116,7 +3145,7 @@ function expedition3D(stage){
   frame.onload=()=>{
    try{
     frame.contentWindow.enterPort({
-     zone,extended:!stage&&routesEau(),waterAction:label=>{
+     zone,chart:chart?.space,extended:!stage&&routesEau(),waterAction:label=>{
       actionEau=label
       text.textContent=label||"Mer Intérieure · Naviguer"
      },
@@ -3141,7 +3170,7 @@ function expedition3D(stage){
    if(code==="sentinelles")act("mvil",button)
   }
   root.querySelector(".centreCam").onclick=()=>api?.reset()
-  frame.src="port3d/south.html?v=380"
+  frame.src="port3d/south.html?v=383"
  },0)
  return `<div id="adv" class="atlas209 eau"><div id="${token}" style="position:absolute;inset:0">
  <iframe title="Pays de l’Eau" style="border:0;width:100%;height:100%;display:block"></iframe>

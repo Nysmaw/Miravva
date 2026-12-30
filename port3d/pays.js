@@ -1,4 +1,9 @@
 // Distances en mètres le long de l'axe. Chaque route possède son repère local.
+function seaMapLayout(w,h,space){
+ const top=h*(space?.top??.2),bottom=h*(space?.bottom??.78)
+ const scale=Math.max(0,Math.min(w/490,h/395,(bottom-top)/102))
+ return {x:w-69*scale,y:top+51*scale,scale}
+}
 function paysEau(zone,{box,tri,quad,ring,cottage,rnd,field}){
  const {abs,sin,cos,hypot,min,max,floor,PI}=Math
  const sud=zone==='sud',est=zone==='est',mer=zone==='mer'
@@ -377,8 +382,8 @@ function paysEau(zone,{box,tri,quad,ring,cottage,rnd,field}){
   }
   // Carte marine orientée comme la caméra, avec les mouillages.
   G.save()
-  const scale=Math.min(W/490,H/395)
-  G.translate(W-69*scale,70*scale);G.scale(scale,scale)
+  const map=seaMapLayout(W,H,options.chart)
+  G.translate(map.x,map.y);G.scale(map.scale,map.scale)
   G.fillStyle='#103a47dd';G.beginPath();G.arc(0,0,50,0,PI*2);G.fill()
   G.strokeStyle='#ffedb9';G.lineWidth=1.5;G.stroke();G.clip()
   G.rotate(angle);G.scale(.161,.161);G.translate(0,166)
