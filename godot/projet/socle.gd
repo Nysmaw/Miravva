@@ -1,0 +1,79 @@
+extends Node3D
+# Socle commun à toutes les scènes : héros, caméra, commandes, ciel, mer, lumière.
+# Le héros marche sur tout ce qui a un StaticBody3D ; tombé à l'eau, il revient au dernier sol sûr.
+const A := "res://assets/"
+var corps: ShaderMaterial
+var phase := 0.0
+var elan := 0.0
+var tourne := 0.6
+var cible := Vector3.ZERO
+var lent := 0.0
+var recul := 9.5
+@onready var cam: Camera3D = $Camera
+@export var depart := Vector3.ZERO
+var sur := Vector3.ZERO
+var pas := Vector3.ZERO
+var corps3d := Node3D.new()
+var vise := Vector3.ZERO
+@onready var heros: CharacterBody3D = $Heros
+@onready var cmd: Control = $Ecran/Commandes
+
+func _ready() -> void:
+	get_viewport().scaling_3d_scale = .85
+	corps = ShaderMaterial.new()
+	corps.shader = load("res://shaders/heros.gdshader")
+	corps.set_shader_parameter("visage", load(A + "visage.png"))
+	corps.set_shader_parameter("poses", ImageTexture.create_from_image(Image.create_from_data(1024, 326, false, Image.FORMAT_RGBAH, FileAccess.get_file_as_bytes(A + "heros_pos.bin"))))
+	corps.set_shader_parameter("normales", ImageTexture.create_from_image(Image.create_from_data(1024, 326, false, Image.FORMAT_RGBA8, FileAccess.get_file_as_bytes(A + "heros_nor.bin"))))
+	var s: Node = load(A + "heros.glb").instantiate()
+	var i := MeshInstance3D.new()
+	i.mesh = s.find_children("*", "MeshInstance3D", true, false)[0].mesh
+	s.free()
+	i.material_override = corps
+	i.custom_aabb = AABB(Vector3(-1, -.2, -1), Vector3(2, 2.2, 2))
+	corps3d.add_child(i)
+	heros.add_child(corps3d)
+	heros.position = depart
+	sur = depart
+	pas = depart
+
+func _physics_process(dt: float) -> void:
+	heros.velocity = Vector3(vise.x * 3.4, 0.0 if heros.is_on_floor() else heros.velocity.y - 14.0 * dt, vise.z * 3.4)
+	heros.move_and_slide()
+	if heros.is_on_floor() and heros.position.y > -.5:
+		if heros.position.distance_to(pas) > .8:
+			sur = pas
+			pas = heros.position
+	elif heros.position.y < -1.6:
+		heros.position = sur + Vector3(0, .1, 0)
+		heros.velocity = Vector3.ZERO
+		heros.reset_physics_interpolation()
+
+func _process(dt: float) -> void:
+	dt = minf(dt, .06)
+	var d: Vector2 = cmd.dir
+	var v := Vector3(d.x, 0, d.y).rotated(Vector3.UP, cmd.yaw)
+	var f := v.length()
+	vise = v if f > .12 else Vector3.ZERO
+	if f > .12:
+		tourne = lerp_angle(tourne, atan2(v.x, v.z), 1 - exp(-dt * 12))
+		phase = fmod(phase + dt * 1.25 * f, 1.0)
+	elan = move_toward(elan, 1.0 if f > .12 else 0.0, dt * 6)
+	corps3d.rotation.y = tourne
+	var ou := heros.get_global_transform_interpolated().origin
+	corps.set_shader_parameter("pose", phase)
+	corps.set_shader_parameter("marche", elan)
+	RenderingServer.global_shader_parameter_set("heros", ou)
+	var c := ou + Vector3(0, 1.9, 0)
+	cible = c if cible == Vector3.ZERO else cible.lerp(c, 1 - exp(-dt * 7))
+	var debout := get_viewport().get_visible_rect().size.aspect() < 1
+	cam.position = cible + Vector3(0, sin(cmd.pitch), cos(cmd.pitch)).rotated(Vector3.UP, cmd.yaw) * recul * (1.2 if debout else 1.0)
+	cam.look_at(cible + Vector3(0, .5, 0))
+	$Ciel.position = cam.position
+	cmd.fps.text = "%d images/s" % Engine.get_frames_per_second()
+	if Engine.get_process_frames() > 180:
+		lent = lent + dt if Engine.get_frames_per_second() < 42 else 0.0
+		var w := get_viewport()
+		if lent > 2.5 and w.scaling_3d_scale > .5:
+			w.scaling_3d_scale = maxf(.5, w.scaling_3d_scale - .1)
+			lent = 0

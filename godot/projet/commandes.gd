@@ -1,0 +1,65 @@
+extends Control
+# Pouce gauche : le joystick. Autre doigt : tourner la caméra.
+var dir := Vector2.ZERO
+var yaw := -0.62
+var pitch := 0.3
+var _pouce := -1
+var _vue := -1
+var _c := Vector2.ZERO
+const R := 76.0
+var fps := Label.new()
+
+func _ready() -> void:
+	mouse_filter = MOUSE_FILTER_IGNORE
+	for l in [fps, Label.new()]:
+		add_child(l)
+		l.add_theme_font_size_override("font_size", 13)
+		l.add_theme_color_override("font_shadow_color", Color(0, 0, 0, .6))
+	var m: Label = get_child(1)
+	m.text = "Miravva Godot " + str(ProjectSettings.get_setting("application/config/version"))
+	m.set_anchors_and_offsets_preset(PRESET_BOTTOM_RIGHT, PRESET_MODE_MINSIZE, 14)
+	fps.set_anchors_and_offsets_preset(PRESET_TOP_RIGHT, PRESET_MODE_MINSIZE, 14)
+	fps.grow_horizontal = GROW_DIRECTION_BEGIN
+	m.grow_horizontal = GROW_DIRECTION_BEGIN
+	m.grow_vertical = GROW_DIRECTION_BEGIN
+	fps.position.x -= 60
+
+func _centre() -> Vector2:
+	return Vector2(124, size.y - 116)
+
+func _input(e: InputEvent) -> void:
+	if e is InputEventScreenTouch:
+		if e.pressed:
+			if _pouce < 0 and e.position.distance_to(_centre()) < 150:
+				_pouce = e.index
+				_bouge(e.position)
+			elif _vue < 0:
+				_vue = e.index
+		else:
+			if e.index == _pouce:
+				_pouce = -1
+				dir = Vector2.ZERO
+			if e.index == _vue:
+				_vue = -1
+		queue_redraw()
+	elif e is InputEventScreenDrag:
+		if e.index == _pouce:
+			_bouge(e.position)
+		elif e.index == _vue:
+			yaw -= e.relative.x * .0036
+			pitch = clampf(pitch + e.relative.y * .0022, .12, .95)
+
+func _bouge(p: Vector2) -> void:
+	dir = ((p - _centre()) / R).limit_length(1.0)
+	queue_redraw()
+
+func _draw() -> void:
+	var c := _centre()
+	draw_circle(c, R + 14, Color(1, 1, 1, .10))
+	draw_arc(c, R + 14, 0, TAU, 64, Color(1, 1, 1, .5), 2, true)
+	draw_circle(c + dir * R, 36, Color(1, 1, 1, .62))
+
+func _notification(q: int) -> void:
+	if q == NOTIFICATION_RESIZED: queue_redraw()
+	if q == NOTIFICATION_APPLICATION_FOCUS_OUT:
+		_pouce = -1; _vue = -1; dir = Vector2.ZERO

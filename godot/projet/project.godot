@@ -1,0 +1,38 @@
+config_version=5
+
+[application]
+config/name="Miravva Godot"
+config/version="1"
+run/main_scene="res://maison_seule.tscn"
+config/features=PackedStringArray("4.6", "GL Compatibility")
+boot_splash/show_image=false
+boot_splash/bg_color=Color(0.05, 0.2, 0.3, 1)
+
+[display]
+window/size/viewport_width=844
+window/size/viewport_height=390
+window/dpi/allow_hidpi=true
+
+[input_devices]
+pointing/emulate_touch_from_mouse=true
+pointing/emulate_mouse_from_touch=false
+
+[physics]
+common/physics_interpolation=true
+
+[rendering]
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+textures/canvas_textures/default_texture_filter=3
+textures/vram_compression/import_etc2_astc=false
+anti_aliasing/quality/msaa_3d=1
+lights_and_shadows/directional_shadow/size=2048
+lights_and_shadows/directional_shadow/size.mobile=2048
+lights_and_shadows/directional_shadow/soft_shadow_filter_quality=2
+lights_and_shadows/directional_shadow/soft_shadow_filter_quality.mobile=2
+
+[shader_globals]
+heros={
+"type": "vec3",
+"value": Vector3(0, 0, 0)
+}
