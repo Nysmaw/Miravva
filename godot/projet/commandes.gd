@@ -1,6 +1,21 @@
 extends Control
 # Un doigt posé à gauche, n'importe où : glisser pour marcher, plus loin pour courir.
 # À droite, ou avec un autre doigt : tourner la caméra. Rien n'est dessiné à l'écran.
+const R := 80.0              # Distance du pouce pour courir à pleine vitesse.
+const LAISSE := 95.0         # Au-delà, le point de départ accompagne le pouce.
+const DROIT := .16           # Tolérance autour de la ligne droite, en radians.
+const TREMBLEMENT := .035         # Ignorer moins de deux degrés de bruit, sans retarder un virage.
+const SUIVI := PI / 2        # Vitesse maximale de la caméra en radians par seconde.
+const PAUSE := 1.0           # Secondes sans suivi après avoir lâché la vue.
+const REPRISE := .35         # Durée de la reprise progressive en secondes.
+const SENS_X := .0032        # Rotation horizontale par point glissé à droite.
+const SENS_Y := .0018        # Inclinaison par point glissé à droite.
+const BAS := .12             # Inclinaison minimale.
+const HAUT := .95            # Inclinaison maximale.
+
+var geste_droit := 0.0       # Rotation manuelle cumulée, indépendante du suivi.
+var _droite := false
+var _repos := 0.0
 var dir := Vector2.ZERO
 var yaw := -0.62
 var pitch := 0.3
@@ -8,10 +23,6 @@ var _pouce := -1
 var _vue := -1
 var _avant := Vector2.ZERO
 var _depart := Vector2.ZERO   # où le pouce s'est posé
-const R := 80.0               # glissé, en points, qui donne la pleine vitesse
-const DROIT := .16            # environ 9 degrés de part et d'autre de tout droit
-const LAISSE := 95.0          # au-delà, le point de départ suit le pouce
-var _voulu := Vector2.ZERO    # ce que demande le pouce, avant adoucissement
 var fps := Label.new()
 
 func _ready() -> void:
@@ -49,10 +60,10 @@ func _input(e: InputEvent) -> void:
 			if _pouce < 0 and e.position.x < size.x * .5:
 				_pouce = e.index
 				_depart = e.position
-				_voulu = Vector2.ZERO
 				dir = Vector2.ZERO
 			else:
 				# Le nouveau toucher à droite reprend la vue, même après un geste perdu.
+				_droite = e.position.x >= size.x * .5
 				_vue = e.index
 				_avant = e.position
 		else:
@@ -69,29 +80,31 @@ func _input(e: InputEvent) -> void:
 			var d: Vector2 = e.position - _avant
 			_avant = e.position
 			# Appliquer le geste même si le doigt se lève avant l’image suivante.
-			yaw -= d.x * .0032
-			pitch = clampf(pitch + d.y * .0018, .12, .95)
+			yaw -= d.x * SENS_X
+			if _droite: geste_droit -= d.x * SENS_X
+			pitch = clampf(pitch + d.y * SENS_Y, BAS, HAUT)
+			_repos = PAUSE + REPRISE
 
 func _bouge(p: Vector2) -> void:
 	# Le point de départ suit un pouce qui va trop loin : revenir en arrière répond aussitôt.
 	_depart = p + (_depart - p).limit_length(LAISSE)
-	_voulu = ((p - _depart) / R).limit_length(1.)
-	# Un pouce monte rarement droit : presque tout droit devient tout droit, puis l'écart revient peu à peu.
-	var a := Vector2.UP.angle_to(_voulu)
+	var voulu := ((p - _depart) / R).limit_length(1.)
+	var a := Vector2.UP.angle_to(voulu)
 	var ecart := absf(a)
 	if ecart < DROIT * 3.:
-		_voulu = _voulu.rotated(signf(a) * maxf(0., ecart - DROIT) * 1.5 - a)
-	if dir.length() <= .12: dir = _voulu   # le premier pas part sans attendre
+		voulu = Vector2.UP.rotated(signf(a) * maxf(0., ecart - DROIT) * 1.5) * voulu.length()
+	elif dir.length() > .12 and absf(dir.angle_to(voulu)) < TREMBLEMENT:
+		voulu = dir.normalized() * voulu.length()
+	dir = voulu
 
-# La force répond tout de suite. La direction ignore les tremblements, mais suit vite un vrai virage.
-func _physics_process(dt: float) -> void:
-	if _pouce < 0: return
-	if dir.length() <= .12 or _voulu.length() <= .12:
-		dir = _voulu
-		return
-	var a := dir.angle_to(_voulu)
-	var vif := lerpf(4., 20., minf(absf(a) / .7, 1.))
-	dir = dir.normalized().rotated(a * (1. - exp(-dt * vif))) * _voulu.length()
+func suivre(dt: float, mouvement: Vector3) -> void:
+	if _vue >= 0: return
+	_repos = maxf(0., _repos - dt)
+	if _repos >= REPRISE or dir.length() <= .12 or dir.y > 0.: return
+	if Vector2(mouvement.x, mouvement.z).length_squared() < .00000001: return
+	# Une pression latérale tenue décrit un arc à vitesse constante.
+	var gain := 1. - smoothstep(0., REPRISE, _repos)
+	yaw -= dir.normalized().x * SUIVI * gain * dt
 
 func _notification(q: int) -> void:
 	if q == NOTIFICATION_APPLICATION_FOCUS_OUT:

@@ -93,6 +93,7 @@ func _physics_process(dt: float) -> void:
 	var chute := 0. if heros.is_on_floor() else heros.velocity.y - 14. * dt
 	heros.velocity = vise * vitesse + Vector3.UP * chute
 	heros.move_and_slide()
+	cmd.suivre(dt, heros.position - origine)
 	var distance := origine.distance_to(heros.position) if heros.is_on_floor() else 0.
 	var precedent := course
 	transition = move_toward(transition, 1. if sprint and distance > .0001 else 0., dt / duree)
@@ -122,7 +123,7 @@ func _physics_process(dt: float) -> void:
 func _process(dt: float) -> void:
 	dt = minf(dt, .06)
 	var angle := angle_difference(tourne, atan2(vise.x, vise.z)) if vitesse > 0. else 0.
-	var virage := angle * (1. - exp(-dt * 12.))
+	var virage := angle  # Le corps prend le cap du déplacement dès cette image.
 	tourne += virage
 	var penche := clampf(virage / maxf(.001, dt * 12.), -1., 1.) * (.046 + .092 * course)
 	inclinaison = lerpf(inclinaison, penche * elan, 1. - exp(-dt * 23.))
