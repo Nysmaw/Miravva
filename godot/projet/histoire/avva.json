@@ -1,0 +1,22 @@
+{
+  "parchemin": "Il y a bien longtemps, quatre forces ont façonné Avva : le Feu, l’Eau, la Terre et l’Air. Aujourd’hui, leur équilibre vacille.",
+  "depart": "En avant !",
+  "ville": "Port-Écume. La cloche de l’Académie sonne… et tu n’y es pas.",
+  "course": "Glisse à gauche pour marcher. Pousse à fond pour courir !",
+  "camera": "Glisse à droite pour regarder autour de toi.",
+  "objectif": "Cours à l’Académie !",
+  "prenom": "Ton prénom",
+  "ok": "Valider",
+  "erreur": "Écris ton prénom en 16 lettres au plus.",
+  "fin": "À suivre…",
+  "rejouer": "Recommencer l'histoire",
+  "debut": "question",
+  "passages": {
+    "question": {"lignes":[["Le professeur","Il manque quelqu’un… Ah, enfin ! Ton nom ?"]]},
+    "reponse": {"lignes":[
+      ["Le professeur","{nom}. En retard, le jour de ta première leçon pratique."],
+      ["Le professeur","Jusqu’ici, vous n’avez vu que la théorie. Aujourd’hui, nous allons apprendre à invoquer un Mur d’eau. C’est une technique élémentaire de base, que vous devrez tous maîtriser pour réussir votre apprentissage."],
+      ["Le professeur","Puisque tu es le dernier arrivé, tu passes en premier."]
+    ]}
+  }
+}

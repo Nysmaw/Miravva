@@ -1,0 +1,7 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://ville/port_ecume.tscn" id="1"]
+[ext_resource type="Script" path="res://histoire/ouverture.gd" id="2"]
+
+[node name="PortEcume" instance=ExtResource("1")]
+script = ExtResource("2")
