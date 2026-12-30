@@ -1575,3 +1575,8 @@ html:not(.dvoff) #ov.quest277 #ovb{animation:dialogIn .18s ease-out}
 #rw:focus-visible #rwc,button:focus-visible{outline:3px solid #ffd877;outline-offset:2px}
 html:not(.dvoff) #rw.open:not(.quiet) #rwk::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(112deg,transparent 36%,#fff8 49%,transparent 62%) 100% 0/320% 100%;animation:revealLight .62s .36s ease-out both}
 @keyframes revealLight{from{background-position:100% 0;opacity:0}40%{opacity:.78}to{background-position:0 0;opacity:0}}
+
+/* Passage au noir entre deux pages d'une scène. */
+.veil378{position:fixed;inset:0;z-index:400;display:flex;align-items:center;justify-content:center;padding:32px;background:#000;color:#f4e4bc;font:italic 20px/1.5 Georgia,serif;text-align:center;animation:veil378 .55s ease-out both;transition:opacity .55s ease-in}
+.veil378.out{opacity:0;animation:none}
+@keyframes veil378{from{opacity:0}to{opacity:1}}

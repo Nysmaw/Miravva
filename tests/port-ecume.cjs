@@ -323,7 +323,8 @@ order.forEach((id,i)=>{
  if(id==="carriere"){assert(m.includes("data-a='mnode' data-e='eau' data-i='0'"));return}
  assert(m.includes(s.quest));assert.equal(m.includes("class='avvaGPS'"),i>1);
  if(id!=="sortie")portScene();
- if(s.inside){assert($("ovb").innerHTML.includes("data-a='portOpen'"));portScene("inside");assert($("ovb").innerHTML.includes(s.inside.button)&&$("ovb").innerHTML.includes(id==="mur"?"data-a='portDuel'":"data-a='portNext'"))}
+ if(s.inside){assert($("ovb").innerHTML.includes("data-a='portOpen'"));portScene("inside");assert($("ovb").innerHTML.includes(s.inside.button)&&$("ovb").innerHTML.includes(id==="mur"?"data-a='portDuel'":s.inside.next?"data-a='portOpen' data-p='"+s.inside.next+"'":"data-a='portNext'"))}
+ if(s.inside?.next){portScene(s.inside.next);assert($("ovb").innerHTML.includes("data-a='portNext'"))}
  if(id==="mur"){
   // Le prénom est obligatoire, puis le professeur s'en sert. Le Mur prend le coup, et ne s'apprend qu'à la fin.
   $("inm").focus=noop;$("inm").value=" ";act("portOpen",{});assert(!gameStore.getItem("elpn"));
@@ -334,7 +335,7 @@ order.forEach((id,i)=>{
   assert.equal(G.prof,2);assert.deepEqual(G.p[0].hand.map(c=>c.cid),["l:eau","l:eau","n:mrl"]);assert.deepEqual(G.p[1].hand.map(c=>c.cid),["l:eau","n:pel"]);disc();assert.equal(SV.sn.size,seen);
   profEnd(true);assert($("ovb").innerHTML.includes("Apprendre le Mur")&&!SV.st);G=null;
   portNext();assert.equal(SV.st,.5);assert.equal(heroDeckAt("eau",1)["n:mrl"],2);assert.equal(lkOf("n:mrl"),0);assert.equal(dkN(heroDeckAt("eau",9)),40);assert(SV.sn.has("n:mrl"));
-  assert.equal(portId(),"livre");assert($("ovb").innerHTML.includes("Ouvrir le livre"));return
+  assert.equal(portId(),"livre");assert($("ovb").innerHTML.includes("File ranger la bibliothèque"));return
  }
  if(id==="academie"){
   // Le duel d'entraînement : la Pluie ne s'apprend qu'après la victoire, et les cartes prêtées ne sont pas découvertes.
@@ -412,9 +413,9 @@ SV.ord=["eau"];SV.cr=SV.pr=SV.st=SV.ex.eau=0;SV.q={};
 tutIntro(0);assert($("ovb").innerHTML.includes("ont façonné Avva")&&!$("ovb").innerHTML.includes("inm"));tutIntro(2);assert($("ovb").innerHTML.includes("portrait212"));
 assert(mapTab().includes("Port-Écume en 3D"));
 port3DOff=true; // Vérifier aussi les objectifs affichés sur la carte de secours.
-assert(!cdOk());assert(mapTab().includes("Cours à l’Académie !"));SV.st=.5;assert(mapTab().includes("Passe à l’Académie"));SV.st=0;
+assert(!cdOk());assert(mapTab().includes("Cours à l’Académie !"));SV.st=.5;assert(mapTab().includes("Retourne à l’Académie"));SV.st=0;
 assert(mapTab().includes('id="goal209" hidden'));
-assert(portScenes[1].inside.note.includes("Le parchemin rejoint ta collection."));
+assert(portScenes[1].find.note.includes("Le parchemin rejoint ta collection."));
 assert.equal(portScenes[3].quest,"Rejoins le pêcheur au port est");
 assert.equal(portScenes[4].quest,"Va à l’hôtel de ville au centre");
 SV.st=2.5;SV.cr=SV.q.eau=1;assert(cdOk());assert(mapTab().includes("Retourne à l’hôtel de ville"));

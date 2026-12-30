@@ -3,6 +3,11 @@
 ## À publier, numéro à fixer
 
 - [ ] Premier duel de l'Eau — il se joue avec le Mur et la Pluie appris à l'Académie, sans répéter les leçons. « Mes decks » montre ces cartes.
+- [ ] Histoire — la lueur bleue est vue à la porte est, et non plus à la porte nord-est.
+
+## Alpha 0.8.0 · Build 378
+
+- [x] Après la leçon du Mur — le professeur envoie le héros ranger la bibliothèque. Passage au noir, puis découverte du parchemin et de la carte d'Avva. Le vieux livre disparaît.
 
 ## Alpha 0.8.0 · Build 375
 
