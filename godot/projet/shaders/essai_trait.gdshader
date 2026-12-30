@@ -50,6 +50,6 @@ void vertex(){
 	VERTEX+=NORMAL*clamp(loin*epais,.0018,.009);
 	// Reculer le trait : seules les silhouettes ressortent, pas les petits reliefs.
 	VERTEX-=normalize((inverse(MODELVIEW_MATRIX)*vec4(PROJECTION_MATRIX[3][3]>.5?vec4(0.,0.,1.,0.):vec4(0.,0.,0.,1.))).xyz-(PROJECTION_MATRIX[3][3]>.5?vec3(0.):VERTEX))*(COLOR.a>.5?.05:.014);
-	c=COLOR.rgb*COLOR.rgb*.28;
+	c=COLOR.a>.2&&COLOR.a<.4?vec3(.05,.035,.035):COLOR.rgb*COLOR.rgb*.28;
 }
 void fragment(){ALBEDO=c;}
