@@ -2,11 +2,16 @@ extends Node3D
 signal lecon_du_mur
 
 const FICHIER := "user://histoire.cfg"
-const ETAPES := ["parchemin","ville","course","camera","objectif","question","saisie","reponse","retour","lecon","apres_mur","punition","trajet","salle","rangement","decouverte","carte_avva","invitation","lecon_pluie","apres_pluie","carte_pluie","fin","termine"]
+const ETAPES := ["parchemin","ville","course","camera","objectif","question","saisie","reponse","retour","lecon","apres_mur","punition","trajet","salle","rangement","decouverte","carte_avva","invitation","lecon_pluie","apres_pluie","carte_pluie","marche","maison","enveloppe","lettre","lettre_suite","prospecteur","accueil","explication","remise","cristal","fin","termine"]
 var etape := ""
 var mur_appris := false
 var parchemin_pris := false
 var pluie_apprise := false
+var cristal_pris := false
+const BULLES_SUD = ["accueil","explication","remise"]
+@onready var prospecteur = $Sud/Prospecteur
+@onready var lettre = $Sud/Lettre
+@onready var marchande = $Marche/Marchande
 var touche := false
 var gouttes := AudioStreamPlayer.new()
 var salle
@@ -48,6 +53,8 @@ func _ready():
 	add_child(gouttes)
 	dialogue.contact.connect(premier_contact,CONNECT_ONE_SHOT)
 	ui.textes=professeur.texte
+	prospecteur.texte=ui.textes
+	ui.conseil.connect(suite_conseil)
 	$Socle/Ecran.add_child(ui)
 	ui.avance.connect(commencer)
 	ui.ranger.connect(func(): passer("rangement"))
@@ -67,12 +74,20 @@ func _ready():
 		mur_appris=cfg.get_value("ouverture","mur_appris",false)
 		parchemin_pris=cfg.get_value("ouverture","parchemin_eaux",false)
 		pluie_apprise=cfg.get_value("ouverture","pluie_apprise",false)
-		if reprise in ["termine","fin"] and not pluie_apprise: reprise="retour"
+		cristal_pris=cfg.get_value("ouverture","cristal_appel",false)
+		if reprise in ["termine","fin"] and not cristal_pris:
+			reprise="marche" if pluie_apprise else "retour"
 		if reprise in ["rangement","decouverte"]: reprise="salle"
 		if not reprise in ETAPES: reprise="parchemin"
-		if reprise in ["question","saisie","reponse","apres_mur","lecon","punition","trajet","salle","carte_avva","invitation","lecon_pluie","apres_pluie","carte_pluie","fin","termine"]:
+		if reprise in ["question","saisie","reponse","apres_mur","lecon","punition","trajet","salle","carte_avva","invitation","lecon_pluie","apres_pluie","carte_pluie","marche"]:
 			placer(academie.to_global(Vector3(0,1.81,-1.7)),academie.rotation.y)
 			if prenom.is_empty() and reprise=="reponse": reprise="saisie"
+		elif reprise=="maison":
+			placer($Marche.to_global(Vector3(-9.7,0,0)),1.1)
+		elif reprise in ["enveloppe","lettre","lettre_suite","prospecteur"]:
+			placer(Vector3(2.5,0,41),-PI/2 if reprise=="prospecteur" else PI/2)
+		elif reprise in BULLES_SUD or reprise in ["cristal","fin","termine"]:
+			placer(Vector3(9.56,0,41),-PI/2)
 	dialogue.prenom=prenom
 	# Les enfants de la ville doivent avoir terminé leur initialisation.
 	if reprise in ["salle","carte_avva"]:
@@ -109,8 +124,10 @@ func passer(nouvelle:String):
 	cfg.set_value("ouverture","parchemin_eaux",parchemin_pris)
 	cfg.set_value("ouverture","carte_avva",parchemin_pris)
 	cfg.set_value("ouverture","pluie_apprise",pluie_apprise)
+	cfg.set_value("ouverture","cristal_appel",cristal_pris)
 	if cfg.save(FICHIER)!=OK: push_warning("Échec de sauvegarde de l’ouverture")
-	commandes.libre(etape in ["ville","course","camera","objectif","retour","rangement","termine"])
+	commandes.libre(etape in ["ville","course","camera","objectif","retour","rangement","termine","marche","maison","prospecteur"])
+	ui.nom=prenom
 	ui.affiche(etape)
 	ui.show()
 	if etape in ["question","saisie","reponse","apres_mur","punition","invitation","apres_pluie"]:
@@ -134,6 +151,17 @@ func passer(nouvelle:String):
 				web.ouvrir(ui.textes,valider)
 		"lecon","lecon_pluie": lancer_lecon()
 		"carte_pluie": apprendre(true)
+		"marche","maison","prospecteur":
+			$Socle.cam.make_current()
+			guider_sud()
+		"accueil","explication","remise":
+			dialogue.professeur=prospecteur
+			conversation.make_current()
+			cadrer()
+			if etape=="remise": dialogue.confirmer(ui.textes.remise_bouton)
+			dialogue.propose(prospecteur,"")
+			dialogue.ouvre(etape)
+		"cristal": $Socle.cam.make_current()
 		"trajet": aller_bibliotheque()
 		"salle": fondu(false)
 		"rangement": salle.actif=true
@@ -160,6 +188,16 @@ func commencer():
 	commandes.libre(true)
 
 func apres_dialogue(lieu):
+	if lieu==marchande and etape=="marche":
+		passer("maison")
+	elif lieu==prospecteur and etape in BULLES_SUD:
+		match etape:
+			"accueil": passer("explication")
+			"explication": passer("remise")
+			"remise":
+				cristal_pris=true
+				dialogue.professeur=professeur
+				passer("cristal")
 	if lieu==professeur:
 		match etape:
 			"question": passer("saisie")
@@ -250,7 +288,7 @@ func apprendre(pluie:=false):
 	carte.queue_free()
 	if pluie:
 		pluie_apprise=true
-		passer("fin")
+		passer("marche")
 	else:
 		mur_appris=true
 		passer("punition")
@@ -303,6 +341,7 @@ func conclure():
 
 func recommencer():
 	if dialogue.ligne>=0: return
+	cristal_pris=false
 	pluie_apprise=false
 	gouttes.stop()
 	parchemin_pris=false
@@ -315,6 +354,11 @@ func recommencer():
 func cadrer():
 	# Décaler la caméra dans la cour pour laisser les visages au-dessus du texte.
 	var portrait:=get_viewport().get_visible_rect().size.aspect()<1.
+	if etape in BULLES_SUD:
+		var p:Vector3=prospecteur.global_position
+		conversation.global_position=p+Vector3(-2.1,1.66,-3.25 if portrait else -3.0)
+		conversation.look_at(p+Vector3(-.08 if portrait else .05,1.22 if portrait else 1.03,0))
+		return
 	var pivot:Vector3=professeur.global_position
 	var cote:float=1. if academie.to_local(heros.global_position).x<0. else -1.
 	var axe:=Vector3(cote*.57,0,.82) if not portrait else Vector3(cote*.32,0,.95)
@@ -336,6 +380,7 @@ func _process(dt):
 		"ville":
 			if frappes<3 and temps>=frappes*1.35: frapper()
 			if temps>=4.6: passer("course")
+		"marche","maison","prospecteur": guider_sud()
 		"course":
 			if $Socle.course>.9 and $Socle.sprint: passer("camera")
 		"camera":
@@ -355,3 +400,49 @@ func _process(dt):
 			elif temps>=prochain:
 				frapper()
 				prochain=temps+9.
+
+func suite_conseil():
+	match etape:
+		"maison":
+			if heros.global_position.distance_to(lettre.global_position)<1.9: passer("enveloppe")
+		"enveloppe": passer("lettre")
+		"lettre": passer("lettre_suite")
+		"lettre_suite": passer("prospecteur")
+		"cristal": passer("fin")
+
+func guider_sud():
+	var p:Vector3=heros.global_position
+	var cible:Vector3=prospecteur.global_position
+	if etape=="prospecteur":
+		if p.distance_to(cible)<2.05:
+			passer("accueil")
+			return
+	else:
+		var chemin:Array[Vector3]=[]
+		if etape=="marche":
+			for z in [-2,10,20,32]:
+				chemin.append(academie.to_global(Vector3(0,0,z)))
+			chemin.append_array([Vector3(6,0,-3),Vector3(4,0,3.8),Vector3(5,0,9.8)])
+		else:
+			ui.bouton.visible=p.distance_to(lettre.global_position)<1.9
+			chemin.append_array([lettre.global_position,Vector3(7,0,41),Vector3(6,0,26),Vector3(3.4,0,15),Vector3(2.5,0,10)])
+		chemin.append_array([Vector3(10,0,10.1),$Marche.to_global(Vector3(-32.4,0,0)),$Marche.to_global(Vector3(-15,0,0)),marchande.global_position])
+		if etape=="maison": chemin.reverse()
+		cible=prochain_point(p,chemin)
+	var d:Vector3=(cible-p).rotated(Vector3.UP,-commandes.yaw)
+	ui.direction=atan2(d.x,-d.z)
+	ui.queue_redraw()
+
+# Chercher le tronçon le plus proche, y compris si le joueur revient sur ses pas.
+func prochain_point(p:Vector3,chemin:Array[Vector3])->Vector3:
+	p.y=0
+	var distance:=INF
+	var but:=chemin.back() as Vector3
+	for i in range(1,chemin.size()):
+		var b:=chemin[i]
+		var q:=Geometry3D.get_closest_point_to_segment(p,chemin[i-1],b)
+		if p.distance_squared_to(q)<distance:
+			distance=p.distance_squared_to(q)
+			but=q.move_toward(b,2.4)
+			if q.distance_to(b)<.85 and i+1<chemin.size(): but=b.move_toward(chemin[i+1],1.6)
+	return but

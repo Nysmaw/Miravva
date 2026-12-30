@@ -14,13 +14,16 @@ func _initialize():
 func vue(n):
 	await process_frame
 	print("VUE ",n)
-	if v.salle or OS.has_environment("PHOTOS"):
+	if v.salle or n in ["39-rue","43-prospecteur"] or OS.has_environment("PHOTOS") or (OS.has_environment("SUD") and int(n.left(2))>=38):
 		RenderingServer.force_draw()
 		var dessins=RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)
 		var triangles=RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)
 		print("MESURE ",n," ",dessins," ",triangles)
 		if v.salle:
 			assert(dessins<=60 and triangles<=150000)
+		if n in ["39-rue","43-prospecteur"]: assert(dessins<=150 and triangles<=1000000)
+		if OS.has_environment("SUD") and int(n.left(2))>=38:
+			root.get_texture().get_image().save_jpg(OS.get_environment("SUD")+"/"+n+".jpg",.96)
 		if OS.has_environment("PHOTOS"):
 			root.get_texture().get_image().save_jpg(OS.get_environment("PHOTOS")+"/"+n+".jpg",.95)
 
@@ -48,6 +51,7 @@ func debut():
 		assert(v.prenom=="Éloïse" and v.mur_appris and signaux==0)
 		var attendue=OS.get_environment("ETAPE")
 		assert(v.etape==attendue)
+		if OS.has_environment("SUD_REPRISE"): assert(v.pluie_apprise and v.cristal_pris==(attendue=="cristal"))
 		if attendue=="salle": assert(v.salle.restantes.size()==3 and not v.parchemin_pris)
 		if attendue=="carte_avva": assert(v.carte_avva and v.parchemin_pris)
 		if attendue=="retour":
@@ -65,11 +69,18 @@ func debut():
 		print("REPRISE OK ",attendue)
 		fin.call_deferred()
 		return
+	if v.etape=="marche":
+		assert(v.pluie_apprise and v.prenom=="Éloïse" and not v.cristal_pris)
+		await mission()
+		await attendre(40)
+		assert(v.etape=="termine" and v.cristal_pris)
+		fin.call_deferred()
+		return
 	if v.etape=="termine":
-		assert(v.prenom=="Éloïse" and v.mur_appris and v.parchemin_pris and v.pluie_apprise)
+		assert(v.prenom=="Éloïse" and v.mur_appris and v.parchemin_pris and v.pluie_apprise and v.cristal_pris)
 		clic(v.ui.bouton.get_global_rect().get_center())
 		await attendre(2)
-		assert(v.etape=="parchemin" and not v.mur_appris and not v.parchemin_pris and not v.pluie_apprise and v.prenom=="")
+		assert(v.etape=="parchemin" and not v.mur_appris and not v.parchemin_pris and not v.pluie_apprise and not v.cristal_pris and v.prenom=="")
 		print("RESTART OK")
 		fin.call_deferred()
 		return
@@ -206,11 +217,13 @@ func parcours():
 	clic(carte.bouton.r.get_center()*k)
 	await bibliotheque()
 	await exercice_pluie()
+	assert(v.academie.is_inside_tree() and v.heros.global_position.distance_to(v.professeur.global_position)<2.1)
+	await mission()
 	await attendre(10)
 	await vue("25-suite")
 	await attendre(28)
-	await vue("26-cour")
-	assert(v.academie.is_inside_tree() and v.heros.global_position.distance_to(v.professeur.global_position)<2.1)
+	await vue("45-sud")
+	assert(v.cristal_pris and v.heros.position.distance_to(v.prospecteur.global_position)<2.2)
 	assert(v.parchemin_pris and v.mur_appris and v.etape=="termine" and v.commandes.visible and v.get_node("Socle").cam.current)
 	var c=Vector2(root.size.x*.23,root.size.y*.65)
 	touche(c)
@@ -375,5 +388,66 @@ func exercice_pluie():
 	var carte=v.get_node("Socle/Ecran").get_child(-1)
 	var k=carte.carte.scale.x / (1.13 if root.size.x>root.size.y else 1.26)
 	clic(carte.bouton.r.get_center()*k)
-	assert(v.pluie_apprise and v.etape=="fin")
+	assert(v.pluie_apprise and v.etape=="marche")
 	print("PLUIE OK")
+
+func suivre_fleche(etape):
+	var c=Vector2(root.size.x*.25,root.size.y*.61)
+	touche(c)
+	var rue=false
+	for i in 310:
+		if i%30==0: print("CAP ",etape," ",v.heros.position)
+		assert(v.heros.position.y>-.1)
+		if v.etape!=etape or (etape=="marche" and v.dialogue.bouton.visible) or (etape=="maison" and v.ui.bouton.visible): break
+		if etape=="maison" and not rue and v.heros.position.z>32:
+			touche(c,false)
+			v.commandes.yaw=PI
+			v.commandes.pitch=.23
+			await attendre(9)
+			await vue("39-rue")
+			touche(c)
+			rue=true
+		glisse(c+Vector2.UP.rotated(v.ui.direction)*87)
+		await process_frame
+	touche(c,false)
+	await attendre(5)
+	print("ARRIVEE ",etape," ",v.heros.position," ",v.etape)
+
+func mission():
+	await attendre(4)
+	assert(v.etape=="marche" and not v.ui.bouton.visible)
+	v.marchande.vu=true # Un échange antérieur ne suffit pas.
+	await suivre_fleche("marche")
+	assert(v.dialogue.lieu==v.marchande and v.etape=="marche")
+	clic(v.dialogue.bouton.get_global_rect().get_center())
+	await attendre(27)
+	await vue("38-marche")
+	clic(Vector2(50,160))
+	await attendre(4)
+	assert(v.etape=="maison" and not v.ui.bouton.visible)
+	await suivre_fleche("maison")
+	assert(v.ui.bouton.visible)
+	for etape in ["maison","enveloppe","lettre","lettre_suite"]:
+		assert(v.etape==etape)
+		if etape.begins_with("lettre"):
+			assert(v.ui.message.get_line_count()*v.ui.message.get_line_height()<=v.ui.message.size.y)
+			assert(not "{nom}" in v.ui.message.text)
+			await vue("41-"+etape)
+		clic(v.ui.bouton.get_global_rect().get_center())
+		await attendre(4)
+	assert(v.etape=="prospecteur")
+	await suivre_fleche("prospecteur")
+	for etape in ["accueil","explication","remise"]:
+		await attendre(29)
+		assert(v.etape==etape and v.dialogue.suite.visible)
+		if etape=="remise":
+			await vue("43-prospecteur")
+			assert(v.dialogue.suite.text=="Prendre le cristal")
+		clic(v.dialogue.suite.get_global_rect().get_center())
+	await attendre(4)
+	assert(v.etape=="cristal" and v.cristal_pris)
+	await vue("44-cristal")
+	var cfg=ConfigFile.new()
+	assert(cfg.load(v.FICHIER)==OK and cfg.get_value("ouverture","cristal_appel"))
+	clic(v.ui.bouton.get_global_rect().get_center())
+	print("MISSION OK")

@@ -37,7 +37,7 @@ void fragment(){
 		vec3 or = vec3(.98,.57,.13);
 		// Filets de céramique, interrompus à la couronne de la place.
 		vec2 sud = vec2(.223106,.974794);
-		float route = abs(dot(p,vec2(sud.y,-sud.x)));
+		float route = mix(abs(dot(p,vec2(sud.y,-sud.x))), abs(p.x-7.), smoothstep(25.,30.,p.y));
 		if(dot(p,sud)>6.8 && route<1.89){
 			c = mix(c,vec3(.87,.75,.56),.27);
 			c = mix(c,bleu,bande(route,1.74,.092,aa));

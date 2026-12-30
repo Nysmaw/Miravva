@@ -13,6 +13,9 @@
 
 [ext_resource type="Script" path="res://ville/marche.gd" id="17"]
 
+[ext_resource type="Script" path="res://ville/sud.gd" id="18"]
+[ext_resource type="Script" path="res://ville/prospecteur.gd" id="19"]
+
 [node name="PortEcume" type="Node3D"]
 
 [node name="Socle" parent="." instance=ExtResource("1")]
@@ -57,3 +60,22 @@ rotation = Vector3(0, -1.12, 0)
 position = Vector3(44.054, 0, 23.517)
 rotation = Vector3(0, -0.472488, 0)
 script = ExtResource("17")
+
+[node name="Sud" type="Node3D" parent="."]
+script = ExtResource("18")
+
+[node name="ChezToi" parent="Sud" instance=ExtResource("4")]
+position = Vector3(-1.2, 0, 41)
+rotation = Vector3(0, 1.570796, 0)
+
+[node name="Lettre" type="Marker3D" parent="Sud"]
+position = Vector3(1.45, 0, 41)
+
+[node name="MaisonProspecteur" parent="Sud" instance=ExtResource("2")]
+position = Vector3(15.8, 0, 40.02)
+rotation = Vector3(0, -1.570796, 0)
+
+[node name="Prospecteur" type="Node3D" parent="Sud"]
+position = Vector3(11.25, 0, 41)
+rotation = Vector3(0, -1.570796, 0)
+script = ExtResource("19")
