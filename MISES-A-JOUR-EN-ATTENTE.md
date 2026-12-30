@@ -1,5 +1,9 @@
 # Miravva — Mises à jour en attente
 
+## Alpha 0.8.0 · Build 385
+
+- [x] Paramètres — « Essai : le carrefour peint » : décor dessiné, héros en 3D, cascade et brume animées. À comparer avec l’essai du col.
+
 ## Alpha 0.8.0 · Build 382
 
 - [x] Le Cristal d'appel n'apparaît dans « Mes decks » qu'après la visite chez le prospecteur.
