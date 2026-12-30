@@ -3,6 +3,7 @@ extends "res://duel/duel.gd"
 signal terminee
 var guide: Dictionary
 var pluie := false
+var consigne_longue := false
 var variations := {}
 var en_vol: Regles.Carte
 var phase := ""
@@ -43,7 +44,7 @@ func _taille() -> void:
 	var largeur := minf(W - 32, 346)
 	bulle = Rect2(14, H / 2 - 65, largeur, 114) if couche else Rect2((W - largeur)/2, 68, largeur, 114)
 
-	if pluie:
+	if pluie or consigne_longue:
 		bulle.size.y = 144
 		if couche:
 			bulle.position.y = H/2 - 88
@@ -112,7 +113,7 @@ func _dessine_voile() -> void:
 	var t: Array = guide["bloc" if phase == "confirmer" else phase]
 	var centre := bulle.get_center()
 	voile.draw_style_box(Style.boite(Style.CREME,18,Style.OR,2,8), bulle)
-	Style.texte(voile,t[0],centre.x,centre.y-(48 if pluie else 33),22,Color("155478"))
+	Style.texte(voile,t[0],centre.x,centre.y-(48 if pluie or consigne_longue else 33),22,Color("155478"))
 	var lignes := Carte.couper(guide.rappel if rappel > 0 else t[1],18,bulle.size.x-28)
 	for k in lignes.size():
 		Style.texte(voile,lignes[k],centre.x,centre.y+14+(k-(lignes.size()-1)*.5)*21,18,Style.BOIS)
@@ -243,4 +244,7 @@ func frapper_mur():
 	R.frapper(1, petit, [mur])
 	await montrer()
 	await attendre(1.05)
+	apres_bloc()
+
+func apres_bloc():
 	terminee.emit()

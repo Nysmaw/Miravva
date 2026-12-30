@@ -19,7 +19,7 @@ func vue(n):
 		var dessins=RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)
 		var triangles=RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)
 		print("MESURE ",n," ",dessins," ",triangles)
-		if v.carriere: assert(dessins<=100 and triangles<=300000)
+		if v.carriere and not v.lecon: assert(dessins<=100 and triangles<=300000)
 		if v.salle:
 			assert(dessins<=60 and triangles<=150000)
 		if n in ["39-rue","43-prospecteur"]: assert(dessins<=150 and triangles<=1000000)
@@ -55,6 +55,11 @@ func debut():
 		if attendue in ["passage","chemin","elementaire"]: assert(v.binome=="Léa")
 		if attendue in ["chemin","elementaire"]: assert(v.carriere and not v.academie.is_inside_tree())
 		if attendue=="elementaire": assert(v.dialogue.nom.text=="Léa")
+		if attendue=="combat":
+			await attendre(10)
+			assert(v.lecon.phase=="intro" and v.lecon.manche==1 and v.lecon.R.j[0].pioche.size()==7)
+		if attendue=="gain": assert(v.recompense.cle=="pel_eau" and not v.carriere.goutte.visible)
+		if attendue=="victoire": assert(v.dialogue.nom.text=="Léa" and not v.carriere.goutte.visible)
 		if attendue=="binome": assert(v.binome.is_empty() and v.amie.visible)
 		if OS.has_environment("SUD_REPRISE"): assert(v.pluie_apprise and v.cristal_pris==(attendue=="cristal"))
 		if attendue=="salle": assert(v.salle.restantes.size()==3 and not v.parchemin_pris)
@@ -74,6 +79,14 @@ func debut():
 		print("REPRISE OK ",attendue)
 		fin.call_deferred()
 		return
+	if v.etape=="elementaire":
+		await attendre(28)
+		clic(v.dialogue.suite.get_global_rect().get_center())
+		await combat()
+		await attendre(42)
+		assert(v.etape=="termine" and v.elementaire_gagne and v.carriere and v.commandes.visible)
+		fin.call_deferred()
+		return
 	if v.etape=="binome":
 		await excursion()
 		await attendre(40)
@@ -88,7 +101,7 @@ func debut():
 		fin.call_deferred()
 		return
 	if v.etape=="termine":
-		assert(v.prenom=="Éloïse" and v.mur_appris and v.parchemin_pris and v.pluie_apprise and v.cristal_pris)
+		assert(v.elementaire_gagne and v.carriere and v.prenom=="Éloïse" and v.mur_appris and v.parchemin_pris and v.pluie_apprise and v.cristal_pris)
 		clic(v.ui.bouton.get_global_rect().get_center())
 		await attendre(2)
 		await vue("46-effacer")
@@ -99,7 +112,7 @@ func debut():
 		clic(v.ui.bouton.get_global_rect().get_center())
 		clic(v.ui.bouton.get_global_rect().get_center())
 		await attendre(2)
-		assert(v.etape=="parchemin" and not v.mur_appris and not v.parchemin_pris and not v.pluie_apprise and not v.cristal_pris and v.prenom=="" and v.binome=="")
+		assert(v.etape=="parchemin" and not v.mur_appris and not v.parchemin_pris and not v.pluie_apprise and not v.cristal_pris and v.prenom=="" and v.binome=="" and not v.elementaire_gagne)
 		print("RESTART OK")
 		fin.call_deferred()
 		return
@@ -241,8 +254,8 @@ func parcours():
 	await attendre(10)
 	await vue("25-suite")
 	await attendre(28)
-	await vue("45-sud")
-	assert(v.cristal_pris and v.heros.position.distance_to(v.prospecteur.global_position)<2.2)
+	await vue("45-chemin")
+	assert(v.cristal_pris and v.elementaire_gagne and v.carriere and v.heros.position.distance_to(v.carriere.ENTREE)<5)
 	assert(v.parchemin_pris and v.mur_appris and v.etape=="termine" and v.commandes.visible and v.get_node("Socle").cam.current)
 	var c=Vector2(root.size.x*.23,root.size.y*.65)
 	touche(c)
@@ -256,6 +269,11 @@ func parcours():
 	touche(Vector2(root.size.x-115,160),false)
 	assert(angle!=v.commandes.yaw)
 	print("OK MUR")
+	# Rétablir la ville uniquement pour le contrôle indépendant du gardien.
+	v.carriere.quitter()
+	v.carriere=null
+	v.amie.queue_free()
+	v.amie=null
 	v.placer(v.get_node("QuartierDuPhare/Porte").global_position+Vector3.BACK*.5,.1)
 	for i in 6:await process_frame
 	clic(v.dialogue.bouton.get_global_rect().get_center())
@@ -327,7 +345,7 @@ func bibliotheque():
 				b.cadrer(Vector3(x,0,z))
 				var q=b.vue.position
 				assert(absf(q.x)<=4.66 and absf(q.z)<=4.66 and q.y<=5.53)
-	clic(v.carte_avva.bouton.get_global_rect().get_center())
+	recevoir("parchemin")
 	print("BIBLIOTHEQUE OK")
 
 func fin():
@@ -468,7 +486,7 @@ func mission():
 	await vue("44-cristal")
 	var cfg=ConfigFile.new()
 	assert(cfg.load(v.FICHIER)==OK and cfg.get_value("ouverture","cristal_appel"))
-	clic(v.ui.bouton.get_global_rect().get_center())
+	recevoir("cristal")
 	print("MISSION OK")
 	await excursion()
 
@@ -511,3 +529,68 @@ func excursion():
 	await vue("50-elementaire")
 	clic(v.dialogue.suite.get_global_rect().get_center())
 	print("CARRIERE OK")
+	await combat()
+
+func recevoir(cle):
+	var carte=v.recompense
+	assert(carte and carte.cle==cle)
+	var k=carte.carte.scale.x / (1.13 if root.size.x>root.size.y else 1.26)
+	clic(carte.bouton.r.get_center()*k)
+
+func combat():
+	var initial=[root.content_scale_mode,root.content_scale_aspect,root.content_scale_size,Engine.max_fps]
+	await attendre(10)
+	var l=v.lecon
+	assert(l and l.phase=="intro" and root.disable_3d)
+	var j=l.R.j[0]
+	var ennemi=l.R.j[1]
+	var phases=["intro","energie","prospecteur","fin1","pioche","deuxieme","mur","fin2","bloc","confirmer","troisieme","cristal","creature","fin3","bloc","confirmer","parchemin","quatrieme","pluie","attaque","attaquer"]
+	for id in phases:
+		for i in 65:
+			if l.phase==id: break
+			await process_frame
+		await attendre(4)
+		print("DUEL ",id," reçu ",l.phase," tour ",l.manche)
+		assert(l.phase==id and j.pv==20 and ennemi.pv==1)
+		if id=="intro": assert(j.main.size()==4 and j.pioche.size()==7)
+		if id=="fin1": assert(j.pioche.size()==6 and j.main.back().cle=="energie_eau")
+		if id=="creature": assert(j.main.back().cle=="pel_eau" and j.pioche.size()==3)
+		if id=="parchemin": assert(j.plateau[0].h==3 and ennemi.plateau[0].h==1)
+		if id=="quatrieme": assert(j.pioche.is_empty() and j.libres()==1)
+		if id=="attaque": assert(j.plateau[0].h==4 and ennemi.plateau.is_empty() and l.R.peut_attaquer(l.cible))
+		if id=="confirmer" and l.manche==3: await vue("51-bloc")
+		if id in ["intro","attaque","pluie"]: await vue("54-"+id)
+		clic(Vector2(5,5))
+		assert(l.phase==id and l.rappel>0)
+		if l.cible:
+			var p=l.noeuds[l.cible].position
+			assert(not l.bulle.has_point(p))
+			if id in ["attaque","bloc"]:
+				clic(p)
+			else:
+				var q=Vector2(l.W*.6,l.H*.43)
+				touche(p)
+				glisse(q)
+				touche(q,false)
+				if id=="pluie":
+					for k in 30:
+						if ennemi.plateau.is_empty(): break
+						await process_frame
+					await attendre(2)
+					await vue("52-pluie")
+		else: clic(l.boutons()[0].r.get_center())
+		await process_frame
+	await attendre(49)
+	print("APRES DUEL ",v.etape)
+	assert(ennemi.pv==0 and j.pv==20 and v.etape=="victoire" and not v.carriere.goutte.visible)
+	assert(initial==[root.content_scale_mode,root.content_scale_aspect,root.content_scale_size,Engine.max_fps] and not root.disable_3d)
+	assert(v.dialogue.nom.text==v.binome and v.carriere.limite_entree.collision_layer==0)
+	await vue("55-voie")
+	clic(v.dialogue.suite.get_global_rect().get_center())
+	await attendre(4)
+	assert(v.etape=="gain")
+	await vue("53-victoire")
+	recevoir("pel_eau")
+	var cfg=ConfigFile.new()
+	assert(cfg.load(v.FICHIER)==OK and cfg.get_value("ouverture","elementaire_gagne"))
+	print("DUEL CARRIERE OK")

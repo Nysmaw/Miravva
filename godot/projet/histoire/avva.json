@@ -9,6 +9,30 @@
   "ok": "Valider",
   "erreur": "Écris ton prénom en 16 lettres au plus.",
   "retour": "Retourne voir le professeur",
+  "guide_combat": {
+    "adversaire": "Petit élémentaire",
+    "continuer": "Continuer",
+    "bouton_attaque": "Attaquer",
+    "intro": ["Un vrai duel", "Fais tomber les points de vie de l'ennemi à zéro. Il ne lui en reste qu'un ! Toi, tu en as 20."],
+    "energie": ["Pose ton énergie", "Comme à l'Académie, une seule par tour."],
+    "prospecteur": ["Joue le Prospecteur", "Pour 1 énergie, il va en chercher une autre dans ton deck."],
+    "fin1": ["Fin du tour", "C'est à l'ennemi de jouer."],
+    "pioche": ["Tu pioches", "Au début de chaque tour, tu prends la carte du dessus de ton deck."],
+    "deuxieme": ["Pose ton énergie", "Il t'en faut 2 pour ton Mur."],
+    "mur": ["Invoque ton Mur", "Un élémentaire te fait face. Ton Mur va le retenir."],
+    "fin2": ["Fin du tour", "Ton Mur est prêt. Laisse venir l'ennemi."],
+    "bloc": ["Il attaque !", "Touche ton Mur, puis « Bloquer »."],
+    "troisieme": ["Pose ton énergie", "Tu en auras 3."],
+    "cristal": ["Le Cristal d'appel", "Ton Mur ne peut pas attaquer. Ce sort va chercher une créature dans ton deck."],
+    "creature": ["Invoque ta créature", "Elle a 1 en attaque et 3 points de vie. Elle pourra attaquer au prochain tour."],
+    "fin3": ["Fin du tour", "Ton Mur tient encore."],
+    "parchemin": ["Le Parchemin", "L'élémentaire protège toujours l'ennemi. Pioche 2 cartes pour trouver une solution."],
+    "quatrieme": ["Pose ton énergie", "Tu en auras 4 : assez pour ta Pluie."],
+    "pluie": ["Ta Pluie !", "1 dégât à chaque créature ennemie, et 1 PV rendu à chacune des tiennes. L'élémentaire n'a plus que 1 PV."],
+    "attaquer": ["La voie est libre", "Touche ta créature, puis « Attaquer »."],
+    "attaque": ["La voie est libre", "Touche ta créature, puis « Attaquer »."]
+  },
+  "guide_gain": {"titre":"Gagnée à la carrière","deck":"Petit élémentaire rejoint ton deck.","apprendre":"Continuer"},
   "guide": {
     "professeur": "Le professeur",
     "energie": ["Pose une énergie", "Fais-la glisser sur le plateau. Tu peux en poser une par tour."],
@@ -33,9 +57,8 @@
   "decouverte_bouton": "Prendre les deux",
   "trouvaille": {
     "titre": "Trouvé à la bibliothèque",
-    "effet": "Parchemin, coût 2, Pioche 2 cartes",
-    "collection": "Le Parchemin rejoint ta collection.",
-    "suite": "Continuer"
+    "deck": "Le Parchemin rejoint ta collection.",
+    "apprendre": "Continuer"
   },
   "invitation_bouton": "Commencer la leçon",
   "guide_pluie": {
@@ -58,10 +81,7 @@
   "lettre_suite_bouton": "Ranger la lettre",
   "prospecteur": "Va chez le prospecteur",
   "remise_bouton": "Prendre le cristal",
-  "cristal_bouton": "Continuer",
-  "nom_cristal": "Cristal d'appel",
-  "cout_cristal": "Coût 1",
-  "effet_cristal": "Pioche une petite créature",
+  "reception_cristal": {"titre":"Cristal d'appel","deck":"","apprendre":"Continuer"},
   "fin": "À suivre…",
   "rejouer": "Recommencer l'histoire",
   "effacer": "Tout recommencer ? Ton prénom et ton avancée seront effacés.",
@@ -73,6 +93,7 @@
   "partir": "Partir ensemble",
   "suite_carriere": "Continuer",
   "passages": {
+    "victoire": {"lignes":[["{binome}","Eh bien ! La voie est libre."]]},
     "rencontre": {"lignes":[["Une rencontre","Tu viens de chez le prospecteur ? Alors c'est avec toi que je pars en reconnaissance !"]]},
     "course_pont": {"lignes":[["Une rencontre","La carrière, c'est par là. On fait la course jusqu'au pont ? Au fait, moi c'est…"]]},
     "elementaire": {"lignes":[["{binome}","Un Petit élémentaire bloque l'entrée ! Je surveille le chemin. Tu t'occupes de lui ?"]]},

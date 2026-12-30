@@ -23,6 +23,16 @@ func main_de(r: Regles, i: int, cle: String, energies := 0) -> Regles.Carte:
 
 func _init() -> void:
 	var r := vide()
+	var j:=r.j[0]
+	j.pioche.clear()
+	for k in ["pluie","pel_eau","energie_eau","mur_eau","ele_eau"]:
+		j.pioche.append(Regles.Carte.new(k))
+	var premier:=j.pioche[3]
+	ok(r.lancer(0,main_de(r,0,"prospecteur",1)) and j.main.back().cle=="energie_eau" and j.libres()==0,"Prospecteur")
+	ok(r.lancer(0,main_de(r,0,"cristal",1)) and j.main.back()==premier and j.pioche.back().cle=="ele_eau","Cristal, première petite créature")
+	ok(r.lancer(0,main_de(r,0,"parchemin",2)) and j.main[2].cle=="ele_eau" and j.main[3].cle=="pel_eau" and j.libres()==0,"Parchemin et ordre des cartes restantes")
+	ok(r.lancer(0,main_de(r,0,"cristal",1)) and j.pioche.size()==1 and j.pv==20,"Recherche infructueuse")
+	r=vide()
 	var a := met(r, 0, "ele_eau"); var b := met(r, 1, "mur_feu")
 	r.frapper(0, a, [b])
 	ok(b.h == 1 and a.h == 3, "avantage de l'eau (4 dégâts) et lien de vie : %d %d" % [b.h, a.h])
