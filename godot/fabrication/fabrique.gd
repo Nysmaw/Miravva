@@ -1,7 +1,7 @@
 extends SceneTree
 # Assemble la maison en une seule scène, visible et déplaçable dans l'éditeur.
 var BOITE: AABB
-const SEUIL := 17.0
+const SEUIL := 23.0
 var regl := {"murs": [.55, 0., 1.], "pierre": [.5, 0., .6], "bois": [.35, .1, .0], "verre": [.1, .9, 0.], "toit": [.5, 0., 0.]}
 var f := {}
 func mat(k: String) -> ShaderMaterial:

@@ -266,7 +266,7 @@ def finir(nom,solides,boite_,decale=0.):
             nonlocal o
             V.append(v);Nn.append(n);C.append(c);U.append(np.tile([t,0.],(len(v),1)));Fa.append(np.array(f)+o);o+=len(v)
         for t,k in enumerate(('murs','pierre','bois','verre','toit','lueur')):v,n,u,c,f=M[k];aj(v,n,c,f,t)
-        for k,pas,gr in(('petale',4,1.6),('feuille',3,1.6)):
+        for k,pas,gr in(('petale',1,.92),('feuille',2,1.25)):
             for q in np.array(I[k])[::pas]:
                 m=np.array([q[0:3],q[4:7],q[8:11]])*gr*.105;p=q[[3,7,11]];n=m[:,1]/np.linalg.norm(m[:,1])
                 v=np.array([p+m@np.array(d,float) for d in((-1,.0,-.75),(1,.0,-.75),(1,.0,.75),(-1,.0,.75))]) if k=='petale' else np.array([p+m@np.array(d,float) for d in((-1.3,0,0),(0,.0,-.75),(1.3,0,0),(0,0,.75))])
