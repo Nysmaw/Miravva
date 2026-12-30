@@ -39,6 +39,7 @@ Chaque maison passe seule en version légère à plus de 23 m de la caméra (11 
 
 ## Pour que ça reste fluide sur iPhone
 
+- Pas de `discard` ni de transparence dans les décors : ils restent fixes, et le héros peut être caché derrière.
 - Rendu **Compatibility** seulement, et une seule lumière avec ombres.
 - Moins de 150 dessins et de 1 000 000 de triangles par vue, ombres comprises. `photo.sh` affiche ces deux nombres.
 - Ce qui se répète (pavés, rambardes, fleurs) passe par un `MultiMesh`.

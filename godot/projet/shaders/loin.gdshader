@@ -14,7 +14,6 @@ void vertex(){l=VERTEX;n=NORMAL;c=pow(COLOR.rgb,vec3(1.75));ao=COLOR.a;
 	grain=t==0?.55:t==1?.5:t==2?.35:t==3?.1:t==4?.5:0.;usure=t==0?1.:t==1?.6:0.;
 	if(t==6){c=pow(COLOR.rgb,vec3(1.5));NORMAL=normalize(NORMAL+vec3(0,.35,0));}}
 void fragment(){
-	if(cache(VERTEX,(VIEW_MATRIX*vec4(heros+vec3(0,.8,0),1.)).xyz,FRAGCOORD.xy))discard;
 	vec2 u=abs(n.x)>.6?l.zy:(abs(n.y)>.6?l.xz:l.xy);
 	float t=dot(texture(roche,u*.45).rgb,vec3(.33)),g=vb(u*.9)*.6+vb(u*2.7+3.)*.4;
 	vec3 k=c*mix(1.,.66+t*.9,grain*(1.-.8*peint));

@@ -10,7 +10,7 @@ func mat(k: String) -> ShaderMaterial:
 	return m
 func met(r: Node3D, i: GeometryInstance3D, nom: String, m: Material, pres: bool) -> void:
 	i.name = nom; i.material_override = m
-	if pres: i.custom_aabb = BOITE; i.visibility_range_end = SEUIL
+	if pres: i.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; i.custom_aabb = BOITE; i.visibility_range_end = SEUIL
 	r.add_child(i); i.owner = r
 func peindre(m: ShaderMaterial, oui: bool) -> void:
 	if not oui: return
@@ -52,7 +52,9 @@ func maison(nom: String, fl: Material, ml: Material) -> void:
 	met(r, fleurs(nom + "_petale", "petale"), "Petales", fl, true); met(r, fleurs(nom + "_feuille", "feuille"), "Feuilles", fl, true)
 	var lo := ShaderMaterial.new(); lo.shader = load("res://shaders/loin.gdshader"); lo.set_shader_parameter("decale", d.get("decale", 0.)); lo.set_shader_parameter("roche", load("res://assets/roche.jpg"))
 	peindre(lo, d.get("peint", false))
-	var i := maille(f["loin"]); met(r, i, "DeLoin", lo, false); i.custom_aabb = BOITE; i.visibility_range_begin = SEUIL
+	var i := maille(f["loin"]); met(r, i, "DeLoin", lo, false); i.custom_aabb = BOITE; i.visibility_range_begin = SEUIL; i.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	# Une seule ombre portée, légère, pour les deux versions.
+	i = maille(f["loin"]); met(r, i, "Portee", lo, false); i.custom_aabb = BOITE; i.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
 	# Ombre douce au pied des murs, posée sur le sol quel qu'il soit.
 	var o := ShaderMaterial.new(); o.shader = load("res://shaders/ombre.gdshader"); o.set_shader_parameter("ombre", load("res://assets/ombre_" + nom + ".png"))
 	var p := PlaneMesh.new(); p.size = Vector2(b[3] + 2., b[5] + 2.); var s := maille(p); met(r, s, "Ombre", o, false); s.position = Vector3(b[0] + b[3] / 2., .02, b[2] + b[5] / 2.); s.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF

@@ -5,7 +5,6 @@ render_mode specular_disabled;
 varying vec2 p;varying vec3 t;varying vec3 l;varying vec3 n;varying vec3 u;varying float ao;
 void vertex(){p=UV;t=COLOR.rgb;ao=COLOR.a;l=(MODEL_MATRIX*vec4(VERTEX,1.)).xyz;n=normalize(MODEL_NORMAL_MATRIX*NORMAL);u=normalize(cross(vec3(0,1,0),n));}
 void fragment(){
-	if(cache(VERTEX,(VIEW_MATRIX*vec4(heros+vec3(0,.8,0),1.)).xyz,FRAGCOORD.xy))discard;
 	float w=t.x,h=t.y*4.;vec3 r=normalize(l-CAMERA_POSITION_WORLD),m=normalize(n);
 	float z=max(.12,-dot(r,m));vec2 d=vec2(dot(r,normalize(u)),r.y)/z;d=clamp(d,vec2(-1.6),vec2(1.6));
 	// La pièce, vue en profondeur.

@@ -4,7 +4,6 @@ render_mode cull_disabled, specular_disabled;
 varying vec3 p;
 void vertex(){p = (MODEL_MATRIX*vec4(VERTEX,1.)).xyz;}
 void fragment(){
-	if(cache(VERTEX,(VIEW_MATRIX*vec4(heros+vec3(0,.8,0),1.)).xyz,FRAGCOORD.xy)) discard;
 	float d = length(p.xz);
 	float n = vb(p.xz*8.+TIME*.9);
 	float r = sin(d*31.-TIME*3.+4.*n);

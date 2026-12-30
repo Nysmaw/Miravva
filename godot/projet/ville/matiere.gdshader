@@ -11,7 +11,6 @@ void vertex(){
 	}
 }
 void fragment(){
-	if(cache(VERTEX,(VIEW_MATRIX*vec4(heros+vec3(0,.8,0),1.)).xyz,FRAGCOORD.xy)) discard;
 	vec3 c = COLOR.rgb;
 	if(feuillage){
 		vec2 u = p.xz + vec2(p.y*.51,-p.y*.82);

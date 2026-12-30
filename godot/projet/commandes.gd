@@ -5,6 +5,9 @@ var yaw := -0.62
 var pitch := 0.3
 var _pouce := -1
 var _vue := -1
+var _avant := Vector2.ZERO
+var _yaw := yaw      # cible, rejointe en douceur
+var _pitch := pitch
 var _c := Vector2.ZERO
 const R := 100.0
 var fps := Label.new()
@@ -35,6 +38,9 @@ func _input(e: InputEvent) -> void:
 				_bouge(e.position)
 			elif _vue < 0:
 				_vue = e.index
+				_avant = e.position
+				_yaw = yaw
+				_pitch = pitch
 		else:
 			if e.index == _pouce:
 				_pouce = -1
@@ -46,8 +52,17 @@ func _input(e: InputEvent) -> void:
 		if e.index == _pouce:
 			_bouge(e.position)
 		elif e.index == _vue:
-			yaw -= e.relative.x * .0018
-			pitch = clampf(pitch + e.relative.y * .0011, .12, .95)
+			# Ne pas utiliser e.relative : dans un navigateur, il mélange les deux doigts.
+			var d: Vector2 = e.position - _avant
+			_avant = e.position
+			_yaw -= d.x * .0032
+			_pitch = clampf(_pitch + d.y * .0018, .12, .95)
+
+func _process(dt: float) -> void:
+	if _vue < 0: return
+	var k := 1 - exp(-dt * 18)
+	yaw = lerpf(yaw, _yaw, k)
+	pitch = lerpf(pitch, _pitch, k)
 
 func _bouge(p: Vector2) -> void:
 	dir = ((p - _centre()) / R).limit_length(1.0)
