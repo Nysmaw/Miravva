@@ -2885,6 +2885,8 @@ function portFree(){
  if(southUnlocked())return SV.ex.eau>1||portId()==="nordest"||(SV.ex.eau===1&&SV.st<3);
  return SV.ord[0]!=="eau"||!!SV.ex.eau
 }
+// Exploration locale après le premier duel, en dehors des scènes imposées.
+const routesEau=()=>southUnlocked()&&!!SV.ex.eau&&portFree()&&!needsMate()
 let port3DOff=false,port3DMemo=null
 function centre3D(free,stage,paused){
  const code=free?"libre":stage.id,gate=southUnlocked(),key=JSON.stringify([SV.ord,SV.avatar,SV.ms,SV.mate&&SV.st<2])
@@ -2896,7 +2898,7 @@ function centre3D(free,stage,paused){
   const root=$(token)
   if(!root)return
   const frame=root.querySelector("iframe"),button=root.querySelector(".mission"),text=button.querySelector(".missionText")
-  let api=null,here=false,atGate=false
+  let api=null,here=false,atGate=false,passage=""
   const guide=code==="mur"&&!paused?arrival(root.querySelector(".arrival374")):null
   const fail=()=>{if(root.isConnected){port3DOff=true;homeR()}}
   let timeout=setTimeout(fail,25000)
@@ -2912,6 +2914,11 @@ function centre3D(free,stage,paused){
   frame.onload=()=>{
    try{
     frame.contentWindow.enterPort({
+     access:free&&!paused&&routesEau(),passage:id=>{
+      passage=id
+      if(id)text.textContent=id==="mer"?"Embarquer · Mer Intérieure":"Franchir la porte "+id
+      else show(here,false,atGate)
+     },
      code,gate,state,female:SV.avatar==="f",blocked:()=>!root.isConnected||!root.getClientRects().length||$("ov").style.display==="flex"||!!$("rw")||!!document.querySelector("dialog[open]"),
      save:p=>{if(root.isConnected){port3DMemo={key,index:portStep(),state:p};guide?.(p)}},
      change:show,ready:a=>{clearTimeout(timeout);api=a;button.disabled=false;show(false,false)}
@@ -2921,13 +2928,16 @@ function centre3D(free,stage,paused){
   button.onclick=()=>{
    if(!api||!root.isConnected)return
    if(paused)return act("resume",button)
+   if(passage&&routesEau()){
+    southMemo=null;H.out=passage;H.town=0;return homeR()
+   }
    if(atGate&&southUnlocked())return portCross(1)
    if(!here)return api.route()
    if(free){if(gate&&southUnlocked())portCross(1);return}
    if(portId()===code&&!portFree())act("mvil",button)
   }
   root.querySelector(".centreCam").onclick=()=>api?.reset()
-  frame.src="port3d/index.html?v=375"
+  frame.src="port3d/index.html?v=377"
  },0)
  return `<div id="adv" class="atlas209 eau" style="${paint209("eau")}">
  <div id="${token}" style="position:absolute;inset:0">
@@ -2942,6 +2952,11 @@ function centre3D(free,stage,paused){
 // Sortie sud en 3D. Le combat et les dialogues restent pilotés par le jeu.
 let southMemo=null,southOff=false
 function expedition3D(stage){
+ const zone=!stage&&routesEau()&&["est","ouest","mer"].includes(H.out)?H.out:"sud"
+ const leave=()=>{
+  if(zone==="sud")return portCross(0)
+  H.out=0;southMemo=null;cityMemory=null;homeR()
+ }
  const token="expedition"+Math.random().toString(36).slice(2)
  const code=stage?.id||"libre",paused=G&&!G.over
  const quest=stage?.quest||"Retour à Port-Écume"
@@ -2950,7 +2965,7 @@ function expedition3D(stage){
   const root=$(token)
   if(!root)return
   const frame=root.querySelector("iframe"),button=root.querySelector(".mission"),text=button.querySelector(".missionText")
-  let api,here=false,back=false
+  let api,here=false,back=false,actionEau=""
   const fail=()=>{if(root.isConnected){southOff=true;homeR()}}
   const timeout=setTimeout(fail,25000)
   const obs=new MutationObserver(()=>{if(!root.isConnected){clearTimeout(timeout);obs.disconnect()}})
@@ -2962,7 +2977,11 @@ function expedition3D(stage){
   frame.onload=()=>{
    try{
     frame.contentWindow.enterPort({
-     landscape:true,code,state:southMemo,cleared:!!SV.ex.eau,mate:!!SV.mate&&code==="carriere",female:SV.avatar==="f",
+     zone,extended:!stage&&routesEau(),waterAction:label=>{
+      actionEau=label
+      text.textContent=label||"Mer Intérieure · Naviguer"
+     },
+     landscape:true,code,state:southMemo?.zone===zone?southMemo:null,cleared:!!SV.ex.eau,mate:!!SV.mate&&code==="carriere",female:SV.avatar==="f",
      blocked:()=>!root.isConnected||!root.getClientRects().length||!!H.bub||$("ov").style.display==="flex"||!!$("rw")||!!document.querySelector("dialog[open]"),
      save:p=>{if(root.isConnected)southMemo=p},
      change:show,ready:a=>{clearTimeout(timeout);api=a;button.disabled=false;show(false,false,false)}
@@ -2972,17 +2991,21 @@ function expedition3D(stage){
   button.onclick=()=>{
    if(!api||!root.isConnected)return
    if(paused)return act("resume",button)
-   if(back||here&&code==="libre")return portCross(0)
+   if(zone==="mer"){
+    if(actionEau==="Rentrer à Port-Écume")return leave()
+    return api.board()
+   }
+   if(back||here&&code==="libre")return leave()
    if(!here)return api.route()
    if(portId()!==code)return
    if(code==="carriere")act("mnode",{dataset:{e:"eau",i:"0"}})
    if(code==="sentinelles")act("mvil",button)
   }
   root.querySelector(".centreCam").onclick=()=>api?.reset()
-  frame.src="port3d/south.html?v=375"
+  frame.src="port3d/south.html?v=377"
  },0)
  return `<div id="adv" class="atlas209 eau"><div id="${token}" style="position:absolute;inset:0">
- <iframe title="Route de la carrière" style="border:0;width:100%;height:100%;display:block"></iframe>
+ <iframe title="Pays de l’Eau" style="border:0;width:100%;height:100%;display:block"></iframe>
  <div class="nav209"><div></div><div class="tools209">${mapTools221("eau")}</div></div>
  <div class="avvaDock">${avvaGPS("eau")}<div class="scrollBar209">
  <button class="mission" disabled><i>${crest209("eau")}</i><span class="missionText">${quest}</span></button>
@@ -2994,7 +3017,7 @@ function capitalMap(){
  const south=southUnlocked()&&H.out&&!!SV.ex.eau&&portId()!=="sentinelles";
  const land=south?"sudN":"portN",free=south||portFree(),step=portStep(),stage=free?null:portScenes[step];
  if(!port3DOff&&!southOff&&southUnlocked()){
-  if(south||H.quarry&&southMemo&&SV.ex.eau)return expedition3D(null)
+  if(routesEau()&&["est","ouest","mer"].includes(H.out)||south||H.quarry&&southMemo&&SV.ex.eau)return expedition3D(null)
   if(!free&&stage.land==="sudN")return expedition3D(stage)
  }
  if(!free&&stage.land==="sudN")return atlas209("eau",SV.ex.eau||0,stage.id==="carriere"&&H.bub?dialog209("eau",0,0,true):"");
