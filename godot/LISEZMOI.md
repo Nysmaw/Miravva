@@ -9,7 +9,7 @@ But final : une app iOS. La page `monde/` ne sert qu'à tester sur iPhone.
 | Dossier | Contenu |
 |---|---|
 | `godot/projet/` | Le projet à ouvrir dans Godot |
-| `godot/projet/socle.tscn` | Commun à toutes les scènes : héros, caméra, joystick, ciel, mer, lumière |
+| `godot/projet/socle.tscn` | Commun à toutes les scènes : héros, caméra, gestes du pouce, ciel, mer, lumière |
 | `godot/projet/maison.scn` | Modèle 1 : la grande maison fleurie, avec galerie et annexe |
 | `godot/projet/maison_tour.scn` | Modèle 2 : la petite maison-tour carrée, environ 4 m sur 4 m |
 | `godot/projet/decor.scn` | Cyprès, oranger, pieux et barque du quai d'essai |
