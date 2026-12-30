@@ -6,8 +6,6 @@ var pitch := 0.3
 var _pouce := -1
 var _vue := -1
 var _avant := Vector2.ZERO
-var _yaw := yaw      # cible, rejointe en douceur
-var _pitch := pitch
 var _c := Vector2.ZERO
 const R := 100.0
 var fps := Label.new()
@@ -39,14 +37,19 @@ func _input(e: InputEvent) -> void:
 	if not visible: return
 	if e is InputEventScreenTouch:
 		if e.pressed:
+			# Un identifiant peut revenir après une interruption sans relâchement.
+			if e.index == _vue:
+				_vue = -1
+			if e.index == _pouce:
+				_pouce = -1
+				dir = Vector2.ZERO
 			if _pouce < 0 and e.position.distance_to(_centre()) < 190:
 				_pouce = e.index
 				_bouge(e.position)
-			elif _vue < 0:
+			else:
+				# Le nouveau toucher hors joystick reprend la vue, même après un geste perdu.
 				_vue = e.index
 				_avant = e.position
-				_yaw = yaw
-				_pitch = pitch
 		else:
 			if e.index == _pouce:
 				_pouce = -1
@@ -61,14 +64,9 @@ func _input(e: InputEvent) -> void:
 			# Ne pas utiliser e.relative : dans un navigateur, il mélange les deux doigts.
 			var d: Vector2 = e.position - _avant
 			_avant = e.position
-			_yaw -= d.x * .0032
-			_pitch = clampf(_pitch + d.y * .0018, .12, .95)
-
-func _process(dt: float) -> void:
-	if _vue < 0: return
-	var k := 1 - exp(-dt * 18)
-	yaw = lerpf(yaw, _yaw, k)
-	pitch = lerpf(pitch, _pitch, k)
+			# Appliquer le geste même si le doigt se lève avant l’image suivante.
+			yaw -= d.x * .0032
+			pitch = clampf(pitch + d.y * .0018, .12, .95)
 
 func _bouge(p: Vector2) -> void:
 	dir = ((p - _centre()) / R).limit_length(1.0)
@@ -84,3 +82,4 @@ func _notification(q: int) -> void:
 	if q == NOTIFICATION_RESIZED: queue_redraw()
 	if q == NOTIFICATION_APPLICATION_FOCUS_OUT:
 		_pouce = -1; _vue = -1; dir = Vector2.ZERO
+		queue_redraw()
