@@ -1350,14 +1350,17 @@ const portScenes=[
   words:["« Il manque quelqu’un… Ah, enfin ! Ton nom ? »"],
   inside:{who:"Le professeur",button:"Commencer la leçon",view:[70,20],duel:true,words:["« {nom}. En retard, le jour de ta première leçon pratique. »","« Aujourd’hui, nous allons apprendre à invoquer un Mur d’eau. C’est une technique élémentaire de base, que vous devrez tous maîtriser pour réussir votre apprentissage. »","« Puisque tu es {le dernier arrivé|la dernière arrivée}, tu passes en premier. »"]},
   after:{who:"Le professeur",button:"Apprendre le Mur",note:"Le Mur rejoint ton deck.",view:[70,20],words:["« Tu vois ? Il a tenu, et toi, tu n’as rien senti. Un Mur n’attaque pas, mais il protège. »"]}},
- {id:"livre",at:[66.8,25.4],view:[70,20],quest:"Passe à l’Académie",who:"L’Académie",button:"Ouvrir le livre",
-  words:["Un vieux livre dépasse de l’étagère. Son titre est presque effacé."],
-  inside:{who:"Un vieux livre",button:"Prendre les deux",note:"Le parchemin rejoint ta collection.<br>La carte d’Avva s’ouvre en bas à gauche.",
-   words:["Il parle des parchemins d’Avva. Les pages sont vides, sauf une : le Parchemin des eaux.","Une carte d’Avva en tombe. La plupart des chemins n’y sont pas tracés."]}},
+ // La punition : ranger la bibliothèque. wait : le passage au noir avant la page. next : la page suivante de la scène.
+ {id:"livre",at:[66.8,25.4],view:[70,20],quest:"Retourne à l’Académie",who:"Le professeur",button:"J’y vais",
+  words:["« C’est réussi. Mais tu es quand même en retard. File ranger la bibliothèque, pendant que les autres s’entraînent. »"],
+  inside:{who:"La bibliothèque",button:"Commencer à ranger",view:[70,20],wait:"À la bibliothèque de l’Académie…",next:"find",
+   words:["Des piles de parchemins jusqu’au plafond. Il y en a pour des heures."]},
+  find:{who:"Un parchemin oublié",button:"Prendre les deux",note:"Le parchemin rejoint ta collection.<br>La carte d’Avva s’ouvre en bas à gauche.",
+   words:["Derrière une pile, un parchemin oublié : le Parchemin des eaux.","Une carte d’Avva est enroulée dedans."]}},
  {id:"marche",at:[72,54.4],view:[74,46],quest:"Passe au marché",who:"La marchande",button:"Bon courage !",
   words:["« Rien de Braiseval, encore une fois. Et plus une pierre de la carrière depuis trois jours. »","« Il se passe quelque chose, dehors. »"]},
  {id:"pecheur",at:[90.5,29.4],view:[90,34],quest:"Rejoins le pêcheur au port est",who:"Le pêcheur",button:"Bonne journée !",note:"Nouvelle quête sur la carte d’Avva, dans l’onglet Quêtes.",
-  words:["« Tiens, {un apprenti|une apprentie} ! Pas de leçon, aujourd’hui ? »","« Moi, j’attends mes hameçons. Ils viennent de la forge de Braiseval, et rien n’arrive. »"]},
+  words:["« Tiens, {un apprenti|une apprentie} ! La leçon est déjà finie ? »","« Moi, j’attends mes hameçons. Ils viennent de la forge de Braiseval, et rien n’arrive. »"]},
  {id:"appel",at:[29.3,54.8],view:[27,46],quest:"Va à l’hôtel de ville au centre",who:"Le Conseil",button:"Compris",
   words:["« Nos Éclaireurs sont tous dehors, et nous avons une mission à confier. »","« Il faut cependant maîtriser le sort de Pluie. Par les temps qui courent, c’est trop risqué de confier une telle mission à un novice. »","« Passe à l’Académie, puis reviens nous voir. »"]},
  // Leçon de Pluie, puis remise du sort.
@@ -1385,7 +1388,7 @@ const portScenes=[
  {id:"nordest",mission:"reconnaissance",at:[88.7,12.4],view:[80,8],quest:"Va à la porte nord-est",friend:true,button:"S’approcher",
   words:["« Attends. Le sol est mouillé, et il n’a pas plu depuis des jours. »","Une lueur bleue bouge derrière la porte."]}
 ];
-// SV.st : 0.5 la leçon du Mur, 1 le livre, 2 l'appel du Conseil, 2.5 la Pluie, 2.7 la mission, 3 la porte sud, 4 le rapport, 6 le retour en binôme, 7 la rumeur de la porte nord-est. Le 5 vient d'anciennes parties.
+// SV.st : 0.5 la leçon du Mur, 1 la bibliothèque, 2 l'appel du Conseil, 2.5 la Pluie, 2.7 la mission, 3 la porte sud, 4 le rapport, 6 le retour en binôme, 7 la rumeur de la porte nord-est. Le 5 vient d'anciennes parties.
 // L'étape suit ce que le joueur possède déjà : une partie commencée avant ces scènes reprend au bon endroit.
 function portId(){
  const st=SV.st;
@@ -1419,11 +1422,19 @@ function portCross(out){
  if(out&&SV.st>=2.7&&SV.st<3){SV.st=3;try{gameStore.setItem("elst",3)}catch(e){}saveSV()}
  H.me="eau";H.mi=null;showHome("map")
 }
-// inside : la deuxième page de la scène, « inside » ou « after ».
 function needsMate(step=portId()){
  // Les parties qui ont déjà passé la carrière sans binôme le rencontrent au retour.
  return step==="binome"||(step==="retour"&&!SV.mate)
 }
+// Un passage au noir de deux secondes, avec une phrase. La page suivante se prépare derrière.
+function blackPause(text,then){
+ const veil=document.createElement("div");
+ veil.className="veil378";veil.textContent=tr(text);document.body.append(veil);
+ setTimeout(then,600);
+ setTimeout(()=>veil.classList.add("out"),2600);
+ setTimeout(()=>veil.remove(),3200)
+}
+// inside : une page suivante de la scène, « inside », « find » ou « after ».
 function portScene(inside){
  if(PORT_ONLY&&portFree())return;
  const scene=portScenes[portStep()],s=needsMate(scene.id)?portScenes.find(k=>k.id==="binome"):inside?scene[inside]:scene;
@@ -1431,7 +1442,7 @@ function portScene(inside){
  const view=!s.view?"<div class='town209 book342'></div>":portView(s.view,s.talk,s.land),friend="<img alt='' src='art/"+(SV.avatar==="f"?"gars":"fille")+"-212.webp'>";
  $("ovb").innerHTML=(s.mate||s.friend?view.replace(/(portN|sudN)'/,"$1 mate340'").replace("></div>",">"+friend+"</div>"):view)+"<h2>"+(s.who||esc(SV.mate||tr("Ton binôme")))+"</h2><div class='lines277'>"+questLines(s.words)+"</div>"+
   (s.mate?"<input id='mateName' maxlength='16' autocomplete='off' aria-label='"+esc(tr("Choisis son prénom"))+"' placeholder='"+esc(tr("Choisis son prénom"))+"'>":"")+(s.ask?"<input id='inm' maxlength='16' autocomplete='off' aria-label='"+esc(tr("Ton prénom"))+"' placeholder='"+esc(tr("Ton prénom"))+"' value='"+esc(gameStore.getItem("elpn")||"")+"'>":"")+(s.talk?"<div id='meet242'></div>":"")+
-  (s.note?"<p class='note277'><small>"+s.note+"</small></p>":"")+"<p class='bt'><button class='big' data-a='"+(s.inside?"portOpen":s.duel||s.after?"portDuel":"portNext")+"'>"+s.button+"</button></p>";
+  (s.note?"<p class='note277'><small>"+s.note+"</small></p>":"")+"<p class='bt'><button class='big' data-a='"+(s.next?"portOpen' data-p='"+s.next:s.inside?"portOpen":s.duel||s.after?"portDuel":"portNext")+"'>"+s.button+"</button></p>";
  $("ovb").scrollTop=0;$("ov").style.display="flex";
  if(s.talk)speak242($("meet242"),s.talk)
 }
@@ -1464,9 +1475,9 @@ function portNext(){
  }
  try{gameStore.setItem("elst",SV.st);gameStore.setItem("elcr",SV.cr?"1":"0")}catch(e){}
  saveSV();$("ov").style.display="none";$("ov").className="";
- // Le vieux livre attend dans la même salle : la scène suivante s'ouvre aussitôt.
+ // Le professeur enchaîne : la punition s'ouvre aussitôt.
  if(step==="mur"){discover("n:mrl");discover("fm:mrl:eau");saveSn();rwShow(cardById("fm:mrl:eau"),()=>{map();portScene()},"Appris à l’Académie")}
- else if(step==="livre")rwShow(cardById("n:sag"),map,"Trouvé dans un vieux livre");
+ else if(step==="livre")rwShow(cardById("n:sag"),map,"Trouvé à la bibliothèque");
  else if(step==="academie"){discover("s:eau:plu");saveSn();rwShow(cardById("s:eau:plu"),map,"Apprise à l’Académie")}
  // La rencontre a lieu à la porte sud : le binôme et le voyageur sortent ensemble.
  else if(step==="binome"||step==="retour")portCross(1);
@@ -4520,7 +4531,8 @@ else if(v=="cfam"){H.fam=a.dataset.k;homeR()}
    if(!name){$("inm")?.focus();return}
    try{gameStore.setItem("elpn",name)}catch(e){}
   }
-  portScene("inside")
+  const page=a.dataset?.p||"inside",wait=portScenes[portStep()][page]?.wait;
+  if(wait)blackPause(wait,()=>portScene(page));else portScene(page)
  }
  else if(v==="portDuel"){
   if(!cityLand("eau",SV.ex.eau))return;
