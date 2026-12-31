@@ -2,9 +2,9 @@
 Essai indépendant. Avec Godot 4.6, lancer `bash godot/fabrication/route3d/construire.sh` depuis la racine du dépôt. GODOT peut désigner le chemin absolu du binaire.
 Le script assemble le projet dans un répertoire temporaire, récupère les deux héros et les ressources communes en lecture seule et génère paysage.scn à partir de route.gd et preparer.gd. Seuls les fichiers de route3d/ sont exportés. La page utilise le moteur Web déjà en place dans monde/.
 
-## Contrôles de la v2
+## Contrôles de la v3
 
-Le compteur de route est indépendant du jeu. Avant de mettre en ligne, contrôler que les trois fragments reconstituent le paquet Godot et restent sous les 22 183 244 octets de la v1. Le moteur dans monde/ reste partagé et inchangé.
+Le compteur de route est indépendant du jeu. Avant de mettre en ligne, contrôler que les trois fragments reconstituent le paquet Godot et restent sous les 21 572 912 octets de la v2. Le moteur dans monde/ reste partagé et inchangé.
 
 Pour rejouer les contrôles avec le projet temporaire, exécuter ces commandes après preparer.gd, avant la suppression du répertoire temporaire.
 

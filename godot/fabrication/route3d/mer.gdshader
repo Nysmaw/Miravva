@@ -4,13 +4,28 @@ render_mode unshaded;
 varying vec3 w;
 void vertex(){w=(MODEL_MATRIX*vec4(VERTEX,1.)).xyz;}
 void fragment(){
-	vec2 u=w.xz;float t=TIME;
-	float a=vb(u*vec2(.55,1.5)+vec2(t*.35,t*.12)),b=vb(u*vec2(1.2,3.1)-vec2(t*.4,-t*.15)),f=a*.6+b*.4;
-	vec3 c=mix(vec3(.01,.34,.43),vec3(.08,.70,.65),smoothstep(.25,.75,f));
-	float x=abs(a-.5+.25*(b-.5));c=mix(c,vec3(.40,.86,.84),.14*smoothstep(.10,.0,x));
-	c+=vec3(.9,.9,.8)*smoothstep(.80,.9,f)*.6;
-	float d=abs(u.y+90.+2.*sin(u.x*.14)*smoothstep(3.,16.,abs(u.x)));
-	float riv=1.-smoothstep(3.6,4.65,d);float plage=1.-smoothstep(1.1,4.6,abs(u.x+99.-2.5*sin(u.y*.09)));
-	c=mix(c,vec3(.88,1.,.98),smoothstep(.37,.77,max((1.-riv)*smoothstep(-88.,-78.,u.x),plage)*(.35+a*.62+b*.24))*smoothstep(-105.,-101.,u.x));
-	ALBEDO=c;ROUGHNESS=1.;
+ vec2 u=w.xz;
+ float t=TIME*.54;
+ float cote=-u.x-99.+2.5*sin(u.y*.09);
+ float estuaire=smoothstep(-6.,2.,cote);
+ float banc=1.-smoothstep(2.,39.,cote);
+ float fleuve=abs(u.y+90.+2.*sin(u.x*.14)*smoothstep(3.,16.,abs(u.x)));
+ float a=vb(u*vec2(.45,1.35)+vec2(t*.28,t*.09));
+ float b=vb(u*vec2(1.05,3.8)-vec2(t*.41,t*.17));
+ float houle=sin(.91*cote+t+u.y*.23+1.48*a);
+ float f=a*.6+b*.4+.081*houle;
+ vec3 large=mix(vec3(.016,.29,.45),vec3(.11,.56,.67),f);
+ vec3 lagon=mix(vec3(.015,.56,.64),vec3(.17,.91,.82),f);
+ vec3 riviere=mix(vec3(.02,.36,.45),vec3(.09,.70,.65),smoothstep(.20,.80,f));
+ vec3 c=mix(riviere,mix(large,lagon,banc),estuaire);
+ vec2 regard=normalize(u-CAMERA_POSITION_WORLD.xz+vec2(.0001));
+ float reflet=pow(max(0.,dot(regard,normalize(vec2(-.54,-1.)))),12.);
+ float rides=1.-smoothstep(0.,.09,abs(f-.64));
+ c+=vec3(1.,.92,.68)*(.17*reflet+(.19+.76*reflet)*rides*smoothstep(.35,.68,b));
+ float bord=cote-.55*sin(t*1.25+u.y*.34)-1.35*(a-.5);
+ float ecume=1.-smoothstep(.45,2.1,bord);
+ ecume+=.55*(1.-smoothstep(.04,.52,abs(bord-2.95-.64*houle)));
+ float mousse=mix(smoothstep(3.64,4.7,fleuve),ecume,estuaire);
+ c=mix(c,vec3(.91,.995,.96),clamp(mousse*(.61+.56*b),0.,1.));
+ ALBEDO=c;
 }

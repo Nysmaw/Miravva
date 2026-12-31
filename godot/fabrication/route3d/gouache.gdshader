@@ -1,5 +1,8 @@
 shader_type spatial;
 render_mode specular_disabled,cull_disabled,ambient_light_disabled;
+#include "res://lumiere.gdshaderinc"
+uniform float couvert;
+varying vec2 feuille_uv;
 varying vec3 local;
 varying float exposition;
 #include "res://shaders/mouvement.gdshaderinc"
@@ -35,6 +38,8 @@ void vertex(){
 	animer(UV,VERTEX,NORMAL,repos);
 	vec3 z=repos*912./1.55;fv=vec2((600.+12.*z.x)/1200.,(-2664.+12.*(912.-z.y))/1100.);
 	local=repos;
+	vec3 monde=(MODEL_MATRIX*vec4(VERTEX,1.)).xyz;
+	feuille_uv=monde.xz-vec2(.63,.24)*(monde.y-MODEL_MATRIX[3].y);
 	c=COLOR.rgb;
 	meche=COLOR.a>.2&&COLOR.a<.4?1.:0.;
 	peau=COLOR.a>.5&&NORMAL.z>.02?1.:0.;
@@ -43,7 +48,8 @@ void vertex(){
 }
 void fragment(){
 	NORMAL=normalize(vn); // Certaines mèches ont leurs triangles retournés.
-	exposition=.86;
+	float shade=couvert*canopee(vb(feuille_uv*3.1),vb(feuille_uv*12.),vb(feuille_uv*.6));
+	exposition=.86-.74*shade;
 	vec3 k=meche>.5?cheveu(c):c;
 	if(peau>.99&&fv.x>0.&&fv.x<1.&&fv.y>0.&&fv.y<1.){vec4 v=texture(visage,fv);k=mix(k,v.rgb,v.a);}
 	// Quelques plis et variations de pigment ancrés sur le modèle au repos.
@@ -51,7 +57,7 @@ void fragment(){
 	float plis=sin(local.y*58.+local.x*17.+sin(local.x*30.)*1.6);
 	float grain=sin(local.y*163.+local.z*53.+sin(local.x*85.));
 	k*=1.+.034*grain+tissu*(.073*plis-.09);
-	ALBEDO=k;ROUGHNESS=1.;
+	ALBEDO=k*mix(vec3(1.),vec3(.69,.75,.93),shade);ROUGHNESS=1.;
 }
 
 // Ombres violettes et lumière ocre échantillonnée au sol.

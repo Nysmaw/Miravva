@@ -12,7 +12,7 @@ cp "$src"/assets/{heros*,visage.png*} "$t/assets/"
 cp "$src"/shaders/{dessin.gd,heros.gdshader,mouvement.gdshaderinc,trait.gdshader} "$t/shaders/"
 cp "$src"/ville/soleil.gdshaderinc "$t/ville/"
 cp "$src"/histoire/binome.{gd,bin} "$t/histoire/"
-cp "$src"/{commandes.gd,export_presets.cfg} route.gd route.tscn *.gdshader project.godot "$t/"
+cp "$src"/{commandes.gd,export_presets.cfg} route.gd route.tscn *.gdshader lumiere.gdshaderinc project.godot "$t/"
 mv "$t/gouache.gdshader" "$t/shaders/"
 cp "$src"/assets/{herbe.jpg,peint_bois.jpg} "$src"/shaders/commun.gdshaderinc art/* "$t/art/"
 "$godot" --headless --path "$t" --import
