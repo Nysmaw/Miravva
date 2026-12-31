@@ -12,9 +12,10 @@ cp "$src"/assets/{heros*,visage.png*} "$t/assets/"
 cp "$src"/shaders/{dessin.gd,heros.gdshader,mouvement.gdshaderinc,trait.gdshader} "$t/shaders/"
 cp "$src"/ville/soleil.gdshaderinc "$t/ville/"
 cp "$src"/histoire/binome.{gd,bin} "$t/histoire/"
-cp "$src"/{commandes.gd,export_presets.cfg} route.gd route.tscn *.gdshader lumiere.gdshaderinc project.godot "$t/"
+cp "$src"/{commandes.gd,export_presets.cfg} route.gd route.tscn *.gdshader lumiere.gdshaderinc vent.gdshaderinc project.godot "$t/"
 mv "$t/gouache.gdshader" "$t/shaders/"
 cp "$src"/assets/{herbe.jpg,peint_bois.jpg} "$src"/shaders/commun.gdshaderinc art/* "$t/art/"
+rm -f "$t/art/bouquet.webp"
 "$godot" --headless --path "$t" --import
 "$godot" --headless --path "$t" --script "$PWD/preparer.gd"
 version=$(cut -d'"' -f2 < <(grep '^config/version=' project.godot))
@@ -30,3 +31,8 @@ head -c 7500000 "$out/jeu.bin" >"$t/debut.bin"
 mv "$t/debut.bin" "$out/jeu.bin"
 sed "s@return lire('jeu.bin?v='+version).then(b=>new Response(new Blob(b)))@return Promise.all(['jeu.bin','suite.bin','fin.bin'].map(n=>lire(n+'?v='+version))).then(b=>new Response(new Blob(b.flat())))@" "$out/index.html" >"$t/page.html"
 mv "$t/page.html" "$out/index.html"
+# Le geste utilisateur débloque AudioContext depuis la page elle-même.
+sed '/^<script>$/r paysage.js' "$out/index.html" >"$t/page.html"
+mv "$t/page.html" "$out/index.html"
+test "$(wc -c <"$out/index.html")" -gt 5000
+test $(($(wc -c <"$out/index.html")+$(wc -c <"$out/jeu.bin")+$(wc -c <"$out/suite.bin")+$(wc -c <"$out/fin.bin"))) -le 21191822

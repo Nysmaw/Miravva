@@ -178,7 +178,7 @@ var sol=mat("sol",{"vert":"herbe.jpg","ocre":"terre.jpg"})
 var bois=mat("bois",{"grain":"peint_bois.jpg"})
 var roc=mat("rempart",{})
 var feuilles=mat("bouquet",{"feuille":"feuilles.webp"})
-var fleurs=mat("bouquet",{"feuille":"bouquet.webp"})
+var fleurs=mat("bouquet",{"feuille":"floraison.svg"})
 var branches=Lot.new()
 var couronne=Lot.new()
 var pierres=Lot.new()
@@ -187,7 +187,7 @@ func grille(a,b):
 	var i=-230.
 	while i<330:
 		v.append(i)
-		i+=clampf(maxf(a-i,i-b)*.125,.62,8.)
+		i+=clampf(maxf(a-i,i-b)*.125,.65,8.)
 	return v
 func terrain():
 	var g=Lot.new()
@@ -372,22 +372,61 @@ func jardin():
 	branches.installer(self,bois)
 	couronne.installer(self,feuilles)
 	haies()
+	floraison()
+	pierres.installer(self,roc)
+# Deux à quatre massifs par tronçon, avec quelques satellites.
+func floraison():
+	var effets=Lot.new()
 	for j in 7:
 		var pres=Lot.new()
-		for i in 112:
-			var s=r(j*12.,(j+1)*12.)
-			var x=axe(s)+[-1.,1.][i%2]*(2.+pow(r(0.,1.),1.8)*7.)
-			for k in 4:
-				var a=x+r(-.37,.37)
-				var b=s+r(-.48,.48)
-				var p=pos(a,b)-Vector3.UP*.046
-				var t=r(.18,.57)
-				for ang in [0.,1.57]:
-					touffe(pres,p,t*1.18,t,ang+r(-.52,.52),Color.WHITE*r(.84,1.04),t*.22)
+		for i in [3,2,4,2,3,2,3][j]:
+			var s=j*12.+[3.,8.,5.,10.][i]+r(-1.,1.)
+			var sens=1. if (i+j)%2==0 else -1.
+			var x=axe(s)+sens*r(2.56,4.6)
+			var genre=(i+j)%3
+			if i==0:
+				for k in 2:particule(effets,pos(x,s)+Vector3(k*.65,.6+k*.23,.3*k),.66)
+			for k in 44:
+				var d=Vector2.from_angle(r(0,TAU))*pow(r(.0,1.),.78)
+				var a=x+d.x*1.17
+				var b=s+d.y*2.15
+				if absf(a-axe(b))<1.88:continue
+				var p=pos(a,b)-Vector3.UP*.036
+				var type=genre if k%7 else (genre+1)%3
+				var h=r(.23,.52)*[.85,1.,1.24][type]*(1.1-.29*d.length())
+				var ang=r(0,PI)
+				for rotation in [ang,ang+PI*.5]:
+					var cote=radial(rotation)*h*.42
+					var haut=Vector3.UP*h+radial(ang)*h*.16
+					var debut=pres.pts.size()
+					pres.quad(p-cote,p+cote,p+cote+haut,p-cote+haut,Color.WHITE*r(.8,1.))
+					for n in range(debut,debut+4):
+						pres.uv[n].x=(type+pres.uv[n].x)/3.
 		pres.installer(self,fleurs)
-		get_child(-1).visibility_range_end=34.
+		get_child(-1).visibility_range_end=32.
+	for arbre in arbres:
+		if absf(arbre.x)>14.:continue
+		for i in 32:
+			var p=pos(arbre.x,arbre.y)+radial(r(0,TAU))*r(1.3,4.9)
+			particule(effets,p,.33 if i%7==0 else 0.)
+	effets.installer(self,mat("envol",{}))
+	get_child(-1).extra_cull_margin=6.
+	# Petite voile à deux pans au large de la trouée.
+	var voile=Lot.new()
+	var pied=Vector3(-132.,-1.,-95.)
+	var axe_voile=Vector3(.32,0,.95)
+	for sens in [-1,1]:
+		var cote=axe_voile*sens
+		var h=Vector3.UP*(7. if sens==1 else 5.3)
+		var b=pied+Vector3.UP*.89+cote*.17
+		voile.quad(b,b+cote*3.1,b+h+cote*.05,b+h,Color(1.,.945,.76) if sens==1 else Color(1.,.76,.42))
+	voile.quad(pied-axe_voile*3,pied+axe_voile*3,pied+axe_voile*4+Vector3.UP*.74,pied-axe_voile*4+Vector3.UP*.74,Color(.32,.147,.05))
+	voile.installer(self,mat("brins",{}))
 
-	pierres.installer(self,roc)
+func particule(lot,p,genre):
+	var c=Color(r(0,1),r(0,1),r(0,1),genre)
+	lot.quad(p,p,p,p,c)
+
 func haies():
 	var massifs=Lot.new()
 	var centres=[]
@@ -571,6 +610,7 @@ var demande=0.
 var v0=0.
 var temps=0.
 var direction=Vector3.ZERO
+var ambiance
 func _process(dt):
 	dt=minf(dt,.1)
 	var d=cmd.dir
@@ -586,12 +626,21 @@ func _process(dt):
 	temps=minf(temps+dt,.2)
 	vitesse=lerpf(v0,demande,temps/.2)
 	avance(dt,direction*vitesse/COURSE if sprint else direction,sprint)
+	if OS.has_feature("web"):
+		if not ambiance:ambiance=JavaScriptBridge.get_interface("paysageSonore")
+		if ambiance:
+			var p=amie.position
+			var cote=Vector3(-1,0,-.39).normalized().dot(-cam.basis.z)
+			var fenetre=1.-smoothstep(5.,20.,absf(-p.z-43.+.39*p.x))
+			var mer=maxf(fenetre*(.2+.8*smoothstep(-.3,1.,cote)),smoothstep(30.,88.,-p.x))
+			var rive=1.-smoothstep(4.,25.,absf(-p.z-eau(p.x)))
+			ambiance.suivre(mer,rive,pas.phase,suite.phase+suite.decalage,-p.z,-corps3d.position.z,pas.elan,suite.elan)
 
 func herbage():
 	var herbe=mat("brins",{})
 	for j in 8:
 		var lot=Lot.new()
-		for i in 350:
+		for i in 314:
 			var s=r(0.,10.4)+j*10.4
 			var x=axe(s)+[-1.,1.][i%2]*(1.69+.21*sin(s*1.6)+.14*sin(s*.7)+pow(r(0.,1.),2.1)*5.1)
 			var p=pos(x,s)-Vector3.UP*.028
