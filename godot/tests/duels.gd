@@ -246,4 +246,4 @@ func comparer_prix():
 		assert(noms==exemple[5],str(exemple))
 		for f in options:assert(r.paiement(p,c,f.t,f.prix)==f.prix)
 	assert(cas.size()==3072)
-	print(cas.size()," choix comparés à combat.js")
+	print(cas.size()," choix comparés aux résultats de la v27")
