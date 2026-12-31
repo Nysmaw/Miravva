@@ -4114,6 +4114,7 @@ portraits210["colosse-des-abysses"]="colosse-des-abysses.jpg?v=685fd794";
 portraits210["colosse-de-granit"]="colosse-de-granit.jpg?v=406e3102";
 portraits210["colosse-des-vents"]="colosse-des-vents.jpg?v=83bc7b45";
 portraits210["colosse-de-glace"]="colosse-de-glace.jpg?v=97afec82";
+portraits210["colosse-de-vapeur"]="colosse-de-vapeur.webp";
 portraits210.carapace="carapace.webp";
 portraits210.seisme="seisme.webp";
 portraits210.pluie="pluie.webp";
@@ -4273,6 +4274,7 @@ const combatPortraits={
   "colosse-des-abysses": "full-art/colosse-des-abysses.webp?v=685fd794",
   "colosse-de-granit": "full-art/colosse-de-granit.webp?v=406e3102",
   "colosse-des-vents": "full-art/colosse-des-vents.webp?v=83bc7b45",
+  "colosse-de-vapeur": "colosse-de-vapeur.webp",
   "colosse-de-glace": "full-art/colosse-de-glace.webp?v=97afec82"
 };
 const singleKeywords=new Set(["vol","vdv","cha","pie","ini","reg","gel","cam","bcl","tox","por","def"]);
