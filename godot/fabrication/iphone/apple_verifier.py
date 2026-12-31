@@ -28,6 +28,11 @@ for nom, bon in formes.items():
 print("ID de clé et ID d'équipe différents :", cle_id != equipe)
 if not all(formes.values()):
     sys.exit("Arrêt : corriger les secrets ci-dessus.")
+if "ecrire" in sys.argv:  # la clé réparée, pour Xcode, dans un fichier temporaire du Mac
+    chemin = sys.argv[sys.argv.index("ecrire") + 1]
+    with os.fdopen(os.open(chemin, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600), "w") as f:
+        f.write(cle + "\n")
+    sys.exit()
 
 entete = b64(json.dumps({"alg": "ES256", "kid": cle_id, "typ": "JWT"}).encode())
 t = int(time.time())

@@ -1,27 +1,20 @@
-name: Application iPhone (essai sans clé)
-# Fabrique l'application sur un Mac de GitHub. Rien n'est signé ni envoyé à Apple.
+name: Application iPhone (TestFlight)
+# Fabrique l'application sur un Mac de GitHub, la signe et l'envoie sur TestFlight.
+# Ne la soumet jamais à l'App Store. Les certificats sont gérés par Apple, rien n'est gardé ici.
 on:
   workflow_dispatch:
   push:
     branches: [claude/project-thread-jpnl1j]
-    paths: [.github/workflows/iphone.yml, godot/fabrication/iphone/**]
+    paths: [.github/workflows/iphone.yml]
 permissions:
   contents: read
 concurrency:
-  group: iphone-${{ github.ref }}
-  cancel-in-progress: true
+  group: iphone
 jobs:
-  fabriquer:
-    # Les Mac arm64 manquent parfois : on demande plusieurs machines, la première réussite suffit.
-    runs-on: ${{ matrix.machine }}
-    name: ${{ matrix.cible }} (${{ matrix.machine }})
-    timeout-minutes: 40
-    strategy:
-      fail-fast: false
-      matrix:
-        # Ajouter « simulateur » pour ouvrir aussi l'application dans un iPhone simulé.
-        cible: [appareil]
-        machine: [macos-26-intel, macos-15-intel, macos-latest]
+  envoyer:
+    # Seul type de Mac de GitHub obtenu sans attente lors des essais.
+    runs-on: macos-26-intel
+    timeout-minutes: 45
     env:
       GODOT_VERSION: 4.6.3-stable
     steps:
@@ -43,33 +36,32 @@ jobs:
           sudo xcode-select -s "$X"
           xcodebuild -version
       - name: Fabriquer le projet Xcode
-        run: MODE=${{ matrix.cible == 'appareil' && 'release' || 'debug' }} godot/fabrication/iphone/projet.sh sortie
-      - name: Compiler pour un vrai iPhone, sans signature
-        if: matrix.cible == 'appareil'
+        run: godot/fabrication/iphone/projet.sh sortie
+        env:
+          EQUIPE: ${{ secrets.APPLE_EQUIPE }}
+          ENVOI: ${{ github.run_number }}
+      - name: Compiler
         run: |
           set -o pipefail
           xcodebuild -project sortie/Miravva.xcodeproj -scheme Miravva -configuration Release -destination 'generic/platform=iOS' \
-            -archivePath sortie/Miravva.xcarchive CODE_SIGNING_ALLOWED=NO archive | tail -40
+            -archivePath sortie/Miravva.xcarchive CODE_SIGNING_ALLOWED=NO archive | tail -15
           A=$(ls -d sortie/Miravva.xcarchive/Products/Applications/*.app)
-          du -sh "$A"; ls -la "$A"; plutil -p "$A/Info.plist"; file "$A/Miravva"
-      - name: Compiler et ouvrir dans un iPhone simulé
-        if: matrix.cible == 'simulateur'
+          du -sh "$A"; plutil -p "$A/Info.plist" | grep -E 'Version|Encryption|Orientation|Identifier|MinimumOS'
+      - name: Signer et envoyer sur TestFlight
+        env:
+          APPLE_CLE: ${{ secrets.APPLE_CLE }}
+          APPLE_CLE_ID: ${{ secrets.APPLE_CLE_ID }}
+          APPLE_ISSUER_ID: ${{ secrets.APPLE_ISSUER_ID }}
+          APPLE_EQUIPE: ${{ secrets.APPLE_EQUIPE }}
         run: |
           set -o pipefail
-          I=$(xcrun simctl list devices available | grep -E '^ +iPhone' | head -1 | grep -oE '[0-9A-F-]{36}')
-          xcrun simctl boot "$I" &
-          xcodebuild -project sortie/Miravva.xcodeproj -scheme Miravva -configuration Debug -sdk iphonesimulator -destination "id=$I" \
-            -derivedDataPath dd CODE_SIGNING_ALLOWED=NO build | tail -40
-          xcrun simctl bootstatus "$I"
-          xcrun simctl install "$I" "$(ls -d dd/Build/Products/Debug-iphonesimulator/*.app)"
-          xcrun simctl launch --console-pty "$I" com.miravva.jeu > journal.txt 2>&1 &
-          for n in 1 2 3; do sleep 25; xcrun simctl io "$I" screenshot vue$n.png; done
-          cat journal.txt
-          xcrun simctl spawn "$I" launchctl list | grep com.miravva.jeu
-      - uses: actions/upload-artifact@v4
-        if: always() && matrix.cible == 'simulateur'
-        with:
-          name: essai-simulateur
-          path: |
-            vue*.png
-            journal.txt
+          C="$RUNNER_TEMP/cle.p8"; trap 'rm -f "$C"' EXIT
+          python3 godot/fabrication/iphone/apple_verifier.py ecrire "$C"
+          O="$RUNNER_TEMP/envoi.plist"; plutil -create xml1 "$O"
+          plutil -insert method -string app-store-connect "$O"
+          plutil -insert destination -string upload "$O"
+          plutil -insert signingStyle -string automatic "$O"
+          plutil -insert teamID -string "$APPLE_EQUIPE" "$O"
+          plutil -insert manageAppVersionAndBuildNumber -bool NO "$O"
+          xcodebuild -exportArchive -archivePath sortie/Miravva.xcarchive -exportPath envoi -exportOptionsPlist "$O" \
+            -allowProvisioningUpdates -authenticationKeyPath "$C" -authenticationKeyID "$APPLE_CLE_ID" -authenticationKeyIssuerID "$APPLE_ISSUER_ID" 2>&1 | tail -60
