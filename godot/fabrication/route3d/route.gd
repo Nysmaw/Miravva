@@ -736,7 +736,9 @@ var direction=Vector3.ZERO
 var ambiance
 func _process(dt):
 	dt=minf(dt,.1)
-	var d=cmd.dir
+	var d=pilotage(dt)
+	if mission and not cmd.visible:return
+	var avant_pas=amie.position
 	var force=d.length()
 	sprint=force>=(.70 if sprint else .85)
 	var but=COURSE if sprint else 2.2*minf(force/.8,1.)
@@ -749,6 +751,9 @@ func _process(dt):
 	temps=minf(temps+dt,.2)
 	vitesse=lerpf(v0,demande,temps/.2)
 	avance(dt,direction*vitesse/COURSE if sprint else direction,sprint)
+	if automatique:
+		attente = attente+dt if avant_pas.distance_to(amie.position)<dt*.15 else 0.
+		if attente>1.: automatique=false
 	if OS.has_feature("web"):
 		if not ambiance:ambiance=JavaScriptBridge.get_interface("paysageSonore")
 		if ambiance:
@@ -873,3 +878,83 @@ func tour(lot,p,y1,y2,r1,r2,c):
 		var b=radial(TAU*(i+1)/24.)
 		var k=.81-.21*a.x-.09*a.z
 		lot.quad(p+a*r1+Vector3.UP*y1,p+b*r1+Vector3.UP*y1,p+b*r2+Vector3.UP*y2,p+a*r2+Vector3.UP*y2,c*k)
+
+# Dans l'iframe du jeu web, l'histoire appartient au parent. Sans missionSud,
+# la même scène reste un essai autonome et ne déclenche aucun combat.
+var mission
+var automatique := false
+var attente := 0.
+var dernier_signal := -1
+var recherche := 0.
+
+func ouvrir_mission():
+	if not mission.fille:
+		# La caméra suit le premier emplacement, quel que soit l'avatar choisi.
+		var second = corps3d.get_child(0)
+		var modele = second.mesh
+		second.mesh = amie.mesh
+		amie.mesh = modele
+		var materiau = corps
+		corps = amie.mat
+		amie.mat = materiau
+		second.material_override = corps
+		amie.material_override = amie.mat
+	var etat = mission.etat
+	if etat:
+		amie.position = Vector3(etat.x,etat.y,etat.z)
+		corps3d.position = Vector3(etat.bx,etat.by,etat.bz)
+		amie.rotation.y = etat.angle
+		corps3d.rotation.y = etat.autre
+		cmd.yaw = etat.vue
+		cmd.pitch = etat.haut
+		prolongement.dit = etat.dit
+		cadrer()
+	if mission.retour:
+		prolongement.dit = true
+	mission.pret()
+
+func pilotage(dt):
+	if not mission and OS.has_feature("web"):
+		recherche -= dt
+		if recherche <= 0.:
+			recherche = .25
+			mission = JavaScriptBridge.get_interface("missionSud")
+			if mission: ouvrir_mission()
+	if not mission: return cmd.dir
+	var p = amie.position
+	var q = corps3d.position
+	var ici = distance_sol(p)
+	var arrive = ici.distance_to(Vector2(ENTREE,rails(ENTREE))) < 3.2
+	var porte = ici.length() < 3.
+	var retour = mission.retour
+	if mission.centrer:
+		mission.centrer = false
+		cmd.yaw = amie.rotation.y - PI
+		cmd.pitch = .155
+	if mission.guider:
+		mission.guider = false
+		automatique = not automatique
+		attente = 0.
+	var bloque = mission.bloque()
+	if bloque != (not cmd.visible): cmd.libre(not bloque)
+	if bloque or cmd.dir.length()>.12 or (porte if retour else arrive):
+		automatique = false
+	var signalement = int(arrive)+2*int(automatique)+4*int(porte)
+	mission.positionner(p.x,p.y,p.z,q.x,q.y,q.z,amie.rotation.y,corps3d.rotation.y,cmd.yaw,cmd.pitch,prolongement.dit)
+	if signalement != dernier_signal:
+		dernier_signal = signalement
+		mission.changer(arrive,automatique,porte)
+	if not automatique: return Vector2.ZERO if bloque else cmd.dir
+	# Le guidage utilise les mêmes collisions et le même mouvement que le pouce.
+	var cible:Vector2
+	var sur_rails = (ici.x > -6.9 and ici.y > FOURCHE-4.) if retour else (ici.y > FOURCHE-.7 and ici.x > -9.)
+	if sur_rails:
+		var x = clampf(ici.x+(-2. if retour else 2.),-7.5,ENTREE)
+		cible = Vector2(x,rails(x))
+	else:
+		var s = clampf(ici.y+(-2. if retour else 2.),0.,FOURCHE)
+		cible = Vector2(axe(s),s)
+	var cap = Vector2(cible.x-ici.x,ici.y-cible.y).normalized()
+	if cmd._vue < 0 and cmd._repos <= 0.:
+		cmd.yaw = lerp_angle(cmd.yaw,atan2(-cap.x,-cap.y),1.-exp(-dt*3.))
+	return cap.rotated(cmd.yaw)
