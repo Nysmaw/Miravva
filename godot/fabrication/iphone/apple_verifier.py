@@ -4,6 +4,17 @@ import base64, json, os, re, subprocess, sys, tempfile, time, urllib.error, urll
 
 b64 = lambda b: base64.urlsafe_b64encode(b).rstrip(b"=").decode()
 cle, cle_id, issuer, equipe = (os.environ.get(n, "").strip() for n in ("APPLE_CLE", "APPLE_CLE_ID", "APPLE_ISSUER_ID", "APPLE_EQUIPE"))
+# Le collage sur iPhone peut perdre les lignes BEGIN/END ou les retours à la ligne : on reconstruit.
+brut = cle
+milieu = re.sub(r"[-\u2010-\u2015]*\s*(BEGIN|END)\s+PRIVATE\s+KEY\s*[-\u2010-\u2015]*", "", cle)
+milieu = re.sub(r"\s", "", milieu)
+try:
+    der = base64.b64decode(milieu, validate=True)
+except Exception:
+    der = b""
+if der[:1] == b"\x30" and 100 < len(der) < 200:
+    cle = "-----BEGIN PRIVATE KEY-----\n" + "\n".join(milieu[i:i + 64] for i in range(0, len(milieu), 64)) + "\n-----END PRIVATE KEY-----"
+print("Texte de APPLE_CLE :", len(brut), "caractères,", brut.count("\n") + 1, "ligne(s), BEGIN", "BEGIN" in brut, ", END", "END" in brut, ", clé reconstruite", bool(der))
 formes = {
     "APPLE_CLE_ID": bool(re.fullmatch(r"[A-Z0-9]{10}", cle_id)),
     "APPLE_ISSUER_ID": bool(re.fullmatch(r"[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}", issuer)),
