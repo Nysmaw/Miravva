@@ -1,5 +1,5 @@
 extends Node3D
-# X longe le pont, Z traverse les allées. L'entrée de l'île est en (-14, 0).
+# Les étals sont centrés sur le marché.
 const Place = preload("res://ville/place.gd")
 const BOIS = Color("98522a")
 const MIEL = Color("d38a46")
@@ -21,8 +21,6 @@ func _ready():
 	quai.rng.seed = 345
 	quai.sol = StaticBody3D.new()
 	add_child(quai.sol)
-	ile(quai)
-	pont(quai)
 	var etals := Place.new()
 	etals.sol = quai.sol
 	for i in 3:
@@ -65,59 +63,6 @@ func _ready():
 	vendeuse.position=Vector3(-7.49,0,0)
 	vendeuse.rotation.y=-PI/2
 	add_child(vendeuse)
-
-func ile(q):
-	var contour := PackedVector2Array([Vector2(-14,-2),Vector2(-14,-7),Vector2(-12.2,-10.3),
-		Vector2(-7,-11.3),Vector2(3,-11),Vector2(10,-11.4),Vector2(13.6,-9),
-		Vector2(14.4,-3),Vector2(14,7.8),Vector2(11.6,10.5),Vector2(5,11.4),
-		Vector2(-5,11.1),Vector2(-11,10.7),Vector2(-13.7,8.4),Vector2(-14,2)])
-	var surface := SurfaceTool.new()
-	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var index := Geometry2D.triangulate_polygon(contour)
-	for k in range(0,index.size(),3):
-		var points := PackedVector3Array()
-		for j in 3:
-			var u := contour[index[k+j]]
-			var p := Vector3(u.x,0,u.y)
-			surface.set_normal(Vector3.UP)
-			surface.add_vertex(p)
-			points.append(p)
-			points.append(p-Vector3.UP*1.9)
-		var forme := ConvexPolygonShape3D.new()
-		forme.points=points
-		q.collision(Vector3.ZERO,forme)
-	var sol := MeshInstance3D.new()
-	sol.mesh=surface.commit()
-	sol.material_override=get_node("../Place/Ile").material_override
-	sol.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(sol)
-	for i in contour.size():
-		var a := Vector3(contour[i].x,0,contour[i].y)
-		var u := contour[(i+1)%contour.size()]
-		var b := Vector3(u.x,0,u.y)
-		var rot := Basis(Vector3.UP,atan2(b.x-a.x,b.z-a.z))
-		q.pose((a+b)*.5-Vector3.UP*.965,Vector3(.38,1.9,a.distance_to(b)+.1),LIN,"Dalles",rot)
-		if i<contour.size()-1: q.bord(a,b)
-
-func pont(q):
-	# Le tablier se prolonge sous la rive oblique. Une seule surface de marche.
-	q.obstacle(Vector3(-23.56,-.15,0),Vector3(19.6,.30,4.2))
-	for i in 55:
-		var x := -33.29+.354*i
-		q.pose(Vector3(x,-.098,0),Vector3(.347,.19,4.2),BOIS.lerp(MIEL,q.rng.randf_range(.33,.86)))
-	for s in [-1,1]:
-		var z: float = s*2.
-		var debut := -33.12 if s>0 else -32.28
-		var m := (debut-14.)*.5
-		var longueur := -14.-debut
-		q.obstacle(Vector3(m,1,z),Vector3(longueur+.5,3,.24))
-		for y in [-.24,.29,.78]:
-			q.pose(Vector3(m,y,z),Vector3(longueur,.14,.15),BOIS if y<.7 else MIEL)
-		for j in 8:
-			var x := lerpf(debut,-14.,j/7.)
-			q.pose(Vector3(x,-.49,z),Vector3(.32,3.,.32),BOIS,"Colonnes")
-			for h in [.66,.73,.96]:
-				q.pose(Vector3(x,h,z),Vector3(.35,.063,.35),LIN if h<.9 else CIEL,"Colonnes")
 
 func couverture() -> Mesh:
 	var t := SurfaceTool.new()

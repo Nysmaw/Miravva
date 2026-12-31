@@ -3,6 +3,8 @@ render_mode cull_disabled, specular_disabled;
 #include "res://shaders/commun.gdshaderinc"
 #include "res://ville/sol.gdshaderinc"
 uniform sampler2D roche : source_color, filter_linear_mipmap, repeat_enable;
+uniform sampler2D chemins : hint_default_black, filter_linear_mipmap, repeat_disable;
+uniform bool prairie = false;
 varying vec3 monde;
 varying vec3 normale;
 void vertex(){
@@ -35,17 +37,14 @@ void fragment(){
 	if(sol){
 		vec3 bleu = vec3(.025,.25,.46);
 		vec3 or = vec3(.98,.57,.13);
-		// Filets de céramique, interrompus à la couronne de la place.
-		vec2 sud = vec2(.223106,.974794);
-		float route = mix(abs(dot(p,vec2(sud.y,-sud.x))), abs(p.x-7.), smoothstep(25.,30.,p.y));
-		if(dot(p,sud)>6.8 && route<1.89){
-			c = mix(c,vec3(.87,.75,.56),.27);
-			c = mix(c,bleu,bande(route,1.74,.092,aa));
-			c = mix(c,or,bande(route,1.57,.026,aa));
-		}
-		if(p.y< -6.8 && abs(p.x)<1.9){
-			c = mix(c,bleu,bande(abs(p.x),1.74,.092,aa));
-			c = mix(c,or,bande(abs(p.x),1.57,.026,aa));
+		if(d>7.){
+			float masque = texture(chemins,(p+vec2(80.,40.))*12./2048.).r;
+			float l = max(.035, fwidth(masque)*.5);
+			bool gazon = prairie && p.y > -42.;
+			vec3 fond = gazon ? mix(vec3(.18,.34,.09),vec3(.39,.52,.15),t) : c;
+			c = mix(fond,vec3(.67,.37,.13),smoothstep(.25-l,.25+l,masque));
+			c = mix(c,mix(vec3(.95,.83,.62),vec3(.84,.72,.56),h),smoothstep(.42-l,.42+l,masque));
+			if(gazon) bord=mix(.3,bord,smoothstep(.22,.32,masque));
 		}
 		c = mix(c,bleu,bande(d,7.,.34,aa));
 		c = mix(c,or,bande(abs(d-7.),.27,.035,aa));

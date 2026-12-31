@@ -38,7 +38,6 @@ func _ready():
 	add_child(murs)
 	rng.seed = 217
 	ile()
-	pont()
 	m.termine(groupe("Terrasse"))
 	for detail in [true,false]:
 		proche = detail
@@ -99,7 +98,7 @@ func ile():
 	pavage.shader = preload("res://ville/dalles.gdshader")
 	pavage.set_shader_parameter("roche",preload("res://assets/roche.jpg"))
 	# Un dallage par niveau, sans joints de collision à l'intérieur.
-	for niveau in [[35.,36.,2.,0.],[30.,27.,.5,H]]:
+	for niveau in [[30.,27.,.5,H]]:
 		var taille := Vector3(niveau[0],niveau[3]+1.65,niveau[1])
 		var centre := Vector3(0,niveau[3]-taille.y*.5,niveau[2])
 		var dalle := MeshInstance3D.new()
@@ -111,8 +110,8 @@ func ile():
 		dalle.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		add_child(dalle)
 		limite(Vector3(0,niveau[3]-.24,niveau[2]),Vector3(taille.x,.48,taille.z))
-	# Le côté du marché (est) reste fermé sur toute la longueur.
-	for v in [[17.3,-15.8,19.8,0.,2.65],[14.84,-12.84,13.84,H,3.8]]:
+	# Le quai bas appartient au sol commun.
+	for v in [[14.84,-12.84,13.84,H,3.8]]:
 		for s in [-1,1]:
 			rempart(Vector3(s*v[0],v[3],v[1]),Vector3(s*v[0],v[3],v[2]))
 			rempart(Vector3(s*v[4],v[3],v[2]),Vector3(s*v[0],v[3],v[2]))
@@ -152,33 +151,6 @@ func ile():
 			bloc(Vector3(s*3.8,y+.36,z),Vector3(.78,1.55,.8),SABLE)
 			bloc(Vector3(s*3.8,y+1.15,z),Vector3(.88,.16,.9),IVOIRE)
 			rond(Vector3(s*3.8,y+1.33,z),.46,.24,OR)
-
-func pont():
-	var centre := Vector3(0,0,25.5)
-	limite(centre-Vector3.UP*.22,Vector3(5.4,.44,11.02))
-	for i in 22:
-		bloc(Vector3(0,-.157,20.25+i*.5),Vector3(5.4,.314,.495),CREME if i%2 else IVOIRE)
-	for s in [-1,1]:
-		var p: Vector3 = centre+Vector3.RIGHT*2.52*s
-		limite(p+Vector3.UP,Vector3(.45,3.,11.45))
-		bloc(p+Vector3.UP*.095,Vector3(.41,.28,11.),SABLE)
-		bloc(p+Vector3.UP*.77,Vector3(.47,.16,11.),IVOIRE)
-		bloc(p+Vector3.UP*.65,Vector3(.38,.09,11.),BLEU)
-		for i in 32:
-			rond(p+Vector3(0,.42,-5.32+i*.343),.19,.47,CREME)
-		for z in [20.,25.5,31.]:
-			var q := Vector3(s*2.52,0,z)
-			bloc(q+Vector3.UP*.42,Vector3(.64,1.15,.62),CREME)
-			bloc(q+Vector3.UP,Vector3(.71,.14,.71),IVOIRE)
-			rond(q+Vector3.UP*1.14,.42,.18,BLEU)
-			m.pose(q+Vector3.UP*1.36,Vector3.ONE*.41,OR,"Fleurs")
-	for z in [20.,25.5,31.]:
-		bloc(Vector3(0,-.91,z),Vector3(5.52,1.78,.74),SABLE)
-	for z in [22.75,28.25]:
-		for i in 18:
-			var a := PI*(i+.5)/18.
-			var p := Vector3(0,-1.62+1.2*sin(a),z+2.42*cos(a))
-			bloc(p,Vector3(5.49,.42,.45),CREME if i%2 else SABLE,Basis(Vector3.RIGHT,atan2(1.2*cos(a),2.42*sin(a))))
 
 func solide(p:Vector3,taille:Vector3,c:Color):
 	bloc(p,taille,c)

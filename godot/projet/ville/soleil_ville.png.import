@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://de84706iunk2d"
-path="res://.godot/imported/soleil_marche.png-afcae4c06af5de895804251a1549be6e.ctex"
+uid="uid://b3x0el2bg67w3"
+path="res://.godot/imported/soleil_ville.png-082bc12b85652fbd4633ad880d843111.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://ville/soleil_marche.png"
-dest_files=["res://.godot/imported/soleil_marche.png-afcae4c06af5de895804251a1549be6e.ctex"]
+source_file="res://ville/soleil_ville.png"
+dest_files=["res://.godot/imported/soleil_ville.png-082bc12b85652fbd4633ad880d843111.ctex"]
 
 [params]
 

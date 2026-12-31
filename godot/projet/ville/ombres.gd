@@ -15,6 +15,7 @@ func installer(socle: Node3D):
 		var mat = objet.get_active_material(0) if objet.mesh and objet.mesh.get_surface_count() else null
 		if mat is ShaderMaterial and mat.shader == preload("res://ville/dalles.gdshader") and not materiaux.has(mat):
 			materiaux.append(mat)
+	# Atlas unique, partagé par le héros, les dalles et les ouvrages.
 	# Les planches des pontons de la place sont dans le lot Pierre.
 	materiaux.append(ville.get_node("Place/Pierre").multimesh.mesh.material)
 	# Matériau commun au tablier et aux marches, distinct du dallage des deux niveaux.

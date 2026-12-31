@@ -1,6 +1,7 @@
 extends Node3D
 signal lecon_du_mur
 
+const DECALAGE_PORTE := Vector3(-9,0,34)
 const FICHIER := "user://histoire.cfg"
 const CONSEIL := ["rapport_1","rapport_2","rapport_3"]
 var conseil
@@ -111,13 +112,13 @@ func _ready():
 		elif reprise=="binome":
 			placer(academie.to_global(Vector3(0,1.81,-1.7)),academie.rotation.y)
 		elif reprise in ["rencontre","course_pont","presentation","passage"]:
-			placer(Vector3(7.7,0,48.6),PI)
+			placer(DECALAGE_PORTE+Vector3(7.7,0,48.6),PI)
 		elif reprise=="rapport":
-			placer(Vector3(7,0,50),0.)
+			placer(DECALAGE_PORTE+Vector3(7,0,50),0.)
 		elif reprise in ["matin","retrouvailles"]:
 			devant_maison()
 		elif reprise in ["depart_fort","porte_pluie","exercice","bilan_pluie","gain_pluie","epilogue","termine"]:
-			placer(Vector3(7.7,0,48.6),PI)
+			placer(DECALAGE_PORTE+Vector3(7.7,0,48.6),PI)
 		elif reprise in CONSEIL:
 			placer($HotelDeVille.to_global(Vector3(-.57,0,4.48)),$HotelDeVille.rotation.y)
 	dialogue.prenom=prenom
@@ -447,7 +448,7 @@ func montrer_parchemin():
 	amie.regarder(heros.position)
 	await texte_scene.dire("Binôme","On se retrouve à la porte sud. Si tu arrives à me suivre !")
 	await fondu(true)
-	amie.position=Vector3(7,0,50.4)
+	amie.position=DECALAGE_PORTE+Vector3(7,0,50.4)
 	salle.quitter()
 	salle=null
 	await fondu(false)
@@ -472,25 +473,25 @@ func lendemain():
 
 func attendre_porte():
 	preparer_amie()
-	amie.position=Vector3(6.52,0,50.4)
+	amie.position=DECALAGE_PORTE+Vector3(6.52,0,50.4)
 	if professeur.get_parent()!=self:professeur.reparent(self,false)
-	professeur.position=Vector3(8.15,0,50.4)
+	professeur.position=DECALAGE_PORTE+Vector3(8.15,0,50.4)
 	professeur.rotation.y=PI
 	amie.regarder(heros.position)
 
 func guider_matin():
 	amie.regarder(heros.position)
-	var cible=Vector3(7.35,0,50.4)
-	var d:Vector3=(cible-heros.position).rotated(Vector3.UP,-commandes.yaw)
+	var cible=DECALAGE_PORTE+Vector3(7.35,0,50.4)
+	var d:Vector3=(prochain_point(heros.position,trajet(etape))-heros.position).rotated(Vector3.UP,-commandes.yaw)
 	ui.direction=atan2(d.x,-d.z)
 	ui.queue_redraw()
-	if d.length()<2.45:passer("porte_pluie")
+	if heros.position.distance_to(cible)<2.45:passer("porte_pluie")
 
 func sequence_pluie():
 	attendre_porte()
-	placer(Vector3(7.7,0,48.6),PI)
+	placer(DECALAGE_PORTE+Vector3(7.7,0,48.6),PI)
 	$Socle.corps3d.hide()
-	amie.regarder(Vector3(7.35,0,49.25))
+	amie.regarder(DECALAGE_PORTE+Vector3(7.35,0,49.25))
 	cadrer()
 	conversation.make_current()
 	match etape:
@@ -504,7 +505,7 @@ func sequence_pluie():
 				var eau=Node3D.new()
 				groupe.add_child(eau)
 				preload("res://histoire/goutte.gd").modeler(eau)
-				eau.position=Vector3(6.65+.70*i,.04,49.55-.18*(i%2))
+				eau.position=DECALAGE_PORTE+Vector3(6.65+.70*i,.04,49.55-.18*(i%2))
 				eau.scale=Vector3(.48,.04,.48)
 				t.tween_property(eau,"scale",Vector3.ONE*.41,.75).set_delay(i*.14)
 				t.tween_property(eau,"position:y",.38,.75).set_delay(i*.14)
@@ -522,6 +523,7 @@ func sequence_pluie():
 		"gain_pluie": apprendre(true)
 
 func recommencer():
+	chemins_guides.clear()
 	if dialogue.ligne>=0: return
 	quitter_conseil()
 	rapport_fait=false
@@ -541,8 +543,8 @@ func cadrer():
 	# Décaler la caméra dans la cour pour laisser les visages au-dessus du texte.
 	var portrait:=get_viewport().get_visible_rect().size.aspect()<1.
 	if etape in ["porte_pluie","exercice","bilan_pluie","gain_pluie"]:
-		conversation.position=Vector3(7.35,1.85,43.3 if portrait else 46.05)
-		conversation.look_at(Vector3(7.35,.76 if portrait else .31,50.2))
+		conversation.position=DECALAGE_PORTE+Vector3(7.35,1.85,43.3 if portrait else 46.05)
+		conversation.look_at(DECALAGE_PORTE+Vector3(7.35,.76 if portrait else .31,50.2))
 		return
 	if conseil:
 		conversation.global_position=$HotelDeVille.to_global(Vector3(-.38 if portrait else -1.32,1.96,8.48 if portrait else 6.65))
@@ -590,10 +592,7 @@ func _process(dt):
 		"camera":
 			if absf(angle_difference(depart_camera,commandes.geste_droit))>.16: passer("objectif")
 		"objectif","retour":
-			var cible:Vector3=professeur.global_position
-			var local:Vector3=academie.to_local(heros.global_position)
-			if local.z>31.: cible=academie.to_global(Vector3(0,0,31))
-			elif local.z>14.: cible=academie.to_global(Vector3(0,1.8,14))
+			var cible:=prochain_point(heros.global_position,trajet(etape))
 			var d:Vector3=(cible-heros.global_position).rotated(Vector3.UP,-commandes.yaw)
 			ui.direction=atan2(d.x,-d.z)
 			ui.queue_redraw()
@@ -613,41 +612,71 @@ func suite_conseil():
 		"lettre": passer("lettre_suite")
 		"lettre_suite": passer("prospecteur")
 
+# Chaque branche passe par les deux culées. On vise toujours le tronçon
+# suivant et non la destination à vol d'oiseau.
+var chemins_guides:Dictionary={}
+func trajet(dest:String)->Array:
+	if not chemins_guides.has(dest): chemins_guides[dest]=preparer_trajet(dest)
+	return chemins_guides[dest]
+
+func preparer_trajet(dest:String)->Array:
+	var escalier:Array[Vector3]=[]
+	for z in [-2,6,13,16,18.5]:
+		escalier.append(academie.to_global(Vector3(0,1.8 if z<14 else 0.,z)))
+	var nord:Array[Vector3]=[Vector3(26.8,0,-13),Vector3(20.3,0,-9.85),Vector3(8,0,-3.9),Vector3(4,0,-1.9),Vector3(4,0,2)]
+	var rue:Array[Vector3]=[Vector3(3,0,10),Vector3(4,0,15.8),Vector3(6,0,24.4),Vector3(8,0,36),Vector3(7,0,47.5)]
+	var sud:Array[Vector3]=[Vector3(4.9,0,55),Vector3(1.8,0,63),Vector3(-1,0,74),Vector3(-2,0,84.4)]
+	var maison:Array[Vector3]=[lettre.global_position,Vector3(-20,0,42),Vector3(-4.7,0,47.7),Vector3(1,0,48.2),Vector3(7,0,47.5)]
+	var marche:Array[Vector3]=[Vector3(7,0,47.5),Vector3(20,0,42.8),Vector3(27.8,0,33),Vector3(33.2,0,29.6),Vector3(43,0,23),Vector3(49.5,0,23),Vector3(49.5,0,28),marchande.global_position-Vector3.RIGHT*1.35]
+	match dest:
+		"objectif","retour":
+			nord.reverse()
+			escalier.reverse()
+			return [Vector3(-3,0,4),Vector3(0,0,4)]+nord+escalier+[professeur.global_position]
+		"marche":
+			return escalier+[Vector3(29,0,-9),Vector3(34,0,.4),Vector3(44,0,-1.5),Vector3(45.8,0,9),Vector3(47,0,15)]+marche.slice(4)
+		"maison":
+			marche.reverse()
+			maison.reverse()
+			return marche+maison.slice(1)
+		"prospecteur":
+			return maison+[Vector3(8,0,36),prospecteur.global_position]
+		"retrouvailles": return maison+sud
+		"rapport":
+			sud.reverse()
+			rue.reverse()
+			return sud+rue+[Vector3(-1,0,7),Vector3(-5,0,2.7),Vector3(-6,0,-1.7),Vector3(-10,0,-3.6),$HotelDeVille.to_global(Vector3(-.57,0,4.5)),conseil.global_position]
+	return escalier+nord+rue+sud
+
 func guider_sud():
 	var p:Vector3=heros.global_position
-	var cible:Vector3=prospecteur.global_position
-	if etape=="prospecteur":
-		if p.distance_to(cible)<2.05:
-			passer("accueil")
-			return
-	else:
-		var chemin:Array[Vector3]=[]
-		if etape=="marche":
-			for z in [-2,10,20,32]:
-				chemin.append(academie.to_global(Vector3(0,0,z)))
-			chemin.append_array([Vector3(6,0,-3),Vector3(4,0,3.8),Vector3(5,0,9.8)])
-		else:
-			ui.bouton.visible=p.distance_to(lettre.global_position)<1.9
-			chemin.append_array([lettre.global_position,Vector3(7,0,41),Vector3(6,0,26),Vector3(3.4,0,15),Vector3(2.5,0,10)])
-		chemin.append_array([Vector3(10,0,10.1),$Marche.to_global(Vector3(-32.4,0,0)),$Marche.to_global(Vector3(-15,0,0)),marchande.global_position])
-		if etape=="maison": chemin.reverse()
-		cible=prochain_point(p,chemin)
-	var d:Vector3=(cible-p).rotated(Vector3.UP,-commandes.yaw)
+	if etape=="prospecteur" and p.distance_to(prospecteur.global_position)<2.05:
+		passer("accueil")
+		return
+	if etape=="maison":
+		ui.bouton.visible=p.distance_to(lettre.global_position)<1.9
+	var d:=(prochain_point(p,trajet(etape))-p).rotated(Vector3.UP,-commandes.yaw)
 	ui.direction=atan2(d.x,-d.z)
 	ui.queue_redraw()
 
+var detour=preload("res://ville/detour.gd").new()
+
 # Chercher le tronçon le plus proche, y compris si le joueur revient sur ses pas.
-func prochain_point(p:Vector3,chemin:Array[Vector3])->Vector3:
+func prochain_point(p:Vector3,chemin:Array)->Vector3:
 	p.y=0
 	var distance:=INF
 	var but:=chemin.back() as Vector3
 	for i in range(1,chemin.size()):
-		var b:=chemin[i]
-		var q:=Geometry3D.get_closest_point_to_segment(p,chemin[i-1],b)
+		var b:Vector3=chemin[i]
+		var a:Vector3=chemin[i-1]
+		a.y=0
+		b.y=0
+		var q:=Geometry3D.get_closest_point_to_segment(p,a,b)
 		if p.distance_squared_to(q)<distance:
 			distance=p.distance_squared_to(q)
 			but=q.move_toward(b,2.4)
 			if q.distance_to(b)<.85 and i+1<chemin.size(): but=b.move_toward(chemin[i+1],1.6)
+	if distance>4.: return detour.rejoindre(p,but)
 	return but
 
 func preparer_amie():
@@ -656,22 +685,22 @@ func preparer_amie():
 	amie.texte=ui.textes.duplicate(true)
 	amie.charger($Socle.corps)
 	add_child(amie)
-	amie.position=Vector3(7,0,50.4)
+	amie.position=DECALAGE_PORTE+Vector3(7,0,50.4)
 
 func guider_porte():
 	amie.regarder(heros.position)
-	var d:Vector3=(amie.position-heros.position).rotated(Vector3.UP,-commandes.yaw)
+	var d:Vector3=(prochain_point(heros.position,trajet(etape))-heros.position).rotated(Vector3.UP,-commandes.yaw)
 	ui.direction=atan2(d.x,-d.z)
 	ui.queue_redraw()
-	if d.length()<2.12: passer("rencontre")
+	if heros.position.distance_to(amie.position)<2.12: passer("rencontre")
 
 func partir(vers_fort:=false):
 	precharger()
 	en_scene=true
 	preparer_amie()
 	amie.rotation.y=0
-	conversation.global_position=Vector3(7,2.1,44)
-	conversation.look_at(Vector3(7,1.7,53))
+	conversation.global_position=DECALAGE_PORTE+Vector3(7,2.1,44)
+	conversation.look_at(DECALAGE_PORTE+Vector3(7,1.7,53))
 	conversation.make_current()
 	await $Sud.ouvrir()
 	await fondu(true)
@@ -714,9 +743,7 @@ func quitter_conseil():
 func guider_rapport():
 	amie.regarder(heros.position)
 	var p:Vector3=heros.position
-	var chemin:Array[Vector3]=[Vector3(7,0,50),Vector3(7,0,35),Vector3(6,0,26),
-		Vector3(3.4,0,15),Vector3(-1,0,7),Vector3(-5,0,2.7),Vector3(-6,0,-1.7),Vector3(-10,0,-3.6),
-		$HotelDeVille.to_global(Vector3(-.57,0,4.5)),conseil.global_position]
+	var chemin:=trajet("rapport")
 	var d:=(prochain_point(p,chemin)-p).rotated(Vector3.UP,-commandes.yaw)
 	ui.direction=atan2(d.x,-d.z)
 	ui.queue_redraw()
