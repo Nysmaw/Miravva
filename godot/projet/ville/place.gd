@@ -1,6 +1,6 @@
 @tool
 extends Node3D
-## Les coordonnées horizontales sont en mètres. Dans le repère du pont, le canal occupe Z = 11 à 19.
+## Les coordonnées horizontales sont en mètres. Voir plan.gd.
 const CREME = Color("ffe6bb")
 const SABLE = Color("dfb582")
 const OR = Color("f6ae45")
@@ -44,25 +44,40 @@ func _ready():
 		"Feuillage": boule, "Jets": filet, "Vasques": cyl.duplicate(), "Ecume": boule.duplicate(), "Finitions": goutte.duplicate()}
 	pavage = dalle
 	construire()
+	# Lots par secteur pour exclure les parapets lointains du champ.
 	for nom in lots:
-		var mm := MultiMesh.new()
-		mm.transform_format = MultiMesh.TRANSFORM_3D
-		mm.use_colors = true
-		mm.mesh = formes[nom]
-		mm.mesh.material = dalle if nom == "Dalles" else (eau if nom in ["Jets","Ecume","Vasques"] else mat)
-		mm.instance_count = lots[nom].size()
-		for i in mm.instance_count:
-			mm.set_instance_transform(i, lots[nom][i][0])
-			mm.set_instance_color(i, lots[nom][i][1])
-		if nom == "Feuillage":
-			mm.mesh.material = feuilles
-		var groupe := MultiMeshInstance3D.new()
-		groupe.name = nom
-		groupe.multimesh = mm
-		if nom in ["Jets","Ecume","Vasques","Dalles","Feuillage"]:
-			groupe.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		add_child(groupe)
+		var zones:Dictionary={}
+		for piece in lots[nom]:
+			var p:Vector3=piece[0].origin
+			var cle:=Vector2i(roundi(p.x/54.),roundi(p.z/54.)) if nom=="Pierre" and lots[nom].size()>500 else Vector2i.ZERO
+			if not zones.has(cle): zones[cle]=[]
+			zones[cle].append(piece)
+		var numero:=0
+		for secteur in zones.values():
+			lot(nom,secteur,numero,dalle,eau,mat,feuilles)
+			numero+=1
 	lots.clear()
+
+func lot(nom,secteur,numero,dalle,eau,mat,feuilles):
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.use_colors = true
+	mm.mesh = formes[nom]
+	mm.mesh.material = dalle if nom == "Dalles" else (eau if nom in ["Jets","Ecume","Vasques"] else mat)
+	mm.instance_count = secteur.size()
+	for i in mm.instance_count:
+		mm.set_instance_transform(i, secteur[i][0])
+		mm.set_instance_color(i, secteur[i][1])
+	if nom == "Feuillage":
+		mm.mesh.material = feuilles
+	var groupe := MultiMeshInstance3D.new()
+	groupe.name = nom if numero==0 else nom+str(numero)
+	if nom=="Pierre": groupe.visibility_range_end=146.
+	groupe.multimesh = mm
+	if nom in ["Jets","Ecume","Vasques","Dalles","Feuillage"]:
+		groupe.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(groupe)
+
 
 func pose(p: Vector3, taille: Vector3, teinte: Color, type := "Pierre", rot := Basis.IDENTITY):
 	if not lots.has(type):
@@ -96,15 +111,12 @@ func bord(a: Vector3, b: Vector3):
 		var p := a+pas*(i+.5)
 		pose(p,Vector3(.54,.24,pas.length()-.014),CREME.lerp(SABLE,rng.randf()*.36),"Pierre",rot)
 		pose(p-Vector3(0,.19,0),Vector3(.47,.15,pas.length()),SABLE,"Pierre",rot)
-	for i in range(0,n+1,3):
+	for i in range(0,n,3):
 		var p := a+pas*i
 		pose(p+Vector3(0,.36,0),Vector3(.38,.62,.38),SABLE)
 		pose(p+Vector3(0,.68,0),Vector3(.46,.13,.46),CREME)
 		pose(p+Vector3(0,.56,0),Vector3(.4,.055,.4),BLEU)
 
-# Le nord du plan correspond à -Z. Les deux extrémités du tracé
-# dessinent l'ouverture du pont sud, dans le repère du pont.
-const SUD = .225
 var repere := Transform3D.IDENTITY
 var pavage: ShaderMaterial
 
@@ -113,7 +125,7 @@ func construire():
 	fontaine()
 	jardins()
 
-func daller(trace: PackedVector2Array):
+func daller(trace: PackedVector2Array, vert:=false, decor:=false):
 	var surface := SurfaceTool.new()
 	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var tris := Geometry2D.triangulate_polygon(trace)
@@ -128,67 +140,158 @@ func daller(trace: PackedVector2Array):
 			points.append(p-Vector3.UP*1.9)
 		var forme := ConvexPolygonShape3D.new()
 		forme.points = points
+		if decor: continue
 		collision(Vector3.ZERO,forme)
 	var ile := MeshInstance3D.new()
 	ile.name = "Ile"
 	ile.mesh = surface.commit()
 	ile.material_override = pavage
+	if vert:
+		ile.material_override=pavage.duplicate()
+		ile.material_override.set_shader_parameter("prairie",true)
+	if decor: ile.position.y=-.25
+	ile.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(ile)
 
+const Plan = preload("res://ville/plan.gd")
+var rives := {}
+var passages := []
+
+func point(p:Vector2)->Vector3:
+	return Vector3(p.x,0,p.y)
+
 func quais():
-	var rotation_sud := Basis(Vector3.UP,SUD)
-	var origine := rotation_sud * Vector3(0,0,15.5)
-	var trace := PackedVector2Array()
-	for x in [-2.35,2.35]:
-		var bout: Vector3 = origine + rotation_sud.x*x
-		trace.append(Vector2(bout.x,bout.z))
-	for v in [[11,12.4],[15,9.3],[18,3.8],[17.243135,-5.34666],[14.89045,-10.207203],[12.5,-16.2],[11.25,-16.55],
-			[3.75,-15.8],[-3.75,-15.8],[-11.25,-16.35],[-21,-13],[-25,-6],[-25.7,-2.4],
-			[-23,3.1],[-22,10.7],[-19.8,13.2],[-16,13.8],[-11,13.45],[-6,14.4]]:
-		trace.append(Vector2(v[0],v[1]))
-	daller(trace)
-	for i in trace.size():
-		var u := trace[i]
-		var v := trace[(i+1)%trace.size()]
-		var a := Vector3(u.x,0,u.y)
-		var b := Vector3(v.x,0,v.y)
-		var rot := Basis(Vector3.UP,atan2(b.x-a.x,b.z-a.z))
-		pose((a+b)*.5-Vector3(0,.965,0),Vector3(.38,1.9,a.distance_to(b)+.1),CREME,"Dalles",rot)
-		# Ouvertures des ponts sud et nord-est, centrées sur leurs tabliers.
-		if i == 0 or i == 5:
-			continue
-		# Départ du pont du marché, au sud de la maison est. Conserver
-		# la suite aléatoire du reste de la place après l’ouverture.
-		if i in [2,3]:
-			var etat := rng.state
-			if i == 2: bord(a,a.lerp(b,.68))
-			else: bord(a.lerp(b,.414),b)
-			rng.state = etat
-			for k in ceili(a.distance_to(b)/1.24): rng.randf()
-			continue
-		if i in [8,9,10]:
-			var milieu := (a+b)*.5
-			var axe := (b-a).normalized()
-			bord(a,milieu-axe*1.65)
-			bord(milieu+axe*1.65,b)
-			ponton(milieu, i == 10)   # le ponton ouest mène au phare
+	pavage.set_shader_parameter("chemins",preload("res://ville/chemins.png"))
+	for nom in Plan.ILES:
+		rives[nom]=Plan.courbe(Plan.ILES[nom],true)
+	var rond:=PackedVector2Array()
+	for i in 48: rond.append(Vector2(13,-62)+Vector2.RIGHT.rotated(TAU*i/48.)*7.6)
+	# La chaussée et l'île forment un seul polygone. Aucun joint coplanaire.
+	for i in 2:
+		var axe:=Plan.courbe(Plan.DIGUES[i])
+		var nom:= "Chantier" if i==0 else "Academie"
+		if i==0:
+			axe.append(Vector2(-40.1,-58.5))
 		else:
-			bord(a,b)
-	repere = Transform3D(rotation_sud,origine-rotation_sud.z*11.)
-	pont()
-	# Le palier débouche sur la rue du quartier sud.
-	quai(0,20.65,6,3.3)
-	# Conserver le tirage des cinq anciens blocs pour les jardins.
-	for i in 5: rng.randf()
+			axe.append(Vector2(19,-62))
+		var digue:=Geometry2D.offset_polyline(axe,1.9,Geometry2D.JOIN_ROUND,Geometry2D.END_ROUND)[0]
+		rives[nom]=Geometry2D.merge_polygons(rives[nom],digue)[0]
+		if i==1:
+			rives[nom]=Geometry2D.merge_polygons(rives[nom],rond)[0]
+			grille(axe[2],axe[3]-axe[1])
+	for pont in Plan.PONTS: relier(pont)
+	relier(Plan.SORTIE,true)
+	for x in [-7.5,0.,7.5]:
+		var z:=coupe(Vector2(x,-17),Vector2.DOWN,rives.Place)
+		var p:=Vector2(x,-17+z+.68)
+		ouverture_rive(p,p+Vector2(0,-8),3.2)
+		ponton(point(p))
+	ouverture_rive(Vector2(-43,-58.5),Vector2(-37.5,-58.5),3.16)
+	# Raccord à la passerelle du gardien, sur l'axe est-ouest.
 	for s in [-1,1]:
-		bord(Vector3(3*s,0,19),Vector3(3*s,0,22.3))
-		obstacle(Vector3(s*2.59,1,19),Vector3(1.0,3,.4))
-		for z in [11.4,18.64]:
-			var p = Vector3(s*2.93,-.53,z)
-			pose(p,Vector3(.38,2.1,.38),BOIS,"Colonnes")
-			for h in [.66,.77,.96]:
-				pose(p+Vector3(0,h,0),Vector3(.39,.075,.39),SABLE,"Colonnes")
-	repere = Transform3D.IDENTITY
+		obstacle(Vector3(-40.47,1,-58.5+1.55*s),Vector3(1.7,3,.18))
+	for nom in rives:
+		var trace:PackedVector2Array=rives[nom]
+		daller(trace,nom in ["Caserne","Academie"])
+		var contour:=trace.duplicate()
+		contour.append(trace[0])
+		var morceaux:Array=[contour]
+		for ouverture in passages:
+			var reste: Array=[]
+			for partie in morceaux:
+				reste.append_array(Geometry2D.clip_polyline_with_polygon(partie,ouverture))
+			morceaux=reste
+		for partie in morceaux:
+			for i in range(1,partie.size()):
+				if partie[i].distance_to(partie[i-1])>.005:
+					bord(point(partie[i-1]),point(partie[i]))
+		for i in trace.size():
+			var a:=point(trace[i-1])
+			var b:=point(trace[i])
+			pose((a+b)*.5-Vector3.UP*.965,Vector3(.32,1.9,a.distance_to(b)+.03),CREME,"Dalles",Basis(Vector3.UP,atan2(b.x-a.x,b.z-a.z)))
+	for rive in Plan.CONTINENT: daller(Plan.courbe(rive,true),true,true)
+
+func grille(p:Vector2,axe:Vector2):
+	repere=Transform3D(Basis(Vector3.UP,atan2(axe.x,axe.y)),point(p))
+	obstacle(Vector3(0,1.45,0),Vector3(4.1,3,.22))
+	for i in range(-9,10):
+		pose(Vector3(i*.205,1.12,0),Vector3(.075,2.24,.08),Color("264057"))
+		pose(Vector3(i*.205,2.25,0),Vector3(.11,.18,.11),OR,"Finitions")
+	for y in [.24,1.93]: pose(Vector3(0,y,0),Vector3(3.9,.13,.13),BLEU)
+	repere=Transform3D.IDENTITY
+
+func ouverture_rive(a:Vector2,b:Vector2,largeur:float):
+	var cote:=(b-a).normalized().orthogonal()*largeur*.5
+	passages.append(PackedVector2Array([a-cote,a+cote,b+cote,b-cote]))
+
+# Intersection signée avec le bord le plus proche de la culée nominale.
+func coupe(p:Vector2,axe:Vector2,trace:PackedVector2Array)->float:
+	var proche:=INF
+	for i in trace.size():
+		var q=Geometry2D.segment_intersects_segment(p-axe*6.,p+axe*6.,trace[i-1],trace[i])
+		if q!=null:
+			var t:=axe.dot(q-p)
+			if absf(t)<absf(proche): proche=t
+	return proche
+
+func culée(p:Vector2,axe:Vector2,largeur:float)->float:
+	var meilleur:=INF
+	var ile:PackedVector2Array
+	for trace in rives.values():
+		var t:=coupe(p,axe,trace)
+		if absf(t)<absf(meilleur):
+			meilleur=t
+			ile=trace
+	for i in range(-4,5):
+		meilleur=minf(meilleur,coupe(p+axe.orthogonal()*largeur*i/8.,axe,ile))
+	return meilleur-.24
+
+func relier(d:Array,ferme:=false):
+	var a:=Vector2(d[0],d[1])
+	var b:=Vector2(d[2],d[3])
+	var largeur:float=d[4]
+	var axe:=(b-a).normalized()
+	a+=axe*culée(a,axe,largeur)
+	if not ferme: b-=axe*culée(b,-axe,largeur)
+	ouverture_rive(a,b,largeur)
+	repere=Transform3D(Basis(Vector3.UP,atan2(axe.x,axe.y)),point(a))
+	var longueur:=a.distance_to(b)
+	var pierre:bool=d[5]
+	var n:=ceili(longueur/(.48 if pierre else .31))
+	var pas:=longueur/n
+	var fleche:=minf(1.05,longueur*.105) if pierre else 0.
+	for i in n:
+		var u:=float(i)/n
+		var v:=float(i+1)/n
+		var debut:=Vector3(0,4.*fleche*u*(1.-u),i*pas)
+		var fin:=Vector3(0,4.*fleche*v*(1.-v),(i+1)*pas)
+		var p:=(debut+fin)*.5
+		var rot:=Basis(Vector3.RIGHT,-atan2(fin.y-debut.y,pas))
+		var l:=debut.distance_to(fin)
+		obstacle(p-rot.y*.15,Vector3(largeur,.30,l+.002),rot)
+		if pierre:
+			pose(p-rot.y*.155,Vector3(largeur,.31,l+.006),CREME,"Dalles",rot)
+			var h:=.45+1.2*pow(absf(u*2.-1.),4)
+			if not OS.has_environment("OMBRES_TMP"):
+				pose(p-Vector3.UP*(.20+h*.5),Vector3(largeur-.1,h,pas+.07),SABLE,"Pierre",rot)
+		else:
+			pose(p-Vector3.UP*.094,Vector3(largeur,.18,l-.008),BOIS.lerp(OR,rng.randf()*.46))
+		for s in [-1,1]:
+			var q:=p+Vector3.RIGHT*(largeur*.5-.13)*float(s)
+			obstacle(q+Vector3.UP,Vector3(.29,3,pas+.04))
+			if pierre:
+				pose(q+rot.y*.34,Vector3(.36,.73,l+.035),SABLE,"Pierre",rot)
+				pose(q+rot.y*.72,Vector3(.49,.13,l+.04),CREME,"Pierre",rot)
+				pose(q+rot.y*.61,Vector3(.4,.055,l+.04),BLEU,"Pierre",rot)
+			elif i%5==0 or i==n-1:
+				pose(q-Vector3.UP*.41,Vector3(.26,2.65,.26),BOIS,"Colonnes")
+				pose(q+Vector3.UP*.79,Vector3(.28,.11,.28),SABLE,"Colonnes")
+	if not pierre:
+		for s in [-1,1]:
+			for y in [-.27,.41,.69]:
+				pose(Vector3((largeur*.5-.13)*s,y,longueur*.5),Vector3(.14,.13,longueur),BOIS)
+	if ferme: obstacle(Vector3(0,1,longueur),Vector3(largeur,3,.25))
+	repere=Transform3D.IDENTITY
 
 func ponton(p: Vector3, ouvert := false):
 	obstacle(p-Vector3(0,.15,3.85),Vector3(3.2,.3,8.5))
@@ -203,42 +306,8 @@ func ponton(p: Vector3, ouvert := false):
 			for h in [.99,1.09]:
 				pose(pied+Vector3(0,h,0),Vector3(.37,.08,.37),SABLE,"Colonnes")
 	if not ouvert:
+		pose(p+Vector3(0,.38,-8.05),Vector3(3.2,.14,.16),BOIS)
 		obstacle(p+Vector3(0,1,-8.05),Vector3(3.3,3,.19))
-
-func hauteur(z: float) -> float:
-	return 1.28*(1.-pow((z-15.)/4.,2))
-
-func pont():
-	# Tangente commune au sol visible et à la pente physique de chaque travée.
-	for i in 16:
-		var z := 11.+i*.5
-		var a := Vector3(0,hauteur(z),z)
-		var b := Vector3(0,hauteur(z+.5),z+.5)
-		var axe := (a+b)*.5
-		var rot := Basis(Vector3.RIGHT,-atan2(b.y-a.y,.5))
-		var l := a.distance_to(b)
-		var bas := rot.y
-		obstacle(axe-bas*.15,Vector3(4.6,.30,l+.002),rot)
-		pose(axe-bas*.155,Vector3(4.7,.31,l+.01),CREME,"Dalles",rot)
-		# Voussoirs plus profonds aux culées.
-		var h := .50+1.25*pow(absf(axe.z-15.)/4.,4)
-		# La voûte est sous la chaussée et ne peut pas lui porter ombre.
-		if not OS.has_environment("OMBRES_TMP"):
-			pose(axe-Vector3(0,h*.5+.20,0),Vector3(4.55,h,.56),SABLE,"Pierre",rot)
-		for s in [-1,1]:
-			var p := axe+Vector3(s*2.15,0,0)
-			obstacle(p+Vector3(0,1,0),Vector3(.42,3,.54))
-			pose(p+bas*.34,Vector3(.40,.73,l+.045),CREME.lerp(SABLE,.45),"Pierre",rot)
-			pose(p+bas*.72,Vector3(.54,.13,l+.04),CREME,"Pierre",rot)
-			pose(p+bas*.61,Vector3(.43,.055,l+.045),BLEU,"Pierre",rot)
-			pose(p+Vector3(.17*s,0,0)-bas*.32,Vector3(.22,.60,l-.015),CREME if i%2 else Color("f0cea0"),"Pierre",rot)
-	for s in [-1,1]:
-		for z in [11,19]:
-			var p = Vector3(s*2.15,0,z)
-			pose(p,Vector3(.71,2.3,.7),SABLE)
-			pose(p+Vector3(0,1.15,0),Vector3(.83,.19,.83),CREME)
-			pose(p+Vector3(0,1.3,0),Vector3(.49,.15,.49),BLEU,"Colonnes")
-			pose(p+Vector3(0,1.57,0),Vector3(.47,.51,.47),OR,"Finitions")
 
 func disque(y: float, rayon: float, epaisseur: float, couleur: Color, type := "Colonnes"):
 	pose(Vector3(0,y,0),Vector3(rayon*2,epaisseur,rayon*2),couleur,type)
@@ -287,7 +356,7 @@ func cascade(dir: Vector3, r: float, y: float, fin: float, largeur: float, rayon
 			pose(a+ecart,Vector3(.052,.085,.052),EAU,"Ecume")
 
 func jardins():
-	for coord in [[-8.6,1.15],[8.6,7.8],[-4.2,-7.2],[3.3,-7.4],[-3.4,11.8],[15.5,-2.1],[-12,-1]]:
+	for coord in [[-8.6,5.5],[8.6,14.4],[-4.2,-7.2],[3.3,-7.4],[-6.3,11.8],[16,-2.2],[-12,-1.7]]:
 		var p = Vector3(coord[0],0,coord[1])
 		var terre = CylinderShape3D.new()
 		terre.radius = .94

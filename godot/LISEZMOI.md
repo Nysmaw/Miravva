@@ -65,8 +65,27 @@ Toujours regarder les photos de près **et** de loin avant de dire que c'est fin
 
 ## Le phare et les dialogues
 - `projet/phare/quartier.tscn` : l'îlot, la digue, le phare et la maison du gardien. `phare.tscn` a une case `allume`.
-- Le ponton ouest de `ville/place.gd` est ouvert au bout : il mène au phare.
+- Les trois pontons sont fermés. Le gardien est accessible par le chantier et la digue ouest.
 - Pour faire parler un lieu : ajouter un `Node3D` avec `dialogue/parler.gd` devant la porte, choisir le texte du bouton et un fichier `.json` sur le modèle de `dialogue/gardien.json`. Aucun code à écrire.
+
+## Plan de Port-Écume v31
+
+Les coordonnées X/Z et les tracés sont dans `projet/ville/plan.gd`. Les rues sont intégrées au matériau du sol. Après modification du tracé ou des collisions, depuis godot/ et avec Godot 4.6.3, lancer dans cet ordre
+
+```bash
+godot --headless --path projet --script "$PWD/fabrication/chemins.gd"
+godot --headless --path projet --import
+godot --headless --path projet --script "$PWD/fabrication/navigation.gd"
+```
+
+La grille de détour est précalculée au demi-mètre. Pour contrôler le parcours dans un profil temporaire, depuis godot/
+
+```bash
+for test in iles reprises_iles parcours_ville; do
+  profil=$(mktemp -d)
+  XDG_DATA_HOME="$profil" TEST_ILES="$profil" godot --headless --fixed-fps 60 --path projet --script "../tests/$test.gd" || exit 1
+done
+```
 
 ## Ombres de Port-Écume
 
@@ -80,7 +99,7 @@ Après avoir déplacé un bâtiment, modifié sa silhouette `Portee`, un parapet
 
 Utiliser Godot 4.6.3, Python 3, NumPy et Pillow. Si nécessaire, définir `GODOT` avec le chemin absolu de l’exécutable. Sous Linux sans écran, installer Xvfb et xauth. Le passage de projection utilise le pilote Compatibility, car le pilote sans rendu ne restitue pas les transformations des MultiMesh.
 
-Le script ouvre la ville, lit la direction du soleil, projette les triangles fixes sur le plan du quai et adoucit les silhouettes. Vérifier puis versionner les trois PNG en niveaux de gris dans `projet/ville/` (`soleil_place.png`, `soleil_phare.png`, `soleil_academie.png`) (1024 × 1024). Les emprises en mètres sont dans `projet/ville/projection.gd`. Les ajuster si une île s’étend au-delà de son cadre. Le script ne reconstruit pas le site Web.
+Le script ouvre la ville, lit la direction du soleil, projette les triangles fixes sur le plan du quai et adoucit les silhouettes. Vérifier puis versionner le masque unique `projet/ville/soleil_ville.png` (2048 × 2048), X de −80 à 80, Z de −75 à 95. Les emprises en mètres sont dans `projet/ville/projection.gd`. Les ajuster si une île s’étend au-delà de son cadre. Le script ne reconstruit pas le site Web.
 
 Le shader des dalles corrige la projection selon la hauteur du sol, y compris sur le pont. Le héros reçoit la lumière échantillonnée à ses pieds et son ombre douce est calculée dans le sol. Les ombres de contact `Ombre` des maisons restent présentes. Ce masque à une seule hauteur ne représente ni les ombres sur les façades ni deux étages superposés. La voûte sous le pont est exclue de la projection. Contrôler en particulier la façade nord, le pied de l’atelier, le pont sud, le phare, le pont nord-est, l’escalier et la cour de l’Académie après chaque fabrication.
 
