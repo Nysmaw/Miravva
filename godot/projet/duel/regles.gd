@@ -10,12 +10,16 @@ class Carte extends RefCounted:
 	var cle: String
 	var origine: String
 	var element := "eau"
+	var gel=false
+	var bouclier=false
+	var initiative=false
 	var temporaire := 0
 	var paiement := {}
 	func couleur() -> String:
 		if not m.el.is_empty():return m.el
 		return paiement.keys()[0] if paiement.size()==1 else element
 	func apercu() -> String:
+		if element in Cartes.PAIRES:return cle
 		return cle+"_"+element if cle in Cartes.FORMES else cle
 	var m: Dictionary
 	var a := 0
@@ -27,6 +31,7 @@ class Carte extends RefCounted:
 	func _init(k: String) -> void:
 		origine=k; cle = k; m = Cartes.CARTES[k]; neuve()
 	func neuve() -> void:
+		gel=false; bouclier=a_mot("bcl"); initiative=false
 		temporaire=0; a = m.get("a", 0); h = m.get("h", 0); mh = h; prete = false; bloque = false; usee = false
 	func a_mot(k: String) -> bool: return k in m.get("mots", [])
 
@@ -103,7 +108,11 @@ func recevoir(i:int,c:Carte):
 
 func debut_tour(i: int, sans_pioche := false) -> void:
 	var p := j[i]
+	for camp in j:
+		for c in camp.plateau:
+			if c.a_mot("reg"):soigner(c,c.mh)
 	for b in j[1-i].plateau:
+		b.initiative=false
 		if b.temporaire:
 			b.a-=b.temporaire
 			b.temporaire=0
@@ -111,7 +120,9 @@ func debut_tour(i: int, sans_pioche := false) -> void:
 	for e in p.energies: e.usee = false
 	p.energie_posee = false
 	if not sans_pioche: piocher(i)
-	for c in p.plateau: c.prete = not c.a_mot("def")
+	for c in p.plateau:
+		c.prete = not c.gel and not c.a_mot("def")
+		c.gel=false
 	for c in j[1 - i].plateau: c.bloque = false
 
 func poser_energie(i: int, c: Carte) -> bool:
@@ -124,32 +135,82 @@ func recycler(i: int, c: Carte) -> bool:
 	j[i].main.erase(c); j[i].defausse.append(c); j[i].energie_posee = true
 	piocher(i); return true
 
-# Une couleur imposée d'abord, puis les énergies génériques. La sélection
-# explicite permet au prochain lot de proposer plusieurs formes pour un paiement.
-func paiement(p:Joueur,c:Carte,forme:="",selection:Array=[]) -> Array:
+# Les petits et le Mur suivent formChoices. Pour les autres coûts,
+# chercher un paiement légal par forme, y compris les formes pures mixtes.
+static func type_paye(al:Dictionary)->String:
+	var es=al.keys().filter(func(e):return al[e]>0)
+	if es.size()==1:return es[0]
+	if es.size()!=2 or (al[es[0]]==al[es[1]] and al[es[0]]!=1):return ""
+	return Cartes.fusion(es[0],es[1])
+
+static func options(al:Dictionary,n:int)->Array:
+	var total=0
+	var couleurs=[]
+	for e in al:
+		total+=al[e]
+		if e in Cartes.ORDRE and al[e]>0:couleurs.append(e)
+	if total!=n:return []
+	var t=type_paye(al)
+	if t in Cartes.PAIRES:couleurs.push_front(t)
+	return couleurs
+
+static func valide(c,al,t):
+	if c.cle in ["pes","pel"]:return t==type_paye(al) and al.values().reduce(func(a,b):return a+b,0)==(2 if t in Cartes.PAIRES else 1)
+	return t in options(al,c.m.cout)
+
+static func compter(es:Array)->Dictionary:
+	var al={}
+	for e in es:al[e.m.el]=al.get(e.m.el,0)+1
+	return al
+
+func formes(p:Joueur,c:Carte)->Array:
 	var libres=p.energies.filter(func(e):return not e.usee)
-	var cout:int=libres.size() if c.cle=="sei" else c.m.cout
-	if libres.size()<c.m.cout:return []
-	var choix=[]
-	if not selection.is_empty():
-		if selection.size()!=cout:return []
+	var q=compter(libres)
+	var res=[]
+	if libres.size()<c.m.cout:return res
+	for t in Cartes.ORDRE+Cartes.PAIRES.keys():
+		var es=Cartes.elements(t)
+		var reste=libres.duplicate()
+		var prix=[]
+		for e in es:
+			var ix=reste.find_custom(func(x):return x.m.el==e)
+			if ix!=-1:prix.append(reste.pop_at(ix))
+		if prix.size()!=es.size():continue
+		var n=Cartes.CARTES[c.cle+"_"+t].cout
+		reste.sort_custom(func(a,b):return q[a.m.el]>q[b.m.el] if es.size()==2 else a.m.el==t and b.m.el!=t)
+		prix.append_array(reste.slice(0,n-prix.size()))
+		if valide(c,compter(prix),t):res.append({"t":t,"prix":prix})
+	return res
+
+func paiement(p:Joueur,c:Carte,forme:="",selection:Array=[]) -> Array:
+	if c.cle in Cartes.FORMES and selection.is_empty():
+		var choix=formes(p,c)
+		if forme=="" and choix.size():return choix[-1].prix
+		for f in choix:
+			if f.t==forme:return f.prix
+		return []
+	var libres=p.energies.filter(func(e):return not e.usee)
+	if selection.size():
 		for e in selection:
 			if not e in libres:return []
 			libres.erase(e)
-			choix.append(e)
-		libres=choix.duplicate()
-		choix.clear()
-	var requis:String=forme if c.cle in Cartes.FORMES else c.m.el
-	if not forme.is_empty() and not c.cle in Cartes.FORMES:return []
-	var n:int=c.m.get("paiement",{}).get(requis,0 if requis.is_empty() else 1)
-	for e in libres.duplicate():
-		if n and e.m.el==requis:
-			choix.append(e)
-			libres.erase(e)
-			n-=1
-	if n:return []
-	choix.append_array(libres.slice(0,cout-choix.size()))
-	return choix
+		if c.cle in Cartes.FORMES:
+			var al=compter(selection)
+			if forme=="":forme=type_paye(al)
+			return selection if valide(c,al,forme) else []
+		if selection.size()!=(p.libres() if c.cle=="sei" else c.m.cout):return []
+		libres=selection.duplicate()
+	if forme!="" or libres.size()<c.m.cout:return []
+	var prix=[]
+	var cout_detail=c.m.get("paiement",{c.m.el:1})
+	for el in cout_detail:
+		if el=="any":continue
+		for k in cout_detail[el]:
+			var ix=libres.find_custom(func(x):return x.m.el==el)
+			if ix==-1:return []
+			prix.append(libres.pop_at(ix))
+	if c.cle=="sei":return prix+libres
+	return prix+libres.slice(0,c.m.cout-prix.size())
 
 func empechement(i:int,c:Carte) -> String:
 	var p=j[i]
@@ -157,14 +218,19 @@ func empechement(i:int,c:Carte) -> String:
 	if gagnant>=0 or not c in p.main:return "Cette carte n’est pas dans ta main."
 	if c.m.type=="energie":return "Tu as déjà posé une énergie ce tour." if p.energie_posee else ""
 	if p.libres()<c.m.cout:return "Énergie insuffisante."
+	if c.m.el in Cartes.PAIRES and not c.m.get("id","") in ["sag","tmp"] and paiement(p,c).is_empty():
+		var pair=Cartes.PAIRES[c.m.el]
+		return "Il faut une énergie %s et une énergie %s." % [pair[0].capitalize(),pair[1].capitalize()]
 	if paiement(p,c).is_empty():return "Il faut deux énergies Terre." if c.cle=="sei" else "Il manque une énergie "+c.m.el+"."
 	if c.m.type=="creature":return "Ton plateau est plein." if p.plateau.size()>=PLATEAU_MAX else ""
 	match c.m.id:
 		"plu":
 			if o.plateau.is_empty() and not p.plateau.any(func(x):return x.h<x.mh):return "Aucun ennemi ni allié blessé."
-		"fou","car","mur":
+		"ren":
+			if p.pv>=p.maximum and not p.plateau.any(func(b):return b.h<b.mh):return "Aucun blessé à soigner."
+		"fou","car","mur","tem":
 			if p.plateau.is_empty():return "Tu n’as aucune créature en jeu."
-		"nue","cou","cyc","tmp","bou":
+		"nue","cou","cyc","tmp","bou","gel","eru":
 			if o.plateau.is_empty():return "L’adversaire n’a aucune créature en jeu."
 	return ""
 
@@ -175,11 +241,10 @@ func payer(p:Joueur,c:Carte,forme:String,selection:Array) -> bool:
 	for e in es:
 		e.usee=true
 		c.paiement[e.m.el]=c.paiement.get(e.m.el,0)+1
-	if c.cle=="parchemin" and c.paiement.size()==1:
-		c.cle+="_"+es[0].m.el
-		c.m=Cartes.CARTES[c.cle]
-	elif c.cle in Cartes.FORMES:
-		c.cle+="_"+es[0].m.el
+	if c.cle=="parchemin" or c.cle in Cartes.FORMES:
+		var t=forme if forme!="" else type_paye(c.paiement)
+		if t=="":t=es[0].m.el
+		c.cle+="_"+t
 		c.m=Cartes.CARTES[c.cle]
 		c.neuve()
 	return true
@@ -223,7 +288,8 @@ func cible_valide(i:int,c:Carte,cible:Carte) -> bool:
 		"ech":return cible==null or cible in j[1-i].plateau
 	return cible==null
 
-func lancer(i:int,c:Carte,cible:Carte=null,forme:="",selection:Array=[]) -> bool:
+func lancer(i:int,c:Carte,cible:Carte=null,forme:="",selection:Array=[],beneficiaire:Carte=null) -> bool:
+	if beneficiaire and (c.m.id!="ecl" or not beneficiaire in j[i].plateau):return false
 	if c.m.type!="sort" or empechement(i,c)!="" or not cible_valide(i,c,cible):return false
 	var p=j[i]
 	var o=j[1-i]
@@ -250,6 +316,26 @@ func lancer(i:int,c:Carte,cible:Carte=null,forme:="",selection:Array=[]) -> bool
 		"bou":renvoyer(1-i,cible)
 		"cyc":
 			for b in o.plateau.duplicate():renvoyer(1-i,b)
+		"gel":
+			for b in o.plateau:b.gel=true
+		"bro":
+			for b in p.plateau+o.plateau:blesser(b,2)
+			piocher(i)
+		"eru":
+			blesser(cible,5)
+			blesser_heros(1-i,2)
+		"ren":
+			for b in p.plateau:soigner(b,4)
+			gagner(i,4,false)
+		"tem":
+			for b in p.plateau:renforcer(b,3)
+		"ecl":
+			if cible:blesser(cible,3)
+			else:blesser_heros(1-i,3)
+			if not beneficiaire:
+				for b in p.plateau:
+					if b.prete and (not beneficiaire or b.a>beneficiaire.a):beneficiaire=b
+			if beneficiaire:beneficiaire.initiative=true
 		"mar","bdf","ven","ebo":
 			var n=5 if c.m.id=="ebo" else 3
 			if cible:blesser(cible,n)
@@ -269,6 +355,10 @@ func lancer(i:int,c:Carte,cible:Carte=null,forme:="",selection:Array=[]) -> bool
 	return true
 
 func blesser(c: Carte, n: int) -> void:
+	if n<=0:return
+	if c.bouclier:
+		c.bouclier=false
+		return
 	c.h -= n; noter({"t": "vie", "c": c, "n": -n})
 
 func soigner(c: Carte, n: int) -> void:
@@ -289,12 +379,15 @@ func verifier() -> void:
 	if gagnant < 0 and (j[0].pv <= 0 or j[1].pv <= 0): gagnant = 1 if j[0].pv <= 0 else 0
 
 # --- Combat ---
-static func bonus(a: Carte, t: Carte) -> int: return 1 if Cartes.AVANTAGE[a.m.el] == t.m.el else 0
+static func bonus(a: Carte, t: Carte) -> int:
+	for e in Cartes.elements(a.m.el):
+		if Cartes.AVANTAGE[e] in Cartes.elements(t.m.el):return 1
+	return 0
 static func degats(a: Carte, t: Carte) -> int: return a.a + bonus(a, t)
 
-func peut_attaquer(c: Carte) -> bool: return c.prete and c.h > 0 and not c.a_mot("def")
+func peut_attaquer(c: Carte) -> bool: return not c.gel and c.prete and c.h > 0 and not c.a_mot("def")
 func peut_bloquer(c: Carte, a: Carte=null) -> bool:
-	return c.h>0 and not c.bloque and (not a or not a.a_mot("vol") or c.a_mot("vol") or c.a_mot("por"))
+	return not c.gel and (not a or not a.a_mot("cam")) and c.h>0 and not c.bloque and (not a or not a.a_mot("vol") or c.a_mot("vol") or c.a_mot("por"))
 
 # Contre plusieurs bloqueurs : tuer d'abord les plus gros, le reste sur un survivant.
 func repartir(a: Carte, bs: Array) -> Array:
@@ -327,12 +420,20 @@ func frapper(i: int, a: Carte, bs: Array) -> void:
 		b.bloque = true
 		if d[k] > 0:
 			var n: int = d[k] + bonus(a, b)
-			if a.a_mot("vdv"): soins[a] = soins.get(a, 0) + mini(b.h, n)
-			if a.a_mot("pie") and n>b.h:blesser_heros(1-i,n-b.h)
-			blesser(b, n)
+			if a.a_mot("pie") and not b.bouclier and n>b.h:blesser_heros(1-i,n-b.h)
+			contact(a,b,n,soins)
+	# combat.js donne la priorité uniquement à l'attaquant.
 	for b in bs:
-		var n := degats(b, a)
-		if b.a_mot("vdv"): soins[b] = soins.get(b, 0) + mini(maxi(a.h, 0), n)
-		blesser(a, n)
+		if b.h<=0 and (a.a_mot("ini") or a.initiative):continue
+		contact(b,a,degats(b,a),soins)
 	for c in soins: soigner(c, soins[c])
 	nettoyer()
+
+func contact(src:Carte,dst:Carte,n:int,soins:Dictionary):
+	var avant=dst.h
+	blesser(dst,n)
+	var reel=avant-maxi(dst.h,0)
+	if reel<=0:return
+	if src.a_mot("vdv"):soins[src]=soins.get(src,0)+reel
+	if dst.h>0 and src.a_mot("gel"):dst.gel=true
+	if dst.h>0 and src.a_mot("tox"):blesser(dst,dst.h)

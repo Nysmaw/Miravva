@@ -2,7 +2,7 @@ extends Node2D
 # Plateau tactile partagé par les leçons et le duel libre.
 # Les règles sont dans regles.gd, les choix de l'adversaire dans adversaire.gd.
 
-const VERSION := "Miravva · Duel Godot 25"
+const VERSION := "Miravva · Duel Godot 26"
 const Regles = preload("regles.gd")
 const IA = preload("adversaire.gd")
 const Carte = preload("carte.gd")
@@ -63,6 +63,7 @@ func _taille() -> void:
 	f.content_scale_aspect = Window.CONTENT_SCALE_ASPECT_EXPAND
 	f.content_scale_size = Vector2i(780, 390) if couche else Vector2i(390, 660)
 	var t := get_viewport_rect().size; W = t.x; H = t.y
+	if apercus.size():disposer_formes()
 	if couche:
 		place[1] = {"barre": Rect2(8, 8, 216, 50), "portrait": Vector2(38, 33), "nom": Vector2(74, 20), "pv": Rect2(72, 32, 142, 19), "info": Vector2(76, 20),
 			"energies": Vector2(116, 92), "l_energies": 210.0, "h_energie": 52.0, "pioche": Vector2(W - 40, 46), "h_pioche": 62.0, "creatures": Vector2((W + 130) / 2, 68)}
@@ -126,14 +127,14 @@ func placer(duree := 0.32) -> void:
 			n.aller(g[1][k], g[0], 0, duree); table.move_child(n, -1)
 		g = rangee(p.plateau.size(), l.creatures, l.l_creatures, l.h_creature, 8, false)
 		for k in p.plateau.size():
-			var c = p.plateau[k]; var n := noeud(c, l.portrait); n.z_index = 5; n.halo = halo_de(c, i)
+			var c = p.plateau[k]; var n := noeud(c, l.portrait); n.rafraichir(); n.z_index = 5; n.halo = halo_de(c, i)
 			var leve := Vector2.ZERO
 			if c in attaquants: leve.y = -7 if couche else -14
 			if c in assaillants: leve.y = 7 if couche else 14
 			n.aller(g[1][k] + leve, g[0], 0, duree)
 	var m := R.j[0].main; var nb := m.size()
 	var centre := Vector2((W + 100) / 2, H - retrait_main) if couche else Vector2(W / 2, H - 100)
-	var h := 128.0
+	var h := 105.0 if libre_essai and couche else 128.0
 	var g := rangee(nb, centre, W - 400 if couche else W - 24, h, 2, true)
 	for k in nb:
 		var n := noeud(m[k], place[0].pioche); var q := k - (nb - 1) / 2.0
@@ -162,8 +163,10 @@ func halo_de(c, i: int) -> Color:
 		"cible":
 			if R.cible_valide(0,sort_en_main,c):return Style.VERT if i==0 else Style.ROUGE
 			if c == sort_en_main: return Style.OR
+		"initiative":
+			if c in R.j[0].plateau:return Style.VERT
 		"bloc":
-			if R.cible_valide(0,sort_en_main,c):return Style.VERT if i==0 else Style.ROUGE if c in assaillants else Color.TRANSPARENT
+			if c in assaillants:return Style.ROUGE
 			if c == bloqueur or blocs.has(c): return Style.OR
 			if c in R.j[0].plateau and assaillants.any(func(a):return R.peut_bloquer(c,a)): return Style.VERT
 	if c in assaillants: return Style.ROUGE
@@ -244,9 +247,96 @@ func secouer(f: float) -> void:
 	for k in 5: t.tween_property(table, "position", Vector2(randf_range(-f, f), randf_range(-f, f)) * (1 - k / 5.0), 0.04)
 	t.tween_property(table, "position", Vector2.ZERO, 0.05)
 
-func jouer(c, recycle := false) -> void:
+var choix_formes=[]
+var apercus=[]
+var en_choix
+var decision={}
+var cible_eclair
+var allie_eclair
+
+func presenter(c,choix):
+	en_choix=c
+	choix_formes=choix
+	passer("formes")
+	for f in choix:
+		var carte=Carte.new(Regles.Carte.new(c.cle+"_"+f.t))
+		carte.detail=true
+		carte.z_index=61
+		add_child(carte)
+		apercus.append(carte)
+	disposer_formes()
+
+func disposer_formes():
+	var pas=minf(226,(W-16)/apercus.size())
+	var facteur=minf((pas-10)/200,(H-124)/284)
+	for i in apercus.size():
+		var carte=apercus[i]
+		carte.position=Vector2(W/2+(i-(apercus.size()-1)*.5)*pas,H/2-5)
+		carte.scale=Vector2.ONE*facteur
+	voile.queue_redraw()
+
+func fermer_formes(p,annule):
+	var choix={}
+	for i in apercus.size():
+		var carte=apercus[i]
+		if not annule and carte.contient(p) and carte.contient(debut):choix=choix_formes[i]
+		carte.queue_free()
+	apercus.clear()
+	choix_formes=[]
+	var c=en_choix
+	en_choix=null
+	voile.queue_redraw()
+	passer("moi")
+	if choix.size():jouer(c,false,choix)
+
+func dessiner_formes():
+	voile.draw_rect(Rect2(0,0,W,H),Color("081323ed"))
+	var ecart=apercus[0].scale.x*142
+	Style.texte(voile,"Choisis la forme",W/2,H/2-ecart-35,23,Style.CREME)
+	for i in apercus.size():
+		var n=apercus[i]
+		var y=n.position.y+ecart+22
+		var al=Regles.compter(choix_formes[i].prix)
+		var x=n.position.x-(al.size()-1)*22
+		for el in al:
+			Style.symbole(voile,el,Vector2(x-8,y),10,Style.COULEURS[el],0,true)
+			Style.texte(voile,str(al[el]),x+10,y,17)
+			x+=44
+	Style.texte(voile,"Touche à côté pour annuler",W/2,H/2+ecart+45,14,Style.OR)
+
+func infusion(n,t):
+	var es=Cartes.elements(t)
+	if es.size()<2:return
+	var traces=[]
+	for i in 2:
+		var point=Sprite2D.new()
+		point.texture=effets.rond
+		point.modulate=Style.COULEURS[es[i]]
+		point.scale=Vector2(2.4,5)
+		point.position.x=86*(2*i-1)
+		traces.append(point)
+		n.add_child(point)
+		point.create_tween().set_trans(Tween.TRANS_SINE).tween_property(point,"position:x",0.,.32)
+	await attendre(.32)
+	for point in traces:point.queue_free()
+	n.eclair(.7)
+
+func option_auto(i,c):
+	if not c.cle in Cartes.FORMES:return {}
+	if i==0 and decision.size():return decision
+	return R.formes(R.j[i],c).back()
+
+
+func jouer(c, recycle := false, option:Dictionary={}) -> void:
 	var non := R.empechement(0, c)
 	if etat != "moi" or non != "": message(non); placer(); return
+	decision=option
+	if c.cle in Cartes.FORMES and option.is_empty() and libre_essai:
+		var choix=R.formes(R.j[0],c)
+		if choix.size()>1:
+			presenter(c,choix)
+			return
+		decision=choix.front()
 	attaquants.clear()
 	if c.m.type == "sort" and c.m.cible != "":
 		sort_en_main = c; message({"mc":"Choisis une de tes créatures.","ec":"Choisis une créature adverse.","ech":"Touche une créature adverse ou son portrait."}[c.m.cible],99); passer("cible"); return
@@ -260,8 +350,17 @@ func jouer(c, recycle := false) -> void:
 	if R.gagnant < 0: passer("moi")
 
 func arriver(i: int, c) -> void:
-	var n := noeud(c, place[i].portrait); var mots: Array = Cartes.CARTES[c.apercu()].mots
-	R.invoquer(i, c); placer(0.35)
+	var n := noeud(c, place[i].portrait); var opt=option_auto(i,c)
+	if libre_essai and opt.size():
+		n.z_index=45
+		if opt.t in Cartes.PAIRES:
+			n.aller(pos_message,.8,0,.24)
+			await infusion(n,opt.t)
+		n.montrer_forme(c.cle+"_"+opt.t)
+	R.invoquer(i,c,opt.get("t",""),opt.get("prix",[]))
+	n.forme_sort=""
+	var mots:Array=c.m.mots
+	placer(0.35)
 	await attendre(0.3)
 	effets.impact(n.position, c.couleur(), 1.1); n.eclair(0.5)
 	if i == 0 and "dra" in mots: message("%s : tu pioches 1 carte." % Cartes.CARTES[c.apercu()].nom)
@@ -269,20 +368,25 @@ func arriver(i: int, c) -> void:
 
 func jeter(i: int, c, cible) -> void:
 	var n := noeud(c, place[i].portrait); n.z_index = 45; n.halo = Color.TRANSPARENT
-	if libre_essai and c.cle=="parchemin":
-		var es=R.paiement(R.j[i],c)
-		if es.size()==2 and es[0].m.el==es[1].m.el:n.montrer_forme("parchemin_"+es[0].m.el)
-	n.aller(pos_message, 0.8, 0, 0.28); await attendre(0.55)
+	var opt=option_auto(i,c)
+	var el=opt.get("t",c.couleur())
+	if libre_essai and c.cle=="parchemin":el=Regles.type_paye(Regles.compter(R.paiement(R.j[i],c)))
+	n.aller(pos_message, 0.8, 0, 0.28)
+	if libre_essai and el in Cartes.PAIRES:await infusion(n,el)
+	if libre_essai and c.cle in ["parchemin","tmp"]:n.montrer_forme(c.cle+"_"+el)
+	await attendre(0.55)
 	noeuds.erase(c)
 	if c.m.cible != "":
 		var but: Vector2 = noeuds[cible].position if cible else place[1 - i].portrait
 		var t := create_tween().set_parallel(); t.tween_property(n, "modulate:a", 0.0, 0.25); t.tween_property(n, "scale", Vector2.ONE * 0.5, 0.25)
-		await effets.projectile(pos_message, but, c.couleur())
+		await effets.projectile(pos_message, but, el)
 	else:
 		create_tween().tween_property(n, "modulate:a", 0.0, 0.3)
-		var l: Dictionary = place[i if c.m.id in ["sou","mur","pro","cri","sag","sve","svt","sva","svf"] else 1 - i]; var r := Vector2(l.l_creatures, l.h_creature)
-		await effets.pluie(Rect2(l.creatures - r / 2, r), c.couleur())
-	n.queue_free(); R.lancer(i, c, cible)
+		var l: Dictionary = place[i if c.m.id in ["sou","mur","ren","tem","pro","cri","sag","sve","svt","sva","svf"] else 1 - i]; var r := Vector2(l.l_creatures, l.h_creature)
+		await effets.pluie(Rect2(l.creatures - r / 2, r), el)
+	n.queue_free()
+	R.lancer(i,c,cible,opt.get("t",""),opt.get("prix",[]),allie_eclair if i==0 else null)
+	allie_eclair=null
 	await montrer()
 
 # Montre en grand la carte que l'adversaire joue.
@@ -339,11 +443,18 @@ func tour_adverse() -> void:
 	while R.gagnant < 0:
 		var c = IA.creature(R, 1)
 		if c == null: break
-		await reveler(c, "L’adversaire invoque %s." % Cartes.CARTES[c.apercu()].nom); await arriver(1, c)
+		var opt=option_auto(1,c)
+		var cle=c.cle+"_"+opt.t if opt.size() else c.cle
+		await reveler(c, "L’adversaire invoque %s." % Cartes.CARTES[cle].nom)
+		await arriver(1,c)
 	while R.gagnant < 0:
 		var s := IA.sort(R, 1)
 		if s.is_empty(): break
-		await reveler(s[0], "L’adversaire lance %s." % Cartes.CARTES[s[0].apercu()].nom); await jeter(1, s[0], s[1])
+		var cle=s[0].cle
+		if cle=="tmp":cle+="_"+option_auto(1,s[0]).t
+		if cle=="parchemin":cle+="_"+Regles.type_paye(Regles.compter(R.paiement(R.j[1],s[0])))
+		await reveler(s[0], "L’adversaire lance %s." % Cartes.CARTES[cle].nom)
+		await jeter(1, s[0], s[1])
 	if R.gagnant >= 0: return
 	assaillants = IA.attaquants(R, 1)
 	if assaillants.is_empty(): return
@@ -387,7 +498,7 @@ func boutons() -> Array:
 	var b := {"id": "principal", "fort": true, "r": Rect2(W - 122, H - 70, 114, 52) if couche else Rect2(W - 126, H - 60, 112, 40)}
 	match etat:
 		"moi": b.t = "Attaquer (%d)" % attaquants.size() if attaquants.size() else "Fin de tour"
-		"cible": b.t = "Annuler"
+		"cible","initiative": b.t = "Annuler"
 		"bloc": b.t = "Bloquer (%d)" % blocs.size() if blocs.size() else "Ne pas bloquer"
 		_: b.t = "Adversaire…" if tour else "…"; b.actif = false
 	return [b]
@@ -409,7 +520,7 @@ func action(id: String) -> void:
 				"moi":
 					if attaquants.size(): attaquer()
 					else: finir_tour()
-				"cible": sort_en_main = null; texte_message = ""; passer("moi")
+				"cible","initiative": cible_eclair=null; allie_eclair=null; sort_en_main = null; texte_message = ""; passer("moi")
 				"bloc": bloque.emit()
 
 # --- Grande carte ---
@@ -425,6 +536,9 @@ func fermer_zoom() -> void:
 	zoom = null; zoom_carte = null; voile.queue_redraw()
 
 func _dessine_voile() -> void:
+	if apercus.size():
+		dessiner_formes()
+		return
 	if zoom:
 		voile.draw_rect(Rect2(0, 0, W, H), Color(0.05, 0.03, 0.02, 0.82))
 		var x := W * 0.66 if couche else W / 2; var y := H * 0.16 if couche else 24 + 284 * minf(1.35, (H - 320) / 284.0) + 28
@@ -484,6 +598,10 @@ func _glisse(p: Vector2) -> void:
 	if tenue: tenue.position = p - Vector2(0, 40)
 
 func _lache(p: Vector2, annule: bool) -> void:
+	if apercus.size():
+		sous=null
+		fermer_formes(p,annule)
+		return
 	var c = sous; sous = null
 	if tenue:
 		tenue = null
@@ -515,12 +633,25 @@ func viser_heros(p: Vector2) -> bool: return place[1].barre.grow(8).has_point(p)
 
 func choisir_cible(c) -> void:
 	if not R.cible_valide(0,sort_en_main,c):return
+	if sort_en_main.m.id=="ecl" and not allie_eclair:
+		if R.j[0].plateau.size()>1:
+			cible_eclair=c
+			message("Choisis un allié pour Initiative.",99)
+			passer("initiative")
+			return
+		if R.j[0].plateau.size()==1:allie_eclair=R.j[0].plateau[0]
 	var s = sort_en_main; sort_en_main = null; texte_message = ""; passer("attente")
 	await jeter(0, s, c)
 	if R.gagnant < 0: passer("moi")
 
 func toucher(c, p: Vector2) -> void:
 	match etat:
+		"initiative":
+			if c in R.j[0].plateau:
+				allie_eclair=c
+				choisir_cible(cible_eclair)
+				cible_eclair=null
+			return
 		"cible":
 			if c != null and R.cible_valide(0,sort_en_main,c): choisir_cible(c); return
 			if viser_heros(p): choisir_cible(null); return
@@ -537,7 +668,7 @@ func toucher(c, p: Vector2) -> void:
 				placer(0.15); return
 			if c != null and c in assaillants and bloqueur != null:
 				if not R.peut_bloquer(bloqueur,c):
-					message("Il faut Vol ou Portée pour bloquer.",2)
+					message("Camouflage empêche le blocage." if c.a_mot("cam") else "Il faut Vol ou Portée pour bloquer.",2)
 					return
 				blocs[bloqueur] = c; bloqueur = null; placer(0.15); return
 	if c != null: agrandir(c)

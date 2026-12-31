@@ -41,7 +41,7 @@ func _draw():
 	zones.clear()
 	for i in 2:
 		var ligne=y-hauteur/2+96+i*(91 if large else 177)
-		Style.texte(self,["Ton élément","Adversaire"][i],x,ligne,17,Style.CREME)
+		Style.texte(self,["Toi","Adversaire"][i]+"   ·   "+choix[i].capitalize(),x,ligne,17,Style.CREME)
 		var cols=4 if large else 2
 		var pas=(w-30)/cols
 		for k in 4:
@@ -50,7 +50,7 @@ func _draw():
 			var centre=Vector2(x+(k%cols-(cols-1)*.5)*pas,ligne+40+floori(float(k)/cols)*64)
 			var r=Rect2(centre-Vector2(pas/2-5,24),Vector2(pas-10,48))
 			zones.append(r)
-			var actif=choix[i]==el
+			var actif=el in Cartes.elements(choix[i])
 			draw_style_box(Style.boite(col if actif else Color("203c4a"),12,col if actif else Color("42606c"),2),r)
 			Style.symbole(self,el,centre-Vector2(39,0),12,Style.ENCRE if actif else col,3)
 			Style.texte(self,el.capitalize(),centre.x+12,centre.y,19,Style.ENCRE if actif else Style.CREME)
@@ -61,7 +61,7 @@ func _draw():
 	var titre="Réessayer" if erreur else "Lancer le duel"
 	if chargement:titre="Cartes  %d / %d" % [requis.size(),total]
 	Style.texte(self,titre,x,bas-51,20,Style.BOIS)
-	Style.texte(self,"Connexion interrompue" if erreur else "40 cartes par deck   ·   Hors histoire",x,bas-14,13,Style.CREME)
+	Style.texte(self,"Connexion interrompue" if erreur else "Choisis 1 ou 2 éléments par joueur   ·   40 cartes",x,bas-14,13,Style.CREME)
 
 func _input(e):
 	if chargement or not e is InputEventScreenTouch or not e.pressed:return
@@ -70,7 +70,11 @@ func _input(e):
 		get_viewport().set_input_as_handled()
 		if k==8:lancer()
 		else:
-			choix[k>>2]=ELEMENTS[k%4]
+			var i=k>>2
+			var el=ELEMENTS[k%4]
+			var es=Cartes.elements(choix[i])
+			if es.size()==2:choix[i]=es[1-es.find(el)] if el in es else el
+			elif el!=choix[i]:choix[i]=Cartes.fusion(el,choix[i])
 			queue_redraw()
 		return
 
@@ -80,10 +84,18 @@ func lancer():
 	requis.clear()
 	var noms={}
 	for el in choix:
-		if el!="eau":noms["parchemin_"+el]=true
+		var formes=Cartes.elements(el).duplicate()
+		if el in Cartes.PAIRES:
+			formes.append(el)
+			for k in Cartes.FORMES:
+				if k!="drg":noms[k]=true
+		for t in formes:
+			if t!="eau":noms["parchemin_"+t]=true
+			for forme in Cartes.FORMES:
+				var cle=Carte.visuel(forme+"_"+t)
+				if cle!="dos":noms[cle]=true
 		for k in Cartes.deck(el):
-			if k in ["prospecteur","cristal"]:continue
-			if Cartes.CARTES[k].type!="energie":noms[k+"_"+el if k in Cartes.FORMES else k]=true
+			if not k in ["prospecteur","cristal"] and Cartes.CARTES[k].type=="sort" and not k in Cartes.FORMES:noms[k]=true
 	attente=noms.keys()
 	total=attente.size()
 	queue_redraw()

@@ -6,7 +6,7 @@ const Cartes = preload("cartes.gd")
 const FORME := preload("carte.gdshader")
 const L := 200.0
 const H := 284.0
-const TITRES := {"vdv": "Lien de vie", "cha": "Charge", "def": "Défenseur", "por": "Portée", "dra": "Pioche 1", "pie":"Piétinement", "vol":"Vol"}
+const TITRES := {"vdv": "Lien de vie", "cha": "Charge", "def": "Défenseur", "por": "Portée", "dra": "Pioche 1", "pie":"Piétinement", "vol":"Vol","ini":"Initiative","reg":"Régénération","gel":"Gel","cam":"Camouflage","bcl":"Bouclier","tox":"Toxique"}
 
 var c                      # la carte des règles
 var but := Transform2D()   # où la carte doit aller
@@ -21,12 +21,26 @@ var forme_sort: String
 func montrer_forme(cle:String):
 	forme_sort=cle
 	image.texture=image_de(cle)
-	_taille(Vector2(L-16,150),Vector2(0,5))
+	if c.m.type=="sort":_taille(Vector2(L-16,150),Vector2(0,5))
+	else:_taille(Vector2(L-6,H-6),Vector2.ZERO)
+	fond.queue_redraw()
 	dessus.queue_redraw()
 
 # Chargées seulement pour les deux decks du duel libre.
 static var illustrations:Dictionary={}
+# Aucun emprunt à une autre fusion en l’absence de dessin.
+static func visuel(k:String)->String:
+	if k=="drg":return "dos"
+	var t=Cartes.CARTES[k].el
+	if t in Cartes.PAIRES:
+		var famille=k.get_slice("_",0)
+		if famille=="drg" and t!="vapeur":return "dos"
+		if famille in ["col","mur"] and not t in ["glace","vapeur"]:return famille
+		if famille=="tmp" and t!="glace":return "tmp"
+	return k
+
 static func image_de(cle: String) -> Texture2D:
+	cle=visuel(cle)
 	if illustrations.has(cle):return illustrations[cle]
 	# Réutiliser les illustrations déjà présentes dans l’histoire.
 	if cle in ["parchemin","parchemin_eau"]: return load("res://histoire/parchemin-eau-229.webp")
@@ -95,7 +109,7 @@ func _dessine_fond() -> void:
 	if halo.a > 0: fond.draw_style_box(Style.boite(halo, 22, Color.TRANSPARENT, 0, 16, Color(halo, 0.55)), r.grow(5))
 	var b := Color("f4f1e6")
 	var f := Color("0c1c30")
-	if c.m.type == "sort": f = {"eau":Color("10395f"),"feu":Color("5a1d12"),"terre":Color("51331e"),"air":Color("125256")}[c.couleur()]; b = OR_SORT
+	if c.m.type == "sort": f = {"eau":Color("10395f"),"feu":Color("5a1d12"),"terre":Color("51331e"),"air":Color("125256")}.get(c.couleur(),Color("213145")); b = OR_SORT
 	fond.draw_style_box(Style.boite(f, 15, b, 4, 10), r)
 
 const OR_SORT := Color("e9c27a")
@@ -109,14 +123,35 @@ func _dessine_dessus() -> void:
 	# Coût : le symbole d'abord, puis le reste dans un rond.
 	var x := -L / 2 + 24; var y := -H / 2 + 24
 	d.draw_circle(Vector2(x, y), 16, Color(0.02, 0.05, 0.1, 0.75), true, -1, true)
-	var el=c.couleur()
-	Style.symbole(d, el, Vector2(x, y), 11.5, Style.COULEURS[el] * pale, 0, true)
-	if c.cle=="sei":
-		Style.symbole(d,el,Vector2(x+24,y),11.5,Style.COULEURS[el]*pale,0,true)
-		Style.texte(d,"+ X",x+56,y,20,Style.CREME)
-	elif m.cout > 1:
-		d.draw_circle(Vector2(x + 31, y), 14, Style.CREME * pale, true, -1, true)
-		Style.texte(d, str(m.cout - 1), x + 31, y, 21, Color("33200f"))
+	var el=m.el if m.el!="" else c.couleur()
+	if c.cle in Cartes.FORMES and c.element in Cartes.PAIRES and forme_sort=="":
+		Style.texte(d,m.nom,0,-89,22,Style.CREME,180,6)
+		Style.texte(d,"1 ou 2" if m.cout==1 else str(m.cout),x,y,18,Style.CREME,45,5)
+		Style.texte(d,"Au choix",0,108,21,Style.CREME,180,6)
+		return
+	if m.id in ["pro","cri","sag"] and el in Cartes.PAIRES:
+		Style.texte(d,str(m.cout),x,y,21,Style.CREME)
+		if m.id=="sag" and forme_sort!="":
+			for i in 2:
+				Style.symbole(d,Cartes.PAIRES[el][i],Vector2(x+34+27*i,y),11,Style.COULEURS[Cartes.PAIRES[el][i]],0,true)
+	elif el in Cartes.PAIRES:
+		var es=Cartes.PAIRES[el]
+		for i in 2:
+			var col=Style.COULEURS[es[i]]
+			d.draw_line(Vector2(-96+192*i,-122),Vector2(-96+192*i,122),col,6,true)
+			d.draw_circle(Vector2(x+34*i,y),16,Style.ENCRE)
+			Style.symbole(d,es[i],Vector2(x+34*i,y),12,col,0,true)
+		if m.cout>2:
+			d.draw_circle(Vector2(x+67,y),14,Style.CREME)
+			Style.texte(d,str(m.cout-2),x+67,y,21,Style.BOIS)
+	else:
+		Style.symbole(d, el, Vector2(x, y), 11.5, Style.COULEURS[el] * pale, 0, true)
+		if c.cle=="sei":
+			Style.symbole(d,el,Vector2(x+24,y),11.5,Style.COULEURS[el]*pale,0,true)
+			Style.texte(d,"+ X",x+56,y,20,Style.CREME)
+		elif m.cout > 1:
+			d.draw_circle(Vector2(x + 31, y), 14, Style.CREME * pale, true, -1, true)
+			Style.texte(d, str(m.cout - 1), x + 31, y, 21, Color("33200f"))
 	if m.type == "sort":
 		var nom=m.nom
 		var court=m.court
@@ -130,6 +165,20 @@ func _dessine_dessus() -> void:
 		return
 	Style.texte(d, m.nom, 0, -H / 2 + 55, 18, Color.WHITE * pale, L - 22, 7)
 	var mots: Array = m.mots.map(func(k): return TITRES[k])
+	if not detail and not c.cle in Cartes.FORMES:
+		if c.a_mot("bcl") and not c.bouclier:mots.erase("Bouclier")
+		if c.initiative and not c.a_mot("ini"):mots.append("Initiative")
+		var badges=[]
+		if c.gel:badges.append(["Gel","83ddff"])
+		if c.bouclier:badges.append(["Bouclier","ffda80"])
+		if c.a_mot("cam"):badges.append(["Camouflage","efb4ff"])
+		for i in badges.size():
+			var yy=45-i*38
+			d.draw_style_box(Style.boite(Color(badges[i][1]),9),Rect2(-85,yy,170,34))
+			Style.texte(d,badges[i][0],0,yy+17,25,Style.ENCRE,164)
+	if not detail and not c.cle in Cartes.FORMES:
+		mots.erase("Bouclier")
+		mots.erase("Camouflage")
 	var ym := H / 2 - 28 - (mots.size() - 1) * 9
 	for t in mots: Style.texte(d, t, 0, ym, 17, Style.CREME * pale, L - 100, 7); ym += 19
 	var a: int = m.a if detail or c.cle in Cartes.FORMES else c.a; var h: int = m.h if detail or c.cle in Cartes.FORMES else maxi(c.h, 0)
