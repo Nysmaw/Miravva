@@ -1,4 +1,5 @@
-"""Vérifie que les quatre secrets Apple fonctionnent. Lecture seule : ne crée rien.
+"""Vérifie que les quatre secrets Apple fonctionnent. Lecture seule, sauf avec
+l'argument « identifiant », qui enregistre com.miravva.jeu s'il manque.
 N'affiche jamais une valeur, seulement si elle a la bonne forme."""
 import base64, json, os, re, subprocess, sys, tempfile, time, urllib.error, urllib.request
 
@@ -53,6 +54,18 @@ def lire(chemin):
             return e.code, [x.get("code") for x in json.load(e)["errors"]]
         except Exception:
             return e.code, None
+
+if "identifiant" in sys.argv:
+    code, rep = lire("bundleIds?limit=200")
+    if code == 200 and not any(x["attributes"]["identifier"] == "com.miravva.jeu" for x in rep["data"]):
+        q = urllib.request.Request("https://api.appstoreconnect.apple.com/v1/bundleIds", method="POST",
+            headers={"Authorization": "Bearer " + jeton, "Content-Type": "application/json"},
+            data=json.dumps({"data": {"type": "bundleIds", "attributes": {"identifier": "com.miravva.jeu", "name": "Miravva", "platform": "IOS"}}}).encode())
+        try:
+            urllib.request.urlopen(q, timeout=30)
+            print("Identifiant com.miravva.jeu enregistré.")
+        except urllib.error.HTTPError as e:
+            print("Enregistrement refusé", e.code, [(x.get("code"), x.get("detail")) for x in json.load(e).get("errors", [])])
 
 ok = True
 for nom, chemin in (("Identifiants d'app", "bundleIds?limit=200"), ("Applications", "apps?limit=200"), ("Certificats", "certificates?limit=200")):
