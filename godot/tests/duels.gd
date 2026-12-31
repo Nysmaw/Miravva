@@ -63,16 +63,23 @@ func sorts():
 		p.main.append(c)
 		p.plateau.append(a)
 		o.plateau.append(b)
+		a.prete=true
 		p.pv=19
 		a.h=1
 		p.pioche.append(R.Carte.new("pes"))
 		p.pioche.append(R.Carte.new("energie_eau"))
-		for i in 8:p.energies.append(R.Carte.new("energie_"+("terre" if m.el=="" else m.el)))
+		for i in 8:p.energies.append(R.Carte.new("energie_"+("terre" if m.el=="" else C.elements(m.el)[i%C.elements(m.el).size()])))
 		var cible=a if m.cible=="mc" else (b if m.cible in ["ec","ech"] else null)
 		if cible:assert(not r.lancer(0,c,b if cible==a else a))
 		assert(p.libres()==8 and r.lancer(0,c,cible))
 		assert(p.libres()==(0 if k=="sei" else 8-m.cout))
 		match m.id:
+			"gel":assert(b.gel)
+			"bro":assert(a.h<=0 and b.h==5 and p.main.size()==1)
+			"eru":assert(b.h==2 and o.pv==18)
+			"ecl":assert(b.h==4 and a.initiative)
+			"ren":assert(a.h==3 and p.pv==20)
+			"tem":assert(a.h==4 and a.mh==6)
 			"fou":
 				assert(a.a==5)
 				r.debut_tour(1,true)
@@ -96,7 +103,7 @@ func sorts():
 			"sag":assert(p.main.size()==2)
 			_:assert(false)
 		n+=1
-	assert(n==24)
+	assert(n==30)
 	print(n," sorts vérifiés")
 
 func capacites():
@@ -148,6 +155,7 @@ func capacites():
 
 func _initialize():
 	quit(1) # Un assert interrompu ne doit pas laisser le test en attente.
+	comparer_prix()
 	sorts()
 	capacites()
 	var n=0
@@ -158,5 +166,84 @@ func _initialize():
 				n+=1
 	print(n," duels, ",tours," tours terminés, ",jouees.size()," formes jouées")
 	for k in C.CARTES:
-		if C.CARTES[k].type!="energie" and not k in C.FORMES and k!="parchemin":assert(jouees.has(k),k)
+		if not C.CARTES[k].el in C.PAIRES and C.CARTES[k].type!="energie" and not k in C.FORMES and k!="parchemin":assert(jouees.has(k),k)
+	fusions()
+	n=0
+	for a in C.PAIRES:
+		for b in C.PAIRES:
+			for k in 40:
+				partie(a,b,6000+n)
+				n+=1
+	for k in ["gel","bro","eru","ecl","ren","tem"]:assert(jouees.has(k),k)
+	print(n," duels mixtes, ",jouees.size()," formes jouées en tout")
 	quit(0)
+
+func fusions():
+	var r=creer()
+	var p=r.j[0]
+	var o=r.j[1]
+	var a=R.Carte.new("ele_lave")
+	var b=R.Carte.new("ele_sable")
+	r.contact(a,b,2,{})
+	assert(not b.bouclier and b.h==3)
+	r.contact(a,b,1,{})
+	assert(b.h==0)
+	a=R.Carte.new("ele_foudre")
+	b=R.Carte.new("ele_foudre")
+	o.plateau.append(b)
+	r.frapper(0,a,[b])
+	assert(b.h<=0 and a.h==3)
+	b=R.Carte.new("col_bois")
+	o.plateau.append(b)
+	r.contact(R.Carte.new("ele_glace"),b,1,{})
+	assert(b.gel and not r.peut_bloquer(b))
+	r.debut_tour(1,true)
+	assert(b.h==5 and not r.peut_attaquer(b))
+	r.debut_tour(0,true)
+	r.debut_tour(1,true)
+	assert(r.peut_attaquer(b) and not r.peut_bloquer(b,R.Carte.new("pel_vapeur")))
+	for el in ["eau","feu"]:p.energies.append(R.Carte.new("energie_"+el))
+	a=R.Carte.new("pel")
+	p.main.append(a)
+	assert(r.formes(p,a).size()==3 and r.invoquer(0,a,"vapeur"))
+	assert(a.cle=="pel_vapeur" and a.h==1 and a.a_mot("cam"))
+	r.renvoyer(0,a)
+	assert(a.cle=="pel" and not a.a_mot("cam"))
+	r.debut_tour(0,true)
+	for k in 5:p.plateau.append(R.Carte.new("mur_feu"))
+	assert(not r.invoquer(0,a,"vapeur") and p.libres()==2)
+	for t in C.PAIRES:
+		for k in C.FORMES:
+			var essai=creer()
+			var camp=essai.j[0]
+			var m=C.CARTES[k+"_"+t]
+			var c=R.Carte.new(k)
+			camp.main.append(c)
+			for j in m.cout:camp.energies.append(R.Carte.new("energie_"+C.PAIRES[t][j%2]))
+			assert(essai.formes(camp,c).size()==3)
+			if k=="tmp":
+				essai.j[1].plateau.append(R.Carte.new("mur_air"))
+				assert(essai.lancer(0,c,null,t) and essai.j[1].plateau[0].h==1)
+			else:assert(essai.invoquer(0,c,t))
+			assert(c.cle==k+"_"+t and camp.libres()==0)
+	print("Six capacités et 48 formes vérifiées")
+
+
+func comparer_prix():
+	var chemin=OS.get_environment("MIRAVVA_PRIX")
+	if chemin=="":return
+	var cas=JSON.parse_string(FileAccess.get_file_as_string(chemin))
+	var r=creer()
+	var p=r.j[0]
+	for exemple in cas:
+		p.energies.clear()
+		for i in 2:
+			for n in int(exemple[i+2]):p.energies.append(R.Carte.new("energie_"+exemple[i]))
+		var c=R.Carte.new(exemple[4])
+		var options=r.formes(p,c)
+		var noms=options.map(func(f):return f.t)
+		noms.sort()
+		assert(noms==exemple[5],str(exemple))
+		for f in options:assert(r.paiement(p,c,f.t,f.prix)==f.prix)
+	assert(cas.size()==3072)
+	print(cas.size()," choix comparés à combat.js")

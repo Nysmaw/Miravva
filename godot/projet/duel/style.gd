@@ -8,7 +8,7 @@ const CREME := Color("fff3d6")
 const VERT := Color("6fe08a")
 const ROUGE := Color("ff6a5a")
 const ENCRE := Color(0.03, 0.05, 0.1, 0.9)
-const COULEURS := {"eau": Color("4db4f7"), "feu": Color("ff8a1f"), "terre":Color("dda369"), "air":Color("74e5da")}
+const COULEURS := {"eau": Color("4db4f7"), "feu": Color("ff8a1f"), "terre":Color("dda369"), "air":Color("74e5da"),"glace":Color("9addff"),"vapeur":Color("dfbeef"),"bois":Color("8bd07d"),"foudre":Color("ffdb58"),"sable":Color("efc480"),"lave":Color("fa6245")}
 
 static var _boites := {}
 

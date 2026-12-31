@@ -18,7 +18,7 @@ func grain(p: Vector2, v: Vector2, vie: float, taille: float, couleur: Color, po
 	if grains.size() < 260: grains.append({"p": p, "v": v, "vie": vie, "max": vie, "r": taille, "c": couleur, "g": poids, "l": long})
 
 func teinte(el: String) -> Color:
-	if el in ["air","terre"]:return Style.COULEURS[el].lerp(Color.WHITE,randf()*.5)
+	if el not in ["eau","feu"]:return Style.COULEURS[el].lerp(Color.WHITE,randf()*.5)
 	return Color.from_hsv(randf_range(0.53, 0.6), randf_range(0.35, 0.8), 1) if el == "eau" else Color.from_hsv(randf_range(0.02, 0.12), randf_range(0.7, 1), 1)
 
 func impact(p: Vector2, el: String, force := 1.0) -> void:

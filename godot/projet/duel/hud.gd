@@ -67,8 +67,15 @@ func _joueur(i: int) -> void:
 	if not (i and d.couche) or portrait: Style.texte(self, adversaire if i else "Toi", l.nom.x, l.nom.y, 13, Style.CREME, 0, 0, 0)
 	if i and vie_max_adverse==3:return
 	# Énergies libres
-	Style.symbole(self, el, l.info + Vector2(8, 0), 9, Style.COULEURS[el], 0, true)
-	Style.texte(self, "%d/%d" % [p.libres(), p.energies.size()], l.info.x + 21, l.info.y, 16, Style.CREME, 0, 0, 0)
+	if el in preload("cartes.gd").PAIRES:
+		var es=preload("cartes.gd").PAIRES[el]
+		for j in 2:
+			var n=p.energies.filter(func(e):return not e.usee and e.m.el==es[j]).size()
+			Style.symbole(self,es[j],l.info+Vector2(5+27*j,0),8,Style.COULEURS[es[j]],0,true)
+			Style.texte(self,str(n),l.info.x+17+27*j,l.info.y,14)
+	else:
+		Style.symbole(self, el, l.info + Vector2(8, 0), 9, Style.COULEURS[el], 0, true)
+		Style.texte(self, "%d/%d" % [p.libres(), p.energies.size()], l.info.x + 21, l.info.y, 16, Style.CREME, 0, 0, 0)
 	if i and not (portrait and d.couche):
 		draw_texture_rect(DOS, Rect2(l.info + Vector2(56, -11), Vector2(16, 22)), false)
 		Style.texte(self, str(p.main.size()), l.info.x + 77, l.info.y, 16, Style.CREME, 0, 0, 0)
