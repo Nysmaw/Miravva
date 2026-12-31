@@ -5,7 +5,7 @@ const FICHIER := "user://histoire.cfg"
 const CONSEIL := ["rapport_1","rapport_2","rapport_3"]
 var conseil
 var rapport_fait := false
-const ETAPES := ["parchemin","ville","course","camera","objectif","question","saisie","reponse","retour","lecon","apres_mur","punition","trajet","salle","rangement","decouverte","carte_avva","invitation","lecon_pluie","apres_pluie","carte_pluie","marche","maison","enveloppe","lettre","lettre_suite","prospecteur","accueil","explication","remise","cristal","binome","rencontre","course_pont","presentation","passage","chemin","elementaire","combat","dissolution","victoire","gain","rapport","fin","termine"]
+const ETAPES := ["matin","retrouvailles","porte_pluie","exercice","bilan_pluie","gain_pluie","epilogue","parchemin","ville","course","camera","objectif","question","saisie","reponse","retour","lecon","apres_mur","punition","trajet","salle","rangement","decouverte","carte_avva","invitation","lecon_pluie","apres_pluie","carte_pluie","marche","maison","enveloppe","lettre","lettre_suite","prospecteur","accueil","explication","remise","cristal","binome","rencontre","course_pont","presentation","passage","chemin","elementaire","combat","dissolution","victoire","gain","rapport","fin","termine"]
 var amie
 const PAYSAGE="res://route3d/paysage.scn"
 var texte_scene=preload("res://histoire/replique.gd").new()
@@ -29,7 +29,7 @@ var salle
 var carte_avva
 
 const Lecon = preload("res://duel/lecon.gd")
-var lecon: Lecon
+var lecon
 var prenom := ""
 var temps := 0.
 var prochain := 0.
@@ -93,6 +93,10 @@ func _ready():
 		elementaire_gagne=cfg.get_value("ouverture","elementaire_gagne",false)
 		binome=cfg.get_value("ouverture","binome","")
 		rapport_fait=cfg.get_value("ouverture","rapport_fait",false)
+		if reprise in ["fin","termine"] and not cfg.has_section_key("ouverture","matin_v28"):
+			reprise="matin"
+			rapport_fait=true
+			elementaire_gagne=true
 		if reprise in ["rangement","decouverte"]: reprise="salle"
 		if reprise in ["invitation","lecon_pluie","apres_pluie","carte_pluie","marche","maison","enveloppe","lettre","lettre_suite","prospecteur","accueil","explication","remise","cristal"]: reprise="binome"
 		if reprise in ["chemin","elementaire","combat","dissolution","victoire","gain"]: reprise="passage"
@@ -108,7 +112,11 @@ func _ready():
 			placer(Vector3(7.7,0,48.6),PI)
 		elif reprise=="rapport":
 			placer(Vector3(7,0,50),0.)
-		elif reprise in CONSEIL or reprise in ["fin","termine"]:
+		elif reprise in ["matin","retrouvailles"]:
+			devant_maison()
+		elif reprise in ["porte_pluie","exercice","bilan_pluie","gain_pluie","epilogue","termine"]:
+			placer(Vector3(7.7,0,48.6),PI)
+		elif reprise in CONSEIL:
 			placer($HotelDeVille.to_global(Vector3(-.57,0,4.48)),$HotelDeVille.rotation.y)
 	dialogue.prenom=prenom
 	# Les enfants de la ville doivent avoir terminé leur initialisation.
@@ -141,6 +149,7 @@ func passer(nouvelle:String):
 	temps=0.
 	var cfg:=ConfigFile.new()
 	cfg.set_value("ouverture","etape",etape)
+	cfg.set_value("ouverture","matin_v28",true)
 	cfg.set_value("ouverture","prenom",prenom)
 	cfg.set_value("ouverture","mur_appris",mur_appris)
 	cfg.set_value("ouverture","parchemin_eaux",parchemin_pris)
@@ -152,7 +161,7 @@ func passer(nouvelle:String):
 	cfg.set_value("ouverture","prospecteur",elementaire_gagne)
 	cfg.set_value("ouverture","rapport_fait",rapport_fait)
 	if cfg.save(FICHIER)!=OK: push_warning("Échec de sauvegarde de l’ouverture")
-	commandes.libre(etape in ["ville","course","camera","objectif","retour","rangement","termine","marche","maison","prospecteur","binome","chemin","rapport"])
+	commandes.libre(etape in ["ville","course","camera","objectif","retour","rangement","termine","marche","maison","prospecteur","binome","retrouvailles","chemin","rapport"])
 	ui.nom=prenom
 	ui.affiche(etape)
 	ui.show()
@@ -168,7 +177,7 @@ func passer(nouvelle:String):
 		"objectif","retour": prochain=6.
 		"question","reponse","apres_mur","punition","invitation","apres_pluie":
 			if etape in ["punition","invitation"]: dialogue.confirmer(ui.textes[etape+"_bouton"])
-			if etape=="apres_pluie" and touche: gouttes.play()
+
 			dialogue.propose(professeur,"")
 			dialogue.ouvre(etape)
 		"binome":
@@ -201,7 +210,7 @@ func passer(nouvelle:String):
 				ui.hide()
 				web=load("res://histoire/prenom_web.gd").new()
 				web.ouvrir(libelles,valider)
-		"lecon","lecon_pluie": lancer_lecon()
+		"lecon": lancer_lecon()
 		"rapport":
 			installer_conseil()
 			guider_rapport()
@@ -225,7 +234,14 @@ func passer(nouvelle:String):
 		"salle": fondu(false)
 		"rangement": salle.actif=true
 		"carte_avva": montrer_parchemin()
-		"fin": conclure()
+		"fin","matin": lendemain()
+		"retrouvailles":
+			attendre_porte()
+			ui.affiche("retrouvailles")
+			commandes.libre(true)
+			guider_matin()
+		"porte_pluie","exercice","bilan_pluie","gain_pluie": sequence_pluie()
+		"epilogue": conclure()
 
 func frapper():
 	academie.sonner()
@@ -268,7 +284,7 @@ func apres_dialogue(lieu):
 			"reponse": passer("lecon")
 			"apres_mur": apprendre()
 			"punition": passer("trajet")
-			"invitation": passer("lecon_pluie")
+			"invitation": passer("binome")
 			"apres_pluie": passer("carte_pluie")
 
 func valider(entree:String):
@@ -314,14 +330,12 @@ func lancer_lecon():
 	plateau.layer=50
 	plateau.process_mode=Node.PROCESS_MODE_ALWAYS
 	add_child(plateau)
-	lecon=Lecon.new()
-	var pluie:=etape=="lecon_pluie"
-	lecon.pluie=pluie
+	var pluie:=etape=="exercice"
+	lecon=preload("res://duel/pluie.gd").new() if pluie else Lecon.new()
 	lecon.guide=ui.textes.guide.merged(ui.textes.guide_pluie,true) if pluie else ui.textes.guide
 	plateau.add_child(lecon)
 	if etape=="lecon": lecon_du_mur.emit()
 	await lecon.terminee
-	if pluie: touche=true # Le dernier geste a lancé le sort.
 	lecon.set_process_input(false)
 	var noir := ColorRect.new()
 	plateau.add_child(noir)
@@ -343,7 +357,7 @@ func lancer_lecon():
 	conversation.make_current()
 	cadrer()
 	await fondu(false)
-	passer("apres_pluie" if pluie else "apres_mur")
+	passer("bilan_pluie" if pluie else "apres_mur")
 
 func apprendre(pluie:=false):
 	commandes.libre(false)
@@ -356,7 +370,7 @@ func apprendre(pluie:=false):
 	carte.queue_free()
 	if pluie:
 		pluie_apprise=true
-		passer("marche")
+		passer("epilogue")
 	else:
 		mur_appris=true
 		passer("punition")
@@ -432,7 +446,77 @@ func montrer_parchemin():
 	await fondu(false)
 	passer("binome")
 
+func devant_maison():
+	placer(lettre.global_position+Vector3.RIGHT*1.35,-PI*.65)
+
+func lendemain():
+	en_scene=true
+	if etape=="fin":await fondu(true)
+	quitter_conseil()
+	devant_maison()
+	$Socle.cam.make_current()
+	ui.affiche("matin")
+	ui.voile.hide()
+	await get_tree().create_timer(1.7).timeout
+	ui.affiche("")
+	await fondu(false)
+	en_scene=false
+	passer("retrouvailles")
+
+func attendre_porte():
+	preparer_amie()
+	amie.position=Vector3(6.52,0,50.4)
+	if professeur.get_parent()!=self:professeur.reparent(self,false)
+	professeur.position=Vector3(8.15,0,50.4)
+	professeur.rotation.y=PI
+	amie.regarder(heros.position)
+
+func guider_matin():
+	amie.regarder(heros.position)
+	var cible=Vector3(7.35,0,50.4)
+	var d:Vector3=(cible-heros.position).rotated(Vector3.UP,-commandes.yaw)
+	ui.direction=atan2(d.x,-d.z)
+	ui.queue_redraw()
+	if d.length()<2.45:passer("porte_pluie")
+
+func sequence_pluie():
+	attendre_porte()
+	placer(Vector3(7.7,0,48.6),PI)
+	$Socle.corps3d.hide()
+	amie.regarder(Vector3(7.35,0,49.25))
+	cadrer()
+	conversation.make_current()
+	match etape:
+		"porte_pluie":
+			var lignes=ui.textes.passages.porte_pluie.lignes
+			await texte_scene.dire(lignes[0][0],lignes[0][1])
+			var groupe=Node3D.new()
+			add_child(groupe)
+			var t=create_tween().set_parallel().set_trans(Tween.TRANS_SINE)
+			for i in 3:
+				var eau=Node3D.new()
+				groupe.add_child(eau)
+				preload("res://histoire/goutte.gd").modeler(eau)
+				eau.position=Vector3(6.65+.70*i,.04,49.55-.18*(i%2))
+				eau.scale=Vector3(.48,.04,.48)
+				t.tween_property(eau,"scale",Vector3.ONE*.41,.75).set_delay(i*.14)
+				t.tween_property(eau,"position:y",.38,.75).set_delay(i*.14)
+			gouttes.play()
+			await t.finished
+			await texte_scene.dire(lignes[1][0],lignes[1][1])
+			passer("exercice")
+			await get_tree().create_timer(.52).timeout
+			groupe.queue_free()
+		"exercice": lancer_lecon()
+		"bilan_pluie":
+			var l=ui.textes.passages.apres_pluie.lignes[0]
+			await texte_scene.dire(l[0],l[1])
+			passer("gain_pluie")
+		"gain_pluie": apprendre(true)
+
 func conclure():
+	if professeur.get_parent()==self:professeur.reparent(academie.get_node("Professeur"),false)
+	professeur.position=Vector3.ZERO
 	ui.affiche("")
 	await fondu(true)
 	quitter_conseil()
@@ -465,6 +549,10 @@ func recommencer():
 func cadrer():
 	# Décaler la caméra dans la cour pour laisser les visages au-dessus du texte.
 	var portrait:=get_viewport().get_visible_rect().size.aspect()<1.
+	if etape in ["porte_pluie","exercice","bilan_pluie","gain_pluie"]:
+		conversation.position=Vector3(7.35,1.85,43.3 if portrait else 46.05)
+		conversation.look_at(Vector3(7.35,.76 if portrait else .31,50.2))
+		return
 	if conseil:
 		conversation.global_position=$HotelDeVille.to_global(Vector3(-.38 if portrait else -1.32,1.96,8.48 if portrait else 6.65))
 		conversation.look_at($HotelDeVille.to_global(Vector3(-.06 if portrait else -1.38,1.49,2.8)))
@@ -504,6 +592,7 @@ func _process(dt):
 			if temps>=4.6: passer("course")
 		"rapport": guider_rapport()
 		"binome": guider_porte()
+		"retrouvailles": guider_matin()
 		"marche","maison","prospecteur": guider_sud()
 		"course":
 			if $Socle.course>.9 and $Socle.sprint: passer("camera")
@@ -668,7 +757,8 @@ func audience():
 	amie.regarder(conseil.global_position)
 	$Socle.tourne=hotel.rotation.y+PI
 	await texte_scene.dire(binome,"Non, rien.")
-	await texte_scene.dire("Le Conseil",lignes.rapport_3.lignes[0][1])
+	for ligne in lignes.rapport_3.lignes:
+		await texte_scene.dire(ligne[0].replace("{nom}",prenom),ligne[1])
 	await fondu(true)
 	second.queue_free()
 	conseil.hide()

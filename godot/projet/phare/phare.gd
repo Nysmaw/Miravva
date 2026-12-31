@@ -1,10 +1,11 @@
 extends Node3D
 # Le phare. Allumé : la lampe brille et deux faisceaux tournent. Éteint : la lampe est grise.
 @export var allume := true
-var faisceau := Node3D.new()
+var faisceau: Node3D
 
 func _ready() -> void:
 	if not allume:
+		set_process(false)
 		var gris := StandardMaterial3D.new()
 		gris.albedo_color = Color(.23, .27, .30)
 		$Phare/Lueur.material_override = gris
@@ -12,6 +13,7 @@ func _ready() -> void:
 		m.set_shader_parameter("allume", 0.0)
 		$Phare/DeLoin.material_override = m
 		return
+	faisceau = Node3D.new()
 	var s := SurfaceTool.new()
 	s.begin(Mesh.PRIMITIVE_TRIANGLES)
 	const N := 14

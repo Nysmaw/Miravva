@@ -54,7 +54,7 @@ func _process(_dt):
 		libre=not s.arrive and not s.replique.visible and not (s.prolongement and s.prolongement.dialogue and s.prolongement.dialogue.visible)
 	else:
 		commande=s.commandes
-		libre=etape in ["ville","objectif","retour","rangement","marche","maison","prospecteur","binome","rapport","termine"] and not s.en_scene and s.dialogue.ligne<0 and s.ui.mode!="effacer" and not s.ui.voile.visible and not s.texte_scene.visible and not is_instance_valid(s.lecon)
+		libre=etape in ["ville","objectif","retour","rangement","marche","maison","prospecteur","binome","retrouvailles","rapport","termine"] and not s.en_scene and s.dialogue.ligne<0 and s.ui.mode!="effacer" and not s.ui.voile.visible and not s.texte_scene.visible and not is_instance_valid(s.lecon)
 	options.exploration=libre and commande.visible
 	bouton.visible=libre and commande.visible and not registre.cartes.is_empty()
 	var t=get_viewport().get_visible_rect().size
