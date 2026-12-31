@@ -1,10 +1,20 @@
 extends Node3D
 const Dessin = preload("res://shaders/dessin.gd")
 const A := "res://assets/"
-const FOCALE := 620.
-const HAUT := 1.30 / .536
-const DEBUT := -FOCALE * HAUT / (880. - 278.)
-const FIN := -FOCALE * HAUT / (360. - 278.)
+const TABLEAUX := ["1-pont","2-campagne","3-carriere"]
+const Retour := preload("res://histoire/retour_carriere.gd")
+var images: Array[Texture2D] = []
+var plans: Dictionary
+var numero := 0
+var focale: float
+var fuite: float
+var hauteur: float
+var debut_z: float
+var fin_z: float
+var bords: Array
+var transition_en_cours := false
+var film: CanvasLayer
+var boite := VBoxContainer.new()
 const ECART := .76
 var corps: ShaderMaterial
 var corps3d := Node3D.new()
@@ -81,10 +91,15 @@ func _ready():
 	fond.layer = -2
 	add_child(fond)
 	fond.add_child(pont)
-	var image := Image.new()
-	image.load_webp_from_buffer(FileAccess.get_file_as_bytes("res://pont.bin"))
-	image.generate_mipmaps()
-	pont.texture = ImageTexture.create_from_image(image)
+	plans = JSON.parse_string(FileAccess.get_file_as_string("res://chemins.json"))
+	for nom in TABLEAUX:
+		var image := Image.new()
+		var err := image.load_webp_from_buffer(FileAccess.get_file_as_bytes("res://"+nom+".bin"))
+		if err != OK:
+			push_error("Image illisible "+nom)
+			return
+		image.generate_mipmaps()
+		images.append(ImageTexture.create_from_image(image))
 	pont.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	var env := Environment.new()
 	env.background_mode = Environment.BG_CANVAS
@@ -92,7 +107,6 @@ func _ready():
 	var monde := WorldEnvironment.new()
 	monde.environment = env
 	add_child(monde)
-	cam.position.y = HAUT
 	add_child(cam)
 	var soleil := DirectionalLight3D.new()
 	add_child(soleil)
@@ -129,7 +143,6 @@ func _ready():
 	panneau.add_child(noir)
 	noir.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	noir.color = Color.BLACK
-	var boite := VBoxContainer.new()
 	noir.add_child(boite)
 	boite.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
 	boite.grow_horizontal = Control.GROW_DIRECTION_BOTH
@@ -147,49 +160,75 @@ func _ready():
 	depart()
 
 func depart():
+	show()
+	pont.show()
 	fini = false
+	transition_en_cours = false
 	noir.hide()
+	boite.hide()
 	cmd.libre(true)
 	vitesse = 0.
 	sprint = false
+	direction = Vector2.UP
 	pas = Pas.new()
 	suite = Pas.new()
 	suite.decalage = .5
-	corps3d.position = Vector3(-ECART/2,0,DEBUT)
-	amie.position = Vector3(ECART/2,0,DEBUT)
+	tableau(0)
+	avancer(0.)
+
+func tableau(index:int):
+	numero = index
+	var plan:Dictionary = plans[TABLEAUX[index]]
+	focale = plan.focale
+	fuite = plan.fuite
+	bords = plan.bords
+	# La projection d'un modèle de 1,30 m vaut 320 px à la ligne 880.
+	hauteur = 1.30*(880.-fuite)/320.
+	debut_z = -focale*hauteur/(plan.depart-fuite)
+	fin_z = -focale*hauteur/(plan.sortie-fuite)
+	cam.position.y = hauteur
+	pont.texture = images[index]
+	corps3d.position = Vector3(-ECART/2,0,debut_z)
+	amie.position = Vector3(ECART/2,0,debut_z)
 	for acteur in [corps3d,amie]:
 		acteur.rotation.y = PI
+		acteur.get_meta("ombre").position = acteur.position+Vector3(.36,0,0)
 	cadrer()
-	avancer(0.)
 
 func _input(e):
 	if fini and noir.modulate.a >= 1. and e is InputEventScreenTouch and not e.pressed and bouton.get_global_rect().has_point(e.position):
 		depart()
 
 func cadrer():
+	if bords.is_empty(): return
 	var ecran := get_viewport().get_visible_rect().size
 	var k := maxf(ecran.x/1672.,ecran.y/941.)
 	var cadre := ecran/k
 	largeur = cadre.x
 	pont.size = Vector2(1672,941)*k
 	pont.position = Vector2((ecran.x-pont.size.x)*.5,ecran.y-pont.size.y)
-	# Plan du pont à y=0. L'horizon décentré reste à la ligne 278 du dessin.
+	# Ligne de fuite propre au tableau, même après rotation de l’écran.
 	var n := .1
-	cam.set_frustum(cadre.y*n/FOCALE,Vector2(0,(278.-941.+cadre.y*.5)*n/FOCALE),n,50.)
+	cam.set_frustum(cadre.y*n/focale,Vector2(0,(fuite-941.+cadre.y*.5)*n/focale),n,50.)
 	corps3d.position = placer(corps3d.position)
 	amie.position = corps3d.position+Vector3.RIGHT*ECART
 	
 func ligne(z:float) -> float:
-	return 278.-FOCALE*HAUT/z
+	return fuite-focale*hauteur/z
 
 func placer(p:Vector3):
-	# Bords du repère ramenés de 1536x864 à 1672x941. Marge pour les semelles.
+	# Interpolation entre les deux lignes du repère qui encadrent les pieds.
 	var y := ligne(p.z)
-	var t := (y-330.)/570.
-	var gauche := lerpf(791.,390.,t)-836.
-	var droite := lerpf(891.,1284.,t)-836.
-	var min_x := maxf(gauche,-largeur*.5)*(-p.z)/FOCALE+.29
-	var max_x := minf(droite,largeur*.5)*(-p.z)/FOCALE-.29
+	var i := 1
+	while i < bords.size()-1 and y < bords[i][0]:
+		i += 1
+	var a:Array = bords[i-1]
+	var b:Array = bords[i]
+	var t := clampf(inverse_lerp(a[0],b[0],y),0.,1.)
+	var gauche := lerpf(a[1],b[1],t)-836.
+	var droite := lerpf(a[2],b[2],t)-836.
+	var min_x := maxf(gauche,-largeur*.5)*(-p.z)/focale+.29
+	var max_x := minf(droite,largeur*.5)*(-p.z)/focale-.29
 	p.x = clampf(p.x,min_x,maxf(min_x,max_x-ECART))
 	return p
 
@@ -203,7 +242,7 @@ func avancer(dt:float):
 		direction = cmd.dir.normalized()
 	vitesse = move_toward(vitesse,cible,dt*26.5)
 	var p := corps3d.position+Vector3(direction.x,0,direction.y)*vitesse*dt
-	p.z = clampf(p.z,FIN,DEBUT)
+	p.z = clampf(p.z,fin_z,debut_z)
 	p = placer(p)
 	pas.avancer(corps3d,corps,p,dt,sprint)
 	# Léger retard longitudinal. La seconde voie évite tout croisement lors des demi-tours.
@@ -214,13 +253,34 @@ func avancer(dt:float):
 	suite.avancer(amie,amie.mat,voisin,dt,sprint)
 	for acteur in [corps3d,amie]:
 		acteur.get_meta("ombre").position = acteur.position+Vector3(.36,0,0)
-	if p.z <= FIN + .00001:
-		fini = true
-		cmd.libre(false)
-		noir.modulate.a = 0.
-		noir.show()
-		create_tween().tween_property(noir,"modulate:a",1.,.75)
+	if p.z <= fin_z + .00001:
+		sortir()
+
+func sortir():
+	transition_en_cours = true
+	noir.modulate.a = 0.
+	noir.show()
+	await create_tween().tween_property(noir,"modulate:a",1.,.24).finished
+	if numero+1 < TABLEAUX.size():
+		# Conserver le toucher, la vitesse et la phase d'appui entre les plans.
+		tableau(numero+1)
+		transition_en_cours = false
+		await create_tween().tween_property(noir,"modulate:a",0.,.24).finished
+		noir.hide()
+		return
+	cmd.libre(false)
+	hide()
+	pont.hide()
+	film = Retour.new()
+	add_child(film)
+	film.termine.connect(fin)
+	film.lire()
+
+func fin():
+	film = null
+	fini = true
+	boite.show()
 
 func _process(dt):
-	if not fini:
+	if not transition_en_cours:
 		avancer(minf(dt,.08))
