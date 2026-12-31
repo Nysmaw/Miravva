@@ -86,6 +86,32 @@ for nom, chemin in (("Identifiants d'app", "bundleIds?limit=200"), ("Application
             print("  ID d'équipe confirmé :", any(x["attributes"].get("seedId") == equipe for x in rep["data"]))
     if chemin.startswith("apps"):
         print("  application Miravva déjà créée :", any(x["attributes"]["bundleId"] == "com.miravva.jeu" for x in rep["data"]))
+def creer(chemin, donnees):
+    q = urllib.request.Request("https://api.appstoreconnect.apple.com/v1/" + chemin, method="POST",
+        headers={"Authorization": "Bearer " + jeton, "Content-Type": "application/json"}, data=json.dumps({"data": donnees}).encode())
+    try:
+        return 201, json.loads(urllib.request.urlopen(q, timeout=30).read() or b"{}")
+    except urllib.error.HTTPError as e:
+        return e.code, [(x.get("code"), x.get("title")) for x in json.load(e).get("errors", [])]
+
+if "testeur" in sys.argv:  # groupe interne avec le seul titulaire du compte
+    app = next(x["id"] for x in lire("apps?limit=200")[1]["data"] if x["attributes"]["bundleId"] == "com.miravva.jeu")
+    groupes = [x for x in lire("betaGroups?limit=20")[1]["data"] if x["attributes"]["isInternalGroup"]]
+    if groupes:
+        groupe = groupes[0]["id"]
+    else:
+        code, rep = creer("betaGroups", {"type": "betaGroups", "attributes": {"name": "Moi", "isInternalGroup": True, "hasAccessToAllBuilds": True},
+            "relationships": {"app": {"data": {"type": "apps", "id": app}}}})
+        print("Groupe : créé" if code == 201 else f"Groupe : refusé {code} {rep}")
+        groupe = rep["data"]["id"] if code == 201 else None
+    code, rep = lire("users?limit=50")
+    moi = [x["attributes"] for x in rep["data"] if "ACCOUNT_HOLDER" in x["attributes"]["roles"]] if code == 200 else []
+    print("Titulaire trouvé :", len(moi), code)
+    if groupe and len(moi) == 1:
+        code, rep = creer("betaTesters", {"type": "betaTesters", "attributes": {"email": moi[0]["username"], "firstName": moi[0]["firstName"], "lastName": moi[0]["lastName"]},
+            "relationships": {"betaGroups": {"data": [{"type": "betaGroups", "id": groupe}]}}})
+        print("Testeur : ajouté" if code == 201 else f"Testeur : refusé {code} {rep}")
+
 # État de TestFlight, sans nom ni adresse : le journal est public.
 code, rep = lire("builds?limit=5&sort=-uploadedDate&include=buildBetaDetail,preReleaseVersion")
 if code == 200:
