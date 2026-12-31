@@ -127,7 +127,7 @@ func hauteur(x:float,s:float)->float:
 	var rive=absf(s-eau(x))
 	var y=lerpf(-1.+.115*cote,plaine,smoothstep(7.,27.,cote))
 	y=lerpf(y,5.05,1.-smoothstep(-3.,.0,s))
-	y+=smoothstep(45.,128.,maxf(x,maxf(-s,s-102.)))*(23.+6.*sin(x*.09+s*.07)+5.*sin(x*.154-s*.084))
+	y+=smoothstep(45.,128.,maxf(x,maxf(-s,s-102.)))*(5.+1.8*sin(x*.09+s*.07)+1.4*sin(x*.154-s*.084))
 	y=lerpf(-1.+(rive-4.65)*.39,y,smoothstep(5.,11.,rive))
 	y=lerpf(y,.62,smoothstep(71.,82.9,90.-absf(90.-s))*(1.-smoothstep(83.,84.,90.-absf(90.-s)))*(1.-smoothstep(1.98,3.5,absf(x))))
 	return minf(y,-1.+.21*cote)
@@ -174,11 +174,11 @@ func mat(nom,params):
 	for cle in params:
 		m.set_shader_parameter(cle,load("res://art/"+params[cle]))
 	return m
-var sol=mat("sol",{"vert":"herbe.jpg","ocre":"terre.jpg"})
-var bois=mat("bois",{"grain":"peint_bois.jpg"})
-var roc=mat("rempart",{})
+var sol=mat("sol",{"vert":"prairie.webp","ocre":"argile.webp","humus":"litiere.webp"})
+var bois=mat("bois",{"grain":"peint_bois.jpg","tronc":"ecorce.webp"})
+var roc=mat("rempart",{"pierre":"roche.jpg"})
 var feuilles=mat("bouquet",{"feuille":"feuilles.webp"})
-var fleurs=mat("bouquet",{"feuille":"floraison.svg"})
+var fleurs=mat("bouquet",{"feuille":"fleurs.webp"})
 var branches=Lot.new()
 var couronne=Lot.new()
 var pierres=Lot.new()
@@ -187,7 +187,7 @@ func grille(a,b):
 	var i=-230.
 	while i<330:
 		v.append(i)
-		i+=clampf(maxf(a-i,i-b)*.125,.65,8.)
+		i+=clampf(maxf(a-i,i-b)*.125,.71,8.)
 	return v
 func terrain():
 	var g=Lot.new()
@@ -197,16 +197,34 @@ func terrain():
 	for s in ss:
 		var proches=arbres.filter(func(t):return absf(t.y-s)<t.z*6.)
 		for x in xx:
-			var ombre=0.
+			var ombre=abri(x,s)
 			for t in proches:
 				var d=Vector2(x-t.x-.75*t.z,s-t.y+.65*t.z).length()
 				ombre=maxf(ombre,1.-smoothstep(3.15*t.z,5.85*t.z,d))
 			var i=g.pts.size()
 			var bord=absf(x-axe(s))-LARGEUR-.18*sin(s*1.6)-.12*sin(s*.7)+.09*sin(2.92*s+x)+maxf(0.,maxf(-s-7.,s-86.))
 			var cote=x+99.+2.5*sin(s*.09)
-			g.point(pos(x,s),Vector2(bord,x-axe(s)),Color(ombre,1.-smoothstep(10.,15.,cote),0))
+			var sol_reel=pos(x,s)
+			if absf(x)<2.9 and absf(s-90.)<7.94:
+				sol_reel.y=minf(sol_reel.y,tablier(s)-.17)
+			g.point(sol_reel,Vector2(bord,x-axe(s)),Color(ombre,1.-smoothstep(10.,15.,cote),0))
 			if i>=l and i%l:g.face(i-l-1,i-1,i,i-l)
 	g.installer(self,sol)
+	# Couche boisée, au-delà de tout le terrain jouable. Ouverture douce sur la côte.
+	var lisiere=Lot.new()
+	for i in 129:
+		var az=TAU*i/128.
+		var p=Vector3(102.*sin(az),0,-45.-94.*cos(az))
+		var cote=smoothstep(-81.,-57.,p.x)
+		var altitude=hauteur(p.x,-p.z)
+		var q=p+Vector3.UP*(altitude-3.8-23.*(1.-cote))
+		var haut=Vector3.UP*(21.+2.*sin(az*6.))
+		var u=az*1.5/PI+.46
+		var id=lisiere.pts.size()
+		lisiere.point(q,Vector2(u,.962),Color.WHITE)
+		lisiere.point(q+haut,Vector2(u,.515),Color.WHITE)
+		if i:lisiere.face(id-2,id-1,id+1,id)
+	lisiere.installer(self,mat("lisiere",{"relief":"relief.webp"}))
 	var mer=MeshInstance3D.new()
 	mer.mesh=PlaneMesh.new()
 	mer.mesh.size=Vector2(950,950)
@@ -222,13 +240,15 @@ func boite(lot,p,h,c):
 	for ab in [[x,z],[z,-x],[-x,-z],[-z,x]]:
 		var a=ab[0]
 		var b=p+ab[1]
-		lot.quad(b-a-y,b+a-y,b+a+y,b-a+y,c*.74)
+		lot.quad(b-a-y,b+a-y,b+a+y,b-a+y,Color(c.r*.74,c.g*.74,c.b*.74))
 func tablier(s):
 	return .62+.23*cos((s-90.)*PI/14.)
 func construire():
 	for i in 48:
 		var s=83.+i*.30
-		boite(branches,Vector3(0,tablier(s)-.12,-s),Vector3(r(4.06,4.24),.24,.298),Color(.70,.61,.58)*r(.74,1.))
+		var largeur=r(4.06,4.24)
+		var ton=r(.74,1.)
+		boite(branches,Vector3(0,tablier(s)-.12,-s),Vector3(largeur,.24,.299),Color(.70*ton,.61*ton,.58*ton))
 	for k in [-1,1]:
 		for i in 9:
 			var s=83.+i*1.75
@@ -238,12 +258,9 @@ func construire():
 				for y in [.49,1.02]:
 					boite(branches,Vector3(k*1.94,tablier(s+.88)+y,-s-.875),Vector3(.14,.155,1.8),Color(.64,.53,.42))
 	porte()
-	for i in 26:
-		var s=i*.41-6.7
-		for j in 8:
-			if r(0,1)<smoothstep(-1.,4.,s):continue
-			var x=(j-3.5)*.49+(i%2)*.19+r(-.027,.027)
-			galet(pos(x,s+r(-.024,.024)),r(.235,.283),r(.21,.247),r(.028,.046),Color(.97,.88,.71)*r(.74,1.),8)
+	pavage()
+	# État avant les cailloux en v4, indépendant du nombre de pavés.
+	rng.state=6679596979402487844
 	for i in 290:
 		var s=r(2.,82.)
 		var x=axe(s)+r(-1.,1.)*1.95
@@ -251,6 +268,35 @@ func construire():
 		var k=r(.52,1.)
 		galet(pos(x,s),taille,taille*r(.56,.94),taille*.44,Color(1.,.92,.8)*k,5)
 
+func pavage():
+	for i in 51:
+		var s=i*.212-6.64
+		var x=-1.95+r(-.1,.08)
+		while x<1.78:
+			var largeur=r(.192,.31)
+			var centre=x+largeur*.5
+			x+=largeur
+			var usure=smoothstep(-.86,4.,s+.38*absf(centre)+.29*sin(centre*5.))
+			if r(0,1)<usure:continue
+			var p=pos(centre,s+r(-.014,.014))
+			var h=r(.019,.043)*(1.-usure*.52)
+			var debut=pierres.pts.size()
+			var c=Color(.95,.845,.70)*r(.69,1.)
+			c.a=0.
+			pierres.point(p+Vector3.UP*h,Vector2(.5,.5),c)
+			var angle=r(-.121,.121)
+			var z=r(.084,.102)
+			for v in [Vector2(1,.62),Vector2(.65,1),Vector2(-.66,1),Vector2(-1,.58),Vector2(-1,-.63),Vector2(-.61,-1),Vector2(.65,-1),Vector2(1,-.62)]:
+				var d=Vector3(v.x*largeur*.446,0,v.y*z).rotated(Vector3.UP,angle)*r(.89,1.04)
+				var q=pos(p.x+d.x,-p.z-d.z)
+				var uv=v*.5+Vector2(.5,.5)
+				pierres.point(q+Vector3.UP*h*r(.45,.86),uv,c*r(.70,1.01))
+				pierres.point(q+d*.13-Vector3.UP*.009,uv,c*.45)
+			for j in 8:
+				var a=debut+1+2*j
+				var b=debut+1+2*((j+1)%8)
+				pierres.indices.append_array(PackedInt32Array([debut,a,b]))
+				pierres.face(a,b,b+1,a+1)
 func galet(p,rx,rz,h,c,n):
 	var debut=pierres.pts.size()
 	var angle=r(-.16,.16)
@@ -273,6 +319,7 @@ func radial(a):
 func touffe(lot,p,w,h,ang,c,penche=0.):
 	if lot==couronne:
 		# L'atlas des chênes est au format 2:1, même sur les pentes.
+		w=clampf(w,2.95,3.68)
 		h=w*.50
 		penche=clampf(penche,-h*.19,h*.19)
 	var a=radial(ang)*w*.5
@@ -290,7 +337,9 @@ func rameau(ps,rs,n):
 			var idx=branches.pts.size()
 			var k=normal.dot(Vector3(-.72,.66,-.16))
 			var c=Color(.44,.40,.39)*(.76+.46*k+.17*cos(7.*a-.41*i))
-			branches.point(ps[i]+normal*rs[i]*(1.+.15*sin(7.*a-.41*i)),Vector2(j*3./n,i*.56),c)
+			# Alpha réservé au bois vivant, plus de mousse en bas et au revers.
+			c.a=.08+.46*(1.-smoothstep(.0,1.8,ps[i].y-hauteur(ps[i].x,-ps[i].z)))+.27*maxf(0.,-k)
+			branches.point(ps[i]+normal*rs[i]*(1.+.15*sin(7.*a-.41*i)),Vector2(float(j)/n*(2. if rs[0]>.40 else 1.),-i*.34),c)
 			if i and j:branches.face(idx-n-2,idx-1,idx,idx-n-1)
 # Un axe courbe par branche, puis deux prolongements plus fins.
 func courbe(a,b,c,d,rayon,fin,n,faces):
@@ -306,9 +355,18 @@ func chene(p,t,grand):
 	var sens=r(0.,TAU)
 	var a=radial(sens)*t
 	var penche=r(.16,.53)
-	var sommet=p+y*r(5.35,6.6)+a*penche
+	var haut=r(5.35,6.6)
 	var large=r(.82,1.15)
-	rameau([p-y*.45,p+y*.34,p+y*1.24-a*.12,p+y*2.35+a*.14,p+y*3.4+a*penche,sommet],
+	var jeune=is_equal_approx(p.z,-46.)
+	if jeune:
+		y*=.79
+		large=.64
+	if is_equal_approx(p.z,-10.):
+		a=Vector3(-1.,0.,.26)*t
+		penche=1.48
+	if is_equal_approx(p.z,-76.):large=1.36
+	var sommet=p+y*haut+a*penche
+	rameau([p-y*.45,p+y*.34,p+y*1.24+a*.12*penche,p+y*2.35+a*.49*penche,p+y*3.4+a*penche,sommet],
 		[.94*t,.72*t,.54*t,.42*t,.30*t,.105*t],14 if grand else 6)
 	for i in (9 if grand else 4):
 		var d=radial(sens+TAU*i/(9 if grand else 4)+r(-.19,.19))
@@ -324,8 +382,14 @@ func chene(p,t,grand):
 	for i in nb:
 		var d=radial(sens+i*2.4+r(-.31,.31))*t
 		var cote=d.cross(Vector3.UP)
-		var b=p+y*r(2.05,3.52)+a*.14
+		var b=p+y*r(2.05,3.52)+a*penche*.75
 		var q=p+d*r(2.65,4.05)*large+y*(r(3.82,4.75)+i*.19)
+		q+=a*penche+d*.57*sin(sens+1.23*i)
+		if is_equal_approx(p.z,-33.) and i==0:
+			d=Vector3.RIGHT
+			cote=Vector3.BACK
+			q=p+Vector3(6.6,4.35,.72)
+			b=p+Vector3.UP*2.89
 		var m=b.lerp(q,.59)+cote*r(-.52,.52)-y*r(.27,.58)
 		var rayon=r(.18,.28)*t
 		courbe(b-d*.1,b+y*.78+d*.28,m-d*.68-y*.34,m,rayon,.13*t,5 if grand else 3,6 if grand else 4)
@@ -361,14 +425,13 @@ func jardin():
 			branches=tronc
 			couronne=cime
 		else:chene(pos(t.x,t.y),t.z,false)
+	# Préserver les emplacements des haies de la v4 sans générer son rideau de feuilles.
 	for i in 740:
 		var x=r(-84,175)
 		var s=r(-140,237)
 		if (x<37 and s>-19 and s<107) or absf(s-eau(x))<6.:continue
-		var p=pos(x,s)
-		var t=r(5,14)
-		touffe(couronne,p-Vector3.UP*1.5,t*1.66,t*.92,r(-.5,.5),Color(.55,.78,.73))
-		touffe(couronne,p-Vector3.UP*1.5,t*1.48,t*.86,1.57,Color(.64,.82,.8))
+		r(5,14)
+		r(-.5,.5)
 	branches.installer(self,bois)
 	couronne.installer(self,feuilles)
 	haies()
@@ -383,7 +446,7 @@ func floraison():
 			var s=j*12.+[3.,8.,5.,10.][i]+r(-1.,1.)
 			var sens=1. if (i+j)%2==0 else -1.
 			var x=axe(s)+sens*r(2.56,4.6)
-			var genre=(i+j)%3
+			var genre=(i*2+j)%5
 			if i==0:
 				for k in 2:particule(effets,pos(x,s)+Vector3(k*.65,.6+k*.23,.3*k),.66)
 			for k in 44:
@@ -392,16 +455,18 @@ func floraison():
 				var b=s+d.y*2.15
 				if absf(a-axe(b))<1.88:continue
 				var p=pos(a,b)-Vector3.UP*.036
-				var type=genre if k%7 else (genre+1)%3
-				var h=r(.23,.52)*[.85,1.,1.24][type]*(1.1-.29*d.length())
+				var type=genre if k%7 else (genre+1)%5
+				var h=r(.23,.52)*[.97,1.36,.90,1.26,1.04][type]*(1.1-.29*d.length())
 				var ang=r(0,PI)
 				for rotation in [ang,ang+PI*.5]:
 					var cote=radial(rotation)*h*.42
 					var haut=Vector3.UP*h+radial(ang)*h*.16
 					var debut=pres.pts.size()
-					pres.quad(p-cote,p+cote,p+cote+haut,p-cote+haut,Color.WHITE*r(.8,1.))
+					pres.quad(p-cote,p+cote,p+cote+haut,p-cote+haut,Color.WHITE*r(.89,1.12))
 					for n in range(debut,debut+4):
-						pres.uv[n].x=(type+pres.uv[n].x)/3.
+						var bandes=[.0,.22,.393,.595,.79,1.]
+						pres.uv[n].x=lerpf(bandes[type],bandes[type+1],pres.uv[n].x)
+						pres.uv[n].y=lerpf(.08,.81,pres.uv[n].y)
 		pres.installer(self,fleurs)
 		get_child(-1).visibility_range_end=32.
 	for arbre in arbres:
@@ -481,7 +546,7 @@ func _ready():
 	var env=Environment.new()
 	env.background_mode=Environment.BG_SKY
 	env.sky=Sky.new()
-	env.sky.sky_material=mat("ciel",{"nuages":"ciel.webp"})
+	env.sky.sky_material=mat("ciel",{"nuages":"ciel.webp","relief":"relief.webp"})
 	env.fog_sky_affect=0.
 	env.fog_enabled=true
 	env.fog_mode=Environment.FOG_MODE_DEPTH
@@ -526,13 +591,26 @@ func placer(s):
 	amie.position=pos(axe(s)-.46,s)
 	corps3d.position=pos(axe(s)+.51,s)
 	for a in [amie,corps3d]:a.rotation.y=PI
+func abri(x,s):
+	return (1.-smoothstep(2.6,6.,absf(s-33.)))*(1.-smoothstep(2.5,5.4,absf(x-axe(s))))
 func ombre_sous_arbre(p):
-	var resultat=0.
+	var resultat=abri(p.x,-p.z)
 	for t in arbres:
 		if absf(p.z+t.y)>t.z*6.5:continue
 		var distance=Vector2(p.x-t.x-.75*t.z,-p.z-t.y+.65*t.z).length()
 		resultat=maxf(resultat,1.-smoothstep(3.15*t.z,5.85*t.z,distance))
 	return resultat
+var recul=0.
+var champ_mer=0.
+func ajuster_camera(dt,deplacement):
+	# Aucune correction du cadrage pendant le geste ni pendant la pause du socle.
+	if cmd._vue>=0 or cmd._repos>0.:return
+	var p=amie.position
+	var ouverture=1.-smoothstep(4.,12.,absf(-p.z-43.+.39*p.x))
+	var vers_mer=smoothstep(.35,.91,Vector3(-1,0,-.39).normalized().dot(-cam.basis.z))
+	recul=lerpf(recul,smoothstep(2.7,5.1,deplacement),1.-exp(-dt*1.68))
+	champ_mer=lerpf(champ_mer,ouverture*vers_mer,1.-exp(-dt*1.12))
+	cam.fov=55.+6.*champ_mer
 func cadrer():
 	var p=amie.position
 	RenderingServer.global_shader_parameter_set("heros",p)
@@ -541,7 +619,7 @@ func cadrer():
 	corps.set_shader_parameter("couvert",ombre_sous_arbre(corps3d.position))
 	cam.rotation=Vector3(-cmd.pitch,cmd.yaw,0)
 	var cible=p+Vector3.UP*1.15
-	cam.position=cible+cam.basis.z*4.65
+	cam.position=cible+cam.basis.z*(4.65+.46*recul)
 	cam.position.y=maxf(cam.position.y,hauteur(cam.position.x,-cam.position.z)+.6)
 	# Profondeur et direction écran des deux silhouettes dans le repère caméra.
 	var guide=cam.to_local(p+Vector3.UP*.68)
@@ -605,6 +683,7 @@ func avance(dt,d,court):
 	pas.avancer(amie,amie.mat,dest,dt,court,1.)
 	suite.avancer(corps3d,corps,q,dt,court,1.)
 	cmd.suivre(dt,dest-p)
+	ajuster_camera(dt,dest.distance_to(p)/maxf(dt,.00001))
 	cadrer()
 var demande=0.
 var v0=0.

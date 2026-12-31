@@ -14,8 +14,8 @@ cp "$src"/ville/soleil.gdshaderinc "$t/ville/"
 cp "$src"/histoire/binome.{gd,bin} "$t/histoire/"
 cp "$src"/{commandes.gd,export_presets.cfg} route.gd route.tscn *.gdshader lumiere.gdshaderinc vent.gdshaderinc project.godot "$t/"
 mv "$t/gouache.gdshader" "$t/shaders/"
-cp "$src"/assets/{herbe.jpg,peint_bois.jpg} "$src"/shaders/commun.gdshaderinc art/* "$t/art/"
-rm -f "$t/art/bouquet.webp"
+cp "$src"/assets/peint_bois.jpg "$src"/shaders/commun.gdshaderinc art/* "$t/art/"
+rm -f "$t/art/bouquet.webp" "$t/art/floraison.svg"
 "$godot" --headless --path "$t" --import
 "$godot" --headless --path "$t" --script "$PWD/preparer.gd"
 version=$(cut -d'"' -f2 < <(grep '^config/version=' project.godot))
@@ -35,4 +35,4 @@ mv "$t/page.html" "$out/index.html"
 sed '/^<script>$/r paysage.js' "$out/index.html" >"$t/page.html"
 mv "$t/page.html" "$out/index.html"
 test "$(wc -c <"$out/index.html")" -gt 5000
-test $(($(wc -c <"$out/index.html")+$(wc -c <"$out/jeu.bin")+$(wc -c <"$out/suite.bin")+$(wc -c <"$out/fin.bin"))) -le 21191822
+test $(($(wc -c <"$out/index.html")+$(wc -c <"$out/jeu.bin")+$(wc -c <"$out/suite.bin")+$(wc -c <"$out/fin.bin"))) -le 20743831
