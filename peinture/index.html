@@ -1,7 +1,7 @@
 <!DOCTYPE html>
-<html lang="fr"><head><meta charset="utf-8"><title>Miravva · Le hameau</title>
+<html lang="fr"><head><meta charset="utf-8"><title>Miravva · Route du sud</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<link rel="apple-touch-icon" href="../apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Miravva · Le hameau">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Miravva · Route du sud">
 <style>
 html,body{margin:0;height:100%;overflow:hidden;background:#16384a;color:#fff8e6;font:700 18px/1.4 Nunito,system-ui,sans-serif;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 canvas{position:fixed;inset:0;display:block;outline:none;touch-action:none}
@@ -15,7 +15,7 @@ canvas{position:fixed;inset:0;display:block;outline:none;touch-action:none}
 <script>
 {
 const $=i=>document.getElementById(i),t0=performance.now();
-const version='225178ced1299bfdc4b425fc148788bd939b6772',tailles={wasm:37700666,pck:16622156},total=tailles.wasm+tailles.pck;let recu=0;
+const version='69726ae653fe1da958fef7c7e476edca9a1bfb2a',tailles={wasm:37700666,pck:19142080},total=tailles.wasm+tailles.pck;let recu=0;
 const dire=m=>{$('attente').style.display='grid';$('mot').textContent=m;$('barre').style.display='none'};
 const reseau=window.fetch.bind(window);
 async function lire(nom){
@@ -28,7 +28,7 @@ async function lire(nom){
 async function moteur(){return new Blob((await Promise.all(['../monde/moteur-00.bin','../monde/moteur-01.bin'].map(lire))).flat(),{type:'application/wasm'})}
 window.fetch=(u,o)=>{const s=String(u.url||u);
  if(s.endsWith('jeu.wasm'))return moteur().then(b=>new Response(b,{headers:{'Content-Type':'application/wasm'}}));
- if(s.endsWith('jeu.pck'))return lire('jeu.bin?v='+version).then(b=>new Response(new Blob(b)));
+ if(s.endsWith('jeu.pck'))return Promise.all(['jeu.bin','suite.bin'].map(n=>lire(n+'?v='+version))).then(b=>new Response(new Blob(b.flat())));
  return reseau(u,o)};
 const manque=Engine.getMissingFeatures({threads:false});
 if(manque.length)dire('Ce navigateur ne peut pas lancer Godot : '+manque.join(', '));

@@ -1,5 +1,7 @@
 shader_type spatial;
 render_mode specular_disabled,cull_disabled,ambient_light_disabled;
+uniform sampler2D decor:source_color,filter_linear_mipmap;
+uniform vec2 pied;
 varying vec3 local;
 varying float exposition;
 #include "res://shaders/mouvement.gdshaderinc"
@@ -43,7 +45,8 @@ void vertex(){
 }
 void fragment(){
 	NORMAL=normalize(vn); // Certaines mèches ont leurs triangles retournés.
-	exposition=.9;
+	vec3 sol=textureLod(decor,pied,5.).rgb;
+	exposition=smoothstep(.22,.7,dot(sol,vec3(.3,.59,.11)));
 	vec3 k=meche>.5?cheveu(c):c;
 	if(peau>.99&&fv.x>0.&&fv.x<1.&&fv.y>0.&&fv.y<1.){vec4 v=texture(visage,fv);k=mix(k,v.rgb,v.a);}
 	// Quelques plis et variations de pigment ancrés sur le modèle au repos.
@@ -54,7 +57,7 @@ void fragment(){
 	ALBEDO=k;ROUGHNESS=1.;
 }
 
-// Ombres violettes et lumière ocre du soleil.
+// Ombres violettes et lumière ocre échantillonnée au sol.
 void light(){
 	float d=dot(NORMAL,LIGHT);
 	float jour=.68*smoothstep(-.4,.85,d)+.32*smoothstep(.06,.22,d);
