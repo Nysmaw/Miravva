@@ -5,7 +5,7 @@ var cfg=ConfigFile.new()
 var replique=preload("res://histoire/replique.gd").new()
 var goutte=Node3D.new()
 var flaque:MeshInstance3D
-var prospecteur=preload("res://ville/prospecteur.gd").new()
+var prospecteur
 var plateau:CanvasLayer
 var lecon
 var carte
@@ -13,6 +13,7 @@ var partenaire="Binôme"
 var textes
 var centre:Vector3
 var arrive=false
+var sud
 
 func _ready():
 	super()
@@ -23,19 +24,23 @@ func _ready():
 	partenaire=cfg.get_value("ouverture","binome","Binôme")
 	textes=JSON.parse_string(FileAccess.get_file_as_string("res://histoire/avva.json"))
 	add_child(replique)
+	var etape=cfg.get_value("ouverture","etape","")
+	if etape in ["route_fort","fourche","hameau","duel_esprit","gain_esprit","suite_fort"]:
+		detour=true
+		goutte.free()
+		prolongement.dit=true
+		sud=preload("res://route3d/detour.gd").new()
+		add_child(sud)
+		sud.installer(self,etape)
+		return
 	centre=pos(69.,rails(69.))
+	prospecteur=preload("res://ville/prospecteur.gd").new()
 	add_child(prospecteur)
 	prospecteur.position=pos(69.4,rails(68.)-3.5)
 	prospecteur.rotation.y=-PI/2
 	prospecteur.scale.y=.68
 	add_child(goutte)
-	modeler_goutte()
-	for s in [-1,1]:
-		var oeil=MeshInstance3D.new()
-		oeil.mesh=SphereMesh.new()
-		oeil.scale=Vector3(.1,.24,.08)
-		oeil.position=Vector3(.2*s,.04,-.566)
-		goutte.add_child(oeil)
+	preload("res://histoire/goutte.gd").modeler(goutte)
 	goutte.rotation.y=PI/2
 	goutte.position=centre
 	goutte.hide()
@@ -58,6 +63,11 @@ func eau_sol(p,rayon,largeur):
 	return nappe
 
 func _process(dt):
+	if detour:
+		if not arrive:
+			super(dt)
+			sud.suivre()
+		return
 	if arrive:
 		temps+=dt
 		if goutte.visible and goutte.scale.y>.999:goutte.position.y=centre.y+.91+.08*sin(temps*3.)
@@ -158,28 +168,3 @@ func duel():
 	f.content_scale_mode=mode
 	Engine.max_fps=fps
 	f.disable_3d=false
-
-func modeler_goutte():
-	var st:=SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var profil:=[Vector2(0,-.61),Vector2(.33,-.55),Vector2(.53,-.39),
-		Vector2(.63,-.14),Vector2(.608,.1),Vector2(.52,.3),Vector2(.35,.52),
-		Vector2(.17,.79),Vector2(.055,1.03),Vector2(0,1.25)]
-	for i in profil.size()-1:
-		for j in 28:
-			for coin in [0,1,2,2,1,3]:
-				var p:Vector2=profil[i+(coin>>1)]
-				var a:float=TAU*(j+(coin&1))/28.
-				st.set_color(Color("0758ce").lerp(Color("49daff"),(p.y+.6)/1.85))
-				st.add_vertex(Vector3(p.x*sin(a),p.y,p.x*cos(a)))
-	st.index()
-	st.generate_normals(true)
-	var corps:=MeshInstance3D.new()
-	corps.mesh=st.commit()
-	var mat:=StandardMaterial3D.new()
-	mat.vertex_color_use_as_albedo=true
-	mat.cull_mode=BaseMaterial3D.CULL_DISABLED
-	mat.roughness=.21
-	corps.material_override=mat
-	goutte.add_child(corps)
-

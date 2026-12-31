@@ -1,7 +1,7 @@
 extends Control
 
 signal conseil
-const OBJECTIFS = ["objectif","retour","marche","maison","prospecteur","binome","rapport"]
+const OBJECTIFS = ["objectif","retour","marche","maison","prospecteur","binome","retrouvailles","rapport"]
 const PAGES = ["lettre","lettre_suite"]
 var nom := ""
 signal ranger
@@ -113,7 +113,7 @@ func dispose():
 			l.size=Vector2(230,48)
 			l.position=Vector2((w-230)/2,y)
 			y+=60
-	elif mode in ["trajet","fin"]:
+	elif mode in ["trajet","matin","fin"]:
 		message.add_theme_font_size_override("font_size",23 if w>540 else 20)
 		message.size=Vector2(w-100,h)
 		message.position=Vector2(50,0)
@@ -168,7 +168,7 @@ func _draw():
 			var c:=Vector2(size.x/2+(i-1.5)*29,p.position.y+33)
 			var col:Color=[Color("b94c29"),bleu,Color("50815b"),Color("65aab1")][i]
 			draw_colored_polygon(PackedVector2Array([c+Vector2.UP*8,c+Vector2.RIGHT*6,c+Vector2.DOWN*8,c+Vector2.LEFT*6]),col)
-	elif mode in ["trajet","fin"]:
+	elif mode in ["trajet","matin","fin"]:
 		draw_rect(Rect2(Vector2.ZERO,size),Color.BLACK)
 	elif mode in ["saisie","effacer"]:
 		draw_rect(Rect2(Vector2.ZERO,size),Color("0a203bea"))
