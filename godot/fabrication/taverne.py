@@ -182,7 +182,12 @@ if not LITE:     # l'enseigne qui se balance : pivot en (0,0,0), planche en dess
     boite(E,MARINE,(0,-.68,0),(.035,0,0),(0,.42,0),(0,0,.46),.02)
     for s in(-1,1):boite(E,hx(0xd9983f),(0,-.68+s*.43,0),(.05,0,0),(0,.035,0),(0,0,.5),.015);boite(E,hx(0xd9983f),(0,-.68,s*.47),(.05,0,0),(0,.45,0),(0,0,.035),.015)
     for s in(-1,1):
-        p=lambda *q:[(s*.043,-.68+y,z) for z,y in q]
-        E.face(p((-.28,-.12),(.28,-.12),(.17,-.27),(-.19,-.27)),hx(0xf4ead6),(s,0,0));E.face(p((-.02,-.08),(-.02,.29),(.25,-.08)),OR,(s,0,0));E.face(p((-.07,-.08),(-.07,.2),(-.24,-.08)),hx(0xf4ead6),(s,0,0))
-        E.face(p((-.34,-.3),(.34,-.3),(.34,-.335),(-.34,-.335)),hx(0x5fb6d6),(s,0,0));E.face(p(*[(-.27+.07*np.cos(t),.27+.07*np.sin(t)) for t in np.linspace(0,6.28,14)[:-1]]),hx(0xffe9a8),(s,0,0))
+        # chope mousseuse en relief, des deux côtés
+        def pave(z,y,lz,ly,c,ep=.02,x=.045):boite(E,hx(c),(s*x,-.68+y,z),(ep,0,0),(0,ly,0),(0,0,lz),.012)
+        pave(-.05,-.06,.19,.25,0xf2a32c,.03);pave(-.05,-.31,.215,.03,0xf4ead6,.036)
+        for z in(-.16,-.05,.06):pave(z,-.08,.022,.19,0xffcf6a,.012,.07)
+        for z,y,l,h in((.2,.06,.05,.028),(.2,-.2,.05,.028),(.255,-.07,.028,.155)):pave(z,y,l,h,0xf4ead6,.026)
+        for z,y,r in((-.21,.19,.085),(-.09,.235,.105),(.04,.225,.1),(.13,.175,.075),(-.05,.16,.1),(-.19,.08,.05)):
+            k=16;c=np.array([s*.082,-.68+y,z]);R=[c+[0,r*np.sin(t),r*np.cos(t)] for t in np.linspace(0,2*np.pi,k,endpoint=False)];E.face(R,hx(0xfffaf0),(s,0,0))
+            for i in range(k):q=[R[i],R[(i+1)%k],R[(i+1)%k]-np.array([s*.045,0,0]),R[i]-np.array([s*.045,0,0])];n=np.mean(q,0)-c;n[0]=0;E.face(q,hx(0xe8dcc6),n/np.linalg.norm(n))
     glb('enseigne_taverne.glb',{'enseigne':E.out()})
