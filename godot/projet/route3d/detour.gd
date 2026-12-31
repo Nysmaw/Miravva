@@ -29,7 +29,7 @@ func installer(route,etape):
 		"route_fort":pass
 		"hameau":entrer()
 		"duel_esprit","gain_esprit":rencontre.call_deferred(true)
-		_:fourche(mode=="suite_fort")
+		_:fourche()
 
 func gagne():
 	return h.cfg.get_value("ouverture","petit_esprit_gagne",false)
@@ -69,13 +69,12 @@ func suivre():
 		if p.x> -5. and absf(p.z+131.)<5.:fourche()
 		elif h.distance_sol(p).distance_to(PLACE)<4.4:rencontre()
 
-func fourche(suite=false):
+func fourche():
 	h.sentier_ouvert=false
 	arreter()
 	replacer(h.axe(131.),131.)
-	sauver("suite_fort" if suite else "fourche")
-	if suite:proposer("À suivre…",["Revenir au choix"])
-	else:proposer("La route du sud",["Continuer la mission"] if gagne() else ["Continuer la mission","Visiter le hameau"])
+	sauver("fourche")
+	proposer("La route du sud",["Continuer la mission"] if gagne() else ["Continuer la mission","Visiter le hameau"])
 
 func entrer():
 	h.sentier_ouvert=true
@@ -100,7 +99,7 @@ func dessiner():
 	if boutons.is_empty():return
 	var e=get_viewport().get_visible_rect().size
 	var k=clampf(minf(e.x,e.y)/390.,.86,3.)
-	menu.draw_rect(Rect2(Vector2.ZERO,e),Color("06162cce") if mode!="suite_fort" else Color.BLACK)
+	menu.draw_rect(Rect2(Vector2.ZERO,e),Color("06162cce"))
 	Style.texte(menu,action,e.x*.5,e.y*.38,roundi(31*k),Style.CREME,e.x*.9)
 	for i in boutons.size():
 		var b=rect(i)
@@ -119,7 +118,9 @@ func _input(e):
 		menu.queue_redraw()
 		match choix:
 			"Visiter le hameau":entrer()
-			"Continuer la mission":fourche(true)
+			"Continuer la mission":
+				sauver("suite_fort")
+				get_tree().change_scene_to_file.call_deferred("res://route3d/mission.tscn")
 			"Recommencer":combattre()
 			_:
 				esprit.hide()
