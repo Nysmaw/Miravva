@@ -40,3 +40,6 @@ partenaire={
 "type": "vec3",
 "value": Vector3(0, 0, 0)
 }
+
+[autoload]
+AccesLivre="*res://duel/livre/acces.gd"

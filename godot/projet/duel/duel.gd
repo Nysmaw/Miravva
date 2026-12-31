@@ -15,6 +15,7 @@ const PLATEAU := preload("images/plateau.webp")
 var attaque_faite=false
 var mon_element := "eau"
 var rival := "feu"
+var personnel={}
 var libre_essai := false
 var R: Regles
 var etat := "attente"   # debut, moi, cible, bloc, attente, fin
@@ -188,7 +189,7 @@ func nouvelle_partie() -> void:
 	hud.element=rival
 	if libre_essai:
 		hud.adversaire=rival.capitalize()
-	R = Regles.new(mon_element, rival); texte_message = ""
+	R = Regles.new(mon_element, rival,-1,personnel if libre_essai else {}); texte_message = ""
 	R.pioche_guidee=false
 	voile.queue_redraw(); passer("debut")
 
