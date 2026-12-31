@@ -35,7 +35,7 @@ func _ready():
 	disposer()
 
 func scene():
-	route=get_tree().current_scene.scene_file_path.ends_with("voyage.tscn")
+	route=get_tree().current_scene.scene_file_path.begins_with("res://route3d/")
 	son()
 	get_tree().root.move_child.call_deferred(get_parent(),-1)
 

@@ -28,7 +28,9 @@ func ouvrir(vers_fort,direct,reserves):
 		await fondre(fond, true, 180)
 		get_viewport().disable_3d=true
 	var lieu="fort" if vers_fort else "sud"
-	var err=get_tree().change_scene_to_file("res://route3d/essai/"+lieu+".tscn")
+	var destination="res://route3d/essai/"+lieu+".tscn"
+	if ancienne.has_method("etape_mission"):destination="res://route3d/mission.tscn"
+	var err=get_tree().change_scene_to_file(destination)
 	assert(err==OK)
 	await get_tree().scene_changed
 	reserves.clear() # Les instances ont pris le relais du cache.

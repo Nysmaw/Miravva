@@ -25,7 +25,7 @@ func _ready():
 	textes=JSON.parse_string(FileAccess.get_file_as_string("res://histoire/avva.json"))
 	add_child(replique)
 	var etape=cfg.get_value("ouverture","etape","")
-	if etape in ["route_fort","fourche","hameau","duel_esprit","gain_esprit","suite_fort"]:
+	if etape in ["route_fort","fourche","hameau","duel_esprit","gain_esprit"]:
 		detour=true
 		goutte.free()
 		prolongement.dit=true

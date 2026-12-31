@@ -84,7 +84,23 @@
    source.connect(gain(i ? .026 : .111));
    source.start(t);
  }
- window.paysageSonore={
+ window.voileSud={
+  ouvrir(nom){
+   const el=document.createElement('div')
+   el.textContent=nom
+   el.style.cssText='position:fixed;inset:0;display:grid;place-items:center;z-index:99;background:#081524;color:#ffeac1;font:bold 24px system-ui;pointer-events:none'
+   document.body.append(el)
+   this.el=el
+   this.t=performance.now()
+   el.animate([{opacity:0},{opacity:1}],{duration:170})
+  },
+  fermer(){
+   const el=this.el,t=this.t,dt=performance.now()-t
+   const fin=el.animate([{opacity:1},{opacity:0}],{delay:Math.max(0,600-dt),duration:Math.min(220,Math.max(70,1880-dt)),fill:'forwards'})
+   fin.onfinish=()=>{el.remove();console.log('Fondu complet',Math.round(performance.now()-t),'ms')}
+  }
+ }
+ window.paysageSonore={geyser(proche){if(!ctx||ctx.state!=="running")return;const t=ctx.currentTime,g=gain(0);g.gain.linearRampToValueAtTime(.085*proche,t+.36);g.gain.exponentialRampToValueAtTime(.0001,t+2.55);const source=souffle(1480,.56,true,t,g);source.stop(t+2.6);source.onended=()=>g.disconnect()},
    pause(oui){
      actif=!oui;
      if(oui&&ctx)ctx.suspend().catch(()=>{});

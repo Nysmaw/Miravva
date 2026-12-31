@@ -36,8 +36,35 @@ func run():
 	h.replique.suite.emit()
 	await frames()
 	await clic(m.rect(0).get_center())
-	assert(m.mode=="suite_fort")
-	await clic(m.rect(0).get_center())
+	await frames(5)
+	h=current_scene
+	assert(h.actif and not h.fort and h.etape=="suite_fort")
+	h.placer(252.2)
+	await scene_changed
+	await create_timer(1.1).timeout
+	h=current_scene
+	assert(h.fort and h.actif and h.etape=="clairiere")
+	h.placer(389.)
+	await frames()
+	assert(h.etape=="fort_sud")
+	change_scene_to_file("res://duel/entree.tscn")
+	await scene_changed
+	await scene_changed
+	await frames()
+	h=current_scene
+	assert(h.fort and absf(h.amie.position.z+389.)<1.)
+	h.placer(247.)
+	await scene_changed
+	await create_timer(1.1).timeout
+	h=current_scene
+	assert(not h.fort and h.actif)
+	h.placer(130.)
+	await scene_changed
+	await frames()
+	h=current_scene
+	m=h.sud
+	assert(m.mode=="fourche" and m.boutons.size()==2)
+	print("OK mission, fort, reprise et retour à la fourche")
 	await clic(m.rect(1).get_center())
 	assert(m.mode=="hameau")
 	h.vitesse=h.COURSE

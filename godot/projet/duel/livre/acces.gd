@@ -29,7 +29,7 @@ func suivre():
 	bouton.hide()
 	derniere=""
 	scene_id=0
-	if not s.scene_file_path in ["res://histoire/ouverture.tscn","res://route3d/voyage.tscn"]:return
+	if not s.scene_file_path in ["res://histoire/ouverture.tscn","res://route3d/voyage.tscn","res://route3d/mission.tscn"]:return
 	scene_id=s.get_instance_id()
 	registre=Collection.new()
 	options.appliquer_nom()
@@ -42,14 +42,17 @@ func _process(_dt):
 	if not is_instance_valid(s) or s.get_instance_id()!=scene_id:
 		bouton.hide()
 		return
-	var route=s.scene_file_path.ends_with("voyage.tscn")
+	var route=s.scene_file_path.begins_with("res://route3d/")
 	var etape=str(s.cfg.get_value("ouverture","etape","route")) if route else s.etape
 	if derniere!=etape:
 		derniere=etape
 		var cfg=ConfigFile.new()
 		if cfg.load("user://histoire.cfg")==OK:registre.reprendre(cfg)
 	var libre=false
-	if route:
+	if s.scene_file_path.ends_with("mission.tscn"):
+		commande=s.cmd
+		libre=s.actif and not s.en_transit
+	elif route:
 		commande=s.cmd
 		libre=not s.arrive and not s.replique.visible and not (s.prolongement and s.prolongement.dialogue and s.prolongement.dialogue.visible)
 	else:
