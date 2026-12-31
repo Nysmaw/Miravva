@@ -3127,6 +3127,8 @@ function expedition3D(stage){
  const token="expedition"+Math.random().toString(36).slice(2)
  const code=stage?.id||"libre",paused=G&&!G.over
  const quest=stage?.quest||"Retour à Port-Écume"
+ // Seule la première enquête et son retour utilisent la route Godot.
+ const trajet=zone==="sud"&&(code==="carriere"||code==="libre"&&southMemo?.zone==="route7")
  const duel=code==="carriere"&&H.bub?dialog209("eau",0,0,true):""
  setTimeout(()=>{
   const root=$(token)
@@ -3135,24 +3137,44 @@ function expedition3D(stage){
   const chart=zone==="mer"?seaMapSpace(root,frame):null
   let api,here=false,back=false,actionEau=""
   const fail=()=>{if(root.isConnected){southOff=true;homeR()}}
-  const timeout=setTimeout(fail,25000)
+  const timeout=setTimeout(fail,trajet?120000:25000)
   const obs=new MutationObserver(()=>{if(!root.isConnected){clearTimeout(timeout);chart?.close();obs.disconnect()}})
   obs.observe($("hb"),{childList:true})
   const show=(near,auto,exit)=>{
    here=near;back=exit&&!auto
    text.textContent=paused?"Reprendre le combat":back?"Rentrer à Port-Écume":auto?"Arrêter le trajet":near?(code==="carriere"?"Petit élémentaire":code==="sentinelles"?"Parler aux Sentinelles":"Rentrer à Port-Écume"):quest
   }
+  const blocked=()=>!root.isConnected||!root.getClientRects().length||!!H.bub||$("ov").style.display==="flex"||!!$("rw")||!!document.querySelector("dialog[open]")
+  const ready=a=>{clearTimeout(timeout);api=a;button.disabled=false;show(false,false,false)}
   frame.onload=()=>{
+   if(!root.isConnected)return
    try{
+    if(trajet){
+     const etat=southMemo?.zone==="route7"?southMemo:null
+     let sorti=!!etat?.sorti
+     const lien={
+      etat,fille:SV.avatar==="f",retour:code==="libre",guider:false,centrer:false,
+      bloque:blocked,
+      pret:()=>ready({route(){lien.guider=true},reset(){lien.centrer=true}}),
+      positionner(x,y,z,bx,by,bz,angle,autre,vue,haut,dit){
+       if(!root.isConnected)return
+       sorti=sorti||z< -4
+       southMemo={zone:"route7",x,y,z,bx,by,bz,angle,autre,vue,haut,dit,sorti}
+      },
+      changer(proche,auto,porte){show(!lien.retour&&proche,auto,porte&&(sorti||lien.retour))}
+     }
+     frame.contentWindow.missionSud=lien
+     return
+    }
     frame.contentWindow.enterPort({
      zone,chart:chart?.space,extended:!stage&&routesEau(),waterAction:label=>{
       actionEau=label
       text.textContent=label||"Mer Intérieure · Naviguer"
      },
      landscape:true,code,state:southMemo?.zone===zone?southMemo:null,cleared:!!SV.ex.eau,mate:!!SV.mate&&code==="carriere",female:SV.avatar==="f",
-     blocked:()=>!root.isConnected||!root.getClientRects().length||!!H.bub||$("ov").style.display==="flex"||!!$("rw")||!!document.querySelector("dialog[open]"),
+     blocked,
      save:p=>{if(root.isConnected)southMemo=p},
-     change:show,ready:a=>{clearTimeout(timeout);api=a;button.disabled=false;show(false,false,false)}
+     change:show,ready
     }).catch(fail)
    }catch(e){fail()}
   }
@@ -3166,11 +3188,16 @@ function expedition3D(stage){
    if(back||here&&code==="libre")return leave()
    if(!here)return api.route()
    if(portId()!==code)return
-   if(code==="carriere")act("mnode",{dataset:{e:"eau",i:"0"}})
+   if(code==="carriere"){
+    // Conserver l’instance Godot pendant le dialogue, sans recharger le trajet.
+    if(H.bub)return
+    H.bub=1;H.mi=0;H.me="eau"
+    root.parentElement.insertAdjacentHTML("beforeend",dialog209("eau",0,0,true))
+   }
    if(code==="sentinelles")act("mvil",button)
   }
   root.querySelector(".centreCam").onclick=()=>api?.reset()
-  frame.src="port3d/south.html?v=383"
+  frame.src=trajet?"route3d/index.html?v=395":"port3d/south.html?v=383"
  },0)
  return `<div id="adv" class="atlas209 eau"><div id="${token}" style="position:absolute;inset:0">
  <iframe title="Pays de l’Eau" style="border:0;width:100%;height:100%;display:block"></iframe>
@@ -4762,7 +4789,11 @@ else if(v=="cfam"){H.fam=a.dataset.k;homeR()}
  else if(v=="replay"){if(G&&G.tut==2)fusStart();else if(G?.map?.region)fusionStart();else if(G&&G.map)startMap(G.map.e,G.map.i);else showHome("map")}
  else if(v=="mel"){H.me=a.dataset.e;H.mi=null;H.bub=0;homeR()}
 
- else if(v=="bubx"){H.bub=0;homeR()} else if(v=="mnode"){if(+a.dataset.i===9&&firstFork(a.dataset.e)){fork0();return}H.bub=1;H.mi=+a.dataset.i;if(a.dataset.e)H.me=a.dataset.e;homeR()}
+ else if(v=="bubx"){
+  H.bub=0
+  if(southMemo?.zone==="route7"&&a.closest(".abub")&&$("hb").contains(a))a.closest(".abub").remove()
+  else homeR()
+ } else if(v=="mnode"){if(+a.dataset.i===9&&firstFork(a.dataset.e)){fork0();return}H.bub=1;H.mi=+a.dataset.i;if(a.dataset.e)H.me=a.dataset.e;homeR()}
 
 
  else if(["mgo","mgo3","ownerWin","ownerWin3"].includes(v)){const win=v.startsWith("ownerWin");if(win&&!isOwner())return;if(win)v=v==="ownerWin"?"mgo":"mgo3";H.bub=0;const e=SV.ord.includes(H.me)?H.me:SV.ord[SV.ord.length-1],i=+a.dataset.i;if(ch3Lk(e)&&i>=SV.ex[e])return;
