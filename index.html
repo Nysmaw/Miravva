@@ -1,41 +1,23 @@
-<!DOCTYPE html>
-<html lang="fr" data-world="port"><head><meta charset="utf-8"><title>Miravva</title><link rel="preload" as="image" href="art/parchemin-eau-229.webp"><link rel="preload" as="image" href="art/prospecteur-215.webp">
-<meta name="claude:search" content="Jeu de cartes en duel contre une IA, basé sur quatre éléments (feu, eau, terre, air) que l’on fusionne pour créer des créatures hybrides comme glace, lave ou foudre. Menu principal avec niveau du joueur, collection de cartes par élément et lancement de partie. Pensé pour téléphone.">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Miravva"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#161b26"><link rel="manifest" href="manifest.json?v=217"><link rel="apple-touch-icon" href="apple-touch-icon.png?v=214"><link rel="icon" href="icon-192.png?v=214">
-<link rel="stylesheet" href="miravva.css?v=381"></head><body>
-<div id="vr" style="position:fixed;left:4px;bottom:1px;font-size:8px;color:#8a93a5;z-index:1;pointer-events:none"></div><div id="top"><button class="g" data-a="pause" id="mb"></button><div id="xp"></div></div>
-<div id="eh" class="hero" data-k="eh"></div>
-<div id="board"><div id="el" class="ln"></div>
-<div id="eb" class="row"></div>
-<div id="mid"><div id="side"></div></div>
-<div id="pb" class="row"></div>
-<div id="pl" class="ln"></div></div>
-<div class="bar" id="bar"></div>
-<div id="hand" class="row"></div>
-<div id="foot"><div id="ph" class="hero" data-k="ph"></div><div id="piles"></div></div>
-<div id="msg"></div><div id="lgt" data-a="lg">📜</div><div id="lgp"></div><div id="pv"></div><div id="tu"></div>
-<div id="ov"><div id="ovb"></div></div>
-<div id="lossNotice" role="alert" hidden></div><div id="home"><div id="hh"></div><div id="hb"></div><div id="tabs"></div></div>
-<dialog id="launch204" aria-label="Miravva">
- <div id="scene204" tabindex="-1" autofocus style="outline:none">
-  <button id="skipMir" type="button" aria-label="Passer l’introduction" hidden><canvas id="mirIntro" width="1" height="1" aria-hidden="true"></canvas></button>
-  <div id="land204" aria-hidden="true"></div>
-  <div id="avvaView" aria-hidden="true">
-   <div id="avvaFrame"><video id="avvaSky" poster="art/avva-10.webp" muted loop playsinline preload="auto" disablepictureinpicture></video></div>
-  </div>
-  <div id="party212">
-   <img id="walker212" alt="">
-   <button id="pet204" aria-label="Saluer le petit élémentaire de feu"></button>
-  </div>
-  <div id="actions204">
-   <button id="play204">Jouer</button>
-   <button id="account204">Retrouver ma progression</button>
-   <small id="gameVersion">Alpha 0.8.0 · Build 395</small>
-  </div>
- </div>
-</dialog>
-<script src="demarrage.js?v=366"></script>
-<script src="cartes.js?v=367"></script>
-<script src="combat.js?v=375"></script>
-<script src="animations.js?v=369"></script>
-<script src="jeu.js?v=395"></script></body></html>
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Miravva</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<link rel="manifest" href="manifest.json?v=218">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<script>
+{
+  // Supabase peut renvoyer les paramètres après le ? ou après le #.
+  const retour = params =>
+    ['access_token','refresh_token','token_hash','token','code','error','error_code','error_description','provider_token','id_token'].some(k => params.has(k)) ||
+    ['recovery','signup','invite','magiclink','email_change','email','login'].includes(params.get('type'));
+  const compte = retour(new URLSearchParams(location.search)) ||
+                 retour(new URLSearchParams(location.hash.slice(1)));
+  location.replace(compte ? './ancien.html' + location.search + location.hash : './monde/');
+}
+</script>
+</head>
+<body><a href="./monde/">Ouvrir Miravva</a></body>
+</html>
