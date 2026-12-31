@@ -1,7 +1,7 @@
 <!DOCTYPE html>
-<html lang="fr"><head><meta charset="utf-8"><title>Miravva · Route 3D v7</title>
+<html lang="fr"><head><meta charset="utf-8"><title>Miravva · Route 3D v8</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<link rel="apple-touch-icon" href="../apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Miravva · Route 3D v7">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Miravva · Route 3D v8">
 <style>
 html,body{margin:0;height:100%;overflow:hidden;background:#16384a;color:#fff8e6;font:700 18px/1.4 Nunito,system-ui,sans-serif;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 canvas{position:fixed;inset:0;display:block;outline:none;touch-action:none}
@@ -97,7 +97,24 @@ canvas{position:fixed;inset:0;display:block;outline:none;touch-action:none}
    source.connect(gain(i ? .026 : .111));
    source.start(t);
  }
- window.paysageSonore={suivre(mer,rive,p,q,z,w,a,b,oiseaux=1){
+ // Le navigateur anime le voile indépendamment des images 3D.
+ window.voileSud={
+  ouvrir(nom){
+   const el=document.createElement('div')
+   el.textContent=nom
+   el.style.cssText='position:fixed;inset:0;display:grid;place-items:center;z-index:99;background:#081524;color:#ffeac1;font:bold 24px system-ui;pointer-events:none'
+   document.body.append(el)
+   this.el=el
+   this.t=performance.now()
+   el.animate([{opacity:0},{opacity:1}],{duration:170})
+  },
+  fermer(){
+   const el=this.el,t=this.t,dt=performance.now()-t
+   const fin=el.animate([{opacity:1},{opacity:0}],{delay:Math.max(0,600-dt),duration:Math.min(220,Math.max(70,1880-dt)),fill:'forwards'})
+   fin.onfinish=()=>{el.remove();console.log('Fondu complet',Math.round(performance.now()-t),'ms')}
+  }
+ }
+ window.paysageSonore={geyser(proche){if(!ctx||ctx.state!=="running")return;const t=ctx.currentTime,g=gain(0);g.gain.linearRampToValueAtTime(.085*proche,t+.36);g.gain.exponentialRampToValueAtTime(.0001,t+2.55);const source=souffle(1480,.56,true,t,g);source.stop(t+2.6);source.onended=()=>g.disconnect()},suivre(mer,rive,p,q,z,w,a,b,oiseaux=1){
    if(!ctx||ctx.state!=="running")return;
    const t=ctx.currentTime;
    if(t>=niveaux){
@@ -121,7 +138,7 @@ canvas{position:fixed;inset:0;display:block;outline:none;touch-action:none}
 })();
 {
 const $=i=>document.getElementById(i),t0=performance.now();
-const version='9e1fcd7e22429bfdf9a2847906e00b405cc52fec',tailles={wasm:37700666,pck:21425732},total=tailles.wasm+tailles.pck;let recu=0;
+const version='b2e0c2909cf56ea6e81a4d18285744f5301b52f0',tailles={wasm:37700666,pck:23807380},total=tailles.wasm+tailles.pck;let recu=0;
 const dire=m=>{$('attente').style.display='grid';$('mot').textContent=m;$('barre').style.display='none'};
 const reseau=window.fetch.bind(window);
 async function lire(nom){

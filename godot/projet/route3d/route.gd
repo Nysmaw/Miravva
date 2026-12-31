@@ -600,6 +600,20 @@ func _ready():
 	second.material_override=corps
 	amie.material_override=amie.mat
 	suite.decalage=.32
+	charger_paysage()
+	var ui=CanvasLayer.new()
+	add_child(ui)
+	ui.add_child(cmd)
+	cmd.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	for enfant in cmd.get_children():enfant.hide()
+	prolongement.interface(ui)
+	cmd.yaw=0.
+	placer(0.)
+	cmd.pitch=.155
+	cam.fov=55.
+	cadrer()
+
+func charger_paysage():
 	var decor=get_tree().get_meta("paysage_sud") if get_tree().has_meta("paysage_sud") else load("res://route3d/paysage.scn")
 	get_tree().remove_meta("paysage_sud")
 	paysage=decor.instantiate()
@@ -619,17 +633,7 @@ func _ready():
 	indexer()
 	sol=paysage.get_node("Terrain").material_override
 	bois=paysage.get_node("Bois").material_override
-	var ui=CanvasLayer.new()
-	add_child(ui)
-	ui.add_child(cmd)
-	cmd.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	for enfant in cmd.get_children():enfant.hide()
-	prolongement.interface(ui)
-	cmd.yaw=0.
-	placer(0.)
-	cmd.pitch=.155
-	cam.fov=55.
-	cadrer()
+
 func placer(s):
 	amie.position=pos(axe(s)-.46,s)
 	corps3d.position=pos(axe(s)+.51,s)

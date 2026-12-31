@@ -4,7 +4,7 @@ const PUITS=Vector2(-74.,125.)
 const PIERRE=Color(.82,.67,.5)
 const VOLETS=Color(.19,.34,.37)
 
-func installer():
+func installer(puits_xy=PUITS):
 	# Le lot de la barrière contient aussi le panneau et la clôture du fort.
 	# Retirer seulement les triangles de l'entrée du sentier de cette instance.
 	for n in h.paysage.get_children():
@@ -30,6 +30,7 @@ func installer():
 		var angle=0. if moulin else [.48,1.28,-.35,.86][int(absf(f.x))%4]
 		var a=5.1 if moulin else 4.1
 		var debut=bois.pts.size()
+		if h.has_method("rive"):chaume(p,angle,a,moulin)
 		for k in [-1,1]:
 			for j in [-1,1]:
 				volets(p+X*j*2.15+Z*k*3.71+Y*1.68,X,Z*k,i)
@@ -40,7 +41,7 @@ func installer():
 			for y in [.42,2.22,2.73]:bloc(seuil+Y*y+Z*k*.06,Vector3(1.39,.12,.1),BRUN)
 			bloc(seuil+X*.42+Y*1.3+Z*k*.14,Vector3(.12,.12,.12),PAILLE)
 			var rive=p+Y*(5.46 if moulin else 3.8)+Z*k*4.44
-			for j in 52:
+			for j in (0 if h.has_method("rive") else 52):
 				var bas=rive+X*(a+.66)*(j/25.5-1.)
 				barre(bas-Y*(.18+.08*sin(j*4.)),bas+Y*.64-Z*k*.63,.154,PAILLE*(.79+.18*cos(j*2.2)))
 			for j in 19:
@@ -51,7 +52,7 @@ func installer():
 	bois.installer(h,matiere)
 	h.get_child(-1).visibility_range_end=48.
 	bois=h.Lot.new()
-	puits(point(PUITS.x,PUITS.y))
+	puits(point(puits_xy.x,puits_xy.y))
 	bois.installer(h,matiere)
 	h.get_child(-1).visibility_range_end=83.
 	h.secteurs.clear()
@@ -87,3 +88,27 @@ func puits(p):
 	barre(p+Y*2.13-Z*1.47,p+Y*2.13+Z*1.47,.24,MIEL)
 	barre(p+Y*2.13,p+Y*.34,.045,PAILLE)
 	bloc(p+Y*.43,Vector3(1.17,.1,1.17),Color(.08,.33,.41))
+
+# Une couverture continue avec un ourlet arrondi et un faîtage bombé.
+func chaume(p,angle,a,moulin):
+	var lot=h.Lot.new()
+	var centre=p+Y*(5.6 if moulin else 3.94)
+	var u=X.rotated(Y,angle)
+	var v=Z.rotated(Y,angle)
+	var nb=ceili((a+.94)*16.)
+	for k in [-1,1]:
+		for j in nb+1:
+			var x=(a+.94)*(2.*j/nb-1.)
+			var touffe=sin(j*3.47+angle)*.052+.054*sin(j*9.1+k)
+			var profil=[Vector2(4.09,-.46),Vector2(4.57,-.44),Vector2(4.81,-.32),Vector2(4.86,-.11),Vector2(4.72,.15),Vector2(4.46,.36),Vector2(3.41,1.22),Vector2(2.29,2.13),Vector2(1.09,3.3),Vector2(.42,3.98),Vector2(.2,4.14),Vector2(0.,4.18)]
+			for l in profil.size():
+				var q=profil[l]
+				var b=touffe*(1.-smoothstep(3.,7.,l))
+				var r=centre+u*x+v*k*(q.x+b)+Y*(q.y-b+.027*sin(3.*x))
+				var t=lot.pts.size()
+				lot.point(r,Vector2(x,6.-q.y+.43*q.x),Color.WHITE*(.74+.26*smoothstep(0.,4.,l)))
+				var m=profil.size()
+				if j and l:lot.face(t-m-1,t-1,t,t-m)
+				if j==0 or j==nb:
+					if l>1:lot.face(t-1,t,t-l,t-l)
+	lot.installer(h,h.mat("essai/chaume",{}))

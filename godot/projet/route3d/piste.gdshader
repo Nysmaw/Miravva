@@ -51,5 +51,12 @@ void fragment(){
  c=mix(c,berge,(1.-smoothstep(-.33,.27,talus))*smoothstep(-93.,-78.,p.x));
  c=mix(c,vec3(1.,.823,.568)*(.91+.14*n),smoothstep(.0,.6,COLOR.g+.24*(m-.5)));
  if(COLOR.b>0.)c=mix(c,vec3(.86,.75,.615)*(.71+.17*f+.18*n)*ancrage(w)*(1.-.33*shade),smoothstep(.0,1.1,COLOR.b+.32*(m-.5)));
+ float source=1.-COLOR.a;
+ if(source>.0){
+  float sec=smoothstep(.03,.72,source+.19*(n-.5));
+  vec3 argile=mix(g*vec3(1.58,1.,.67),t*vec3(.86,.85,.85),smoothstep(.3,.84,source+.25*m));
+  c=mix(c,argile,sec);
+  c=mix(c,vec3(.78,.515,.295)+.12*(m-.5)+.07*(n-.5),smoothstep(.88,1.,source)*smoothstep(20.,57.,length(VERTEX)));
+ }
  ALBEDO=c*ancrage(w);
 }
