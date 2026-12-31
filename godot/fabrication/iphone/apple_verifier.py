@@ -85,7 +85,7 @@ for nom, chemin in (("Identifiants d'app", "bundleIds?limit=200"), ("Application
         if rep["data"]:
             print("  ID d'équipe confirmé :", any(x["attributes"].get("seedId") == equipe for x in rep["data"]))
     if chemin.startswith("apps"):
-        print("  application Miravva déjà créée :", any(x["attributes"]["bundleId"] == "com.miravva.jeu" for x in rep["data"]))
+        print("  numéro de la fiche Miravva :", next((x["id"] for x in rep["data"] if x["attributes"]["bundleId"] == "com.miravva.jeu"), "absente"))
 def creer(chemin, donnees):
     q = urllib.request.Request("https://api.appstoreconnect.apple.com/v1/" + chemin, method="POST",
         headers={"Authorization": "Bearer " + jeton, "Content-Type": "application/json"}, data=json.dumps({"data": donnees}).encode())
