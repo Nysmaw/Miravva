@@ -1,7 +1,7 @@
 <!DOCTYPE html>
-<html lang="fr"><head><meta charset="utf-8"><title>Miravva · Le pont</title>
+<html lang="fr"><head><meta charset="utf-8"><title>Miravva · Vers la carrière</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<link rel="apple-touch-icon" href="../apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Miravva · Le pont">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Miravva · Vers la carrière">
 <style>
 html,body{margin:0;height:100%;overflow:hidden;background:#16384a;color:#fff8e6;font:700 18px/1.4 Nunito,system-ui,sans-serif;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 canvas{position:fixed;inset:0;display:block;outline:none;touch-action:none}
@@ -10,12 +10,12 @@ canvas{position:fixed;inset:0;display:block;outline:none;touch-action:none}
 #plein{height:100%;width:0;background:#ffc857}
 </style></head><body>
 <canvas id="canvas" tabindex="0"></canvas>
-<div id="attente"><div id="mot">Chargement du pont…</div><div id="barre"><div id="plein"></div></div></div>
+<div id="attente"><div id="mot">Chargement du trajet…</div><div id="barre"><div id="plein"></div></div></div>
 <script src="../monde/moteur.js"></script>
 <script>
 {
 const $=i=>document.getElementById(i),t0=performance.now();
-const version='68e3c30f09ae1e29bf60cb47d31dac79250ea194',tailles={wasm:37700666,pck:15033992},total=tailles.wasm+tailles.pck;let recu=0;
+const version='b88e51b401fcccbb10f03c6557a45470d8e12959',tailles={wasm:37700666,pck:21758484},total=tailles.wasm+tailles.pck;let recu=0;
 const dire=m=>{$('attente').style.display='grid';$('mot').textContent=m;$('barre').style.display='none'};
 const reseau=window.fetch.bind(window);
 async function lire(nom){
