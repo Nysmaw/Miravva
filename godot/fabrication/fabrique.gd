@@ -47,7 +47,7 @@ func maison(nom: String, fl: Material, ml: Material) -> void:
 	charge(nom); charge(nom + "_loin")
 	var r := Node3D.new(); r.name = nom.to_pascal_case()
 	for k in regl:
-		var q := mat(k); q.set_shader_parameter("decale", d.get("decale", 0.)); peindre(q, d.get("peint", false)); if k == "verre": q = ShaderMaterial.new(); q.shader = load("res://shaders/verre.gdshader")
+		var q := mat(k); q.set_shader_parameter("decale", d.get("decale", 0.)); peindre(q, d.get("peint", false)); if k == "verre": q = ShaderMaterial.new(); q.shader = load("res://shaders/verre.gdshader"); q.set_shader_parameter("chaud", d.get("chaud", 0.))
 		met(r, maille(f[k]), k.capitalize(), q, true)
 	met(r, maille(f["lueur"]), "Lueur", ml, true)
 	for k in ["petale", "feuille"]:
