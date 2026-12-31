@@ -8,7 +8,7 @@ const CREME := Color("fff3d6")
 const VERT := Color("6fe08a")
 const ROUGE := Color("ff6a5a")
 const ENCRE := Color(0.03, 0.05, 0.1, 0.9)
-const COULEURS := {"eau": Color("4db4f7"), "feu": Color("ff8a1f")}
+const COULEURS := {"eau": Color("4db4f7"), "feu": Color("ff8a1f"), "terre":Color("dda369"), "air":Color("74e5da")}
 
 static var _boites := {}
 
@@ -42,6 +42,8 @@ static func symbole(ci: CanvasItem, el: String, centre: Vector2, r: float, coule
 		var a := s * PI / 2 + k * TAU / 3
 		pts.append(centre + Vector2(cos(a), sin(a)) * r - Vector2(0, s * r * 0.22))
 	if plein: ci.draw_colored_polygon(pts, couleur)
+	if el in ["air","terre"]:
+		ci.draw_line(centre-Vector2(r,0),centre+Vector2(r,0),ENCRE if plein else couleur,maxf(2,trait_),true)
 	if trait_ > 0:
 		pts.append(pts[0]); pts.append(pts[1])
 		ci.draw_polyline(pts, couleur, trait_, true)
