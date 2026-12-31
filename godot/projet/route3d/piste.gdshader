@@ -37,6 +37,7 @@ void fragment(){
  float sillon=(1.-smoothstep(.028,.128,orniere))*(.46+.47*m)*smoothstep(.23,.71,.56*climat.z+.44*m);
  t=t*vec3(1.02,1.04,1.06)*(.91+.12*f+.09*n-.24*sillon+.08*(1.-smoothstep(.06,.15,abs(orniere-.15))));
  float edge=UV.x+.96*(m-.5)+.6*(n-.5)+.34*(f-.5)+.42*(g.g-.5);
+	edge=min(edge,length((p-vec2(-72.,-125.))*vec2(.79,1.))-5.1+.65*(m+n-1.));
  float plaques=smoothstep(.57,.79,m*.65+n*.23+f*.12)*(1.-smoothstep(.1,2.8,edge));
  float touffes=smoothstep(.57,.84,.52*m+.30*n+.18*f)*smoothstep(-1.6,-.46,edge);
  vec3 c=mix(t,g,max(touffes,smoothstep(-.53,.29,edge)*(1.-plaques)));

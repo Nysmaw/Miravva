@@ -74,10 +74,20 @@ func run():
 	await attendre("gain_pluie")
 	for c in s.get_node("Socle/Ecran").get_children():
 		if c.has_signal("appris"):c.appris.emit()
-	await attendre("termine")
-	await ouvrir()
-	assert(current_scene.etape=="termine" and current_scene.pluie_apprise)
+	await attendre("depart_fort")
+	assert(current_scene.pluie_apprise)
+	await scene_changed
+	await process_frame
+	assert(current_scene.detour and current_scene.sud.mode=="route_fort")
 	var livre=root.get_node("AccesLivre").registre
 	for k in ["mur","parchemin","prospecteur","cristal","pel","pluie"]:assert(livre.cartes[k]==2)
-	print("Pluie OK · v27, tour libre, interruption, soin, trois cibles, Livre et reprise finale")
+	cfg.load("user://histoire.cfg")
+	cfg.set_value("ouverture","etape","termine")
+	cfg.save("user://histoire.cfg")
+	await ouvrir()
+	assert(current_scene.etape=="depart_fort")
+	await scene_changed
+	await process_frame
+	assert(current_scene.detour and current_scene.sud.mode=="route_fort")
+	print("Pluie OK · v27, tour libre, interruption, soin, trois cibles, Livre et reprise v28")
 	quit()

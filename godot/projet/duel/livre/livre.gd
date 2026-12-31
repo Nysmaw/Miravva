@@ -333,7 +333,7 @@ func detail():
 	for l in lignes:
 		texte(l,x,y,16,BRUN,w)
 		y+=20
-	var lieu="Duel libre" if stock.essai else {"pluie":"Porte sud · Leçon de la Pluie","mur":"Académie · Leçon du Mur","parchemin":"Bibliothèque","prospecteur":"Carrière","cristal":"Carrière","pel":"Carrière","energie_eau":"Port-Écume"}.get(selection,"Chapitre 1")
+	var lieu="Duel libre" if stock.essai else {"pes":"Hameau sud","pluie":"Porte sud · Leçon de la Pluie","mur":"Académie · Leçon du Mur","parchemin":"Bibliothèque","prospecteur":"Carrière","cristal":"Carrière","pel":"Carrière","energie_eau":"Port-Écume"}.get(selection,"Chapitre 1")
 	texte(lieu,x,H-92,15,BLEU,w)
 	if formes.size()>1:
 		bouton("prec","‹",W/2+19,H-68,54)

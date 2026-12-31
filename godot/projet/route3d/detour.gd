@@ -1,0 +1,263 @@
+extends CanvasLayer
+const Style=preload("res://duel/style.gd")
+const Duel=preload("res://duel/hameau.gd")
+const PLACE=Vector2(-71.,125.)
+var h
+var mode=""
+var menu=Node2D.new()
+var boutons=[]
+var action=""
+var esprit=Node3D.new()
+var nappe
+var phase=0.
+var duel
+var recompense
+
+func installer(route,etape):
+	h=route
+	layer=35
+	add_child(menu)
+	menu.draw.connect(dessiner)
+	get_viewport().size_changed.connect(menu.queue_redraw)
+	preload("hameau.gd").new(h).installer()
+	flaques()
+	h.add_child(esprit)
+	esprit.position=h.pos(PLACE.x,PLACE.y)
+	esprit.hide()
+	mode=etape
+	match mode:
+		"route_fort":pass
+		"hameau":entrer()
+		"duel_esprit","gain_esprit":rencontre.call_deferred(true)
+		_:fourche(mode=="suite_fort")
+
+func gagne():
+	return h.cfg.get_value("ouverture","petit_esprit_gagne",false)
+
+func sauver(etape):
+	mode=etape
+	h.cfg.set_value("ouverture","etape",mode)
+	if h.cfg.save(h.FICHIER)!=OK:push_error("Sauvegarde du hameau impossible")
+
+func arreter():
+	h.arrive=true
+	h.cmd.libre(false)
+	h.vitesse=0.
+	h.demande=0.
+	h.trace.clear()
+	for m in [h.amie.mat,h.corps]:
+		m.set_shader_parameter("marche",0.)
+		m.set_shader_parameter("course",0.)
+
+func replacer(x,s):
+	h.amie.position=h.pos(x,s-.46)
+	h.corps3d.position=h.pos(x+.3,s+.51)
+	h.cmd.yaw=PI/2
+	h.cmd.pitch=.19
+	for a in [h.amie,h.corps3d]:a.rotation.y=-PI/2
+	h.cam.fov=55.
+	h.cadrer()
+
+func suivre():
+	var p=h.amie.position
+	if mode=="route_fort" and -p.z>=125.:
+		arreter()
+		replacer(h.axe(131.),131.)
+		await h.replique.dire(h.partenaire,"Regarde, les mêmes flaques qu'à la carrière, alors qu'il n'a pas plu.")
+		fourche()
+	elif mode=="hameau":
+		if p.x> -5. and absf(p.z+131.)<5.:fourche()
+		elif h.distance_sol(p).distance_to(PLACE)<4.4:rencontre()
+
+func fourche(suite=false):
+	h.sentier_ouvert=false
+	arreter()
+	replacer(h.axe(131.),131.)
+	sauver("suite_fort" if suite else "fourche")
+	if suite:proposer("À suivre…",["Revenir au choix"])
+	else:proposer("La route du sud",["Continuer la mission"] if gagne() else ["Continuer la mission","Visiter le hameau"])
+
+func entrer():
+	h.sentier_ouvert=true
+	arreter()
+	replacer(-7.,h.sentier(-7.))
+	sauver("hameau")
+	h.cmd.libre(true)
+	h.arrive=false
+
+func proposer(titre,choix):
+	action=titre
+	boutons=choix
+	menu.queue_redraw()
+
+func rect(i):
+	var e=get_viewport().get_visible_rect().size
+	var k=clampf(minf(e.x,e.y)/390.,.86,3.)
+	var taille=Vector2(minf(326.*k,e.x*.85),58.*k)
+	return Rect2(Vector2((e.x-taille.x)/2,e.y*.53+(i-.15)*72.*k),taille)
+
+func dessiner():
+	if boutons.is_empty():return
+	var e=get_viewport().get_visible_rect().size
+	var k=clampf(minf(e.x,e.y)/390.,.86,3.)
+	menu.draw_rect(Rect2(Vector2.ZERO,e),Color("06162cce") if mode!="suite_fort" else Color.BLACK)
+	Style.texte(menu,action,e.x*.5,e.y*.38,roundi(31*k),Style.CREME,e.x*.9)
+	for i in boutons.size():
+		var b=rect(i)
+		var or_actif=i==0
+		menu.draw_style_box(Style.boite(Style.OR if or_actif else Color("123448"),roundi(13*k),Color("ffe1a3"),2),b)
+		Style.texte(menu,boutons[i],b.get_center().x,b.get_center().y,roundi(20*k),Style.ENCRE if or_actif else Style.CREME,b.size.x-20)
+
+func _input(e):
+	if boutons.is_empty() or not e is InputEventScreenTouch:return
+	get_viewport().set_input_as_handled()
+	if not e.pressed:return
+	for i in boutons.size():
+		if not rect(i).has_point(e.position):continue
+		var choix=boutons[i]
+		boutons=[]
+		menu.queue_redraw()
+		match choix:
+			"Visiter le hameau":entrer()
+			"Continuer la mission":fourche(true)
+			"Recommencer":combattre()
+			_:
+				esprit.hide()
+				esprit.position=h.pos(PLACE.x,PLACE.y)
+				nappe.scale=Vector3.ONE
+				nappe.show()
+				fourche()
+		return
+
+func rencontre(reprise=false):
+	arreter()
+	h.cfg.set_value("ouverture","hameau_visite",true)
+	var gain=mode=="gain_esprit"
+	sauver("gain_esprit" if gain else "duel_esprit")
+	replacer(-68.,125.)
+	var p=esprit.position
+	h.cadrage(p+Vector3(3.35,1.42,1.45),p+Vector3(0,.64,0))
+	if gain:
+		attribuer()
+		return
+	modeler()
+	esprit.show()
+	esprit.scale=Vector3.ONE*.01
+	var t=create_tween().set_parallel().set_trans(Tween.TRANS_SINE)
+	t.tween_property(nappe,"scale",Vector3(.09,.09,.09),.95)
+	t.tween_property(esprit,"scale",Vector3.ONE,1.)
+	t.tween_property(esprit,"position:y",p.y+.74,1.)
+	await t.finished
+	nappe.hide()
+	if not reprise:await h.replique.dire(h.partenaire,"Encore un ? Il est tout petit…")
+	combattre()
+
+func combattre():
+	if h.ambiance:h.ambiance.pause(true)
+	var f=get_window()
+	var taille=f.content_scale_size
+	var aspect=f.content_scale_aspect
+	var echelle=f.content_scale_mode
+	var fps=Engine.max_fps
+	f.disable_3d=true
+	duel=Duel.new()
+	add_child(duel)
+	var victoire=await duel.resultat
+	duel.set_process_input(false)
+	duel.queue_free()
+	await get_tree().process_frame
+	duel=null
+	f.content_scale_size=taille
+	f.content_scale_aspect=aspect
+	f.content_scale_mode=echelle
+	f.disable_3d=false
+	Engine.max_fps=fps
+	if h.ambiance:h.ambiance.pause(false)
+	if not victoire:
+		proposer("Défaite",["Recommencer","Quitter le hameau"])
+		return
+	sauver("gain_esprit")
+	nappe.show()
+	var t=create_tween().set_parallel()
+	t.tween_property(esprit,"position:y",nappe.position.y,.72)
+	t.tween_property(esprit,"scale",Vector3.ONE*.01,.72)
+	t.tween_property(nappe,"scale",Vector3.ONE,.72)
+	await t.finished
+	esprit.hide()
+	await get_tree().create_timer(.5).timeout
+	attribuer()
+
+func attribuer():
+	recompense=preload("res://histoire/apprentissage.gd").new()
+	recompense.cle="pes_eau"
+	recompense.guide={"titre":"Carte gagnée","deck":"Petit esprit × 2","apprendre":"Continuer"}
+	add_child(recompense)
+	await recompense.appris
+	recompense.queue_free()
+	h.cfg.set_value("ouverture","petit_esprit_gagne",true)
+	fourche()
+
+func flaques():
+	var lot=h.Lot.new()
+	for i in 26:
+		var x=-5.-i*2.39
+		var s=h.sentier(x)+.57*sin(7.*i)
+		onde(lot,x,s,.71+.41*cos(i*1.52),.48+.23*sin(i*2.3))
+		onde(lot,x+.67,s-.55,.24,.18)
+	var mat=StandardMaterial3D.new()
+	mat.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.vertex_color_use_as_albedo=true
+	mat.cull_mode=BaseMaterial3D.CULL_DISABLED
+	lot.installer(h,mat)
+	lot=h.Lot.new()
+	var p=h.pos(PLACE.x,PLACE.y)
+	onde(lot,p.x,-p.z,1.32,.94)
+	for i in lot.pts.size():lot.pts[i]-=p
+	lot.installer(h,mat)
+	nappe=h.get_child(-1)
+	nappe.position=p
+
+func onde(lot,x,s,rx,rz):
+	var p=h.pos(x,s)+Vector3.UP*.048
+	for i in 28:
+		var pts=[]
+		for j in [i,i+1]:
+			var a=j*TAU/28.
+			var facteur=1.+.13*cos(3*a+x)+.07*sin(5*a)
+			pts.append(h.pos(x+cos(a)*rx*facteur,s+sin(a)*rz*facteur)+Vector3.UP*.044)
+		var a=pts[0]
+		var b=pts[1]
+		var u=p.lerp(a,.94)
+		var v=p.lerp(b,.94)
+		lot.quad(p,u,v,p,Color(.25,.62,.75).lerp(Color(.61,.85,.92),.5+.45*cos(i*TAU/28.)))
+		lot.quad(u,a,b,v,Color("d4f6ef") if i%12<4 else Color("507f89"))
+
+func modeler():
+	if esprit.get_child_count():return
+	var lot=h.Lot.new()
+	for j in 7:
+		var avant=[]
+		for i in 23:
+			var u=i/22.
+			var a=j*TAU/7.+u*4.
+			var p=Vector3(.25*sin(5.*u)*u,.91*u,0)+Vector3(cos(a),0,sin(a))*.2*(1.-u)
+			var v=Vector3(-sin(a),0,cos(a))*.106*(1.-u)
+			if i:lot.quad(avant[0],avant[1],p+v,p-v,Color("bfffff").lerp(Color("1473ed"),u))
+			avant=[p-v,p+v]
+	var mat=StandardMaterial3D.new()
+	mat.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.vertex_color_use_as_albedo=true
+	mat.cull_mode=BaseMaterial3D.CULL_DISABLED
+	lot.installer(esprit,mat)
+	for i in 10:
+		var perle=MeshInstance3D.new()
+		perle.mesh=SphereMesh.new()
+		perle.scale=Vector3.ONE*(.36 if i==0 else .03+.02*sin(i))
+		if i:perle.position=Vector3(.33*cos(i*4.),.08*i-.3,.36*sin(i*4.))
+		perle.material_override=mat
+		esprit.add_child(perle)
+
+func _process(dt):
+	if esprit.visible and not duel:
+		phase+=dt
+		esprit.rotation.y=phase*1.4

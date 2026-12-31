@@ -43,7 +43,7 @@ func _process(_dt):
 		bouton.hide()
 		return
 	var route=s.scene_file_path.ends_with("voyage.tscn")
-	var etape="route" if route else s.etape
+	var etape=str(s.cfg.get_value("ouverture","etape","route")) if route else s.etape
 	if derniere!=etape:
 		derniere=etape
 		var cfg=ConfigFile.new()

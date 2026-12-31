@@ -5,7 +5,7 @@ var cfg=ConfigFile.new()
 var replique=preload("res://histoire/replique.gd").new()
 var goutte=Node3D.new()
 var flaque:MeshInstance3D
-var prospecteur=preload("res://ville/prospecteur.gd").new()
+var prospecteur
 var plateau:CanvasLayer
 var lecon
 var carte
@@ -13,6 +13,7 @@ var partenaire="Binôme"
 var textes
 var centre:Vector3
 var arrive=false
+var sud
 
 func _ready():
 	super()
@@ -23,7 +24,17 @@ func _ready():
 	partenaire=cfg.get_value("ouverture","binome","Binôme")
 	textes=JSON.parse_string(FileAccess.get_file_as_string("res://histoire/avva.json"))
 	add_child(replique)
+	var etape=cfg.get_value("ouverture","etape","")
+	if etape in ["route_fort","fourche","hameau","duel_esprit","gain_esprit","suite_fort"]:
+		detour=true
+		goutte.free()
+		prolongement.dit=true
+		sud=preload("res://route3d/detour.gd").new()
+		add_child(sud)
+		sud.installer(self,etape)
+		return
 	centre=pos(69.,rails(69.))
+	prospecteur=preload("res://ville/prospecteur.gd").new()
 	add_child(prospecteur)
 	prospecteur.position=pos(69.4,rails(68.)-3.5)
 	prospecteur.rotation.y=-PI/2
@@ -52,6 +63,11 @@ func eau_sol(p,rayon,largeur):
 	return nappe
 
 func _process(dt):
+	if detour:
+		if not arrive:
+			super(dt)
+			sud.suivre()
+		return
 	if arrive:
 		temps+=dt
 		if goutte.visible and goutte.scale.y>.999:goutte.position.y=centre.y+.91+.08*sin(temps*3.)
