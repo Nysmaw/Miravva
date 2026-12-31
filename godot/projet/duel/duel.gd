@@ -17,6 +17,7 @@ var mon_element := "eau"
 var rival := "feu"
 var personnel={}
 var libre_essai := false
+var afficher_aide := true
 var R: Regles
 var etat := "attente"   # debut, moi, cible, bloc, attente, fin
 var tour := 0
@@ -466,7 +467,7 @@ func tour_adverse() -> void:
 	placer(); message("L’adversaire attaque !"); await attendre(0.8)
 	blocs.clear(); bloqueur = null
 	if R.j[0].plateau.any(func(b):return assaillants.any(func(a):return R.peut_bloquer(b,a))):
-		message("Touche ta créature pour bloquer." if assaillants.size() == 1 else "Touche ta créature, puis l’attaquant à bloquer.", 99)
+		if afficher_aide:message("Touche ta créature pour bloquer." if assaillants.size() == 1 else "Touche ta créature, puis l’attaquant à bloquer.", 99)
 		passer("bloc"); await bloque
 	passer("attente"); texte_message = ""
 	var paires := []

@@ -226,6 +226,9 @@ func grille(a,b):
 		i+=clampf(maxf(a-i,i-b)*.16,.805,10.)
 	return v
 var raccord=0.
+var sentier_ouvert=false
+var detour=false
+var paysage
 var prolongement=preload("res://route3d/sud.gd").new(self)
 func terrain():
 	var g=Lot.new()
@@ -599,7 +602,7 @@ func _ready():
 	suite.decalage=.32
 	var decor=get_tree().get_meta("paysage_sud") if get_tree().has_meta("paysage_sud") else load("res://route3d/paysage.scn")
 	get_tree().remove_meta("paysage_sud")
-	var paysage=decor.instantiate()
+	paysage=decor.instantiate()
 	add_child(paysage)
 	for partie in paysage.get_children():
 		if partie.has_meta("region"):
@@ -696,6 +699,14 @@ func borne(p,avant):
 		# La rive est accessible depuis le débouché du tablier. Les limites
 		# des couloirs restent continues aux embranchements.
 		var limite=axe(s)-13.
+		if detour:
+			# Les bords de la prairie suivent le sentier et s’ouvrent sur le moulin.
+			limite=-87. if sentier_ouvert else -11.
+			if x< -13.:
+				var ouverture=smoothstep(13.,52.,-x)
+				s=clampf(s,lerpf(sentier(x)-7.,eau(x)+7.4,ouverture),lerpf(sentier(x)+7.,149.,ouverture))
+			else:
+				s=minf(s,135.)
 		x=maxf(x,limite)
 		var talus=12.-9.78*smoothstep(42.,60.,x)
 		s=minf(s,lerpf(169.,rails(x)+talus,smoothstep(1.,14.,x)))

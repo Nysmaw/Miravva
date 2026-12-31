@@ -33,7 +33,7 @@ func _draw() -> void:
 		for k in lignes.size(): Style.texte(self, lignes[k], d.pos_message.x, r.position.y + 14 + k * 18, t, Color(Style.CREME, a))
 	if d.etat == "debut" and d.zoom == null:
 		Style.texte(self, "Ta main de départ", d.W / 2, d.y_titre, 24, Style.BOIS)
-		if preload("livre/aspect.gd").aide:Style.texte(self, "Touche une carte pour la lire", d.W / 2, d.y_titre + 25, 14, Color(Style.BOIS, 0.8))
+		if d.afficher_aide and preload("livre/aspect.gd").aide:Style.texte(self, "Touche une carte pour la lire", d.W / 2, d.y_titre + 25, 14, Color(Style.BOIS, 0.8))
 	if d.zoom == null and d.etat != "fin":
 		for b in d.boutons(): bouton(self, b)
 	if not portrait: Style.texte(self, d.VERSION, 34, d.H - 6, 9, Color(1, 1, 1, 0.55), 0, 0, 0)

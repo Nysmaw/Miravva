@@ -5,7 +5,7 @@ const FICHIER := "user://histoire.cfg"
 const CONSEIL := ["rapport_1","rapport_2","rapport_3"]
 var conseil
 var rapport_fait := false
-const ETAPES := ["matin","retrouvailles","porte_pluie","exercice","bilan_pluie","gain_pluie","epilogue","parchemin","ville","course","camera","objectif","question","saisie","reponse","retour","lecon","apres_mur","punition","trajet","salle","rangement","decouverte","carte_avva","invitation","lecon_pluie","apres_pluie","carte_pluie","marche","maison","enveloppe","lettre","lettre_suite","prospecteur","accueil","explication","remise","cristal","binome","rencontre","course_pont","presentation","passage","chemin","elementaire","combat","dissolution","victoire","gain","rapport","fin","termine"]
+const ETAPES := ["depart_fort","matin","retrouvailles","porte_pluie","exercice","bilan_pluie","gain_pluie","epilogue","parchemin","ville","course","camera","objectif","question","saisie","reponse","retour","lecon","apres_mur","punition","trajet","salle","rangement","decouverte","carte_avva","invitation","lecon_pluie","apres_pluie","carte_pluie","marche","maison","enveloppe","lettre","lettre_suite","prospecteur","accueil","explication","remise","cristal","binome","rencontre","course_pont","presentation","passage","chemin","elementaire","combat","dissolution","victoire","gain","rapport","fin","termine"]
 var amie
 const PAYSAGE="res://route3d/paysage.scn"
 var texte_scene=preload("res://histoire/replique.gd").new()
@@ -93,6 +93,8 @@ func _ready():
 		elementaire_gagne=cfg.get_value("ouverture","elementaire_gagne",false)
 		binome=cfg.get_value("ouverture","binome","")
 		rapport_fait=cfg.get_value("ouverture","rapport_fait",false)
+		if reprise in ["termine","epilogue"] and pluie_apprise:
+			reprise="depart_fort"
 		if reprise in ["fin","termine"] and not cfg.has_section_key("ouverture","matin_v28"):
 			reprise="matin"
 			rapport_fait=true
@@ -114,7 +116,7 @@ func _ready():
 			placer(Vector3(7,0,50),0.)
 		elif reprise in ["matin","retrouvailles"]:
 			devant_maison()
-		elif reprise in ["porte_pluie","exercice","bilan_pluie","gain_pluie","epilogue","termine"]:
+		elif reprise in ["depart_fort","porte_pluie","exercice","bilan_pluie","gain_pluie","epilogue","termine"]:
 			placer(Vector3(7.7,0,48.6),PI)
 		elif reprise in CONSEIL:
 			placer($HotelDeVille.to_global(Vector3(-.57,0,4.48)),$HotelDeVille.rotation.y)
@@ -241,7 +243,12 @@ func passer(nouvelle:String):
 			commandes.libre(true)
 			guider_matin()
 		"porte_pluie","exercice","bilan_pluie","gain_pluie": sequence_pluie()
-		"epilogue": conclure()
+		"depart_fort","epilogue":
+			$Socle.corps3d.show()
+			if professeur.get_parent()==self:
+				professeur.reparent(academie.get_node("Professeur"),false)
+				professeur.position=Vector3.ZERO
+			partir(true)
 
 func frapper():
 	academie.sonner()
@@ -370,7 +377,7 @@ func apprendre(pluie:=false):
 	carte.queue_free()
 	if pluie:
 		pluie_apprise=true
-		passer("epilogue")
+		passer("depart_fort")
 	else:
 		mur_appris=true
 		passer("punition")
@@ -513,22 +520,6 @@ func sequence_pluie():
 			await texte_scene.dire(l[0],l[1])
 			passer("gain_pluie")
 		"gain_pluie": apprendre(true)
-
-func conclure():
-	if professeur.get_parent()==self:professeur.reparent(academie.get_node("Professeur"),false)
-	professeur.position=Vector3.ZERO
-	ui.affiche("")
-	await fondu(true)
-	quitter_conseil()
-	$Socle.corps3d.show()
-	dialogue.professeur=professeur
-	$Socle.cam.make_current()
-	ui.affiche("fin")
-	ui.voile.hide()
-	await get_tree().create_timer(2.).timeout
-	ui.affiche("")
-	await fondu(false)
-	passer("termine")
 
 func recommencer():
 	if dialogue.ligne>=0: return
@@ -674,7 +665,7 @@ func guider_porte():
 	ui.queue_redraw()
 	if d.length()<2.12: passer("rencontre")
 
-func partir():
+func partir(vers_fort:=false):
 	precharger()
 	en_scene=true
 	preparer_amie()
@@ -689,7 +680,12 @@ func partir():
 			await get_tree().process_frame
 		var reserve=ResourceLoader.load_threaded_get(PAYSAGE)
 		if reserve:get_tree().set_meta("paysage_sud",reserve)
-	passer("chemin")
+	if vers_fort:
+		var progression=ConfigFile.new()
+		progression.load(FICHIER)
+		progression.set_value("ouverture","etape","route_fort")
+		progression.save(FICHIER)
+	else:passer("chemin")
 	get_tree().change_scene_to_file("res://route3d/voyage.tscn")
 
 func precharger():
