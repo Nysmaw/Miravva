@@ -224,3 +224,22 @@ func ombre(p:Vector3,r:float):
 func ranger(i:int):
 	for j in groupes[i]: rouleaux.set_instance_transform(j,Transform3D(Basis.IDENTITY.scaled(Vector3.ZERO),Vector3.DOWN))
 	ombres[i].hide()
+
+func porte():
+	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var pivot=Node3D.new()
+	add_child(pivot)
+	pivot.position=Vector3(-.87,0,4.68)
+	var mat=ShaderMaterial.new()
+	mat.shader=BOIS
+	boite(.87,1.42,.09,1.84,2.84,.14,Color("19394c"))
+	boite(.87,2.89,0,2.04,.18,.23,MIEL)
+	for x in [-.08,1.82]:boite(x,1.44,0,.15,2.88,.21,MIEL)
+	finir(pivot,mat)
+	var battant=Node3D.new()
+	pivot.add_child(battant)
+	for i in 8:boite(.108+i*.216,1.4,0,.208,2.8,.08,NOYER if i%2 else Color("844226"))
+	for y in [.31,2.48]:boite(.86,y,-.066,1.7,.13,.06,MIEL)
+	boite(1.51,1.24,-.11,.12,.12,.16,OR)
+	finir(battant,mat)
+	return battant

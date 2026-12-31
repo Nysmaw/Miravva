@@ -7,6 +7,7 @@ const FEU := preload("images/feu.webp")
 const DOS := preload("images/dos.webp")
 var portrait: Texture2D
 var moi: Texture2D = HEROINE   # l’histoire met celui du garçon
+var vie_max_adverse:=20.0
 var adversaire := "Adversaire"
 var element := "feu"
 var d   # le duel
@@ -58,11 +59,12 @@ func _joueur(i: int) -> void:
 	elif i: draw_texture_rect(FEU, Rect2(c - Vector2(24, 25), Vector2(48, 48)), false)
 	else: draw_texture_rect(moi, Rect2(c - Vector2(26, 34), Vector2(57, 59)), false)
 	# Points de vie
-	var r: Rect2 = l.pv; var k := clampf(d.pv_vus[i] / 20.0, 0, 1)
+	var r: Rect2 = l.pv; var k := clampf(d.pv_vus[i] / (vie_max_adverse if i else 20.0), 0, 1)
 	draw_style_box(Style.boite(Color("140a05"), 9, Color(Style.OR, 0.6), 1), r)
 	if k > 0.02: draw_style_box(Style.boite(Color("2f8f4e").lerp(Color("b8362a"), clampf(1.4 - k * 2.2, 0, 1)), 8), Rect2(r.position + Vector2(2, 2), Vector2(maxf(14, (r.size.x - 4) * k), r.size.y - 4)))
 	Style.texte(self, "%d PV" % maxi(roundi(d.pv_vus[i]), 0), r.get_center().x, r.get_center().y, 14, Color.WHITE, 0, 4)
 	if not (i and d.couche) or portrait: Style.texte(self, adversaire if i else "Toi", l.nom.x, l.nom.y, 13, Style.CREME, 0, 0, 0)
+	if i and vie_max_adverse==3:return
 	# Énergies libres
 	Style.symbole(self, el, l.info + Vector2(8, 0), 9, Style.COULEURS[el], 0, true)
 	Style.texte(self, "%d/%d" % [p.libres(), p.energies.size()], l.info.x + 21, l.info.y, 16, Style.CREME, 0, 0, 0)
