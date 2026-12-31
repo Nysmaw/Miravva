@@ -4085,6 +4085,7 @@ portraits210["elementaire-de-foudre"]="elementaire-de-foudre.webp";
 portraits210["elementaire-de-lave"]="elementaire-de-lave.webp";
 portraits210["elementaire-de-sable"]="elementaire-de-sable.webp";
 portraits210["elementaire-de-vapeur"]="elementaire-de-vapeur.webp";
+portraits210["dragon-de-feu"]="dragon-de-feu.webp";
 portraits210["dragon-de-vapeur"]="dragon-de-vapeur.webp";
 portraits210.vent="vent.webp";
 portraits210.tornade="tornade.webp";
