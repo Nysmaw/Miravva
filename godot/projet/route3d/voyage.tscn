@@ -1,0 +1,7 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://route3d/voyage.gd" id="1"]
+
+[node name="RouteSud" type="Node3D"]
+physics_interpolation_mode = 2
+script = ExtResource("1")

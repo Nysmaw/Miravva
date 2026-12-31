@@ -7,7 +7,10 @@ var conseil
 var rapport_fait := false
 const ETAPES := ["parchemin","ville","course","camera","objectif","question","saisie","reponse","retour","lecon","apres_mur","punition","trajet","salle","rangement","decouverte","carte_avva","invitation","lecon_pluie","apres_pluie","carte_pluie","marche","maison","enveloppe","lettre","lettre_suite","prospecteur","accueil","explication","remise","cristal","binome","rencontre","course_pont","presentation","passage","chemin","elementaire","combat","dissolution","victoire","gain","rapport","fin","termine"]
 var amie
-var carriere
+const PAYSAGE="res://route3d/paysage.scn"
+var texte_scene=preload("res://histoire/replique.gd").new()
+var chargement=false
+var en_scene=false
 var elementaire_gagne := false
 var recompense
 var binome := ""
@@ -46,6 +49,7 @@ func _enter_tree():
 	get_tree().set_meta("cloche_academie",true)
 
 func _ready():
+	$Socle.add_child(texte_scene)
 	academie.get_node("Professeur").add_child(professeur)
 	add_child(conversation)
 	conversation.fov=43.
@@ -88,36 +92,20 @@ func _ready():
 		cristal_pris=cfg.get_value("ouverture","cristal_appel",false)
 		elementaire_gagne=cfg.get_value("ouverture","elementaire_gagne",false)
 		binome=cfg.get_value("ouverture","binome","")
-		if reprise in ["termine","fin"] and cristal_pris and binome.is_empty():
-			reprise="binome"
-		if reprise in ["termine","fin"] and not cristal_pris:
-			reprise="marche" if pluie_apprise else "retour"
-		if reprise in ["termine","fin"] and not elementaire_gagne: reprise="elementaire"
-		if reprise in ["rangement","decouverte"]: reprise="salle"
 		rapport_fait=cfg.get_value("ouverture","rapport_fait",false)
-		if reprise in ["termine","fin"] and not rapport_fait: reprise="rapport"
+		if reprise in ["rangement","decouverte"]: reprise="salle"
+		if reprise in ["invitation","lecon_pluie","apres_pluie","carte_pluie","marche","maison","enveloppe","lettre","lettre_suite","prospecteur","accueil","explication","remise","cristal"]: reprise="binome"
+		if reprise in ["chemin","elementaire","combat","dissolution","victoire","gain"]: reprise="passage"
+		if reprise in CONSEIL: reprise="rapport_1"
+		if reprise in ["binome","rencontre","course_pont","presentation","passage"]: precharger()
 		if reprise not in ETAPES and reprise not in CONSEIL: reprise="parchemin"
 		if reprise in ["question","saisie","reponse","apres_mur","lecon","punition","trajet","salle","carte_avva","invitation","lecon_pluie","apres_pluie","carte_pluie","marche"]:
 			placer(academie.to_global(Vector3(0,1.81,-1.7)),academie.rotation.y)
 			if prenom.is_empty() and reprise=="reponse": reprise="saisie"
-		elif reprise=="maison":
-			placer($Marche.to_global(Vector3(-9.7,0,0)),1.1)
-		elif reprise in ["enveloppe","lettre","lettre_suite","prospecteur"]:
-			placer(Vector3(2.5,0,41),-PI/2 if reprise=="prospecteur" else PI/2)
-		elif reprise in BULLES_SUD or reprise in ["cristal","binome"]:
-			placer(Vector3(9.56,0,41),-PI/2)
+		elif reprise=="binome":
+			placer(academie.to_global(Vector3(0,1.81,-1.7)),academie.rotation.y)
 		elif reprise in ["rencontre","course_pont","presentation","passage"]:
 			placer(Vector3(7.7,0,48.6),PI)
-		elif reprise in ["chemin","elementaire","combat","dissolution","victoire","gain"]:
-			await get_tree().process_frame
-			preparer_amie()
-			installer_carriere()
-			if reprise!="chemin":
-				placer(Vector3(9,0,64),PI)
-				amie.position=Vector3(9.12,0,66.55)
-				amie.regarder(heros.position)
-				if reprise in ["victoire","gain"]: carriere.liberer()
-				$Socle.corps3d.hide()
 		elif reprise=="rapport":
 			placer(Vector3(7,0,50),0.)
 		elif reprise in CONSEIL or reprise in ["fin","termine"]:
@@ -161,6 +149,7 @@ func passer(nouvelle:String):
 	cfg.set_value("ouverture","cristal_appel",cristal_pris)
 	cfg.set_value("ouverture","binome",binome)
 	cfg.set_value("ouverture","elementaire_gagne",elementaire_gagne)
+	cfg.set_value("ouverture","prospecteur",elementaire_gagne)
 	cfg.set_value("ouverture","rapport_fait",rapport_fait)
 	if cfg.save(FICHIER)!=OK: push_warning("Échec de sauvegarde de l’ouverture")
 	commandes.libre(etape in ["ville","course","camera","objectif","retour","rangement","termine","marche","maison","prospecteur","binome","chemin","rapport"])
@@ -186,14 +175,8 @@ func passer(nouvelle:String):
 			preparer_amie()
 			$Socle.cam.make_current()
 			guider_porte()
-		"rencontre","course_pont","elementaire","victoire":
+		"rencontre","course_pont":
 			preparer_amie()
-			if etape in ["elementaire","victoire"]:
-				$Socle.corps3d.hide()
-				amie.visible=true
-				amie.position=Vector3(9.12,0,66.55)
-				amie.texte.passages[etape].lignes[0][0]=binome
-				dialogue.confirmer(ui.textes.suite_carriere)
 			amie.regarder(heros.position)
 			dialogue.professeur=amie
 			cadrer()
@@ -218,40 +201,11 @@ func passer(nouvelle:String):
 				ui.hide()
 				web=load("res://histoire/prenom_web.gd").new()
 				web.ouvrir(libelles,valider)
-		"lecon","lecon_pluie","combat": lancer_lecon()
-		"dissolution":
-			cadrer()
-			conversation.make_current()
-			await carriere.dissoudre()
-			passer("victoire")
-		"gain":
-			cadrer()
-			conversation.make_current()
-			await montrer_carte("pel_eau",ui.textes.guide_gain)
-			elementaire_gagne=true
-			await fondu(true)
-			carriere.quitter()
-			carriere=null
-			$Sud.fermer()
-			$Socle.corps3d.show()
-			dialogue.professeur=professeur
-			placer(Vector3(7,0,50),0.)
-			$Socle.cam.make_current()
-			passer("rapport")
-			await fondu(false)
-			commandes.libre(true)
+		"lecon","lecon_pluie": lancer_lecon()
 		"rapport":
 			installer_conseil()
 			guider_rapport()
-		"rapport_1","rapport_2","rapport_3":
-			installer_conseil()
-			dialogue.professeur=conseil
-			$Socle.corps3d.hide()
-			cadrer()
-			conversation.make_current()
-			if etape=="rapport_3": dialogue.confirmer(ui.textes.conseil_ok)
-			dialogue.propose(conseil,"")
-			dialogue.ouvre(etape)
+		"rapport_1": audience()
 		"carte_pluie": apprendre(true)
 		"marche","maison","prospecteur":
 			$Socle.cam.make_current()
@@ -293,19 +247,10 @@ func commencer():
 	commandes.libre(true)
 
 func apres_dialogue(lieu):
-	if conseil and lieu==conseil:
-		if etape=="rapport_3":
-			rapport_fait=true
-			passer("fin")
-		else:
-			passer(CONSEIL[CONSEIL.find(etape)+1])
-		return
 	if lieu==amie and amie:
 		match etape:
 			"rencontre": passer("course_pont")
 			"course_pont": passer("presentation")
-			"elementaire": passer("combat")
-			"victoire": passer("gain")
 		return
 	if lieu==marchande and etape=="marche":
 		passer("maison")
@@ -369,12 +314,10 @@ func lancer_lecon():
 	plateau.layer=50
 	plateau.process_mode=Node.PROCESS_MODE_ALWAYS
 	add_child(plateau)
-	var combat:=etape=="combat"
-	lecon=preload("res://duel/carriere.gd").new() if combat else Lecon.new()
+	lecon=Lecon.new()
 	var pluie:=etape=="lecon_pluie"
 	lecon.pluie=pluie
 	lecon.guide=ui.textes.guide.merged(ui.textes.guide_pluie,true) if pluie else ui.textes.guide
-	if combat: lecon.guide=ui.textes.guide.merged(ui.textes.guide_combat,true)
 	plateau.add_child(lecon)
 	if etape=="lecon": lecon_du_mur.emit()
 	await lecon.terminee
@@ -400,7 +343,7 @@ func lancer_lecon():
 	conversation.make_current()
 	cadrer()
 	await fondu(false)
-	passer("dissolution" if combat else ("apres_pluie" if pluie else "apres_mur"))
+	passer("apres_pluie" if pluie else "apres_mur")
 
 func apprendre(pluie:=false):
 	commandes.libre(false)
@@ -450,14 +393,44 @@ func montrer_carte(cle:String,guide:Dictionary):
 	ui.show()
 
 func montrer_parchemin():
+	precharger()
 	await montrer_carte("parchemin",ui.textes.trouvaille)
+	ui.affiche("")
+	salle.set_process(false)
+	placer(Vector3(-.85,.05,1.5),.50-PI)
+	salle.ombre.position=Vector3(-.72,.05,1.5)
+	preparer_amie()
+	amie.position=Vector3(0,.04,4.52)
+	amie.regarder(heros.position)
+	var papier=salle.rayons.cachette
+	papier.position=Vector3(-.54,1.,1.95)
+	papier.show()
+	var porte=salle.rayons.porte()
+	conversation.make_current()
+	conversation.position=Vector3(-1.32,1.68,-1.35)
+	conversation.look_at(Vector3(-.13,.77,3))
+	await create_tween().tween_property(porte,"rotation:y",1.58,.22).finished
+	var pas=create_tween()
+	pas.tween_method(func(t):
+		amie.position.z=lerpf(4.52,2.88,t)
+		amie.Dessin.regler(amie.mat,"marche",sin(t*PI))
+		amie.Dessin.regler(amie.mat,"pose",t),0.,1.,.72)
+	await pas.finished
+	await texte_scene.dire("Binôme","Laisse tes livres, on a une mission !")
+	await texte_scene.dire("Binôme","Il se passe quelque chose à la carrière. Les ouvriers ont besoin d'aide.")
+	amie.regarder(papier.position)
+	await create_tween().tween_property(amie,"rotation:x",.16,.27).finished
+	await texte_scene.dire("Binôme","C'est quoi, ça ?")
+	await texte_scene.dire(prenom,"Je l'ai trouvé derrière une pile.")
+	amie.rotation.x=0.
+	amie.regarder(heros.position)
+	await texte_scene.dire("Binôme","On se retrouve à la porte sud. Si tu arrives à me suivre !")
 	await fondu(true)
+	amie.position=Vector3(7,0,50.4)
 	salle.quitter()
 	salle=null
-	conversation.make_current()
-	cadrer()
 	await fondu(false)
-	passer("invitation")
+	passer("binome")
 
 func conclure():
 	ui.affiche("")
@@ -475,10 +448,6 @@ func conclure():
 
 func recommencer():
 	if dialogue.ligne>=0: return
-	if carriere:
-		carriere.quitter()
-		carriere=null
-		$Sud.fermer()
 	quitter_conseil()
 	rapport_fait=false
 	elementaire_gagne=false
@@ -506,10 +475,6 @@ func cadrer():
 		conversation.global_position=p+vers*2.85+Vector3.UP*1.41
 		conversation.look_at(p+Vector3(0,.84 if portrait else .97,0))
 		return
-	if carriere:
-		conversation.global_position=Vector3(9.61 if portrait else 8.7,1.55,60.25)
-		conversation.look_at(Vector3(9.6 if portrait else 8.87,.85,67))
-		return
 	if etape in BULLES_SUD:
 		var p:Vector3=prospecteur.global_position
 		conversation.global_position=p+Vector3(-2.1,1.66,-3.25 if portrait else -3.0)
@@ -522,14 +487,11 @@ func cadrer():
 	conversation.look_at(pivot+Vector3.UP*(1.12 if portrait else .95))
 
 func _process(dt):
+	if en_scene:return
 	if salle:
 		if etape=="rangement" and salle.restantes.is_empty(): ui.hide()
 		return
 	if conversation.current and etape!="passage": cadrer()
-	if carriere:
-		if etape=="chemin" and heros.position.distance_to(carriere.ENTREE)<4.25:
-			passer("elementaire")
-		return
 	professeur.suivre(heros.global_position,dt)
 	if dialogue.ligne>=0:
 		ui.hide()
@@ -557,7 +519,7 @@ func _process(dt):
 			ui.queue_redraw()
 			if heros.global_position.distance_to(professeur.global_position)<2.05:
 				if etape=="retour":
-					passer("invitation" if parchemin_pris else ("punition" if mur_appris else "lecon"))
+					passer("binome" if parchemin_pris else ("punition" if mur_appris else "lecon"))
 				else: passer("question")
 			elif temps>=prochain:
 				frapper()
@@ -624,6 +586,8 @@ func guider_porte():
 	if d.length()<2.12: passer("rencontre")
 
 func partir():
+	precharger()
+	en_scene=true
 	preparer_amie()
 	amie.rotation.y=0
 	conversation.global_position=Vector3(7,2.1,44)
@@ -631,13 +595,17 @@ func partir():
 	conversation.make_current()
 	await $Sud.ouvrir()
 	await fondu(true)
-	installer_carriere()
-	await fondu(false)
+	if chargement:
+		while ResourceLoader.load_threaded_get_status(PAYSAGE)==ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+			await get_tree().process_frame
+		var reserve=ResourceLoader.load_threaded_get(PAYSAGE)
+		if reserve:get_tree().set_meta("paysage_sud",reserve)
 	passer("chemin")
+	get_tree().change_scene_to_file("res://route3d/voyage.tscn")
 
-func installer_carriere():
-	carriere=preload("res://histoire/carriere.tscn").instantiate()
-	add_child(carriere)
+func precharger():
+	if not chargement:
+		chargement=ResourceLoader.load_threaded_request(PAYSAGE)==OK
 
 func installer_conseil():
 	if conseil: return
@@ -669,3 +637,49 @@ func guider_rapport():
 	ui.queue_redraw()
 	if p.distance_to(conseil.global_position)<1.85 and $HotelDeVille.to_local(p).z>2.42:
 		passer("rapport_1")
+
+func audience():
+	en_scene=true
+	installer_conseil()
+	ui.affiche("")
+	var hotel=$HotelDeVille
+	var second=preload("res://histoire/conseil.gd").new()
+	hotel.add_child(second)
+	second.position=Vector3(-1.5,.48,2.85)
+	placer(hotel.to_global(Vector3(-.62,0,4.85)),hotel.rotation.y)
+	amie.position=hotel.to_global(Vector3(.61,0,4.65))
+	amie.regarder(conseil.global_position)
+	conversation.make_current()
+	conversation.position=hotel.to_global(Vector3(.44,2.05,7.80))
+	conversation.look_at(hotel.to_global(Vector3(-.38,1.02,3.54)))
+	var lignes=ui.textes.passages
+	for id in ["rapport_1","rapport_2"]:
+		await texte_scene.dire("Le Conseil",lignes[id].lignes[0][1])
+	await texte_scene.dire(binome,"Oui. Pourquoi ?")
+	for membre in [conseil,second]:
+		membre.set_process(false)
+		create_tween().tween_property(membre,"rotation:y",1.15 if membre==second else -1.15,.42)
+	await get_tree().create_timer(1.05).timeout
+	for membre in [conseil,second]: membre.set_process(true)
+	await texte_scene.dire("Le Conseil","Pour rien. Et vous n'avez rien remarqué d'autre ?")
+	amie.regarder(heros.position)
+	$Socle.tourne=hotel.rotation.y+PI/2
+	await get_tree().create_timer(.9).timeout
+	amie.regarder(conseil.global_position)
+	$Socle.tourne=hotel.rotation.y+PI
+	await texte_scene.dire(binome,"Non, rien.")
+	await texte_scene.dire("Le Conseil",lignes.rapport_3.lignes[0][1])
+	await fondu(true)
+	second.queue_free()
+	conseil.hide()
+	placer(hotel.to_global(Vector3(-.62,0,5.25)),hotel.rotation.y-PI/2)
+	amie.position=hotel.to_global(Vector3(.7,0,5.25))
+	amie.regarder(heros.position)
+	conversation.position=hotel.to_global(Vector3(.08,1.56,8.35))
+	conversation.look_at(hotel.to_global(Vector3(.05,.81,5.25)))
+	await fondu(false)
+	await texte_scene.dire(binome,"Ils nous cachent quelque chose.")
+	await texte_scene.dire(prenom,"Nous aussi.")
+	rapport_fait=true
+	en_scene=false
+	passer("fin")

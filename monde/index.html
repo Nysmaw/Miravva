@@ -11,11 +11,12 @@ canvas{position:fixed;inset:0;display:block;outline:none;touch-action:none}
 </style></head><body>
 <canvas id="canvas" tabindex="0"></canvas>
 <div id="attente"><div id="mot">Chargement de Miravva…</div><div id="barre"><div id="plein"></div></div></div>
+<script src="ambiance.js"></script>
 <script src="moteur.js"></script>
 <script>
 {
 const $=i=>document.getElementById(i),t0=performance.now();
-const version='23',tailles={wasm:37700666,pck:35921740},total=tailles.wasm+tailles.pck;let recu=0;
+const version='24',tailles={wasm:37700666,pck:42637640},total=tailles.wasm+tailles.pck;let recu=0;
 const dire=m=>{$('attente').style.display='grid';$('mot').textContent=m;$('barre').style.display='none'};
 const reseau=window.fetch.bind(window);
 async function lire(nom){
@@ -24,11 +25,22 @@ async function lire(nom){
  for(;;){const {done,value}=await l.read();if(done)break;bouts.push(value);recu+=value.length;$('plein').style.width=Math.min(100,recu/total*100)+'%'}
  return bouts;
 }
+async function paquet(){
+ const morceaux=await lire('jeu.bin?v='+version);
+ const n=morceaux.reduce((a,b)=>a+b.length,0);
+ if(n<tailles.pck){
+  const suite=await Promise.all(Array.from({length:Math.ceil(tailles.pck/n)-1},(_,i)=>lire('jeu-'+(i+1)+'.bin?v='+version)));
+  for(const bloc of suite)morceaux.push(...bloc);
+ }
+ const fichier=new Blob(morceaux);
+ if(fichier.size!==tailles.pck)throw Error('Téléchargement incomplet. Recharge la page.');
+ return new Response(fichier);
+}
 // Le moteur est rangé en deux fichiers, on les recolle ici.
 async function moteur(){return new Blob((await Promise.all(['moteur-00.bin','moteur-01.bin'].map(lire))).flat(),{type:'application/wasm'})}
 window.fetch=(u,o)=>{const s=String(u.url||u);
  if(s.endsWith('jeu.wasm'))return moteur().then(b=>new Response(b,{headers:{'Content-Type':'application/wasm'}}));
- if(s.endsWith('jeu.pck'))return lire('jeu.bin?v='+version).then(b=>new Response(new Blob(b)));
+ if(s.endsWith('jeu.pck'))return paquet();
  return reseau(u,o)};
 const manque=Engine.getMissingFeatures({threads:false});
 if(manque.length)dire('Ce navigateur ne peut pas lancer Godot : '+manque.join(', '));

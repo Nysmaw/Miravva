@@ -16,7 +16,8 @@ var age:=0.
 var socle
 
 func _ready():
-	socle=get_node("../../Socle")
+	socle=get_node_or_null("../../Socle")
+	if not socle:set_process(false)
 	var pied:=StaticBody3D.new()
 	var forme:=CollisionShape3D.new()
 	forme.shape=CapsuleShape3D.new()

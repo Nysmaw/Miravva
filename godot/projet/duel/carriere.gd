@@ -5,16 +5,16 @@ const PETIT := "pel_eau"
 const CARTES_GUIDEES := {
 	"energie":ENERGIE, "prospecteur":"prospecteur", "deuxieme":ENERGIE,
 	"mur":"mur_eau", "troisieme":ENERGIE, "cristal":"cristal",
-	"creature":PETIT, "parchemin":"parchemin", "quatrieme":ENERGIE, "pluie":"pluie"
+	"creature":PETIT, "parchemin":"parchemin", "quatrieme":ENERGIE
 }
 const SUITE := {
 	"intro":"energie", "energie":"prospecteur", "prospecteur":"fin1",
 	"pioche":"deuxieme", "deuxieme":"mur", "mur":"fin2",
 	"troisieme":"cristal", "cristal":"creature", "creature":"fin3",
-	"parchemin":"quatrieme", "quatrieme":"pluie", "pluie":"attaque"
+	"quatrieme":"parchemin", "parchemin":"attaque"
 }
 var manche := 1
-var averse := false
+var ennemi:Regles.Carte
 
 func _ready():
 	consigne_longue=true
@@ -42,13 +42,16 @@ func nouvelle_partie():
 		var j:=R.j[i]
 		j.pioche.clear()
 		j.main.clear()
-		for cle in ([ENERGIE,PETIT] if i else [ENERGIE,"prospecteur","mur_eau","cristal"]):
+		for cle in ([] if i else [ENERGIE,"prospecteur","mur_eau"]):
 			j.main.append(Regles.Carte.new(cle))
 		j.taille_main=j.main.size()
-	for cle in [ENERGIE,ENERGIE,"parchemin","pluie",PETIT,PETIT,ENERGIE]:
+	for cle in [ENERGIE,"parchemin",ENERGIE,ENERGIE,PETIT,PETIT,ENERGIE]:
 		R.j[0].pioche.push_front(Regles.Carte.new(cle))
-	R.j[1].pv=1
-	pv_vus[1]=1.
+	ennemi=Regles.Carte.new(PETIT)
+	R.j[1].plateau.append(ennemi)
+	hud.vie_max_adverse=ennemi.mh
+	pv_vus[1]=ennemi.h
+	R.j[1].pv=ennemi.h
 	R.debut_tour(0,true)
 	guider("intro")
 	placer(0)
@@ -101,13 +104,7 @@ func poser():
 	en_vol=null
 	etape(suite)
 
-# La pioche ne déclenche pas l'animation de pluie du duel normal.
-func jeter(i:int,c,cible_sort):
-	if c.cle=="pluie":
-		averse=true
-		await super(i,c,cible_sort)
-		averse=false
-		return
+func jeter(i:int,c,_cible_sort):
 	var n:Carte=noeuds[c]
 	n.aller(pos_message,.88,0,.25)
 	await attendre(.65)
@@ -117,50 +114,52 @@ func jeter(i:int,c,cible_sort):
 	await montrer()
 
 func montrer():
-	if averse:
-		effets.pluie(Rect2(0,0,W,H),"eau",1.5)
+	pv_vus[1]=maxi(0,ennemi.h)
+	R.j[1].pv=maxi(0,ennemi.h)
+	if ennemi.h<=0:R.gagnant=0
 	await super()
-	if averse: await attendre(.76)
 
 func professeur():
 	guider("")
 	tour=1
 	R.debut_tour(1,true)
-	var autre:=R.j[1]
 	if manche==1:
-		var e:=autre.main[0]
-		noeud(e,place[1].portrait)
-		R.poser_energie(1,e)
-		placer()
-		await attendre(.65)
-		var petit:=autre.main[0]
-		await reveler(petit,"")
-		await arriver(1,petit)
-		await attendre(.45)
+		await attendre(.35)
 		apres_bloc()
 	else:
-		assaillants=[autre.plateau[0]]
+		assaillants=[ennemi]
 		placer()
 		await attendre(.55)
 		guider("bloc",R.j[0].plateau[0])
 
 func apres_bloc():
+	if manche==2:
+		var pierre=Regles.Carte.new("cristal")
+		var origine=noeuds[ennemi].position
+		var n=noeud(pierre,origine)
+		n.z_index=65
+		n.aller(pos_message,.65,0,.32)
+		effets.impact(origine,"eau",.8)
+		await attendre(.58)
+		R.recevoir(0,pierre)
+		await montrer()
+		await attendre(.25)
 	manche+=1
 	tour=0
 	R.debut_tour(0)
 	await montrer()
-	etape({2:"pioche",3:"troisieme",4:"parchemin"}[manche])
+	etape({2:"pioche",3:"troisieme",4:"quatrieme"}[manche])
 
 func assaut():
 	var c=attaquants.pop_back()
 	guider("")
 	var n:Carte=noeuds[c]
 	n.z_index=45
-	n.aller(place[1].portrait,n.scale.x,0,.32,Tween.TRANS_QUAD)
-	# Une rotation peut annuler le tween, elle ne doit pas annuler le coup.
+	var but=noeuds[ennemi].position
+	n.aller(but,n.scale.x,0,.32,Tween.TRANS_QUAD)
 	await attendre(.32)
-	effets.impact(place[1].portrait,"eau",1.2)
-	R.frapper(0,c,[])
+	effets.impact(but,"eau",1.2)
+	R.frapper(0,c,[ennemi])
 	await montrer()
 
 func finir():
