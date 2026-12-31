@@ -14,7 +14,7 @@ cp "$src"/ville/soleil.gdshaderinc "$t/ville/"
 cp "$src"/histoire/binome.{gd,bin} "$t/histoire/"
 cp "$src"/{commandes.gd,export_presets.cfg} route.gd route.tscn *.gdshader project.godot "$t/"
 mv "$t/gouache.gdshader" "$t/shaders/"
-cp "$src"/assets/{herbe.jpg,peint_bois.jpg,roche.jpg} "$src"/shaders/commun.gdshaderinc art/* "$t/art/"
+cp "$src"/assets/{herbe.jpg,peint_bois.jpg} "$src"/shaders/commun.gdshaderinc art/* "$t/art/"
 "$godot" --headless --path "$t" --import
 "$godot" --headless --path "$t" --script "$PWD/preparer.gd"
 version=$(cut -d'"' -f2 < <(grep '^config/version=' project.godot))

@@ -70,22 +70,66 @@ func charger():
 const PONT=90.
 const LARGEUR=1.94
 var arbres:Array[Vector3]=[]
+var obstacles:Array[Vector3]=[]
+var secteurs={}
+# Les obstacles se stockent en (x, sud, rayon) et partagent une grille de proximité.
+func indexer():
+	for o in obstacles:
+		var cle=Vector2i(floori(o.x/5.),floori(o.y/5.))
+		for i in range(-1,2):
+			for j in range(-1,2):
+				var case_sol=cle+Vector2i(i,j)
+				if not secteurs.has(case_sol):secteurs[case_sol]=[]
+				secteurs[case_sol].append(o)
+func voisinage(p):
+	return secteurs.get(Vector2i(floori(p.x/5.),floori(p.y/5.)),[])
+func libre(a,b):
+	for o in voisinage(a):
+		var pied=Vector2(o.x,o.y)
+		if Geometry2D.get_closest_point_to_segment(pied,a,b).distance_squared_to(pied)<o.z*o.z-.00001:return false
+	return true
+func distance_sol(p):
+	return Vector2(p.x,-p.z)
+func glisser(a,b):
+	# Petits sous-pas pour ne jamais franchir un obstacle pendant une chute de fréquence.
+	var p=a
+	var n=maxi(1,ceili(a.distance_to(b)/.18))
+	for i in n:
+		var q=p+(b-a)/n
+		for o in voisinage(p):
+			var pied=Vector2(o.x,o.y)
+			if q.distance_squared_to(pied)<o.z*o.z:
+				var v=(p-pied).normalized()
+				q+=v*maxf(0.,o.z+.002-(q-pied).dot(v))
+		if not libre(p,q):break
+		p=q
+	return p
+
 var rng=RandomNumberGenerator.new()
 func r(a,b):
 	return rng.randf_range(a,b)
 func axe(s):
-	return -5.3*pow(sin(PI*clampf(s/86.,0.,1.)),2.)
+	return -3.4*smoothstep(3.,19.,s)+3.85*smoothstep(19.,33.,s)-6.7*smoothstep(33.,51.,s)+6.25*smoothstep(51.,73.,s)
+func trouee(x,s):
+	# Cône vers le sud-est. Le rivage reste à sa place.
+	return x<axe(s)-2.5 and absf(s-(43.-.39*x))<8.5-.27*x
 func eau(x):
 	return PONT+2.*sin(x*.14)*smoothstep(3.,16.,absf(x))
 func hauteur(x:float,s:float)->float:
 	var d=absf(x-axe(s))
-	var plaine=1.15+.64*sin(.095*s)+.41*sin(.16*s+x*.039)+smoothstep(2.,21.,d)*(.82*sin(.18*x+.09*s)+.71*cos(.21*s-.11*x))
-	var cote=x+95.+3.*sin(s*.09)
+	var plaine=1.15+(.64*sin(.095*s)+.41*sin(.16*s+x*.039))*(1.-smoothstep(50.,73.,s))+smoothstep(2.,21.,d)*(.82*sin(.18*x+.09*s)+.71*cos(.21*s-.11*x))
+	var cote=x+99.+2.5*sin(s*.09)
+	# Le sentier suit un promontoire, puis descend jusqu'au tablier.
+	var belvedere=(3.9+5.9*smoothstep(3.,43.,s))*(1.-smoothstep(48.,85.,s))
+	var coteau=clampf(1.+(x-axe(s)+3.)/62.,0.,1.)
+	plaine=lerpf(.18,plaine,coteau)+belvedere*coteau
+	plaine+=smoothstep(0.,6.,axe(s)-x)*(1.-smoothstep(6.,30.,axe(s)-x))*(1.-smoothstep(32.,41.,s))*1.9
 	var rive=absf(s-eau(x))
-	var y=lerpf(-1.0,plaine,smoothstep(5.,70.,cote))
+	var y=lerpf(-1.+.115*cote,plaine,smoothstep(7.,27.,cote))
+	y=lerpf(y,5.05,1.-smoothstep(-3.,.0,s))
 	y+=smoothstep(45.,128.,maxf(x,maxf(-s,s-102.)))*(23.+6.*sin(x*.09+s*.07)+5.*sin(x*.154-s*.084))
 	y=lerpf(-1.+(rive-4.65)*.39,y,smoothstep(5.,11.,rive))
-	y=lerpf(y,.62,smoothstep(74.,82.9,90.-absf(90.-s))*(1.-smoothstep(83.,84.,90.-absf(90.-s)))*(1.-smoothstep(1.98,3.5,absf(x))))
+	y=lerpf(y,.62,smoothstep(71.,82.9,90.-absf(90.-s))*(1.-smoothstep(83.,84.,90.-absf(90.-s)))*(1.-smoothstep(1.98,3.5,absf(x))))
 	return minf(y,-1.+.21*cote)
 func pos(x,s):
 	return Vector3(x,hauteur(x,s),-s)
@@ -130,7 +174,7 @@ func mat(nom,params):
 	return m
 var sol=mat("sol",{"vert":"herbe.jpg","ocre":"terre.jpg"})
 var bois=mat("bois",{"grain":"peint_bois.jpg"})
-var roc=mat("bois",{"grain":"roche.jpg"})
+var roc=mat("rempart",{})
 var feuilles=mat("bouquet",{"feuille":"feuilles.webp"})
 var fleurs=mat("bouquet",{"feuille":"bouquet.webp"})
 var branches=Lot.new()
@@ -141,7 +185,7 @@ func grille(a,b):
 	var i=-230.
 	while i<330:
 		v.append(i)
-		i+=clampf(maxf(a-i,i-b)*.085,.46,4.)
+		i+=clampf(maxf(a-i,i-b)*.105,.54,7.)
 	return v
 func terrain():
 	var g=Lot.new()
@@ -156,8 +200,9 @@ func terrain():
 				var d=Vector2(x-t.x-.75*t.z,s-t.y+.65*t.z).length()
 				ombre=maxf(ombre,1.-smoothstep(3.15*t.z,5.85*t.z,d))
 			var i=g.pts.size()
-			var bord=absf(x-axe(s))-LARGEUR+.19*sin(s*1.6)+.11*sin(s*.7)+maxf(0.,maxf(-s-2.,s-86.))
-			g.point(pos(x,s),Vector2(bord,0),Color(ombre,0,0))
+			var bord=absf(x-axe(s))-LARGEUR+.19*sin(s*1.6)+.11*sin(s*.7)+maxf(0.,maxf(-s-7.,s-86.))
+			var cote=x+99.+2.5*sin(s*.09)
+			g.point(pos(x,s),Vector2(bord,x-axe(s)),Color(ombre,1.-smoothstep(10.,15.,cote),0))
 			if i>=l and i%l:g.face(i-l-1,i-1,i,i-l)
 	g.installer(self,sol)
 	var mer=MeshInstance3D.new()
@@ -190,15 +235,44 @@ func construire():
 			if i<8:
 				for y in [.49,1.02]:
 					boite(branches,Vector3(k*1.94,tablier(s+.88)+y,-s-.875),Vector3(.14,.155,1.8),Color(.64,.53,.42))
-	for i in 14:
-		var s=i*.41-1.8
+	porte()
+	for i in 26:
+		var s=i*.41-6.7
 		for j in 8:
-			if r(0,1)<smoothstep(-.4,4.,s):continue
-			var x=(j-3.5)*.49+(i%2)*.18
-			boite(pierres,pos(x,s)-Vector3.UP*.04,Vector3(.466,.19,.397),Color(1.,.96,.89)*r(.84,1.))
+			if r(0,1)<smoothstep(-1.,4.,s):continue
+			var x=(j-3.5)*.49+(i%2)*.19+r(-.027,.027)
+			galet(pos(x,s+r(-.024,.024)),r(.235,.283),r(.21,.247),r(.028,.046),Color(.97,.88,.71)*r(.74,1.),8)
+	for i in 360:
+		var s=r(2.,82.)
+		var x=axe(s)+r(-1.,1.)*1.95
+		var taille=r(.018,.075)
+		var k=r(.52,1.)
+		galet(pos(x,s),taille,taille*r(.56,.94),taille*.44,Color(1.,.92,.8)*k,5)
+
+func galet(p,rx,rz,h,c,n):
+	var debut=pierres.pts.size()
+	var angle=r(-.16,.16)
+	pierres.point(p+Vector3.UP*h,Vector2(.5,.5),c)
+	for i in n:
+		var a=TAU*(i+.5)/n
+		var d=Vector3(cos(a)*rx,0,sin(a)*rz).rotated(Vector3.UP,angle)*r(.9,1.07)
+		var y=hauteur(p.x+d.x,-p.z-d.z)
+		var q=Vector3(p.x+d.x,y,p.z+d.z)
+		var uv=Vector2(.5+.5*cos(a),.5+.5*sin(a))
+		pierres.point(q+Vector3.UP*h*.73,uv,c*r(.84,1.))
+		pierres.point(q+d*.09-Vector3.UP*.04,uv,c*.56)
+	for i in n:
+		var a=debut+1+2*i
+		var b=debut+1+2*((i+1)%n)
+		pierres.indices.append_array(PackedInt32Array([debut,a,b]))
+		pierres.face(a,b,b+1,a+1)
 func radial(a):
 	return Vector3(cos(a),0,sin(a))
 func touffe(lot,p,w,h,ang,c,penche=0.):
+	if lot==couronne:
+		# L'atlas des chênes est au format 2:1, même sur les pentes.
+		h=w*.50
+		penche=clampf(penche,-h*.19,h*.19)
 	var a=radial(ang)*w*.5
 	var b=Vector3.UP*h+radial(ang+PI*.5)*penche
 	lot.quad(p-a,p+a,p+a+b,p-a+b,c)
@@ -234,20 +308,21 @@ func chene(p,t,grand):
 		var b=p+y*r(2.25,3.35)
 		var m=b.lerp(q,.54)-y*.39
 		rameau([b,m,q-d*.17-y*.57,q+y*.37],[t*.25,t*.19,t*.13,.035*t],8 if grand else 4)
-		for j in (9 if grand else 4):
+		for j in (6 if grand else 3):
 			var k=q+radial(j*2.4)*r(.0,1.55)*t+y*r(-.64,.42)
 			var col=Color(.97,1.,.92)*r(.72,1.05)
 			touffe(couronne,k-y*1.14,t*r(3.,4.7),t*r(1.6,2.4),r(-1.5,1.5),col,t*r(-1.5,1.5))
 	for j in 9:
 		touffe(couronne,p+y*5.6+radial(j)*t,4.45*t,2.38*t,j,Color.WHITE,t)
 func jardin():
-	arbres=[Vector3(3.9,76.,1.22),Vector3(4.1,10.,1.22),Vector3(-11,34,1.1),Vector3(-.2,46.,.98),Vector3(-10.,63.,.79)]
+	arbres=[Vector3(3.9,76.,1.22),Vector3(4.1,10.,1.22),Vector3(-5.4,33,1.1),Vector3(1.,46.,.98),Vector3(-12.,66.,.79)]
 	for i in 54:
 		var s=r(-23,123)
 		var x=r(9.,44.) if i%3 else r(-57.,-19.)
-		if absf(s-eau(x))>10:arbres.append(Vector3(x,s,r(.66,1.27)))
+		if absf(s-eau(x))>10 and not trouee(x,s) and s>1.:arbres.append(Vector3(x,s,r(.66,1.27)))
 	for t in arbres:
-		if absf(t.x)<21 and t.y>-15 and t.y<105:
+		obstacles.append(Vector3(t.x,t.y,.93*t.z+.31))
+		if t.y>0. and t.y<86.:
 			var tronc=branches
 			var cime=couronne
 			branches=Lot.new()
@@ -261,7 +336,7 @@ func jardin():
 			branches=tronc
 			couronne=cime
 		else:chene(pos(t.x,t.y),t.z,false)
-	for i in 1300:
+	for i in 740:
 		var x=r(-84,175)
 		var s=r(-140,237)
 		if (x<37 and s>-19 and s<107) or absf(s-eau(x))<6.:continue
@@ -271,15 +346,10 @@ func jardin():
 		touffe(couronne,p-Vector3.UP*1.5,t*1.48,t*.86,1.57,Color(.64,.82,.8))
 	branches.installer(self,bois)
 	couronne.installer(self,feuilles)
+	haies()
 	for j in 7:
-		var buissons=Lot.new()
 		var pres=Lot.new()
-		for i in 86:
-			var s=r(-6,82)
-			var x=axe(s)+[-1.,1.][i%2]*r(2.6,19.)
-			touffe(buissons,pos(x,s)-Vector3.UP*.30,r(1.2,2.4),r(.84,1.4),r(-.6,.6),Color(.77,.94,.87),.66)
-			touffe(buissons,pos(x,s)-Vector3.UP*.25,1.8,1.1,1.1,Color(.62,.81,.81),-.45)
-		for i in 140:
+		for i in 112:
 			var s=r(j*12.,(j+1)*12.)
 			var x=axe(s)+[-1.,1.][i%2]*(2.+pow(r(0.,1.),1.8)*7.)
 			for k in 4:
@@ -291,11 +361,47 @@ func jardin():
 					touffe(pres,p,t*1.18,t,ang+r(-.52,.52),Color.WHITE*r(.84,1.04),t*.22)
 		pres.installer(self,fleurs)
 		get_child(-1).visibility_range_end=34.
-		buissons.installer(self,feuilles)
+
 	pierres.installer(self,roc)
-var bouton=Button.new()
-var peinture=false
+func haies():
+	var massifs=Lot.new()
+	var centres=[]
+	for t in arbres:
+		if t.y>2 and t.y<82 and absf(t.x)<40:centres.append(t)
+	for i in 12:
+		var s=r(4,79)
+		centres.append(Vector3(axe(s)+[-1.,1.][i%2]*r(6,23),s,.3))
+	var total=0
+	for essai in 3000:
+		if total==301:break
+		var t=centres[essai%centres.size()]
+		var p=Vector2(t.x,t.y)+Vector2.from_angle(r(0,TAU))*r(1.45*t.z,3.8)
+		if trouee(p.x,p.y) or p.y<1.6 or p.y>81 or absf(p.x-axe(p.y))<3.36:continue
+		var forme=total%3
+		var w=[1.54,1.32,1.79][forme]*r(.77,1.16)
+		var rayon=w*.42+.26
+		var possible=true
+		for a in obstacles:
+			if p.distance_squared_to(Vector2(a.x,a.y))<pow((a.z+rayon)*.66,2.):possible=false;break
+		if not possible:continue
+		obstacles.append(Vector3(p.x,p.y,rayon))
+		var pied=pos(p.x,p.y)-Vector3.UP*.10
+		var angle=r(-.45,.45)
+		for j in 2:
+			var demi=radial(angle+j*PI/2)*w*.5
+			var h=Vector3.UP*w
+			var id=massifs.pts.size()
+			var c=Color.WHITE*r(.84,1.)
+			for uv in [Vector2(0,1),Vector2(1,1),Vector2(1,0),Vector2.ZERO]:
+				massifs.point(pied+demi*(2*uv.x-1)+h*(1.-uv.y),Vector2((forme+uv.x)/3.,uv.y),c)
+			massifs.face(id,id+1,id+2,id+3)
+		total+=1
+	assert(total==301)
+	massifs.installer(self,mat("bouquet",{"feuille":"buissons.webp"}))
+
+
 var proches_camera=[]
+var feuillages=[]
 func _ready():
 	if OS.has_feature("web"):
 		get_viewport().size_changed.connect(resolution)
@@ -306,16 +412,13 @@ func _ready():
 	var env=Environment.new()
 	env.background_mode=Environment.BG_SKY
 	env.sky=Sky.new()
-	var ciel=ProceduralSkyMaterial.new()
-	ciel.sky_top_color=Color("599bd5")
-	ciel.sky_horizon_color=Color("ffecca")
-	ciel.ground_horizon_color=ciel.sky_horizon_color
-	env.sky.sky_material=ciel
+	env.sky.sky_material=mat("ciel",{"nuages":"ciel.webp"})
+	env.fog_sky_affect=0.
 	env.fog_enabled=true
 	env.fog_mode=Environment.FOG_MODE_DEPTH
-	env.fog_depth_begin=12
+	env.fog_depth_begin=22
 	env.fog_depth_end=205
-	env.fog_depth_curve=1.27
+	env.fog_depth_curve=1.56
 	env.fog_light_color=Color("cbe5e6")
 	env.fog_density=.93
 	cam.environment=env
@@ -333,7 +436,11 @@ func _ready():
 	add_child(paysage)
 	for partie in paysage.get_children():
 		if partie.has_meta("arbre"):proches_camera.append(partie)
+		if partie.material_override.shader.resource_path=="res://bouquet.gdshader" and not feuillages.has(partie.material_override):
+			feuillages.append(partie.material_override)
 	arbres.assign(paysage.get_meta("arbres"))
+	obstacles.assign(paysage.get_meta("obstacles"))
+	indexer()
 	sol=paysage.get_node("Terrain").material_override
 	bois=paysage.get_node("Bois").material_override
 	var ui=CanvasLayer.new()
@@ -342,53 +449,51 @@ func _ready():
 	cmd.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	for enfant in cmd.get_children():enfant.hide()
 	cmd.yaw=0.
-	ui.add_child(bouton)
-	bouton.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-	bouton.offset_left=-164
-	bouton.offset_right=-14
-	bouton.offset_top=14
-	bouton.offset_bottom=56
-	bouton.mouse_filter=Control.MOUSE_FILTER_IGNORE
 	placer(0.)
-	vue(false)
+	cmd.pitch=.155
+	cam.fov=55.
+	cadrer()
 func placer(s):
 	amie.position=pos(axe(s)-.46,s)
 	corps3d.position=pos(axe(s)+.51,s)
 	for a in [amie,corps3d]:a.rotation.y=PI
-func vue(haut):
-	peinture=haut
-	bouton.text="Vue héros" if haut else "Vue peinture"
-	cmd.pitch=.49 if haut else .155
-	cam.fov=39. if haut else 55.
-	cadrer()
 func cadrer():
 	var p=amie.position
 	for m in [sol,bois]:
 		m.set_shader_parameter("fille",Vector2(p.x,p.z))
 		m.set_shader_parameter("garcon",Vector2(corps3d.position.x,corps3d.position.z))
 	cam.rotation=Vector3(-cmd.pitch,cmd.yaw,0)
-	var cible=p+Vector3.UP*(1.15 if not peinture else 1.65)
-	cam.position=cible+cam.basis.z*(14. if peinture else 4.65)
+	var cible=p+Vector3.UP*1.15
+	cam.position=cible+cam.basis.z*4.65
 	cam.position.y=maxf(cam.position.y,hauteur(cam.position.x,-cam.position.z)+.6)
-	# Masquer ensemble le tronc et sa couronne si le chêne coupe la visée.
+	# Profondeur et direction écran des deux silhouettes dans le repère caméra.
+	var guide=cam.to_local(p+Vector3.UP*.83)
+	var ami=cam.to_local(corps3d.position+Vector3.UP*.83)
+	for m in feuillages:
+		m.set_shader_parameter("guide",guide)
+		m.set_shader_parameter("ami",ami)
 	for partie in proches_camera:
 		var t=partie.get_meta("arbre")
 		var pied=Vector3(t.x,t.y,t.z)
-		var q=Geometry3D.get_closest_point_to_segment(pied+Vector3.UP*t.w*4.8,cam.position,p+Vector3.UP)
-		var rayon=t.w*lerpf(1.05,4.2,smoothstep(1.9,3.8,(q.y-pied.y)/t.w))
-		partie.visible=Vector2(q.x-t.x,q.z-t.z).length()>rayon
+		partie.visible=true
+		for acteur in [amie,corps3d]:
+			var q=Geometry3D.get_closest_point_to_segment(pied+Vector3.UP*t.w*4.8,cam.position,acteur.position+Vector3.UP)
+			var rayon=t.w*lerpf(1.05,4.2,smoothstep(1.9,3.8,(q.y-pied.y)/t.w))
+			if Vector2(q.x-t.x,q.z-t.z).length()<=rayon:
+				partie.visible=false
+				break
 func borne(p,avant):
 	var s=clampf(-p.z,0.,PONT)
 	var x=clampf(p.x,-87.,46.)
-	for t in arbres:
-		var delta=Vector2(x-t.x,s-t.y)
-		if delta.length()<t.z*.87+.28:
-			var q=Vector2(t.x,t.y)+delta.normalized()*(t.z*.87+.28)
-			x=q.x
-			s=q.y
+	var depart2=distance_sol(avant)
+	var arrivee=glisser(depart2,Vector2(x,s))
+	x=clampf(arrivee.x,-87.,46.)
+	s=clampf(arrivee.y,0.,PONT)
 	if -avant.z>82.9 and s>82.9:x=clampf(x,-1.53,1.53)
 	if absf(x)>1.53:s=minf(s,eau(x)-7.4)
+	if not libre(depart2,Vector2(x,s)):return avant
 	return Vector3(x,tablier(s) if s>=83. and absf(x)<=1.53 else hauteur(x,s),-s)
+var trace:Array[Vector3]=[]
 func avance(dt,d,court):
 	var p=amie.position
 	var dest=borne(p+d*dt*(COURSE if court else vitesse),p)
@@ -396,13 +501,30 @@ func avance(dt,d,court):
 	var droite=Vector3(-d.z,0,d.x)
 	var ecart=1.03 if (b-p).dot(droite)>=0 else -1.03
 	var but=dest+droite*ecart-d*.6
-	if -dest.z>76:but=Vector3(.65 if dest.x<0 else -.65, dest.y,dest.z+.72)
-	if d.is_zero_approx():but=b
+	if -dest.z>76 and absf(dest.x)<2.1:but=Vector3(.65 if dest.x<0 else -.65, dest.y,dest.z+.72)
+	if trace.is_empty():trace.append(p)
+	if trace.back()!=dest:trace.append(dest)
+	# Conserver une chaîne continue, y compris les très petits pas autour d'un tronc.
+	var origine=distance_sol(b)
+	for j in range(trace.size()-1,0,-1):
+		if libre(origine,distance_sol(trace[j])):
+			trace=trace.slice(j)
+			break
+	var jalon=distance_sol(trace.front())
+	var detour=trace.size()>1 or not libre(origine,distance_sol(but))
+	if detour:but=trace.front()
+	if d.is_zero_approx() and b.distance_to(dest)<1.9:but=b
 	but.y=b.y
-	var q=b.move_toward(but,dt*minf(6.4,vitesse+2.))
+	var budget=dt*minf(6.4,vitesse+2.)
+	var q=b.move_toward(but,budget)
 	var diff=Vector3(q.x-dest.x,0,q.z-dest.z)
-	if diff.length()<.79:q=dest+diff.normalized()*.79
+	if diff.length()<.79:
+		var recul=Vector3(b.x-dest.x,0,b.z-dest.z)
+		q=dest+(recul if diff.length()<.18 else diff).normalized()*.79
 	q=borne(q,b)
+	if not libre(distance_sol(q),jalon):
+		var marge=maxf(0.,origine.distance_to(distance_sol(dest))-.72)
+		q=borne(b.move_toward(Vector3(jalon.x,b.y,-jalon.y),minf(budget,marge)),b)
 	pas.avancer(amie,amie.mat,dest,dt,court,1.)
 	suite.avancer(corps3d,corps,q,dt,court,1.)
 	cmd.suivre(dt,dest-p)
@@ -431,12 +553,12 @@ func herbage():
 	var herbe=mat("brins",{})
 	for j in 8:
 		var lot=Lot.new()
-		for i in 560:
+		for i in 385:
 			var s=r(0.,10.4)+j*10.4
 			var x=axe(s)+[-1.,1.][i%2]*(1.85+pow(r(0.,1.),1.8)*4.9)
 			var p=pos(x,s)-Vector3.UP*.028
 			var k=r(.61,1.)
-			for b in 8:
+			for b in 7:
 				var a=radial(r(0.,TAU))
 				var bas=p+a*r(0.,.16)
 				var cote=a.cross(Vector3.UP)*r(.013,.032)
@@ -454,8 +576,72 @@ func resolution():
 	var vue3d=get_viewport()
 	var pixels=vue3d.get_visible_rect().size
 	vue3d.scaling_3d_scale=clampf(sqrt(1100000./maxf(1.,pixels.x*pixels.y)),.45,1.)
+# Porte sud vue du chemin. Les deux tours partagent la maçonnerie des pavés.
+func porte():
+	var mur=Lot.new()
+	var creme=Color(1.,.876,.676)
+	var miel=Color(.87,.628,.407)
+	var bleu=Color(.085,.35,.76)
+	var dore=Color(1.,.69,.13)
+	var centre=Vector3(0,5.,6.6)
+	var arche=centre+Vector3.UP*2.7
+	var rayon=2.22
+	for cote in [-1,1]:
+		var muraille=centre+Vector3(17*cote,0,.8)
+		boite(mur,muraille+Vector3.UP*2.,Vector3(26,5.5,2.),creme)
+		boite(mur,muraille+Vector3.UP*4.68,Vector3(26,.24,2.38),miel)
+		for j in 21:
+			boite(mur,muraille+Vector3((j-10)*1.25,5.13,-.57),Vector3(.68,.77,.96),creme)
+		var base=centre+Vector3(cote*4.18,0,0)
+		tour(mur,base,-.8,6.,1.65,1.65,creme)
+		for y in [.18,3.8,5.76,6.17]:
+			tour(mur,base,y-.16,y,1.81,1.81,miel)
+			tour(mur,base,y,y+.15,1.87,1.86,creme)
+		for a in [-.84,0.,.84]:
+			var p=base+Vector3(1.67*sin(a),4.8,-1.67*cos(a))
+			var d=radial(a)*.155
+			mur.quad(p-d-Vector3.UP*.58,p+d-Vector3.UP*.58,p+d+Vector3.UP*.58,p-d+Vector3.UP*.58,Color(.18,.16,.19))
+		for j in 8:
+			var bas=j*PI/16.
+			var haut=(j+1)*PI/16.
+			tour(mur,base,6.26+sin(bas)*1.94,6.26+sin(haut)*1.94,1.78*cos(bas),1.78*cos(haut),bleu*(.87+.05*j))
+		tour(mur,base,8.11,8.38,.29,.12,dore)
+		tour(mur,base,8.38,9.7,.039,.037,dore)
+		for j in 9:
+			var a=base+Vector3(.18*j,9.57+.087*sin(j*.8),.16*sin(j*.69))
+			var b=base+Vector3(.18*(j+1),9.57+.087*sin((j+1)*.8),.16*sin((j+1)*.69))
+			mur.quad(a,b,b-Vector3.UP*.66,a-Vector3.UP*.66,bleu*(1.+.19*sin(j*.8)))
+		boite(mur,centre+Vector3(cote*2.79,1.31,0),Vector3(1.15,2.78,1.78),creme)
+		boite(mur,arche+Vector3(cote*2.89,1.43,0),Vector3(1.34,2.88,1.47),creme)
+		boite(mur,arche+Vector3(cote*2.55,0,-.24),Vector3(.94,.24,1.86),miel)
+	# Voussoirs, intrados et vantail en retrait.
+	for j in 24:
+		var a=radial(PI*j/24.)
+		var b=radial(PI*(j+1)/24.)
+		a=Vector3(a.x,a.z,0)
+		b=Vector3(b.x,b.z,0)
+		var p=arche+a*rayon
+		var q=arche+b*rayon
+		var f=Vector3.FORWARD*.94
+		mur.quad(p+f,q+f,q-f,p-f,miel*.65)
+		mur.quad(p+f,q+f,arche+b*2.65+f,arche+a*2.65+f,creme*(1. if j%2 else .89))
+		mur.quad(p+f*.79,q+f*.79,arche+Vector3(q.x,2.93,0)+f*.79,arche+Vector3(p.x,2.93,0)+f*.79,creme)
+	boite(mur,centre+Vector3(0,5.65,0),Vector3(7,.25,1.96),miel)
+	for j in 7:boite(mur,centre+Vector3(j-3,6.,-.42),Vector3(.58,.65,1.),creme)
+	for j in 16:
+		var x=(j-7.5)*.278
+		var h=2.82+sqrt(rayon*rayon-x*x)
+		boite(branches,centre+Vector3(x,h*.5,.34),Vector3(.275,h,.26),Color(.58,.43,.32)*r(.76,.97))
+	for cote in [-1,1]:
+		for y in [.64,2.33,3.44]:
+			boite(mur,centre+Vector3(cote*1.08,y,.16),Vector3(2.,.105,.12),Color(.18,.17,.22))
+		boite(mur,centre+Vector3(cote*.19,1.58,.11),Vector3(.16,.3,.16),dore)
+	mur.installer(self,roc)
+	get_child(-1).visibility_range_end=82.
 
-func _input(e):
-	if e is InputEventScreenTouch and e.pressed and bouton.get_global_rect().has_point(e.position):
-		get_viewport().set_input_as_handled()
-		vue(not peinture)
+func tour(lot,p,y1,y2,r1,r2,c):
+	for i in 24:
+		var a=radial(TAU*i/24.)
+		var b=radial(TAU*(i+1)/24.)
+		var k=.81-.21*a.x-.09*a.z
+		lot.quad(p+a*r1+Vector3.UP*y1,p+b*r1+Vector3.UP*y1,p+b*r2+Vector3.UP*y2,p+a*r2+Vector3.UP*y2,c*k)

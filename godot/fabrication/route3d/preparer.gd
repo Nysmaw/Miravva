@@ -8,6 +8,7 @@ func _initialize():
 	s.herbage()
 	var p=Node3D.new()
 	p.set_meta("arbres",s.arbres)
+	p.set_meta("obstacles",s.obstacles)
 	for n in s.get_children():
 		s.remove_child(n)
 		p.add_child(n)
@@ -19,6 +20,6 @@ func _initialize():
 	var err=ResourceSaver.save(scene,"res://paysage.scn",ResourceSaver.FLAG_COMPRESS)
 	print("Paysage ",err)
 	p.free()
-	for n in [s.cmd.fps,s.cmd,s.corps3d,s.amie,s.bouton,s.cam]:n.free()
+	for n in [s.cmd.fps,s.cmd,s.corps3d,s.amie,s.cam]:n.free()
 	s.free()
 	quit(err)

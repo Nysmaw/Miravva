@@ -1,7 +1,7 @@
 <!DOCTYPE html>
-<html lang="fr"><head><meta charset="utf-8"><title>Miravva · Route 3D v1</title>
+<html lang="fr"><head><meta charset="utf-8"><title>Miravva · Route 3D v2</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<link rel="apple-touch-icon" href="../apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Miravva · Route 3D v1">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Miravva · Route 3D v2">
 <style>
 html,body{margin:0;height:100%;overflow:hidden;background:#16384a;color:#fff8e6;font:700 18px/1.4 Nunito,system-ui,sans-serif;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 canvas{position:fixed;inset:0;display:block;outline:none;touch-action:none}
@@ -15,7 +15,7 @@ canvas{position:fixed;inset:0;display:block;outline:none;touch-action:none}
 <script>
 {
 const $=i=>document.getElementById(i),t0=performance.now();
-const version='6910a8d35d535ac7ff8aeeaa077199bc3dc3c52a',tailles={wasm:37700666,pck:22183244},total=tailles.wasm+tailles.pck;let recu=0;
+const version='5cefeff7c8ccf35b9aad117f2b6d51980ed9d4ed',tailles={wasm:37700666,pck:21572912},total=tailles.wasm+tailles.pck;let recu=0;
 const dire=m=>{$('attente').style.display='grid';$('mot').textContent=m;$('barre').style.display='none'};
 const reseau=window.fetch.bind(window);
 async function lire(nom){

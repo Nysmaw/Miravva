@@ -14,16 +14,17 @@ void fragment(){
  float n=vb(p*3.1),f=vb(p*12.),m=vb(p*.6);
  vec3 g=texture(vert,p*.28).rgb;
  g=mix(g,texture(vert,p*.109+vec2(.25)).rgb,.29)*vec3(1.08,1.04,.94);
- vec3 t=texture(ocre,abs(fract(p*.153+.035*m)-.5)*1.98+.005).rgb;
- t=mix(t,texture(ocre,abs(fract(p.yx*.264+.16*m)-.5)*1.98+.005).rgb,.38);
- t*=.86+.17*vb(p*28.);
- t=t*vec3(1.03,1.01,1.02)*(.90+.14*f+.09*n);
+ vec3 t=texture(ocre,p*.303).rgb;
+ float orniere=abs(abs(UV.y+.045*(n-.5)+.095*(m-.5))-.809);
+ float sillon=(1.-smoothstep(.028,.128,orniere))*(.47+.48*m);
+ t=t*vec3(1.09,1.14,1.21)*(.91+.12*f+.09*n-.18*sillon+.08*(1.-smoothstep(.06,.15,abs(orniere-.15))));
  float edge=UV.x+.7*(m-.5)+.46*(n-.5)+.32*(f-.5)+.3*(g.g-.5);
- vec3 c=mix(t,g,smoothstep(-.26,.19,edge));
+ vec3 c=mix(t,g,smoothstep(-.40,.26,edge));
  float shade=COLOR.r*(1.-smoothstep(.49,.72,n*.37+m*.47+f*.16));
  c*=mix(vec3(1.03,1.01,.99),vec3(.34,.40,.63),shade);
  c+=vec3(.028,.009,.08)*shade;
- c=mix(c,t*vec3(1.12,1.18,1.38),1.-smoothstep(-.69,-.32,w.y+.16*n));
+ c=mix(c,vec3(.99,.88,.66)*(.83+.12*n+.07*f),1.-smoothstep(-.62,mix(.32,-.32,smoothstep(-90.,-76.,p.x)),w.y+.15*n));
  c*=1.-min(.82,pied(p-fille)+pied(p-garcon))*vec3(.76,.70,.46);
+ c=mix(c,vec3(1.,.823,.568)*(.91+.14*n),smoothstep(.0,.6,COLOR.g+.24*(m-.5)));
  ALBEDO=c;
 }
