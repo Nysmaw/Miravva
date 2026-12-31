@@ -105,3 +105,7 @@ Le shader des dalles corrige la projection selon la hauteur du sol, y compris su
 
 ## La taverne
 `projet/taverne/taverne.tscn` : maison et enseigne qui se balance. `taverne/essai.tscn` la montre seule. Façade et terrasse vers +Z. À poser vers (-52.5, 0, 2.5) quand le nouveau sol de la ville sera fini. Modèle dans `fabrication/taverne.py` ; `chaud=1.` allume les vitres.
+
+### La caserne
+
+`fabrication/caserne.py` fabrique `projet/caserne.scn` : Sentinelles au centre, éclaireurs dans la haute tour, forces spéciales dans la tour crénelée. Les écussons des deux tours sont vides en attendant leurs emblèmes (fonction `ecu`). Après avoir déplacé un bâtiment, relancer `fabrication/ombres.sh` puis `fabrication/navigation.gd`.
