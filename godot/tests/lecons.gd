@@ -13,7 +13,24 @@ func run():
 		d.guide=textes.guide.merged(textes.guide_combat,true) if combat else textes.guide
 		fin=false
 		d.terminee.connect(func():fin=true)
-		root.add_child(d)
+		# La leçon vit sous un plateau actif même pendant la pause.
+		var plateau=CanvasLayer.new()
+		plateau.process_mode=Node.PROCESS_MODE_ALWAYS
+		root.add_child(plateau)
+		plateau.add_child(d)
+		root.move_child(root.get_node("AccesLivre"),-1)
+		for f in 3:await process_frame
+		var o=root.get_node("AccesLivre").options
+		var e=InputEventScreenTouch.new()
+		e.position=o.vue.to_global(o.gear.get_center())
+		e.pressed=true
+		root.push_input(e,true)
+		assert(paused and not d.can_process())
+		var phase=d.phase
+		for f in 30:await process_frame
+		assert(phase==d.phase)
+		o.fermer()
+		assert(d.can_process())
 		var sequence=[]
 		for frame in 3000:
 			await process_frame
@@ -40,7 +57,7 @@ func run():
 			assert(sequence.count("parchemin")==1 and sequence.count("cristal")==1)
 		else:
 			assert(sequence.count("bloc")==1 and d.R.j[0].plateau[0].h==4)
-		d.queue_free()
+		plateau.queue_free()
 		await process_frame
 	print("Leçons terminées")
 	quit()

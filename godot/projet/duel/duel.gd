@@ -2,7 +2,7 @@ extends Node2D
 # Plateau tactile partagé par les leçons et le duel libre.
 # Les règles sont dans regles.gd, les choix de l'adversaire dans adversaire.gd.
 
-const VERSION := "Miravva · Duel Godot 26"
+const VERSION := "Miravva · Duel Godot 27"
 const Regles = preload("regles.gd")
 const IA = preload("adversaire.gd")
 const Carte = preload("carte.gd")
@@ -15,6 +15,7 @@ const PLATEAU := preload("images/plateau.webp")
 var attaque_faite=false
 var mon_element := "eau"
 var rival := "feu"
+var personnel={}
 var libre_essai := false
 var R: Regles
 var etat := "attente"   # debut, moi, cible, bloc, attente, fin
@@ -47,6 +48,8 @@ var voile := Node2D.new()
 signal bloque
 
 func _ready() -> void:
+	add_to_group("duel_actif")
+	process_mode=Node.PROCESS_MODE_PAUSABLE
 	Engine.max_fps = 60
 	fond.draw.connect(_dessine_fond); fond.z_index = -10; add_child(fond)
 	add_child(table)
@@ -174,7 +177,7 @@ func halo_de(c, i: int) -> Color:
 
 func message(t: String, duree := 2.8) -> void: texte_message = t; vie_message = duree
 
-func attendre(s: float) -> void: await get_tree().create_timer(s).timeout
+func attendre(s: float) -> void: await get_tree().create_timer(s,false).timeout
 
 func passer(e: String) -> void:
 	etat = e; fond.queue_redraw(); placer(0.22)
@@ -188,13 +191,15 @@ func nouvelle_partie() -> void:
 	hud.element=rival
 	if libre_essai:
 		hud.adversaire=rival.capitalize()
-	R = Regles.new(mon_element, rival); texte_message = ""
+	R = Regles.new(mon_element, rival,-1,personnel if libre_essai else {}); texte_message = ""
 	R.pioche_guidee=false
 	voile.queue_redraw(); passer("debut")
 
 func garder() -> void:
 	passer("attente"); await attendre(0.35)
-	R.debut_tour(0, true); message("À toi ! Pose une énergie, puis invoque.", 5); passer("moi")
+	R.debut_tour(0, true)
+	if preload("livre/aspect.gd").aide:message("À toi ! Pose une énergie, puis invoque.", 5)
+	passer("moi")
 
 func changer_main() -> void:
 	for c in R.j[0].main: noeuds[c].queue_free(); noeuds.erase(c)

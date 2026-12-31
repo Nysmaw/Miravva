@@ -54,12 +54,12 @@ var gagnant := -1
 var pioche_guidee := true
 var hasard := RandomNumberGenerator.new()
 
-func _init(moi := "eau", autre := "feu", graine := -1) -> void:
+func _init(moi := "eau", autre := "feu", graine := -1,personnel:Dictionary={}) -> void:
 	if graine >= 0: hasard.seed = graine
 	else: hasard.randomize()
 	for el in [moi, autre]:
 		var p := Joueur.new()
-		var deck=Cartes.deck(el)
+		var deck=personnel if j.is_empty() and not personnel.is_empty() else Cartes.deck(el)
 		for k in deck:
 			for n in deck[k]:
 				var c=Carte.new(k)
