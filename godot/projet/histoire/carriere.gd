@@ -210,7 +210,7 @@ func _process(dt):
 	ombre_amie.visible=amie.visible
 	ombre_heros.position=socle.heros.get_global_transform_interpolated().origin+Vector3.UP*.03
 	ombre_amie.position=amie.get_global_transform_interpolated().origin+Vector3.UP*.02
-	if get_parent().etape not in ["chemin","termine"]: return
+	if get_parent().etape not in ["chemin","retour_carriere","termine"]: return
 	var p:Vector3=socle.heros.position
 	var cap:=Vector3.BACK.rotated(Vector3.UP,socle.tourne)
 	var droite:=Vector3(cap.z,0,-cap.x)

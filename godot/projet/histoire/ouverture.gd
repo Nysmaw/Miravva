@@ -5,7 +5,8 @@ const FICHIER := "user://histoire.cfg"
 const CONSEIL := ["rapport_1","rapport_2","rapport_3"]
 var conseil
 var rapport_fait := false
-const ETAPES := ["parchemin","ville","course","camera","objectif","question","saisie","reponse","retour","lecon","apres_mur","punition","trajet","salle","rangement","decouverte","carte_avva","invitation","lecon_pluie","apres_pluie","carte_pluie","marche","maison","enveloppe","lettre","lettre_suite","prospecteur","accueil","explication","remise","cristal","binome","rencontre","course_pont","presentation","passage","chemin","elementaire","combat","dissolution","victoire","gain","rapport","fin","termine"]
+var sentinelles_vues := false
+const ETAPES := ["parchemin","ville","course","camera","objectif","question","saisie","reponse","retour","lecon","apres_mur","punition","trajet","salle","rangement","decouverte","carte_avva","invitation","lecon_pluie","apres_pluie","carte_pluie","marche","maison","enveloppe","lettre","lettre_suite","prospecteur","accueil","explication","remise","cristal","binome","rencontre","course_pont","presentation","passage","chemin","elementaire","combat","dissolution","victoire","gain","rapport","retour_carriere","sentinelles","fin","termine"]
 var amie
 var carriere
 var elementaire_gagne := false
@@ -96,6 +97,9 @@ func _ready():
 		if reprise in ["rangement","decouverte"]: reprise="salle"
 		rapport_fait=cfg.get_value("ouverture","rapport_fait",false)
 		if reprise in ["termine","fin"] and not rapport_fait: reprise="rapport"
+		sentinelles_vues=cfg.get_value("ouverture","sentinelles_vues",false)
+		if reprise in ["fin","termine"] and rapport_fait and not sentinelles_vues:
+			reprise="retour_carriere"
 		if reprise not in ETAPES and reprise not in CONSEIL: reprise="parchemin"
 		if reprise in ["question","saisie","reponse","apres_mur","lecon","punition","trajet","salle","carte_avva","invitation","lecon_pluie","apres_pluie","carte_pluie","marche"]:
 			placer(academie.to_global(Vector3(0,1.81,-1.7)),academie.rotation.y)
@@ -118,7 +122,14 @@ func _ready():
 				amie.regarder(heros.position)
 				if reprise in ["victoire","gain"]: carriere.liberer()
 				$Socle.corps3d.hide()
+		elif reprise in ["retour_carriere","sentinelles"]:
+			await get_tree().process_frame
+			preparer_amie()
+			installer_carriere()
+			carriere.liberer()
 		elif reprise=="rapport":
+			placer(Vector3(7,0,50),0.)
+		elif reprise in ["fin","termine"] and sentinelles_vues:
 			placer(Vector3(7,0,50),0.)
 		elif reprise in CONSEIL or reprise in ["fin","termine"]:
 			placer($HotelDeVille.to_global(Vector3(-.57,0,4.48)),$HotelDeVille.rotation.y)
@@ -162,8 +173,9 @@ func passer(nouvelle:String):
 	cfg.set_value("ouverture","binome",binome)
 	cfg.set_value("ouverture","elementaire_gagne",elementaire_gagne)
 	cfg.set_value("ouverture","rapport_fait",rapport_fait)
+	cfg.set_value("ouverture","sentinelles_vues",sentinelles_vues)
 	if cfg.save(FICHIER)!=OK: push_warning("Échec de sauvegarde de l’ouverture")
-	commandes.libre(etape in ["ville","course","camera","objectif","retour","rangement","termine","marche","maison","prospecteur","binome","chemin","rapport"])
+	commandes.libre(etape in ["ville","course","camera","objectif","retour","rangement","termine","marche","maison","prospecteur","binome","chemin","rapport","retour_carriere"])
 	ui.nom=prenom
 	ui.affiche(etape)
 	ui.show()
@@ -271,6 +283,7 @@ func passer(nouvelle:String):
 		"salle": fondu(false)
 		"rangement": salle.actif=true
 		"carte_avva": montrer_parchemin()
+		"sentinelles": jouer_retour()
 		"fin": conclure()
 
 func frapper():
@@ -296,7 +309,7 @@ func apres_dialogue(lieu):
 	if conseil and lieu==conseil:
 		if etape=="rapport_3":
 			rapport_fait=true
-			passer("fin")
+			retourner_carriere()
 		else:
 			passer(CONSEIL[CONSEIL.find(etape)+1])
 		return
@@ -481,6 +494,7 @@ func recommencer():
 		$Sud.fermer()
 	quitter_conseil()
 	rapport_fait=false
+	sentinelles_vues=false
 	elementaire_gagne=false
 	binome=""
 	cristal_pris=false
@@ -527,8 +541,9 @@ func _process(dt):
 		return
 	if conversation.current and etape!="passage": cadrer()
 	if carriere:
-		if etape=="chemin" and heros.position.distance_to(carriere.ENTREE)<4.25:
-			passer("elementaire")
+		if heros.position.distance_to(carriere.ENTREE)<4.25:
+			if etape=="chemin": passer("elementaire")
+			elif etape=="retour_carriere": passer("sentinelles")
 		return
 	professeur.suivre(heros.global_position,dt)
 	if dialogue.ligne>=0:
@@ -669,3 +684,36 @@ func guider_rapport():
 	ui.queue_redraw()
 	if p.distance_to(conseil.global_position)<1.85 and $HotelDeVille.to_local(p).z>2.42:
 		passer("rapport_1")
+
+# Après le rapport, ellipse jusqu'au pont. Le trajet reste jouable.
+func retourner_carriere():
+	await fondu(true)
+	# Le binôme reste dans l'arbre et accompagne le héros jusqu'à la mine.
+	conseil.queue_free()
+	conseil=null
+	$Socle.corps3d.show()
+	dialogue.professeur=professeur
+	preparer_amie()
+	installer_carriere()
+	carriere.liberer()
+	passer("retour_carriere")
+	await fondu(false)
+	commandes.libre(true)
+
+func jouer_retour():
+	var film:=preload("res://histoire/retour_carriere.gd").new()
+	add_child(film)
+	var vue:=get_viewport()
+	var sans_3d:=vue.disable_3d
+	vue.disable_3d=true
+	get_tree().paused=true
+	film.lire()
+	await film.termine
+	vue.disable_3d=sans_3d
+	get_tree().paused=false
+	sentinelles_vues=true
+	carriere.quitter()
+	carriere=null
+	$Sud.fermer()
+	placer(Vector3(7,0,50),0.)
+	passer("fin")
