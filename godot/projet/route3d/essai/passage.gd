@@ -1,6 +1,6 @@
 extends CanvasLayer
 # Seul ce voile reste dans l'arbre pendant le changement de scène.
-func ouvrir(vers_fort,direct):
+func ouvrir(vers_fort,direct,reserves):
 	layer=100
 	var fond=ColorRect.new()
 	fond.color=Color("081524")
@@ -15,12 +15,15 @@ func ouvrir(vers_fort,direct):
 	titre.add_theme_color_override("font_color",Color("ffeac1"))
 	titre.text=("Fort des Sentinelles" if direct else "La clairière") if vers_fort else "La route du sud"
 	fond.modulate.a=0.
+	var ancienne=get_tree().current_scene
+	# Conserver les textures et shaders communs pendant le remplacement des nœuds.
+	reserves["communs"]=[ancienne.cam.environment.sky,ancienne.sol,ancienne.bois,ancienne.feuilles,ancienne.fleurs,ancienne.roc,ancienne.corps]
 	var debut=Time.get_ticks_msec()
 	var web=JavaScriptBridge.get_interface("voileSud") if OS.has_feature("web") else null
 	if web:
 		web.ouvrir(titre.text)
 		RenderingServer.render_loop_enabled=false
-		while Time.get_ticks_msec()-debut<175:await get_tree().process_frame
+		await get_tree().process_frame
 	else:
 		await fondre(fond, true, 180)
 		get_viewport().disable_3d=true
@@ -28,10 +31,14 @@ func ouvrir(vers_fort,direct):
 	var err=get_tree().change_scene_to_file("res://route3d/essai/"+lieu+".tscn")
 	assert(err==OK)
 	await get_tree().scene_changed
+	reserves.clear() # Les instances ont pris le relais du cache.
 	if web:
+		# Première image sous le voile seulement, puis rétablir le budget Retina.
+		get_viewport().scaling_3d_scale=minf(.45,get_viewport().scaling_3d_scale)
 		RenderingServer.render_loop_enabled=true
 		await RenderingServer.frame_post_draw
 		web.fermer()
+		get_tree().current_scene.resolution.call_deferred()
 		queue_free()
 		return
 	get_viewport().disable_3d=false

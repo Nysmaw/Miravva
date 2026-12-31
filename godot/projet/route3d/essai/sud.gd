@@ -14,6 +14,38 @@ var sources
 var pret=false
 var en_transit=false
 
+# Uniquement des ressources en attente, aucun second arbre de nœuds.
+var reserves={}
+var en_cours=""
+func anticiper():
+	var s=-amie.position.z
+	if en_cours:
+		var etat=ResourceLoader.load_threaded_get_status(en_cours)
+		if etat==ResourceLoader.THREAD_LOAD_IN_PROGRESS:return
+		if etat==ResourceLoader.THREAD_LOAD_LOADED:
+			reserves[en_cours]=ResourceLoader.load_threaded_get(en_cours)
+		en_cours=""
+		return
+	if (fort and s>304.) or (not fort and s<201.):
+		reserves.clear()
+		return
+	var fichiers=["essai/foret.scn","paysage.scn"] if fort else ["essai/camp.scn"]
+	for f in fichiers:
+		var chemin="res://route3d/"+f
+		if reserves.has(chemin) or not ResourceLoader.exists(chemin):continue
+		if OS.has_feature("web") and not OS.has_feature("threads"):
+			# Export mono-fil. Répartir les lectures sur des images différentes.
+			reserves[chemin]=load(chemin)
+		elif ResourceLoader.load_threaded_request(chemin)==OK:
+			en_cours=chemin
+		return
+
+func _exit_tree():
+	# Récupérer même une requête démarrée dans la dernière image du virage.
+	if en_cours:
+		ResourceLoader.load_threaded_get(en_cours)
+		en_cours=""
+
 func charger_paysage():
 	if not fort:super()
 
@@ -42,7 +74,7 @@ func hauteur(x:float,s:float)->float:
 	if s>=209.:
 		var ecart=x-rive(s)
 		if ecart> -15.:
-			var lit=5.8+smoothstep(24.,59.,ecart)*(3.+1.4*sin(s*.103))
+			var lit=5.8+smoothstep(24.,52.,ecart)*(4.4+1.75*sin(s*.103)+1.2*sin(x*.164+s*.13))-smoothstep(58.,110.,ecart)*15.
 			y=lerpf(y,lit,smoothstep(-15.,-2.,ecart)*smoothstep(209.,215.,s))
 			if ecart> -1.:return y
 	return y if s>=235. else lerpf(super(x,s),y,smoothstep(204.,235.,s))
@@ -184,6 +216,10 @@ func cadrer():
 	super()
 	if not pret:return
 	var p=amie.position
+	var vapeur=smoothstep(204.,253.,-p.z)
+	cam.environment.sky.sky_material.set_shader_parameter("ouest",vapeur)
+	var ouest=smoothstep(.15,.72,-cam.global_basis.z.x)
+	cam.environment.fog_light_color=Color("cbe5e6").lerp(Color("f4c593"),vapeur*ouest)
 	var cible=p+Vector3.UP*1.15
 	var distance=cam.position.distance_to(cible)
 	for v in volumes:
@@ -200,6 +236,7 @@ func cadrer():
 func _process(dt):
 	if not actif:return
 	super(dt)
+	anticiper()
 	sources.actualiser(amie.position,dt)
 	if (fort and -amie.position.z<248.) or (not fort and -amie.position.z>252.):passage(false)
 
@@ -212,4 +249,4 @@ func passage(direct):
 	get_tree().set_meta("passage",etat)
 	var voile=preload("passage.gd").new()
 	get_tree().root.add_child(voile)
-	voile.ouvrir(not fort,direct)
+	voile.ouvrir(not fort,direct,reserves)

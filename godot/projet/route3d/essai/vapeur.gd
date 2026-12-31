@@ -6,15 +6,6 @@ var son
 func _init(route):
 	h=route
 	var mat=h.mat("essai/bassins",{})
-	var fond=h.Lot.new()
-	for i in range(83):
-		var s=205.+i*4.
-		var v=Vector3(h.rive(s)+37.,4.7,-s)
-		var u=i*.024
-		fond.point(v,Vector2(u,.962),Color.WHITE)
-		fond.point(v+Vector3.UP*(13.+2.*sin(i*.46)),Vector2(u,.49),Color.WHITE)
-		if i:fond.face(i*2-2,i*2-1,i*2+1,i*2)
-	fond.installer(h,h.mat("lisiere",{"relief":"relief.webp"}))
 	for s in range(214,534 if h.fort else 340,24):
 		var g=h.Lot.new()
 		for j in 49:
@@ -46,15 +37,15 @@ func actualiser(p,dt):
 		var b=k*18.+sin(k*3.2)*3.+(8. if i%2 else 0.)
 		var q=Vector3(h.rive(b)+(4. if i%2==0 else 10.)+1.5*cos(k*8.),5.9,-b)
 		var d=p.distance_to(q)
-		n.visible=b>214. and d<39.
+		n.visible=b>214. and d<74.
 		if not n.visible:continue
 		var periode=5.2+fposmod(k*2.57,5.)
 		var phase=fposmod(temps+3.1*k,periode)
 		var jet=sin(PI*minf(phase/2.5,1.)) if i%2==0 else 0.
-		if phase<dt and son and i%2==0:son.geyser(1.-d/39.)
-		var taille=2.82+jet*5.2
+		if d<39. and phase<dt and son and i%2==0:son.geyser(1.-d/39.)
+		var taille=10.4+jet*3.1+11.*smoothstep(357.,386.,b)
 		n.position=q+Vector3.UP*taille*.5
 		n.rotation.y=h.cam.rotation.y
-		n.scale=Vector3(3.2,taille,1.)
+		n.scale=Vector3(7.25+3.1*smoothstep(357.,386.,b),taille,1.)
 		n.material_override.set_shader_parameter("pression",jet)
 		n.material_override.set_shader_parameter("graine",float(k+i))

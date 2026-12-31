@@ -41,6 +41,15 @@ func run():
 		verifier(h.borne(q,p).distance_to(q)<.01,"Obstacle dans le sentier "+str(x))
 		p=q
 	for sens in [1,-1]:
+		# Simuler l’approche et vérifier le cache avant la bascule avec les packs exportés.
+		if ResourceLoader.exists("res://route3d/essai/camp.scn"):
+			h.placer(235. if sens==1 else 274.)
+			var attendu=1 if sens==1 else 2
+			var debut=Time.get_ticks_msec()
+			while h.reserves.size()<attendu and Time.get_ticks_msec()-debut<4000:
+				await process_frame
+			verifier(h.reserves.size()==attendu,"Préparation incomplète")
+			print("Préparation ",attendu," ressources en ",Time.get_ticks_msec()-debut," ms")
 		var depart=251.96 if sens==1 else 248.04
 		h.placer(depart)
 		h.vitesse=5.3

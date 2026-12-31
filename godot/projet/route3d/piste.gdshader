@@ -56,7 +56,7 @@ void fragment(){
   float sec=smoothstep(.03,.72,source+.19*(n-.5));
   vec3 argile=mix(g*vec3(1.58,1.,.67),t*vec3(.86,.85,.85),smoothstep(.3,.84,source+.25*m));
   c=mix(c,argile,sec);
-  c=mix(c,vec3(.53,.48,.58)+.09*(m-.5),smoothstep(.88,1.,source)*smoothstep(20.,57.,length(VERTEX)));
+  c=mix(c,vec3(.78,.515,.295)+.12*(m-.5)+.07*(n-.5),smoothstep(.88,1.,source)*smoothstep(20.,57.,length(VERTEX)));
  }
  ALBEDO=c*ancrage(w);
 }

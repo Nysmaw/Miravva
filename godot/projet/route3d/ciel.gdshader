@@ -1,6 +1,7 @@
 shader_type sky;
 uniform sampler2D nuages:source_color,filter_linear,repeat_enable;
 uniform sampler2D relief:source_color,filter_linear_mipmap,repeat_disable;
+uniform float ouest=0.;
 void sky(){
  vec3 d=EYEDIR;
  float h=max(d.y,0.);
@@ -32,5 +33,8 @@ void sky(){
  vec3 brume=mix(vec3(.69,.81,.89),vec3(1.,.89,.69),exp(-rayon*3.));
  base=mix(base,mix(loin.rgb,brume,.29),loin.a*(1.-.94*large));
  base=mix(base,mix(pres.rgb,brume,.45),pres.a*(1.-smoothstep(.52,.91,cote))*.55);
+ float voile=ouest*smoothstep(.12,.62,d.x)*(1.-smoothstep(.1,.27,h));
+ vec3 ambre=mix(vec3(.49,.276,.14),vec3(1.,.862,.68),smoothstep(.06,.8,dot(base,vec3(.33))));
+ base=mix(base,mix(ambre,vec3(.94,.723,.515),.22),voile);
  COLOR=mix(base,vec3(1.,1.,.923),1.-smoothstep(.029,.039,rayon));
 }

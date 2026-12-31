@@ -3,7 +3,9 @@ const BLEU=Color(.04,.25,.68)
 const NUIT=Color(.016,.07,.19)
 const OR=Color(.99,.52,.085)
 const CRAIE=Color(.97,.72,.42)
-const CHENE=Color(.49,.19,.063)
+const CHENE=Color(.287,.159,.09)
+const NOYER=Color(.184,.093,.053)
+const MARRON=Color(.407,.25,.13)
 var flammes
 func ici(x,s):
 	return point(h.CENTRE+x,h.NORD+s)
@@ -38,16 +40,16 @@ func installer(_puits_xy=PUITS):
 	logis(ici(-16,12),16.,8.,3.7,true)
 	logis(ici(-14.5,29),8.,5.6,3.2,false)
 	finir(84.)
-	drapeau(ici(5.6,11.4),7.)
-	obstacle(ici(5.6,11.4),.15)
+	drapeau(ici(8.83,9.),7.)
+	obstacle(ici(8.83,9.),.15)
 	puits(ici(6.,26.4))
 	h.volume(ici(6.,26.4)+Y*1.7,Vector3(2.8,3.8,2.7))
 	for x in [11.,15.6,20.2]:cible(ici(x,20.9))
 	for x in [-12.,-10.7,-9.4]:
 		var p=ici(x,34.3+r(-.37,.37))
-		bloc(p+Y*.53,Vector3(1.05,1.1,1.05),MIEL)
-		for y in [.11,.97]:bloc(p+Y*y,Vector3(1.15,.12,1.15),BRUN)
-		for k in [-1,1]:barre(p+Z*.56+X*.47*k+Y*.13,p+Z*.56-X*.47*k+Y*.95,.09,BRUN)
+		bloc(p+Y*.53,Vector3(1.05,1.1,1.05),MARRON)
+		for y in [.11,.97]:bloc(p+Y*y,Vector3(1.15,.12,1.15),NOYER)
+		for k in [-1,1]:barre(p+Z*.56+X*.47*k+Y*.13,p+Z*.56-X*.47*k+Y*.95,.09,NOYER)
 		fermer(p,1.1,1.1,1.1)
 	var foyer=ici(-7,19.)
 	for i in 12:
@@ -55,7 +57,7 @@ func installer(_puits_xy=PUITS):
 		bloc(q+Y*.12,Vector3(.51,r(.27,.44),.53),PIERRE*r(.42,.91))
 	for k in [-1,1]:
 		banc(foyer+Z*k*3.1,X)
-		barre(foyer+X*.81+Z*k*.37+Y*.24,foyer-X*.81-Z*k*.4+Y*.31,.31,BRUN)
+		barre(foyer+X*.81+Z*k*.37+Y*.24,foyer-X*.81-Z*k*.4+Y*.31,.31,NOYER)
 	banc(foyer-X*3.,Z)
 	obstacle(foyer,1.26)
 	feu(foyer+Y*.25,1.)
@@ -81,7 +83,7 @@ func palissade(p,u,long):
 			bois.quad(sommet+a,sommet+b,sommet+Y*.53,sommet+Y*.53,ton*1.36)
 		obstacle(q,.22)
 	for y in [.76,3.27]:
-		for k in [-1,1]:barre(p-u*long*.5+Y*y+v*.23*k,p+u*long*.5+Y*y+v*.23*k,.16,BRUN)
+		for k in [-1,1]:barre(p-u*long*.5+Y*y+v*.23*k,p+u*long*.5+Y*y+v*.23*k,.16,NOYER)
 	h.volume(p+Y*2.35,u.abs()*long+v.abs()*.59+Y*4.8)
 
 func porte(p,ouverte):
@@ -94,18 +96,18 @@ func porte(p,ouverte):
 		var m=q-X*.32*k+u*1.38
 		for i in 11:
 			var a=m+u*(i-5)*.25
-			barre(a,a+Y*4.65,.255,MIEL*(.58+.14*(i%2)))
+			barre(a,a+Y*4.65,.255,MARRON*(.58+.14*(i%2)))
 			obstacle(a,.145)
-		for y in [.37,3.95]:barre(m-u*1.37+Y*y,m+u*1.37+Y*y,.34,BRUN)
-		barre(m-u*1.27+Y*.45,m+u*1.27+Y*3.96,.32,BRUN)
+		for y in [.37,3.95]:barre(m-u*1.37+Y*y,m+u*1.37+Y*y,.34,NOYER)
+		barre(m-u*1.27+Y*.45,m+u*1.27+Y*3.96,.32,NOYER)
 		h.volume(m+Y*2.35,u.abs()*2.75+Y*4.7+u.cross(Y).abs()*.38)
-	bloc(p+Y*5.22,Vector3(7.86,.8,1.1),BRUN)
-	bloc(p+Y*5.7,Vector3(8.13,.19,1.23),MIEL)
+	bloc(p+Y*5.22,Vector3(7.86,.8,1.1),NOYER)
+	bloc(p+Y*5.7,Vector3(8.13,.19,1.23),MARRON)
 	h.volume(p+Y*5.27,Vector3(8.,1.,1.24))
 	if ouverte:drapeau(p+Y*5.71,3.9)
 
 func drapeau(p,haut):
-	barre(p,p+Y*haut,.14,BRUN)
+	barre(p,p+Y*haut,.14,NOYER)
 	bloc(p+Y*haut,Vector3.ONE*.23,OR)
 	var q=p+Y*(haut-.24)
 	for i in 14:
@@ -125,13 +127,13 @@ func tour(p,grande):
 		var q=p+d*a
 		for j in 13:
 			var z=q+u*(j/6.-1.)*a
-			barre(z,z+Y*haut,.18,BRUN if j%3==0 else MIEL*.67)
+			barre(z,z+Y*haut,.18,NOYER if j%3==0 else MARRON*.67)
 		for k in [-1,1]:
 			var m=q+u*k*a
-			barre(m,m+Y*(haut+3.1),.34,BRUN)
-			barre(m+Y*(haut-1.6),m+d*.73+Y*haut,.26,MIEL)
-			barre(q-u*a*k+Y*.46,q+u*a*k+Y*(haut-.43),.24,BRUN)
-		for y in [haut-.18,haut+1.09]:barre(q-u*(a+.61)+Y*y+d*.49,q+u*(a+.61)+Y*y+d*.49,.22,MIEL)
+			barre(m,m+Y*(haut+3.1),.34,NOYER)
+			barre(m+Y*(haut-1.6),m+d*.73+Y*haut,.26,MARRON)
+			barre(q-u*a*k+Y*.46,q+u*a*k+Y*(haut-.43),.24,NOYER)
+		for y in [haut-.18,haut+1.09]:barre(q-u*(a+.61)+Y*y+d*.49,q+u*(a+.61)+Y*y+d*.49,.22,MARRON)
 		var rive=q+d*.96+Y*(haut+3.)
 		var pointe=p+Y*(haut+5.73)
 		for j in 7:
@@ -141,7 +143,7 @@ func tour(p,grande):
 			bois.quad(bas-v*(7-j),bas+v*(7-j),fin+v*(6-j),fin-v*(6-j),BLEU*(.86+.15*(j%2)))
 			barre(bas-v*(7-j),bas+v*(7-j),.084,NUIT)
 		barre(rive+u*(a+.96),pointe,.16,NUIT)
-	bloc(p+Y*haut,Vector3(2*a+1.32,.37,2*a+1.32),BRUN)
+	bloc(p+Y*haut,Vector3(2*a+1.32,.37,2*a+1.32),NOYER)
 	bloc(p+Y*(haut+.55),Vector3(2*a+1.08,.91,2*a+1.08),CHENE)
 	if grande:
 		feu(p+Y*(haut+.97),1.49)
@@ -160,30 +162,30 @@ func logis(p,w,d,haut,tourne):
 		var m=p+u*k*a
 		bois.quad(m-v*b+Y*haut,m+v*b+Y*haut,m+Y*(haut+2.7),m+Y*(haut+2.7),CRAIE)
 		for y in [.26,haut-.15]:
-			barre(q-u*a+Y*y,q+u*a+Y*y,.27,BRUN)
-			barre(m-v*b+Y*y,m+v*b+Y*y,.27,BRUN)
+			barre(q-u*a+Y*y,q+u*a+Y*y,.27,NOYER)
+			barre(m-v*b+Y*y,m+v*b+Y*y,.27,NOYER)
 		for i in 5:
-			var pied=q+u*a*(i*.5-1.)
-			barre(pied,pied+Y*haut,.25,BRUN)
-		barre(m,m+Y*(haut+2.68),.23,BRUN)
+			var pied=q+u*(a-.055)*(i*.5-1.)-v*k*.035
+			barre(pied,pied+Y*haut,.25,NOYER)
+		barre(m,m+Y*(haut+2.68),.23,NOYER)
 		for i in [-1,1]:
 			var f=m+v*b*i
-			barre(f+Y*haut,m+Y*(haut+2.72),.21,BRUN)
+			barre(f+Y*haut,m+Y*(haut+2.72),.21,NOYER)
 			barre(f+Y*.37,m+Y*2.3,.19,CHENE)
 		for i in [-1,0,1]:
 			var f=q+u*(a*.69*i)+v*k*.11
 			if i==0:
 				for j in 9:
 					var z=f+u*(j-4)*.205
-					barre(z,z+Y*2.62,.21,MIEL*(.75+.17*(j%2)))
-				for y in [.36,2.26,2.64]:barre(f+Y*y-u,f+Y*y+u,.23,BRUN)
+					barre(z,z+Y*2.62,.21,MARRON*(.75+.17*(j%2)))
+				for y in [.36,2.26,2.64]:barre(f+Y*y-u,f+Y*y+u,.23,NOYER)
 				bloc(f+Y*1.16+u*.58+v*k*.13,Vector3.ONE*.18,OR)
 			else:
 				bloc(f+Y*1.82,u*1.52+v*.14+Y*1.53,NUIT)
 				for y in [1.06,1.84,2.61]:barre(f+Y*y-u*.89+v*k*.08,f+Y*y+u*.89+v*k*.08,.14,CHENE)
 				for j in [-1,0,1]:
-					var z=f+u*.74*j+v*k*.09
-					barre(z+Y,z+Y*2.64,.15,BRUN)
+					var z=q+u*(a*.69*i+.74*j)+v*k*.045
+					barre(z+Y,z+Y*2.64,.15,NOYER)
 		var bord=q+v*k*.72+Y*(haut-.08)
 		var sommet=p+Y*(haut+2.79)
 		var l=u*(a+.73)
@@ -207,12 +209,12 @@ func feu(p,t):
 func banc(p,u):
 	for k in [-1,1]:
 		var q=p+u*k*1.17
-		barre(q,q+Y*.54,.37,BRUN)
-	barre(p-u*1.57+Y*.53,p+u*1.57+Y*.53,.53,MIEL,.19)
+		barre(q,q+Y*.54,.37,NOYER)
+	barre(p-u*1.57+Y*.53,p+u*1.57+Y*.53,.53,MARRON,.19)
 	fermer(p,3.1 if u==X else .5,.5 if u==X else 3.1,.64)
 
 func cible(p):
-	barre(p,p+Y*2.1,.21,BRUN)
+	barre(p,p+Y*2.1,.21,NOYER)
 	obstacle(p,.28)
 	for i in 4:
 		var q=p+Y*1.47-Z*.015*i

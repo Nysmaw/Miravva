@@ -149,6 +149,7 @@ func terrain():
 			var proches=h.arbres.filter(func(t):return absf(s-t.y)<10.)
 			for x in xs:
 				var p=point(x,s)
+				if h.fort and s<238. and x>60.:p.y-=smoothstep(60.,108.,x)*30.*(1.-smoothstep(211.,238.,s))
 				if s==debut and raccord.size():
 					var k=clampi(raccord.bsearch(x),1,raccord.size()-1)
 					p.y=lerpf(h.hauteur(raccord[k-1],s),h.hauteur(raccord[k],s),inverse_lerp(raccord[k-1],raccord[k],x))
