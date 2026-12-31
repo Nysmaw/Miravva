@@ -1,7 +1,7 @@
 <!DOCTYPE html>
-<html lang="fr"><head><meta charset="utf-8"><title>Miravva · Route 3D v6</title>
+<html lang="fr"><head><meta charset="utf-8"><title>Miravva · Route 3D v7</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<link rel="apple-touch-icon" href="../apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Miravva · Route 3D v6">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Miravva · Route 3D v7">
 <style>
 html,body{margin:0;height:100%;overflow:hidden;background:#16384a;color:#fff8e6;font:700 18px/1.4 Nunito,system-ui,sans-serif;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 canvas{position:fixed;inset:0;display:block;outline:none;touch-action:none}
@@ -97,7 +97,7 @@ canvas{position:fixed;inset:0;display:block;outline:none;touch-action:none}
    source.connect(gain(i ? .026 : .111));
    source.start(t);
  }
- window.paysageSonore={suivre(mer,rive,p,q,z,w,a,b){
+ window.paysageSonore={suivre(mer,rive,p,q,z,w,a,b,oiseaux=1){
    if(!ctx||ctx.state!=="running")return;
    const t=ctx.currentTime;
    if(t>=niveaux){
@@ -106,22 +106,22 @@ canvas{position:fixed;inset:0;display:block;outline:none;touch-action:none}
      basses.setTargetAtTime(.245*rive,t,.21);
      niveaux=t+.08;
    }
-   if(t>=prochain){
-     const f=2350+940*hasard(), v=.018+.023*hasard();
+   if(t>=prochain && oiseaux>.01){
+     const f=2350+940*hasard(), v=(.018+.023*hasard())*oiseaux;
      cri(t,f*.78,f*1.14,.167,v);cri(t+.163,f*1.22,f*.81,.124,v*.85);
      if(hasard()<.62)cri(t+.327,f*.92,f*1.27,.14,v*.7);
      prochain=t+3.4+hasard()*7.8;
    }
    for(let i=0;i<2;i++){
      const n=i?q:p;
-     if(appuis[i]!==null && n>appuis[i] && (i?b:a)>.08)pas(t,(i?w:z)>=83,i);
+     if(appuis[i]!==null && n>appuis[i] && (i?b:a)>.08)pas(t,Math.abs((i?w:z)-90)<=7,i);
      appuis[i]=n;
    }
  }};
 })();
 {
 const $=i=>document.getElementById(i),t0=performance.now();
-const version='8146ec260413d533caa16f7b2bc16bf82f67aa19',tailles={wasm:37700666,pck:19322852},total=tailles.wasm+tailles.pck;let recu=0;
+const version='ff02b4e0f9579c61c93ff24a4c43f37b4d884da8',tailles={wasm:37700666,pck:21426500},total=tailles.wasm+tailles.pck;let recu=0;
 const dire=m=>{$('attente').style.display='grid';$('mot').textContent=m;$('barre').style.display='none'};
 const reseau=window.fetch.bind(window);
 async function lire(nom){

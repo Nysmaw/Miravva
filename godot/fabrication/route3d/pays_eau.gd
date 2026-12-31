@@ -91,11 +91,11 @@ func chemin(lot,s0,s1):
 		for k in hasard.randi_range(2,7):
 			var b=s+r(-.46,.46)
 			var x=h.axe(b)+dep+r(-.34,.34)
-			if absf(x-h.axe(b))<1.27 or b>82.4:continue
+			if absf(x-h.axe(b))<1.27 or (b>82.4 and b<99.):continue
 			touffe(lot,h.pos(x,b),r(.14,.37),sec*.67,5)
 	for i in 7:
 		var s=r(s0,s1)
-		if s<3. or s>81.:continue
+		if s<3. or (s>81. and s<99.):continue
 		touffe(lot,h.pos(h.axe(s)+r(-.31,.31),s),r(.061,.131),.54,4)
 	for arbre in h.arbres:
 		if arbre.y<s0 or arbre.y>=s1 or absf(arbre.x)>16:continue

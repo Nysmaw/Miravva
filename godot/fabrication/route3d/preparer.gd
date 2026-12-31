@@ -4,6 +4,7 @@ func _initialize():
 	s.rng.seed=21090
 	s.construire()
 	s.jardin()
+	s.prolongement.construire()
 	s.terrain()
 	s.herbage()
 	var p=Node3D.new()
@@ -14,7 +15,7 @@ func _initialize():
 		p.add_child(n)
 		n.owner=p
 		if n.material_override==s.bois and not n.has_meta("arbre"):n.name="Bois"
-		if n.material_override==s.sol:n.name="Terrain"
+		if n.material_override==s.sol and not p.has_node("Terrain"):n.name="Terrain"
 	var scene=PackedScene.new()
 	scene.pack(p)
 	var err=ResourceSaver.save(scene,"res://paysage.scn",ResourceSaver.FLAG_COMPRESS)

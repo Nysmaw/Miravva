@@ -119,7 +119,16 @@ var nature=Nature.new(self)
 var rng=RandomNumberGenerator.new()
 func r(a,b):
 	return rng.randf_range(a,b)
+# Longueurs intégrées en plan des deux courbes cubiques, tablier compris.
+const FOURCHE=159.462974
+const ENTREE=68.10981
+func rails(x):
+	return FOURCHE+24.*smoothstep(-7.5,ENTREE,x)
+func sentier(x):
+	return 132.-7.*smoothstep(5.,68.,-x)+2.6*sin(.091*x)
 func axe(s):
+	if s>90.:return -7.5*smoothstep(97.,FOURCHE,s)-3.*smoothstep(168.,212.,s)
+
 	return -3.4*smoothstep(3.,19.,s)+3.85*smoothstep(19.,33.,s)-6.7*smoothstep(33.,51.,s)+6.25*smoothstep(51.,73.,s)
 func trouee(x,s):
 	# Cône vers le sud-est. Le rivage reste à sa place.
@@ -127,6 +136,19 @@ func trouee(x,s):
 func eau(x):
 	return PONT+2.*sin(x*.14)*smoothstep(3.,16.,absf(x))
 func hauteur(x:float,s:float)->float:
+	if s<=97.:return origine(x,s)
+	var cote=x+99.+2.5*sin(s*.09)
+	var prairie=.53+smoothstep(-89.,-6.,x)*1.48+.38*sin(.103*s+.052*x)+.27*cos(x*.138-.05*s)
+	var pente=smoothstep(4.,33.,x)*(.88+1.23*sin(.153*s)+.58*cos(.2*x))
+	var y=prairie+pente+smoothstep(117.,159.,s)*smoothstep(-57.,-8.,x)*1.67
+	var d=absf(s-rails(x))
+	y=lerpf(y,3.54+.014*x+.24*sin(.13*x),smoothstep(-3.,12.,x)*(1.-smoothstep(2.,11.,d)))
+	y=lerpf(y,4.7,smoothstep(46.,68.,x)*(1.-smoothstep(4.,20.,d)))
+	y+=smoothstep(198.,264.,s)*(8.+3.*sin(x*.09))+smoothstep(95.,175.,x)*9.
+	if s<110.:y=lerpf(origine(x,s),y,smoothstep(97.,110.,s))
+	if s<103. and absf(x)<3.:y=lerpf(y,.62,(1.-smoothstep(97.,103.,s))*(1.-smoothstep(1.95,3.,absf(x))))
+	return minf(y,-1.+.21*cote)
+func origine(x:float,s:float)->float:
 	var d=absf(x-axe(s))
 	var plaine=1.15+(.64*sin(.095*s)+.41*sin(.16*s+x*.039))*(1.-smoothstep(50.,73.,s))+smoothstep(2.,21.,d)*(.82*sin(.18*x+.09*s)+.71*cos(.21*s-.11*x))
 	var cote=x+99.+2.5*sin(s*.09)
@@ -203,12 +225,16 @@ func grille(a,b):
 		v.append(i)
 		i+=clampf(maxf(a-i,i-b)*.16,.805,10.)
 	return v
+var raccord=0.
+var prolongement=preload("res://sud.gd").new(self)
 func terrain():
 	var g=Lot.new()
 	var xx=grille(-11,10)
 	var ss=grille(-6,99)
 	var l=xx.size()
 	for s in ss:
+		if s>99.:break
+		raccord=s
 		var proches=arbres.filter(func(t):return absf(t.y-s)<t.z*6.)
 		for x in xx:
 			var ombre=abri(x,s)
@@ -217,18 +243,29 @@ func terrain():
 				ombre=maxf(ombre,1.-smoothstep(3.15*t.z,5.85*t.z,d))
 			var i=g.pts.size()
 			var bord=absf(x-axe(s))-LARGEUR-.18*sin(s*1.6)-.12*sin(s*.7)+.09*sin(2.92*s+x)+maxf(0.,maxf(-s-7.,s-86.))
+			if s>=96.:bord=absf(x)-1.94
 			var cote=x+99.+2.5*sin(s*.09)
 			var sol_reel=pos(x,s)
 			if absf(x)<2.9 and absf(s-90.)<7.94:
 				sol_reel.y=minf(sol_reel.y,tablier(s)-.17)
 			g.point(sol_reel,Vector2(bord,x-axe(s)),Color(ombre,1.-smoothstep(10.,15.,cote),0))
 			if i>=l and i%l:g.face(i-l-1,i-1,i,i-l)
-	g.installer(self,sol)
+	# Zones de rendu adjacentes, mêmes échantillons de hauteur de part et d'autre.
+	var bande=Lot.new()
+	for i in g.pts.size():
+		var j=bande.pts.size()
+		bande.point(g.pts[i],g.uv[i],g.couleurs[i])
+		if j>=l and j%l:bande.face(j-l-1,j-1,j,j-l)
+		if (i+1)%l==0 and (j+1>=l*39 or i+1==g.pts.size()):
+			bande.installer(self,sol)
+			bande=Lot.new()
+			for k in range(i-l+1,i+1):bande.point(g.pts[k],g.uv[k],g.couleurs[k])
+	prolongement.sol_sud(xx,raccord)
 	# Couche boisée, au-delà de tout le terrain jouable. Ouverture douce sur la côte.
 	var lisiere=Lot.new()
 	for i in 129:
 		var az=TAU*i/128.
-		var p=Vector3(102.*sin(az),0,-45.-94.*cos(az))
+		var p=Vector3((102.+60.*smoothstep(-.4,.48,cos(az)))*sin(az),0,-45.-(94.+138.*smoothstep(-.22,.7,cos(az)))*cos(az))
 		var cote=smoothstep(-81.,-57.,p.x)
 		var altitude=hauteur(p.x,-p.z)
 		var q=p+Vector3.UP*(altitude-3.8-27.*(1.-cote))
@@ -553,7 +590,13 @@ func _ready():
 	var paysage=load("res://paysage.scn").instantiate()
 	add_child(paysage)
 	for partie in paysage.get_children():
-		if partie.has_meta("arbre"):proches_camera.append(partie)
+		if partie.has_meta("region"):
+			var region=partie.get_meta("region")
+			prolongement.secteurs[region].append(partie)
+			partie.visible=region==2
+		if partie.has_meta("arbre"):
+			proches_camera.append(partie)
+			if partie.visibility_range_end==0:partie.visibility_range_end=95.
 		if partie.material_override.shader.resource_path=="res://massif.gdshader" and not feuillages.has(partie.material_override):
 			feuillages.append(partie.material_override)
 	arbres.assign(paysage.get_meta("arbres"))
@@ -566,6 +609,7 @@ func _ready():
 	ui.add_child(cmd)
 	cmd.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	for enfant in cmd.get_children():enfant.hide()
+	prolongement.interface(ui)
 	cmd.yaw=0.
 	placer(0.)
 	cmd.pitch=.155
@@ -597,6 +641,7 @@ func ajuster_camera(dt,deplacement):
 	cam.fov=55.+6.*champ_mer
 func cadrer():
 	var p=amie.position
+	prolongement.detail(p)
 	RenderingServer.global_shader_parameter_set("heros",p)
 	RenderingServer.global_shader_parameter_set("partenaire",corps3d.position)
 	amie.mat.set_shader_parameter("couvert",ombre_sous_arbre(p))
@@ -613,6 +658,9 @@ func cadrer():
 		m.set_shader_parameter("ami",ami)
 	for partie in proches_camera:
 		var t=partie.get_meta("arbre")
+		if absf(t.z-p.z)>10. or absf(t.x-p.x)>10.:
+			if not partie.visible:partie.visible=true
+			continue
 		var pied=Vector3(t.x,t.y,t.z)
 		partie.visible=true
 		for acteur in [amie,corps3d]:
@@ -622,16 +670,27 @@ func cadrer():
 				partie.visible=false
 				break
 func borne(p,avant):
-	var s=clampf(-p.z,0.,PONT)
-	var x=clampf(p.x,-87.,46.)
+	var s=clampf(-p.z,0.,211.)
+	var x=clampf(p.x,-87.,ENTREE)
 	var depart2=distance_sol(avant)
 	var arrivee=glisser(depart2,Vector2(x,s))
-	x=clampf(arrivee.x,-87.,46.)
-	s=clampf(arrivee.y,0.,PONT)
-	if -avant.z>82.9 and s>82.9:x=clampf(x,-1.53,1.53)
-	if absf(x)>1.53:s=minf(s,eau(x)-7.4)
+	x=clampf(arrivee.x,-87.,ENTREE)
+	s=clampf(arrivee.y,0.,211.)
+	if absf(-avant.z-90.)<7.1 and absf(s-90.)<7.1 and absf(avant.x)<=1.53:x=clampf(x,-1.53,1.53)
+	if absf(x)>1.53:
+		if -avant.z<90.:s=minf(s,eau(x)-7.4)
+		else:s=maxf(s,eau(x)+7.4)
+	if -avant.z>90.:
+		# La rive est accessible depuis le débouché du tablier. Les limites
+		# des couloirs restent continues aux embranchements.
+		var limite=axe(s)-13.
+		x=maxf(x,limite)
+		var talus=12.-9.78*smoothstep(42.,60.,x)
+		s=minf(s,lerpf(169.,rails(x)+talus,smoothstep(1.,14.,x)))
+		if x>10.:s=maxf(s,lerpf(97.,rails(x)-talus,smoothstep(10.,31.,x)))
+		if Vector2(x,s).distance_to(depart2)>depart2.distance_to(arrivee)+.003:return avant
 	if not libre(depart2,Vector2(x,s)):return avant
-	return Vector3(x,tablier(s) if s>=83. and absf(x)<=1.53 else hauteur(x,s),-s)
+	return Vector3(x,tablier(s) if absf(s-90.)<=7. and absf(x)<=1.53 else hauteur(x,s),-s)
 var trace:Array[Vector3]=[]
 func avance(dt,d,court):
 	var p=amie.position
@@ -640,7 +699,7 @@ func avance(dt,d,court):
 	var droite=Vector3(-d.z,0,d.x)
 	var ecart=1.03 if (b-p).dot(droite)>=0 else -1.03
 	var but=dest+droite*ecart-d*.6
-	if -dest.z>76 and absf(dest.x)<2.1:but=Vector3(.65 if dest.x<0 else -.65, dest.y,dest.z+.72)
+	if absf(dest.z+90.)<14. and absf(dest.x)<2.1:but=Vector3(.65 if dest.x<0 else -.65, dest.y,dest.z+.72)
 	if trace.is_empty():trace.append(p)
 	if trace.back()!=dest:trace.append(dest)
 	# Conserver une chaîne continue, y compris les très petits pas autour d'un tronc.
@@ -666,6 +725,7 @@ func avance(dt,d,court):
 		q=borne(b.move_toward(Vector3(jalon.x,b.y,-jalon.y),minf(budget,marge)),b)
 	pas.avancer(amie,amie.mat,dest,dt,court,1.)
 	suite.avancer(corps3d,corps,q,dt,court,1.)
+	prolongement.actualiser(dest,dt)
 	cmd.suivre(dt,dest-p)
 	ajuster_camera(dt,dest.distance_to(p)/maxf(dt,.00001))
 	cadrer()
@@ -697,7 +757,7 @@ func _process(dt):
 			var fenetre=1.-smoothstep(5.,20.,absf(-p.z-43.+.39*p.x))
 			var mer=maxf(fenetre*(.2+.8*smoothstep(-.3,1.,cote)),smoothstep(30.,88.,-p.x))
 			var rive=1.-smoothstep(4.,25.,absf(-p.z-eau(p.x)))
-			ambiance.suivre(mer,rive,pas.contact,suite.contact,-p.z,-corps3d.position.z,pas.elan,suite.elan)
+			ambiance.suivre(mer,rive,pas.contact,suite.contact,-p.z,-corps3d.position.z,pas.elan,suite.elan,1.-smoothstep(4.,ENTREE,p.x)*smoothstep(110.,155.,-p.z))
 
 func rivages():
 	var roseaux=Lot.new()
@@ -715,15 +775,16 @@ func rivages():
 		for j in 10:
 			var a=x+j*.87
 			var b=s+.62*sin(a*.54)+r(-.22,.22)
-			if absf(a)<2.7:continue
+			if absf(a-axe(s))<4.2:continue
 			var p=pos(a,b)
 			var z=r(1.62,3.25)
 			touffe(haie,p-Vector3.UP*.48,z,z*.69,r(-.56,.56),Color(.81,.91,.75))
 		for j in 4:
 			var a=x+r(-1.7,1.7)
-			if absf(a)<3.:continue
+			if absf(a-axe(s))<4.6:continue
 			var p=pos(a,s-r(1.,4.))
 			var t=r(.46,1.35)
+			obstacles.append(Vector3(a,-p.z,t+.35))
 			galet(p,t,t*.75,t*.84,Color(.71,.66,.55),7)
 			for k in 6:nature.touffe(roseaux,p+radial(k)*t,.38,.16)
 	haie.installer(self,feuilles)

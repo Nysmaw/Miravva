@@ -12,7 +12,7 @@ cp "$src"/assets/{heros*,visage.png*} "$t/assets/"
 cp "$src"/shaders/{dessin.gd,heros.gdshader,mouvement.gdshaderinc,trait.gdshader} "$t/shaders/"
 cp "$src"/ville/soleil.gdshaderinc "$t/ville/"
 cp "$src"/histoire/binome.{gd,bin} "$t/histoire/"
-cp "$src"/{commandes.gd,export_presets.cfg} route.gd pays_eau.gd route.tscn *.gdshader lumiere.gdshaderinc vent.gdshaderinc project.godot "$t/"
+cp "$src"/{commandes.gd,export_presets.cfg} route.gd sud.gd pays_eau.gd route.tscn *.gdshader lumiere.gdshaderinc vent.gdshaderinc project.godot "$t/"
 mv "$t/gouache.gdshader" "$t/shaders/"
 cp "$src"/assets/peint_bois.jpg "$src"/shaders/commun.gdshaderinc art/* "$t/art/"
 rm -f "$t/art/bouquet.webp" "$t/art/floraison.svg" "$t/art/terre.jpg"
@@ -39,4 +39,4 @@ awk -v fichier="$t/pas.txt" 'BEGIN{getline audio < fichier} {sub(/__PAS_PCM__/,a
 sed "/^<script>$/r $t/pas.js" "$out/index.html" >"$t/page.html"
 mv "$t/page.html" "$out/index.html"
 test "$(wc -c <"$out/index.html")" -gt 5000
-test $(($(wc -c <"$out/index.html")+$(wc -c <"$out/jeu.bin")+$(wc -c <"$out/suite.bin")+$(wc -c <"$out/fin.bin"))) -le 21000000
+test $(($(wc -c <"$out/index.html")+$(wc -c <"$out/jeu.bin")+$(wc -c <"$out/suite.bin")+$(wc -c <"$out/fin.bin"))) -le 24000000

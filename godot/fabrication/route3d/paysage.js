@@ -82,7 +82,7 @@
    source.connect(gain(i ? .026 : .111));
    source.start(t);
  }
- window.paysageSonore={suivre(mer,rive,p,q,z,w,a,b){
+ window.paysageSonore={suivre(mer,rive,p,q,z,w,a,b,oiseaux=1){
    if(!ctx||ctx.state!=="running")return;
    const t=ctx.currentTime;
    if(t>=niveaux){
@@ -91,15 +91,15 @@
      basses.setTargetAtTime(.245*rive,t,.21);
      niveaux=t+.08;
    }
-   if(t>=prochain){
-     const f=2350+940*hasard(), v=.018+.023*hasard();
+   if(t>=prochain && oiseaux>.01){
+     const f=2350+940*hasard(), v=(.018+.023*hasard())*oiseaux;
      cri(t,f*.78,f*1.14,.167,v);cri(t+.163,f*1.22,f*.81,.124,v*.85);
      if(hasard()<.62)cri(t+.327,f*.92,f*1.27,.14,v*.7);
      prochain=t+3.4+hasard()*7.8;
    }
    for(let i=0;i<2;i++){
      const n=i?q:p;
-     if(appuis[i]!==null && n>appuis[i] && (i?b:a)>.08)pas(t,(i?w:z)>=83,i);
+     if(appuis[i]!==null && n>appuis[i] && (i?b:a)>.08)pas(t,Math.abs((i?w:z)-90)<=7,i);
      appuis[i]=n;
    }
  }};
