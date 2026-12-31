@@ -86,4 +86,25 @@ for nom, chemin in (("Identifiants d'app", "bundleIds?limit=200"), ("Application
             print("  ID d'équipe confirmé :", any(x["attributes"].get("seedId") == equipe for x in rep["data"]))
     if chemin.startswith("apps"):
         print("  application Miravva déjà créée :", any(x["attributes"]["bundleId"] == "com.miravva.jeu" for x in rep["data"]))
+# État de TestFlight, sans nom ni adresse : le journal est public.
+code, rep = lire("builds?limit=5&sort=-uploadedDate&include=buildBetaDetail,preReleaseVersion")
+if code == 200:
+    for x in rep["data"]:
+        print("Envoi", x["attributes"]["version"], ":", x["attributes"]["processingState"])
+    for x in rep.get("included", []):
+        if x["type"] == "buildBetaDetails":
+            print("  état pour les tests internes :", x["attributes"]["internalBuildState"])
+    print("Envois :", len(rep["data"]))
+else:
+    print("Envois : refusé", code, rep)
+code, rep = lire("betaGroups?limit=20")
+if code == 200:
+    print("Groupes de testeurs :", len(rep["data"]))
+    for x in rep["data"]:
+        c2, r2 = lire("betaGroups/" + x["id"] + "/betaTesters?limit=50")
+        a = x["attributes"]
+        print("  groupe interne" if a["isInternalGroup"] else "  groupe externe", ", tous les envois :", a.get("hasAccessToAllBuilds"),
+              ", testeurs :", [t["attributes"].get("state") for t in r2["data"]] if c2 == 200 else c2)
+        c3, r3 = lire("betaGroups/" + x["id"] + "/builds?limit=20")
+        print("    envois accessibles :", len(r3["data"]) if c3 == 200 else c3)
 sys.exit(0 if ok else "Apple refuse au moins un accès.")
