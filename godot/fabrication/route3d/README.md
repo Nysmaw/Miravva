@@ -2,9 +2,9 @@
 Essai indépendant. Avec Godot 4.6, lancer `bash godot/fabrication/route3d/construire.sh` depuis la racine du dépôt. GODOT peut désigner le chemin absolu du binaire.
 Le script assemble le projet dans un répertoire temporaire, récupère les deux héros et les ressources communes en lecture seule et génère paysage.scn à partir de route.gd et preparer.gd. Seuls les fichiers de route3d/ sont exportés. La page utilise le moteur Web déjà en place dans monde/.
 
-## Contrôles de la v5
+## Contrôles de la v6
 
-Le compteur de route est indépendant du jeu. Avant de mettre en ligne, contrôler que les trois fragments reconstituent le paquet Godot et restent sous les 20 737 428 octets de la v4. Le moteur dans monde/ reste partagé et inchangé.
+Le compteur de route est indépendant du jeu. Avant de mettre en ligne, contrôler que les trois fragments reconstituent le paquet Godot et que leur somme avec index.html reste sous 21 000 000 octets. Le moteur dans monde/ reste partagé et inchangé.
 
 Pour rejouer les contrôles avec le projet temporaire, exécuter ces commandes après preparer.gd, avant la suppression du répertoire temporaire.
 
@@ -15,4 +15,17 @@ Pour rejouer les contrôles avec le projet temporaire, exécuter ces commandes a
 
 Pour les captures de mesure, définir R sur le chemin absolu du dossier de sortie et VERSION sur le préfixe souhaité. Utiliser le même moteur et le même matériel pour les deux versions. Le script mesure douze images après quatre images de stabilisation à chaque repère, avec la caméra basse. Le débit global correspond au nombre total d’images divisé par le temps cumulé.
 
-Les sons sont synthétisés dans la page par paysage.js. Tester dans un navigateur après un toucher. Le projet natif sert aux mesures graphiques sans Web Audio. Les pas suivent la phase de chaque personnage et passent au bois à 83 m. À 45 m tourner vers la mer pour écouter la houle. Sur le pont, la rivière prend le relais.
+Seules les ambiances sont synthétisées. Les pas utilisent les enregistrements ci-dessous. Tester dans un navigateur après un toucher. Le projet natif sert aux mesures graphiques sans Web Audio. Les pas suivent la phase de chaque personnage et passent au bois à 83 m. À 45 m tourner vers la mer pour écouter la houle. Sur le pont, la rivière prend le relais.
+
+## Pièces du pays de l’Eau
+
+Le module pays_eau.gd s’instancie avec le générateur du terrain en argument. Il construit hors ligne les chênes (Port.ANCIEN, FOURCHU, JEUNE, ETAGE), les touffes, les bordures du chemin par intervalle en mètres et les deux rives (sens -1 et 1). Le générateur fournit les lots de géométrie, l’altitude et les axes de la route et de l’eau. La coordonnée sud correspond à -Z. La graine locale isole les variations de végétation du placement des arbres.
+
+## Banque de pas
+
+Licence [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) sur chaque fiche Freesound. Ordre dans pas.pcm
+
+- Terre, bottes, Joao_Janz — [504202](https://freesound.org/people/Joao_Janz/sounds/504202/), [504207](https://freesound.org/people/Joao_Janz/sounds/504207/), [504208](https://freesound.org/people/Joao_Janz/sounds/504208/), [504209](https://freesound.org/people/Joao_Janz/sounds/504209/), [504210](https://freesound.org/people/Joao_Janz/sounds/504210/), [504211](https://freesound.org/people/Joao_Janz/sounds/504211/).
+- Bois, Nox_Sound — [543685](https://freesound.org/people/Nox_Sound/sounds/543685/). Extraits de bottes à 6,844 s, 7,852 s, 8,881 s puis de bottes militaires à 13,505 s, 14,668 s, 15,812 s.
+
+Découpe aux attaques, filtrage des graves sous 68 Hz et des aigus au-dessus de 3 240 Hz sur terre et 2 310 Hz sur bois, niveaux ajustés, fin adoucie. Douze blocs mono PCM signés 16 bits little-endian de 4 400 échantillons à 16 kHz. La compilation les intègre en base64 dans la page. Le dernier tirage est exclu par surface pour les deux personnages ensemble. Les repères du cycle à 30 images sont 0 et 15 en marche, 3 et 18 en course.

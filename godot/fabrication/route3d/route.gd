@@ -17,6 +17,9 @@ class Pas:
 	const FOULEE := 3.36
 	const APPUI := 6. / 30. + 1. - .904
 	var decalage := 0.
+	var contact := 0
+	var precedent := 0.
+	var actif := false
 	var phase := APPUI
 	var elan := 0.
 	var transition := 0.
@@ -37,6 +40,12 @@ class Pas:
 		var appui := fposmod(phase-APPUI+.25,.5)-.25
 		var correction := (FOULEE/(1560.*1.55/912.)-1.)*clampf(appui,-.10,.10)
 		correction *= 1.-smoothstep(.10,.25,absf(appui))
+		# Le talon se pose aux images 0 et 15 en marche, 3 et 18 en course.
+		var repere=phase+decalage+course*(.904+correction-1.10)
+		if actif and distance>.00001 and floori(repere*2.)>floori(precedent*2.):
+			contact+=1
+		actif=distance>.00001
+		precedent=repere
 		mat.set_shader_parameter("phase_course",fposmod(phase+decalage+.904+correction,1.))
 		mat.set_shader_parameter("course",course)
 		mat.set_shader_parameter("pose",fposmod(phase+decalage,1.))
@@ -105,6 +114,8 @@ func glisser(a,b):
 		p=q
 	return p
 
+const Nature=preload("res://pays_eau.gd")
+var nature=Nature.new(self)
 var rng=RandomNumberGenerator.new()
 func r(a,b):
 	return rng.randf_range(a,b)
@@ -129,6 +140,9 @@ func hauteur(x:float,s:float)->float:
 	y=lerpf(y,5.05,1.-smoothstep(-3.,.0,s))
 	y+=smoothstep(45.,128.,maxf(x,maxf(-s,s-102.)))*(5.+1.8*sin(x*.09+s*.07)+1.4*sin(x*.154-s*.084))
 	y=lerpf(-1.+(rive-4.65)*.39,y,smoothstep(5.,11.,rive))
+	var libre_pont=smoothstep(2.4,4.2,absf(x))
+	y+=libre_pont*smoothstep(4.65,5.97,rive)*(1.-smoothstep(6.,8.5,rive))*(.21+.11*sin(x*1.52))
+	y+=smoothstep(100.,112.,s)*(.58*sin(x*.13+s*.18)+.36*cos(x*.29-s*.12))
 	y=lerpf(y,.62,smoothstep(71.,82.9,90.-absf(90.-s))*(1.-smoothstep(83.,84.,90.-absf(90.-s)))*(1.-smoothstep(1.98,3.5,absf(x))))
 	return minf(y,-1.+.21*cote)
 func pos(x,s):
@@ -187,12 +201,12 @@ func grille(a,b):
 	var i=-230.
 	while i<330:
 		v.append(i)
-		i+=clampf(maxf(a-i,i-b)*.125,.71,8.)
+		i+=clampf(maxf(a-i,i-b)*.16,.805,10.)
 	return v
 func terrain():
 	var g=Lot.new()
 	var xx=grille(-11,10)
-	var ss=grille(-6,97)
+	var ss=grille(-6,99)
 	var l=xx.size()
 	for s in ss:
 		var proches=arbres.filter(func(t):return absf(t.y-s)<t.z*6.)
@@ -217,8 +231,8 @@ func terrain():
 		var p=Vector3(102.*sin(az),0,-45.-94.*cos(az))
 		var cote=smoothstep(-81.,-57.,p.x)
 		var altitude=hauteur(p.x,-p.z)
-		var q=p+Vector3.UP*(altitude-3.8-23.*(1.-cote))
-		var haut=Vector3.UP*(21.+2.*sin(az*6.))
+		var q=p+Vector3.UP*(altitude-3.8-27.*(1.-cote))
+		var haut=Vector3.UP*(25.+2.*sin(az*6.)+9.*smoothstep(102.,132.,-p.z))
 		var u=az*1.5/PI+.46
 		var id=lisiere.pts.size()
 		lisiere.point(q,Vector2(u,.962),Color.WHITE)
@@ -243,20 +257,36 @@ func boite(lot,p,h,c):
 		lot.quad(b-a-y,b+a-y,b+a+y,b-a+y,Color(c.r*.74,c.g*.74,c.b*.74))
 func tablier(s):
 	return .62+.23*cos((s-90.)*PI/14.)
+func corde(pts):
+	var id=branches.pts.size()
+	for i in pts.size():
+		for j in 5:
+			var a=TAU*j/5.
+			var p=pts[i]+Vector3(cos(a),sin(a),0)*.036
+			branches.point(p,Vector2(j*.25,i*.44),Color(.94,.78,.49)*(.86+.13*sin(a)) + Color(0,0,0,.4))
+			if i:
+				var k=id+5*i+j
+				var l=id+5*i+(j+1)%5
+				branches.face(k-5,l-5,l,k)
 func construire():
 	for i in 48:
 		var s=83.+i*.30
 		var largeur=r(4.06,4.24)
 		var ton=r(.74,1.)
-		boite(branches,Vector3(0,tablier(s)-.12,-s),Vector3(largeur,.24,.299),Color(.70*ton,.61*ton,.58*ton))
+		boite(branches,Vector3(0,tablier(s)-.12-.009*absf(sin(i*3.93)),-s),Vector3(largeur,.24,.296-.006*cos(i*4.)),Color(.70*ton,.61*ton,.58*ton))
 	for k in [-1,1]:
 		for i in 9:
 			var s=83.+i*1.75
-			boite(branches,Vector3(k*1.94,tablier(s)-.47,-s),Vector3(.23,3.44,.23),Color(.43,.36,.33))
-			boite(branches,Vector3(k*1.94,tablier(s)+1.15,-s),Vector3(.25,.105,.25),Color(.18,.2,.24))
+			var usure=.065*sin(13.*i+k*2.)
+			boite(branches,Vector3(k*1.94,tablier(s)-.47+usure,-s),Vector3(.23+usure*.25,3.44,.23),Color(.43,.36,.33))
+			boite(branches,Vector3(k*1.94,tablier(s)+1.15+usure,-s),Vector3(.25,.105,.25),Color(.18,.2,.24))
 			if i<8:
 				for y in [.49,1.02]:
-					boite(branches,Vector3(k*1.94,tablier(s+.88)+y,-s-.875),Vector3(.14,.155,1.8),Color(.64,.53,.42))
+					var pts=[]
+					for n in 6:
+						var u=n*.2
+						pts.append(Vector3(k*1.94,tablier(s+u*1.75)+y-.15*sin(PI*u),-s-u*1.75))
+					corde(pts)
 	porte()
 	pavage()
 	# État avant les cailloux en v4, indépendant du nombre de pavés.
@@ -319,7 +349,7 @@ func radial(a):
 func touffe(lot,p,w,h,ang,c,penche=0.):
 	if lot==couronne:
 		# L'atlas des chênes est au format 2:1, même sur les pentes.
-		w=clampf(w,2.95,3.68)
+		w=clampf(w,2.22,3.68)
 		h=w*.50
 		penche=clampf(penche,-h*.19,h*.19)
 	var a=radial(ang)*w*.5
@@ -347,95 +377,49 @@ func courbe(a,b,c,d,rayon,fin,n,faces):
 	var rs=[]
 	for j in n+1:
 		var u=float(j)/n
-		ps.append(a.bezier_interpolate(b,c,d,u))
+		var q=a.bezier_interpolate(b,c,d,u)
+		q.y=maxf(q.y,hauteur(q.x,-q.z)+2.16+rayon)
+		ps.append(q)
 		rs.append(lerpf(rayon,fin,u))
 	rameau(ps,rs,faces)
-func chene(p,t,grand):
-	var y=Vector3.UP*t
-	var sens=r(0.,TAU)
-	var a=radial(sens)*t
-	var penche=r(.16,.53)
-	var haut=r(5.35,6.6)
-	var large=r(.82,1.15)
-	var jeune=is_equal_approx(p.z,-46.)
-	if jeune:
-		y*=.79
-		large=.64
-	if is_equal_approx(p.z,-10.):
-		a=Vector3(-1.,0.,.26)*t
-		penche=1.48
-	if is_equal_approx(p.z,-76.):large=1.36
-	var sommet=p+y*haut+a*penche
-	rameau([p-y*.45,p+y*.34,p+y*1.24+a*.12*penche,p+y*2.35+a*.49*penche,p+y*3.4+a*penche,sommet],
-		[.94*t,.72*t,.54*t,.42*t,.30*t,.105*t],14 if grand else 6)
-	for i in (9 if grand else 4):
-		var d=radial(sens+TAU*i/(9 if grand else 4)+r(-.19,.19))
-		var cote=d.cross(Vector3.UP)*r(-.42,.42)
-		var long=r(1.7,2.95)*t
-		var ps=[]
-		for u in [.12,.29,.51,.73,1.]:
-			var q=p+d*long*u+cote*sin(u*PI)
-			q.y=hauteur(q.x,-q.z)+t*(.96*pow(1.-u,4.)-.17*u*u)
-			ps.append(q)
-		rameau(ps,[.33*t,.30*t,.21*t,.12*t,.018*t],6 if grand else 4)
-	var nb=rng.randi_range(8,11) if grand else 6
-	for i in nb:
-		var d=radial(sens+i*2.4+r(-.31,.31))*t
-		var cote=d.cross(Vector3.UP)
-		var b=p+y*r(2.05,3.52)+a*penche*.75
-		var q=p+d*r(2.65,4.05)*large+y*(r(3.82,4.75)+i*.19)
-		q+=a*penche+d*.57*sin(sens+1.23*i)
-		if is_equal_approx(p.z,-33.) and i==0:
-			d=Vector3.RIGHT
-			cote=Vector3.BACK
-			q=p+Vector3(6.6,4.35,.72)
-			b=p+Vector3.UP*2.89
-		var m=b.lerp(q,.59)+cote*r(-.52,.52)-y*r(.27,.58)
-		var rayon=r(.18,.28)*t
-		courbe(b-d*.1,b+y*.78+d*.28,m-d*.68-y*.34,m,rayon,.13*t,5 if grand else 3,6 if grand else 4)
-		for j in 2:
-			var dir=1. if j==0 else -1.
-			var bout=q+cote*r(.21,1.1)*dir+y*r(-.31,.65)
-			courbe(m.lerp(b,.04),m+cote*.48*dir+d*.36,bout-y*.96,bout,.135*t,.024*t,4 if grand else 2,5 if grand else 3)
-			for k in (3 if grand else 2):
-				var centre=bout+radial(k*2.4+sens)*r(.0,.8)*t+y*r(-.8,-.25)
-				var col=Color(.99,1.,.91)*r(.75,1.03)
-				touffe(couronne,centre,t*r(2.75,4.2),t,dir*.73+k*1.07,col,t*r(-.4,.4))
-	for j in 10:
-		touffe(couronne,sommet-y*.55+radial(j)*t*large,4.45*t,t,j,Color.WHITE,t*.3)
 func jardin():
 	arbres=[Vector3(3.9,76.,1.22),Vector3(4.1,10.,1.22),Vector3(-5.4,33,1.1),Vector3(1.,46.,.98),Vector3(-12.,66.,.79)]
 	for i in 54:
 		var s=r(-23,123)
 		var x=r(9.,44.) if i%3 else r(-57.,-19.)
 		if absf(s-eau(x))>10 and not trouee(x,s) and s>1.:arbres.append(Vector3(x,s,r(.66,1.27)))
+	var index=0
 	for t in arbres:
-		obstacles.append(Vector3(t.x,t.y,.93*t.z+.31))
+		var port=[3,0,1,2,3][index] if index<5 else index%4
+		index+=1
+		obstacles.append(Vector3(t.x,t.y,[.93,.86,.54,.82][port]*t.z+.31))
 		if t.y>0. and t.y<86.:
 			var tronc=branches
 			var cime=couronne
 			branches=Lot.new()
 			couronne=Lot.new()
 			var base=pos(t.x,t.y)
-			chene(base,t.z,absf(t.x)<12.)
+			nature.chene(base,t.z,absf(t.x)<12.,port)
+			# Inclure les contreforts du tronc dépassant la hauteur des bottes.
+			var rayon=obstacles[-1].z
+			for q in branches.pts:
+				var y=q.y-hauteur(q.x,-q.z)
+				if y>.35 and y<2.08:
+					rayon=maxf(rayon,Vector2(q.x-base.x,q.z-base.z).length()+.32)
+			obstacles[-1].z=rayon
 			branches.installer(self,bois)
 			get_child(-1).set_meta("arbre",Vector4(base.x,base.y,base.z,t.z))
 			couronne.installer(self,feuilles)
 			get_child(-1).set_meta("arbre",Vector4(base.x,base.y,base.z,t.z))
 			branches=tronc
 			couronne=cime
-		else:chene(pos(t.x,t.y),t.z,false)
-	# Préserver les emplacements des haies de la v4 sans générer son rideau de feuilles.
-	for i in 740:
-		var x=r(-84,175)
-		var s=r(-140,237)
-		if (x<37 and s>-19 and s<107) or absf(s-eau(x))<6.:continue
-		r(5,14)
-		r(-.5,.5)
+		else:nature.chene(pos(t.x,t.y),t.z,false,port)
+	rng.state=924384254545473695
 	branches.installer(self,bois)
 	couronne.installer(self,feuilles)
 	haies()
 	floraison()
+	rivages()
 	pierres.installer(self,roc)
 # Deux à quatre massifs par tronçon, avec quelques satellites.
 func floraison():
@@ -713,29 +697,46 @@ func _process(dt):
 			var fenetre=1.-smoothstep(5.,20.,absf(-p.z-43.+.39*p.x))
 			var mer=maxf(fenetre*(.2+.8*smoothstep(-.3,1.,cote)),smoothstep(30.,88.,-p.x))
 			var rive=1.-smoothstep(4.,25.,absf(-p.z-eau(p.x)))
-			ambiance.suivre(mer,rive,pas.phase,suite.phase+suite.decalage,-p.z,-corps3d.position.z,pas.elan,suite.elan)
+			ambiance.suivre(mer,rive,pas.contact,suite.contact,-p.z,-corps3d.position.z,pas.elan,suite.elan)
+
+func rivages():
+	var roseaux=Lot.new()
+	for cote in [-1,1]:
+		for i in 4:nature.rive(roseaux,-31.+i*15.5,-15.5+i*15.5,cote)
+	for i in 24:
+		var s=r(2.,77.)
+		var x=axe(s)+r(-.36,.36)
+		var t=r(.024,.067)
+		galet(pos(x,s),t,t*.76,t*.35,Color(.85,.76,.61),5)
+	var haie=Lot.new()
+	for i in 7:
+		var x=-43.+i*13.
+		var s=r(102.,118.)
+		for j in 10:
+			var a=x+j*.87
+			var b=s+.62*sin(a*.54)+r(-.22,.22)
+			if absf(a)<2.7:continue
+			var p=pos(a,b)
+			var z=r(1.62,3.25)
+			touffe(haie,p-Vector3.UP*.48,z,z*.69,r(-.56,.56),Color(.81,.91,.75))
+		for j in 4:
+			var a=x+r(-1.7,1.7)
+			if absf(a)<3.:continue
+			var p=pos(a,s-r(1.,4.))
+			var t=r(.46,1.35)
+			galet(p,t,t*.75,t*.84,Color(.71,.66,.55),7)
+			for k in 6:nature.touffe(roseaux,p+radial(k)*t,.38,.16)
+	haie.installer(self,feuilles)
+	roseaux.installer(self,mat("brins",{}))
+	get_child(-1).visibility_range_end=39.
 
 func herbage():
 	var herbe=mat("brins",{})
 	for j in 8:
 		var lot=Lot.new()
-		for i in 314:
-			var s=r(0.,10.4)+j*10.4
-			var x=axe(s)+[-1.,1.][i%2]*(1.69+.21*sin(s*1.6)+.14*sin(s*.7)+pow(r(0.,1.),2.1)*5.1)
-			var p=pos(x,s)-Vector3.UP*.028
-			var k=r(.61,1.)
-			for b in 7:
-				var a=radial(r(0.,TAU))
-				var bas=p+a*r(0.,.16)
-				var cote=a.cross(Vector3.UP)*r(.013,.032)
-				var bout=bas+a*r(.08,.24)+Vector3.UP*r(.085,.245)
-				var idx=lot.pts.size()
-				lot.point(bas-cote,Vector2.ZERO,Color(.18,.29,.085)*k)
-				lot.point(bas+cote,Vector2.ZERO,Color(.41,.5,.089)*k)
-				lot.point(bout,Vector2.ZERO,Color(.88,.9,.28)*k)
-				lot.indices.append_array(PackedInt32Array([idx,idx+1,idx+2]))
+		nature.chemin(lot,j*10.4,(j+1)*10.4)
 		lot.installer(self,herbe)
-		get_child(-1).visibility_range_end=22.
+		get_child(-1).visibility_range_end=24.
 
 func resolution():
 	# Plafonne la surface de rendu 3D Retina, l’interface reste nette.

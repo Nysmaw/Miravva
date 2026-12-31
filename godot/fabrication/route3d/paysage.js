@@ -1,7 +1,19 @@
 // Ambiances locales. Aucun téléchargement, aucun son avant le premier geste.
 (() => {
  let ctx, sortie, bruit, houle, courant, prochain=0, niveaux=0;
- const appuis=[0,0];
+ const appuis=[null,null], precedents=[-1,-1], banque=[];
+ function chargerPas(){
+   const data=atob("__PAS_PCM__");
+   for(let k=0;k<12;k++){
+     const piste=ctx.createBuffer(1,4400,16000), a=piste.getChannelData(0);
+     for(let j=0;j<a.length;j++){
+       const i=(k*4400+j)*2;
+       const v=data.charCodeAt(i)+256*data.charCodeAt(i+1);
+       a[j]=(v>=32768?v-65536:v)/32768;
+     }
+     banque.push(piste);
+   }
+ }
  const hasard=Math.random;
  function gain(niveau,cible=sortie){
    const g=ctx.createGain();g.gain.value=niveau;g.connect(cible);return g;
@@ -26,6 +38,7 @@
      const Audio=window.AudioContext||window.webkitAudioContext;
      if(!Audio)return;
      ctx=new Audio();
+     chargerPas();
      sortie=gain(.71,ctx.destination);
      bruit=ctx.createBuffer(1,ctx.sampleRate*3,ctx.sampleRate);
      const data=bruit.getChannelData(0);
@@ -60,13 +73,14 @@
    o.connect(frappe(t,d,v));o.start(t);o.stop(t+d);
  }
  function pas(t,bois,i){
-   const f=.89+hasard()*.21, v=i ? .59 : 1;
-   souffle((bois?925:225)*f,bois?2:.73,false,t,frappe(t,.154,v*.92)).stop(t+.16);
-   if(bois){
-     cri(t,191*f,142*f,.153,.22*v);cri(t,412*f,365*f,.084,.085*v);
-   }else{
-     souffle(2700*f,.81,false,t+.017,frappe(t+.017,.14,v*.2)).stop(t+.16);
-   }
+   const sol=bois?1:0;
+   let k=Math.floor(hasard()*(precedents[sol]<0?6:5));
+   if(precedents[sol]>=0 && k>=precedents[sol])k++;
+   precedents[sol]=k;
+   const source=ctx.createBufferSource();
+   source.buffer=banque[6*sol+k];
+   source.connect(gain(i ? .026 : .111));
+   source.start(t);
  }
  window.paysageSonore={suivre(mer,rive,p,q,z,w,a,b){
    if(!ctx||ctx.state!=="running")return;
@@ -84,8 +98,8 @@
      prochain=t+3.4+hasard()*7.8;
    }
    for(let i=0;i<2;i++){
-     const n=Math.floor(((i?q:p)-.296)*2);
-     if(n>appuis[i]&&(i?b:a)>.08)pas(t,(i?w:z)>=83,i);
+     const n=i?q:p;
+     if(appuis[i]!==null && n>appuis[i] && (i?b:a)>.08)pas(t,(i?w:z)>=83,i);
      appuis[i]=n;
    }
  }};

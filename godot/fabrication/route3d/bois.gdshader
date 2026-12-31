@@ -8,6 +8,7 @@ void vertex(){w=VERTEX;}
 void fragment(){
  vec3 g=texture(grain,UV).rgb;
  g*=.94+.14*sin(52.*UV.x+2.6*sin(UV.y*4.+UV.x*31.))+.09*sin(123.*UV.x+UV.y*5.);
+ if(COLOR.a>.93 && w.z<-82.8)g*=.81+.26*vb(w.xz*vec2(1.6,18.));
  if(COLOR.a<.93){
   vec3 b=texture(tronc,UV).rgb;
   float mousse=smoothstep(.27,.73,COLOR.a+.29*(b.g-.36));
