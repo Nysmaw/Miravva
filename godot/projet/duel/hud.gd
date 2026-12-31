@@ -33,7 +33,7 @@ func _draw() -> void:
 		for k in lignes.size(): Style.texte(self, lignes[k], d.pos_message.x, r.position.y + 14 + k * 18, t, Color(Style.CREME, a))
 	if d.etat == "debut" and d.zoom == null:
 		Style.texte(self, "Ta main de départ", d.W / 2, d.y_titre, 24, Style.BOIS)
-		Style.texte(self, "Touche une carte pour la lire", d.W / 2, d.y_titre + 25, 14, Color(Style.BOIS, 0.8))
+		if preload("livre/aspect.gd").aide:Style.texte(self, "Touche une carte pour la lire", d.W / 2, d.y_titre + 25, 14, Color(Style.BOIS, 0.8))
 	if d.zoom == null and d.etat != "fin":
 		for b in d.boutons(): bouton(self, b)
 	if not portrait: Style.texte(self, d.VERSION, 34, d.H - 6, 9, Color(1, 1, 1, 0.55), 0, 0, 0)
@@ -82,7 +82,7 @@ func _joueur(i: int) -> void:
 	if d.etat == "debut": return
 	# Pioche
 	var h: float = l.h_pioche; var t := Vector2(h * 0.704, h); var q: Vector2 = l.pioche - t / 2
-	for n in mini(3, ceili(p.pioche.size() / 8.0)): draw_texture_rect(DOS, Rect2(q - Vector2(n, n) * 1.5, t), false)
+	for n in mini(3, ceili(p.pioche.size() / 8.0)): draw_texture_rect(DOS if i else preload("livre/aspect.gd").dos(d.mon_element), Rect2(q - Vector2(n, n) * 1.5, t), false)
 	if p.pioche.is_empty(): draw_style_box(Style.boite(Color(0, 0, 0, 0.12), 5, Color(Style.BOIS, 0.4), 1), Rect2(q, t))
 	draw_circle(l.pioche + Vector2(t.x, t.y) * 0.42, 10, Style.BOIS, true, -1, true)
 	Style.texte(self, str(p.pioche.size()), l.pioche.x + t.x * 0.42, l.pioche.y + t.y * 0.42, 11)

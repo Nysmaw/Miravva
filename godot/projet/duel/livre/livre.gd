@@ -1,4 +1,6 @@
 extends Node2D
+const Aspect=preload("aspect.gd")
+var globe
 signal ferme(deck)
 const S=preload("../style.gd")
 const C=preload("../cartes.gd")
@@ -122,8 +124,38 @@ func _draw():
 	boutons.clear()
 	cache.debut()
 	for col in colonnes:col.hide()
-	draw_rect(Rect2(-position/scale,get_viewport_rect().size/scale),Color("061827f9"))
+	draw_rect(Rect2(-position/scale,get_viewport_rect().size/scale),Color("061827"))
+	if page=="globe":
+		bouton("retour","Retour",8,5,80)
+		bouton("eau","Eau",W/2-39,5,78,true)
+		bouton("fermer","Fermer",W-88,5,80)
+		globe.position=Vector2(0,53)
+		globe.size=Vector2(W,H-83)
+		texte("Glisser pour tourner   ·   Pincer pour zoomer",W/2,H-16,14,GOLD,W-18)
+		return
+	if page=="dos":
+		bouton("retour","Retour",8,5,80)
+		texte("Dos de carte",W/2,27,19,GOLD,W-186)
+		bouton("fermer","Fermer",W-88,5,80)
+		var nx=4 if W>H else 2
+		var dx=minf(178,W/nx)
+		var dy=(H-85)/(8./nx)
+		for j in 8:
+			var k=Aspect.DOS[j]
+			var a=Rect2(W/2+(j%nx-nx*.5)*dx+4,55+floori(j/float(nx))*dy,dx-8,dy-5)
+			var sel=k==Aspect.choix
+			draw_style_box(S.boite(GOLD if sel else NUIT,10,GOLD,1),a)
+			var h=minf(a.size.y-34,a.size.x*1.1)
+			var element_apercu=stock.decks[index].element if index<stock.decks.size() else "eau"
+			draw_texture_rect(Aspect.dos(element_apercu,k),Rect2(a.get_center().x-h*.35,a.position.y+6,h*.7,h),false)
+			texte("MIR" if k=="mir" else k.capitalize(),a.get_center().x,a.end.y-14,16,BRUN if sel else S.CREME)
+			boutons.append([a,"dos:"+k])
+		texte("Auto · Fusion à deux éléments, MIR sinon",W/2,H-16,15,GOLD,W-20)
+		return
 	if W<550 or W<H:
+		bouton("globe","Carte d’Avva",W/2-92,H/2-90,184)
+		bouton("aspect","Dos de carte",W/2-92,H/2+104,184)
+
 		texte("Tourne ton téléphone",W/2,H/2,23,S.CREME)
 		bouton("fermer","Fermer",W/2-55,H/2+40,110)
 		return
@@ -136,7 +168,7 @@ func _draw():
 	if page in ["cartes","decks","bloque"]:
 		bouton("cartes","Mes cartes",13,6,123,page=="cartes")
 		bouton("decks","Mes decks",142,6,119,page!="cartes")
-		texte("DUEL LIBRE" if stock.essai else "CHAPITRE  I",276,28,14,GOLD,W-404,0)
+		bouton("globe","Carte d’Avva",267,6,minf(153,W-385))
 	else:
 		bouton("retour","Retour",14,6,95)
 		if page=="edition":
@@ -152,6 +184,7 @@ func _draw():
 		"options":options()
 		"bloque":
 			texte("Mes decks",W*.25,H*.45,26)
+			bouton("aspect","Dos de carte",W*.25-94,H*.45+35,188)
 			texte("Il te manque encore des cartes",W*.75,H*.46,18,BRUN,W*.44)
 			texte("pour créer ton deck.",W*.75,H*.46+25,18)
 		"nouveau":
@@ -170,6 +203,7 @@ func _draw():
 	if stock.erreur:texte("Sauvegarde impossible",W/2,28,16,Color.SALMON)
 
 func mes_decks():
+	bouton("aspect","Dos de carte",W*.25-94,224,188)
 	texte("Mes decks",W*.25,110,27)
 	texte("%d sur 3"%stock.decks.size(),W*.25,146,17)
 	if stock.decks.size()<3:bouton("nouveau","Créer un deck",W*.25-94,173,188,true)
@@ -326,9 +360,23 @@ func ouvrir_carte(k):
 func agir(id):
 	var valeur=id.get_slice(":",1)
 	match id.get_slice(":",0):
+		"globe":
+			globe=preload("globe.gd").new()
+			add_child(globe)
+			changer("globe")
+		"eau":globe.eau()
+		"aspect":changer("dos")
+		"dos":
+			Aspect.choix=valeur
+			Aspect.garder()
 		"fermer":ferme.emit({})
 		"retour":
-			if page=="detail":
+			if page=="globe":
+				globe.queue_free()
+				globe=null
+				changer("cartes")
+			elif page=="dos":changer("decks" if stock.ouvert() else "bloque")
+			elif page=="detail":
 				page="cartes"
 				actualiser()
 			else:changer("decks")
@@ -393,6 +441,10 @@ func _input(e):
 		return
 	if not (e is InputEventScreenTouch or e is InputEventScreenDrag):return
 	var p=to_local(e.position)
+	if globe and (globe.doigts.has(e.index) or p.y>=53 and doigt==-1):
+		globe.geste(e,p-globe.position)
+		get_viewport().set_input_as_handled()
+		return
 	if champ.visible and Rect2(champ.position,champ.size).has_point(p):return
 	get_viewport().set_input_as_handled()
 	if e is InputEventScreenTouch and e.pressed and doigt==-1:
