@@ -1,0 +1,22 @@
+name: Vérifier les clés Apple
+# Lecture seule : ne crée rien chez Apple et n'affiche aucune valeur secrète.
+on:
+  push:
+    branches: [claude/project-thread-jpnl1j]
+    paths: [.github/workflows/apple-verifier.yml, godot/fabrication/iphone/apple_verifier.py]
+permissions:
+  contents: read
+jobs:
+  verifier:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: godot/fabrication/iphone
+      - run: python3 godot/fabrication/iphone/apple_verifier.py
+        env:
+          APPLE_CLE: ${{ secrets.APPLE_CLE }}
+          APPLE_CLE_ID: ${{ secrets.APPLE_CLE_ID }}
+          APPLE_ISSUER_ID: ${{ secrets.APPLE_ISSUER_ID }}
+          APPLE_EQUIPE: ${{ secrets.APPLE_EQUIPE }}
