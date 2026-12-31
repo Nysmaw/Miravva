@@ -6,7 +6,7 @@ const Cartes = preload("cartes.gd")
 const FORME := preload("carte.gdshader")
 const L := 200.0
 const H := 284.0
-const TITRES := {"vdv": "Lien de vie", "cha": "Charge", "def": "Défenseur", "por": "Portée", "dra": "Pioche 1"}
+const TITRES := {"vdv": "Lien de vie", "cha": "Charge", "def": "Défenseur", "por": "Portée", "dra": "Pioche 1", "pie":"Piétinement", "vol":"Vol"}
 
 var c                      # la carte des règles
 var but := Transform2D()   # où la carte doit aller
@@ -17,10 +17,19 @@ var fond := Node2D.new()
 var image: Sprite2D
 var dessus := Node2D.new()
 var mouvement: Tween
+var forme_sort: String
+func montrer_forme(cle:String):
+	forme_sort=cle
+	image.texture=image_de(cle)
+	_taille(Vector2(L-16,150),Vector2(0,5))
+	dessus.queue_redraw()
 
+# Chargées seulement pour les deux decks du duel libre.
+static var illustrations:Dictionary={}
 static func image_de(cle: String) -> Texture2D:
+	if illustrations.has(cle):return illustrations[cle]
 	# Réutiliser les illustrations déjà présentes dans l’histoire.
-	if cle=="parchemin": return load("res://histoire/parchemin-eau-229.webp")
+	if cle in ["parchemin","parchemin_eau"]: return load("res://histoire/parchemin-eau-229.webp")
 	if cle=="cristal": return load("res://histoire/cristal219.webp")
 	return load("res://duel/images/%s.webp" % cle)
 
@@ -33,7 +42,7 @@ func _init(carte) -> void:
 	if c.m.type == "energie":
 		image.texture = _degrade(c.m.el); _taille(Vector2(L - 8, H - 8), Vector2.ZERO)
 	else:
-		image.texture = image_de(c.cle)
+		image.texture = image_de(c.apercu())
 		if c.m.type == "sort": _taille(Vector2(L - 16, 150), Vector2(0, 5)); mat.set_shader_parameter("rayon", 6.0)
 		else: _taille(Vector2(L - 6, H - 6), Vector2.ZERO); mat.set_shader_parameter("voile", 1.0)
 	add_child(image)
@@ -47,7 +56,7 @@ static var _fonds := {}
 static func _degrade(el: String) -> Texture2D:
 	if not _fonds.has(el):
 		var g := Gradient.new()
-		var k: Array = {"eau": ["39b6ff", "0b4a94"], "feu": ["ff6a3c", "7a0f14"]}[el]
+		var k: Array = {"eau": ["39b6ff", "0b4a94"], "feu": ["ff6a3c", "7a0f14"],"air":["72ebe1","176b7e"],"terre":["dfae65","613620"]}[el]
 		g.colors = PackedColorArray([Color(k[0]), Color(k[1])])
 		var t := GradientTexture2D.new()
 		t.gradient = g; t.width = 96; t.height = 136
@@ -86,13 +95,13 @@ func _dessine_fond() -> void:
 	if halo.a > 0: fond.draw_style_box(Style.boite(halo, 22, Color.TRANSPARENT, 0, 16, Color(halo, 0.55)), r.grow(5))
 	var b := Color("f4f1e6")
 	var f := Color("0c1c30")
-	if c.m.type == "sort": f = Color("10395f") if c.m.el == "eau" else Color("5a1d12"); b = OR_SORT
+	if c.m.type == "sort": f = {"eau":Color("10395f"),"feu":Color("5a1d12"),"terre":Color("51331e"),"air":Color("125256")}[c.couleur()]; b = OR_SORT
 	fond.draw_style_box(Style.boite(f, 15, b, 4, 10), r)
 
 const OR_SORT := Color("e9c27a")
 
 func _dessine_dessus() -> void:
-	var d := dessus; var m: Dictionary = c.m
+	var d := dessus; var m: Dictionary = Cartes.CARTES[c.apercu() if forme_sort.is_empty() else forme_sort]
 	var pale := Color(1, 1, 1, 0.5 if eteinte else 1.0)
 	if m.type == "energie":
 		Style.symbole(d, m.el, Vector2(0, 0), 52, Color(1, 1, 1, 0.35 if eteinte else 1.0), 9)
@@ -100,19 +109,30 @@ func _dessine_dessus() -> void:
 	# Coût : le symbole d'abord, puis le reste dans un rond.
 	var x := -L / 2 + 24; var y := -H / 2 + 24
 	d.draw_circle(Vector2(x, y), 16, Color(0.02, 0.05, 0.1, 0.75), true, -1, true)
-	Style.symbole(d, m.el, Vector2(x, y), 11.5, Style.COULEURS[m.el] * pale, 0, true)
-	if m.cout > 1:
+	var el=c.couleur()
+	Style.symbole(d, el, Vector2(x, y), 11.5, Style.COULEURS[el] * pale, 0, true)
+	if c.cle=="sei":
+		Style.symbole(d,el,Vector2(x+24,y),11.5,Style.COULEURS[el]*pale,0,true)
+		Style.texte(d,"+ X",x+56,y,20,Style.CREME)
+	elif m.cout > 1:
 		d.draw_circle(Vector2(x + 31, y), 14, Style.CREME * pale, true, -1, true)
 		Style.texte(d, str(m.cout - 1), x + 31, y, 21, Color("33200f"))
 	if m.type == "sort":
-		Style.texte(d, m.nom, 0, -H / 2 + 54, 22, Style.CREME * pale, L - 24)
-		_paragraphe(m.court, 109, 18, pale)
+		var nom=m.nom
+		var court=m.court
+		if illustrations.is_empty():
+			if c.cle=="cristal":
+				nom="Cristal d'appel"
+				court="Pioche une créature de coût 1 ou 2"
+			if c.cle=="pluie":court="1 dégât aux ennemis, soigne 1 PV aux alliés"
+		Style.texte(d, nom, 0, -H / 2 + 54, 22, Style.CREME * pale, L - 24)
+		_paragraphe(court, 109, 18, pale)
 		return
 	Style.texte(d, m.nom, 0, -H / 2 + 55, 18, Color.WHITE * pale, L - 22, 7)
 	var mots: Array = m.mots.map(func(k): return TITRES[k])
 	var ym := H / 2 - 28 - (mots.size() - 1) * 9
 	for t in mots: Style.texte(d, t, 0, ym, 17, Style.CREME * pale, L - 100, 7); ym += 19
-	var a: int = m.a if detail else c.a; var h: int = m.h if detail else maxi(c.h, 0)
+	var a: int = m.a if detail or c.cle in Cartes.FORMES else c.a; var h: int = m.h if detail or c.cle in Cartes.FORMES else maxi(c.h, 0)
 	Style.texte(d, str(a), -L / 2 + 28, H / 2 - 30, 44, Color.WHITE * pale, 0, 11)
 	Style.texte(d, str(h), L / 2 - 28, H / 2 - 30, 44, (Style.ROUGE if h < c.mh and not detail else Color.WHITE) * pale, 0, 11)
 

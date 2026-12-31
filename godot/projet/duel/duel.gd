@@ -1,8 +1,8 @@
 extends Node2D
-# Le petit duel : ce qu'on voit, ce qu'on touche et l'ordre des actions.
+# Plateau tactile partagé par les leçons et le duel libre.
 # Les règles sont dans regles.gd, les choix de l'adversaire dans adversaire.gd.
 
-const VERSION := "Miravva · Duel Godot 1"
+const VERSION := "Miravva · Duel Godot 25"
 const Regles = preload("regles.gd")
 const IA = preload("adversaire.gd")
 const Carte = preload("carte.gd")
@@ -12,6 +12,10 @@ const Hud = preload("hud.gd")
 const Effets = preload("effets.gd")
 const PLATEAU := preload("images/plateau.webp")
 
+var attaque_faite=false
+var mon_element := "eau"
+var rival := "feu"
+var libre_essai := false
 var R: Regles
 var etat := "attente"   # debut, moi, cible, bloc, attente, fin
 var tour := 0
@@ -154,14 +158,14 @@ func halo_de(c, i: int) -> Color:
 			if i: return Color.TRANSPARENT
 			if c in attaquants: return Style.OR
 			if c in R.j[0].main: return Color("7fd4ff") if R.empechement(0, c) == "" else Color.TRANSPARENT
-			if R.peut_attaquer(c): return Style.VERT
+			if not attaque_faite and R.peut_attaquer(c): return Style.VERT
 		"cible":
-			if i: return Style.ROUGE
+			if R.cible_valide(0,sort_en_main,c):return Style.VERT if i==0 else Style.ROUGE
 			if c == sort_en_main: return Style.OR
 		"bloc":
-			if i: return Style.ROUGE if c in assaillants else Color.TRANSPARENT
+			if R.cible_valide(0,sort_en_main,c):return Style.VERT if i==0 else Style.ROUGE if c in assaillants else Color.TRANSPARENT
 			if c == bloqueur or blocs.has(c): return Style.OR
-			if c in R.j[0].plateau and R.peut_bloquer(c): return Style.VERT
+			if c in R.j[0].plateau and assaillants.any(func(a):return R.peut_bloquer(c,a)): return Style.VERT
 	if c in assaillants: return Style.ROUGE
 	return Color.TRANSPARENT
 
@@ -176,8 +180,13 @@ func passer(e: String) -> void:
 func nouvelle_partie() -> void:
 	for n in noeuds.values(): n.queue_free()
 	noeuds.clear(); attaquants.clear(); assaillants.clear(); blocs.clear()
+	attaque_faite=false
 	sort_en_main = null; bloqueur = null; tour = 0; pv_vus = [20.0, 20.0]
-	R = Regles.new("eau", "feu"); texte_message = ""
+	hud.element=rival
+	if libre_essai:
+		hud.adversaire=rival.capitalize()
+	R = Regles.new(mon_element, rival); texte_message = ""
+	R.pioche_guidee=false
 	voile.queue_redraw(); passer("debut")
 
 func garder() -> void:
@@ -194,6 +203,12 @@ func montrer() -> void:
 	var pause := 0.0; var decale := {}
 	for e in notes:
 		match e.t:
+			"force":
+				if noeuds.has(e.c):noeuds[e.c].rafraichir()
+			"retour":
+				if noeuds.has(e.c):
+					disparaitre(noeuds[e.c])
+					noeuds.erase(e.c)
 			"vie":
 				var n: Carte = noeuds.get(e.c)
 				if n == null: continue
@@ -203,15 +218,15 @@ func montrer() -> void:
 				pause = maxf(pause, 0.5)
 			"pv":
 				var t := create_tween(); t.tween_method(func(v): pv_vus[e.i] = v, pv_vus[e.i], float(R.j[e.i].pv), 0.4)
-				effets.nombre(place[e.i].portrait + Vector2(0, 46 if e.i else -46), "−%d" % -e.n, Style.ROUGE)
-				secouer(4.0 + -e.n)
+				effets.nombre(place[e.i].portrait + Vector2(0, 46 if e.i else -46), "%+d" % e.n, Style.VERT if e.n>0 else Style.ROUGE)
+				if e.n<0:secouer(4.0 - e.n)
 				if e.get("vide"): message("Plus de cartes à piocher : %s 1 PV." % ("tu perds" if e.i == 0 else "l’adversaire perd"))
 				pause = maxf(pause, 0.6)
 			"brule": message("%s main est pleine : une carte part à la défausse." % ("Ta" if e.i == 0 else "Sa"))
 			"pioche": pause = maxf(pause, 0.25)
 	if pause >= 0.5: await attendre(0.35)
 	for e in notes:
-		if e.t == "mort" and noeuds.has(e.c): disparaitre(noeuds[e.c], e.c.m.el); noeuds.erase(e.c)
+		if e.t == "mort" and noeuds.has(e.c): disparaitre(noeuds[e.c], e.c.couleur()); noeuds.erase(e.c)
 	placer()
 	if pause > 0: await attendre(pause)
 	if R.gagnant >= 0 and etat != "fin": await finir()
@@ -233,37 +248,40 @@ func jouer(c, recycle := false) -> void:
 	var non := R.empechement(0, c)
 	if etat != "moi" or non != "": message(non); placer(); return
 	attaquants.clear()
-	if c.m.type == "sort" and c.m.cible == "ech":
-		sort_en_main = c; message("Touche une créature adverse ou son portrait.", 99); passer("cible"); return
+	if c.m.type == "sort" and c.m.cible != "":
+		sort_en_main = c; message({"mc":"Choisis une de tes créatures.","ec":"Choisis une créature adverse.","ech":"Touche une créature adverse ou son portrait."}[c.m.cible],99); passer("cible"); return
 	passer("attente")
 	if recycle:
 		var n: Carte = noeuds[c]; noeuds.erase(c); R.recycler(0, c); disparaitre(n); message("Énergie recyclée : tu pioches 1 carte."); await montrer()
 	elif c.m.type == "energie":
-		R.poser_energie(0, c); placer(); effets.impact(place[0].energies, c.m.el, 0.6); await attendre(0.2)
+		R.poser_energie(0, c); placer(); effets.impact(place[0].energies, c.couleur(), 0.6); await attendre(0.2)
 	elif c.m.type == "creature": await arriver(0, c)
 	else: await jeter(0, c, null)
 	if R.gagnant < 0: passer("moi")
 
 func arriver(i: int, c) -> void:
-	var n := noeud(c, place[i].portrait); var mots: Array = c.m.mots
+	var n := noeud(c, place[i].portrait); var mots: Array = Cartes.CARTES[c.apercu()].mots
 	R.invoquer(i, c); placer(0.35)
 	await attendre(0.3)
-	effets.impact(n.position, c.m.el, 1.1); n.eclair(0.5)
-	if i == 0 and "dra" in mots: message("%s : tu pioches 1 carte." % c.m.nom)
+	effets.impact(n.position, c.couleur(), 1.1); n.eclair(0.5)
+	if i == 0 and "dra" in mots: message("%s : tu pioches 1 carte." % Cartes.CARTES[c.apercu()].nom)
 	await montrer()
 
 func jeter(i: int, c, cible) -> void:
 	var n := noeud(c, place[i].portrait); n.z_index = 45; n.halo = Color.TRANSPARENT
+	if libre_essai and c.cle=="parchemin":
+		var es=R.paiement(R.j[i],c)
+		if es.size()==2 and es[0].m.el==es[1].m.el:n.montrer_forme("parchemin_"+es[0].m.el)
 	n.aller(pos_message, 0.8, 0, 0.28); await attendre(0.55)
 	noeuds.erase(c)
-	if c.m.cible == "ech":
+	if c.m.cible != "":
 		var but: Vector2 = noeuds[cible].position if cible else place[1 - i].portrait
 		var t := create_tween().set_parallel(); t.tween_property(n, "modulate:a", 0.0, 0.25); t.tween_property(n, "scale", Vector2.ONE * 0.5, 0.25)
-		await effets.projectile(pos_message, but, c.m.el)
+		await effets.projectile(pos_message, but, c.couleur())
 	else:
 		create_tween().tween_property(n, "modulate:a", 0.0, 0.3)
-		var l: Dictionary = place[1 - i]; var r := Vector2(l.l_creatures, l.h_creature)
-		await effets.pluie(Rect2(l.creatures - r / 2, r), c.m.el)
+		var l: Dictionary = place[i if c.m.id in ["sou","mur","pro","cri","sag","sve","svt","sva","svf"] else 1 - i]; var r := Vector2(l.l_creatures, l.h_creature)
+		await effets.pluie(Rect2(l.creatures - r / 2, r), c.couleur())
 	n.queue_free(); R.lancer(i, c, cible)
 	await montrer()
 
@@ -295,6 +313,7 @@ func resoudre(i: int, paires: Array) -> void:
 func attaquer() -> void:
 	var att := R.j[0].plateau.filter(func(c): return c in attaquants)
 	var bl := IA.blocages(R, 1, att); var nb := 0
+	attaque_faite=true
 	attaquants = att; passer("attente")
 	for a in att: nb += bl[a].size()
 	message("L’adversaire bloque !" if nb else "Aucun blocage."); await attendre(0.6)
@@ -307,6 +326,7 @@ func finir_tour() -> void:
 	R.debut_tour(1); await montrer()
 	if R.gagnant < 0: await tour_adverse()
 	if R.gagnant >= 0: return
+	attaque_faite=false
 	tour = 0; R.debut_tour(0); message("À toi !", 1.6); await montrer()
 	if R.gagnant < 0: passer("moi")
 
@@ -319,17 +339,17 @@ func tour_adverse() -> void:
 	while R.gagnant < 0:
 		var c = IA.creature(R, 1)
 		if c == null: break
-		await reveler(c, "L’adversaire invoque %s." % c.m.nom); await arriver(1, c)
+		await reveler(c, "L’adversaire invoque %s." % Cartes.CARTES[c.apercu()].nom); await arriver(1, c)
 	while R.gagnant < 0:
 		var s := IA.sort(R, 1)
 		if s.is_empty(): break
-		await reveler(s[0], "L’adversaire lance %s." % s[0].m.nom); await jeter(1, s[0], s[1])
+		await reveler(s[0], "L’adversaire lance %s." % Cartes.CARTES[s[0].apercu()].nom); await jeter(1, s[0], s[1])
 	if R.gagnant >= 0: return
 	assaillants = IA.attaquants(R, 1)
 	if assaillants.is_empty(): return
 	placer(); message("L’adversaire attaque !"); await attendre(0.8)
 	blocs.clear(); bloqueur = null
-	if R.j[0].plateau.any(R.peut_bloquer):
+	if R.j[0].plateau.any(func(b):return assaillants.any(func(a):return R.peut_bloquer(b,a))):
 		message("Touche ta créature pour bloquer." if assaillants.size() == 1 else "Touche ta créature, puis l’attaquant à bloquer.", 99)
 		passer("bloc"); await bloque
 	passer("attente"); texte_message = ""
@@ -379,7 +399,11 @@ func action(id: String) -> void:
 		"fermer": fermer_zoom()
 		"jouer": var c = zoom_carte; fermer_zoom(); jouer(c)
 		"recycler": var c = zoom_carte; fermer_zoom(); jouer(c, true)
-		"rejouer": fini = false; nouvelle_partie()
+		"rejouer":
+			if libre_essai:get_tree().reload_current_scene()
+			else:
+				fini=false
+				nouvelle_partie()
 		"principal":
 			match etat:
 				"moi":
@@ -405,7 +429,7 @@ func _dessine_voile() -> void:
 		voile.draw_rect(Rect2(0, 0, W, H), Color(0.05, 0.03, 0.02, 0.82))
 		var x := W * 0.66 if couche else W / 2; var y := H * 0.16 if couche else 24 + 284 * minf(1.35, (H - 320) / 284.0) + 28
 		var large := minf(W - 50, 360); var non := R.empechement(0, zoom_carte) if etat == "moi" and zoom_carte in R.j[0].main else ""
-		var lignes := Carte.couper(Cartes.texte(zoom_carte.cle), 15, large)
+		var lignes := Carte.couper(Cartes.texte(zoom_carte.apercu()).replace("🪨🪨","2 Terre"), 15, large)
 		if lignes.size() == 1 and lignes[0] == "": lignes = PackedStringArray(["Pas de capacité."])
 		if not couche and lignes.size() > 5: y -= 8
 		for l in lignes: Style.texte(voile, l, x, y, 15); y += 20
@@ -415,7 +439,7 @@ func _dessine_voile() -> void:
 		voile.draw_rect(Rect2(0, 0, W, H), Color(0.05, 0.03, 0.02, 0.8))
 		var gagne := R.gagnant == 0
 		Style.texte(voile, "Victoire !" if gagne else "Défaite", W / 2, H * 0.36, 48, Style.OR if gagne else Style.ROUGE)
-		Style.texte(voile, "L’Eau l’emporte sur le Feu." if gagne else "Garde des créatures pour bloquer et retente ta chance.", W / 2, H * 0.47, 16, Style.CREME, W - 40)
+		Style.texte(voile, "Victoire de l’élément %s." % mon_element.capitalize() if gagne else "Garde des créatures pour bloquer et retente ta chance.", W / 2, H * 0.47, 16, Style.CREME, W - 40)
 		for b in boutons(): Hud.bouton(voile, b)
 
 # --- Toucher ---
@@ -467,7 +491,7 @@ func _lache(p: Vector2, annule: bool) -> void:
 		if annule or etat != "moi" or p.y > haut: placer(); return
 		var non := R.empechement(0, c)
 		if non != "": message(non); placer(); return
-		var but = carte_en_face(p)
+		var but = carte_en_face(p,0 if c.m.get("cible")=="mc" else 1)
 		jouer(c)
 		if etat == "cible" and (but != null or viser_heros(p)): choisir_cible(but)
 		return
@@ -482,14 +506,15 @@ func _lache(p: Vector2, annule: bool) -> void:
 	if p.distance_to(debut) > 24: return
 	toucher(c, p)
 
-func carte_en_face(p: Vector2):
-	for c in R.j[1].plateau:
+func carte_en_face(p,i:=1):
+	for c in R.j[i].plateau:
 		if noeuds.has(c) and noeuds[c].contient(p): return c
 	return null
 
 func viser_heros(p: Vector2) -> bool: return place[1].barre.grow(8).has_point(p) or p.distance_to(place[1].portrait) < 40
 
 func choisir_cible(c) -> void:
+	if not R.cible_valide(0,sort_en_main,c):return
 	var s = sort_en_main; sort_en_main = null; texte_message = ""; passer("attente")
 	await jeter(0, s, c)
 	if R.gagnant < 0: passer("moi")
@@ -497,20 +522,23 @@ func choisir_cible(c) -> void:
 func toucher(c, p: Vector2) -> void:
 	match etat:
 		"cible":
-			if c != null and c in R.j[1].plateau: choisir_cible(c); return
+			if c != null and R.cible_valide(0,sort_en_main,c): choisir_cible(c); return
 			if viser_heros(p): choisir_cible(null); return
 		"moi":
-			if c != null and c in R.j[0].plateau and R.peut_attaquer(c):
+			if c != null and c in R.j[0].plateau and not attaque_faite and R.peut_attaquer(c):
 				if c in attaquants: attaquants.erase(c)
 				else: attaquants.append(c)
 				placer(0.15); return
 		"bloc":
-			if c != null and c in R.j[0].plateau and R.peut_bloquer(c):
+			if c != null and c in R.j[0].plateau and assaillants.any(func(a):return R.peut_bloquer(c,a)):
 				if blocs.has(c): blocs.erase(c); bloqueur = null
 				elif assaillants.size() == 1: blocs[c] = assaillants[0]
 				else: bloqueur = null if bloqueur == c else c
 				placer(0.15); return
 			if c != null and c in assaillants and bloqueur != null:
+				if not R.peut_bloquer(bloqueur,c):
+					message("Il faut Vol ou Portée pour bloquer.",2)
+					return
 				blocs[bloqueur] = c; bloqueur = null; placer(0.15); return
 	if c != null: agrandir(c)
 

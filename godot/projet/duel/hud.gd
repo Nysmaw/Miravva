@@ -47,19 +47,20 @@ static func bouton(ci: CanvasItem, b: Dictionary) -> void:
 	Style.texte(ci, b.t, c.x, c.y, 17, Color(Style.CREME, 1.0 if on else 0.5), b.r.size.x - 12)
 
 func _joueur(i: int) -> void:
-	var p = d.R.j[i]; var l: Dictionary = d.place[i]; var el: String = ["eau", element][i]
+	var p = d.R.j[i]; var l: Dictionary = d.place[i]; var el: String = [d.mon_element, element][i]
 	draw_style_box(Style.boite(Style.BOIS, 15, Style.OR, 2, 6), l.barre)
 	# Portrait
 	var c: Vector2 = l.portrait
-	var vise: bool = i == 1 and d.etat == "cible"
+	var vise: bool = i == 1 and d.etat == "cible" and d.sort_en_main.m.cible=="ech"
 	if vise: draw_circle(c, 33 + sin(Time.get_ticks_msec() * 0.008) * 2, Color(Style.ROUGE, 0.75), true, -1, true)
 	draw_circle(c, 28, Style.OR, true, -1, true)
 	draw_circle(c, 25.5, Color("7a2415") if i else Color("9fc4d8"), true, -1, true)
 	if i and portrait: draw_texture_rect(portrait, Rect2(c - Vector2(26, 26), Vector2(52, 52)), false)
+	elif i and d.libre_essai: Style.symbole(self,el,c,17,Style.COULEURS[el],4)
 	elif i: draw_texture_rect(FEU, Rect2(c - Vector2(24, 25), Vector2(48, 48)), false)
 	else: draw_texture_rect(moi, Rect2(c - Vector2(26, 34), Vector2(57, 59)), false)
 	# Points de vie
-	var r: Rect2 = l.pv; var k := clampf(d.pv_vus[i] / (vie_max_adverse if i else 20.0), 0, 1)
+	var r: Rect2 = l.pv; var k := clampf(d.pv_vus[i] / (vie_max_adverse if i and vie_max_adverse==3 else float(p.maximum)), 0, 1)
 	draw_style_box(Style.boite(Color("140a05"), 9, Color(Style.OR, 0.6), 1), r)
 	if k > 0.02: draw_style_box(Style.boite(Color("2f8f4e").lerp(Color("b8362a"), clampf(1.4 - k * 2.2, 0, 1)), 8), Rect2(r.position + Vector2(2, 2), Vector2(maxf(14, (r.size.x - 4) * k), r.size.y - 4)))
 	Style.texte(self, "%d PV" % maxi(roundi(d.pv_vus[i]), 0), r.get_center().x, r.get_center().y, 14, Color.WHITE, 0, 4)

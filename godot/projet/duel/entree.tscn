@@ -1,0 +1,4 @@
+[gd_scene format=3]
+[ext_resource type="Script" path="res://duel/entree.gd" id="1"]
+[node name="Entree" type="Node"]
+script = ExtResource("1")

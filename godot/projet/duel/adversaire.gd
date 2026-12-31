@@ -9,8 +9,8 @@ static func par_force(x, y) -> bool: return force(x) > force(y)
 # [carte, "poser" ou "recycler"], ou [] s'il n'a pas d'énergie.
 static func energie(r: Regles, i: int) -> Array:
 	var p := r.j[i]; var es := p.main.filter(func(c): return c.m.type == "energie")
-	if es.is_empty(): return []
-	var assez := p.energies.size() >= 5 and p.main.all(func(c): return c.m.cout <= p.energies.size())
+	if es.is_empty() or p.energie_posee: return []
+	var assez := p.energies.size() >= 8 and p.main.all(func(c): return c.m.cout <= p.energies.size())
 	return [es[0], "recycler" if assez else "poser"]
 
 static func creature(r: Regles, i: int):
@@ -24,16 +24,25 @@ static func sort(r: Regles, i: int) -> Array:
 	var p := r.j[i]; var o := r.j[1 - i]
 	for c in p.main:
 		if c.m.type != "sort" or r.empechement(i, c) != "": continue
-		match c.cle:
-			"boule", "tourbillon":
-				var k := o.plateau.filter(func(x): return x.h <= 3)
-				k.sort_custom(par_force)
-				if k.size(): return [c, k[0]]
-				if o.pv <= 3: return [c, null]
-			"pluie_feu":
-				if o.plateau.size() >= 2 or o.plateau.any(func(x): return x.h <= 2): return [c, null]
-			"pluie":
-				if p.plateau.filter(func(x): return x.h < x.mh).size() >= 2 or o.plateau.any(func(x): return x.h <= 1): return [c, null]
+		var ennemis=o.plateau.duplicate()
+		ennemis.sort_custom(par_force)
+		match c.m.cible:
+			"mc":
+				var allies=p.plateau.duplicate()
+				if c.m.id=="fou":
+					allies=allies.filter(r.peut_attaquer)
+					if allies.is_empty():continue
+				allies.sort_custom(par_force)
+				return [c,allies[0]]
+			"ec":return [c,ennemis[0]]
+			"ech":
+				var n=5 if c.m.id=="ebo" else 3
+				if o.pv<=n:return [c,null]
+				for b in ennemis:
+					if b.h<=n:return [c,b]
+				return [c,null]
+		if c.m.id=="tsu" and ennemis.is_empty() and p.pv==p.maximum and p.plateau.all(func(b):return b.h==b.mh):continue
+		return [c,null]
 	return []
 
 # Il n'envoie pas une créature mourir pour rien, sauf s'il peut gagner ce tour.
@@ -41,7 +50,7 @@ static func attaquants(r: Regles, i: int) -> Array:
 	var o := r.j[1 - i]; var prets := r.j[i].plateau.filter(r.peut_attaquer); var total := 0
 	for c in prets: total += c.a
 	return prets.filter(func(c): return o.pv <= total or not o.plateau.any(func(b):
-		return r.peut_bloquer(b) and Regles.degats(b, c) >= c.h and Regles.degats(c, b) < b.h))
+		return r.peut_bloquer(b,c) and Regles.degats(b, c) >= c.h and Regles.degats(c, b) < b.h))
 
 # Pour chaque attaquant, la liste de ses bloqueurs.
 static func blocages(r: Regles, i: int, att: Array) -> Dictionary:
@@ -52,7 +61,7 @@ static func blocages(r: Regles, i: int, att: Array) -> Dictionary:
 	for a in ordre:
 		reste -= a.a
 		var mortel: bool = passe + a.a + reste >= p.pv
-		var libres := p.plateau.filter(func(b): return r.peut_bloquer(b) and not b in pris)
+		var libres := p.plateau.filter(func(b): return r.peut_bloquer(b,a) and not b in pris)
 		var survit := libres.filter(func(b): return Regles.degats(a, b) < b.h)
 		var tue := survit.filter(func(b): return Regles.degats(b, a) >= a.h)
 		var choix := (survit if survit.size() else libres) if mortel else tue
@@ -64,7 +73,7 @@ static func blocages(r: Regles, i: int, att: Array) -> Dictionary:
 	# Deux bloqueurs contre une grosse créature, si l'échange est bon.
 	for a in ordre:
 		if res[a].size() or force(a) < 6: continue
-		var libres := p.plateau.filter(func(b): return r.peut_bloquer(b) and not b in pris)
+		var libres := p.plateau.filter(func(b): return r.peut_bloquer(b,a) and not b in pris)
 		var mieux := []; var prix := 999
 		for x in libres.size():
 			for y in range(x + 1, libres.size()):

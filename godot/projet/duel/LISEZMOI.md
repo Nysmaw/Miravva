@@ -1,19 +1,14 @@
-# Le petit duel Godot
+# Duel libre
 
-Un duel Eau contre Feu, avec les règles et les valeurs du jeu web. Il est séparé de la ville et s'essaie sur la page `duel/`.
+Ouvrir `monde/?duel` ou lancer `godot --path godot/projet -- --duel` depuis la racine.
+La scène d’entrée choisit la scène à charger avant toute lecture de la progression.
+Le menu permet de sélectionner deux éléments. Rejouer ramène au choix.
 
-| Fichier | Rôle |
-|---|---|
-| `cartes.gd` | Les cartes et les deux decks de 30 cartes |
-| `regles.gd` | Les règles, sans image (repris de `combat.js`) |
-| `adversaire.gd` | Les choix de l'adversaire |
-| `duel.gd` | L'écran, le toucher et l'ordre des actions |
-| `carte.gd`, `hud.gd`, `effets.gd`, `style.gd` | Le dessin |
+Les decks de test ont 40 cartes chacun, dont 18 énergies, 17 cartes neutres et les cinq sorts de l’élément. Seule la prévisualisation utilise l’élément du deck. Le paiement fixe la forme sur le plateau. Un renvoi restitue la carte d’origine. Pour les futurs decks mixtes, invoquer et lancer acceptent une forme et une sélection explicite d’énergies. Les fusions ne sont pas incluses.
 
-Dans `godot/fabrication/duel/` :
+## Sources et vérification
 
-- `./essai.sh` : vérifie les règles, puis joue des parties entières en touchant l'écran.
-- `./photo.sh dossier 780x1328` : images du duel.
-- `./publier.sh` : refabrique la page `duel/`. Elle utilise le moteur rangé dans `monde/` : si Godot change de version là-bas, refabriquer aussi le duel.
-
-Pas encore là : les fusions, Air et Terre, Dragon, Colosse, Prospecteur, Parchemin, Cristal, et le choix de la répartition des dégâts contre deux bloqueurs (faite automatiquement).
+- `node godot/tests/catalogue.cjs --generer` reconstruit le catalogue depuis les définitions historiques. Les formes sont calculées avec morphC, sans reprendre les statistiques périmées de CREA.
+- `bash godot/tests/lot1.sh` compare le catalogue, teste les effets, simule 40 parties pour chacune des 16 paires puis joue les deux leçons. Lancer après l’import du projet avec Godot 4.6.3.
+- `bash godot/projet/export_monde.sh` fabrique les fichiers de monde. Le preset Web exclut les illustrations supplémentaires du paquet. Servir aussi `godot/projet/duel/illustrations/` sur la même origine. Le duel ne télécharge que les formes utilisées par les deux decks. Cristal, Prospecteur et Parchemin des eaux réutilisent des fichiers déjà présents.
+- Les images proviennent de art/full-art/ ou de art/list.json, sans modification des originaux. Les énergies utilisent les symboles dessinés par le jeu.
