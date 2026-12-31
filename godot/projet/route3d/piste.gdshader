@@ -37,6 +37,7 @@ void fragment(){
  float sillon=(1.-smoothstep(.028,.128,orniere))*(.46+.47*m)*smoothstep(.23,.71,.56*climat.z+.44*m);
  t=t*vec3(1.02,1.04,1.06)*(.91+.12*f+.09*n-.24*sillon+.08*(1.-smoothstep(.06,.15,abs(orniere-.15))));
  float edge=UV.x+.96*(m-.5)+.6*(n-.5)+.34*(f-.5)+.42*(g.g-.5);
+	edge=min(edge,length((p-vec2(-72.,-125.))*vec2(.79,1.))-5.1+.65*(m+n-1.));
  float plaques=smoothstep(.57,.79,m*.65+n*.23+f*.12)*(1.-smoothstep(.1,2.8,edge));
  float touffes=smoothstep(.57,.84,.52*m+.30*n+.18*f)*smoothstep(-1.6,-.46,edge);
  vec3 c=mix(t,g,max(touffes,smoothstep(-.53,.29,edge)*(1.-plaques)));
@@ -50,5 +51,12 @@ void fragment(){
  c=mix(c,berge,(1.-smoothstep(-.33,.27,talus))*smoothstep(-93.,-78.,p.x));
  c=mix(c,vec3(1.,.823,.568)*(.91+.14*n),smoothstep(.0,.6,COLOR.g+.24*(m-.5)));
  if(COLOR.b>0.)c=mix(c,vec3(.86,.75,.615)*(.71+.17*f+.18*n)*ancrage(w)*(1.-.33*shade),smoothstep(.0,1.1,COLOR.b+.32*(m-.5)));
+ float source=1.-COLOR.a;
+ if(source>.0){
+  float sec=smoothstep(.03,.72,source+.19*(n-.5));
+  vec3 argile=mix(g*vec3(1.58,1.,.67),t*vec3(.86,.85,.85),smoothstep(.3,.84,source+.25*m));
+  c=mix(c,argile,sec);
+  c=mix(c,vec3(.53,.48,.58)+.09*(m-.5),smoothstep(.88,1.,source)*smoothstep(20.,57.,length(VERTEX)));
+ }
  ALBEDO=c*ancrage(w);
 }
