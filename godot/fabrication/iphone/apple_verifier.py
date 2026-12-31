@@ -86,8 +86,8 @@ for nom, chemin in (("Identifiants d'app", "bundleIds?limit=200"), ("Application
             print("  ID d'équipe confirmé :", any(x["attributes"].get("seedId") == equipe for x in rep["data"]))
     if chemin.startswith("apps"):
         print("  numéro de la fiche Miravva :", next((x["id"] for x in rep["data"] if x["attributes"]["bundleId"] == "com.miravva.jeu"), "absente"))
-def creer(chemin, donnees):
-    q = urllib.request.Request("https://api.appstoreconnect.apple.com/v1/" + chemin, method="POST",
+def creer(chemin, donnees, methode="POST"):
+    q = urllib.request.Request("https://api.appstoreconnect.apple.com/v1/" + chemin, method=methode,
         headers={"Authorization": "Bearer " + jeton, "Content-Type": "application/json"}, data=json.dumps({"data": donnees}).encode())
     try:
         return 201, json.loads(urllib.request.urlopen(q, timeout=30).read() or b"{}")
@@ -111,6 +111,31 @@ if "testeur" in sys.argv:  # groupe interne avec le seul titulaire du compte
         code, rep = creer("betaTesters", {"type": "betaTesters", "attributes": {"email": moi[0]["username"], "firstName": moi[0]["firstName"], "lastName": moi[0]["lastName"]},
             "relationships": {"betaGroups": {"data": [{"type": "betaGroups", "id": groupe}]}}})
         print("Testeur : ajouté" if code == 201 else f"Testeur : refusé {code} {rep}")
+
+if "amis" in sys.argv:  # groupe externe. N'envoie rien à la vérification d'Apple.
+    dire = lambda nom, r: print(nom, ": fait" if r[0] == 201 else f": refusé {r[0]} {r[1]}")
+    app = next(x["id"] for x in lire("apps?limit=200")[1]["data"] if x["attributes"]["bundleId"] == "com.miravva.jeu")
+    lien_app = {"app": {"data": {"type": "apps", "id": app}}}
+    groupes = [x for x in lire("betaGroups?limit=20")[1]["data"] if not x["attributes"]["isInternalGroup"]]
+    if not groupes:
+        r = creer("betaGroups", {"type": "betaGroups", "attributes": {"name": "Amis"}, "relationships": lien_app})
+        dire("Groupe Amis", r)
+        groupes = [r[1]["data"]] if r[0] == 201 else []
+    envoi = lire("builds?limit=1&sort=-uploadedDate")[1]["data"][0]["id"]
+    if groupes:
+        dire("Version ajoutée au groupe", creer("betaGroups/" + groupes[0]["id"] + "/relationships/builds", [{"type": "builds", "id": envoi}]))
+    texte = {"description": "Miravva est un jeu d'aventure et de duels élémentaires, encore en construction. Explore la ville de Port-Écume avec ton binôme, rencontre ses habitants et vis le début de l'histoire. Glisse le pouce sur la moitié gauche de l'écran pour te déplacer, et sur la moitié droite pour tourner la caméra."}
+    trad = lire(f"apps/{app}/betaAppLocalizations")[1]["data"]
+    fr = [x for x in trad if x["attributes"]["locale"] == "fr-FR"]
+    if fr:
+        dire("Présentation", creer("betaAppLocalizations/" + fr[0]["id"], {"type": "betaAppLocalizations", "id": fr[0]["id"], "attributes": texte}, "PATCH"))
+    else:
+        dire("Présentation", creer("betaAppLocalizations", {"type": "betaAppLocalizations", "attributes": {**texte, "locale": "fr-FR"}, "relationships": lien_app}))
+    trad = lire(f"apps/{app}/betaAppLocalizations")[1]["data"]
+    print("E-mail pour les retours rempli :", [bool(x["attributes"].get("feedbackEmail")) for x in trad])
+    d = lire(f"apps/{app}/betaAppReviewDetail")[1]["data"]
+    dire("Note pour Apple", creer("betaAppReviewDetails/" + d["id"], {"type": "betaAppReviewDetails", "id": d["id"], "attributes": {"demoAccountRequired": False, "notes": "No account is needed. Drag on the left half of the screen to move, on the right half to turn the camera."}}, "PATCH"))
+    print("Coordonnées remplies :", {c: bool(d["attributes"].get(c)) for c in ("contactFirstName", "contactLastName", "contactEmail", "contactPhone")})
 
 # État de TestFlight, sans nom ni adresse : le journal est public.
 code, rep = lire("builds?limit=5&sort=-uploadedDate&include=buildBetaDetail,preReleaseVersion")
