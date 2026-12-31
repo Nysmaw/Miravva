@@ -151,6 +151,9 @@ if code == 200:
     for x in rep.get("included", []):
         if x["type"] == "buildBetaDetails":
             print("  état interne :", x["attributes"]["internalBuildState"], ", externe :", x["attributes"]["externalBuildState"])
+    if rep["data"]:
+        c1, r1 = lire("betaAppReviewSubmissions?filter[build]=" + rep["data"][0]["id"])
+        print("Vérification bêta :", [y["attributes"]["betaReviewState"] for y in r1["data"]] if c1 == 200 else c1)
     print("Envois :", len(rep["data"]))
 else:
     print("Envois : refusé", code, rep)
