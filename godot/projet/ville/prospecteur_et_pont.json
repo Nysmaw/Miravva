@@ -95,7 +95,7 @@
      50.9
     ]
    ],
-   "hauteur_y": 9.5
+   "hauteur_y": 10.5
   }
  },
  "prospecteur": {
@@ -125,11 +125,11 @@
   ],
   [
    "3",
-   "PontEst, paroi nord"
+   "13"
   ],
   [
-   "8",
-   "PontEst, paroi sud"
+   "13",
+   "8"
   ],
   [
    "4",
@@ -146,6 +146,67 @@
   [
    "11",
    "12"
+  ],
+  [
+   "Marchands/Drapier",
+   "Marchands/Epicier"
   ]
- ]
+ ],
+ "maison_sur_le_pont": {
+  "numero": "13",
+  "contour_etage": [
+   [
+    -2.0,
+    45.81
+   ],
+   [
+    5.4,
+    46.4
+   ],
+   [
+    3.4,
+    50.45
+   ],
+   [
+    -2.0,
+    50.06
+   ]
+  ],
+  "passage_dessous_y": [
+   0,
+   4.4
+  ],
+  "hauteur_y": 10.5,
+  "facade_rue": [
+   [
+    5.4,
+    46.4
+   ],
+   [
+    3.4,
+    50.45
+   ]
+  ],
+  "arche_rue": {
+   "largeur_libre": 3.5,
+   "hauteur": 4.0
+  },
+  "remplace": "le toit de PontEst pour x superieur a -2.0"
+ },
+ "marchands": {
+  "Marchands/Drapier": {
+   "position": [
+    56.0,
+    39.4
+   ],
+   "rotation_y_deg": 180
+  },
+  "Marchands/Epicier": {
+   "position": [
+    63.0,
+    39.4
+   ],
+   "rotation_y_deg": 180
+  }
+ }
 }
