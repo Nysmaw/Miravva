@@ -67,7 +67,7 @@ func run():
 		q.shape=BoxShape3D.new()
 		q.shape.size=Vector3(2.58,3.7,dist)
 		q.transform=Transform3D(Basis.looking_at(b-a), (a+b)*.5-Vector3.UP*3.1)
-		q.exclude=[mur.corps.get_rid(),h.get_rid(),v.get_node("Place/Ouvrages").get_rid()]
+		q.exclude=[mur.corps.get_rid(),mur.gardes.get_rid(),h.get_rid(),v.get_node("Place/Ouvrages").get_rid()]
 		q.collision_mask=1
 		for e in espace.intersect_shape(q):
 			var cle=str(e.collider.get_path())+str(e.shape)

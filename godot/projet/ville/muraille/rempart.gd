@@ -12,6 +12,7 @@ var plan= DONNEES.data
 var mat=ShaderMaterial.new()
 var surf=SurfaceTool.new()
 var corps:StaticBody3D
+var gardes:StaticBody3D
 var compte=0
 var triangles=0
 var traces=[]
@@ -39,6 +40,10 @@ func _ready():
 	corps=StaticBody3D.new()
 	corps.collision_layer=4 if pays else 5 # sonde caméra, et personnage en ville
 	add_child(corps)
+	# Les garde-corps arrêtent le héros, pas la caméra : elle passe au-dessus.
+	gardes=StaticBody3D.new()
+	gardes.collision_layer=0 if pays else 1
+	add_child(gardes)
 	for nom in plan.troncons:
 		var pts=[]
 		for q in plan.troncons[nom]:pts.append(point(q))
@@ -62,6 +67,10 @@ func _ready():
 			var t=plan.tours_portes[nom+(("_ouest" if p==a else "_est") if sud else ("_sud" if p==a else "_nord"))]
 			tour(p,d,(p-b if p==a else p-a).normalized(),t.escalier)
 		finir("porte_"+nom)
+	for nom in plan.escaliers_droits:
+		debut()
+		escalier_droit(plan.escaliers_droits[nom])
+		finir("escalier_"+nom)
 	assert(triangles<=20000)
 
 func debut():
@@ -111,17 +120,17 @@ func bloc(p,x,y,z,col,bas=false):
 	quad(a+y,b+y,c+y,d+y,col,U)
 	if bas:quad(a,b,c,d,col,-U)
 
-func boite(p,x,y,z):
+func boite(p,x,y,z,cible=corps):
 	if pays and (p.y>8. or p.y<1.):return
 	var forme=CollisionShape3D.new()
 	forme.shape=BoxShape3D.new()
 	forme.shape.size=Vector3(x.length(),y.length(),z.length())
 	forme.transform=Transform3D(Basis(x.normalized(),y.normalized(),x.cross(y).normalized()),p)
-	corps.add_child(forme)
+	cible.add_child(forme)
 
 func garde(a,b,largeur=.34,hauteur=1.55):
 	var x=b-a
-	boite((a+b)*.5+U*hauteur*.5,x.normalized()*(x.length()+.045),U*hauteur,x.normalized().cross(U)*largeur)
+	boite((a+b)*.5+U*hauteur*.5,x.normalized()*(x.length()+.045),U*hauteur,x.normalized().cross(U)*largeur,gardes)
 
 func parapet(a,b,merlons=true):
 	var x=b-a
@@ -166,7 +175,9 @@ func troncon(ligne):
 			while pts[j].distance_to(centre)<4.2:pts.remove_at(j)
 			pts[i]=centre+axe*distance
 			var fin=centre+axe*3.35
-			sortie.append(pts[i])
+			for q in plan.tours_portes.values():
+				if point(q.centre)==centre and q.escalier:
+					sortie.append(pts[i])
 			pts.insert(1 if i==0 else pts.size()-1,fin)
 	ligne.assign([ligne.front()]+pts+[ligne.back()])
 	var normales=[]
@@ -192,7 +203,8 @@ func troncon(ligne):
 		boite((a+b)*.5+U*3.1,axe*(a.distance_to(b)+.38),U*9.,ext*2.6)
 		for s in [-1,1]:
 			if s==-1 and (a in sortie or b in sortie):continue
-			parapet(a+n*(s*1.1)+U*H,b+m*(s*1.1)+U*H)
+			# Créneaux côté pays seulement : muret bas côté ville, pour la vue.
+			percer(a+n*(s*1.1)+U*H,b+m*(s*1.1)+U*H,s==1)
 
 # Voûte et claveaux. Le rectangle sous la naissance de l'arc est libre.
 func voute(p,t,d,r,y,haut,epaisseur):
@@ -452,3 +464,53 @@ func escalier_tour(p,t,d):
 	trajet.append(p+t*(1.88+w*.5)+U*H)
 	trajet.append(p+U*H)
 	montees.append(trajet)
+
+# Ouvre le parapet au droit de chaque palier haut.
+func percer(a,b,merlons):
+	for e in plan.escaliers_droits.values():
+		var bas=point(e.bas)
+		var d=bas.direction_to(point(e.haut))
+		var u=point(e.haut)+U*H+d*.1
+		var v=point(e.haut)+U*H+d*(e.palier-.1)
+		var x=(b-a).normalized()
+		var s=(u-a).dot(x)
+		var t=(v-a).dot(x)
+		if s>t:
+			var w=s;s=t;t=w
+		var l=a.distance_to(b)
+		if absf((u-a).dot(x.cross(U)))>e.largeur or t<=0. or s>=l:continue
+		if s>.25:parapet(a,a+x*s,merlons)
+		if t<l-.25:parapet(a+x*t,b,merlons)
+		return
+	parapet(a,b,merlons)
+
+func escalier_droit(e):
+	var a=point(e.bas)
+	var b=point(e.haut)+U*H
+	var plat=point(e.haut)-a
+	var x=plat.normalized()
+	var l=plat.length()
+	var z=point(e.vers_ville).normalized()
+	var w=e.largeur
+	var pente=(b-a).normalized()
+	var haut=(U*l-x*H).normalized()
+	boite((a+b)*.5-haut*.13,pente*a.distance_to(b),haut*.26,z*w)
+	var n=42
+	for j in n:
+		var q=a.lerp(b,(j+.5)/n)
+		var t=q.y+H/(2*n)
+		bloc(q-U*(t*.5-H/(2*n)),x*(l/n),U*t,z*w,CREME if j%2 else CREME*.93)
+	var bord=z*(w*.5-.12)
+	for j in 6:
+		var u=a.lerp(b,j/6.)+bord
+		var v=a.lerp(b,(j+1)/6.)+bord
+		for c in [-1,1]:
+			quad(u-U*.1+z*.12*c,v-U*.1+z*.12*c,v+U*.8+z*.12*c,u+U*.8+z*.12*c,CREME,z*c)
+		bloc((u+v)*.5+U*.84,v-u,U*.1,z*.34,OR,true)
+	boite((a+b)*.5+bord+haut*.45,pente*a.distance_to(b),haut*1.,z*.24,gardes)
+	var c=b+x*e.palier*.5
+	bloc(c-U*H*.5-z*.3,x*e.palier,U*H,z*(w+.6),CREME)
+	boite(c-U*H*.5-z*.3,x*e.palier,U*H,z*(w+.6))
+	parapet(b+bord,b+x*e.palier+bord,false)
+	parapet(b+x*(e.palier-.12)+bord,b+x*(e.palier-.12)-z*w*.5,false)
+	montees.append([a-x*1.2,a,a.lerp(b,.25),a.lerp(b,.5),a.lerp(b,.75),b,c,c-z*2.6])
