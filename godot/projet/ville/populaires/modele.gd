@@ -19,7 +19,7 @@ func construire(terrasse:bool):
 	var rangs := 2 if fin else 1
 	for i in 4:
 		var r := Basis(Y,i*PI*.5)
-		if i%2: continue # pignons mitoyens
+		if i%2 and not terrasse: continue # pignons mitoyens
 		var l := 6. if i%2 else 4.5
 		var p := r.z*(5.25-l*.5)
 		var n := int(l/.6) if fin else 1

@@ -6,6 +6,7 @@ const TEINTES={"feu":"#ff6a3d","eau":"#3aa6ff","terre":"#b5793f","air":"#e9f1fa"
 const SIGNES={"feu":"M50,14 L88,82 L12,82Z","eau":"M12,18 L88,18 L50,86Z","air":"M50,14 L88,82 L12,82Z M22,56 H78","terre":"M12,18 L88,18 L50,86Z M22,44 H78"}
 static var choix="auto"
 static var prenom=""
+static var masquage=true
 static var sons=true
 static var aide=true
 static var cache={}
@@ -15,6 +16,7 @@ static func lire():
 	prenom=str(f.get_value("options","prenom",""))
 	var dos=f.get_value("options","dos","auto")
 	choix=dos if dos in DOS else "auto"
+	masquage=f.get_value("options","masquage",true)==true
 	sons=f.get_value("options","sons",true)==true
 	aide=f.get_value("options","aide",true)==true
 
@@ -23,6 +25,7 @@ static func garder():
 	f.set_value("options","prenom",prenom)
 	f.set_value("options","dos",choix)
 	f.set_value("options","sons",sons)
+	f.set_value("options","masquage",masquage)
 	f.set_value("options","aide",aide)
 	if f.save(PREFS)!=OK:push_warning("Préférences indisponibles")
 
