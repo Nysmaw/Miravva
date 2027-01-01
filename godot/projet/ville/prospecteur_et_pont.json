@@ -1,5 +1,5 @@
 {
- "base": "v49 et suivante",
+ "base": "v50",
  "maisons_modifiees": {
   "3": {
    "contour": [
@@ -8,8 +8,8 @@
      45.95
     ],
     [
-     5.4,
-     46.4
+     4.5,
+     46.35
     ],
     [
      5.9,
@@ -150,6 +150,14 @@
   [
    "Marchands/Drapier",
    "Marchands/Epicier"
+  ],
+  [
+   "10",
+   "Populaires/Terrasse"
+  ],
+  [
+   "12",
+   "Luxe/Patio"
   ]
  ],
  "maison_sur_le_pont": {
@@ -160,11 +168,11 @@
     45.81
    ],
    [
-    5.4,
-    46.4
+    4.5,
+    46.35
    ],
    [
-    3.4,
+    3.8,
     50.45
    ],
    [
@@ -179,11 +187,11 @@
   "hauteur_y": 10.5,
   "facade_rue": [
    [
-    5.4,
-    46.4
+    4.5,
+    46.35
    ],
    [
-    3.4,
+    3.8,
     50.45
    ]
   ],
@@ -207,6 +215,36 @@
     39.4
    ],
    "rotation_y_deg": 180
+  }
+ },
+ "echanges": {
+  "MaisonEst": {
+   "position": [
+    63.0,
+    10.4
+   ],
+   "rotation_y_deg": 0
+  },
+  "Populaires/Terrasse": {
+   "position": [
+    43.04,
+    53.48
+   ],
+   "rotation_y_deg": -27.56
+  },
+  "Luxe/Patio": {
+   "position": [
+    25.16,
+    57.85
+   ],
+   "rotation_y_deg": 152.44
+  },
+  "Luxe/Jardin": {
+   "position": [
+    34.03,
+    63.95
+   ],
+   "rotation_y_deg": 152.44
   }
  }
 }
