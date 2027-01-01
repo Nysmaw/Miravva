@@ -38,7 +38,7 @@ func _ready():
 	add_child(murs)
 	rng.seed = 217
 	ile()
-	m.termine(groupe("Terrasse"))
+	m.termine(groupe("Terrasse"),0.,40.)
 	for detail in [true,false]:
 		proche = detail
 		m = Lots.new()
@@ -48,11 +48,12 @@ func _ready():
 		if detail:
 			m.termine(groupe("Galeries"),0,SEUIL)
 		else:
-			m.termine(groupe("VueLointaine"),SEUIL)
+			silhouette()
+			m.termine(groupe("VueLointaine"),SEUIL,40.)
 	m = Lots.new()
 	m.origine = Vector3.UP*H
 	cour()
-	m.termine(groupe("Jardins"))
+	m.termine(groupe("Jardins"),0.,23.)
 	if not Engine.is_editor_hint():
 		socle = get_parent().get_node_or_null("Socle")
 		debut_histoire.call_deferred()
@@ -388,6 +389,7 @@ func cour():
 		eau_cour.scale = Vector3(v[1],1,v[1])
 		eau_cour.position = f+Vector3.UP*(v[0]+H)
 		eau_cour.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		eau_cour.visibility_range_end=23.
 		add_child(eau_cour)
 	for i in 8:
 		var dir := Basis(Vector3.UP,i*TAU/8).z
@@ -470,3 +472,35 @@ func timbre() -> AudioStreamWAV:
 		pcm.encode_s16(i*2,roundi(v*32767.*minf(t*320.,1.)*minf(1.,(3.-t)*12.)))
 	son.data = pcm
 	return son
+
+# Réutiliser les vraies pièces extérieures, avec des baies plates et sans
+# moulures ni mobilier. La boîte commune assure la bascule à la même image.
+func silhouette():
+	var lot:=preload("res://ville/assemblage.gd").new()
+	var colonne:=CylinderMesh.new()
+	colonne.radial_segments=4
+	colonne.height=1.
+	colonne.cap_top=false
+	colonne.cap_bottom=false
+	var baie:=QuadMesh.new()
+	baie.size=Vector2(2,2.9)
+	for nom in m.lots:
+		if nom=="Moulure": continue
+		for morceau in m.lots[nom]:
+			var t:Transform3D=morceau[0]
+			var forme:Mesh=m.formes[nom]
+			if nom=="Colonne" and t.basis.x.length()<1.:
+				if t.basis.x.length()<.13: continue
+				forme=colonne
+			if nom=="Baie":
+				t.origin-=t.basis.y*.45
+				forme=baie
+			lot.piece(forme,t,morceau[1])
+	var g:=MeshInstance3D.new()
+	g.name="Silhouette"
+	g.mesh=lot.finir()
+	g.material_override=m.mat
+	g.visibility_range_begin=40.
+	g.custom_aabb=AABB(Vector3(-13,-.1,-13),Vector3(26,17,26))
+	g.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(g)

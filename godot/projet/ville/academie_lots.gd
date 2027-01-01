@@ -47,7 +47,7 @@ func termine(parent:Node3D, debut:=0., fin:=0.):
 		g.material_override = mat
 		if debut>0. or fin>0.:
 			# Centre strictement identique pour éviter les trous à la bascule.
-			g.custom_aabb = AABB(Vector3(-13,-.1,-13),Vector3(26,17,26))
+			g.custom_aabb = AABB(Vector3(-16,-1.1,-16),Vector3(32,19,32))
 			g.visibility_range_begin = debut
 			g.visibility_range_end = fin
 		if nom in ["Fleurs","Ornement","Rameaux","Dalles","Eau"] or (debut>0. and nom not in ["Pierre","Voute","Coupole"]):

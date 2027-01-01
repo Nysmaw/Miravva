@@ -13,11 +13,14 @@ func run():
 	var triangles:int=marche_ville.get_node("Halle").mesh.get_faces().size()/3
 	print("Halle seule ",triangles)
 	verifie(triangles<=12000,"budget")
+	var ajout=marche_ville.get_node("Etals").get_meta("triangles_ajoutes")
+	print("Marchandises et deux étals ",ajout)
+	verifie(ajout<=6000,"marchandises")
 	for points in [[Vector3(46,0,28),Vector3(49.5,0,28),Vector3(49.5,0,30.5),Vector3(54,0,30.5),Vector3(56,0,28),Vector3(69,0,28)],[Vector3(60,0,19),Vector3(60,0,37)]]:
 		marche("traversée",points)
 		points.reverse()
 		marche("retour",points)
-	for x in [57.5,63.5]:
+	for x in [52.7,57.5,63.5]:
 		for z in [24.,32.]:
 			var p:=Vector3(x,0,z)
 			var tour:=[]

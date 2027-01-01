@@ -257,11 +257,6 @@ func villa():
 		balustrade(Vector3(2.56+s*2.171,3.625,4.948),Basis(Y,PI/2.),.792)
 		jardiniere(Vector3(2.56+s*1.484,4.559,5.181),FACE,true)
 	cintre(Vector3(2.5,2.011,4.5),FACE,1.92,1.163,false,true)
-	for x in [.937,4.063]:
-		var p := Vector3(x,-1.26,5.954)
-		for i in 12:
-			rond(p+Y*i*.18,p+Y*(i+1)*.18,.11,INDIGO if i%2 else LIN)
-		rond(p+Y*2.16,p+Y*2.276,.148,OR)
 	gondole()
 
 func gondole():

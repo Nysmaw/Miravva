@@ -3,22 +3,23 @@ import json, struct
 from pathlib import Path
 import numpy as np
 ICI = Path(__file__).resolve().parent
-def source(nom):
-    data=(ICI/'../projet/assets'/f'{nom}_loin.glb').read_bytes()
+def source(nom,lot=None):
+    data=(ICI/'../projet/assets'/(f'{nom}_loin.glb' if lot is None else f'{nom}.glb')).read_bytes()
     taille=struct.unpack_from('<I',data,12)[0]
     doc=json.loads(data[20:20+taille])
     def lire(i,n):
         a=doc['accessors'][i]
         buf=doc['bufferViews'][a['bufferView']]
         return np.frombuffer(data,dtype='<u4' if n==1 else '<f4',count=a['count']*n,offset=28+taille+buf['byteOffset']).reshape(-1,n).copy()
-    return lire(0,3),lire(1,3),lire(2,2),lire(3,4),lire(4,1).reshape(-1,3)
+    k=0 if lot is None else next(m["primitives"][0]["attributes"]["POSITION"] for m in doc["meshes"] if m["name"]==lot)
+    return lire(k,3),lire(k+1,3),lire(k+2,2),lire(k+3,4),lire(k+4,1).reshape(-1,3)
 
 def compacter(nom,loin):
     v,n,u,c,f=source(nom)
     # Conserver les volumes de la version sans chanfreins. Remplacer les rangs
     # de tuiles par la couverture continue, striée dans la matière.
     types=u[f[:,0],0]
-    f=f[(types!=6)&(types!=4)]
+    f=f[types!=6] if nom=="taverne" else f[(types!=6)&(types!=4)]
     if not loin:
         f=f[u[f[:,0],0]!=3]
     def ajouter(p,indices,teinte,style,normal):
@@ -32,7 +33,19 @@ def compacter(nom,loin):
         axe=np.cross(p[1]-p[0],p[2]-p[0])
         axe*=np.sign(axe[1])/np.linalg.norm(axe)
         ajouter(p,[[0,1,2]] if len(p)==3 else [[0,1,2],[0,2,3]],[.32,.56,.87,.82],4,axe)
-    if nom=='maison':
+    if nom=='taverne':
+        # Le lot toit porte aussi le lettrage doré et la voile.
+        # Garder les huit bandes et l'ourlet de la voile originale.
+        toile=(u[:,0]==4)&(v[:,1]<3.05)&(v[:,2]>2.75)&(v[:,0]<0)
+        u[(u[:,0]==4)&(v[:,1]<4.2),0]=7
+        if not loin:
+            f=f[~toile[f].all(axis=1)]
+            a,b,_,d,g=source(nom,"toit")
+            g=g[((a[:,1]<3.05)&(a[:,2]>2.75)&(a[:,0]<0))[g].all(axis=1)]
+            f=np.vstack([f,g+len(v)])
+            v=np.vstack([v,a]);n=np.vstack([n,b]);c=np.vstack([c,d])
+            u=np.vstack([u,np.tile([7,0],(len(a),1))])
+    elif nom=='maison':
         for s in [-1,1]:
             pan(np.array([[0,7.56,-3.36],[0,7.56,3.36],[2.83*s,5.51,3.36],[2.83*s,5.51,-3.36]]))
         pan(np.array([[2.31,3.9,.1],[2.31,3.9,2.8],[4.74,2.8,2.8],[4.74,2.8,.1]]))
@@ -82,7 +95,7 @@ def compacter(nom,loin):
         v=np.vstack([v,points]);n=np.vstack([n,normales]);c=np.vstack([c,couleurs])
         u=np.vstack([u,np.tile([6,0],(len(points),1))])
     print(nom,loin,len(f))
-    assert len(f)<= (4998 if loin else 24998)
+    assert len(f)<= ((5998 if nom=='taverne' else 4998) if loin else 24998)
     with open(ICI/'pieces'/(nom+('_distance' if loin else '_proche')+'.bin'),'wb') as out:
         out.write(struct.pack('<II',len(v),len(f)*3))
         for a in [v,n,u,c]:a.astype('<f4').tofile(out)
@@ -91,5 +104,5 @@ def compacter(nom,loin):
 if __name__=='__main__':
     import sys
     for nom in sys.argv[1:]:
-        if nom in ('maison','maison_tour'):
+        if nom in ('maison','maison_tour','taverne'):
             for loin in [False,True]:compacter(nom,loin)
