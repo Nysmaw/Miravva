@@ -192,6 +192,7 @@ func quais():
 		if i==1:
 			rives[nom]=Geometry2D.merge_polygons(rives[nom],rond)[0]
 			grille(axe[2],axe[3]-axe[1])
+	preload("res://ville/quais.gd").installer(self)
 	for pont in Plan.PONTS: relier(pont)
 	relier(Plan.SORTIE,true)
 	for x in [-7.5,0.,7.5]:
