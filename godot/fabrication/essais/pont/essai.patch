@@ -1,0 +1,622 @@
+diff --git a/godot/projet/duel/livre/reglages.gd b/godot/projet/duel/livre/reglages.gd
+index 08a3e11..bdf0bec 100644
+--- a/godot/projet/duel/livre/reglages.gd
++++ b/godot/projet/duel/livre/reglages.gd
+@@ -108,4 +108,6 @@ func dessiner():
+ 		var items=[["sons","Sons",A.sons],["aide","Bulles d’aide",A.aide],["guide","Comment jouer",false],["nom","Changer mon prénom",false],["reset","Recommencer l’histoire",false]]
+ 		if not duel and get_tree().has_group("masquage_ville"): items.append(["masquage","Masquer les maisons cachées",A.masquage])
++		if not duel and get_tree().has_group("zones_pont"):
++			items.append(["zones","Zones",get_tree().get_first_node_in_group("zones_pont").actif])
+ 		if duel and not duel.zoom and duel.apercus.is_empty():items.append(["main","Masquer ma main",false])
+ 		var largeur=(w-42)/2 if grand else w-32
+@@ -113,6 +115,6 @@ func dessiner():
+ 			var it=items[i]
+ 			var px=x+(i%2-.5)*(largeur+10) if grand else x
+-			var py=lerpf(haut,bas,(1.+(i/2 if grand else i))/(4 if grand else 7))
+-			bouton(it[0],it[1]+("  ·  Oui" if it[2] else "  ·  Non") if i<2 or it[0]=="masquage" else it[1],px,py,largeur,it[2])
++			var py=lerpf(haut,bas,(1.+(i/2 if grand else i))/((items.size()+1)/2+1 if grand else items.size()+1))
++			bouton(it[0],it[1]+("  ·  Oui" if it[2] else "  ·  Non") if i<2 or it[0] in ["masquage","zones"] else it[1],px,py,largeur,it[2])
+ 		bouton("fermer","Reprendre",x,bas,172,true)
+ 	elif page=="guide":
+@@ -171,4 +173,7 @@ func agir(k):
+ 	match k:
+ 		"fermer":fermer()
++		"zones":
++			var zone=get_tree().get_first_node_in_group("zones_pont")
++			if zone:zone.activer(not zone.actif)
+ 		"masquage":
+ 			A.masquage=not A.masquage
+diff --git a/godot/projet/socle.gd b/godot/projet/socle.gd
+index 3720207..318f090 100644
+--- a/godot/projet/socle.gd
++++ b/godot/projet/socle.gd
+@@ -29,4 +29,5 @@ var vue_ville: Viewport
+ var msaa_avant: Viewport.MSAA
+ var recul := 9.5
++var passage:Node
+ var bras := 1.0   # part du recul réellement utilisée, réduite devant un mur
+ var bulle := PhysicsShapeQueryParameters3D.new()
+@@ -179,7 +180,12 @@ func _process(dt: float) -> void:
+ 	if vue_ville and bras < .32:
+ 		cam.position.y += 2.7 * (1.0 - smoothstep(.0, .32, bras))
++	var regard=cible+Vector3(0,.5-1.6*(1.-bras),0)
++	if passage:
++		var plan=passage.cadre(ou,cam.position,regard,dt)
++		cam.position=plan[0]
++		regard=plan[1]
+ 	_efface()
+ 	var haut := Vector3.UP if bras > .001 else Vector3.FORWARD.rotated(Vector3.UP, cmd.yaw)
+-	cam.look_at(cible + Vector3(0, .5 - 1.6 * (1.0 - bras), 0), haut)
++	cam.look_at(regard, haut)
+ 	$Ciel.position = cam.position
+ 	var ips := Engine.get_frames_per_second()
+diff --git a/godot/projet/ville/passage.gd b/godot/projet/ville/passage.gd
+new file mode 100644
+index 0000000..0ce7421
+--- /dev/null
++++ b/godot/projet/ville/passage.gd
+@@ -0,0 +1,133 @@
++extends Node
++# Essai limité à l'île du héros. La collision de la Taverne reste dans la ville.
++var actif=true
++var cote_rue=false
++var pont:MeshInstance3D
++var socle:Node3D
++var taverne:Node3D
++var fumee:Node3D
++var sens:=0.
++var rue:PackedVector2Array
++var dernier:=Vector3.INF
++var amorce=false
++var libre:=1.
++const ECRAN=1<<16
++var sonde:=PhysicsShapeQueryParameters3D.new()
++
++func _ready():
++	var ville=get_parent()
++	pont=ville.get_node("Place/PontCouvert")
++	socle=ville.get_node("Socle")
++	taverne=ville.get_node("Taverne")
++	fumee=get_tree().get_first_node_in_group("fumee_taverne")
++	rue=ville.get_node("Place").rives.Heros
++	socle.passage=self
++	# Capteurs de caméra uniquement. Inclure les deux portails et les
++	# avant-toits, y compris pour un regard depuis le quai opposé.
++	var coque=StaticBody3D.new()
++	coque.collision_layer=ECRAN
++	coque.collision_mask=0
++	pont.add_child(coque)
++	for f in [-1,1]:
++		paroi(coque,Vector3(f*1.96,2.2,0),Vector3(.34,4.4,9.24))
++		paroi(coque,Vector3(0,4.45,f*4.4),Vector3(4.3,1.8,.38))
++	paroi(coque,Vector3(0,4.59,0),Vector3(4.92,2.96,9.78))
++	sonde.shape=socle.boule.shape
++	sonde.collision_mask=2|ECRAN
++	add_to_group("zones_pont")
++	if not OS.has_environment("OMBRES_TMP") and DisplayServer.get_name()!="headless":
++		preparer()
++
++func paroi(parent:StaticBody3D,p:Vector3,taille:Vector3):
++	var box=BoxShape3D.new()
++	box.size=taille
++	var col=CollisionShape3D.new()
++	col.shape=box
++	col.position=p
++	parent.add_child(col)
++
++# La scène v41 est déjà résidente. Amorcer également les dessins dans une
++# miniature hors écran au démarrage, jamais sur la première image du passage.
++func preparer():
++	var v=SubViewport.new()
++	v.size=Vector2i(32,32)
++	v.own_world_3d=true
++	v.msaa_3d=get_viewport().msaa_3d
++	v.scaling_3d_scale=get_viewport().scaling_3d_scale
++	v.render_target_update_mode=SubViewport.UPDATE_ONCE
++	add_child(v)
++	var c=Camera3D.new()
++	v.add_child(c)
++	c.environment=socle.get_node("Air").environment
++	var soleil=socle.get_node("Lumiere").duplicate()
++	soleil.shadow_enabled=false
++	v.add_child(soleil)
++	c.look_at_from_position(Vector3(0,5,21),Vector3(0,4,0))
++	var objets=taverne.find_children("*","GeometryInstance3D",true,false)
++	if fumee:objets.append(fumee)
++	for objet in objets:
++		if objet.cast_shadow==GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY:continue
++		var m
++		if objet is MeshInstance3D:
++			m=MeshInstance3D.new()
++			m.mesh=objet.mesh
++		elif objet is MultiMeshInstance3D:
++			m=MultiMeshInstance3D.new()
++			m.multimesh=objet.multimesh
++		else:continue
++		m.material_override=objet.material_override
++		m.transform=taverne.global_transform.affine_inverse()*objet.global_transform
++		v.add_child(m)
++	await RenderingServer.frame_post_draw
++	v.queue_free()
++	amorce=true
++
++func activer(valeur:bool):
++	actif=valeur
++	dernier=Vector3.INF
++	if pont.is_inside_tree() and socle.is_inside_tree(): suivre(socle.heros.global_position)
++
++func _process(_dt):
++	if pont.is_inside_tree() and socle.is_inside_tree(): suivre(socle.heros.global_position)
++
++func suivre(p:Vector3):
++	if p.distance_squared_to(dernier)<.0004:return
++	dernier=p
++	var q=pont.to_local(p)
++	if abs(q.z)<4.5 and abs(q.x)<2.1:
++		if abs(q.z)>.65:cote_rue=q.z>0
++	else:
++		cote_rue=Geometry2D.is_point_in_polygon(Vector2(p.x,p.z),rue)
++	var montrer=not actif or not cote_rue
++	if montrer==taverne.visible:return
++	taverne.visible=montrer
++	taverne.set_process(montrer)
++	if fumee:fumee.visible=montrer
++
++# Conserver le côté de la caméra durant les demi-tours. Le regard se
++# recentre sur l'axe du passage puis retrouve l'angle choisi sur le quai.
++func cadre(ou:Vector3,position:Vector3,regard:Vector3,dt:float)->Array:
++	if not pont.is_inside_tree():return [position,regard]
++	var p=pont.to_local(ou)
++	var d=pont.to_local(position)
++	var t=(1.-smoothstep(5.1,12.,absf(p.z)))*(1.-smoothstep(1.9,5.8,absf(p.x)))
++	if absf(p.z)>18. or absf(p.x)>16.:
++		sens=0.
++		libre=1.
++		return [position,regard]
++	if t==0.:sens=0.
++	elif sens==0.:sens=1. if d.z>p.z else -1.
++	var q=Vector3(clampf(.39*p.x+.068*(d.x-p.x),-1.09,1.09),2.46,p.z+sens*4.85)
++	var but=Vector3(p.x*.8,p.y+1.43,p.z)
++	d=d.lerp(q,t)
++	if absf(d.z)<5. and absf(p.x)<1.9 and t>.1:
++		d.x=clampf(d.x,-1.34,1.34)
++		d.y=minf(d.y,3.04)
++	var origine=ou+Vector3.UP*1.58
++	var delta=pont.to_global(d)-origine
++	sonde.transform.origin=origine
++	sonde.motion=delta
++	var fraction:float=socle.get_world_3d().direct_space_state.cast_motion(sonde)[0]
++	libre=minf(fraction,lerpf(libre,1.,1.-exp(-dt*5.)))
++	var vise=regard.lerp(pont.to_global(but),t)
++	return [origine+delta*libre,vise-Vector3.UP*(1.-libre)]
+diff --git a/godot/projet/ville/place.gd b/godot/projet/ville/place.gd
+index ac5c27c..ca00120 100644
+--- a/godot/projet/ville/place.gd
++++ b/godot/projet/ville/place.gd
+@@ -278,4 +278,17 @@ func relier(d:Array,ferme:=false):
+ 	var largeur:float=d[4]
+ 	var axe:=(b-a).normalized()
++	if d==Plan.PONTS[2]:
++		var centre:=(a+b)*.5
++		a=centre-axe*4.5
++		b=centre+axe*4.5
++		ouverture_rive(a,b,largeur)
++		repere=Transform3D(Basis(Vector3.UP,atan2(axe.x,axe.y)),point(centre))
++		var pont=preload("res://ville/pont_couvert.gd").new()
++		pont.name="PontCouvert"
++		pont.transform=repere
++		add_child(pont)
++		pont.construire(self)
++		repere=Transform3D.IDENTITY
++		return
+ 	a+=axe*culée(a,axe,largeur)
+ 	if not ferme: b-=axe*culée(b,-axe,largeur)
+diff --git a/godot/projet/ville/plan.gd b/godot/projet/ville/plan.gd
+index 2582904..9a0f2be 100644
+--- a/godot/projet/ville/plan.gd
++++ b/godot/projet/ville/plan.gd
+@@ -15,5 +15,5 @@ const ILES = {
+ const PONTS = [
+ [-25,8.2,-33.2,9.6,4.6,true],[-43.5,-5.5,-43.5,-12.5,4.2,false],
+-[-39.6,31,-34.3,35.3,4.2,false],[-4.7,47.7,1,48.2,4.2,false],
++[-39.6,31,-34.3,35.3,4.2,true],[-4.7,47.7,1,48.2,4.2,false],
+ [4,15.8,6,24.4,4.6,true],[4.9,55,1.8,63,4.6,true],
+ [27.8,33,33.2,29.6,4.2,false],[19.2,8.5,29.5,12.2,4.2,false],
+diff --git a/godot/projet/ville/pont_couvert.gd b/godot/projet/ville/pont_couvert.gd
+new file mode 100644
+index 0000000..c107fc3
+--- /dev/null
++++ b/godot/projet/ville/pont_couvert.gd
+@@ -0,0 +1,115 @@
++@tool
++extends MeshInstance3D
++const P=Color("f7ddb3")
++const C=Color("fff1d2")
++const W=Color("9c5935")
++const D=Color("603626")
++const B=Color("2372c7")
++const X=Vector3.RIGHT
++const Y=Vector3.UP
++const Z=Vector3.BACK
++var st=SurfaceTool.new()
++func face(a,b,c,d,col,genre=0.,v=0.):
++	var n=(b-a).cross(c-a).normalized()
++	st.set_normal(n)
++	st.set_color(col)
++	st.set_uv(Vector2(genre,v))
++	for p in [a,b,c,a,c,d]:st.add_vertex(p)
++
++func boite(p,size,col,t=0.,r=Basis.IDENTITY):
++	var x=r.x*size.x*.5
++	var y=r.y*size.y*.5
++	var z=r.z*size.z*.5
++	for i in 3:
++		face(p+z-x-y,p+z+x-y,p+z+x+y,p+z-x+y,col,t)
++		face(p-z-x-y,p-z-x+y,p-z+x+y,p-z+x-y,col,t)
++		var a=x
++		x=y
++		y=z
++		z=a
++
++func poutre(a,b,d,col):
++	var v=b-a
++	boite((a+b)*.5,Vector3(v.length()+.01,d,d),col,1.,Basis(Z,atan2(v.y,v.x)))
++
++func entree(s):
++	var z=4.37*s
++	for j in 16:
++		var a=PI*j/16.
++		var b=PI*(j+1)/16.
++		var u=Vector3(1.76*cos(a),2.64+1.5*sin(a),z)
++		var v=Vector3(1.76*cos(b),2.64+1.5*sin(b),z)
++		var dy=Y*(4.56-u.y)
++		var ey=Y*(4.56-v.y)
++		for f in [-.125,.125]:
++			var e=Z*f
++			face(u+e,u+dy+e,v+ey+e,v+e,P)
++		face(u-Z*.125,v-Z*.125,v+Z*.125,u+Z*.125,C)
++		var e=Z*.155*s
++		face(u+e,u+e+Vector3(cos(a),sin(a),0)*.24,v+e+Vector3(cos(b),sin(b),0)*.24,v+e,C if j%2 else P)
++	face(Vector3(-2,4.56,z),Vector3(0,5.83,z),Vector3(2,4.56,z),Vector3(0,4.56,z),P)
++	for f in [-1,1]:
++		var x=f*1.93
++		boite(Vector3(x,1.32,z),Vector3(.34,2.64,.36),C)
++		for y in [.16,2.59]:
++			boite(Vector3(x,y,z),Vector3(.49,.22,.46),P)
++		poutre(Vector3(0,5.81,z+.15*s),Vector3(2*f,4.53,z+.15*s),.16,W)
++		poutre(Vector3(0,4.51,z+.15*s),Vector3(f*.97,5.13,z+.15*s),.12,W)
++	boite(Vector3(0,4.51,z+.15*s),Vector3(4.4,.18,.18),D,1.)
++	boite(Vector3(0,5.12,z+.15*s),Vector3(.17,1.17,.16),W,1.)
++
++func construire(place):
++	st.begin(Mesh.PRIMITIVE_TRIANGLES)
++	for i in 20:
++		var z=-4.5+.45*i
++		var a=Vector3(0,.39*(1.-pow(z/4.5,2)),z)
++		var b=Vector3(0,.39*(1.-pow((z+.45)/4.5,2)),z+.45)
++		var u=Vector3(0,-.045-2.1*pow(z/4.5,2),z)
++		var v=Vector3(0,-.045-2.1*pow((z+.45)/4.5,2),z+.45)
++		var r=Basis(X,-atan2(b.y-a.y,.45))
++		place.obstacle((a+b)*.5-r.y*.125,Vector3(4.2,.25,a.distance_to(b)+.003),r)
++		face(a-X*2.1,b-X*2.1,b+X*2.1,a+X*2.1,P,5.)
++		face(u-X*2.1,u+X*2.1,v+X*2.1,v-X*2.1,Color("94704d"))
++		for s in [-1,1]:
++			var e=X*2.1*s
++			face(u+e,v+e,b+e,a+e,P)
++			e+=X*.024*s
++			face(u+e,v+e,v+e+Y*.29,u+e+Y*.29,C if i%2 else P)
++	for s in [-1,1]:
++		entree(s)
++		var x=s*1.96
++		place.obstacle(Vector3(x,2.28,0),Vector3(.32,4.7,9.))
++		boite(Vector3(x,.66,0),Vector3(.32,1.32,8.85),P)
++		boite(Vector3(x,1.27,0),Vector3(.44,.14,8.9),C)
++		boite(Vector3(x,4.19,0),Vector3(.32,.68,8.85),P)
++		for z in [-4.05,-1.35,1.35,4.05]:
++			boite(Vector3(x,2.59,z),Vector3(.32,2.59,.66),P)
++			boite(Vector3(x,3.8,z),Vector3(.39,.17,.77),C)
++		for z in [-2.7,0.,2.7]:
++			var o=Vector3(x,2.58,z)
++			face(o-Y*1.29-Z*1.05,o-Y*1.29+Z*1.05,o+Y*1.29+Z*1.05,o+Y*1.29-Z*1.05,C,3.,z)
++			for k in [-1,0,1]:
++				boite(o+Z*k,Vector3(.12,2.6,.075),D,1.)
++				boite(o+Y*k*1.22,Vector3(.12,.08,2.04),D,1.)
++		boite(Vector3(x,4.49,0),Vector3(.45,.24,9.38),W,1.)
++		boite(Vector3(s*1.2,5.22,0),Vector3(2.85,.16,9.74),B,2.,Basis(Z,-s*.55))
++		boite(Vector3(s*2.4,4.43,0),Vector3(.14,.2,9.69),W,1.)
++	boite(Vector3(0,5.99,0),Vector3(.24,.21,9.79),B,2.)
++	for z in [-4.2,-2.7,-1.35,0.,1.35,2.7,4.2]:
++		boite(Vector3(0,4.42,z),Vector3(4.36,.2,.17),D,1.)
++		for s in [-1,1]:
++			poutre(Vector3(0,5.84,z),Vector3(s*2.39,4.35,z),.16,W)
++			poutre(Vector3(s*1.84,3.83,z),Vector3(s*1.24,4.42,z),.135,W)
++	for z in [-2.15,2.15]:
++		boite(Vector3(0,4.18,z),Vector3(.045,1.59,.045),D,1.)
++		boite(Vector3(0,3.45,z),Vector3(.29,.43,.29),Color("ffdb86"),4.)
++		for s in [-1,1]:
++			boite(Vector3(0,3.45+s*.23,z),Vector3(.41,.084,.41),D,1.)
++			for k in [-1,1]:boite(Vector3(s*.15,3.45,z+k*.15),Vector3(.035,.46,.035),D,1.)
++	st.index()
++	mesh=st.commit()
++	st=null
++	var m=ShaderMaterial.new()
++	m.shader=preload("res://ville/pont_couvert.gdshader")
++	m.set_shader_parameter("roche",preload("res://assets/roche.jpg"))
++	material_override=m
+diff --git a/godot/projet/ville/pont_couvert.gd.uid b/godot/projet/ville/pont_couvert.gd.uid
+new file mode 100644
+index 0000000..7bd0db9
+--- /dev/null
++++ b/godot/projet/ville/pont_couvert.gd.uid
+@@ -0,0 +1 @@
++uid://5u8wdxhaoh7x
+diff --git a/godot/projet/ville/pont_couvert.gdshader b/godot/projet/ville/pont_couvert.gdshader
+new file mode 100644
+index 0000000..7c6aca3
+--- /dev/null
++++ b/godot/projet/ville/pont_couvert.gdshader
+@@ -0,0 +1,50 @@
++shader_type spatial;
++render_mode cull_disabled,unshaded;
++uniform sampler2D roche:source_color,repeat_enable,filter_linear_mipmap;
++varying vec3 p;
++varying vec3 n;
++void vertex(){p=VERTEX;n=NORMAL;}
++void fragment(){
++	vec3 c=COLOR.rgb;
++	vec2 q=abs(n.y)>.65?p.xz:(abs(n.x)>.6?p.zy:p.xy);
++	float grain=texture(roche,q*.48).r;
++	float soleil=clamp(dot(n,vec3(-.69,.73,.02)),0.,1.);
++	vec3 ombre=mix(vec3(.60,.62,.68),vec3(1.,.98,.93),soleil);
++	float entree=smoothstep(2.6,4.6,abs(p.z));
++	if(UV.x<.5){
++		vec2 f=q/vec2(.78,.365);
++		f.x+=.5*mod(floor(f.y),2.);
++		float j=max(abs(fract(f.x)-.5),abs(fract(f.y)-.5));
++		c*=.77+.34*grain-.085*smoothstep(.467,.5,j);
++		c*=ombre;
++		if(abs(p.x)<1.9&&abs(p.z)<4.4&&p.y>.5)c*=vec3(.86,.87,.91)+.17*entree;
++	}else if(UV.x<1.5){
++		float g=sin(43.*q.y+sin(q.x*4.)+grain*5.);
++		c*=ombre*(.84+.27*grain+.044*g);
++	}else if(UV.x<2.5){
++		vec2 t=p.zx/vec2(.265,.28);
++		t.y=abs(t.y);
++		float a=clamp(fwidth(t.y),.016,.45);
++		c*= (.72+.36*sin(fract(t.x)*3.14159))*(.64+.42*smoothstep(.0,a+.08,fract(t.y)));
++		c*=.78+.38*soleil;
++	}else if(UV.x<3.5){
++		// Verre opalin, motif de plomb en losanges. Aucun décor visible à travers.
++		vec2 v=vec2(p.z-UV.y,p.y-2.52);
++		vec2 t=vec2(v.x+.62*v.y,v.x-.62*v.y)*2.1;
++		float u=fract(dot(floor(t),vec2(.317,.716)));
++		c=mix(vec3(.16,.53,.73),vec3(.49,.85,.85),u);
++		if(u<.23)c=vec3(.99,.74,.36);
++		if(u>.74)c=vec3(.96,.88,.69);
++		float bord=max(abs(fract(t.x)-.5),abs(fract(t.y)-.5));
++		c=mix(c,vec3(.15,.26,.34),smoothstep(.449,.50,bord));
++		c*=.92+.19*grain;
++	}else if(UV.x>4.5){
++		vec2 d=p.xz/vec2(.62,.44);
++		d.x+=.5*mod(floor(d.y),2.);
++		float j=max(abs(fract(d.x)-.5),abs(fract(d.y)-.5));
++		c*=(.73+.39*grain-.17*smoothstep(.46,.5,j))*mix(vec3(.55,.57,.65),vec3(1.),entree);
++		float l=1.-smoothstep(.5,1.05,abs(mod(p.z+p.x*.18+1.35,2.7)-1.35));
++		c+=vec3(.11,.18,.17)*l*(1.-entree)*smoothstep(-1.6,.7,p.x);
++	}
++	ALBEDO=c;
++}
+diff --git a/godot/projet/ville/pont_couvert.gdshader.uid b/godot/projet/ville/pont_couvert.gdshader.uid
+new file mode 100644
+index 0000000..56520aa
+--- /dev/null
++++ b/godot/projet/ville/pont_couvert.gdshader.uid
+@@ -0,0 +1 @@
++uid://par02aahgnpk
+diff --git a/godot/projet/ville/port_ecume.tscn b/godot/projet/ville/port_ecume.tscn
+index 9a6b11d..cc2c082 100644
+--- a/godot/projet/ville/port_ecume.tscn
++++ b/godot/projet/ville/port_ecume.tscn
+@@ -1,4 +1,5 @@
+ [gd_scene format=3]
+ 
++[ext_resource type="Script" path="res://ville/passage.gd" id="pont_zones"]
+ [ext_resource type="Script" path="res://ville/masquage.gd" id="masquage"]
+ [ext_resource type="Script" path="res://ville/vie/vie.gd" id="vie"]
+@@ -240,2 +241,5 @@ variante = 2
+ [node name="Masquage" type="Node" parent="."]
+ script = ExtResource("masquage")
++
++[node name="Passage" type="Node" parent="."]
++script = ExtResource("pont_zones")
+diff --git a/godot/projet/ville/vie/vie.gd b/godot/projet/ville/vie/vie.gd
+index 4361403..a6b0fe8 100644
+--- a/godot/projet/ville/vie/vie.gd
++++ b/godot/projet/ville/vie/vie.gd
+@@ -34,4 +34,5 @@ func _ready():
+ 	mat[5]=voile
+ 	poser(fumee,$"../Taverne".to_global(Vector3(-4.56,9.21,-.66)),5,45.)
++	get_child(-1).add_to_group("fumee_taverne")
+ 	poser(fumee,$"../Angles/Arcades".to_global(Vector3(-1.97,11.48,-1.48)),5,45.)
+ 	poser(fumee,$"../Populaires/Volets".to_global(Vector3(-1.48,10.45,-1.21)),5,45.)
+diff --git a/godot/tests/camera_pont.gd b/godot/tests/camera_pont.gd
+new file mode 100644
+index 0000000..93bbb58
+--- /dev/null
++++ b/godot/tests/camera_pont.gd
+@@ -0,0 +1,37 @@
++extends SceneTree
++func _initialize():run.call_deferred()
++func run():
++	var ville=load("res://ville/port_ecume.tscn").instantiate()
++	root.add_child(ville)
++	var j=ville.get_node("Socle")
++	var zone=ville.get_node("Passage")
++	var p=zone.pont
++	var h=j.heros
++	j.set_physics_process(false)
++	j.set_process(false)
++	await physics_frame
++	await physics_frame
++	var erreurs=0
++	var total=0
++	for s in [-1,1]:
++		for x in [-5.,-3.,-1.,0.,1.,3.,5.]:
++			for z in [5.,6.,7.,8.,9.,10.,11.,12.,13.]:
++				var pos=p.to_global(Vector3(x,0,z*s))
++				var line=PhysicsRayQueryParameters3D.create(pos+Vector3.UP*.5,pos-Vector3.UP*.4,1,[h.get_rid()])
++				if h.get_world_3d().direct_space_state.intersect_ray(line).is_empty():continue
++				h.position=pos
++				h.reset_physics_interpolation()
++				for i in 24:
++					j.cmd.yaw=i*TAU/24
++					j.cible=h.position+Vector3.UP*1.9
++					j.bras=1.
++					zone.sens=0.
++					zone.libre=1.
++					j._process(.05)
++					var c=p.to_local(j.cam.position)
++					total+=1
++					if absf(c.z)<4.6 and absf(c.x)<2.23 and (absf(c.x)>1.65 or c.y>3.7):
++						erreurs+=1
++						if erreurs<5:print("entrée ",pos," caméra ",c)
++	print("échecs ",erreurs," / ",total)
++	quit(int(erreurs>0))
+diff --git a/godot/tests/mesure_pont.gd b/godot/tests/mesure_pont.gd
+new file mode 100644
+index 0000000..54793cd
+--- /dev/null
++++ b/godot/tests/mesure_pont.gd
+@@ -0,0 +1,59 @@
++extends SceneTree
++# Godot Compatibility, 844 × 390, --fixed-fps 60. Temps mural par image,
++# sur deux trajectoires de caméra à 5,3 m/s, après 6 images de mise en place.
++func _initialize():run.call_deferred()
++func run():
++	var ville=load("res://ville/port_ecume.tscn").instantiate()
++	root.add_child(ville)
++	var j=ville.get_node("Socle")
++	var zone=ville.get_node("Passage")
++	var t=ville.get_node("Taverne")
++	var p=zone.pont
++	var h=j.heros
++	j.set_physics_process(false)
++	j.set_process(false)
++	j.get_node("Ecran").hide()
++	zone.set_process(false)
++	var total=0
++	var pire=0
++	print("Pont ",p.mesh.get_faces().size()/3)
++	for sens in [-1,1]:
++		var max_tri=0
++		var bas=9999999
++		var z=-6.*sens
++		j.cmd.yaw=p.rotation.y+(PI if sens==1 else 0.)
++		j.bras=1.
++		j.cible=Vector3.ZERO
++		zone.sens=0.
++		var delai=0
++		var etat=false
++		var debut=0
++		for i in range(-6,138):
++			z=-6.*sens+maxi(0,i)*sens*5.3/60.
++			h.position=p.to_global(Vector3(0,maxf(0,.39*(1.-pow(z/4.5,2))),z))
++			h.reset_physics_interpolation()
++			j.elan=1.
++			j.course=1.
++			j.vitesse=5.3
++			j.tourne=j.cmd.yaw+PI
++			j.phase+=.0263
++			j.phase_avant=j.phase
++			zone.suivre(h.position)
++			j._process(1./60.)
++			root.scaling_3d_scale=.8
++			await RenderingServer.frame_post_draw
++			var maintenant=Time.get_ticks_usec()
++			if i>=0:
++				var tri=RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)
++				bas=mini(bas,tri)
++				max_tri=maxi(max_tri,tri)
++				if maintenant-debut>delai:print("MAX ",z," ",maintenant-debut)
++				if etat!=t.visible:print("BASCULE ",sens," ",z," ",maintenant-debut," amorce ",zone.amorce)
++				delai=maxi(delai,maintenant-debut)
++				total+=1
++			etat=t.visible
++			debut=maintenant
++		pire=maxi(pire,delai)
++		print("TRAJET ",sens," ",bas," ",max_tri," ",delai)
++	print("BILAN ",total," ",pire)
++	quit()
+diff --git a/godot/tests/pont_couvert.gd b/godot/tests/pont_couvert.gd
+new file mode 100644
+index 0000000..6dc4d66
+--- /dev/null
++++ b/godot/tests/pont_couvert.gd
+@@ -0,0 +1,67 @@
++extends SceneTree
++# Simule les deux vitesses de commandes.gd, au pas physique du jeu.
++func _initialize():run.call_deferred()
++var echecs:=0
++func verifier(ok:bool,info):
++	if not ok:
++		if echecs<8:print("ECHEC ", info)
++		echecs+=1
++func run():
++	var ville=load("res://ville/port_ecume.tscn").instantiate()
++	root.add_child(ville)
++	var j=ville.get_node("Socle")
++	var zone=ville.get_node("Passage")
++	var t=ville.get_node("Taverne")
++	var p=zone.pont
++	var h=j.heros
++	j.set_physics_process(false)
++	j.set_process(false)
++	await physics_frame
++	await physics_frame
++	for vitesse in [.8,1.]:
++		for sens in [-1,1]:
++			for retour in [false,true]:
++				var but=7.*sens
++				var demi=false
++				j.cmd.yaw=p.rotation.y+(PI if sens==1 else 0.)
++				h.position=p.to_global(Vector3(0,.01,-but))
++				j.bras=1.
++				j.cible=h.position+Vector3.UP*1.9
++				zone.sens=0.
++				j.vitesse=0.
++				j.demande=0.
++				j.sprint=false
++				var ancienne=Vector3.ZERO
++				var recul=INF
++				var saut=0.
++				var z=0.
++				for i in 550:
++					j.cmd.dir=Vector2(0,vitesse if demi else -vitesse)
++					j._physics_process(1./60.)
++					h.reset_physics_interpolation()
++					j._process(1./60.)
++					zone.suivre(h.position)
++					z=p.to_local(h.position).z
++					var c=p.to_local(j.cam.position)
++					if absf(z)>1.:verifier(t.visible==(z<0),[z,t.visible])
++					verifier(h.position.y>-.1,h.position)
++					if absf(c.z)<4.65:verifier(absf(c.x)<1.68 and c.y<3.65,c)
++					if i>1:saut=maxf(saut,c.distance_to(ancienne))
++					recul=minf(recul,j.cam.position.distance_to(h.position+Vector3.UP))
++					ancienne=c
++					if retour and not demi and z*sens>=.85:
++						demi=true
++						but=-but
++					if absf(z-but)<.1:break
++				print(vitesse," sens ",sens," demi ",retour," z ",z," recul min ",recul," saut max ",saut)
++				verifier(absf(z-but)<.11 and recul>3.0 and saut<.36,[z,but,recul,saut])
++	zone.activer(false)
++	verifier(t.visible,"zones désactivées")
++	for sens in [-1,1]:
++		h.position=p.to_global(Vector3(0,.4,0))
++		for i in 45:
++			h.velocity=p.basis.x*5.3*sens+Vector3.DOWN
++			h.move_and_slide()
++		verifier(absf(p.to_local(h.position).x)<1.72 and absf(p.to_local(h.position).x)>1.,h.position)
++	print("Échecs ",echecs)
++	quit(int(echecs!=0))
