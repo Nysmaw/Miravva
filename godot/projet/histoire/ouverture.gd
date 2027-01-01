@@ -6,9 +6,9 @@ const FICHIER := "user://histoire.cfg"
 const CONSEIL := ["rapport_1","rapport_2","rapport_3"]
 var conseil
 var rapport_fait := false
-const ETAPES := ["depart_fort","matin","retrouvailles","porte_pluie","exercice","bilan_pluie","gain_pluie","epilogue","parchemin","ville","course","camera","objectif","question","saisie","reponse","retour","lecon","apres_mur","punition","trajet","salle","rangement","decouverte","carte_avva","invitation","lecon_pluie","apres_pluie","carte_pluie","marche","maison","enveloppe","lettre","lettre_suite","prospecteur","accueil","explication","remise","cristal","binome","rencontre","course_pont","presentation","passage","chemin","elementaire","combat","dissolution","victoire","gain","rapport","fin","termine"]
+const ETAPES := ["promenade","depart_fort","matin","retrouvailles","porte_pluie","exercice","bilan_pluie","gain_pluie","epilogue","parchemin","ville","course","camera","objectif","question","saisie","reponse","retour","lecon","apres_mur","punition","trajet","salle","rangement","decouverte","carte_avva","invitation","lecon_pluie","apres_pluie","carte_pluie","marche","maison","enveloppe","lettre","lettre_suite","prospecteur","accueil","explication","remise","cristal","binome","rencontre","course_pont","presentation","passage","chemin","elementaire","combat","dissolution","victoire","gain","rapport","fin","termine"]
 var amie
-const PAYSAGE="res://route3d/paysage.scn"
+const PAYSAGE="res://route3d/sol_pays/paysage.scn"
 var texte_scene=preload("res://histoire/replique.gd").new()
 var chargement=false
 var en_scene=false
@@ -128,6 +128,10 @@ func _ready():
 		await get_tree().process_frame
 		installer_salle()
 		if reprise=="carte_avva": ui.voile.hide()
+	var retour=cfg.get_value("retour","porte","")
+	if retour=="est":placer(Vector3(81,.96,14.2),PI/2)
+	elif retour=="ouest":placer(Vector3(-82,1.,15.4),-PI/2)
+	elif retour=="sud" or reprise=="promenade":placer(Vector3(-2,0,82),0.)
 	passer(reprise)
 
 func premier_contact():
@@ -163,7 +167,7 @@ func passer(nouvelle:String):
 	cfg.set_value("ouverture","prospecteur",elementaire_gagne)
 	cfg.set_value("ouverture","rapport_fait",rapport_fait)
 	if cfg.save(FICHIER)!=OK: push_warning("Échec de sauvegarde de l’ouverture")
-	commandes.libre(etape in ["ville","course","camera","objectif","retour","rangement","termine","marche","maison","prospecteur","binome","retrouvailles","chemin","rapport"])
+	commandes.libre(etape in ["promenade","ville","course","camera","objectif","retour","rangement","termine","marche","maison","prospecteur","binome","retrouvailles","chemin","rapport"])
 	ui.nom=prenom
 	ui.affiche(etape)
 	ui.show()
@@ -295,6 +299,7 @@ func apres_dialogue(lieu):
 			"apres_pluie": passer("carte_pluie")
 
 func valider(entree:String):
+	if etape in ["course","camera","objectif","retour","binome","retrouvailles","rapport","promenade"] and franchir_porte():return
 	if etape not in ["saisie","presentation"]: return
 	var valeur:=entree.strip_edges()
 	var regle:=RegEx.create_from_string("^[\\p{L}][\\p{L}\\p{M} ’'-]{0,15}$")
@@ -568,6 +573,24 @@ func cadrer():
 	conversation.global_position=pivot+academie.global_basis*axe*(5.6 if portrait else 3.7)+Vector3.UP*1.72
 	conversation.look_at(pivot+Vector3.UP*(1.12 if portrait else .95))
 
+func franchir_porte():
+	var p=heros.position
+	var porte=""
+	if p.x>85. and absf(p.z-14.)<2.4:porte="est"
+	elif p.x< -86. and absf(p.z-15.)<2.4:porte="ouest"
+	elif p.distance_to(Vector3(-2,0,86))<1.6 and etape=="promenade":porte="sud"
+	if porte.is_empty():return false
+	var cfg=ConfigFile.new()
+	cfg.load(FICHIER)
+	if porte=="sud" and pluie_apprise:
+		cfg.set_value("ouverture","etape","route_fort")
+	else:cfg.set_value("excursion","porte",porte)
+	if cfg.save(FICHIER)!=OK:return false
+	en_scene=true
+	commandes.libre(false)
+	get_tree().change_scene_to_file("res://route3d/voyage.tscn")
+	return true
+
 func _process(dt):
 	if en_scene:
 		if conseil and conseil.visible and conversation.current: cadrer()
@@ -580,6 +603,7 @@ func _process(dt):
 	if dialogue.ligne>=0:
 		ui.hide()
 		return
+	if etape in ["course","camera","objectif","retour","binome","retrouvailles","rapport","promenade"] and franchir_porte():return
 	if etape not in ["saisie","presentation"] and not recompense: ui.show()
 	temps+=dt
 	match etape:

@@ -1,13 +1,15 @@
 extends SceneTree
 func _initialize():
-	var s=load("res://route3d/route.gd").new()
+	var s=load("res://route3d/sol_pays/sud.gd").new()
 	s.rng.seed=21090
-	s.construire()
-	s.jardin()
-	s.prolongement.construire()
-	s.terrain()
-	s.herbage()
+	s.fabriquer()
 	var p=Node3D.new()
+	p.set_meta("volumes",s.volumes)
+	var marque=MeshInstance3D.new()
+	marque.mesh=BoxMesh.new()
+	marque.visible=false
+	marque.material_override=s.sol
+	s.add_child(marque)
 	p.set_meta("arbres",s.arbres)
 	p.set_meta("obstacles",s.obstacles)
 	for n in s.get_children():
@@ -18,9 +20,10 @@ func _initialize():
 		if n.material_override==s.sol and not p.has_node("Terrain"):n.name="Terrain"
 	var scene=PackedScene.new()
 	scene.pack(p)
-	var err=ResourceSaver.save(scene,"res://route3d/paysage.scn",ResourceSaver.FLAG_COMPRESS)
+	var err=ResourceSaver.save(scene,"res://route3d/sol_pays/paysage.scn",ResourceSaver.FLAG_COMPRESS)
 	print("Paysage ",err)
 	p.free()
 	for n in [s.cmd.fps,s.cmd,s.corps3d,s.amie,s.cam]:n.free()
+	s.terre.free()
 	s.free()
 	quit(err)

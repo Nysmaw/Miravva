@@ -1,4 +1,4 @@
-extends "res://route3d/route.gd"
+extends "res://route3d/sol_pays/sud.gd"
 
 const FICHIER="user://histoire.cfg"
 var cfg=ConfigFile.new()
@@ -14,9 +14,11 @@ var textes
 var centre:Vector3
 var arrive=false
 var sud
+var exploration=false
 
 func _ready():
 	super()
+	if DisplayServer.get_name()!="headless":preparer_rendu.call_deferred()
 	if OS.has_feature("web"):
 		ambiance=JavaScriptBridge.get_interface("paysageSonore")
 		if ambiance:ambiance.pause(false)
@@ -24,8 +26,23 @@ func _ready():
 	partenaire=cfg.get_value("ouverture","binome","Binôme")
 	textes=JSON.parse_string(FileAccess.get_file_as_string("res://histoire/avva.json"))
 	add_child(replique)
+	var entree=cfg.get_value("excursion","porte","")
+	if entree in ["est","ouest","sud"]:
+		exploration=true
+		prolongement.dit=true
+		goutte.free()
+		var p=terre.local(terre.plan.portes[entree])
+		var direction=Vector2.DOWN if entree=="sud" else (Vector2.LEFT if entree=="est" else Vector2.RIGHT)
+		var q=p+direction*2.7
+		amie.position=pos(q.x,q.y)
+		corps3d.position=pos(p.x+direction.x*1.6,p.y+direction.y*1.6)
+		cmd.yaw=atan2(-direction.x,direction.y)
+		for a in [amie,corps3d]:a.rotation.y=cmd.yaw+PI
+		trace.clear()
+		cadrer()
+		return
 	var etape=cfg.get_value("ouverture","etape","")
-	if etape in ["route_fort","fourche","hameau","duel_esprit","gain_esprit"]:
+	if etape in ["route_fort","fourche","hameau","duel_esprit","gain_esprit","suite_fort","foret_sud","clairiere","fort_sud"]:
 		detour=true
 		goutte.free()
 		prolongement.dit=true
@@ -62,7 +79,28 @@ func eau_sol(p,rayon,largeur):
 	add_child(nappe)
 	return nappe
 
+func rentrer():
+	var p=distance_sol(amie.position)
+	for porte in terre.plan.portes:
+		var q=terre.local(terre.plan.portes[porte])
+		var vers_ville=Vector2.UP if porte=="sud" else (Vector2.RIGHT if porte=="est" else Vector2.LEFT)
+		if p.distance_to(q)>2.25 or (p-q).dot(vers_ville)<.45:continue
+		cfg.load(FICHIER)
+		if exploration:cfg.erase_section("excursion")
+		else:cfg.set_value("ouverture","etape","promenade" if detour else "binome")
+		cfg.set_value("retour","porte",porte)
+		if cfg.save(FICHIER)!=OK:return false
+		if ambiance:ambiance.pause(true)
+		set_process(false)
+		get_tree().change_scene_to_file("res://histoire/ouverture.tscn")
+		return true
+	return false
+
 func _process(dt):
+	if not arrive and rentrer():return
+	if exploration:
+		super(dt)
+		return
 	if detour:
 		if not arrive:
 			super(dt)
@@ -168,3 +206,44 @@ func duel():
 	f.content_scale_mode=mode
 	Engine.max_fps=fps
 	f.disable_3d=false
+
+# Le moteur Compatibility spécialise les programmes au premier dessin.
+# Même viewport, mêmes surfaces et textures, derrière le cache de démarrage.
+func preparer_rendu():
+	var cache=CanvasLayer.new()
+	cache.layer=120
+	add_child(cache)
+	var noir=ColorRect.new()
+	noir.color=Color.BLACK
+	cache.add_child(noir)
+	noir.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var lot=Node3D.new()
+	cam.add_child(lot)
+	var vus={}
+	for objet in find_children("*","MeshInstance3D",true,false):
+		if not objet.mesh:continue
+		for i in objet.mesh.get_surface_count():
+			var mat=objet.get_active_material(i)
+			if not mat:continue
+			var cle=[mat.get_rid(),objet.mesh.surface_get_format(i) if objet.mesh is ArrayMesh else objet.mesh.get_class()]
+			if vus.has(cle):continue
+			var n=vus.size()
+			vus[cle]=true
+			var copie=MeshInstance3D.new()
+			copie.mesh=objet.mesh
+			copie.material_override=objet.material_override
+			if objet.get_surface_override_material(i):
+				copie.set_surface_override_material(i,mat)
+			var boite=copie.get_aabb()
+			var facteur=.045/maxf(.001,boite.size.length())
+			copie.scale=Vector3.ONE*facteur
+			copie.position=Vector3(n%10-4.5,(n/10)%10-4.5,-36)*.055-boite.get_center()*facteur
+			lot.add_child(copie)
+	for etiquette in find_children("*","Label3D",true,false):
+		var exemple=etiquette.duplicate()
+		exemple.position=Vector3(0,0,-2)
+		exemple.scale=Vector3.ONE*.06
+		lot.add_child(exemple)
+	await RenderingServer.frame_post_draw
+	lot.queue_free()
+	cache.queue_free()

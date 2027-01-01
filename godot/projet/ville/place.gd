@@ -207,6 +207,7 @@ func quais():
 		var b:=villa.transform*Vector3(5.2,0,6.12)
 		relier([a.x,a.z,b.x,b.z,2.82,false])
 	relier(Plan.SORTIE,true)
+	for sortie in Plan.PONTS_PAYS:relier(sortie,true)
 	for x in [-7.5,0.,7.5]:
 		var z:=coupe(Vector2(x,-17),Vector2.DOWN,rives.Place)
 		var p:=Vector2(x,-17+z+.68)

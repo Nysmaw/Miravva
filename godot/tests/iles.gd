@@ -51,6 +51,12 @@ func run():
 	ville.get_node("Socle").set_physics_process(false)
 	await physics_frame
 	await physics_frame
+	for d in Plan.PONTS_PAYS:
+		var a=Vector3(d[0],0,d[1])
+		var b=Vector3(d[2],0,d[3])
+		var u=(b-a).normalized()
+		marche("pont pays aller",[a-u,b-u])
+		marche("pont pays retour",[b-u+Vector3.UP*.4,a-u])
 	for i in Plan.PONTS.size():
 		var d=Plan.PONTS[i]
 		var a:=Vector3(d[0],0,d[1])

@@ -38,37 +38,28 @@ func run():
 	await clic(m.rect(0).get_center())
 	await frames(5)
 	h=current_scene
-	assert(h.actif and not h.fort and h.etape=="suite_fort")
-	h.placer(252.2)
-	await scene_changed
-	await create_timer(1.1).timeout
-	h=current_scene
-	assert(h.fort and h.actif and h.etape=="clairiere")
-	h.placer(389.)
-	await frames()
-	assert(h.etape=="fort_sud")
+	assert(m.mode=="suite_fort")
+	for pos in [Vector2(-13.8,218.),Vector2(-113.,253.),Vector2(-134.,285.)]:
+		h.amie.position=h.pos(pos.x,pos.y)
+		await frames()
+		print("Étape ",m.mode)
+		assert(h.terre.libre(pos.x,pos.y))
+	assert(m.mode=="fort_sud")
 	change_scene_to_file("res://duel/entree.tscn")
 	await scene_changed
 	await scene_changed
 	await frames()
 	h=current_scene
-	assert(h.fort and absf(h.amie.position.z+389.)<1.)
-	h.placer(247.)
-	await scene_changed
-	await create_timer(1.1).timeout
-	h=current_scene
-	assert(not h.fort and h.actif)
-	h.placer(130.)
-	await scene_changed
-	await frames()
-	h=current_scene
 	m=h.sud
+	assert(m.mode=="fort_sud" and absf(h.amie.position.z+285.)<1.)
+	h.placer(125.)
+	await frames()
 	assert(m.mode=="fourche" and m.boutons.size()==2)
 	print("OK mission, fort, reprise et retour à la fourche")
 	await clic(m.rect(1).get_center())
 	assert(m.mode=="hameau")
 	h.vitesse=h.COURSE
-	for i in 1450:
+	for i in 2900:
 		if h.arrive:break
 		var p=h.amie.position
 		var cible=h.pos(p.x-.7,h.sentier(p.x-.7))

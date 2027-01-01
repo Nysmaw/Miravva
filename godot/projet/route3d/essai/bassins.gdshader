@@ -18,15 +18,7 @@ void fragment(){
    dist=min(dist,length(d*vec2(.79,1.21))-(.195+.288*r));
   }
  }
- // Ruban d'eau continu au bord de la collision, prolongé par les évents.
- float b=max(.68+.9*n-p.x,-7.*dist);
- for(int i=0;i<2;i++){
-  float k=round((p.y-8.*float(i))/18.);
-  vec2 source=vec2(4.+float(i)*6.+1.5*cos(k*8.),18.*k+sin(k*3.2)*3.+8.*float(i));
-  b=max(b,1.74-length(q-source));
- }
- b=min(min(p.x,24.-p.x),b)+.12*(f-.5);
- float ride=vb(p*vec2(4.,8.)+vec2(TIME,-.85*TIME));
+ float b=max(.42,-dist*7.); float ride=vb(p*vec2(4.,8.)+vec2(TIME,-.85*TIME));
  vec3 eau=mix(vec3(.32,.89,.73),vec3(.008,.53,.59),smoothstep(.13,1.37,b))*(.87+.28*ride);
  vec2 cellule=floor(p*2.6);
  float cycle=fract(TIME*.75+hb(cellule));

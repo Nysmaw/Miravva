@@ -1,7 +1,7 @@
 extends CanvasLayer
 const Style=preload("res://duel/style.gd")
 const Duel=preload("res://duel/hameau.gd")
-const PLACE=Vector2(-71.,125.)
+const PLACE=Vector2(-136.,125.)
 var h
 var mode=""
 var menu=Node2D.new()
@@ -19,7 +19,7 @@ func installer(route,etape):
 	add_child(menu)
 	menu.draw.connect(dessiner)
 	get_viewport().size_changed.connect(menu.queue_redraw)
-	preload("hameau.gd").new(h).installer()
+
 	flaques()
 	h.add_child(esprit)
 	esprit.position=h.pos(PLACE.x,PLACE.y)
@@ -27,6 +27,10 @@ func installer(route,etape):
 	mode=etape
 	match mode:
 		"route_fort":pass
+		"suite_fort":continuer(-6.,136.,0.)
+		"foret_sud":continuer(-13.8,218.,.8)
+		"clairiere":continuer(-112.7,253.2,.95)
+		"fort_sud":continuer(-134.,285.,0.)
 		"hameau":entrer()
 		"duel_esprit","gain_esprit":rencontre.call_deferred(true)
 		_:fourche()
@@ -58,28 +62,46 @@ func replacer(x,s):
 	h.cam.fov=55.
 	h.cadrer()
 
+func continuer(x,b,angle):
+	h.trace.clear()
+	h.amie.position=h.pos(x,b)
+	h.corps3d.position=h.pos(x+.7,b-.83)
+	h.cmd.yaw=angle
+	for a in [h.amie,h.corps3d]:a.rotation.y=angle+PI
+	h.arrive=false
+	h.cmd.libre(true)
+	h.cadrer()
+
 func suivre():
 	var p=h.amie.position
-	if mode=="route_fort" and -p.z>=125.:
+	if mode=="route_fort" and absf(p.x-h.axe(130.))<8. and -p.z>=125. and -p.z<139.:
 		arreter()
-		replacer(h.axe(131.),131.)
+		replacer(h.axe(130.),130.)
 		await h.replique.dire(h.partenaire,"Regarde, les mêmes flaques qu'à la carrière, alors qu'il n'a pas plu.")
 		fourche()
+	elif mode in ["suite_fort","foret_sud","clairiere","fort_sud"]:
+		var b=-p.z
+		if b<126. and b>110. and mode in ["fort_sud","foret_sud","clairiere"]:fourche()
+		elif p.x< -9. and p.x> -140. and absf(b-h.sentier(p.x))<4.:fourche()
+		elif b>=279. and p.x< -106. and mode!="fort_sud":sauver("fort_sud")
+		elif b<276. and p.x< -107. and mode!="clairiere":sauver("clairiere")
+		elif b>207. and p.x> -104. and mode!="foret_sud":sauver("foret_sud")
+		elif b<201. and mode!="suite_fort":sauver("suite_fort")
 	elif mode=="hameau":
-		if p.x> -5. and absf(p.z+131.)<5.:fourche()
+		if p.x> -8. and absf(p.z+130.)<5.:fourche()
 		elif h.distance_sol(p).distance_to(PLACE)<4.4:rencontre()
 
 func fourche():
 	h.sentier_ouvert=false
 	arreter()
-	replacer(h.axe(131.),131.)
+	replacer(h.axe(130.),130.)
 	sauver("fourche")
 	proposer("La route du sud",["Continuer la mission"] if gagne() else ["Continuer la mission","Visiter le hameau"])
 
 func entrer():
 	h.sentier_ouvert=true
 	arreter()
-	replacer(-7.,h.sentier(-7.))
+	replacer(-10.,h.sentier(-10.))
 	sauver("hameau")
 	h.cmd.libre(true)
 	h.arrive=false
@@ -120,7 +142,7 @@ func _input(e):
 			"Visiter le hameau":entrer()
 			"Continuer la mission":
 				sauver("suite_fort")
-				get_tree().change_scene_to_file.call_deferred("res://route3d/mission.tscn")
+				continuer(h.axe(130.),130.,0.)
 			"Recommencer":combattre()
 			_:
 				esprit.hide()
@@ -135,7 +157,7 @@ func rencontre(reprise=false):
 	h.cfg.set_value("ouverture","hameau_visite",true)
 	var gain=mode=="gain_esprit"
 	sauver("gain_esprit" if gain else "duel_esprit")
-	replacer(-68.,125.)
+	replacer(-133.,125.)
 	var p=esprit.position
 	h.cadrage(p+Vector3(3.35,1.42,1.45),p+Vector3(0,.64,0))
 	if gain:
