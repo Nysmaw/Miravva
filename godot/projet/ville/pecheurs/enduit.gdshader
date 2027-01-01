@@ -33,10 +33,17 @@ void fragment(){
 		q = vec2(q.x/.245,abs(q.y)/(nature==1 ? .27091 : .24143));
 		vec2 f = fract(q);
 		float bombe = sin(f.x*3.14159);
-		float aa = clamp(fwidth(q.y),.015,.3);
+		// Lisser la marche entre deux rangs sur un pixel, puis estomper les
+		// tuiles au loin : sans cela les toits scintillent quand la caméra bouge.
+		vec2 pas = fwidth(q);
+		float aa = clamp(pas.y*1.5,.015,.5);
 		float ombre = smoothstep(.0,aa+.04,f.y);
-		float reflet = smoothstep(.79,.98,f.y);
-		c *= (.66+.44*bombe)*(.56+.44*ombre+.2*f.y);
+		float reflet = smoothstep(.79,.98,f.y)*(1.-smoothstep(1.-aa,1.,f.y));
+		float loin = .8*smoothstep(.28,.85,max(pas.x,pas.y));
+		float fondu = f.y*(1.-smoothstep(1.-aa,1.,f.y));
+		float relief = (.66+.44*bombe)*(.56+.44*ombre+.2*fondu);
+		c *= mix(relief,1.03,loin);
+		reflet *= 1.-loin*.8;
 		c += vec3(.12,.22,.28)*reflet*bombe;
 	}else if(nature==2){
 		c *= .59+.54*texture(pierre,UV*.63).r;

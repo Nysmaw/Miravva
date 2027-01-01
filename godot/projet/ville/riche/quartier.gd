@@ -232,8 +232,11 @@ func porche(corps,m,pol,base):
 		var b=x*r*cos(t2)+Y*(pied+1.2*sin(t2))
 		var c=Vector3(b.x,base,0)
 		var d=Vector3(a.x,base,0)
-		m.face(nord+a,sud+a,sud+b,nord+b,M.CRAIE,2)
-		m.face(nord+a,nord+b,nord+c,nord+d,M.SABLE,2)
+		# Le tympan nord suit la façade biaise, de 50.45 à 50.72 : aucun jour aux bords.
+		var na=nord+a+z*(a.x/r*.135-.015)
+		var nb=nord+b+z*(b.x/r*.135-.015)
+		m.face(na,sud+a,sud+b,nb,M.CRAIE,2)
+		m.face(na,nb,nb+Y*(base+.05-b.y),na+Y*(base+.05-a.y),M.SABLE,2)
 		m.face(sud+b,sud+a,sud+d,sud+c,M.SABLE,2)
 		for p in [sud+z*.06,nord-z*.06]:
 			var decalage=x*.15*cos((t+t2)*.5)+Y*.15*sin((t+t2)*.5)
