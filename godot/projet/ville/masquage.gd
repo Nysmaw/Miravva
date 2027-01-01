@@ -11,7 +11,7 @@ var actif:=false
 func _ready():
 	process_priority=100
 	add_to_group("masquage_ville")
-	for groupe in ["Rues","Populaires","Angles","Artisans","Marchands","Luxe","Pecheurs","Sud","."]:
+	for groupe in ["Rues","Populaires","Angles","Artisans","Marchands","Riche","Luxe","Pecheurs","Sud","."]:
 		for m in get_parent().get_node(groupe).get_children():
 			if not (m.has_node("Proche") or m.has_node("Facade") or m.has_node("DeLoin")):continue
 			maisons.append(m)

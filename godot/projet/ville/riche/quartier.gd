@@ -86,6 +86,7 @@ func construire(i,pol,hauteur):
 	var m=M.new(false)
 	if i==7:porche(corps,m,pol,base)
 	var lots=SurfaceTool.new()
+	var simple=SurfaceTool.new()
 	var couleur=TEINTES[i]
 	for k in pol.size():
 		var a=v(pol[k])
@@ -101,8 +102,17 @@ func construire(i,pol,hauteur):
 		var pose=Transform3D(Basis(u,Y,u.cross(Y)),(a+b)*.5+Y*base)
 		var balcon=k!=PORTES[i] and (i!=7 or k==1)
 		lots.append_from(F.mur(couleur,k,a.distance_to(b),corniche-base,base>0,balcon,k==PORTES[i]),0,pose)
-	lots.append_from(m.finir(),0,Transform3D.IDENTITY)
-	lot(corps,lots.commit(),"Proche")
+		simple.append_from(F.mur(couleur,k,a.distance_to(b),corniche-base,base>0,balcon,k==PORTES[i],true),0,pose)
+	var structure=m.finir()
+	for niveau in 2:
+		var outil=[lots,simple][niveau]
+		outil.append_from(structure,0,Transform3D.IDENTITY)
+		var dessin=lot(corps,outil.commit(),"Proche" if niveau==0 else "DeLoin")
+		triangles[niveau]+=dessin.mesh.surface_get_array_index_len(0)/3
+		# Même volume pour que les seuils soient franchis ensemble.
+		dessin.custom_aabb=corps.get_node("Proche").mesh.get_aabb()
+		if niveau==0:dessin.visibility_range_end=30.
+		else:dessin.visibility_range_begin=30.
 
 # Coupe perpendiculaire à la rue, projetée sur les deux façades à Z constant.
 func pente():
