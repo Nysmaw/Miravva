@@ -21,7 +21,7 @@ func _ready():
 		var maison := get_parent().get_node_or_null(nom)
 		if maison == null: continue
 		var couleur := Color("fb75aa") if nom == "MaisonNordEst" else Color("ffac56")
-		for partie in ["Petales","DeLoin"]:
+		for partie in ["Facade","DeLoin"]:
 			var lot_fleurs := maison.get_node(partie) as GeometryInstance3D
 			var palette := lot_fleurs.material_override.duplicate() as ShaderMaterial
 			palette.set_shader_parameter("corolle", couleur)

@@ -46,14 +46,24 @@ func maison(nom: String, fl: Material, ml: Material) -> void:
 	SEUIL = d.get("seuil", 23.0)
 	charge(nom); charge(nom + "_loin")
 	var r := Node3D.new(); r.name = nom.to_pascal_case()
-	for k in regl:
-		var q := mat(k); q.set_shader_parameter("decale", d.get("decale", 0.)); q.set_shader_parameter("neuf", d.get("neuf", 0.)); q.set_shader_parameter("usure", regl[k][2] * d.get("usure", 1.) if k in regl else 0.); peindre(q, d.get("peint", false)); if k == "verre": q = ShaderMaterial.new(); q.shader = load("res://shaders/verre.gdshader"); q.set_shader_parameter("chaud", d.get("chaud", 0.))
-		met(r, maille(f[k]), k.capitalize(), q, true)
-	met(r, maille(f["lueur"]), "Lueur", ml, true)
-	for k in ["petale", "feuille"]:
-		if FileAccess.get_file_as_bytes(OS.get_environment("PIECES") + "/i_" + nom + "_" + k + ".bin").size() > 0: met(r, fleurs(nom + "_" + k, k), k.capitalize() + "s", fl, true)
+	if nom in ["maison","maison_tour"]:
+		f["loin"]=compact(nom+"_distance")
+		var pres=maille(compact(nom+"_proche"))
+		var matiere=surface_compacte(d)
+		met(r,pres,"Facade",matiere,true)
+		var verre:=ShaderMaterial.new()
+		verre.shader=load("res://shaders/verre.gdshader")
+		met(r,maille(f["verre"]),"Verre",verre,true)
+	else:
+		for k in regl:
+			var q := mat(k); q.set_shader_parameter("decale", d.get("decale", 0.)); q.set_shader_parameter("neuf", d.get("neuf", 0.)); q.set_shader_parameter("usure", regl[k][2] * d.get("usure", 1.) if k in regl else 0.); peindre(q, d.get("peint", false)); if k == "verre": q = ShaderMaterial.new(); q.shader = load("res://shaders/verre.gdshader"); q.set_shader_parameter("chaud", d.get("chaud", 0.))
+			met(r, maille(f[k]), k.capitalize(), q, true)
+		met(r, maille(f["lueur"]), "Lueur", ml, true)
+		for k in ["petale", "feuille"]:
+			if FileAccess.get_file_as_bytes(OS.get_environment("PIECES") + "/i_" + nom + "_" + k + ".bin").size() > 0: met(r, fleurs(nom + "_" + k, k), k.capitalize() + "s", fl, true)
 	var lo := ShaderMaterial.new(); lo.shader = load("res://shaders/loin.gdshader"); lo.set_shader_parameter("decale", d.get("decale", 0.)); lo.set_shader_parameter("neuf", d.get("neuf", 0.)); lo.set_shader_parameter("roche", load("res://assets/roche.jpg"))
 	peindre(lo, d.get("peint", false))
+	if nom in ["maison","maison_tour"]: lo=surface_compacte(d)
 	var i := maille(f["loin"]); met(r, i, "DeLoin", lo, false); i.custom_aabb = BOITE; i.visibility_range_begin = SEUIL; i.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	# Une seule ombre portée, légère, pour les deux versions.
 	i = maille(f["loin"]); met(r, i, "Portee", lo, false); i.custom_aabb = BOITE; i.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
@@ -73,3 +83,28 @@ func _init():
 		solide(r, [[-6.5, -2.9, 1., 1., 3.], [-7.2, -.6, 1., 1., 3.], [5.8, -1.8, 1.2, 1.2, 2.], [-5.2, -6.2, 1.2, 1.2, 2.]])
 		range_(r, "res://decor.scn")
 	quit()
+
+func surface_compacte(d:Dictionary)->ShaderMaterial:
+	var m:=ShaderMaterial.new()
+	m.shader=load("res://shaders/maison.gdshader")
+	m.set_shader_parameter("roche",load("res://assets/roche.jpg"))
+	m.set_shader_parameter("decale",d.get("decale",0.))
+	peindre(m,d.get("peint",false))
+	return m
+
+func compact(nom:String)->ArrayMesh:
+	var fichier:=FileAccess.open(OS.get_environment("PIECES")+"/"+nom+".bin",FileAccess.READ)
+	var n:=fichier.get_32()
+	var indices:=fichier.get_32()
+	var a:=[]
+	a.resize(Mesh.ARRAY_MAX)
+	for k in [Mesh.ARRAY_VERTEX,Mesh.ARRAY_NORMAL,Mesh.ARRAY_TEX_UV,Mesh.ARRAY_COLOR]:
+		var data=fichier.get_buffer(n*[12,12,0,16,8][k])
+		var code=TYPE_PACKED_VECTOR2_ARRAY if k==Mesh.ARRAY_TEX_UV else (TYPE_PACKED_COLOR_ARRAY if k==Mesh.ARRAY_COLOR else TYPE_PACKED_VECTOR3_ARRAY)
+		var en_tete=PackedInt32Array([code,n]).to_byte_array()
+		a[k]=bytes_to_var(en_tete+data)
+	var f=fichier.get_buffer(indices*4).to_int32_array()
+	a[Mesh.ARRAY_INDEX]=f
+	var m:=ArrayMesh.new()
+	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,a)
+	return m

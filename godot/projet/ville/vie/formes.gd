@@ -91,7 +91,7 @@ func chat():
 	return finir()
 
 func corde(a:Vector3,b:Vector3,t:float)->Vector3:
-	return a.lerp(b,t)-Y*(1.46*t*(1.-t))
+	return a.lerp(b,t)
 
 func lessive(a:Vector3,b:Vector3,variante:int):
 	var couleurs=[Color("fff1cb"),Color("488ac1"),Color("d6754c"),Color("fff9dc")]

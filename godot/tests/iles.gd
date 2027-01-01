@@ -108,17 +108,12 @@ func run():
 	marche("rue du Héros",rue)
 	rue.reverse()
 	marche("rue du Héros retour",rue)
-	# Aller au fond de chaque espace accessible, puis regagner la rue.
-	for point in [[-27.25,45.45,2.703],[-20.96,48.04,2.74],[-27.2,31.7,-.438],[-19.1,35.,-.4],[-11.3,38.6,-.357]]:
-		var centre := Vector3(point[0],0,point[1])
-		var direction := Vector3.BACK.rotated(Vector3.UP,point[2])
-		var debut := centre + direction * 6.4
-		h.position = debut
-		for i in 115:
-			h.velocity = -direction * 5.3 + Vector3.DOWN * .5
-			h.move_and_slide()
-		verifie(h.position.distance_to(debut)>2.5 and h.position.y>-.1,"accès "+str(centre))
-		marche("sortie interstice "+str(centre),[h.position,debut])
+	# Les anciens interstices sont fermés. Vérifier les deux autres rues.
+	for chemin in [[Vector3(-46,0,10.8),Vector3(-60,0,12),Vector3(-74,0,15.5)],
+			[Vector3(7,0,47.5),Vector3(20,0,42.8),Vector3(27.8,0,33)]]:
+		marche("aller "+str(chemin[0]),chemin)
+		chemin.reverse()
+		marche("retour "+str(chemin[0]),chemin)
 	var socle = ville.get_node("Socle")
 	for i in 360:
 		var v := Vector3.BACK.rotated(Vector3.UP,deg_to_rad(i))*10.
