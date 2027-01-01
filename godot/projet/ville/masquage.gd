@@ -7,6 +7,7 @@ var couches:=[]
 var table:=PackedByteArray()
 var cache:int=0
 var actif:=false
+var fond=preload("res://ville/fond.gd").new()
 
 func _ready():
 	process_priority=100
@@ -26,6 +27,10 @@ func _ready():
 	if FileAccess.file_exists(FICHIER) and not OS.has_environment("OMBRES_TMP"):
 		table=FileAccess.get_file_as_bytes(FICHIER)
 		if table.size()!=160*160*8+4 or table.decode_u32(0)!=signature(): table.clear()
+	var indices={}
+	for i in lots.size():
+		for lot in lots[i]:indices[lot]=1<<i
+	fond.installer(get_parent(),indices)
 	activer(Aspect.masquage)
 
 func signature()->int:
@@ -37,7 +42,9 @@ func signature()->int:
 func activer(oui:bool):
 	actif=oui and not table.is_empty()
 	set_process(actif)
-	if not actif: appliquer(0)
+	if not actif:
+		fond.appliquer(0,0)
+		appliquer(0)
 
 func appliquer(masque:int):
 	var changement:=cache^masque
@@ -46,16 +53,19 @@ func appliquer(masque:int):
 	for i in maisons.size():
 		if changement & (1<<i):
 			for j in lots[i].size():
-				lots[i][j].layers=0 if masque & (1<<i) else couches[i][j]
+				var lot=lots[i][j]
+				lot.layers=0 if (masque & (1<<i) or fond.masque & fond.secteurs.get(lot,0)) else couches[i][j]
 
 func _process(_dt):
 	var camera:=get_viewport().get_camera_3d()
-	if camera==null or not camera.is_inside_tree():
+	if camera!=fond.socle.cam or not fond.socle.cmd.visible:
+		fond.appliquer(0,cache)
 		appliquer(0)
 		return
 	# La caméra peut être sur une autre île que le héros. Hors volume certifié,
 	# tout reste dessiné, notamment pendant les cinématiques.
 	var p:=camera.global_position
+	fond.appliquer(fond.anticiper(fond.socle.heros.global_position,p,_dt),cache)
 	var x:=floori(p.x)+80
 	var z:=floori(p.z)+70
 	if p.y<1.5 or p.y>4.5 or x<0 or x>=160 or z<0 or z>=160:
