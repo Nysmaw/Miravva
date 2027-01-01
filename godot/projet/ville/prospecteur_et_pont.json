@@ -1,0 +1,250 @@
+{
+ "base": "v50",
+ "maisons_modifiees": {
+  "3": {
+   "contour": [
+    [
+     -0.3,
+     45.95
+    ],
+    [
+     4.5,
+     46.35
+    ],
+    [
+     5.9,
+     38.1
+    ],
+    [
+     0.35,
+     38.1
+    ]
+   ],
+   "hauteur_y": 10.5
+  },
+  "4": {
+   "contour": [
+    [
+     13.4,
+     26.4
+    ],
+    [
+     23.44,
+     26.4
+    ],
+    [
+     22.6,
+     24.6
+    ],
+    [
+     20.9,
+     23.4
+    ],
+    [
+     13.4,
+     23.3
+    ]
+   ],
+   "hauteur_y": 9.5
+  },
+  "5": {
+   "contour": [
+    [
+     13.4,
+     36.2
+    ],
+    [
+     20.8,
+     36.2
+    ],
+    [
+     24.4,
+     33.0
+    ],
+    [
+     25.2,
+     30.2
+    ],
+    [
+     23.44,
+     26.4
+    ],
+    [
+     13.4,
+     26.4
+    ]
+   ],
+   "hauteur_y": 10.5
+  },
+  "8": {
+   "contour": [
+    [
+     0.3,
+     50.28
+    ],
+    [
+     2.9,
+     54.5
+    ],
+    [
+     9.18,
+     54.5
+    ],
+    [
+     11.76,
+     50.9
+    ]
+   ],
+   "hauteur_y": 10.5
+  }
+ },
+ "prospecteur": {
+  "Sud/MaisonProspecteur": {
+   "position": [
+    53.0,
+    10.4
+   ],
+   "rotation_y_deg": 0
+  },
+  "Sud/Prospecteur": {
+   "position": [
+    53.98,
+    14.5
+   ],
+   "rotation_y_deg": 0
+  }
+ },
+ "murs_colles": [
+  [
+   "1",
+   "2"
+  ],
+  [
+   "2",
+   "3"
+  ],
+  [
+   "3",
+   "13"
+  ],
+  [
+   "13",
+   "8"
+  ],
+  [
+   "4",
+   "5"
+  ],
+  [
+   "5",
+   "6"
+  ],
+  [
+   "8",
+   "11"
+  ],
+  [
+   "11",
+   "12"
+  ],
+  [
+   "Marchands/Drapier",
+   "Marchands/Epicier"
+  ],
+  [
+   "10",
+   "Populaires/Terrasse"
+  ],
+  [
+   "12",
+   "Luxe/Patio"
+  ]
+ ],
+ "maison_sur_le_pont": {
+  "numero": "13",
+  "contour_etage": [
+   [
+    -2.0,
+    45.81
+   ],
+   [
+    4.5,
+    46.35
+   ],
+   [
+    3.8,
+    50.45
+   ],
+   [
+    -2.0,
+    50.06
+   ]
+  ],
+  "passage_dessous_y": [
+   0,
+   4.4
+  ],
+  "hauteur_y": 10.5,
+  "facade_rue": [
+   [
+    4.5,
+    46.35
+   ],
+   [
+    3.8,
+    50.45
+   ]
+  ],
+  "arche_rue": {
+   "largeur_libre": 3.5,
+   "hauteur": 4.0
+  },
+  "remplace": "le toit de PontEst pour x superieur a -2.0"
+ },
+ "marchands": {
+  "Marchands/Drapier": {
+   "position": [
+    56.0,
+    39.4
+   ],
+   "rotation_y_deg": 180
+  },
+  "Marchands/Epicier": {
+   "position": [
+    63.0,
+    39.4
+   ],
+   "rotation_y_deg": 180
+  }
+ },
+ "echanges": {
+  "MaisonEst": {
+   "position": [
+    63.0,
+    10.4
+   ],
+   "rotation_y_deg": 0
+  },
+  "Populaires/Terrasse": {
+   "position": [
+    43.04,
+    53.48
+   ],
+   "rotation_y_deg": -27.56
+  },
+  "Luxe/Patio": {
+   "position": [
+    25.16,
+    57.85
+   ],
+   "rotation_y_deg": 152.44
+  },
+  "Luxe/Jardin": {
+   "position": [
+    34.03,
+    63.95
+   ],
+   "rotation_y_deg": 152.44
+  }
+ }
+}

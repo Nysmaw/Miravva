@@ -8,13 +8,18 @@ const B=Color("2372c7")
 const X=Vector3.RIGHT
 const Y=Vector3.UP
 const Z=Vector3.BACK
+var coupe_toit=false
 var st=SurfaceTool.new()
 func face(a,b,c,d,col,genre=0.,v=0.):
 	var n=(b-a).cross(c-a).normalized()
 	st.set_normal(n)
 	st.set_color(col)
 	st.set_uv(Vector2(genre,v))
-	for p in [a,b,c,a,c,d]:st.add_vertex(p)
+	for p in [a,b,c,a,c,d]:
+		if coupe_toit:
+			# Terminer chaque rampant dans le plan X=-2, même de biais.
+			p.z=minf(p.z,(-2.-global_position.x-global_basis.x.x*p.x)/(global_basis.z.x*7.6/9.))
+		st.add_vertex(p)
 
 func boite(p,size,col,t=0.,r=Basis.IDENTITY):
 	var x=r.x*size.x*.5
@@ -77,7 +82,7 @@ func construire(place,longueur:=9.):
 			e+=X*.024*s
 			face(u+e,v+e,v+e+Y*.29,u+e+Y*.29,C if i%2 else P)
 	for s in [-1,1]:
-		entree(s)
+		if name!="PontEst" or s<0:entree(s)
 		var x=s*1.96
 		place.obstacle(Vector3(x,2.28,0),Vector3(.32,4.7,longueur))
 		boite(Vector3(x,.66,0),Vector3(.32,1.32,8.85),P)
@@ -92,11 +97,16 @@ func construire(place,longueur:=9.):
 			for k in [-1,0,1]:
 				boite(o+Z*k,Vector3(.12,2.6,.075),D,1.)
 				boite(o+Y*k*1.22,Vector3(.12,.08,2.04),D,1.)
+		coupe_toit=name=="PontEst"
 		boite(Vector3(x,4.49,0),Vector3(.45,.24,9.38),W,1.)
 		boite(Vector3(s*1.2,5.22,0),Vector3(2.85,.16,9.74),B,2.,Basis(Z,-s*.55))
 		boite(Vector3(s*2.4,4.43,0),Vector3(.14,.2,9.69),W,1.)
+		coupe_toit=false
+	coupe_toit=name=="PontEst"
 	boite(Vector3(0,5.99,0),Vector3(.24,.21,9.79),B,2.)
+	coupe_toit=false
 	for z in [-4.2,-2.7,-1.35,0.,1.35,2.7,4.2]:
+		if name=="PontEst" and z>=0:continue
 		boite(Vector3(0,4.42,z),Vector3(4.36,.2,.17),D,1.)
 		for s in [-1,1]:
 			poutre(Vector3(0,5.84,z),Vector3(s*2.39,4.35,z),.16,W)

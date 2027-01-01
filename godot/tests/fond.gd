@@ -2,7 +2,7 @@ extends SceneTree
 # Deux rendus simultanés du même monde. Une couche témoin restitue les lots
 # écartés par le filtre sud mais autorisés par la table et le quartier.
 const TEMOIN=1<<10
-const POINTS=[[-2,78],[24,76],[-20,88],[-20,80],[10,64],[4.9,56],[29,53],[46,62.5],[-58,61],[0,90],[8,89],[20,84.5],[62,57]]
+const POINTS=[[-2,78],[24,76],[-20,88],[-20,80],[10,64],[4.9,56],[29,53],[46,62.5],[37,58],[52,60],[-58,61],[0,90],[8,89],[20,84.5],[62,57]]
 func _initialize():run.call_deferred()
 func run():
 	var ville=load("res://ville/port_ecume.tscn").instantiate()
@@ -28,7 +28,7 @@ func run():
 	var pire=0.
 	var tours=24
 	for p in POINTS:
-		var h=Vector3(p[0],7.6 if POINTS.find(p)>=8 or p[1]==88 else 0.,p[1])
+		var h=Vector3(p[0],7.6 if POINTS.find(p)>=10 or p[1]==88 else 0.,p[1])
 		s.heros.position=h
 		s.heros.reset_physics_interpolation()
 		await process_frame

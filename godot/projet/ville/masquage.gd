@@ -33,10 +33,15 @@ func _ready():
 	fond.installer(get_parent(),indices)
 	activer(Aspect.masquage)
 
+# Le paquet binaire peut relire le même demi-tour comme -π au lieu de +π.
+static func angle_signature(angle:float)->int:
+	var valeur=roundi(angle*1000)
+	return 3142 if valeur==-3142 else valeur
+
 func signature()->int:
 	var noms:=""
 	for m in maisons:
-		noms+=str(get_parent().get_path_to(m),Vector3i((m.position*100).round()),roundi(m.rotation.y*1000))
+		noms+=str(get_parent().get_path_to(m),Vector3i((m.position*100).round()),angle_signature(m.rotation.y))
 	return noms.hash()
 
 func activer(oui:bool):

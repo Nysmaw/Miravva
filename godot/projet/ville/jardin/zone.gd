@@ -48,7 +48,9 @@ func installer(quartier,passages):
 		quartier.boite(corps,Vector3(0,4.8,0),Vector3(4.5,1.2,9))
 		var indice=1 if nom=="PontOuest" else 2
 		var fin=pont.to_global(Vector3.BACK*4.5*(1 if indice==1 else -1))
-		portiques.append([2*pont.global_position-fin,fin,1.82])
+		var bouche=2*pont.global_position-fin
+		if nom=="PontEst":bouche=Vector3(4.15,0,48.4)
+		portiques.append([bouche,fin,1.82])
 	# Les trois passages du héros gardent leurs indices.
 	pont_port=ville.get_node("Place/PontPort")
 	var parois=StaticBody3D.new()
@@ -59,7 +61,7 @@ func installer(quartier,passages):
 	quartier.boite(parois,Vector3(0,4.8,0),Vector3(4.5,1.2,9))
 	portiques.append([pont_port.to_global(Vector3.FORWARD*4.5),pont_port.to_global(Vector3.BACK*4.5),1.82])
 	portiques.append([Vector3(-35.7,0,9.85),Vector3(-40.65,0,10.2),2.13])
-	for chemin in ["Quartier","MaisonNord","Sud/ChezToi","Populaires/Volets","QuartierDuPhare/Phare","Socle"]:
+	for chemin in ["Riche/Maison13","Quartier","MaisonNord","Sud/ChezToi","Populaires/Volets","QuartierDuPhare/Phare","Socle"]:
 		var obj=ville.get_node_or_null(chemin)
 		if obj:obj.add_to_group("interieur")
 	for objet in ville.find_children("*","GeometryInstance3D",true,false):

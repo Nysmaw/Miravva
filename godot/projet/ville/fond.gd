@@ -44,7 +44,7 @@ func sud(p:Vector3,marge:float)->bool:
 	if p.z>=55.+marge and p.z<=64. and absf(p.x-(4.9-.38*(p.z-55.)))<3.-marge:return true
 	if p.z>=86. and p.z<=96. and absf(p.x+2.)<2.6-marge:return true
 	if p.z>=55. and Geometry2D.is_point_in_polygon(q,coeur if marge>0. else caserne):return true
-	if p.x>=28.+marge and p.z>48.:
+	if p.x>=28.+marge and p.x<=38.-marge and p.z>48.:
 		for i in range(1,ruelle.size()):
 			if q.distance_to(Geometry2D.get_closest_point_to_segment(q,ruelle[i-1],ruelle[i]))<3.-marge:return true
 	return false

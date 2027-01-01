@@ -8,9 +8,8 @@ const JONCTIONS=[
 	["Rues/Volets9","",-66.04,37.83,-63.06,43.03,8.25],
 	["Rues/Volets9","MaisonNordEst",-53.18,32.08,-50.91,36.07,5.65],
 	["Rues/Volets17","Marchands/Verrier",45.28,29.94,40.7,33.82,6.43],
-	["Marchands/Drapier","Marchands/Epicier",55.75,46.05,58.59,40.77,6.43],
-	["MaisonEst","",42.57,49.4,39.56,55.17,3.14],
-	["MaisonEst","Populaires/Terrasse",47.94,56.55,46.76,58.81,2.95],
+	["Marchands/Drapier","Marchands/Epicier",59.5,36.4,59.5,42.4,6.43],
+	["Populaires/Terrasse","",42.57,49.4,39.56,55.17,5.57],
 	["Luxe/Patio","",22.39,52.3,18.74,59.3,6.48]
 ]
 
@@ -24,9 +23,35 @@ static func installer(ville):
 			for lot in maison.get_children():
 				if lot is MeshInstance3D and lot.name in ["Facade","Proche","Verre","Portee"]:
 					couper(lot,lot.to_local(a),lot.to_local(b),joint[6],chemin=="Luxe/Patio")
-	# Retirer aussi les volumes des pots masqués par le mur de la galerie.
-	for c in ville.get_node("MaisonEst").find_children("*","CollisionShape3D",true,false):
-		if c.position.x < -3.6 and c.position.y<1.:c.free()
+	for nom in ["MaisonEst","Sud/MaisonProspecteur"]:
+		var maison=ville.get_node(nom)
+		for c in maison.find_children("*","CollisionShape3D",true,false):
+			if c.position.z>2.8 and c.position.y<1.:c.free()
+		for lot in maison.get_children():
+			if lot is MeshInstance3D and lot.name in ["Facade","Portee"]:
+				degager(lot,nom=="MaisonEst")
+
+# Modifier la copie locale uniquement. Les pots sont fusionnés à la façade.
+static func degager(lot,ocre):
+	var mesh=lot.mesh
+	var t=mesh.surface_get_arrays(0)
+	var pts=t[Mesh.ARRAY_VERTEX]
+	var ids=t[Mesh.ARRAY_INDEX]
+	var couleurs=t[Mesh.ARRAY_COLOR]
+	if ocre:
+		var uv=t[Mesh.ARRAY_TEX_UV]
+		for i in pts.size():
+			if uv[i].x<.5:couleurs[i]*=Color(1.,.86,.71)
+		t[Mesh.ARRAY_COLOR]=couleurs
+	var gardes=PackedInt32Array()
+	for i in range(0,ids.size(),3):
+		var p=(pts[ids[i]]+pts[ids[i+1]]+pts[ids[i+2]])/3.
+		if p.y<1.85 and (p.z>3.18 or (p.x>3.72 and p.z>2.62)):continue
+		gardes.append_array(ids.slice(i,i+3))
+	t[Mesh.ARRAY_INDEX]=gardes
+	lot.mesh=ArrayMesh.new()
+	lot.mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,t)
+	lot.mesh.surface_set_material(0,mesh.surface_get_material(0))
 
 static func couper(lot,a:Vector3,b:Vector3,h:float,partiel:=false):
 	var axe=a.direction_to(b)

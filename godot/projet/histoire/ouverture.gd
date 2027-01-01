@@ -564,8 +564,9 @@ func cadrer():
 		return
 	if etape in BULLES_SUD:
 		var p:Vector3=prospecteur.global_position
-		conversation.global_position=p+Vector3(-2.1,1.66,-3.25 if portrait else -3.0)
-		conversation.look_at(p+Vector3(-.08 if portrait else .05,1.22 if portrait else 1.03,0))
+		var face=$Sud/MaisonProspecteur.global_basis
+		conversation.global_position=p+face*Vector3(-3.25 if portrait else -3.0,1.66,2.1)
+		conversation.look_at(p+face*Vector3(0,1.22 if portrait else 1.03,.08 if portrait else -.05))
 		return
 	var pivot:Vector3=professeur.global_position
 	var cote:float=1. if academie.to_local(heros.global_position).x<0. else -1.
@@ -667,7 +668,12 @@ func preparer_trajet(dest:String)->Array:
 			maison.reverse()
 			return marche+maison.slice(1)
 		"prospecteur":
-			return maison+[Vector3(8,0,36),prospecteur.global_position]
+			return maison+marche.slice(1,5)+[Vector3(47,0,15.4),prospecteur.global_position]
+		"binome":
+			if cristal_pris:
+				var retour=marche.slice(0,5)
+				retour.reverse()
+				return [prospecteur.global_position,Vector3(47,0,15.4)]+retour+sud
 		"retrouvailles": return maison+sud
 		"rapport":
 			sud.reverse()
