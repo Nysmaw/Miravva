@@ -32,4 +32,7 @@ if 'ambiance.js' not in s:
 html.write_text(s)
 for i,j in enumerate(range(0,len(b),7500000)):
  (d/(f'jeu-{i}.bin' if i else 'jeu.bin')).write_bytes(b[j:j+7500000])
+# Contrôler que le navigateur réassemble exactement le paquet validé.
+if b"".join((d/(f"jeu-{i}.bin" if i else "jeu.bin")).read_bytes() for i in range((len(b)+7499999)//7500000))!=b:
+ raise SystemExit("Découpage du paquet web incorrect")
 PY

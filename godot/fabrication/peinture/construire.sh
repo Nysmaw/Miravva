@@ -22,6 +22,7 @@ cp sud/rameau.png "$t/feuilles.bin"
 cp gouache.gdshader "$t/shaders/"
 sed 's|^config/version=.*|config/version="24"|;s|^run/main_scene=.*|run/main_scene="res://pont.tscn"|;s/^config\/name=.*/config\/name="Miravva Peinture"/;s/^common\/physics_interpolation=true/common\/physics_interpolation=false/' "$src/project.godot" >"$t/project.godot"
 "$godot" --headless --path "$t" --import
+rm -rf -- "${t:?}/.godot/exported"
 "$godot" --headless --path "$t" --export-pack Web "$t/jeu.pck"
 mv "$t/jeu.pck" "$out/jeu.bin"
 hash=$(git hash-object "$out/jeu.bin")

@@ -23,12 +23,12 @@ static func installer(ville):
 			var maison=ville.get_node(chemin)
 			for lot in maison.get_children():
 				if lot is MeshInstance3D and lot.name in ["Facade","Proche","Verre","Portee"]:
-					couper(lot,lot.to_local(a),lot.to_local(b),joint[6])
+					couper(lot,lot.to_local(a),lot.to_local(b),joint[6],chemin=="Luxe/Patio")
 	# Retirer aussi les volumes des pots masqués par le mur de la galerie.
 	for c in ville.get_node("MaisonEst").find_children("*","CollisionShape3D",true,false):
 		if c.position.x < -3.6 and c.position.y<1.:c.free()
 
-static func couper(lot,a:Vector3,b:Vector3,h:float):
+static func couper(lot,a:Vector3,b:Vector3,h:float,partiel:=false):
 	var axe=a.direction_to(b)
 	var normale=axe.cross(Vector3.UP)
 	if normale.dot(a)<0: normale=-normale
@@ -48,6 +48,19 @@ static func couper(lot,a:Vector3,b:Vector3,h:float):
 		var w=points[indices[k+2]]
 		var p=(u+v+w)/3.-a
 		if p.y<h and p.dot(normale)>-.23 and p.dot(axe)>-.06 and p.dot(axe)<longueur+.06:
+			# Le pignon du Patio dépasse la maison 12 aux deux extrémités.
+			# Ne retirer que des triangles entièrement recouverts, jamais
+			# une grande face dont seul le centre est derrière la voisine.
+			if partiel:
+				var couvert=true
+				for sommet in [u,v,w]:
+					var q:Vector3=sommet-a
+					if q.y>h or q.dot(axe)<0. or q.dot(axe)>longueur or q.dot(normale)<-.23:
+						couvert=false
+						break
+				if not couvert:
+					garder.append_array(indices.slice(k,k+3))
+					continue
 			var n=(v-u).cross(w-u).normalized()
 			if absf(n.dot(normale))>.85 or p.dot(normale)>-.018:continue
 		for j in 3:garder.append(indices[k+j])
