@@ -164,6 +164,14 @@ func quais():
 	pavage.set_shader_parameter("chemins",preload("res://ville/chemins.png"))
 	for nom in Plan.ILES:
 		rives[nom]=Plan.courbe(Plan.ILES[nom],true)
+	# Le contour du bassin reçoit le même parapet et les mêmes collisions que le quai.
+	var villa := get_node_or_null("../Luxe/Villa") as Node3D
+	if villa:
+		var bassin := PackedVector2Array()
+		for coin in [Vector2(.59,-1.7),Vector2(4.41,-1.7),Vector2(4.41,9.5),Vector2(.59,9.5)]:
+			var p := villa.transform * Vector3(coin.x,0,coin.y)
+			bassin.append(Vector2(p.x,p.z))
+		rives.Taverne = Geometry2D.clip_polygons(rives.Taverne,bassin)[0]
 	var rond:=PackedVector2Array()
 	for i in 48: rond.append(Vector2(13,-62)+Vector2.RIGHT.rotated(TAU*i/48.)*7.6)
 	# La chaussée et l'île forment un seul polygone. Aucun joint coplanaire.
