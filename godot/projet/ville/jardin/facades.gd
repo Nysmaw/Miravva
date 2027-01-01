@@ -22,7 +22,7 @@ const X=Vector3.RIGHT
 static func point(p):
 	return Vector3(p[0],0,p[1])
 
-static func mur(i:int,k:int,l:float,hauteur:=0.,etage:=false,canal:=false,porte:=false)->ArrayMesh:
+static func mur(i:int,k:int,l:float,hauteur:=0.,etage:=false,canal:=false,porte:=false,loin:=false)->ArrayMesh:
 	# Les trois subdivisions supplémentaires du coin ne décalent pas les jardinières.
 	if i==0 and k>=5:k-=3
 	var m=M.new(false)
@@ -58,6 +58,7 @@ static func mur(i:int,k:int,l:float,hauteur:=0.,etage:=false,canal:=false,porte:
 					m.rond(p+X*.36,p+X*.36+Z*.25,.068,M.BRONZE)
 				else:
 					m.fenetre(p,r,.378 if cols==2 else .43,j!=0 and (j!=2 or i%2==0),v)
+					if loin:continue
 					if canal and j==1 and t==i%cols:
 						m.bloc(p+Y*(-.68)+Z*.33,Vector3(1.47,.14,.77),M.CRAIE,r,M.PIERRE)
 						m.bloc(p+Y*.03+Z*.67,Vector3(1.46,.07,.07),M.BRUN)
