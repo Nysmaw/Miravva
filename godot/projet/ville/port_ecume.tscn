@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://ville/vie/vie.gd" id="vie"]
 [ext_resource type="Script" path="res://ville/angles/maison.gd" id="angles"]
 [ext_resource type="Script" path="res://ville/artisans/maison.gd" id="artisans"]
 [ext_resource type="Script" path="res://ville/palais/maison.gd" id="palais"]
@@ -204,3 +205,6 @@ position = Vector3(-38.47, 0, 4.64)
 rotation = Vector3(0, -1.570796, 0)
 script = ExtResource("angles")
 arcades = true
+
+[node name="Vie" type="Node3D" parent="."]
+script = ExtResource("vie")
