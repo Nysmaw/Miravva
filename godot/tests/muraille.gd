@@ -35,6 +35,19 @@ func run():
 	await physics_frame
 	print(mur.triangles," triangles")
 	if mur.triangles>20000:erreur("budget")
+	print(mur.paysage," triangles de paysage")
+	if mur.paysage<=0 or mur.paysage>2000:erreur("budget paysage")
+	for groupe in [mur.plan.tours_portes,mur.plan.tours_eau]:
+		for tour in groupe.values():
+			var p=mur.point(tour.centre)+Vector3.UP*7.6
+			var cible=p+Vector3.UP*1.36
+			for zoom in [4.1,9.5]:
+				for k in 24:
+					var bras=Vector3(0,2.,4.).normalized().rotated(Vector3.UP,k*PI/12.)*zoom
+					var oeil=v.get_node("Socle").passage.cadre(p,cible+bras,cible,.016)[0]
+					var rayon=PhysicsRayQueryParameters3D.create(cible,oeil,4)
+					if h.get_world_3d().direct_space_state.intersect_ray(rayon):
+						erreur(["caméra tour",p,oeil])
 	for i in mur.montees.size():
 		var trajet=mur.montees[i].duplicate()
 		var zone=v.get_node("Socle").passage
@@ -67,7 +80,7 @@ func run():
 		q.shape=BoxShape3D.new()
 		q.shape.size=Vector3(2.58,3.7,dist)
 		q.transform=Transform3D(Basis.looking_at(b-a), (a+b)*.5-Vector3.UP*3.1)
-		q.exclude=[mur.corps.get_rid(),h.get_rid(),v.get_node("Place/Ouvrages").get_rid()]
+		q.exclude=[mur.corps.get_rid(),mur.gardes.get_rid(),h.get_rid(),v.get_node("Place/Ouvrages").get_rid()]
 		q.collision_mask=1
 		for e in espace.intersect_shape(q):
 			var cle=str(e.collider.get_path())+str(e.shape)
