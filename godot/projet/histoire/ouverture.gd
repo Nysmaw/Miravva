@@ -578,7 +578,7 @@ func franchir_porte():
 	var porte=""
 	if p.x>85. and absf(p.z-14.)<2.4:porte="est"
 	elif p.x< -86. and absf(p.z-15.)<2.4:porte="ouest"
-	elif p.distance_to(Vector3(-2,0,86))<1.6 and etape=="promenade":porte="sud"
+	elif p.z>93. and absf(p.x+2.)<2.4 and etape=="promenade":porte="sud"
 	if porte.is_empty():return false
 	var cfg=ConfigFile.new()
 	cfg.load(FICHIER)

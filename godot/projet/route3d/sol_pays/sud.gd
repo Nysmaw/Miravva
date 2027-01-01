@@ -6,6 +6,7 @@ var trajet=Curve2D.new()
 var sources
 var volumes=[]
 var zones=[]
+var sonde_mur=PhysicsShapeQueryParameters3D.new()
 func rive(_s):return 0.
 func volume(p,dimensions,angle=0.):
 	var base=Transform3D(Basis(Vector3.UP,angle),p)
@@ -50,6 +51,16 @@ func charger_paysage():
 	volumes=paysage.get_meta("volumes")
 	add_child(terre)
 	terre.installer(self)
+	var rempart=preload("res://ville/muraille/rempart.gd").new()
+	rempart.name="Muraille"
+	rempart.pays=true
+	# terre.local transforme (x,z) en (-2-x,z-96), puis pos inverse Z.
+	rempart.position=Vector3(-2,0,96)
+	rempart.rotation.y=PI
+	add_child(rempart)
+	sonde_mur.shape=SphereShape3D.new()
+	sonde_mur.shape.radius=.2
+	sonde_mur.collision_mask=4
 	sources=preload("vapeur.gd").new(self)
 	for n in paysage.get_children():
 		if n.visibility_range_end==0.:n.visibility_range_end=121.
@@ -93,4 +104,9 @@ func cadrer():
 		if v[0].distance_squared_to(p)>1450.:continue
 		var point=v[2].intersects_segment(v[1]*cible,v[1]*cam.position)
 		if point!=null:distance=minf(distance,maxf(.16,point.distance_to(v[1]*cible)-.06))
+	if p.z> -4.:
+		sonde_mur.transform.origin=cible
+		sonde_mur.motion=cam.position-cible
+		var part=get_world_3d().direct_space_state.cast_motion(sonde_mur)[0]
+		distance=minf(distance,sonde_mur.motion.length()*part)
 	cam.position=cible.direction_to(cam.position)*distance+cible

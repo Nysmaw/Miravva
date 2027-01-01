@@ -1,5 +1,7 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://ville/muraille/rempart.gd" id="muraille"]
+
 [ext_resource type="Script" path="res://ville/jardin/ilot.gd" id="ilot"]
 [ext_resource type="Script" path="res://ville/masquage.gd" id="masquage"]
 [ext_resource type="Script" path="res://ville/vie/vie.gd" id="vie"]
@@ -223,6 +225,9 @@ position = Vector3(34.63, 0, 62.80)
 rotation = Vector3(0, -0.481, 0)
 script = ExtResource("luxe")
 variante = 2
+
+[node name="Muraille" type="Node3D" parent="."]
+script = ExtResource("muraille")
 
 [node name="Quartier" type="Node3D" parent="."]
 script = ExtResource("ilot")

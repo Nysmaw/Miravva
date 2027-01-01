@@ -18,6 +18,7 @@ var ile
 var pont_port:Node3D
 var portiques=[]
 var sonde=PhysicsShapeQueryParameters3D.new()
+var mur=PhysicsShapeQueryParameters3D.new()
 var distance=0.
 var precedente=Vector3.ZERO
 var actif=-1
@@ -31,6 +32,9 @@ func installer(quartier,passages):
 	ile=ville.get_node("Place").rives.Heros
 	normal=socle.cam.cull_mask & ~(SOL|PERSPECTIVE|CHANTIER)
 	socle.cam.cull_mask=normal
+	mur.shape=SphereShape3D.new()
+	mur.shape.radius=.19
+	mur.collision_mask=4
 	sonde.shape=SphereShape3D.new()
 	sonde.shape.radius=.2
 	sonde.collision_mask=2
@@ -82,6 +86,10 @@ func _process(_dt):
 	if socle.cam.is_current():actualiser(socle.heros.global_position)
 
 func actualiser(p):
+	if p.y>2.2:
+		dedans=false
+		socle.cam.cull_mask=normal
+		return
 	var q=Vector2(p.x,p.z)
 	var interieur=Geometry2D.is_point_in_polygon(q,ile)
 	var masque=normal
@@ -134,6 +142,22 @@ func preparer():
 	ecran.queue_free()
 
 func cadre(ou:Vector3,position:Vector3,regard:Vector3,dt:float)->Array:
+	var plan=cadre_quartier(ou,position,regard,dt) if ou.y<2.2 else [position,regard]
+	socle.cam.near=.3
+	if ou.z<4. or (ou.z<41. and absf(ou.x)<61.):return plan
+	# Le pivot reste dans le volume libre du héros, même en demi-tour sur un palier.
+	socle.cam.near=.075
+	var pivot_mur=ou+Y*1.36
+	mur.transform.origin=pivot_mur
+	mur.motion=plan[0]-pivot_mur
+	var fraction=socle.get_world_3d().direct_space_state.cast_motion(mur)[0]
+	if fraction<1.:
+		var axe=(plan[1]-plan[0]).normalized()
+		var oeil=pivot_mur+mur.motion*fraction
+		return [oeil,oeil+axe]
+	return plan
+
+func cadre_quartier(ou,position,regard,dt):
 	var meilleur=0.
 	var numero=-1
 	for k in portiques.size():

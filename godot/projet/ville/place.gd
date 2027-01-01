@@ -115,11 +115,17 @@ func quai(x: float, z: float, largeur: float, longueur: float):
 	obstacle(milieu,taille)
 
 # Chaque tronçon du parapet a sa propre limite physique.
+var berges = preload("res://ville/muraille/rempart.gd").emprise()
+
 func bord(a: Vector3, b: Vector3):
 	var n := ceili(a.distance_to(b)/1.24)
 	var pas := (b-a)/n
 	var rot := Basis(Vector3.UP,atan2(pas.x,pas.z))
 	obstacle((a+b)*.5+Vector3(0,1,0),Vector3(.42,3,a.distance_to(b)+.05),rot)
+	# Conserver le garde-corps physique du quai dans les joints rocheux.
+	var milieu=(a+b)*.5
+	for bande in berges:
+		if Geometry2D.is_point_in_polygon(Vector2(milieu.x,milieu.z),bande):return
 	for i in n:
 		var p := a+pas*(i+.5)
 		pose(p,Vector3(.54,.24,pas.length()-.014),CREME.lerp(SABLE,rng.randf()*.36),"Pierre",rot)
