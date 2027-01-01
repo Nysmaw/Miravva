@@ -53,6 +53,9 @@ func charger_paysage():
 	for n in paysage.get_children():
 		if n.visibility_range_end==0.:n.visibility_range_end=121.
 		if n.visibility_range_end>60.:n.visibility_range_end_margin=4.
+		elif n.visibility_range_end_margin==0.:
+			n.visibility_range_end+=2.
+			n.visibility_range_end_margin=2.
 func placer(s):
 	if s<=0.:s=2.2
 	super(s)

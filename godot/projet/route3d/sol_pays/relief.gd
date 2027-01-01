@@ -122,7 +122,7 @@ func actualiser(p):
 			var cle=Vector2i(x,z)
 			var o=Vector2(1058,-1056)+Vector2(-x,z)*64.
 			var distance=(p-o+Vector2(32,-32)).length()
-			if distance>269.:continue
+			if distance>269. and (distance>277. or not dalles.has(cle)):continue
 			var ligne=30 if z==25 else 32
 			var pas=1 if distance<84. else (2 if distance<129. else (4 if distance<190. else 8))
 			var dalle=dalles.get(cle)
@@ -131,7 +131,8 @@ func actualiser(p):
 				dalle.position=Vector3(o.x,0,-o.y)
 				dalle.custom_aabb=AABB(Vector3(-64,-5,-ligne*2),Vector3(64,100,ligne*2))
 				add_child(dalle)
-			dalle.mesh=formes[Vector2i(ligne,pas)]
+			var forme=formes[Vector2i(ligne,pas)]
+			if dalle.mesh!=forme:dalle.mesh=forme
 			actifs[cle]=dalle
 	for cle in dalles:
 		if not actifs.has(cle):dalles[cle].queue_free()

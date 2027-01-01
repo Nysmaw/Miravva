@@ -18,6 +18,7 @@ var exploration=false
 
 func _ready():
 	super()
+	if DisplayServer.get_name()!="headless":preparer_rendu.call_deferred()
 	if OS.has_feature("web"):
 		ambiance=JavaScriptBridge.get_interface("paysageSonore")
 		if ambiance:ambiance.pause(false)
@@ -173,3 +174,44 @@ func duel():
 	f.content_scale_mode=mode
 	Engine.max_fps=fps
 	f.disable_3d=false
+
+# Le moteur Compatibility spécialise les programmes au premier dessin.
+# Même viewport, mêmes surfaces et textures, derrière le cache de démarrage.
+func preparer_rendu():
+	var cache=CanvasLayer.new()
+	cache.layer=120
+	add_child(cache)
+	var noir=ColorRect.new()
+	noir.color=Color.BLACK
+	cache.add_child(noir)
+	noir.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var lot=Node3D.new()
+	cam.add_child(lot)
+	var vus={}
+	for objet in find_children("*","MeshInstance3D",true,false):
+		if not objet.mesh:continue
+		for i in objet.mesh.get_surface_count():
+			var mat=objet.get_active_material(i)
+			if not mat:continue
+			var cle=[mat.get_rid(),objet.mesh.surface_get_format(i) if objet.mesh is ArrayMesh else objet.mesh.get_class()]
+			if vus.has(cle):continue
+			var n=vus.size()
+			vus[cle]=true
+			var copie=MeshInstance3D.new()
+			copie.mesh=objet.mesh
+			copie.material_override=objet.material_override
+			if objet.get_surface_override_material(i):
+				copie.set_surface_override_material(i,mat)
+			var boite=copie.get_aabb()
+			var facteur=.045/maxf(.001,boite.size.length())
+			copie.scale=Vector3.ONE*facteur
+			copie.position=Vector3(n%10-4.5,(n/10)%10-4.5,-36)*.055-boite.get_center()*facteur
+			lot.add_child(copie)
+	for etiquette in find_children("*","Label3D",true,false):
+		var exemple=etiquette.duplicate()
+		exemple.position=Vector3(0,0,-2)
+		exemple.scale=Vector3.ONE*.06
+		lot.add_child(exemple)
+	await RenderingServer.frame_post_draw
+	lot.queue_free()
+	cache.queue_free()
