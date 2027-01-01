@@ -132,7 +132,7 @@ void fragment(){
 			float l = max(.035, fwidth(masque)*.5);
 			bool gazon = prairie && p.y > -42.;
 			vec3 fond = gazon ? mix(vec3(.18,.34,.09),vec3(.39,.52,.15),t) : c;
-			c = mix(fond,vec3(.67,.37,.13),smoothstep(.25-l,.25+l,masque));
+			c = mix(fond,vec3(.65,.55,.44),smoothstep(.34-l,.34+l,masque));
 			c = mix(c,mix(vec3(.95,.83,.62),vec3(.84,.72,.56),h),smoothstep(.42-l,.42+l,masque));
 			bool quai = p.x < -26.5 && p.y < -7. && p.y > -40. && p.x+p.y < -40.;
 			bool place = p.x > -29.5 && p.x < 22.5 && p.y > -21. && p.y < 19.;

@@ -155,6 +155,9 @@ func _process(dt: float) -> void:
 	RenderingServer.global_shader_parameter_set("heros", ou)
 	var c := ou + Vector3(0, 1.9, 0)
 	cible = c if cible == Vector3.ZERO else cible.lerp(c, 1 - exp(-dt * 7))
+	# Dans un virage serré, le lissage peut couper la margelle.
+	if vue_ville and Vector2(cible.x, cible.z).length_squared() < 2.67 * 2.67:
+		cible = c
 	var debout := get_viewport().get_visible_rect().size.aspect() < 1
 	var loin := Vector3(0, sin(cmd.pitch), cos(cmd.pitch)).rotated(Vector3.UP, cmd.yaw) * recul * (1.2 if debout else 1.0)
 	# La caméra s'arrête devant les murs : vite pour s'approcher, doucement pour reculer.
@@ -162,14 +165,36 @@ func _process(dt: float) -> void:
 	boule.motion = loin
 	var part := maxf(.32, get_world_3d().direct_space_state.cast_motion(boule)[0] - .03)
 	bras = lerpf(bras, part, 1 - exp(-dt * (22. if part < bras else 3.5)))
+	if vue_ville:
+		bras = minf(bras, _limite_bassin(cible, loin))
 	cam.position = cible + loin * bras
+	# Près de l’eau, compenser le manque de recul en hauteur.
+	if vue_ville and bras < .32:
+		cam.position.y += 2.7 * (1.0 - smoothstep(.0, .32, bras))
 	_efface()
-	cam.look_at(cible + Vector3(0, .5 - 1.6 * (1.0 - bras), 0))
+	var haut := Vector3.UP if bras > .001 else Vector3.FORWARD.rotated(Vector3.UP, cmd.yaw)
+	cam.look_at(cible + Vector3(0, .5 - 1.6 * (1.0 - bras), 0), haut)
 	$Ciel.position = cam.position
 	var ips := Engine.get_frames_per_second()
 	cmd.fps.text = "%d images/s" % ips
 	if vue_ville:
 		_ajuste_finesse(ips, dt)
+
+# Le volume physique du bassin s’arrête sous les jets. Intercepter aussi
+# le bras de caméra en plan, sans le recul minimum réservé aux murs.
+static func _limite_bassin(depart: Vector3, recul_camera: Vector3) -> float:
+	var p := Vector2(depart.x, depart.z)
+	var v := Vector2(recul_camera.x, recul_camera.z)
+	var longueur := v.length()
+	if longueur < .001 or p.dot(v) >= 0.0:
+		return 1.0
+	var axe := v / longueur
+	var lateral := absf(p.cross(axe))
+	const RAYON := 2.62 # margelle de 2,52 m et marge pour le plan proche
+	if lateral >= RAYON:
+		return 1.0
+	var entree := -p.dot(axe) - sqrt(RAYON * RAYON - lateral * lateral)
+	return clampf(entree / longueur, 0.0, 1.0)
 
 func _exit_tree() -> void:
 	if is_instance_valid(vue_ville):

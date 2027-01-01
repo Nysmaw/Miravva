@@ -14,7 +14,7 @@ func _ready():
 		var modele := Modele.new(detail)
 		modele.construire(arcades)
 		lot.mesh = modele.finir()
-		lot.material_override = preload("res://ville/angles/chaux.tres")
+		lot.material_override = preload("res://ville/angles/chaux.tres") if arcades else preload("res://ville/angles/pan_coupe.tres")
 		lot.visibility_range_begin = 0. if detail else 23.
 		lot.visibility_range_end = 23. if detail else 145.
 		add_child(lot)
