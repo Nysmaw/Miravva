@@ -79,6 +79,13 @@ func run():
 	for p in [[-6,1],[-17,3],[-25,8.2],[-33.2,9.6],[-46,10.8],[-46,20],[-39.6,31],[-34.3,35.3],[-20,42],[-4.7,47.7],[1,48.2],[7,47.5],[20,42.8],[27.8,33],[33.2,29.6],[43,23],[47,15],[45.8,9],[44,-1.5],[34,.4],[29,-9],[27,-13],[20.3,-9.85],[5,-2.5]]:
 		boucle.append(Vector3(p[0],0,p[1]))
 	marche("boucle",boucle)
+	var hotel=ville.get_node("HotelDeVille")
+	for circuit in [[[6.7,2.15],[-6.65,2.15]],[[6.7,4.3],[6.7,-4.2],[-10.15,-4.2],[-10.15,4.3],[6.7,4.3]]]:
+		var points=[]
+		for p in circuit: points.append(hotel.to_global(Vector3(p[0],0,p[1])))
+		marche("palais",points)
+		points.reverse()
+		marche("palais retour",points)
 	var place=ville.get_node("Place")
 	var monde=h.get_world_3d().direct_space_state
 	var nb:=0

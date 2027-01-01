@@ -5,6 +5,7 @@ uniform sampler2D course_pos:filter_nearest;
 uniform sampler2D course_nor:filter_nearest;
 uniform float phase_course=0.;
 uniform float course=0.;
+uniform float regard_haut=0.;
 uniform float inclinaison=0.;
 ivec2 ou(int p){return ivec2(p%1024,p/1024);}
 void animer(vec2 uv, out vec3 point, out vec3 direction, out vec3 repos){
@@ -36,4 +37,12 @@ void animer(vec2 uv, out vec3 point, out vec3 direction, out vec3 repos){
 	vec2 pivot=vec2(0.,398.*1.55/912.);
 	point.xy=pivot+virage*(point.xy-pivot);
 	direction.xy=virage*direction.xy;
+	// Conseil : inclinaison autour de la nuque, trait et modèle ensemble.
+	if(regard_haut>0.){
+		float a=regard_haut*smoothstep(1.12,1.26,repos.y);
+		mat2 lever=mat2(vec2(cos(a),sin(a)),vec2(-sin(a),cos(a)));
+		vec2 cou=vec2(0.,1.21);
+		point.zy=cou+lever*(point.zy-cou);
+		direction.zy=lever*direction.zy;
+	}
 }
