@@ -18,6 +18,8 @@
 
 [ext_resource type="Script" path="res://ville/hotel.gd" id="20"]
 
+[ext_resource type="Script" path="res://chantier/chantier.gd" id="21"]
+
 [node name="PortEcume" type="Node3D"]
 
 [node name="Socle" parent="." instance=ExtResource("1")]
@@ -83,3 +85,7 @@ rotation = Vector3(0, -1.570796, 0)
 position = Vector3(12.75, 0, 32.2)
 rotation = Vector3(0, -1.570796, 0)
 script = ExtResource("19")
+
+[node name="Chantier" type="Node3D" parent="."]
+position = Vector3(-47, 0, -29)
+script = ExtResource("21")
