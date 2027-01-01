@@ -1,0 +1,629 @@
+diff --git a/godot/fabrication/facades_jardin.gd b/godot/fabrication/facades_jardin.gd
+new file mode 100644
+index 0000000..34c0749
+--- /dev/null
++++ b/godot/fabrication/facades_jardin.gd
+@@ -0,0 +1,35 @@
++extends SceneTree
++# Godot Compatibility --resolution 1536x2048 --script ../fabrication/facades_jardin.gd
++const F=preload("res://ville/jardin/facades.gd")
++func _initialize():
++	generer.call_deferred()
++
++func generer():
++	var mat=F.MAT.duplicate()
++	mat.shader=Shader.new()
++	mat.shader.code=F.MAT.shader.code.replace("specular_disabled","unshaded")
++	for nom in ["bois","mur","pierre","demi_murs"]:
++		mat.set_shader_parameter(nom,F.MAT.get_shader_parameter(nom))
++	var cam=Camera3D.new()
++	root.add_child(cam)
++	cam.projection=Camera3D.PROJECTION_ORTHOGONAL
++	cam.size=36
++	cam.position=Vector3(0,0,10)
++	var slot=0
++	for i in F.PLANS.size():
++		var p=F.PLANS[i]
++		for k in p.size():
++			if F.VOISINS[i][k]!=-1:continue
++			var l=F.point(p[k]).distance_to(F.point(p[(k+1)%p.size()]))
++			if l<1.8:continue
++			var lot=MeshInstance3D.new()
++			lot.mesh=F.mur(i,k,l)
++			lot.material_override=mat
++			lot.position=Vector3((slot%4-1.5)*6.75,(1.5-floor(slot/4.))*9-F.H[i]*.5,0)
++			root.add_child(lot)
++			slot+=1
++	await RenderingServer.frame_post_draw
++	var img=root.get_texture().get_image()
++	print("Atlas ",slot," faces ",img.get_size())
++	img.save_webp("res://ville/jardin/facades.webp",true,.91)
++	quit()
+diff --git a/godot/projet/socle.gd b/godot/projet/socle.gd
+index 3720207..318f090 100644
+--- a/godot/projet/socle.gd
++++ b/godot/projet/socle.gd
+@@ -29,4 +29,5 @@ var vue_ville: Viewport
+ var msaa_avant: Viewport.MSAA
+ var recul := 9.5
++var passage:Node
+ var bras := 1.0   # part du recul réellement utilisée, réduite devant un mur
+ var bulle := PhysicsShapeQueryParameters3D.new()
+@@ -179,7 +180,12 @@ func _process(dt: float) -> void:
+ 	if vue_ville and bras < .32:
+ 		cam.position.y += 2.7 * (1.0 - smoothstep(.0, .32, bras))
++	var regard=cible+Vector3(0,.5-1.6*(1.-bras),0)
++	if passage:
++		var plan=passage.cadre(ou,cam.position,regard,dt)
++		cam.position=plan[0]
++		regard=plan[1]
+ 	_efface()
+ 	var haut := Vector3.UP if bras > .001 else Vector3.FORWARD.rotated(Vector3.UP, cmd.yaw)
+-	cam.look_at(cible + Vector3(0, .5 - 1.6 * (1.0 - bras), 0), haut)
++	cam.look_at(regard, haut)
+ 	$Ciel.position = cam.position
+ 	var ips := Engine.get_frames_per_second()
+diff --git a/godot/projet/ville/jardin/facades.gd b/godot/projet/ville/jardin/facades.gd
+new file mode 100644
+index 0000000..504e972
+--- /dev/null
++++ b/godot/projet/ville/jardin/facades.gd
+@@ -0,0 +1,59 @@
++extends RefCounted
++const M=preload("res://ville/palais/modele.gd")
++const MAT=preload("res://ville/palais/chaux.tres")
++const H=[7.72,6.18,8.42,7.88,6.5,8.15,6.48]
++const MURS=["fac08f","a3d6c6","ffdd9e","efa28a","fce4b5","8abebf","f7ba77"]
++const VOLETS=["397581","276881","56805b","386a83","843e31","306384","58784e"]
++# Pour chaque arête, -1 côté extérieur, -2 contre une maison conservée,
++# sinon indice du voisin. Deux sommets de rappel pour les mitoyennetés partielles.
++const PLANS=[
++	[[-29.57,26.98],[-28.3,23.95],[-28.155,23.6875],[-27.975,23.5],[-27.755,23.3875],[-27.5,23.35],[-25.2,23.35],[-25.2,27.35],[-25.427,28.736]],
++	[[-25.2,23.35],[-20.2,23.35],[-20.2,27.35],[-25.2,27.35]],
++	[[-20.2,23.35],[-14.8,23.35],[-14.8,27.35],[-20.2,27.35]],
++	[[-14.8,23.35],[-9.4,23.35],[-9.4,27.35],[-14.8,27.35]],
++	[[-9.4,23.35],[-4.2,23.35],[-4.2,27.35],[-8.2,27.35],[-9.4,27.35]],
++	[[-8.2,27.35],[-4.2,27.35],[-4.34,32.2],[-8.2,32.2]],
++	[[-8.2,32.2],[-4.34,32.2],[-4.727,37.659],[-8.2,36.187]]]
++const VOISINS=[[-1,-1,-1,-1,-1,-1,1,-1,-2],[-1,2,-1,0],[-1,3,-1,1],[-1,4,-1,2],[-1,-1,5,-1,3],[4,-1,6,-1],[5,-1,-2,-1]]
++const Y=Vector3.UP
++const Z=Vector3.BACK
++const X=Vector3.RIGHT
++
++static func point(p):
++	return Vector3(p[0],0,p[1])
++
++static func mur(i:int,k:int,l:float)->ArrayMesh:
++	# Les trois subdivisions supplémentaires du coin ne décalent pas les jardinières.
++	if i==0 and k>=5:k-=3
++	var m=M.new(true)
++	var h:float=H[i]
++	var c=Color(MURS[i])
++	var v=Color(VOLETS[i])
++	var r=Basis.IDENTITY
++	var a=X*l*.5
++	m.face(-a,a,a+Y*h,-a+Y*h,c,4)
++	for g in [.19,h-.15]:
++		m.bloc(Y*g,Vector3(l,.25,.14),M.CRAIE,r,M.PIERRE)
++	m.bloc(Y*(h-.035),Vector3(l,.10,.245),M.BRUN)
++	for s in [-1,1]:
++		m.bloc(X*s*(l*.5-.09)+Y*h*.5,Vector3(.145,h,.09),M.SABLE,r,M.PIERRE)
++	if l>1.8:
++		var lignes=3 if h>7.5 else 2
++		var cols=2 if l>3.78 else 1
++		for j in lignes:
++			for t in cols:
++				var p=Y*(1.46+j*(h-2.94)/(lignes-1))+X*l*((t+.5)/cols-.5)
++				if j==0 and t==i%2 and cols==2 and k!=2:
++					p.y=1.11
++					m.bloc(p,Vector3(1.34,2.22,.19),M.BRUN)
++					for d in 7:
++						m.bloc(p+X*(d-3)*.153+Z*.119,Vector3(.147,2.06,.08),M.TECK if i%2 else v)
++					m.bloc(p+Y*1.14,Vector3(1.58,.15,.32),M.CRAIE,r,M.PIERRE)
++					m.rond(p+X*.36,p+X*.36+Z*.25,.068,M.BRONZE)
++				else:
++					m.fenetre(p,r,.378 if cols==2 else .43,j!=0 and (j!=2 or i%2==0),v)
++					if j==1 and t==(i+k)%cols:
++						var pot=p+Z*.28-Y*.8
++						m.bloc(pot,Vector3(1.14,.21,.34),M.TECK)
++						for d in 5:m.bouquet(pot+X*(d-2)*.201+Y*.23,d+i,i%2==0)
++	return m.finir()
+diff --git a/godot/projet/ville/jardin/facades.gd.uid b/godot/projet/ville/jardin/facades.gd.uid
+new file mode 100644
+index 0000000..1caf594
+--- /dev/null
++++ b/godot/projet/ville/jardin/facades.gd.uid
+@@ -0,0 +1 @@
++uid://dn7acvv3ir0mr
+diff --git a/godot/projet/ville/jardin/facades.webp.import b/godot/projet/ville/jardin/facades.webp.import
+new file mode 100644
+index 0000000..90c62f5
+--- /dev/null
++++ b/godot/projet/ville/jardin/facades.webp.import
+@@ -0,0 +1,40 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://c565ut5lt585b"
++path="res://.godot/imported/facades.webp-df8d16354eb331c71bdde17aa000732a.ctex"
++metadata={
++"vram_texture": false
++}
++
++[deps]
++
++source_file="res://ville/jardin/facades.webp"
++dest_files=["res://.godot/imported/facades.webp-df8d16354eb331c71bdde17aa000732a.ctex"]
++
++[params]
++
++compress/mode=0
++compress/high_quality=false
++compress/lossy_quality=0.7
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=true
++mipmaps/limit=-1
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git a/godot/projet/ville/jardin/ilot.gd b/godot/projet/ville/jardin/ilot.gd
+new file mode 100644
+index 0000000..129c3ee
+--- /dev/null
++++ b/godot/projet/ville/jardin/ilot.gd
+@@ -0,0 +1,235 @@
++extends Node3D
++const F=preload("res://ville/jardin/facades.gd")
++const M=F.M
++const Y=Vector3.UP
++const X=Vector3.RIGHT
++const Z=Vector3.BACK
++var sonde:=PhysicsShapeQueryParameters3D.new()
++var libre:=1.
++var sens:=0.
++var pont:Node3D
++var socle:Node3D
++var slot:=0
++var atlas:=StandardMaterial3D.new()
++
++func _ready():
++	socle=$"../Socle"
++	ouvrir()
++	adosser($"../Populaires/Volets",7.72,-2.25)
++	adosser($"../Angles/PanCoupe",6.48,-.77)
++	atlas.albedo_texture=preload("res://ville/jardin/facades.webp")
++	atlas.roughness=.91
++	for i in F.PLANS.size():maison(i)
++	preau()
++
++func boite(parent:Node,p:Vector3,t:Vector3):
++	var c=CollisionShape3D.new()
++	c.shape=BoxShape3D.new()
++	c.shape.size=t
++	c.position=p
++	parent.add_child(c)
++
++func ouvrir():
++	var m=$"../Palais/Loggia"
++	m.set_process(false)
++	for objet in m.get_children():
++		if objet is StaticBody3D:
++			objet.get_child(0).free()
++			boite(objet,Vector3(-3.945,4.65,0),Vector3(.29,9.3,7.1))
++			boite(objet,Vector3(1.345,4.65,0),Vector3(5.49,9.3,7.1))
++			boite(objet,Vector3(-2.6,6.05,0),Vector3(2.4,6.5,7.1))
++		elif objet.name in ["Proche","DeLoin"]:
++			var modele=M.new(objet.name=="Proche")
++			modele.construire(false,true)
++			objet.mesh=modele.finir()
++	$"../Rues".adapter(m,4.11,4.07,4.)
++	pont=Node3D.new()
++	m.add_child(pont)
++	pont.position.x=-2.6
++	sonde.shape=SphereShape3D.new()
++	sonde.shape.radius=.2
++	sonde.collision_mask=2
++	socle.passage=self
++
++func lot(parent:Node,mesh:Mesh,mat:Material)->MeshInstance3D:
++	var piece=MeshInstance3D.new()
++	piece.mesh=mesh
++	piece.material_override=mat
++	parent.add_child(piece)
++	return piece
++
++func maison(i:int):
++	var corps=StaticBody3D.new()
++	corps.name="Maison%d"%(i+1)
++	corps.collision_layer=3
++	add_child(corps)
++	var plan=F.PLANS[i]
++	var h:float=F.H[i]
++	var points=PackedVector3Array()
++	var centre=Vector3.ZERO
++	for p in plan:
++		var v=F.point(p)
++		centre+=v/plan.size()
++		points.append(v)
++		points.append(v+Y*h)
++	var collision=CollisionShape3D.new()
++	var forme=ConvexPolygonShape3D.new()
++	forme.points=points
++	collision.shape=forme
++	corps.add_child(collision)
++	var toit=M.new(false)
++	var proche=SurfaceTool.new()
++	var loin=SurfaceTool.new()
++	loin.begin(Mesh.PRIMITIVE_TRIANGLES)
++	for k in plan.size():
++		var a:Vector3=F.point(plan[k])
++		var b:Vector3=F.point(plan[(k+1)%plan.size()])
++		var l=a.distance_to(b)
++		var u=(a-b)/l
++		var r=Basis(u,Y,u.cross(Y))
++		var voisin=F.VOISINS[i][k]
++		var haut=Y*h
++		toit.bouchon(b+haut,a+haut,centre+haut+Y*1.24,M.COBALT,1 if absf(u.x)>.7 else 6)
++		toit.poutre(a+haut,centre+haut+Y*1.24,.095,M.BLEU)
++		if voisin==-2:continue
++		if voisin>=0 or l<1.8:
++			var bas=Y*F.H[voisin] if voisin>=0 else Vector3.ZERO
++			if bas.y<h:toit.face(b+bas,a+bas,a+haut,b+haut,Color(F.MURS[i]),4)
++			continue
++		var t=Transform3D(r,(a+b)*.5)
++		proche.append_from(F.mur(i,k,l),0,t)
++		var uv=Vector2(slot%4+.5,floor(slot/4.)+.5)*.25
++		for coin in [0,2,1,0,3,2]:
++			var x=1 if coin in [1,2] else -1
++			var y=1 if coin>=2 else -1
++			loin.set_uv(uv+Vector2(x*(l-.082)/54.,-y*(h-.082)/72.))
++			loin.set_normal(r.z)
++			loin.add_vertex(t*Vector3(x*l*.5,(1+y)*h*.5,0))
++		slot+=1
++	var pres=lot(corps,proche.commit(),F.MAT)
++	var fond=lot(corps,loin.commit(),atlas)
++	pres.custom_aabb=fond.mesh.get_aabb()
++	pres.visibility_range_end=27
++	fond.visibility_range_begin=27
++	fond.visibility_range_end=145
++	lot(corps,toit.finir(),F.MAT).visibility_range_end=145
++
++# Conserver le côté de la caméra durant les demi-tours. Le regard se
++# recentre sur l'axe du passage puis retrouve l'angle choisi sur le quai.
++func cadre(ou:Vector3,position:Vector3,regard:Vector3,dt:float)->Array:
++	if not pont.is_inside_tree():return [position,regard]
++	var p=pont.to_local(ou)
++	var d=pont.to_local(position)
++	var t=(1.-smoothstep(4.1,7.8,absf(p.z)))*(1.-smoothstep(1.1,2.4,absf(p.x)))
++	if absf(p.z)>9. or absf(p.x)>8.:
++		sens=0.
++		libre=1.
++		return [position,regard]
++	if t==0.:sens=0.
++	elif sens==0.:sens=1. if d.z>p.z else -1.
++	var q=Vector3(clampf(.39*p.x+.068*(d.x-p.x),-0.54,0.54),1.75,p.z+sens*3.35)
++	var but=Vector3(p.x*.8,p.y+1.23,p.z)
++	d=d.lerp(q,t)
++	if absf(d.z)<5. and absf(p.x)<1.9 and t>.1:
++		d.x=clampf(d.x,-.74,.74)
++		d.y=minf(d.y,1.89)
++	var origine=ou+Vector3.UP*1.58
++	var delta=pont.to_global(d)-origine
++	sonde.transform.origin=origine
++	sonde.motion=delta
++	var fraction:float=socle.get_world_3d().direct_space_state.cast_motion(sonde)[0]
++	libre=minf(fraction,lerpf(libre,1.,1.-exp(-dt*5.)))
++	var vise=regard.lerp(pont.to_global(but),t)
++	return [origine+delta*libre,vise-Vector3.UP*(1.-libre)]
++
++func preau():
++	var sol=M.new(false)
++	var sol_mat=$"../Place".pavage.duplicate()
++	sol_mat.set_shader_parameter("prairie",true)
++	sol_mat.set_shader_parameter("chemins",null)
++	var contour=[[-25.25,27.34],[-8.19,27.34],[-8.19,36.16],[-10.5,35.22],[-10.1,34.28],[-24.92,28.01],[-25.33,28.73]]
++	var trace:=PackedVector2Array()
++	for v in contour:trace.append(Vector2(v[0],v[1]))
++	var indices=Geometry2D.triangulate_polygon(trace)
++	for k in range(0,indices.size(),3):
++		var a=F.point(contour[indices[k]])+Y*.014
++		var b=F.point(contour[indices[k+1]])+Y*.014
++		var c=F.point(contour[indices[k+2]])+Y*.014
++		sol.bouchon(a,c,b,M.CRAIE,0)
++	lot(self,sol.finir(),sol_mat).cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
++	var m=M.new(true)
++	var corps=StaticBody3D.new()
++	add_child(corps)
++	var rng=RandomNumberGenerator.new()
++	rng.seed=1804
++	# Pas de pierre, affleurant le gazon.
++	var chemin=[[-16.02,31.61],[-15.72,31.02],[-15.39,30.48],[-14.99,30.05],[-14.45,29.81],[-13.85,29.81],[-13.24,29.93],[-12.62,30.15],[-12.05,30.47],[-11.55,30.82]]
++	for i in chemin.size():
++		var p=F.point(chemin[i])
++		var axe:Vector3=(F.point(chemin[mini(i+1,chemin.size()-1)])-F.point(chemin[maxi(i-1,0)])).normalized()
++		var r=Basis(Y.cross(axe),Y,axe)
++		for s in [-1,1]:
++			m.bloc(p+r.x*.24*s+Y*.026,Vector3(.45,.035,.43),M.CRAIE if (i+s)%3 else M.SABLE,r,M.PIERRE)
++	var banc=Vector3(-10.83,0,28.12)
++	boite(corps,banc+Y*.44,Vector3(1.95,.88,.57))
++	for s in [-1,1]:
++		m.bloc(banc+X*.76*s+Y*.2,Vector3(.18,.4,.52),M.SABLE,Basis.IDENTITY,M.PIERRE)
++		m.bloc(banc+X*.76*s+Y*.63-Z*.22,Vector3(.095,.66,.095),M.BRUN)
++	for i in 3:
++		m.bloc(banc+Y*.44+Z*(i-1)*.178,Vector3(1.98,.09,.16),M.TECK)
++		m.bloc(banc+Y*(.64+.14*i)-Z*.164,Vector3(1.98,.12,.065),M.CHENE)
++	for a in [[-19.34,28.58],[-13.3,28.82],[-9.56,33.23]]:
++		var p=F.point(a)
++		boite(corps,p+Y,Vector3(.34,2,.34))
++		var sommet=p+Vector3(.077,rng.randf_range(2.15,2.77),0)
++		m.rond(p,sommet,.145,M.BRUN,8,M.BOIS)
++		for i in 7:
++			var dir=X.rotated(Y,TAU*i/7)
++			var q=sommet+dir*.51+Y*rng.randf_range(-.04,.59)
++			m.rond(p+Y*1.23,q,.068,M.CHENE,6,M.BOIS)
++			for j in 4:
++				var pos=q+X.rotated(Y,j*2.)*.21+Y*rng.randf_range(-.22,.47)
++				feuilles(m,pos,rng.randf_range(.31,.44),rng)
++		feuilles(m,sommet+Y*.82,.64,rng)
++		for i in 14:m.bouquet(p+X.rotated(Y,i*2.4)*rng.randf_range(.3,.57)+Y*.21,i,i%4==0)
++	for i in 17:
++		m.bouquet(Vector3(-17.7+.195*i,.22+.04*sin(i),27.77+.09*cos(i)),i,true)
++	for i in 280:
++		var p=Vector3(rng.randf_range(-20,-8.6),.015,rng.randf_range(27.5,34))
++		if p.z>minf(33.9,31.37+(p.x+16)*.424) or p.z>28.7 and p.x< -10.7 and p.x> -16.7:continue
++		for j in 3:
++			var d=X.rotated(Y,j*2.)*.05
++			m.bouchon(p-d,p+d,p+Y*rng.randf_range(.09,.24)+d*2.,Color("81a539"),M.METAL)
++	lot(self,m.finir(),F.MAT).visibility_range_end=32.
++
++func feuilles(m:RefCounted,p:Vector3,r:float,rng:RandomNumberGenerator):
++	var c=Color("397849").lerp(Color("acbe38"),rng.randf_range(.05,.81))
++	var haut=p+Y*r
++	var bas=p-Y*r
++	for k in 7:
++		var a=X.rotated(Y,k*TAU/7)*r
++		var b=X.rotated(Y,(k+1)*TAU/7)*r
++		var u=p+a+Y*r*sin(4*k)*.21
++		var v=p+b+Y*r*sin(4*((k+1)%7))*.21
++		var q=p+(a+b)*.4+Y*r*.63
++		m.bouchon(u,v,q,c.lightened(.08),M.METAL)
++		m.bouchon(v,haut,q,c.lightened(.16),M.METAL)
++		m.bouchon(haut,u,q,c.lightened(.19),M.METAL)
++		m.bouchon(v,u,bas,c.darkened(.16),M.METAL)
++
++# Ne retirer que les ornements arrière noyés dans le mur voisin.
++# Les copies de la rue de la Taverne conservent le maillage complet.
++func adosser(maison:Node3D,h:float,limite:float):
++	for nom in ["Proche","DeLoin"]:
++		var lot_maison=maison.get_node(nom)
++		var a=lot_maison.mesh.surface_get_arrays(0)
++		var f=a[Mesh.ARRAY_INDEX]
++		var v=a[Mesh.ARRAY_VERTEX]
++		var indices=PackedInt32Array()
++		for k in range(0,f.size(),3):
++			var p=(v[f[k]]+v[f[k+1]]+v[f[k+2]])/3.
++			if p.z < -3.001 and p.y<h and p.x>limite:continue
++			for j in 3:indices.append(f[k+j])
++		a[Mesh.ARRAY_INDEX]=indices
++		lot_maison.mesh=ArrayMesh.new()
++		lot_maison.mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,a)
+diff --git a/godot/projet/ville/jardin/ilot.gd.uid b/godot/projet/ville/jardin/ilot.gd.uid
+new file mode 100644
+index 0000000..6fedf34
+--- /dev/null
++++ b/godot/projet/ville/jardin/ilot.gd.uid
+@@ -0,0 +1 @@
++uid://cj16wyn3audfe
+diff --git a/godot/projet/ville/palais/modele.gd b/godot/projet/ville/palais/modele.gd
+index 022d15e..1591db7 100644
+--- a/godot/projet/ville/palais/modele.gd
++++ b/godot/projet/ville/palais/modele.gd
+@@ -67,5 +67,5 @@ func bouquet(p:Vector3,i:int,rose:bool):
+ 		rond(fleur+X*.09-Y*.15,fleur+X*.09-Y*.047,.067,col.lightened(.17),5)
+ 
+-func construire(tour:bool):
++func construire(tour:bool,passage:=false):
+ 	var teinte := Color("ffe9bd") if tour else Color("f1b266")
+ 	var volet := Color("617540") if tour else Color("256584")
+@@ -74,5 +74,6 @@ func construire(tour:bool):
+ 		bloc(Y*4.65,Vector3(8,9.3,7),teinte,Basis.IDENTITY,ENDUIT)
+ 	else:
+-		bloc(Y*1.6,Vector3(8,3.2,7),teinte,Basis.IDENTITY,ENDUIT)
++		if passage: voute(teinte)
++		else: bloc(Y*1.6,Vector3(8,3.2,7),teinte,Basis.IDENTITY,ENDUIT)
+ 		bloc(Y*4.86-Z*.882,Vector3(8,3.32,5.236),teinte,Basis.IDENTITY,ENDUIT)
+ 		bloc(Y*7.91,Vector3(8,2.78,7),teinte,Basis.IDENTITY,ENDUIT)
+@@ -85,4 +86,7 @@ func construire(tour:bool):
+ 		var p := r.z*(7.5-l*.5)
+ 		var n := int(l/.67) if fin else 1
++		if passage:
++			n=0
++			bloc(p+X*1.3+Y*.282,Vector3(5.4,.56,.17),CRAIE,r,PIERRE)
+ 		for k in n:
+ 			bloc(p+r.x*((k+.5)*l/n-l*.5)+Y*.282,Vector3(l/n-.008,.56,.17),CRAIE if k%3 else SABLE,r,PIERRE)
+@@ -93,10 +97,13 @@ func construire(tour:bool):
+ 			var q:Vector3 = p+r.x*(l*.5-.135)*s
+ 			var nb := 20 if fin else 1
++			if passage and q.x<0: nb=0
+ 			for k in nb:
+ 				bloc(q+Y*(k+.5)*9.26/nb,Vector3(.401,9.26/nb-.009,.129),CRAIE if k%4 else SABLE,r,PIERRE)
+ 			if i==0:
++				if passage and s<0: continue
+ 				if not tour or s<0: fenetre(p+r.x*2.39*s+Y*1.63,r,.47,false,volet)
+ 			else:
+ 				for y in [1.65,4.86,7.96]:
++					if passage and y<2 and s>0: continue
+ 					fenetre(p+r.x*1.61*s+Y*y,r,.456,false,volet)
+ 	porte()
+@@ -204,2 +211,26 @@ func placage(p:Vector3,t:Vector3,col:Color,r:Basis,style:=BOIS):
+ 	var a := p+r.z*t.z*.5
+ 	face(a-u-v,a+u-v,a+u+v,a-u+v,col,style)
++
++func voute(teinte:Color):
++	bloc(Vector3(-3.9,1.6,0),Vector3(.2,3.2,7),teinte,Basis.IDENTITY,ENDUIT)
++	bloc(Vector3(1.3,1.6,0),Vector3(5.4,3.2,7),teinte,Basis.IDENTITY,ENDUIT)
++	var o:=Vector3(-2.6,1.84,0)
++	var n:=16 if fin else 8
++	for i in n:
++		var a:=o+Vector3(1.2*cos(PI*i/n),.96*sin(PI*i/n),0)
++		var b:=o+Vector3(1.2*cos(PI*(i+1)/n),.96*sin(PI*(i+1)/n),0)
++		var z:=Z*3.5
++		face(a+z,b+z,b-z,a-z,SABLE,PIERRE)
++		for s in [-1,1]:
++			var u:Vector3=(b if s>0 else a)+z*s
++			var v:Vector3=(a if s>0 else b)+z*s
++			face(u,v,Vector3(v.x,3.2,v.z),Vector3(u.x,3.2,u.z),teinte,ENDUIT)
++			poutre(u,v,.17,CRAIE if i%3 else SABLE,0.,PIERRE)
++	for x in [-3.8,-1.4]:
++		for z in [-3.5,3.5]:
++			bloc(Vector3(x,.92,z),Vector3(.17,1.84,.26),CRAIE,Basis.IDENTITY,PIERRE)
++	var p:=o+Y*.56
++	rond(p+Y*.1,p+Y*.41,.023,FER,6)
++	rond(p-Y*.14,p+Y*.14,.12,Color("ffdc73"),8)
++	for s in [-1,1]:
++		rond(p+Y*.14*s,p+Y*.19*s,.157,FER,8)
+diff --git a/godot/projet/ville/port_ecume.tscn b/godot/projet/ville/port_ecume.tscn
+index 9a6b11d..8507c9a 100644
+--- a/godot/projet/ville/port_ecume.tscn
++++ b/godot/projet/ville/port_ecume.tscn
+@@ -1,4 +1,5 @@
+ [gd_scene format=3]
+ 
++[ext_resource type="Script" path="res://ville/jardin/ilot.gd" id="ilot"]
+ [ext_resource type="Script" path="res://ville/masquage.gd" id="masquage"]
+ [ext_resource type="Script" path="res://ville/vie/vie.gd" id="vie"]
+@@ -240,2 +241,5 @@ variante = 2
+ [node name="Masquage" type="Node" parent="."]
+ script = ExtResource("masquage")
++
++[node name="Ilot" type="Node3D" parent="."]
++script = ExtResource("ilot")
+diff --git a/godot/tests/jardin.gd b/godot/tests/jardin.gd
+new file mode 100644
+index 0000000..2940c68
+--- /dev/null
++++ b/godot/tests/jardin.gd
+@@ -0,0 +1,108 @@
++extends SceneTree
++# Simule les deux vitesses de commandes.gd, au pas physique du jeu.
++func _initialize():run.call_deferred()
++var echecs:=0
++func verifier(ok:bool,info):
++	if not ok:
++		if echecs<8:print("ECHEC ", info)
++		echecs+=1
++func run():
++	var ville=load("res://ville/port_ecume.tscn").instantiate()
++	root.add_child(ville)
++	var j=ville.get_node("Socle")
++	var zone=ville.get_node("Ilot")
++	var p=zone.pont
++	var h=j.heros
++	j.set_physics_process(false)
++	j.set_process(false)
++	await physics_frame
++	await physics_frame
++	for vitesse in [.8,1.]:
++		for sens in [-1,1]:
++			for retour in [false,true]:
++				var but=5.78*sens
++				var demi=false
++				j.cmd.yaw=p.global_rotation.y+(PI if sens==1 else 0.)
++				h.position=p.to_global(Vector3(0,.01,-but))
++				j.bras=1.
++				j.cible=h.position+Vector3.UP*1.9
++				zone.sens=0.
++				j.vitesse=0.
++				j.demande=0.
++				j.sprint=false
++				var ancienne=Vector3.ZERO
++				var recul=INF
++				var saut=0.
++				var z=0.
++				for i in 550:
++					j.cmd.dir=Vector2(0,vitesse if demi else -vitesse)
++					j._physics_process(1./60.)
++					h.reset_physics_interpolation()
++					j._process(1./60.)
++					z=p.to_local(h.position).z
++					var c=p.to_local(j.cam.position)
++					verifier(h.position.y>-.1,h.position)
++					if absf(c.z)<3.58:verifier(absf(c.x)<.94 and c.y<2.32,c)
++					if i>1:saut=maxf(saut,c.distance_to(ancienne))
++					recul=minf(recul,j.cam.position.distance_to(h.position+Vector3.UP))
++					ancienne=c
++					if retour and not demi and z*sens>=.85:
++						demi=true
++						but=-but
++					if absf(z-but)<.1:break
++				print(vitesse," sens ",sens," demi ",retour," z ",z," recul min ",recul," saut max ",saut)
++				verifier(absf(z-but)<.11 and recul>1.55 and saut<.36,[z,but,recul,saut])
++	for sens in [-1,1]:
++		h.position=p.to_global(Vector3(0,.4,0))
++		for i in 45:
++			h.velocity=p.global_basis.x*5.3*sens+Vector3.DOWN
++			h.move_and_slide()
++		verifier(absf(p.to_local(h.position).x)<1.01 and absf(p.to_local(h.position).x)>.63,h.position)
++	verifier_ilot(ville,p)
++	print("Échecs ",echecs)
++	quit(int(echecs!=0))
++
++const F=preload("res://ville/jardin/facades.gd")
++const Plan=preload("res://ville/plan.gd")
++
++func surface(points):
++	var aire=0.
++	for i in points.size():
++		aire+=points[i-1].cross(points[i])
++	return absf(aire)/2
++
++func verifier_ilot(ville,pont):
++	var contours=[]
++	for m in [["Populaires/Volets",2.25,3.],["Palais/Tourelle",4.,3.5],["Palais/Loggia",4.,3.5],["Angles/PanCoupe",3.,3.]]:
++		var contour=PackedVector2Array()
++		for q in [Vector2(-1,-1),Vector2(1,-1),Vector2(1,1),Vector2(-1,1)]:
++			var p=ville.get_node(m[0]).to_global(Vector3(q.x*m[1],0,q.y*m[2]))
++			contour.append(Vector2(p.x,p.z))
++		contours.append(contour)
++	for plan in F.PLANS:
++		var contour=PackedVector2Array()
++		for c in plan:
++			var pt=Vector2(c[0],c[1])
++			contour.append(pt)
++			verifier(Geometry2D.is_point_in_polygon(pt,ville.get_node("Place").rives.Heros),pt)
++		for autre in contours:
++			for partie in Geometry2D.intersect_polygons(contour,autre):
++				verifier(surface(partie)<.01,["chevauchement",partie,surface(partie)])
++		contours.append(contour)
++	# Composante connexe du jardin sur la grille réelle de détour, voûte obstruée.
++	var grille=load("res://ville/detours.res")
++	var file=[Plan.case_de(Vector3(-14,0,30))]
++	var vu={}
++	while file.size():
++		var c=file.pop_back()
++		if vu.has(c) or grille.get_pixelv(c).r<.5:continue
++		var point=Plan.cellule(c)
++		var u=pont.to_local(point)
++		if absf(u.z)<.55 and absf(u.x)<1.4:continue
++		if point.x< -26 or point.x> -8 or point.z<27 or point.z>36.2:
++			verifier(false,["autre issue",point])
++			break
++		vu[c]=true
++		for d in [Vector2i.RIGHT,Vector2i.LEFT,Vector2i.DOWN,Vector2i.UP]:file.append(c+d)
++	print("Cases intérieures ",vu.size())
++	verifier(vu.size()>100,"surface accessible")
