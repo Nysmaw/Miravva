@@ -100,7 +100,25 @@ func construire(i,pol,hauteur):
 			m.face(a,b,b+haut,a+haut,Color(F.MURS[couleur]),4)
 			continue
 		var pose=Transform3D(Basis(u,Y,u.cross(Y)),(a+b)*.5+Y*base)
-		var balcon=k!=PORTES[i] and (i!=7 or k==1)
+		if i==7:
+			# Un seul étage habitable au-dessus de la voûte.
+			var longueur=a.distance_to(b)
+			m.face(a+Y*base,b+Y*base,b+haut,a+haut,Color(F.MURS[couleur]),4)
+			for y in [base+.12,corniche-.13]:
+				m.poutre(a+Y*y,b+Y*y,.25,M.CRAIE,.22,2)
+			var n=3 if longueur>6. else 2 if longueur>4.5 else 1
+			for j in n:
+				var p=pose*Vector3(longueur*((j+.5)/n-.5),1.85,0.)
+				m.fenetre(p,pose.basis,.435,true,Color(F.VOLETS[couleur]))
+				if j==n/2:
+					var z=pose.basis.z
+					m.bloc(p+z*.3-Y*.9,Vector3(1.75,.15,.78),M.CRAIE,pose.basis,2)
+					m.bloc(p+z*.65,Vector3(1.7,.09,.08),M.BRUN,pose.basis)
+					for d in 9:
+						m.bloc(p+z*.65-Y*.42+u*(d-4)*.20,Vector3(.048,.86,.05),M.FER,pose.basis)
+					for d in [-1,1]:m.bloc(p+z*.34+u*d*.81,Vector3(.08,.09,.67),M.BRUN,pose.basis)
+			continue
+		var balcon=k!=PORTES[i]
 		lots.append_from(F.mur(couleur,k,a.distance_to(b),corniche-base,base>0,balcon,k==PORTES[i]),0,pose)
 		simple.append_from(F.mur(couleur,k,a.distance_to(b),corniche-base,base>0,balcon,k==PORTES[i],true),0,pose)
 	var structure=m.finir()
@@ -147,6 +165,8 @@ func porche(corps,m,pol,base):
 			m.bloc(pilier+Y*pied*.5,Vector3(.32,pied,.32),M.CRAIE,Basis.IDENTITY,2)
 			for y in [.18,pied-.08]:
 				m.bloc(pilier+Y*y,Vector3(.39,.21,.45),M.CRAIE,Basis.IDENTITY,2)
+	for p in [sud+z*.11,nord-z*.11]:
+		m.bloc(p+Y*(sommet+.21),Vector3(.42,.52,.33),M.CRAIE,Basis.IDENTITY,2)
 	for j in 16:
 		var t=PI*j/16
 		var t2=PI*(j+1)/16
