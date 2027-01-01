@@ -284,7 +284,7 @@ func relier(d:Array,ferme:=false):
 	var b:=Vector2(d[2],d[3])
 	var largeur:float=d[4]
 	var axe:=(b-a).normalized()
-	if d in [Plan.PONTS[2],Plan.PONTS[3]]:
+	if d in [Plan.PONTS[0],Plan.PONTS[2],Plan.PONTS[3]]:
 		var centre:=(a+b)*.5
 		a=centre-axe*4.5
 		b=centre+axe*4.5
@@ -292,10 +292,13 @@ func relier(d:Array,ferme:=false):
 		repere=Transform3D(Basis(Vector3.UP,atan2(axe.x,axe.y)),point(centre))
 		var pont=preload("res://ville/pont_couvert.gd").new()
 		pont.name="PontOuest" if d==Plan.PONTS[2] else "PontEst"
-		pont.add_to_group("interieur")
+		if d==Plan.PONTS[0]:
+			pont.name="PontPort"
+			pont.layers=preload("res://ville/jardin/zone.gd").OUEST
+		else:pont.add_to_group("interieur")
 		pont.transform=repere
 		add_child(pont)
-		pont.construire(self,9. if d==Plan.PONTS[2] else 7.6)
+		pont.construire(self,7.6 if d==Plan.PONTS[3] else 9.)
 		repere=Transform3D.IDENTITY
 		return
 	a+=axe*culée(a,axe,largeur)

@@ -28,6 +28,10 @@ func _ready():
 	lots.clear()
 	preau()
 	grand_jardin()
+	var port=preload("res://ville/jardin/port.gd").new()
+	port.name="Port"
+	get_parent().get_node("Place").add_child(port)
+	port.construire(self)
 	zone=Zone.new()
 	add_child(zone)
 	zone.installer(self,passages)
