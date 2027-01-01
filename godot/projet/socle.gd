@@ -23,6 +23,10 @@ var elan := 0.0
 var tourne := 0.6
 var cible := Vector3.ZERO
 var lent := 0.0
+var rapide := 0.0
+var attente := 0.0
+var vue_ville: Viewport
+var msaa_avant: Viewport.MSAA
 var recul := 9.5
 var bras := 1.0   # part du recul réellement utilisée, réduite devant un mur
 var bulle := PhysicsShapeQueryParameters3D.new()
@@ -40,8 +44,13 @@ var vise := Vector3.ZERO
 func _ready() -> void:
 	if not OS.has_environment("OMBRES_TMP") and get_parent().has_node("Place") and get_parent().has_node("QuartierDuPhare"):
 		preload("res://ville/ombres.gd").new().installer.call_deferred(self)
+		add_child(preload("res://ville/lumiere.gd").new())
 	add_to_group("socle")
 	get_viewport().scaling_3d_scale = .8
+	if get_parent().has_node("Place"):
+		vue_ville = get_viewport()
+		msaa_avant = vue_ville.msaa_3d
+		vue_ville.msaa_3d = Viewport.MSAA_4X
 	corps = ShaderMaterial.new()
 	corps.shader = load("res://shaders/heros.gdshader")
 	corps.set_shader_parameter("visage", load(A + "visage.png"))
@@ -157,14 +166,30 @@ func _process(dt: float) -> void:
 	_efface()
 	cam.look_at(cible + Vector3(0, .5 - 1.6 * (1.0 - bras), 0))
 	$Ciel.position = cam.position
-	cmd.fps.text = "%d images/s" % Engine.get_frames_per_second()
-	# L'image baisse un peu de finesse tant que l'iPhone n'atteint pas 55 images par seconde.
-	if Engine.get_process_frames() > 180:
-		lent = lent + dt if Engine.get_frames_per_second() < 55 else 0.0
-		var w := get_viewport()
-		if lent > 2.0 and w.scaling_3d_scale > .56:
-			w.scaling_3d_scale = maxf(.55, w.scaling_3d_scale - .05)
-			lent = 0
+	var ips := Engine.get_frames_per_second()
+	cmd.fps.text = "%d images/s" % ips
+	if vue_ville:
+		_ajuste_finesse(ips, dt)
+
+func _exit_tree() -> void:
+	if is_instance_valid(vue_ville):
+		vue_ville.msaa_3d = msaa_avant
+
+func _ajuste_finesse(ips: float, dt: float) -> void:
+	# La mesure vaut zéro avant le premier échantillon de Godot.
+	if ips <= 0.0:
+		return
+	attente = maxf(0.0, attente - dt)
+	lent = lent + dt if ips < 40.0 else 0.0
+	rapide = rapide + dt if ips > 55.0 else 0.0
+	var finesse := vue_ville.scaling_3d_scale
+	if lent >= 2.0 and finesse > .701:
+		vue_ville.scaling_3d_scale = maxf(.70, finesse - .05)
+		lent = 0.0
+		attente = 20.0
+	elif rapide >= 5.0 and attente <= 0.0 and finesse < .899:
+		vue_ville.scaling_3d_scale = minf(.90, finesse + .05)
+		rapide = 0.0
 
 # Trop près d'un mur pour reculer : la maison où se trouve la caméra devient invisible, son ombre reste.
 func _efface() -> void:

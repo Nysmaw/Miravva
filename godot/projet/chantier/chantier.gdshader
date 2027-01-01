@@ -18,10 +18,10 @@ void fragment(){
 	}else if(nature==1){
 		// Rangées décalées, léger relief arrondi de chaque tuile vernissée.
 		vec2 q=vec2(p.x/.32,abs(p.z)/.31);
+		float aa=max(fwidth(q.x),fwidth(q.y));
 		q.x+=.5*mod(floor(q.y),2.);
 		vec2 f=fract(q);
 		float joint=min(min(f.x,1.-f.x),min(f.y,1.-f.y));
-		float aa=max(fwidth(q.x),fwidth(q.y));
 		float relief=.62+.28*sin(f.x*3.14159)+.22*f.y;
 		relief+=.45*smoothstep(.78,.97,f.y);
 		c*=mix(relief*(.38+.62*smoothstep(.0,aa+.025,joint)),.94,smoothstep(.18,.65,aa));
