@@ -164,7 +164,6 @@ func passer(nouvelle:String):
 	cfg.set_value("ouverture","prospecteur",elementaire_gagne)
 	cfg.set_value("ouverture","rapport_fait",rapport_fait)
 	if cfg.save(FICHIER)!=OK: push_warning("Échec de sauvegarde de l’ouverture")
-	marchande.muette=etape!="marche"
 	commandes.libre(etape in ["ville","course","camera","objectif","retour","rangement","termine","marche","maison","prospecteur","binome","retrouvailles","chemin","rapport"])
 	ui.nom=prenom
 	ui.affiche(etape)
