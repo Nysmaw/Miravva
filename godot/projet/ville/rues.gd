@@ -40,6 +40,9 @@ func _ready():
 		maison.add_to_group("maisons_rues")
 
 	quais()
+	var aile=preload("res://ville/aile.gd").new()
+	aile.name="Aile"
+	add_child(aile)
 	# Le modèle du pan coupé sert encore aux autres îles.
 	cache.PanCoupe.free()
 	cache.clear()
@@ -114,12 +117,13 @@ func joindre(rang:Array,l:Array,profondeur:Array,haut:Array,quai:=false):
 			var j:=i+s
 			var x:float=p.x+s*l[i]
 			if j<0 or j>=rang.size():
+				if rang[i].name=="Volets9" and s<0:
+					# Le pignon plein du Tonnelier ferme les 6,3 premiers mètres.
+					m.bloc(Vector3(x,7.265,p.z),Vector3(.026,1.97,6.),m.CRAIE,Basis.IDENTITY,4)
+					continue
 				if rang[i].name=="Volets13" and s<0:
 					# Au-dessus de ce niveau le passage a son propre pignon.
 					m.bloc(Vector3(x,2.25,p.z),Vector3(.026,4.5,6.),m.CRAIE,Basis.IDENTITY,4)
-					continue
-				if rang[i].name=="Volets11" and s>0:
-					m.bloc(Vector3(x,7.085,p.z),Vector3(.026,2.33,6.),m.CRAIE,Basis.IDENTITY,4)
 					continue
 				if (not quai and s>0 and rang[i].name!="Terrasse4") or rang[i].name=="ChezToi" or (quai and rang[i].name.begins_with("Terrasse")): continue # pignon extérieur de la maison en pierre ou du pan coupé
 				m.bloc(Vector3(x,haut[i]*.5,p.z),Vector3(.026,haut[i],2.*profondeur[i]),m.CRAIE,Basis.IDENTITY,4)
@@ -142,11 +146,24 @@ func joindre(rang:Array,l:Array,profondeur:Array,haut:Array,quai:=false):
 
 # Ordre local de gauche à droite. Les collisions restent individuelles.
 const QUAIS=[
-	[.52,["Volets",-62.60,39.31,"f7cc80"],["Terrasse",-58.5,36.97,"9ac5b9"],["Volets",-54.41,34.62,"ffdeae"]],
+	[deg_to_rad(209.8),["Volets",-54.41,34.62,"f7cc80"],["Terrasse",-58.5,36.97,"9ac5b9"],["Volets",-62.60,39.31,"ffdeae"]],
 	[deg_to_rad(-85.),["Terrasse",-37.41,19.20,"e99b71"],["Volets",-37.82,14.5,"9fcaba"]],
-	[-1.502,["Terrasse",-69.68,30.34,"e9a580"],["Terrasse",-69.35,35.05,"94cabb"]],
+	[deg_to_rad(13.75),["Terrasse",-65.90,8.17,"e9a580"],["Terrasse",-61.30,7.03,"94cabb"]],
 	[deg_to_rad(130.21),["Volets",41.54,30.16,"f6c477"]]
 ]
+
+# Derrière les terrasses, les petites pierres et les menuiseries des
+# pignons se lisent en applique, comme les fenêtres des palais.
+class TerrasseQuai extends "res://ville/populaires/modele.gd":
+	var mitoyen:float
+	func bloc(p:Vector3,t:Vector3,col:Color,r:=Basis.IDENTITY,style:=BOIS):
+		if p.z<2.45 and t.z<.3 and (p.z< -2.96 or absf(p.x)>2.17) and r.z.dot(p)>2.15:
+			if r.z.x*mitoyen>.95 and p.y<5.55:return
+			var u=r.x*t.x*.5
+			var v=r.y*t.y*.5
+			var a=p+r.z*t.z*.5
+			face(a-u-v,a+u-v,a+u+v,a-u+v,col,style)
+		else:super(p,t,col,r,style)
 
 func quais():
 	for ligne in QUAIS:
@@ -171,6 +188,13 @@ func quais():
 		joindre(rang,largeur,prof,haut,true)
 		var jonction:=get_child(-1) as MeshInstance3D
 		var st:=SurfaceTool.new()
+		if rang[0].name=="Volets9":
+			var ouest=preload("res://ville/populaires/modele.gd").new(false)
+			var bout=rang[0].to_local(rang[2].global_position)+Vector3.RIGHT*2.27
+			for y in [1.46,4.15,6.91]:
+				for z in [-1.4,1.4]:
+					ouest.fenetre(bout+Vector3(0,y,z),Basis(Vector3.UP,PI/2.),.38,y>2.,ouest.TURQUOISE)
+			st.append_from(ouest.finir(),0,Transform3D.IDENTITY)
 		if rang[0].name=="Volets17":
 			# Le pignon libre sur le canal est maintenant le côté +X.
 			var pignon=preload("res://ville/populaires/modele.gd").new(true)
@@ -181,6 +205,11 @@ func quais():
 		for i in rang.size():
 			var maison:Node3D=rang[i]
 			var g:MeshInstance3D=maison.get_node("Proche")
+			if rang[0].name=="Terrasse15":
+				var modele=TerrasseQuai.new(true)
+				modele.mitoyen=1. if i==0 else -1.
+				modele.construire(true)
+				g.mesh=modele.finir()
 			var teinte:Color=teintes[i]
 			var a:=g.mesh.surface_get_arrays(0)
 			var v:PackedVector3Array=a[Mesh.ARRAY_VERTEX]
@@ -193,7 +222,6 @@ func quais():
 				var p:Vector3=(v[f[k]]+v[f[k+1]]+v[f[k+2]])/3.
 				var normal:=n[f[k]]
 				var j:=i+int(signf(p.x))
-				if maison.name=="Volets11" and p.x>l-.015 and p.y<5.92 and absf(normal.x)>.93:continue
 				if j>=0 and j<rang.size() and j!=i:
 					var voisin:Vector3=maison.to_local(rang[j].global_position)
 					if absf(p.x)>l-.015 and absf(p.z-voisin.z)<prof[j] and p.y<minf(haut[i],haut[j]) and absf(normal.x)>.93:
@@ -221,3 +249,33 @@ func quais():
 		groupe.set_instance_shader_parameter("enduit",Color(0,0,0,0))
 		groupe.custom_aabb=rang[0].get_node("Proche").mesh.get_aabb().grow(.15)
 		jonction.free()
+		if rang[0].name=="Terrasse15":separer_terrasses(groupe)
+
+# Les fleurs, volets et garde-corps sont concentrés au sud. Un unique
+# volume englobant les enverrait tous au GPU depuis la rue perpendiculaire.
+func separer_terrasses(groupe:MeshInstance3D):
+	var a=groupe.mesh.surface_get_arrays(0)
+	var pts=a[Mesh.ARRAY_VERTEX]
+	var ids=a[Mesh.ARRAY_INDEX]
+	var lots=[PackedInt32Array(),PackedInt32Array()]
+	for i in range(0,ids.size(),3):
+		var u=pts[ids[i]]
+		var v=pts[ids[i+1]]
+		var w=pts[ids[i+2]]
+		var indice=0 if minf(u.z,minf(v.z,w.z))>=2.46 else 1
+		lots[indice].append_array(ids.slice(i,i+3))
+	for i in lots.size():
+		var lot=groupe if i==0 else MeshInstance3D.new()
+		if i:
+			lot.material_override=groupe.material_override
+			groupe.get_parent().add_child(lot)
+		# Compacter les sommets pour obtenir la boîte exacte de chaque partie.
+		var outil=SurfaceTool.new()
+		a[Mesh.ARRAY_INDEX]=lots[i]
+		var piece=ArrayMesh.new()
+		piece.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,a)
+		outil.create_from(piece,0)
+		outil.deindex()
+		outil.index()
+		lot.mesh=outil.commit()
+		lot.custom_aabb=lot.mesh.get_aabb()
