@@ -146,17 +146,42 @@
   ]
  },
  "halle": {
-  "AXES": [
-   -6.3,
-   -2.1,
-   2.1,
-   6.3
+  "AXES_inchanges": [
+   -8.0,
+   -2.7,
+   2.7,
+   8.0
   ],
-  "longueur_avant": 16.0,
-  "longueur_apres": 12.6,
+  "poteaux_z_avant": 6.0,
+  "poteaux_z_apres": 4.8,
+  "largeur_avant": 12.0,
+  "largeur_apres": 9.6,
   "centre_monde": [
    58.4,
    24.2
   ]
+ },
+ "maison_simple_taverne": {
+  "contour": [
+   [
+    -53.95,
+    30.9
+   ],
+   [
+    -49.18,
+    28.17
+   ],
+   [
+    -46.2,
+    33.38
+   ],
+   [
+    -50.97,
+    36.11
+   ]
+  ],
+  "hauteur_y": 7.4,
+  "porte": "façade [-53.95,30.9] à [-49.18,28.17], côté rue",
+  "mitoyen": "Volets11, côté [-53.95,30.9] à [-50.97,36.11]"
  }
 }
