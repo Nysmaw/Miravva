@@ -1,0 +1,105 @@
+{
+ "repere": "x est, z sud, metres depuis la fontaine ; rotation_y en degres",
+ "a_retirer": [
+  "Riche/Maison9",
+  "maison simple a l'ancienne place de la maison en pierre, si elle existe"
+ ],
+ "deplacements": {
+  "Rues/Volets9": {
+   "position": [
+    -54.41,
+    34.62
+   ],
+   "rotation_y_deg": 209.8
+  },
+  "Rues/Terrasse10": {
+   "position": [
+    -58.5,
+    36.97
+   ],
+   "rotation_y_deg": 209.8
+  },
+  "Rues/Volets11": {
+   "position": [
+    -62.6,
+    39.31
+   ],
+   "rotation_y_deg": 209.8
+  },
+  "Rues/Terrasse15": {
+   "position": [
+    -65.9,
+    8.17
+   ],
+   "rotation_y_deg": 13.75
+  },
+  "Rues/Terrasse16": {
+   "position": [
+    -61.3,
+    7.03
+   ],
+   "rotation_y_deg": 13.75
+  },
+  "Artisans/Tonnelier": {
+   "position": [
+    -49.86,
+    32.01
+   ],
+   "rotation_y_deg": 209.8
+  }
+ },
+ "inchanges": [
+  "Taverne",
+  "Rues/Volets2",
+  "Rues/Loggia3",
+  "Rues/Terrasse4"
+ ],
+ "aile": {
+  "contour": [
+   [
+    -52.7,
+    21.0
+   ],
+   [
+    -48.2,
+    20.5
+   ],
+   [
+    -44.9,
+    28.5
+   ],
+   [
+    -48.1,
+    30.0
+   ],
+   [
+    -49.18,
+    28.17
+   ]
+  ],
+  "hauteur_y": 6.5,
+  "passage": {
+   "rue": [
+    [
+     -47.1,
+     23.2
+    ],
+    [
+     -46.0,
+     25.9
+    ]
+   ],
+   "jardin": [
+    [
+     -51.5,
+     23.45
+    ],
+    [
+     -50.15,
+     26.2
+    ]
+   ],
+   "haut_y": 3.3
+  }
+ }
+}
