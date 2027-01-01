@@ -30,10 +30,12 @@ func _ready():
 	loggia.free()
 	adapter(taverne[2],2.34,2.34,2.25)
 	joindre(taverne,[2.25,4.,2.25],[3.,3.5,3.],[8.25,9.3,5.57])
+	get_child(-1).add_to_group("raccord_ouest")
 	var prospecteur := [
 		copie("Volets",32.13,47.17,2.313,"edab8c"),
 		copie("PanCoupe",28.56,43.08,2.313,"fae6be")]
 	joindre(prospecteur,[2.25,3.],[3.,3.],[8.25,9.54])
+	get_child(-1).add_to_group("raccord_est")
 	for maison in rue+sud+taverne+prospecteur+[terrasse]:
 		maison.add_to_group("maisons_rues")
 

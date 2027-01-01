@@ -57,7 +57,7 @@ func _ready():
 		var a=point(plan.tours_portes[nom+("_ouest" if sud else "_sud")].centre)
 		var b=point(plan.tours_portes[nom+("_est" if sud else "_nord")].centre)
 		var d=Vector3.FORWARD if sud else (Vector3.LEFT if nom=="est" else Vector3.RIGHT)
-		porte(a,b,d)
+		porte(a,b,d,nom)
 		for p in [a,b]:
 			var t=plan.tours_portes[nom+(("_ouest" if p==a else "_est") if sud else ("_sud" if p==a else "_nord"))]
 			tour(p,d,(p-b if p==a else p-a).normalized(),t.escalier)
@@ -212,7 +212,58 @@ func voute(p,t,d,r,y,haut,epaisseur):
 			quad(u+f,v+f,v+f+m*.24,u+f+n*.24,MIEL if i%2 else CREME*.94,d*s)
 	boite(p+U*(haut+y+r)*.5,t*2*r,U*(haut-y-r),d*epaisseur)
 
-func porte(a,b,d):
+# Même seuil dans les deux scènes. La normale pointe vers le pays.
+static func seuil(nom):
+	var sud=nom=="sud"
+	var tours=DONNEES.data.tours_portes
+	var a=point(tours[nom+("_ouest" if sud else "_sud")].centre)
+	var b=point(tours[nom+("_est" if sud else "_nord")].centre)
+	var x=(b-a).normalized()
+	var dehors=x.cross(U)
+	if nom=="ouest":dehors=-dehors
+	return Transform3D(Basis(U.cross(dehors),U,dehors),(a+b)*.5)
+
+var chene=ShaderMaterial.new()
+func battants(nom):
+	var pose=seuil(nom)
+	var bois=SurfaceTool.new()
+	bois.begin(Mesh.PRIMITIVE_TRIANGLES)
+	chene.shader=preload("res://ville/muraille/battants.gdshader")
+	# Deux faces par battant, jointives sur l'axe. Les arcs reprennent
+	# exactement les dix cordes de la voûte, avec une feuillure de 3 cm.
+	for cote in [-1,1]:
+		for i in 10:
+			var a=PI*i/10.
+			var b=PI*(i+1)/10.
+			var p=Vector3(2.56*cos(a),3.55+2.56*sin(a),.12*cote)
+			var q=Vector3(2.56*cos(b),3.55+2.56*sin(b),.12*cote)
+			var bas=Vector3(p.x,-.32,p.z)
+			var fin=Vector3(q.x,-.32,q.z)
+			for v in [bas,p,q,bas,q,fin]:
+				bois.set_normal(Vector3.BACK*cote)
+				bois.set_uv(Vector2(v.x,v.y))
+				bois.add_vertex(v)
+		for signe in [-1,1]:
+			var centre=Vector3(.39*signe,2.24,.19*cote)
+			for i in 12:
+				var a=Vector3.RIGHT.rotated(Vector3.BACK,TAU*i/12.)
+				var b=Vector3.RIGHT.rotated(Vector3.BACK,TAU*(i+1)/12.)
+				for v in [a*.12,a*.17,b*.17,a*.12,b*.17,b*.12]:
+					bois.set_normal(Vector3.BACK*cote)
+					bois.set_uv(Vector2(10.+v.length(),v.y))
+					bois.add_vertex(centre+v)
+	bois.index()
+	var vantaux=MeshInstance3D.new()
+	vantaux.name="Battants_"+nom
+	vantaux.mesh=bois.commit()
+	vantaux.material_override=chene
+	vantaux.transform=pose
+	add_child(vantaux)
+	triangles+=vantaux.mesh.get_faces().size()/3
+	boite(pose.origin+U*2.9,pose.basis.x*5.06,U*6.2,pose.basis.z*.26)
+
+func porte(a,b,d,nom):
+	battants(nom)
 	var x=(b-a).normalized()
 	var z=x.cross(U)
 	var p=(a+b)*.5

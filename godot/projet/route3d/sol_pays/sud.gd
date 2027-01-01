@@ -19,7 +19,44 @@ func sentier(x):
 	for i in range(1,ligne.size()):
 		if x>=ligne[i].x:return lerpf(ligne[i-1].y,ligne[i].y,clampf(inverse_lerp(ligne[i-1].x,ligne[i].x,x),0,1))
 	return lerpf(ligne[-1].y,125.,smoothstep(123.,137.,-x))
+# Le masque de terrain s'arrête aux culées du continent. Dans la scène
+# du pays, les deux marcheurs doivent pouvoir rejoindre les vrais vantaux.
+var seuils={}
+var tabliers=[]
+func installer_acces(rempart):
+	for nom in rempart.plan.portes:
+		var pose=rempart.seuil(nom)
+		var p=terre.local([pose.origin.x,pose.origin.z])
+		var axe=Vector2(-pose.basis.z.x,pose.basis.z.z)
+		seuils[nom]=[p,axe]
+		var ligne=terre.plan.ponts_ville[nom] if nom!="sud" else [[-2,90.3],[-2,98.]]
+		var a=terre.local(ligne[0])
+		var b=terre.local(ligne[1])
+		tabliers.append([a,a.direction_to(b),a.distance_to(b),p,axe,nom=="sud"])
+	# La chaussée déjà livrée dans le décor s'arrête à s=-2.
+	var lot=Lot.new()
+	var debut=seuils.sud[0].y-.2
+	var longueur=-1.98-debut
+	boite(lot,Vector3(0,-.39,-debut-longueur*.5),Vector3(4.6,1.,longueur),Color("ffe6bb"))
+	for cote in [-1,1]:
+		boite(lot,Vector3(2.17*cote,.49,-debut-longueur*.5),Vector3(.36,.76,longueur),Color("dfb582"))
+	lot.installer(self,roc)
+
+func sur_pont(q) -> Array:
+	if q.y>3.:return []
+	for t in tabliers:
+		var delta=q-t[0]
+		var u=delta.dot(t[1])
+		if u<-.25 or u>t[2]+.35 or absf(delta.cross(t[1]))>2.65:continue
+		return t
+	return []
+
 func hauteur(x:float,s:float)->float:
+	var q=Vector2(x,s)
+	var t=sur_pont(q)
+	if not t.is_empty():
+		var u=clampf((q-t[0]).dot(t[1])/t[2],0.,1.)
+		return maxf(terre.altitude(x,s),.12 if t[5] else .02+4.2*u*(1.-u))
 	var y=terre.altitude(x,s)
 	if absf(x)<2.06 and absf(s-90.)<=8.:
 		return maxf(y,tablier(clampf(s,83.,97.)))
@@ -58,6 +95,7 @@ func charger_paysage():
 	rempart.position=Vector3(-2,0,96)
 	rempart.rotation.y=PI
 	add_child(rempart)
+	installer_acces(rempart)
 	sonde_mur.shape=SphereShape3D.new()
 	sonde_mur.shape.radius=.2
 	sonde_mur.collision_mask=4
@@ -69,9 +107,14 @@ func charger_paysage():
 			n.visibility_range_end+=2.
 			n.visibility_range_end_margin=2.
 func placer(s):
-	if s<=0.:s=2.2
+	if s<=0.:s=seuils.sud[0].y+3.1
 	super(s)
 func permis(q):
+	var t=sur_pont(q)
+	if not t.is_empty():
+		if (q-t[3]).dot(t[4])<.48:return false
+		if (q-t[0]).dot(t[1])<t[2]-.1:
+			return absf((q-t[0]).cross(t[1]))<1.6
 	if absf(q.y-90.)<7.7 and absf(q.x)<2.5 and absf(q.x)>=1.54:return false
 	return terre.libre(q.x,q.y)
 func borne(p,avant):

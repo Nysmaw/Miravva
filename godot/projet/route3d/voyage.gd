@@ -31,9 +31,9 @@ func _ready():
 		exploration=true
 		prolongement.dit=true
 		goutte.free()
-		var p=terre.local(terre.plan.portes[entree])
-		var direction=Vector2.DOWN if entree=="sud" else (Vector2.LEFT if entree=="est" else Vector2.RIGHT)
-		var q=p+direction*2.7
+		var p=seuils[entree][0]
+		var direction=seuils[entree][1]
+		var q=p+direction*3.1
 		amie.position=pos(q.x,q.y)
 		corps3d.position=pos(p.x+direction.x*1.6,p.y+direction.y*1.6)
 		cmd.yaw=atan2(-direction.x,direction.y)
@@ -81,10 +81,13 @@ func eau_sol(p,rayon,largeur):
 
 func rentrer():
 	var p=distance_sol(amie.position)
-	for porte in terre.plan.portes:
-		var q=terre.local(terre.plan.portes[porte])
-		var vers_ville=Vector2.UP if porte=="sud" else (Vector2.RIGHT if porte=="est" else Vector2.LEFT)
-		if p.distance_to(q)>2.25 or (p-q).dot(vers_ville)<.45:continue
+	if cmd.dir.length()<=.12:return false
+	var d=Vector3(cmd.dir.x,0,cmd.dir.y).rotated(Vector3.UP,cmd.yaw)
+	for porte in seuils:
+		var delta=p-seuils[porte][0]
+		var axe=seuils[porte][1]
+		if delta.dot(axe)>1.55 or delta.dot(axe)<0. or absf(delta.cross(axe))>2.4:continue
+		if distance_sol(d).dot(axe)>=-.1:continue
 		cfg.load(FICHIER)
 		if exploration:cfg.erase_section("excursion")
 		else:cfg.set_value("ouverture","etape","promenade" if detour else "binome")

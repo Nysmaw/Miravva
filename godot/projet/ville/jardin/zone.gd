@@ -5,6 +5,12 @@ extends Node
 # dans le masque normal afin de préserver les règles de la rue du héros.
 const PERSPECTIVE=1<<18
 const CHANTIER=1<<19
+# Les lots restent uniques. Les normales de la ville et la table de masquage
+# continuent à agir sur ces mêmes objets hors du quartier.
+const RIVE_OUEST=1<<7
+const EXTERIEUR=1<<8
+const VUE_OUEST=1<<9
+const VUE_EST=1<<11
 const SOL=1<<12
 const CANAL=1<<17
 const OUEST=1<<13
@@ -30,7 +36,7 @@ func installer(quartier,passages):
 	socle=quartier.socle
 	var ville=quartier.get_parent()
 	ile=ville.get_node("Place").rives.Heros
-	normal=socle.cam.cull_mask & ~(SOL|PERSPECTIVE|CHANTIER)
+	normal=socle.cam.cull_mask & ~(RIVE_OUEST|EXTERIEUR|SOL|PERSPECTIVE|CHANTIER|VUE_OUEST|VUE_EST)
 	socle.cam.cull_mask=normal
 	mur.shape=SphereShape3D.new()
 	mur.shape.radius=.19
@@ -76,7 +82,59 @@ func installer(quartier,passages):
 				objet.layers|=CHANTIER
 			elif objet.get_parent()==ville.get_node("Place") or ville.get_node("HotelDeVille").is_ancestor_of(objet):
 				objet.layers|=PERSPECTIVE
+	# Volets9 porte les trois façades de la rangée. Les deux LOD des
+	# maisons riches suivent le même masque, même au zoom maximal.
+	for chemin in ["Rues/Volets2","Rues/Loggia3","Rues/Terrasse4"]:
+		echappee(ville.get_node(chemin),VUE_OUEST)
+	for chemin in ["Rues/Volets9","Place/Port/MaisonSimple"]:
+		echappee(ville.get_node(chemin),RIVE_OUEST)
+	for chemin in ["Riche/Maison3","Luxe/Patio","Riche/Maison7","Riche/Maison8","Riche/Maison11","Riche/Maison12","Riche/Maison13","Rues/PanCoupe7","Rues/Volets6"]:
+		echappee(ville.get_node(chemin),VUE_EST)
+	for lot in ville.get_node("Rues").get_children():
+		if lot.is_in_group("raccord_ouest"):lot.layers|=VUE_OUEST
+		if lot.is_in_group("raccord_est"):lot.layers|=VUE_EST
+	for lot in ville.get_node("Place").get_children():
+		if lot is MeshInstance3D and lot.mesh and lot.get_aabb().size.y<.01:
+			if lot.layers==OUEST:lot.layers|=VUE_OUEST
+			elif lot.layers==EST:lot.layers|=VUE_EST
 	process_priority=60
+
+func echappee(batiment,couche):
+	for lot in batiment.find_children("*","MeshInstance3D",true,false):
+		if lot.name!="Portee":lot.layers|=couche
+
+# Prolonger le cône reliant les deux ouvertures du pont. La marge de
+# préaffichage inclut l'épaisseur des montants et les deux bords du cadre.
+func visible_par_pont(k):
+	var camera=socle.cam
+	var bouche=portiques[k+2][0]
+	var entree=portiques[k+2][1]
+	var axe=(entree-bouche).normalized()
+	var recul=camera.global_position-entree
+	var longitudinal=recul.dot(axe)
+	if longitudinal<0.:return true
+	if absf(recul.dot(Y.cross(axe)))>2.65+4.4*longitudinal/bouche.distance_to(entree):return false
+	var centre=entree+Y*2.-camera.global_position
+	if centre.length_squared()<25.:return true
+	# Sphère englobant l'ouverture, élargie avant que l'arche entre à l'écran.
+	var tangente=tan(deg_to_rad(camera.fov)*.5)
+	var format=camera.get_viewport().get_visible_rect().size.aspect()
+	var local=camera.global_basis.transposed()*centre
+	return absf(local.x)<-local.z*tangente*format+5.*(1.+tangente*format)
+
+
+# De la place, la grande rangée sud reste entièrement derrière le
+# jambage. Projeter son angle le plus au nord sur la sortie du pont.
+func vue_ouest():
+	var bouche=portiques[3][0]
+	var axe=(portiques[3][1]-bouche).normalized()
+	var cote=Y.cross(axe)
+	var oeil=socle.cam.global_position-bouche
+	var recul=oeil.dot(axe)
+	if recul<2.:return VUE_OUEST|RIVE_OUEST
+	var coin=Vector3(-49.,0.,27.9)-bouche
+	var limite=oeil.lerp(coin,recul/(recul-coin.dot(axe)))
+	return VUE_OUEST | (RIVE_OUEST if limite.dot(cote)>-2.5 else 0)
 
 static func secteur(p:Vector3)->int:
 	if p.x< -30 and p.z>= -6:return OUEST
@@ -90,7 +148,7 @@ func _process(_dt):
 func actualiser(p):
 	if p.y>2.2:
 		dedans=false
-		socle.cam.cull_mask=normal
+		socle.cam.cull_mask=normal|EXTERIEUR
 		return
 	var q=Vector2(p.x,p.z)
 	var interieur=Geometry2D.is_point_in_polygon(q,ile)
@@ -108,6 +166,10 @@ func actualiser(p):
 		if minf(Geometry3D.get_closest_point_to_segment(p,a,b).distance_to(p),Geometry3D.get_closest_point_to_segment(p,entree,a).distance_to(p))>3.:continue
 		interieur=false
 		masque=normal & ~VILLE
+		# La voûte intérieure masque encore les quartiers adjacents.
+		if avance>7.5:
+			masque|=vue_ouest() if k==1 else VUE_EST
+			break
 		masque|=OUEST if k==1 else EST
 		# La caméra qui regarde la sortie a besoin du fond avant de déboucher.
 		# Au retour, le dos du joueur et les flancs du pont occultent ces lots.
@@ -119,9 +181,14 @@ func actualiser(p):
 		if avance<.2+marge*.6:masque|=EST|OUEST
 		break
 	dedans=interieur
-	if dedans:masque=(normal & ~(VILLE|CANAL)) | SOL
+	if dedans:
+		masque=(normal & ~(VILLE|CANAL)) | SOL
+		if visible_par_pont(1):masque|=vue_ouest()
+		if visible_par_pont(2):masque|=VUE_EST
 	elif masque==normal and p.x< -24.:
 		masque=masque_port(p)
+	# Une caméra haute peut regarder par-dessus les créneaux.
+	if socle.cam.global_position.y>6.:masque|=EXTERIEUR
 	if socle.cam.cull_mask!=masque:socle.cam.cull_mask=masque
 	if dedans and not amorce and (p.distance_to(portiques[1][1])<7. or p.distance_to(portiques[2][1])<7.):
 		amorce=true
