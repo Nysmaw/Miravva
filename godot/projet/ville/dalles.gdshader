@@ -20,16 +20,24 @@ void fragment(){
 	visibilite = sol ? eclairage_sol(monde) : 1.;
 	vec2 uv = sol ? p : vec2(monde.x + monde.z, monde.y);
 	float d = length(p);
-	float aa = clamp(fwidth(d)*.55,.002,.06);
+	float radial = fwidth(d);
+	float aa = clamp(radial*.55,.002,.06);
+	// Dérivée de l’angle sans le saut de atan à ±pi.
+	vec2 tangente = vec2(-p.y,p.x)/max(.001,d*d);
+	float angulaire = abs(dot(tangente,dFdx(p))) + abs(dot(tangente,dFdy(p)));
 	float a = atan(p.y,p.x);
 	vec2 q = uv/vec2(.88,.52);
+	// Mesure sur la grille continue, avant le décalage des rangées.
+	vec2 pixel = fwidth(q);
 	if(sol && d<7.45){
 		float rang = floor(d*2.);
 		float nb = max(24.,8.*floor(rang*.64));
+		pixel = vec2(angulaire*nb/6.2831853,radial*2.);
 		q = vec2(a*nb/6.2831853,d*2.);
 	}
 	q.x += .5*mod(floor(q.y),2.);
-	float h = hb(floor(q));
+	float empreinte = max(pixel.x,pixel.y);
+	float h = mix(hb(floor(q)),.5,smoothstep(.35,1.,empreinte));
 	vec2 f = abs(fract(q)-.5);
 	float bord = min((.5-f.x)*.88,(.5-f.y)*.52);
 	float t = texture(roche,uv*.31).r;
@@ -54,8 +62,10 @@ void fragment(){
 		float angle = mod(a+.392699,.785398)-.392699;
 		float rayon = mix(4.65,6.35,step(0.,cos(4.*a)));
 		float pointe = d*(cos(angle)+abs(sin(angle))*3.6);
-		c = mix(c,or,1.-smoothstep(rayon,rayon+.09,pointe));
-		c = mix(c,mix(bleu,vec3(.06,.57,.64),step(0.,angle)),1.-smoothstep(rayon-.32,rayon-.22,pointe));
+		float bord_rose = max(.045,.5*fwidth(pointe));
+		float milieu = max(.00001,.5*angulaire);
+		c = mix(c,or,1.-smoothstep(rayon+.045-bord_rose,rayon+.045+bord_rose,pointe));
+		c = mix(c,mix(bleu,vec3(.06,.57,.64),smoothstep(-milieu,milieu,angle)),1.-smoothstep(rayon-.27-max(.05,bord_rose),rayon-.27+max(.05,bord_rose),pointe));
 		c = mix(c,bleu,bande(d,2.9,.13,aa));
 		c = mix(c,or,bande(d,2.9,.041,aa));
 		c *= mix(.64,1.,smoothstep(2.25,2.8,d));
@@ -64,6 +74,7 @@ void fragment(){
 	}
 	c *= .81+.43*t;
 	float joint = smoothstep(.006,.021+aa*.35,bord+.008*(t-.5));
+	joint = mix(joint,1.,smoothstep(.055,.28,empreinte));
 	ALBEDO = c*mix(.56,1.,joint);
 	ROUGHNESS = 1.;
 }
