@@ -2,6 +2,7 @@ shader_type spatial;
 render_mode specular_disabled;
 #include "commun.gdshaderinc"
 // Une vitre peinte : une pièce chaude derrière, deux rideaux, et le ciel qui se reflète.
+uniform bool croisillons=false;
 uniform float chaud=0.;   // 1 = salle éclairée, vitres dorées
 varying vec2 p;varying vec3 t;varying vec3 l;varying vec3 n;varying vec3 u;varying float ao;
 void vertex(){p=UV;t=COLOR.rgb;ao=COLOR.a;l=(MODEL_MATRIX*vec4(VERTEX,1.)).xyz;n=normalize(MODEL_NORMAL_MATRIX*NORMAL);u=normalize(cross(vec3(0,1,0),n));}
@@ -25,4 +26,12 @@ void fragment(){
 	float fr=(.50-.30*chaud)+.38*pow(1.-z,2.2);float x=fract((p.x*.8+p.y)*.62+s);float ec=smoothstep(.30,.34,x)*smoothstep(.50,.46,x)+.6*smoothstep(.54,.56,x)*smoothstep(.61,.59,x);
 	k=mix(k,ci,clamp(fr+ec*.13,0.,.85)*mix(1.,.32,a));
 	k*=mix(.62,1.,smoothstep(.1,.7,ao));ALBEDO=k*.55;EMISSION=k*.55+chaud*vec3(.62,.30,.06)*(1.-.45*a)*smoothstep(0.,.05,min(w-abs(p.x),p.y))*(.75+.5*exp(-2.*length(p-vec2(0.,h*.5))/w));ROUGHNESS=1.;
+	if(croisillons){
+		float barre = t.z>.5 ? abs(p.y-h*.72) : min(abs(p.y-h*.36),abs(p.y-h*.66));
+		float distance_bois = min(abs(p.x)-.03, barre-.022);
+		float aa=max(.002,fwidth(distance_bois)*.5);
+		float vitrage = smoothstep(-aa,aa,distance_bois);
+		ALBEDO=mix(vec3(.26,.08,.026),ALBEDO,vitrage);
+		EMISSION*=vitrage;
+	}
 }

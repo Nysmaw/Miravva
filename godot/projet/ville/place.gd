@@ -44,29 +44,23 @@ func _ready():
 	goutte.radial_segments = 12
 	goutte.rings = 5
 	var cyl := CylinderMesh.new()
-	cyl.radial_segments = 12
+	cyl.radial_segments = 8
 	cyl.rings = 0
 	var boule := SphereMesh.new()
 	boule.radial_segments = 7
 	boule.rings = 2
 	var filet := cyl.duplicate()
-	filet.radial_segments = 6
+	filet.radial_segments = 5
+	filet.cap_bottom=false
+	filet.cap_top=false
 	formes = {"Pierre": BoxMesh.new(), "Dalles": BoxMesh.new(), "Colonnes": cyl,
 		"Feuillage": boule, "Jets": filet, "Vasques": cyl.duplicate(), "Ecume": boule.duplicate(), "Finitions": goutte.duplicate()}
+
 	pavage = dalle
 	construire()
-	# Lots par secteur pour exclure les parapets lointains du champ.
+	# Les rives sont déjà regroupées par île. Ici restent les ponts et la fontaine.
 	for nom in lots:
-		var zones:Dictionary={}
-		for piece in lots[nom]:
-			var p:Vector3=piece[0].origin
-			var cle:=Vector2i(roundi(p.x/54.),roundi(p.z/54.)) if nom=="Pierre" and lots[nom].size()>500 else Vector2i.ZERO
-			if not zones.has(cle): zones[cle]=[]
-			zones[cle].append(piece)
-		var numero:=0
-		for secteur in zones.values():
-			lot(nom,secteur,numero,dalle,eau,mat,feuilles)
-			numero+=1
+		lot(nom,lots[nom],0,dalle,eau,mat,feuilles)
 	lots.clear()
 
 func lot(nom,secteur,numero,dalle,eau,mat,feuilles):
@@ -84,6 +78,7 @@ func lot(nom,secteur,numero,dalle,eau,mat,feuilles):
 	var groupe := MultiMeshInstance3D.new()
 	groupe.name = nom if numero==0 else nom+str(numero)
 	if nom=="Pierre": groupe.visibility_range_end=146.
+	if nom in ["Jets","Ecume","Finitions"]: groupe.visibility_range_end=45.
 	if nom=="Feuillage": groupe.visibility_range_end=64.
 	groupe.multimesh = mm
 	if nom in ["Jets","Ecume","Vasques","Dalles","Feuillage"]:
@@ -119,15 +114,50 @@ func bord(a: Vector3, b: Vector3):
 	var pas := (b-a)/n
 	var rot := Basis(Vector3.UP,atan2(pas.x,pas.z))
 	obstacle((a+b)*.5+Vector3(0,1,0),Vector3(.42,3,a.distance_to(b)+.05),rot)
+	# Bandeau continu en trois faces. Les joints et le filet bleu des
+	# couronnements sont peints dans la matière, sans boîtes imbriquées.
 	for i in n:
 		var p := a+pas*(i+.5)
-		pose(p,Vector3(.54,.24,pas.length()-.014),CREME.lerp(SABLE,rng.randf()*.36),"Pierre",rot)
-		pose(p-Vector3(0,.19,0),Vector3(.47,.15,pas.length()),SABLE,"Pierre",rot)
+		var couleur:=CREME.lerp(SABLE,rng.randf()*.36)
+		for rive in [detail,silhouette]:
+			if rive==silhouette and i>0: continue
+			var u:=rot.x*.27
+			var v:=rot.z*(pas.length()*.5-.007) if rive==detail else (b-a)*.5
+			var centre:=p if rive==detail else (a+b)*.5
+			var haut:=centre+Vector3.UP*.12
+			var bas:=centre-Vector3.UP*1.915
+			rive.face(haut-u-v,haut+u-v,haut+u+v,haut-u+v,couleur)
+			for signe:int in [-1,1]:
+				var q:=haut+u*signe
+				var r:=bas+u*signe
+				rive.face(q-v*signe,r-v*signe,r+v*signe,q+v*signe,couleur)
 	for i in range(0,n,3):
 		var p := a+pas*i
-		pose(p+Vector3(0,.36,0),Vector3(.38,.62,.38),SABLE)
-		pose(p+Vector3(0,.68,0),Vector3(.46,.13,.46),CREME)
-		pose(p+Vector3(0,.56,0),Vector3(.4,.055,.4),BLEU)
+		detail.piece(formes.Pierre,Transform3D(Basis.from_scale(Vector3(.38,.62,.38)),p+Vector3.UP*.36),SABLE)
+		detail.piece(formes.Pierre,Transform3D(Basis.from_scale(Vector3(.46,.13,.46)),p+Vector3.UP*.68),CREME)
+		silhouette.piece(formes.Pierre,Transform3D(Basis.from_scale(Vector3(.42,.64,.42)),p+Vector3.UP*.42),SABLE)
+
+const LotRive=preload("res://ville/assemblage.gd")
+var detail:LotRive
+var silhouette:LotRive
+var dallage:ShaderMaterial
+
+func finir_rive(nom:String):
+	var boite:=AABB()
+	for lot_rive in [detail,silhouette]:
+		var g:=MeshInstance3D.new()
+		g.mesh=lot_rive.finir()
+		g.material_override=dallage
+		g.name="Parapet"+nom
+		if lot_rive==detail:
+			boite=g.mesh.get_aabb()
+			g.visibility_range_end=48.
+		else:
+			g.name+="Loin"
+			g.visibility_range_begin=48.
+			g.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		g.custom_aabb=boite
+		add_child(g)
 
 var repere := Transform3D.IDENTITY
 var pavage: ShaderMaterial
@@ -163,8 +193,15 @@ func daller(trace: PackedVector2Array, vert:=false, decor:=false):
 		ile.material_override=pavage.duplicate()
 		ile.material_override.set_shader_parameter("prairie",true)
 	if decor: ile.position.y=-.25
-	ile.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(ile)
+	if decor:
+		ile.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(ile)
+	else:
+		dallage=ile.material_override
+		if not OS.has_environment("OMBRES_TMP"):
+			for rive in [detail,silhouette]:
+				rive.piece(ile.mesh,Transform3D.IDENTITY,Color(1,1,1,0))
+		ile.free()
 
 const Plan = preload("res://ville/plan.gd")
 var rives := {}
@@ -205,7 +242,7 @@ func quais():
 	if villa:
 		var a:=villa.transform*Vector3(-.2,0,6.12)
 		var b:=villa.transform*Vector3(5.2,0,6.12)
-		relier([a.x,a.z,b.x,b.z,2.82,false])
+		relier([a.x,a.z,b.x,b.z,2.82,true],false,true)
 	relier(Plan.SORTIE,true)
 	for x in [-7.5,0.,7.5]:
 		var z:=coupe(Vector2(x,-17),Vector2.DOWN,rives.Place)
@@ -216,8 +253,32 @@ func quais():
 	# Raccord à la passerelle du gardien, sur l'axe est-ouest.
 	for s in [-1,1]:
 		obstacle(Vector3(-40.47,1,-58.5+1.55*s),Vector3(1.7,3,.18))
+	# Intégrer chaque pont à la rive la plus proche. La fontaine reste
+	# indépendante afin que ses jets soient éliminés hors champ.
+	var ponts:={}
+	for nom in rives: ponts[nom]=[]
+	var centres:={}
+	for nom in rives:
+		var centre:=Vector2.ZERO
+		for coin in rives[nom]: centre+=coin
+		centres[nom]=centre/rives[nom].size()
+	for genre in ["Pierre","Colonnes","Finitions","Dalles"]:
+		for bloc in lots.get(genre,[]):
+			var t:Transform3D=bloc[0]
+			var pos:=Vector2(t.origin.x,t.origin.z)
+			var proche:=""
+			var mini:=INF
+			for nom in centres:
+				var d:=pos.distance_squared_to(centres[nom])
+				if d<mini:
+					mini=d
+					proche=nom
+			ponts[proche].append([genre,t,bloc[1]])
+		lots.erase(genre)
 	for nom in rives:
 		var trace:PackedVector2Array=rives[nom]
+		detail=LotRive.new()
+		silhouette=LotRive.new()
 		daller(trace,nom in ["Caserne","Academie"])
 		var contour:=trace.duplicate()
 		contour.append(trace[0])
@@ -231,10 +292,21 @@ func quais():
 			for i in range(1,partie.size()):
 				if partie[i].distance_to(partie[i-1])>.005:
 					bord(point(partie[i-1]),point(partie[i]))
+		# Maintenir les joues verticales sous les ouvertures des ponts.
 		for i in trace.size():
 			var a:=point(trace[i-1])
 			var b:=point(trace[i])
-			pose((a+b)*.5-Vector3.UP*.965,Vector3(.32,1.9,a.distance_to(b)+.03),CREME,"Dalles",Basis(Vector3.UP,atan2(b.x-a.x,b.z-a.z)))
+			for rive in [detail,silhouette]:
+				rive.face(a,b,b-Vector3.UP*1.9,a-Vector3.UP*1.9,SABLE)
+		for piece in ponts[nom]:
+			var teinte:Color=piece[2]
+			teinte.a=0. if piece[0]=="Dalles" else .5
+			for rive in [detail,silhouette]:
+				if rive==silhouette and piece[0]=="Finitions": continue
+				rive.piece(formes[piece[0]],piece[1],teinte)
+		finir_rive(nom)
+	detail=null
+	silhouette=null
 	for rive in Plan.CONTINENT: daller(Plan.courbe(rive,true),true,true)
 
 func grille(p:Vector2,axe:Vector2):
@@ -272,13 +344,13 @@ func culée(p:Vector2,axe:Vector2,largeur:float)->float:
 		meilleur=minf(meilleur,coupe(p+axe.orthogonal()*largeur*i/8.,axe,ile))
 	return meilleur-.24
 
-func relier(d:Array,ferme:=false):
+func relier(d:Array,ferme:=false,bassin:=false):
 	var a:=Vector2(d[0],d[1])
 	var b:=Vector2(d[2],d[3])
 	var largeur:float=d[4]
 	var axe:=(b-a).normalized()
-	a+=axe*culée(a,axe,largeur)
-	if not ferme: b-=axe*culée(b,-axe,largeur)
+	if not bassin: a+=axe*culée(a,axe,largeur)
+	if not ferme and not bassin: b-=axe*culée(b,-axe,largeur)
 	ouverture_rive(a,b,largeur)
 	repere=Transform3D(Basis(Vector3.UP,atan2(axe.x,axe.y)),point(a))
 	var longueur:=a.distance_to(b)
@@ -286,6 +358,7 @@ func relier(d:Array,ferme:=false):
 	var n:=ceili(longueur/(.48 if pierre else .31))
 	var pas:=longueur/n
 	var fleche:=minf(1.05,longueur*.105) if pierre else 0.
+	if bassin: fleche=.88
 	for i in n:
 		var u:=float(i)/n
 		var v:=float(i+1)/n
@@ -297,7 +370,7 @@ func relier(d:Array,ferme:=false):
 		obstacle(p-rot.y*.15,Vector3(largeur,.30,l+.002),rot)
 		if pierre:
 			pose(p-rot.y*.155,Vector3(largeur,.31,l+.006),CREME,"Dalles",rot)
-			var h:=.45+1.2*pow(absf(u*2.-1.),4)
+			var h:float=(.12 if bassin else .45)+1.2*pow(absf((u+v)-1.),4)
 			if not OS.has_environment("OMBRES_TMP"):
 				pose(p-Vector3.UP*(.20+h*.5),Vector3(largeur-.1,h,pas+.07),SABLE,"Pierre",rot)
 		else:
@@ -305,7 +378,10 @@ func relier(d:Array,ferme:=false):
 		for s in [-1,1]:
 			var q:=p+Vector3.RIGHT*(largeur*.5-.13)*float(s)
 			obstacle(q+Vector3.UP,Vector3(.29,3,pas+.04))
-			if pierre:
+			if bassin:
+				pose(q+rot.y*.124,Vector3(.28,.29,l+.022),SABLE,"Pierre",rot)
+				pose(q+rot.y*.28,Vector3(.32,.08,l+.033),CREME,"Pierre",rot)
+			elif pierre:
 				pose(q+rot.y*.34,Vector3(.36,.73,l+.035),SABLE,"Pierre",rot)
 				pose(q+rot.y*.72,Vector3(.49,.13,l+.04),CREME,"Pierre",rot)
 				pose(q+rot.y*.61,Vector3(.4,.055,l+.04),BLEU,"Pierre",rot)

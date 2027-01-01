@@ -43,16 +43,18 @@ func charge(chemin: String) -> void:
 func maison(nom: String, fl: Material, ml: Material) -> void:
 	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(OS.get_environment("PIECES") + "/" + nom + ".json"))
 	var b: Array = d.boite; BOITE = AABB(Vector3(b[0], b[1], b[2]), Vector3(b[3], b[4], b[5]))
-	SEUIL = d.get("seuil", 23.0)
+	SEUIL = 25. if nom=="taverne" else d.get("seuil", 23.0)
 	charge(nom); charge(nom + "_loin")
 	var r := Node3D.new(); r.name = nom.to_pascal_case()
-	if nom in ["maison","maison_tour"]:
+	if nom in ["maison","maison_tour","taverne"]:
 		f["loin"]=compact(nom+"_distance")
 		var pres=maille(compact(nom+"_proche"))
 		var matiere=surface_compacte(d)
 		met(r,pres,"Facade",matiere,true)
 		var verre:=ShaderMaterial.new()
 		verre.shader=load("res://shaders/verre.gdshader")
+		verre.set_shader_parameter("croisillons",nom=="taverne")
+		verre.set_shader_parameter("chaud",d.get("chaud",0.))
 		met(r,maille(f["verre"]),"Verre",verre,true)
 	else:
 		for k in regl:
@@ -63,7 +65,7 @@ func maison(nom: String, fl: Material, ml: Material) -> void:
 			if FileAccess.get_file_as_bytes(OS.get_environment("PIECES") + "/i_" + nom + "_" + k + ".bin").size() > 0: met(r, fleurs(nom + "_" + k, k), k.capitalize() + "s", fl, true)
 	var lo := ShaderMaterial.new(); lo.shader = load("res://shaders/loin.gdshader"); lo.set_shader_parameter("decale", d.get("decale", 0.)); lo.set_shader_parameter("neuf", d.get("neuf", 0.)); lo.set_shader_parameter("roche", load("res://assets/roche.jpg"))
 	peindre(lo, d.get("peint", false))
-	if nom in ["maison","maison_tour"]: lo=surface_compacte(d)
+	if nom in ["maison","maison_tour","taverne"]: lo=surface_compacte(d)
 	var i := maille(f["loin"]); met(r, i, "DeLoin", lo, false); i.custom_aabb = BOITE; i.visibility_range_begin = SEUIL; i.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	# Une seule ombre portée, légère, pour les deux versions.
 	i = maille(f["loin"]); met(r, i, "Portee", lo, false); i.custom_aabb = BOITE; i.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY

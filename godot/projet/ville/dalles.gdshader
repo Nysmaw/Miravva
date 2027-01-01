@@ -90,7 +90,21 @@ vec3 patine(vec3 c, vec2 p, vec2 q, float bord, float chemin, float grain, float
 float bande(float x, float r, float l, float aa){
 	return 1. - smoothstep(l-aa,l+aa,abs(x-r));
 }
+// Lots de quai : alpha 0 sur le sol, 1 sur les parapets, 0,5 sur le bois.
+// Les dalles classiques (sans attribut de couleur) ont un blanc pur.
 void fragment(){
+	if(COLOR.a>.2 && COLOR.b<.99){
+		visibilite = abs(monde.y)<.01 ? eclairage_sol(monde) : 1.;
+		vec3 pierre = COLOR.rgb;
+		if(COLOR.a>.8){
+			float filtre=clamp(fwidth(monde.y),.004,.08);
+			pierre=mix(pierre,vec3(.07,.45,.78),1.-smoothstep(.024,.024+filtre,abs(monde.y-.56)));
+			pierre*=.77+.23*smoothstep(-.15,-.11,monde.y);
+		}
+		vec2 motif = monde.xz+vec2(.48,.75)*monde.y;
+		ALBEDO = pierre*(.66+.47*texture(roche,motif*.55).r);
+		ROUGHNESS=.91;
+	}else{
 	vec2 p = monde.xz;
 	bool sol = normale.y > .7;
 	visibilite = sol ? eclairage_sol(monde) : 1.;
@@ -164,4 +178,5 @@ void fragment(){
 	joint = mix(joint,1.,smoothstep(.055,.28,empreinte));
 	ALBEDO = c*mix(.56,1.,joint);
 	ROUGHNESS = 1.;
+}
 }
