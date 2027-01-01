@@ -1,5 +1,10 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://ville/angles/maison.gd" id="angles"]
+[ext_resource type="Script" path="res://ville/artisans/maison.gd" id="artisans"]
+[ext_resource type="Script" path="res://ville/palais/maison.gd" id="palais"]
+[ext_resource type="Script" path="res://ville/populaires/maison.gd" id="populaires"]
+[ext_resource type="Script" path="res://ville/marchands/maison.gd" id="marchands"]
 [ext_resource type="PackedScene" path="res://socle.tscn" id="1"]
 [ext_resource type="PackedScene" path="res://maison.scn" id="2"]
 [ext_resource type="Script" path="res://ville/place.gd" id="3"]
@@ -41,8 +46,11 @@ script = ExtResource("5")
 
 [node name="HotelDeVille" type="Node3D" parent="."]
 script = ExtResource("20")
-position = Vector3(-18, 0, -5)
-rotation = Vector3(0, 1.2998495, 0)
+position = Vector3(-20.5, 0, -7.5)
+rotation = Vector3(0, 1.3, 0)
+[node name="Entree" type="Node3D" parent="HotelDeVille"]
+position = Vector3(0, 0, 1.94)
+
 
 [node name="MaisonNord" parent="." instance=ExtResource("2")]
 position = Vector3(-7.1, 0, -10.5)
@@ -115,6 +123,88 @@ position = Vector3(-50.35, 0, -17.65)
 rotation = Vector3(0, 0.22, 0)
 script = ExtResource("pecheurs")
 pignon = true
+
+
+[node name="Marchands" type="Node3D" parent="."]
+
+[node name="Epicier" type="Node3D" parent="Marchands"]
+position = Vector3(67.35, 0, 42.2)
+rotation = Vector3(0, 3.28, 0)
+script = ExtResource("marchands")
+
+[node name="Drapier" type="Node3D" parent="Marchands"]
+position = Vector3(58.5, 0, 43)
+rotation = Vector3(0, 3.11, 0)
+script = ExtResource("marchands")
+metier = 1
+
+[node name="Verrier" type="Node3D" parent="Marchands"]
+position = Vector3(49.7, 0, 41.55)
+rotation = Vector3(0, 2.93, 0)
+script = ExtResource("marchands")
+metier = 2
+
+
+[node name="Populaires" type="Node3D" parent="."]
+
+[node name="Volets" type="Node3D" parent="Populaires"]
+position = Vector3(-23.8, 0, 32.6)
+rotation = Vector3(0, -0.44, 0)
+script = ExtResource("populaires")
+
+[node name="Terrasse" type="Node3D" parent="Populaires"]
+position = Vector3(-17.2, 0, 35.35)
+rotation = Vector3(0, -0.34, 0)
+script = ExtResource("populaires")
+terrasse = true
+
+
+[node name="Palais" type="Node3D" parent="."]
+
+[node name="Loggia" type="Node3D" parent="Palais"]
+position = Vector3(20.1, 0, 54.1)
+rotation = Vector3(0, -0.45, 0)
+script = ExtResource("palais")
+
+[node name="Tourelle" type="Node3D" parent="Palais"]
+position = Vector3(30.4, 0, 59.15)
+rotation = Vector3(0, -0.49, 0)
+script = ExtResource("palais")
+tourelle = true
+
+
+[node name="Artisans" type="Node3D" parent="."]
+
+[node name="Voilier" type="Node3D" parent="Artisans"]
+position = Vector3(-36.35, 0, -17.25)
+rotation = Vector3(0, -1.57, 0)
+script = ExtResource("artisans")
+
+[node name="Tonnelier" type="Node3D" parent="Artisans"]
+position = Vector3(-62.72, 0, 6.31)
+rotation = Vector3(0, 0.28, 0)
+script = ExtResource("artisans")
+metier = 1
+
+[node name="Ceramiste" type="Node3D" parent="Artisans"]
+position = Vector3(36.4, 0, 18.85)
+rotation = Vector3(0, 0.26, 0)
+script = ExtResource("artisans")
+metier = 2
+
+
+[node name="Angles" type="Node3D" parent="."]
+
+[node name="PanCoupe" type="Node3D" parent="Angles"]
+position = Vector3(-9.18, 0, 39.37)
+rotation = Vector3(0, -0.34, 0)
+script = ExtResource("angles")
+
+[node name="Arcades" type="Node3D" parent="Angles"]
+position = Vector3(-38.47, 0, 4.64)
+rotation = Vector3(0, -1.570796, 0)
+script = ExtResource("angles")
+arcades = true
 
 [node name="Luxe" type="Node3D" parent="."]
 

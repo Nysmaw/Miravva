@@ -29,8 +29,10 @@ void fragment(){
 		k*=1.-.11*(1.-peint*.6)*smoothstep(.5,.85,vb(vec2(u.x*5.,u.y*.55)))*smoothstep(.35,.7,vb(u*.7+20.));
 		float m=vb(u*.62+vec2(3.7,1.2)+decale)*.68+vb(u*3.1)*.2+vb(u*9.)*.12-.3*neuf;
 		float p=smoothstep(.69,.71,m);
-		vec2 q=u/vec2(.36,.17);q.x+=.5*mod(floor(q.y),2.);vec2 f=fract(q);float j=min(min(f.x,1.-f.x)*.36,min(f.y,1.-f.y)*.17);
-		vec3 b=mix(vec3(.50,.27,.15),vec3(.74,.48,.29),hb(floor(q)))*(.6+t*.8);b=mix(vec3(.44,.34,.25),b,smoothstep(.008,.02,j));
+		vec2 q=u/vec2(.36,.17);
+		float detail=1.-smoothstep(.12,.6,length(fwidth(q)));
+		q.x+=.5*mod(floor(q.y),2.);vec2 f=fract(q);float j=min(min(f.x,1.-f.x)*.36,min(f.y,1.-f.y)*.17);
+		vec3 b=mix(vec3(.50,.27,.15),vec3(.74,.48,.29),mix(.5,hb(floor(q)),detail))*(.6+t*.8);b=mix(vec3(.44,.34,.25),b,mix(.68,smoothstep(.008,.02,j),detail));
 		k=mix(k*(1.-.35*smoothstep(.66,.69,m)*(1.-p)),b,p);
 	}
 	if(pierre>.5&&peint<.5){

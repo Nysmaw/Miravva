@@ -19,10 +19,10 @@ void fragment(){
 	if(c.b>c.r*2.0 && c.b>.48 && c.g<c.b*.73){
 		// Rangées de tuiles vernissées. Le dôme et les versants partagent ce relief.
 		vec2 q = vec2((p.x*.436+p.z*.9)*3.9,p.y*6.4);
+		float proximite = 1.-smoothstep(.15,.7,length(fwidth(q)));
 		q.x+=.5*floor(q.y);
 		vec2 f=fract(q);
 		float joint = min(min(f.x,1.-f.x),min(f.y,1.-f.y));
-		float proximite = 1.-smoothstep(.15,.7,length(fwidth(q)));
 		c*=mix(1.,(.66+.39*smoothstep(.0,.075,joint))*(.8+.4*f.y),proximite);
 		c+=vec3(.055,.105,.15)*proximite*smoothstep(.74,.97,f.y);
 	}

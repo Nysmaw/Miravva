@@ -11,44 +11,54 @@ const NUIT=Color("123459")
 const OR=Color("ffbd51")
 const CUIVRE=Color("d36c3d")
 var m:=Lots.new()
+const ROSE=Color("df9075")
+const BRIQUE=Color("b75331")
+const TOUR=Vector3(-7.7,0,-.55)
+var loin:=false
 
 func _ready():
-	if has_node("Pierre"): return
-	m.arches(20)
-	m.tour("Pavillon",[Vector2(.707,0),Vector2(.34,.84),Vector2(.29,1)],4)
-	m.tour("Disque",[Vector2(.5,0),Vector2(.5,.94),Vector2(.48,1),Vector2(0,1)],40)
-	# Deux ailes en retrait.
-	for s in [-1,1]:
-		var x:float=s*3.59
-		bloc(x,2.95,-.91,3.16,5.9,4.84,PIERRE)
-		solide(Vector3(x,2.94,-.91),Vector3(3.16,5.9,4.84))
-		for y in [.24,.61,2.97,5.47,5.84]:
-			bloc(x,y,-.91,3.36,.18,5.06,IVOIRE)
-			bloc(x,y-.13,-.91,3.32,.08,4.99,SABLE)
-		for y in [2.05,4.53]:
-			for dx in [-.69,.69]:
-				baie(x+dx,y,1.52,.46)
-		for t in [-1.34,1.34]:
-			bloc(x+t,2.98,1.535,.23,5.26,.24,IVOIRE)
-		m.origine=Vector3(x+s*1.59,0,-.91)
-		m.rotation=Basis(Vector3.UP,s*PI/2)
-		for y in [2.05,4.53]:
-			for dx in [-1.46,0,1.46]: baie(dx,y,0,.47)
-		m.rotation=Basis.IDENTITY
-		m.origine=Vector3.ZERO
-		bloc(x,6,-.91,3.58,.18,5.35,NUIT)
-		m.pose(Vector3(x,6.08,-.91),Vector3.ONE,MER,"Pavillon",Basis(Vector3.UP,PI/4).scaled(Vector3(3.62,1.89,5.35)))
-		bloc(x,7.99,-.91,1.53,.1,2.22,MER)
-		bloc(x,8.06,-.91,1.42,.09,2.14,OR)
-	bloc(0,3.66,-.59,4.32,7.32,5.56,IVOIRE)
-	solide(Vector3(0,3.66,-.59),Vector3(4.32,7.32,5.56))
-	for y in [.41,4.48,6.76,7.18]:
-		bloc(0,y,-.59,4.61,.21,5.85,PIERRE)
-		bloc(0,y-.14,-.59,4.48,.08,5.75,SABLE)
-	bloc(0,7.38,-.59,4.72,.21,5.96,MER)
-	portail()
-	coupole()
-	m.termine(self)
+	if has_node("Palais"): return
+	m.arches(10)
+	m.tour("Disque",[Vector2(.5,0),Vector2(.5,.94),Vector2(.48,1),Vector2(0,1)],24)
+	m.tour("Fleche",[Vector2(1.414,0),Vector2(.05,1)],4)
+	m.tour("Cloche",[Vector2(.54,0),Vector2(.38,.17),Vector2(.27,.75),Vector2(.0,.85)],14)
+	m.prisme("Merlon",[Vector2(-.5,0),Vector2(.5,0),Vector2(.5,.52),Vector2(.28,.61),Vector2(0,1),Vector2(-.28,.61),Vector2(-.5,.52)])
+	# Les deux contre-courbes de l'accolade.
+	var arc:=PackedVector2Array([Vector2(-1,0),Vector2(-.96,.28),Vector2(-.83,.5),Vector2(-.61,.64),Vector2(-.32,.72),Vector2(-.15,.82),Vector2(0,1.08)])
+	for i in range(5,-1,-1): arc.append(Vector2(-arc[i].x,arc[i].y))
+	arc.append_array([Vector2(1,1.22),Vector2(-1,1.22)])
+	m.prisme("Accolade",arc)
+	for simple in [false,true]:
+		loin=simple
+		palais()
+		campanile()
+		assembler()
+
+# Une surface opaque par distance. Même centre de bascule pour les deux.
+func assembler():
+	var st:=SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for type in m.lots:
+		var tab=m.formes[type].surface_get_arrays(0)
+		for piece in m.lots[type]:
+			var t:Transform3D=piece[0]
+			var normale:=t.basis.inverse().transposed()
+			st.set_color(piece[1])
+			for i in tab[Mesh.ARRAY_INDEX]:
+				st.set_normal((normale*tab[Mesh.ARRAY_NORMAL][i]).normalized())
+				st.add_vertex(t*tab[Mesh.ARRAY_VERTEX][i])
+	st.index()
+	var g:=MeshInstance3D.new()
+	g.name="Silhouette" if loin else "Palais"
+	g.mesh=st.commit()
+	g.material_override=m.mat
+	g.custom_aabb=AABB(Vector3(-10,-.1,-4),Vector3(17,20,9))
+	if loin:
+		g.visibility_range_begin=30
+	else:
+		g.visibility_range_end=30
+	add_child(g)
+	m.lots.clear()
 
 func bloc(x,y,z,w,h,d,c):
 	m.pose(Vector3(x,y,z),Vector3(w,h,d),c)
@@ -74,66 +84,149 @@ func baie(x,y,z,r):
 	bloc(x,y,z+.125,2*r,.07,.07,OR)
 	bloc(x,y-r*2.34,z+.09,r*2.58,.14,.34,IVOIRE)
 
-func portail():
-	# Le palier et la pente épousent la largeur des trois marches.
-	bloc(0,.24,2.62,4.52,.48,1.04,PIERRE)
-	solide(Vector3(0,.24,2.62),Vector3(4.52,.48,1.04))
-	for j in 3:
-		bloc(0,.08*(3-j),3.29+j*.31,4.52,.16*(3-j),.31,IVOIRE)
-		bloc(0,.16*(3-j)-.095,3.45+j*.31,4.52,.083,.012,SABLE)
-	solide(Vector3(0,.194,3.585),Vector3(4.52,.10,1.09),atan2(.48,.93))
-	m.pose(Vector3(0,2.83,2.22),Vector3(1.23,1.24,.14),OMBRE,"Baie")
-	m.pose(Vector3(0,2.83,2.33),Vector3(1.23,1.24,.24),PIERRE,"Moulure")
-	solide(Vector3(0,1.9,2.27),Vector3(2.4,3.8,.17))
-	for i in 12:
-		var x:float=(i-5.5)*.199
-		var h:=2.35+sqrt(1.43-x*x)
-		bloc(x,.48+h/2,2.31,.193,h,.09,Color("98442a") if i%2 else Color("ad5934"))
-	for s in [-1,1]:
-		for y in [1.01,2.46]:
-			bloc(.61*s,y,2.38,1.17,.102,.069,NUIT)
-		bloc(.16*s,1.78,2.41,.092,.35,.08,OR)
-		solide(Vector3(1.84*s,2.41,2.27),Vector3(.46,3.78,.47))
-		for j in 7:
-			bloc(1.84*s,.81+.54*j,2.27,.46,.526,.47,PIERRE)
-		for y in [.67,4.18]:
-			bloc(1.84*s,y,2.28,.6,.28,.59,IVOIRE)
-		bloc(s*1.84,5.53,2.24,.26,2.1,.24,PIERRE)
-		bloc(s*1.84,2.48,2.62,.24,.46,.24,OR)
-		for y in [2.19,2.77]:
-			bloc(s*1.84,y,2.62,.33,.13,.33,NUIT)
+func palais():
+	bloc(0,1.5,-1.2,12,3,4.6,PIERRE)
+	bloc(0,3.04,0,12.24,.22,7.14,IVOIRE)
+	bloc(0,4.29,-.48,12,2.3,6.04,SABLE)
+	bloc(0,7.3,0,12,3.7,7,ROSE)
+	if not loin:
+		solide(Vector3(0,1.5,-1.2),Vector3(12,3,4.6))
+		solide(Vector3(0,6,0),Vector3(12,6.14,7))
+		solide(TOUR+Vector3.UP*6,Vector3(3.4,12,3.4))
+	for y in [3.19,5.47,9.12]:
+		bloc(0,y,0,12.31,.16,7.31,IVOIRE)
+		if not loin: bloc(0,y-.14,0,12.13,.12,7.13,PIERRE)
+	for niveau in 2:
+		var nombre:=7 if niveau==0 else 14
+		var pas:=11.5/nombre
+		var pied:=0. if niveau==0 else 3.27
+		var haut:=2.04 if niveau==0 else 4.54
+		var d:=.34 if niveau==0 else .15
+		for i in nombre+1:
+			var x:float=i*pas-5.75
+			m.pose(Vector3(x,(haut+pied)/2,3.24),Vector3(d,haut-pied,d),IVOIRE,"Pierre" if loin else "Colonne")
+			if not loin:
+				for h in [haut-.07,pied+.09]:
+					bloc(x,h,3.24,d*1.52,.15,d*1.52,PIERRE)
+					bloc(x,h+.084,3.24,d*1.32,.05,d*1.32,IVOIRE)
+				if niveau==0: solide(Vector3(x,1,3.24),Vector3(.4,2,.4))
+			if i==nombre: continue
+			x+=pas*.5
+			if not loin or not niveau:
+				m.pose(Vector3(x,haut,3.24),Vector3(pas*.501,.76 if not niveau else .41,.4),IVOIRE,"Accolade")
+			else: bloc(x,4.75,3.24,pas,.42,.3,IVOIRE)
+			if niveau:
+				bloc(x,5.18,3.24,pas,.4,.39,IVOIRE)
+				if not loin:
+					for j in 4:
+						var v:=Vector2.from_angle(PI*.5*j)*.109
+						m.pose(Vector3(x+v.x,5.16+v.y,3.45),Vector3(.207,.207,.04),OMBRE,"Fleurs")
+					bloc(x,3.67,3.22,pas,.065,.16,IVOIRE)
+					for dx in [-.2,0,.2]: bloc(x+dx,3.45,3.22,.058,.4,.055,PIERRE)
+			elif not loin and i!=3: baie(x,1.79,1.11,.36)
+	bloc(0,1.29,1.16,2.13,2.58,.12,OMBRE)
+	if not loin:
+		for i in 12:
+			bloc((i-5.5)*.167,1.23,1.24,.159,2.46,.08,CUIVRE if i%2 else Color("af5028"))
+		for s in [-1,1]:
+			bloc(s*1.16,1.31,1.24,.22,2.62,.24,IVOIRE)
+			bloc(s*.14,1.11,1.32,.075,.27,.12,OR)
+			for y in [.42,1.98]: bloc(s*.51,y,1.29,.94,.085,.05,NUIT)
+		bloc(0,2.65,1.24,2.7,.18,.39,IVOIRE)
+	for cote in 4:
+		m.rotation=Basis(Vector3.UP,cote*PI/2)
+		m.origine=m.rotation.z*(3.5 if cote%2==0 else 6.)
+		var n:=3 if cote%2 else 5
+		for i in n:
+			var x:float=(i-(n-1)*.5)*2.29
+			var centre:bool=cote==0 and i==2
+			if loin:
+				bloc(x,7.18,.05,1.42 if centre else .86,1.9,.13,NUIT)
+			else:
+				baie(x,7.62,.03,.69 if centre else .56)
+				if cote:
+					baie(x,2.,0,.47)
+					baie(x,4.57,-.96 if cote==2 else 0.,.39)
+		var total:=12 if cote%2 else 21
+		for i in total:
+			var x:float=(i-(total-1)*.5)*.568
+			m.pose(Vector3(x,9.52 if loin else 9.19,0),Vector3(.41,.69,.27),IVOIRE,"Pierre" if loin else "Merlon")
+		if not loin:
+			for i in (10 if cote%2 else 18):
+				for j in 5:
+					var x:float=(i-(4.5 if cote%2 else 8.5))*.632+(j%2-.5)*.316
+					m.pose(Vector3(x,5.94+j*.63,.002),Vector3(.39,.39,.01),Color("f7c39e"),"Pierre",Basis(Vector3.BACK,PI/4))
+	m.rotation=Basis.IDENTITY
+	m.origine=Vector3.ZERO
+	bloc(0,5.92,4.06,3.69,.2,1.35,IVOIRE)
+	bloc(0,6.64,4.66,3.55,.105,.15,IVOIRE)
+	if not loin:
+		for i in 15:
+			bloc((i-7)*.241,6.31,4.66,.088,.59,.092,PIERRE)
+		for s in [-1,1]:
+			bloc(s*1.7,6.64,4.06,.14,.12,1.2,IVOIRE)
+			for i in 5: bloc(s*1.7,6.31,3.62+i*.21,.09,.59,.09,PIERRE)
+			bloc(s*1.38,5.62,3.94,.26,.38,1.03,PIERRE)
+		m.origine=Vector3(0,9.17,3.58)
+		m.rotation=Basis.IDENTITY.scaled(Vector3.ONE*.78)
+		embleme()
+		m.origine=Vector3.ZERO
+		m.rotation=Basis.IDENTITY
+
+func embleme():
 	# Médaillon émaillé et goutte en relief.
 	for anneau in [[2.24,1.98,SABLE],[2.30,1.84,OR],[2.35,1.69,NUIT],[2.38,1.53,MER]]:
-		m.pose(Vector3(0,5.62,anneau[0]),Vector3(anneau[1],.085,anneau[1]),anneau[2],"Disque",Basis(Vector3.RIGHT,PI/2))
+		m.pose(Vector3(0,0,anneau[0]-2.24),Vector3(anneau[1],.085,anneau[1]),anneau[2],"Disque",Basis(Vector3.RIGHT,PI/2))
 	var goutte:=PackedVector2Array([Vector2(0,.66),Vector2(-.34,.08)])
 	for i in 21:
 		goutte.append(Vector2(0,-.126)+Vector2.from_angle(PI*.84+i*1.32*PI/20)*.4)
 	m.prisme("Embleme",goutte)
-	m.pose(Vector3(0,5.62,2.51),Vector3(.99,.99,.09),IVOIRE,"Embleme")
+	m.pose(Vector3(0,0,.27),Vector3(.99,.99,.09),IVOIRE,"Embleme")
 
-func coupole():
-	var centre:=Vector3(0,7.48,-.48)
-	m.pose(centre,Vector3(4.24,.81,4.24),PIERRE,"Disque")
-	for j in 20:
-		var r:=Basis(Vector3.UP,TAU*j/20)
-		m.pose(centre+r.z*2.11+Vector3.UP*.39,Vector3(.32,.54,.07),NUIT,"Pierre",r)
-	var profil:=[Vector2(2.26,0),Vector2(2.26,.17)]
-	for j in 15:
-		var t:=j*PI/32
-		profil.append(Vector2(2.17*cos(t),.18+2.35*sin(t)))
-	m.tour("Cuivre",profil,56)
-	centre.y=8.24
-	m.pose(centre,Vector3.ONE,CUIVRE,"Cuivre")
-	for j in 16:
-		var d:=Vector3.BACK.rotated(Vector3.UP,j*TAU/16)
-		for k in range(1,profil.size()-1):
-			var a:Vector2=profil[k]
-			var b:Vector2=profil[k+1]
-			m.tige(centre+d*a.x+Vector3.UP*a.y,centre+d*b.x+Vector3.UP*b.y,.064,OR)
-	m.pose(centre+Vector3.UP*2.45,Vector3(1.02,.16,1.02),OR,"Disque")
-	m.pose(centre+Vector3.UP*2.59,Vector3(.74,.67,.74),NUIT,"Disque")
-	for j in 8:
-		var p:=centre+Vector3.BACK.rotated(Vector3.UP,j*PI/4)*.38
-		m.tige(p+Vector3.UP*2.56,p+Vector3.UP*3.26,.088,IVOIRE)
-	m.tour("Fleche",[Vector2(.59,0),Vector2(.45,.22),Vector2(.063,.65),Vector2(0,.95)],16)
-	m.pose(centre+Vector3.UP*3.24,Vector3.ONE,CUIVRE,"Fleche")
+func campanile():
+	m.origine=TOUR
+	bloc(0,5.75,0,3.4,11.5,3.4,BRIQUE)
+	for y in [.25,1.,11.25,11.55,14.24,14.55]:
+		bloc(0,y,0,3.73,.27,3.73,IVOIRE if y!=11.25 else SABLE)
+	for i in 4:
+		m.rotation=Basis(Vector3.UP,i*PI/2)
+		for s in [-1,1]:
+			bloc(s*1.47,12.95,1.48,.46,2.65,.46,IVOIRE)
+			bloc(s*1.51,6,1.71,.32,10,.12,CUIVRE)
+		if not loin:
+			for j in 45:
+				bloc(0,1.23+j*.221,1.706,2.72,.016,.018,Color("d98054"))
+			for j in [-1,0,1]:
+				m.pose(Vector3(j*.88,13.55,1.5),Vector3(.442,.51,.36),IVOIRE,"Voute")
+			for s in [-1,1]:
+				m.pose(Vector3(.44*s,12.59,1.5),Vector3(.19,2,.19),IVOIRE,"Colonne")
+				bloc(.44*s,13.51,1.5,.27,.15,.28,PIERRE)
+			for y in [2.4,4.7,7.]:
+				bloc(0,y,1.723,.21,.76,.06,NUIT)
+				bloc(0,y-.4,1.74,.34,.08,.18,PIERRE)
+	m.rotation=Basis.IDENTITY
+	m.pose(Vector3(0,14.65,0),Vector3(1.92,4.,1.92),MER,"Fleche",Basis(Vector3.UP,PI/4))
+	m.pose(Vector3(0,18.79,0),Vector3.ONE*.5,OR,"Fleurs")
+	m.pose(Vector3(0,12.51,0),Vector3(1.37,1.78,1.37),OR,"Cloche")
+	m.pose(Vector3(0,12.42,0),Vector3.ONE*.35,CUIVRE,"Fleurs")
+	if not loin: horloge()
+	else: bloc(0,9.55,1.72,1.9,1.9,.12,MER)
+	m.origine=Vector3.ZERO
+
+func horloge():
+	m.origine+=Vector3(0,9.55,1.76)
+	for couche in [[0,2.56,IVOIRE],[.09,2.36,OR],[.18,2.22,NUIT]]:
+		m.pose(Vector3(0,0,couche[0]),Vector3(couche[1],.094,couche[1]),couche[2],"Disque",Basis(Vector3.RIGHT,PI/2))
+	for i in 12:
+		var r:=Basis(Vector3.BACK,PI*i/6.)
+		m.pose(Vector3(0,0,.29)+r.y*.996,Vector3(.047,.128,.045),OR,"Pierre",r)
+	for aiguille in [[.72,.58],[-1.02,.76]]:
+		var r:=Basis(Vector3.BACK,aiguille[0])
+		m.pose(Vector3(0,0,.36)+r.y*aiguille[1]*.5,Vector3(.054,aiguille[1],.05),OR,"Pierre",r)
+	m.pose(Vector3(0,0,.41),Vector3.ONE*.2,OR,"Fleurs")
+	m.pose(Vector3(-.72,0,.31),Vector3(.37,.37,.05),Color("68dffe"),"Embleme")
+	m.prisme("Flamme",[Vector2(-.15,0),Vector2(-.06,.1),Vector2(-.1,.24),Vector2(.07,.1),Vector2(.08,.15),Vector2(.16,0),Vector2(.11,-.13),Vector2(0,-.17),Vector2(-.12,-.12)])
+	m.pose(Vector3(.72,0,.31),Vector3(.95,.95,.055),Color("ff682e"),"Flamme")
+	m.pose(Vector3(0,-.7,.3),Vector3(.27,.27,.06),OR,"Pierre",Basis(Vector3.BACK,PI/4))
+	for j in [-1,0,1]:
+		bloc(0,.71+j*.085,.31,.4-j*j*.1,.044,.04,IVOIRE)

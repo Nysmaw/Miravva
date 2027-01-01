@@ -358,21 +358,36 @@ def touffe(c,R,n,cols,vert=.4):
         if rng.random()<vert:pose('feuille',c+q*R*r*.95,q/R,rng.uniform(.8,1.3),hx([0x4f8f2c,0x6fae35,0x3c7a2a][rng.integers(3)])*b)
         else:pose('petale',c+q*R*r,q/R,rng.uniform(.75,1.2),hx(cols[rng.integers(len(cols))])*b)
 ROSE=[0xf874b8,0xff93cb,0xf05fa8,0xffb0da,0xfb84c2];ROUGE=[0xff4f34,0xff7048,0xf53a28,0xff5c40]
-for _ in range(17):     # bougainvillier : il déborde de la galerie et retombe
-    z=rng.uniform(-2.6,2.7);h=rng.uniform(.28,.52);touffe((xg+rng.uniform(-.25,.35),3.05+h*.55,z),(h*1.15,h*.85,h*1.2),int(270*h),ROSE,.2)
-for z,y,h in [(-2.5,2.62,.32),(-1.0,2.55,.36),(-.8,2.2,.24),(.9,2.5,.38),(1.05,2.1,.27),(2.75,2.6,.36),(2.8,2.2,.26),(2.0,2.8,.3),(-1.8,2.8,.3),(0,2.82,.3)]:touffe((xg-.22,y,z),(h*.8,h,h),int(260*h),ROSE,.24)
-for z,y,h in [(-.935,.55,.2),(-.935,1.0,.17),(-.935,1.5,.2)]:touffe((xg-.12,y,z),(h,h*1.4,h),int(150*h),ROSE,.72)
-for x in np.linspace(-1.8,1.8,11):touffe((x,3.44+rng.uniform(-.03,.05),Z+.8),(.24,.2,.2),46,ROUGE,.25);touffe((x+.1,3.2,Z+.92),(.17,.17,.08),14,ROUGE,.6)
-for z in(-1.85,0,1.85):touffe((-X-.2,3.72,z),(.14,.13,.42),26,ROUGE,.35)
-touffe((X+xa+.15,1.0,1.45),(.13,.13,.36),26,ROUGE,.35)
-for x in np.linspace(-1.45,-.5,5):touffe((x,1.03,Z+.17),(.17,.15,.14),24,ROUGE,.3)
-for x in(2.98,3.27,3.56):touffe((x,1.03,za1+.17),(.17,.14,.13),24,ROSE,.3)
+# La même plantation sert aux deux distances, indépendamment du tirage des murs.
+rng_decor = rng
+rng = np.random.default_rng(2027)
+# Un seul bougainvillier, sur le dernier tiers de la galerie.
+for z,y,r in [(1.26,3.21,.34),(1.72,3.35,.48),(2.17,3.29,.43),
+              (2.59,3.18,.37),(2.72,2.77,.29),(2.77,2.45,.20)]:
+    touffe((xg-.10,y,z),(r,r*.90,r*1.12),int(610*r*r),ROSE,.36)
 
-# plantes autour
+# Jardinières compactes, séparées sous les deux fenêtres du balcon.
+for centre in (-.95,.95):
+    for dx in (-.33,0,.33):
+        touffe((centre+dx,3.42,Z+.79),(.24,.18,.20),42,ROUGE,.37)
+    touffe((centre+.17,3.22,Z+.92),(.18,.15,.09),23,ROUGE,.55)
+for z in (-1.85,0,1.85):
+    touffe((-X-.2,3.72,z),(.14,.13,.31),24,ROUGE,.4)
+for centre,z in [(-.98,Z),(3.275,za1)]:
+    for dx in (-.24,0,.24):
+        touffe((centre+dx,1.04,z+.17),(.17,.14,.15),22,ROSE,.35)
+
+# Les pots sont solides : garder leur silhouette avec du feuillage seul.
 for x,z,sz,q in pots:
-    y=.5*sz
-    if q=='boule':touffe((x,y+.42*sz,z),(.36*sz,.42*sz,.36*sz),int(420*sz),[0x4f8f2c],1.)
-    else:touffe((x,y+.16*sz,z),(.34*sz,.24*sz,.34*sz),int(190*sz),ROUGE if q=='rouge' else ROSE,.4)
+    grand = q=='boule'
+    r = (.33 if grand else .28)*sz
+    touffe((x,(.85 if grand else .64)*sz,z),(r,1.19*r if grand else .62*r,r),
+           103 if grand else 47,[],1.)
+for forme,taille in [('petale',1.23),('feuille',1.18)]:
+    for instance in IM[forme]:
+        instance[:12].reshape(3,4)[:,:3] *= taille
+assert 12*len(IM['petale']) + 6*len(IM['feuille']) <= 25000
+rng = rng_decor
 I=IQ
 def cypres(x,z,h,r):
     for i in range(2300):
@@ -383,9 +398,6 @@ x,z=ORANGER
 for dx,dy,dz,r in [(0,3.0,0,.95),(.7,2.6,.3,.7),(-.7,2.65,-.2,.72),(.1,2.5,.7,.62),(-.1,2.5,-.7,.62)]:touffe((x+dx,dy,z+dz),(r,r*.8,r),int(620*r),[0xff9a2e,0xffb04a],.95)
 x,z=BOUG
 for dx,dy,dz,r in [(0,3.0,0,.95),(.8,2.6,.3,.7),(-.7,2.65,-.2,.72),(.1,2.5,.7,.66),(-.1,2.4,-.7,.62)]:touffe((x+dx,dy,z+dz),(r,r*.75,r),int(560*r),ROSE,.22)
-I=IM
-for y in np.arange(.1,4.6,.22):touffe((X+.02+rng.normal(0,.05),y,-Z+.1+rng.normal(0,.12)),(.16,.2,.36*(1-y/7)),34,[0x5b9433],1.);touffe((X-.3+rng.normal(0,.1),y,-Z-.03),(.34*(1-y/6),.2,.12),26,[0x5b9433],1.)
-I=IQ
 for (x,z),r in [(AR[0],.45),(AR[1],.45),(ORANGER,.55),(BOUG,.55)]:touffe((x,.14,z),(r,.13,r),130,[0xfff3d0,0xffd84a],.8)
 if LITE:     # tout en un seul morceau : une seule consigne de dessin par maison
     V=[];Nn=[];C=[];U=[];Fa=[];o=0
@@ -393,7 +405,7 @@ if LITE:     # tout en un seul morceau : une seule consigne de dessin par maison
         global o
         V.append(v);Nn.append(n);C.append(c);U.append(np.tile([t,0.],(len(v),1)));Fa.append(np.array(f)+o);o+=len(v)
     for t,k in enumerate(('murs','pierre','bois','verre','toit','lueur')):v,n,u,c,f=M[k];aj(v,n,c,f,t)
-    for k,pas,gr in(('petale',1,.92),('feuille',2,1.25)):
+    for k,pas,gr in(('petale',2,1.16),('feuille',3,1.32)):
         for q in np.array(IM[k])[::pas]:
             m=np.array([q[0:3],q[4:7],q[8:11]])*gr*.105;p=q[[3,7,11]];n=m[:,1]/np.linalg.norm(m[:,1])
             v=np.array([p+m@np.array(d,float) for d in((-1,.0,-.75),(1,.0,-.75),(1,.0,.75),(-1,.0,.75))]) if k=='petale' else np.array([p+m@np.array(d,float) for d in((-1.3,0,0),(0,.0,-.75),(1.3,0,0),(0,0,.75))])

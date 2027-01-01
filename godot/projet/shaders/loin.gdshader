@@ -1,6 +1,7 @@
 shader_type spatial;
 render_mode cull_disabled,specular_disabled;
 #include "commun.gdshaderinc"
+uniform vec4 corolle : source_color = vec4(0.);
 uniform sampler2D roche:source_color,filter_linear_mipmap,repeat_enable;
 varying flat float grain;varying flat float brillant;varying flat float usure;varying flat float mur;varying flat float bois;varying flat float pierre;varying flat float lueur;varying flat float vert;
 uniform float neuf=0.;   // 1 = crépi entretenu, sans briques apparentes
@@ -13,7 +14,9 @@ varying vec3 l;varying vec3 n;varying vec3 c;varying float ao;
 void vertex(){l=VERTEX;n=NORMAL;c=pow(COLOR.rgb,vec3(1.75));ao=COLOR.a;
 	int t=int(UV.x+.5);mur=t==0?1.:0.;pierre=t==1?1.:0.;bois=t==2?1.:0.;brillant=t==3?.9:0.;lueur=t==5?1.:0.;vert=t==6?1.:0.;
 	grain=t==0?.55:t==1?.5:t==2?.35:t==3?.1:t==4?.5:0.;usure=t==0?1.:t==1?.6:0.;
-	if(t==6){c=pow(COLOR.rgb,vec3(1.5));NORMAL=normalize(NORMAL+vec3(0,.35,0));}}
+	if(t==6){c=pow(COLOR.rgb,vec3(1.5));
+		if(corolle.a > .5 && c.r > c.g){ c = mix(c,corolle.rgb*c.r,.84); }
+		NORMAL=normalize(NORMAL+vec3(0,.35,0));}}
 void fragment(){
 	vec2 u=abs(n.x)>.6?l.zy:(abs(n.y)>.6?l.xz:l.xy);
 	float t=dot(texture(roche,u*.45).rgb,vec3(.33)),g=vb(u*.9)*.6+vb(u*2.7+3.)*.4;
@@ -30,8 +33,10 @@ void fragment(){
 		k*=1.-.11*smoothstep(.5,.85,vb(vec2(u.x*5.,u.y*.55)))*smoothstep(.35,.7,vb(u*.7+20.));
 		float m=vb(u*.62+vec2(3.7,1.2)+decale)*.68+vb(u*3.1)*.2+vb(u*9.)*.12-.3*neuf;
 		float p=smoothstep(.69,.71,m);
-		vec2 q=u/vec2(.36,.17);q.x+=.5*mod(floor(q.y),2.);vec2 f=fract(q);float j=min(min(f.x,1.-f.x)*.36,min(f.y,1.-f.y)*.17);
-		vec3 b=mix(vec3(.50,.27,.15),vec3(.74,.48,.29),hb(floor(q)))*(.6+t*.8);b=mix(vec3(.44,.34,.25),b,smoothstep(.008,.02,j));
+		vec2 q=u/vec2(.36,.17);
+		float detail=1.-smoothstep(.12,.6,length(fwidth(q)));
+		q.x+=.5*mod(floor(q.y),2.);vec2 f=fract(q);float j=min(min(f.x,1.-f.x)*.36,min(f.y,1.-f.y)*.17);
+		vec3 b=mix(vec3(.50,.27,.15),vec3(.74,.48,.29),mix(.5,hb(floor(q)),detail))*(.6+t*.8);b=mix(vec3(.44,.34,.25),b,mix(.68,smoothstep(.008,.02,j),detail));
 		k=mix(k*(1.-.35*smoothstep(.66,.69,m)*(1.-p)),b,p);
 	}
 	if(pierre>.5&&peint<.5){
