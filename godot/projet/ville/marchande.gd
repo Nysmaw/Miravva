@@ -11,6 +11,7 @@ const OR = Color("ffc350")
 var corps := MeshInstance3D.new()
 var tissu := SurfaceTool.new()
 var age := 0.
+var muette := true # Aucune réplique pour l'instant, hors de l'ancienne quête.
 
 func _ready():
 	dialogue = "res://ville/marche.json"
@@ -71,7 +72,8 @@ func rond(x,y,z,rx,ry,rz,c):
 		tissu.add_vertex(Vector3(x,y,z)+tab[Mesh.ARRAY_VERTEX][index]*Vector3(rx,ry,rz)*2.)
 
 func _process(dt):
-	super(dt)
+	if not muette: super(dt)
+	elif fenetre: fenetre.retire(self)
 	var socle=get_tree().get_first_node_in_group("socle")
 	if not socle: return
 	var d=to_local(socle.heros.global_position)

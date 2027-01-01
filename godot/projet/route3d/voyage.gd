@@ -133,7 +133,7 @@ func rencontre():
 	prospecteur.add_child(pierre)
 	pierre.position=Vector3(.32,.89,.16)
 	await create_tween().tween_property(pierre,"position",Vector3(.32,1.07,.42),.38).finished
-	await replique.dire("Prospecteur","Prends-en une. Elle t'aidera à trouver de l'énergie.")
+	await replique.dire("Prospecteur","Je te donne une des miennes. Elle t'aidera à trouver de l'énergie plus facilement.")
 	for cle in ["prospecteur","cristal","pel_eau"]:
 		carte=preload("res://histoire/apprentissage.gd").new()
 		carte.cle=cle
