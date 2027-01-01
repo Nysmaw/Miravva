@@ -51,15 +51,16 @@ position = Vector3(0, 0, 1.94)
 
 
 [node name="MaisonNord" parent="." instance=ExtResource("2")]
-position = Vector3(-7.1, 0, -10.5)
+position = Vector3(-35, 0, 47)
+rotation = Vector3(0, 3.14, 0)
 
 [node name="MaisonNordEst" parent="." instance=ExtResource("2")]
-position = Vector3(5.65, 0, -11.65)
-rotation = Vector3(0, -0.06, 0)
+position = Vector3(-50, 0, 30)
+rotation = Vector3(0, 2.09, 0)
 
 [node name="MaisonEst" parent="." instance=ExtResource("2")]
-position = Vector3(11.6, 0, 2.95)
-rotation = Vector3(0, -1.89, 0)
+position = Vector3(29, 0, 45)
+rotation = Vector3(0, 4.19, 0)
 
 [node name="QuartierDuPhare" parent="." instance=ExtResource("14")]
 position = Vector3(-19, 0, -62)

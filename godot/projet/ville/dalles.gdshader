@@ -18,15 +18,9 @@ float pied(vec2 p, vec2 demi){
 vec2 local_xz(vec2 p, vec2 axe){
 	return vec2(dot(p,axe),dot(p,vec2(-axe.y,axe.x)));
 }
-float maison(vec2 p){
-	return min(pied(p,vec2(2.3,2.9)),pied(p-vec2(3.325,1.45),vec2(1.025,1.1)));
-}
 float murs_place(vec2 p){
-	float mur = maison(p-vec2(-7.1,-10.5));
-	mur = min(mur,maison(local_xz(p-vec2(5.65,-11.65),vec2(.9982,.0600))));
-	mur = min(mur,maison(local_xz(p-vec2(11.6,2.95),vec2(-.314,.9495))));
 	vec2 atelier = local_xz(p-vec2(-14.3,9.),vec2(-.4161,-.9093));
-	mur = min(mur,min(pied(atelier,vec2(1.85)),pied(atelier-vec2(-3.39,.48),vec2(1.56,1.71))));
+	float mur = min(pied(atelier,vec2(1.85)),pied(atelier-vec2(-3.39,.48),vec2(1.56,1.71)));
 	vec2 mairie = local_xz(p-vec2(-18.,-5.),vec2(.2677,-.9635));
 	mairie.x = abs(mairie.x);
 	return min(mur,min(pied(mairie-vec2(3.59,-.91),vec2(1.58,2.42)),pied(mairie-vec2(0.,-.59),vec2(2.16,2.78))));
