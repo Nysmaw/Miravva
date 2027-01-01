@@ -6,7 +6,7 @@ var cache := {}
 func _ready():
 	var rue := [$"../Populaires/Volets",$"../Angles/PanCoupe"]
 	var terrasse := $"../Populaires/Terrasse"
-	var sud := [$"../Sud/ChezToi",$"../MaisonNord"]
+	var sud := [$"../Sud/ChezToi"]
 	for m in rue+sud+[terrasse]:
 		cache[m.name]=m
 	for m in rue+sud+[terrasse]:
@@ -15,10 +15,8 @@ func _ready():
 			"PanCoupe": adapter(m,3.08,3.08,3.)
 			"Terrasse": pass
 			"ChezToi": adapter(m,3.,1.85,1.85)
-			"MaisonNord": adapter(m,2.296,6.,2.3)
 
-	joindre(sud,[1.85,2.3],[1.85,2.9],[5.5,5.7])
-	get_child(-1).add_to_group("interieur")
+
 
 	# Le modèle de la rangée de la taverne ne dépend plus de la rue du héros.
 	var loggia=preload("res://ville/palais/maison.gd").new()
@@ -47,7 +45,7 @@ func _ready():
 func copie(modele:String,x:float,z:float,angle:float,teinte:String)->Node3D:
 	var maison:=Node3D.new()
 	# Conserver les identifiants historiques des copies encore présentes.
-	var numero=get_child_count()
+	var numero=get_child_count()+1
 	if numero>=5:numero+=1
 	if numero>=14:numero+=1
 	maison.name=modele+str(numero)
@@ -138,7 +136,7 @@ const QUAIS=[
 	[.52,["Volets",-62.60,39.31,"f7cc80"],["Terrasse",-58.5,36.97,"9ac5b9"],["Volets",-54.41,34.62,"ffdeae"]],
 	[1.658,["Terrasse",-37.41,19.20,"e99b71"],["Volets",-37.82,14.5,"9fcaba"]],
 	[-1.502,["Terrasse",-69.68,30.34,"e9a580"],["Terrasse",-69.35,35.05,"94cabb"]],
-	[-.869,["Volets",41.54,30.16,"f6c477"]]
+	[deg_to_rad(130.21),["Volets",41.54,30.16,"f6c477"]]
 ]
 
 func quais():
@@ -158,6 +156,12 @@ func quais():
 		joindre(rang,largeur,prof,haut,true)
 		var jonction:=get_child(-1) as MeshInstance3D
 		var st:=SurfaceTool.new()
+		if rang[0].name=="Volets17":
+			# Le pignon libre sur le canal est maintenant le côté +X.
+			var pignon=preload("res://ville/populaires/modele.gd").new(true)
+			for y in [1.46,4.15,6.91]:
+				pignon.fenetre(Vector3(2.25,y,0),Basis(Vector3.UP,PI/2.),.39,false,pignon.TURQUOISE)
+			st.append_from(pignon.finir(),0,Transform3D.IDENTITY)
 		st.append_from(jonction.mesh,0,Transform3D.IDENTITY)
 		for i in rang.size():
 			var maison:Node3D=rang[i]

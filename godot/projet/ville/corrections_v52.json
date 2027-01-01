@@ -1,0 +1,15 @@
+{
+ "base": "v51",
+ "jardin_interieur": {"retirer": ["puits","dalles du chemin","les 6 arbres et leurs fleurs","leurs collisions"], "garder": ["pelouse"]},
+ "fermetures_pont": [
+  {"cote": "sud", "contour": [[-6.35,49.3],[-6.3,49.98],[-5.6,49.75],[-5.58,49.4]], "hauteur_y": 4.56},
+  {"cote": "nord", "contour": [[-5.95,45.5],[-5.4,45.85],[-5.38,45.5],[-5.87,45.0]], "hauteur_y": 4.56}
+ ],
+ "deplacements": {
+  "MaisonNord": {"position": [-10.0,12.0], "rotation_y_deg": 169.6},
+  "Luxe/Jardin": {"position": [34.02,62.47], "rotation_y_deg": 152.44},
+  "Rues/Volets17": {"position": [41.54,30.16], "rotation_y_deg": 130.21}
+ },
+ "maison_de_remplacement": {"contour": [[-28.0,40.45],[-29.9,40.65],[-32.62,39.4],[-34.55,38.75],[-34.9,38.4],[-35.05,39.7],[-35.58,40.85],[-33.73,41.72],[-34.7,43.79],[-30.47,45.65]], "hauteur_y": 7.6, "facades": {"rue": [[-28.0,40.45],[-29.9,40.65]], "jardin": [[-34.7,43.79],[-30.47,45.65]]}},
+ "camera": {"distance": 4.1, "pivot_y": 1.28, "zoom_min": 3.0, "zoom_max": 9.5}
+}

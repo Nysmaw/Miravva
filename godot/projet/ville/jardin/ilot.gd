@@ -21,6 +21,10 @@ func _ready():
 	adosser($"../Populaires/Volets",7.72,-2.25)
 	amovible.name="MaisonA"
 	add_child(amovible)
+	var remplacement=JSON.parse_string(FileAccess.get_file_as_string("res://ville/corrections_v52.json")).maison_de_remplacement
+	remplacement.contour.reverse()
+	plans.append(remplacement.contour)
+	hauteurs.append(remplacement.hauteur_y-1.36)
 	for i in plans.size():maison(i)
 	for cle in lots:
 		var parent=amovible if cle.y==99 else self
@@ -199,6 +203,7 @@ func maison(i):
 	for q in pol:centre+=v(q)/pol.size()
 	var couleur=(i*3+2)%7 if i>=7 else i
 	var crete=centre+Y*(h+1.36)
+	if i==24:crete=Vector3(-32.,7.6,41.55)
 	if i==20:crete=Vector3(-36.36,h+1.24,42.1)
 	for k in pol.size():
 		var a:Vector3=v(pol[k])
@@ -212,12 +217,23 @@ func maison(i):
 		var j=voisin(i,k,pol[(k+1)%pol.size()])
 		var bas=hauteurs[j] if j>=0 else base
 		if j==-2:continue
-		var porte=Plan.PORTES.get(i,-1)==k
+		# La maison n partage une partie de son dernier côté. L'autre
+		# extrémité reste à découvert dans le jardin.
+		if i==20 and k==5:
+			m.face(b,Vector3(-34.7,0,43.79),Vector3(-34.7,h,43.79),b+haut,Color(F.MURS[couleur]),4)
+			m.face(Vector3(-34.7,6.24,43.79),a+Y*6.24,a+haut,Vector3(-34.7,h,43.79),Color(F.MURS[couleur]),4)
+			continue
+		if i==24 and k!=0 and k!=8:
+			if k in [4,9]:
+				# Fermer le pignon côté ChezToi, dont le flanc est arasé.
+				m.face(b,a,a+haut,b+haut,Color(F.MURS[couleur]),4)
+			continue
+		var porte=Plan.PORTES.get(i,-1)==k or (i==24 and k==8)
 		if j>=0 or (l<1.8 and not porte) or (i==21 and k==1) or (i==7 and k==3):
 			if bas<h:m.face(b+Y*bas,a+Y*bas,a+haut,b+haut,Color(F.MURS[couleur]),4)
 			continue
 		var t=Transform3D(r,(a+b)*.5+Y*base)
-		var canal=k in Plan.CANAL[i]
+		var canal=i<Plan.CANAL.size() and k in Plan.CANAL[i]
 		var couche=Zone.CANAL if canal else 1
 		var cle=Vector2i(couche,99 if i==7 else i/3)
 		if not lots.has(cle):lots[cle]=SurfaceTool.new()
@@ -274,43 +290,3 @@ func grand_jardin():
 	for k in range(0,indices.size(),3):
 		terre.bouchon(v(bord[indices[k]],.014),v(bord[indices[k+2]],.014),v(bord[indices[k+1]],.014),M.CRAIE,0)
 	lot(self,terre.finir(),mat).cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	var corps=StaticBody3D.new()
-	add_child(corps)
-	var m=M.new(false)
-	var rng=RandomNumberGenerator.new()
-	rng.seed=177
-	var chemin=PackedVector2Array([Vector2(-23.74,49.35),Vector2(-24.6,50.4),Vector2(-28.5,51.25),Vector2(-31,53.01),Vector2(-37,54.76),Vector2(-42.45,55.55)])
-	for i in range(1,chemin.size()):
-		var a=v(chemin[i-1])
-		var b=v(chemin[i])
-		var n=ceili(a.distance_to(b)/.59)
-		var axe=(b-a).normalized()
-		var r=Basis(Y.cross(axe),Y,axe)
-		for j in n:
-			for s in [-1,1]:
-				m.bloc(a.lerp(b,(j+.5)/n)+r.x*.29*s+Y*.021,Vector3(.56,.032,a.distance_to(b)/n-.032),M.CRAIE if j%3 else M.SABLE,r,2)
-	var centre=Vector3(-30.4,0,51.03)
-	boite(corps,centre+Y*.42,Vector3(1.46,.84,1.46))
-	for j in 4:
-		for i in 16:
-			var r=Basis(Y,(i+j*.5)*TAU/16.)
-			m.bloc(centre+r.z*.734+Y*(.105+j*.206),Vector3(.293,.20,.31 if j==3 else .235),M.CRAIE if (i+j)%3 else M.SABLE,r,2)
-	m.rond(centre,centre+Y*.54,.64,Color("247584"),20)
-	for s in [-1,1]:
-		m.bloc(centre+X*.74*s+Y*1.41,Vector3(.11,1.96,.14),M.CHENE)
-		m.bloc(centre+Y*2.39+Z*.46*s,Vector3(2.27,.13,1.09),M.COBALT,Basis(X,.48*s),1)
-	m.rond(centre-X*.87+Y*1.76,centre+X*.87+Y*1.76,.09,M.TECK)
-	m.rond(centre+Y*.57,centre+Y*1.76,.024,M.CABLE)
-	for q in [[-31,48],[-35.8,49.2],[-39.5,51.9],[-44.15,52.95],[-36.5,52.3],[-32.5,50]]:
-		var p=F.point(q)
-		boite(corps,p+Y,Vector3(.4,2,.4))
-		var sommet=p+Y*rng.randf_range(2.65,3.8)
-		m.rond(p,sommet,.192,M.BRUN,8,0)
-		for j in 9:
-			var t=sommet+X.rotated(Y,j*2.4)*.84+Y*rng.randf_range(-.44,.65)
-			m.rond(p+Y*1.28,t,.083,M.CHENE,5,0)
-			feuilles(m,t,.87,rng)
-			feuilles(m,t+Y*.56,.69,rng)
-		feuilles(m,sommet+Y*1.12,1.,rng)
-		for k in 10:m.bouquet(p+Y*.2+X.rotated(Y,k*.63)*.48,k,k%3==0)
-	lot(self,m.finir(),F.MAT).cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF

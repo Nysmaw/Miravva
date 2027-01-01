@@ -124,9 +124,23 @@ func rebord(p:Vector3,l:float,d:float):
 	bloc(p,Vector3(l+.197,.165,d+.197),CRAIE,FACE,PIERRE)
 	if fin: bloc(p-Y*.12,Vector3(l+.12,.091,d+.12),SABLE,FACE,PIERRE)
 
+# Supprimer seulement la face commune, puis remettre les parties à découvert.
+func mitoyen(p:Vector3,t:Vector3,col:Color,cote:int):
+	var rot=Basis.IDENTITY
+	var axes:=[rot.x*t.x*.5,rot.y*t.y*.5,rot.z*t.z*.5]
+	for i in 3:
+		for s in [-1,1]:
+			if i==0 and s==cote:continue
+			var r:Vector3=p+axes[i]*s
+			var u:Vector3=axes[(i+1)%3]*s
+			var v:Vector3=axes[(i+2)%3]
+			face(r-u-v,r+u-v,r+u+v,r-u+v,col,ENDUIT)
+
 func flancs(col:Color,h:float,profondeur:float,centre:float,etages:int):
-	bloc(Vector3(0,h*.5,centre),Vector3(10,h,profondeur),col,FACE,ENDUIT)
+	var cote=-1 if col==PECHE else 1
+	mitoyen(Vector3(0,h*.5,centre),Vector3(10,h,profondeur),col,cote)
 	for i in [1,2,3]:
+		if i==(3 if cote<0 else 1):continue
 		var r := Basis(Y,i*PI/2.)
 		var l := 10. if i==2 else profondeur
 		var p := Z*centre+r.z*(profondeur*.5 if i==2 else 5.)
@@ -161,10 +175,13 @@ func patio():
 	porte(-Z*.845,FACE)
 	for s in [-1,1]:
 		var aile:Vector3 = X*s*3.81+Z*1.825
-		bloc(aile+Y*3.227,Vector3(2.38,6.454,5.35),PECHE,FACE,ENDUIT)
+		mitoyen(aile+Y*3.227,Vector3(2.38,6.454,5.35),PECHE,mini(s,0))
+		if s<0:
+			face(Vector3(-5,4.576,1.991),Vector3(-5,4.576,4.5),Vector3(-5,6.454,4.5),Vector3(-5,6.454,1.991),PECHE,ENDUIT)
 		toit(aile+Y*6.53,2.95,5.94,1.23)
 		rebord(aile+Y*3.2,2.38,5.35)
 		for t in [-1,1]:
+			if s<0 and t<0:continue
 			var r := Basis(Y,t*PI/2.)
 			bloc(aile+r.x*2.61*t*-1+Y*3.235+X*t*1.105,Vector3(.29,6.47,.24),CRAIE,FACE,PIERRE)
 			for y in [1.47,4.69]:
@@ -296,11 +313,12 @@ func jardin():
 			bloc(p+Z*.123+Y*s*.706,Vector3(1.946,.069,.081),MIEL)
 		cintre(p+Y*1.451+Z*.064,FACE,.999,.888,false)
 		jardiniere(Vector3(x,.398,4.53),FACE,true)
-	bloc(Vector3(-.25,6.239,-1.254),Vector3(8.86,3.325,6.491),ROSE,FACE,ENDUIT)
-	rebord(Vector3(-.25,7.89,-1.254),8.86,6.491)
+	mitoyen(Vector3(.16,6.239,-1.254),Vector3(9.68,3.325,6.491),ROSE,1)
+	face(Vector3(5,6.454,1.991),Vector3(5,6.454,-4.5),Vector3(5,7.901,-4.5),Vector3(5,7.901,1.991),ROSE,ENDUIT)
+	rebord(Vector3(.16,7.89,-1.254),9.68,6.491)
 	for x in [-3.301,-.25,2.801]:
 		fenetre(Vector3(x,6.126,1.994),FACE,false,false)
-	for s in [-1,1]:
+	for s in [-1]:
 		var r := Basis(Y,s*PI/2.)
 		for z in [-2.895,.09]:
 			fenetre(Vector3(-.25+s*4.43,6.108,z),r,true,false)

@@ -27,6 +27,27 @@ var _avant := Vector2.ZERO
 var _depart := Vector2.ZERO   # où le pouce s'est posé
 var fps := Label.new()
 
+const REGLAGE = "user://zoom_ville.cfg"
+var camera_ville:Camera3D
+var zoom_ville := 4.1
+var _second := -1
+var _autre := Vector2.ZERO
+var _produit := 0.
+
+func activer_zoom(camera:Camera3D):
+	camera_ville=camera
+	var f=ConfigFile.new()
+	if f.load(REGLAGE)==OK:
+		var valeur=f.get_value("ville","zoom",4.1)
+		if valeur is float and is_finite(valeur):zoom_ville=clampf(valeur,3.,9.5)
+
+func _fin_zoom():
+	if _second<0:return
+	_second=-1
+	var f=ConfigFile.new()
+	f.set_value("ville","zoom",zoom_ville)
+	f.save(REGLAGE)
+
 func _ready() -> void:
 	mouse_filter = MOUSE_FILTER_IGNORE
 	for l in [fps, Label.new()]:
@@ -46,6 +67,7 @@ func _ready() -> void:
 func libre(oui: bool) -> void:
 	# Déjà libre : garder les doigts posés, sinon le héros s'arrête en pleine course.
 	if oui and visible: return
+	_fin_zoom()
 	visible = oui
 	_pouce = -1; _vue = -1; dir = Vector2.ZERO; _rotation = 0.
 
@@ -54,7 +76,8 @@ func _input(e: InputEvent) -> void:
 	if e is InputEventScreenTouch:
 		if e.pressed:
 			# Un identifiant peut revenir après une interruption sans relâchement.
-			if e.index == _vue:
+			if e.index == _vue or e.index == _second:
+				_fin_zoom()
 				_vue = -1
 			if e.index == _pouce:
 				_pouce = -1
@@ -63,6 +86,12 @@ func _input(e: InputEvent) -> void:
 				_pouce = e.index
 				_depart = e.position
 				dir = Vector2.ZERO
+			elif _second>=0:
+				return
+			elif camera_ville and camera_ville.is_current() and _vue>=0 and _droite and e.position.x>=size.x*.5:
+				_second=e.index
+				_autre=e.position
+				_produit=zoom_ville*maxf(1.,_avant.distance_to(_autre))
 			else:
 				# Le nouveau toucher à droite reprend la vue, même après un geste perdu.
 				_droite = e.position.x >= size.x * .5
@@ -72,11 +101,21 @@ func _input(e: InputEvent) -> void:
 			if e.index == _pouce:
 				_pouce = -1
 				dir = Vector2.ZERO
-			if e.index == _vue:
+			if _second>=0 and e.index in [_vue,_second]:
+				if e.index==_vue:
+					_vue=_second
+					_avant=_autre
+				_fin_zoom()
+				_repos=PAUSE+REPRISE
+			elif e.index == _vue:
 				_vue = -1
 	elif e is InputEventScreenDrag:
 		if e.index == _pouce:
 			_bouge(e.position)
+		elif _second>=0 and e.index in [_vue,_second]:
+			if e.index==_vue:_avant=e.position
+			else:_autre=e.position
+			zoom_ville=clampf(_produit/maxf(1.,_avant.distance_to(_autre)),3.,9.5)
 		elif e.index == _vue:
 			# Ne pas utiliser e.relative : dans un navigateur, il mélange les deux doigts.
 			var d: Vector2 = e.position - _avant
@@ -112,4 +151,5 @@ func suivre(dt: float, mouvement: Vector3) -> void:
 
 func _notification(q: int) -> void:
 	if q == NOTIFICATION_APPLICATION_FOCUS_OUT:
+		_fin_zoom()
 		_pouce = -1; _vue = -1; dir = Vector2.ZERO; _rotation = 0.

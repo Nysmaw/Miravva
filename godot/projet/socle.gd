@@ -49,6 +49,7 @@ func _ready() -> void:
 	add_to_group("socle")
 	get_viewport().scaling_3d_scale = .8
 	if get_parent().has_node("Place"):
+		cmd.activer_zoom(cam)
 		vue_ville = get_viewport()
 		msaa_avant = vue_ville.msaa_3d
 		vue_ville.msaa_3d = Viewport.MSAA_4X
@@ -154,39 +155,17 @@ func _process(dt: float) -> void:
 	Dessin.regler(corps,"pose", fposmod(cycle, 1.))
 	Dessin.regler(corps,"marche", elan)
 	RenderingServer.global_shader_parameter_set("heros", ou)
-	var c := ou + Vector3(0, 1.9, 0)
-	cible = c if cible == Vector3.ZERO else cible.lerp(c, 1 - exp(-dt * 7))
-	# Dans un virage serré, le lissage peut couper la margelle.
-	if vue_ville and Vector2(cible.x, cible.z).length_squared() < 2.67 * 2.67:
-		cible = c
-	var debout := get_viewport().get_visible_rect().size.aspect() < 1
-	var loin := Vector3(0, sin(cmd.pitch), cos(cmd.pitch)).rotated(Vector3.UP, cmd.yaw) * recul * (1.2 if debout else 1.0)
-	# La caméra s'arrête devant les murs : vite pour s'approcher, doucement pour reculer.
-	boule.transform.origin = cible
-	boule.motion = loin
-	var limite := maxf(.0, get_world_3d().direct_space_state.cast_motion(boule)[0] - .03)
-	var part := maxf(.32, limite)
-	bras = lerpf(bras, part, 1 - exp(-dt * (22. if part < bras else 3.5)))
-	if vue_ville:
-		# Dans les rues mitoyennes, ne jamais laisser le lissage traverser la façade.
-		if limite < bras:
-			for maison in get_tree().get_nodes_in_group("maisons_rues"):
-				if maison.global_position.distance_squared_to(cible)<256.:
-					bras = limite
-					break
-		bras = minf(bras, _limite_bassin(cible, loin))
-	cam.position = cible + loin * bras
-	# Près de l’eau, compenser le manque de recul en hauteur.
-	if vue_ville and bras < .32:
-		cam.position.y += 2.7 * (1.0 - smoothstep(.0, .32, bras))
-	var regard=cible+Vector3(0,.5-1.6*(1.-bras),0)
-	if passage:
-		var plan=passage.cadre(ou,cam.position,regard,dt)
-		cam.position=plan[0]
-		regard=plan[1]
-	_efface()
-	var haut := Vector3.UP if bras > .001 else Vector3.FORWARD.rotated(Vector3.UP, cmd.yaw)
-	cam.look_at(regard, haut)
+	if vue_ville and passage and passage.is_inside_tree() and cam.is_current() and cmd.visible:
+		for m in effacees:
+			if is_instance_valid(m):_montre(m,true)
+		effacees.clear()
+		cible=ou+Vector3.UP*1.28
+		var vue=passage.cadre_quartier(ou,cible,cible,dt,cmd.zoom_ville)
+		cam.near=.075
+		cam.position=vue[0]
+		cam.look_at(vue[1],Vector3.UP)
+	else:
+		_camera_classique(ou,dt)
 	$Ciel.position = cam.position
 	var ips := Engine.get_frames_per_second()
 	cmd.fps.text = "%d images/s" % ips
@@ -243,3 +222,38 @@ func _efface() -> void:
 func _montre(m: Node, oui: bool) -> void:
 	for g in m.get_children():
 		if g is GeometryInstance3D and g.name != "Ombre" and g.name != "Portee": g.visible = oui
+
+func _camera_classique(ou:Vector3,dt:float):
+	var c := ou + Vector3(0, 1.9, 0)
+	cible = c if cible == Vector3.ZERO else cible.lerp(c, 1 - exp(-dt * 7))
+	# Dans un virage serré, le lissage peut couper la margelle.
+	if vue_ville and Vector2(cible.x, cible.z).length_squared() < 2.67 * 2.67:
+		cible = c
+	var debout := get_viewport().get_visible_rect().size.aspect() < 1
+	var loin := Vector3(0, sin(cmd.pitch), cos(cmd.pitch)).rotated(Vector3.UP, cmd.yaw) * recul * (1.2 if debout else 1.0)
+	# La caméra s'arrête devant les murs : vite pour s'approcher, doucement pour reculer.
+	boule.transform.origin = cible
+	boule.motion = loin
+	var limite := maxf(.0, get_world_3d().direct_space_state.cast_motion(boule)[0] - .03)
+	var part := maxf(.32, limite)
+	bras = lerpf(bras, part, 1 - exp(-dt * (22. if part < bras else 3.5)))
+	if vue_ville:
+		# Dans les rues mitoyennes, ne jamais laisser le lissage traverser la façade.
+		if limite < bras:
+			for maison in get_tree().get_nodes_in_group("maisons_rues"):
+				if maison.global_position.distance_squared_to(cible)<256.:
+					bras = limite
+					break
+		bras = minf(bras, _limite_bassin(cible, loin))
+	cam.position = cible + loin * bras
+	# Près de l’eau, compenser le manque de recul en hauteur.
+	if vue_ville and bras < .32:
+		cam.position.y += 2.7 * (1.0 - smoothstep(.0, .32, bras))
+	var regard=cible+Vector3(0,.5-1.6*(1.-bras),0)
+	if passage:
+		var plan=passage.cadre(ou,cam.position,regard,dt)
+		cam.position=plan[0]
+		regard=plan[1]
+	_efface()
+	var haut := Vector3.UP if bras > .001 else Vector3.FORWARD.rotated(Vector3.UP, cmd.yaw)
+	cam.look_at(regard, haut)

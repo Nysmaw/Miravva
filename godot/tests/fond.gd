@@ -11,6 +11,7 @@ func run():
 	var m=ville.get_node("Masquage")
 	s.cam.make_current()
 	s.cmd.visible=true
+	if OS.has_environment("ZOOM_TEST"):s.cmd.zoom_ville=float(OS.get_environment("ZOOM_TEST"))
 	s.get_node("Ecran").visible=false
 	await physics_frame
 	await physics_frame

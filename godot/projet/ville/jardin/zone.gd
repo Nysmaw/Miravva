@@ -61,7 +61,7 @@ func installer(quartier,passages):
 	quartier.boite(parois,Vector3(0,4.8,0),Vector3(4.5,1.2,9))
 	portiques.append([pont_port.to_global(Vector3.FORWARD*4.5),pont_port.to_global(Vector3.BACK*4.5),1.82])
 	portiques.append([Vector3(-35.7,0,9.85),Vector3(-40.65,0,10.2),2.13])
-	for chemin in ["Riche/Maison13","Quartier","MaisonNord","Sud/ChezToi","Populaires/Volets","QuartierDuPhare/Phare","Socle"]:
+	for chemin in ["Riche/Maison13","Quartier","Sud/ChezToi","Populaires/Volets","QuartierDuPhare/Phare","Socle"]:
 		var obj=ville.get_node_or_null(chemin)
 		if obj:obj.add_to_group("interieur")
 	for objet in ville.find_children("*","GeometryInstance3D",true,false):
@@ -159,7 +159,7 @@ func cadre(ou:Vector3,position:Vector3,regard:Vector3,dt:float)->Array:
 		return [oeil,oeil+axe]
 	return plan
 
-func cadre_quartier(ou,position,regard,dt):
+func cadre_quartier(ou,position,regard,dt,zoom:=0.):
 	var meilleur=0.
 	var numero=-1
 	for k in portiques.size():
@@ -173,7 +173,7 @@ func cadre_quartier(ou,position,regard,dt):
 		if t>meilleur:
 			numero=k
 			meilleur=t
-	if numero<0:
+	if numero<0 and zoom==0.:
 		actif=-1
 		distance=0.
 		return [position,regard]
@@ -186,6 +186,12 @@ func cadre_quartier(ou,position,regard,dt):
 	var recul=position-regard
 	var pente=clampf(tan(socle.cmd.pitch)*.55,.09,.19 if petit else .32)
 	var delta=recul.lerp((direction+Y*pente)*longueur,meilleur)
+	sonde.collision_mask=2
+	if zoom>0.:
+		# Même pivot et même pente de part et d'autre du seuil.
+		sonde.collision_mask=2|4
+		longueur=lerpf(zoom,minf(zoom,longueur),meilleur)
+		delta=(direction+Y*pente)*longueur
 	var rayon=delta.length()
 	if rayon<.001:return [position,regard]
 	var unite=delta/rayon
@@ -193,18 +199,23 @@ func cadre_quartier(ou,position,regard,dt):
 	sonde.motion=delta
 	var monde=socle.get_world_3d().direct_space_state
 	var limite=rayon*monde.cast_motion(sonde)[0]
+	if zoom>0.:limite=minf(limite,rayon*socle._limite_bassin(pivot,delta))
 	# Anticiper les montants avant que la sphère ne les touche.
 	var voulu=limite
 	for cote in [-1,1]:
 		sonde.motion=delta.rotated(Y,.16*cote)
 		var voisin=rayon*monde.cast_motion(sonde)[0]
 		voulu=minf(voulu,voisin+.14)
-	var premiere=actif<0
+	var premiere=actif<0 and (zoom==0. or actif!=-2)
 	if premiere:distance=limite
-	actif=numero
+	actif=-2 if numero<0 else numero
 	distance=lerpf(distance,voulu,1.-exp(-dt*(15. if voulu<distance else 5.)))
-	distance=minf(limite,lerpf(rayon,distance,smoothstep(0.,.35,meilleur)))
+	distance=minf(limite,lerpf(rayon,distance,1. if zoom>0. else smoothstep(0.,.35,meilleur)))
 	var but=pivot+unite*maxf(.001,distance)
+	if zoom>0. and distance<1.6:
+		# Dos au mur, remonter la caméra sans percer un plafond bas.
+		sonde.motion=but-pivot+Y*2.35*(1.-smoothstep(.0,1.6,distance))
+		but=pivot+sonde.motion*monde.cast_motion(sonde)[0]
 	# Pendant un changement instantané de cap, décaler le point visé avec
 	# la caméra pour conserver exactement le cap du joueur.
 	var pos=but

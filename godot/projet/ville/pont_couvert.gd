@@ -65,6 +65,33 @@ func entree(s):
 
 func construire(place,longueur:=9.):
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	if name=="PontEst":
+		var corrections=JSON.parse_string(FileAccess.get_file_as_string("res://ville/corrections_v52.json"))
+		for joint in corrections.fermetures_pont:
+			var bord=PackedVector3Array()
+			for q in joint.contour:
+				var p=to_local(Vector3(q[0],0,q[1]))
+				p.z*=9./longueur
+				bord.append(p)
+			var haut=Y*joint.hauteur_y
+			for i in bord.size():
+				face(bord[i-1],bord[i],bord[i]+haut,bord[i-1]+haut,P)
+			face(bord[0]+haut,bord[1]+haut,bord[2]+haut,bord[3]+haut,C)
+			var mur=StaticBody3D.new()
+			mur.collision_layer=3
+			add_child(mur)
+			var c=CollisionShape3D.new()
+			var volume=ConvexPolygonShape3D.new()
+			# Les pierres chevauchent les jambages. Leur collision doit
+			# rester en retrait du nu intérieur (1,96 - 0,32 / 2).
+			var points=PackedVector3Array()
+			for p in bord:
+				p.x=signf(p.x)*maxf(1.80,absf(p.x))
+				points.append(p)
+				points.append(p+haut)
+			volume.points=points
+			c.shape=volume
+			mur.add_child(c)
 	for i in 20:
 		var z=-4.5+.45*i
 		var a=Vector3(0,.39*(1.-pow(z/4.5,2)),z)
