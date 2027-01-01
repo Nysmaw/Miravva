@@ -17,7 +17,9 @@ func _ready():
 	plan.maisons.merge(maj.maisons_modifiees,true)
 	var pont=maj.maison_sur_le_pont
 	plan.maisons["13"]={"contour":pont.contour_etage,"hauteur_y":pont.hauteur_y}
+	plan.maisons.erase("9")
 	for numero in range(1,14):
+		if numero==9:continue
 		var donnees=plan.maisons[str(numero)]
 		var pol=PackedVector2Array()
 		for q in donnees.contour:pol.append(Vector2(q[0],q[1]))
@@ -50,7 +52,7 @@ func _ready():
 const MITOYENS={
 	1:{0:9.26},2:{0:9.26,2:9.26},3:{2:9.26},
 	4:{0:9.26},5:{0:8.26,4:8.26},6:{3:9.26},
-	7:{1:8.26},8:{2:7.76},9:{4:8.25,6:5.57},
+	7:{1:8.26},8:{2:7.76},
 	10:{0:9.26,2:5.57},11:{0:8.26,2:8.76},12:{0:7.76,2:6.48}
 }
 
@@ -142,7 +144,7 @@ func construire(i,pol,hauteur):
 			# La galerie ouverte s’appuie sur le mur plein du 10.
 			if i==6:
 				m.face(b-u*.74,b,b+seuil,b-u*.74+seuil,Color(F.MURS[couleur]),4)
-			if i==8 or (i==9 and k==0) or (i==10 and k==0) or i==11:
+			if (i==9 and k==0) or (i==10 and k==0) or i==11:
 				var h=minf(seuil.y,corniche)
 				for bout in [a,b]:
 					m.bloc(bout+Y*h*.5,Vector3(.19,h,.21),M.CRAIE,Basis(u,Y,u.cross(Y)),2)
@@ -173,7 +175,7 @@ func construire(i,pol,hauteur):
 			continue
 		if i==2 and k in [1,3]:
 			m.poutre(a+Y*4.52,b+Y*4.52,.25,M.CRAIE,.22,2)
-		var balcon=k!=PORTES[i] and not (i==8 and k==5)
+		var balcon=k!=PORTES[i]
 		lots.append_from(F.mur(couleur,k,a.distance_to(b),corniche-base,base>0,balcon,k==PORTES[i]),0,pose)
 		simple.append_from(F.mur(couleur,k,a.distance_to(b),corniche-base,base>0,balcon,k==PORTES[i],true),0,pose)
 	var structure=m.finir()

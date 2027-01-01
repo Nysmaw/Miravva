@@ -67,6 +67,7 @@ func installer(quartier,passages):
 	quartier.boite(parois,Vector3(0,4.8,0),Vector3(4.5,1.2,9))
 	portiques.append([pont_port.to_global(Vector3.FORWARD*4.5),pont_port.to_global(Vector3.BACK*4.5),1.82])
 	portiques.append([Vector3(-35.7,0,9.85),Vector3(-40.65,0,10.2),2.13])
+	portiques.append([Vector3(-46.55,0,24.55),Vector3(-50.825,0,24.825),1.36])
 	for chemin in ["Riche/Maison13","Quartier","Sud/ChezToi","Populaires/Volets","QuartierDuPhare/Phare","Socle"]:
 		var obj=ville.get_node_or_null(chemin)
 		if obj:obj.add_to_group("interieur")
@@ -86,7 +87,7 @@ func installer(quartier,passages):
 	# maisons riches suivent le même masque, même au zoom maximal.
 	for chemin in ["Rues/Volets2","Rues/Loggia3","Rues/Terrasse4"]:
 		echappee(ville.get_node(chemin),VUE_OUEST)
-	for chemin in ["Rues/Volets9","Place/Port/MaisonSimple"]:
+	for chemin in ["Rues/Volets9","Artisans/Tonnelier","Rues/Aile"]:
 		echappee(ville.get_node(chemin),RIVE_OUEST)
 	for chemin in ["Riche/Maison3","Luxe/Patio","Riche/Maison7","Riche/Maison8","Riche/Maison11","Riche/Maison12","Riche/Maison13","Rues/PanCoupe7","Rues/Volets6"]:
 		echappee(ville.get_node(chemin),VUE_EST)
@@ -132,7 +133,7 @@ func vue_ouest():
 	var oeil=socle.cam.global_position-bouche
 	var recul=oeil.dot(axe)
 	if recul<2.:return VUE_OUEST|RIVE_OUEST
-	var coin=Vector3(-49.,0.,27.9)-bouche
+	var coin=Vector3(-44.7,0.,20.4)-bouche
 	var limite=oeil.lerp(coin,recul/(recul-coin.dot(axe)))
 	return VUE_OUEST | (RIVE_OUEST if limite.dot(cote)>-2.5 else 0)
 
@@ -248,6 +249,8 @@ func cadre_quartier(ou,position,regard,dt,zoom:=0.):
 	var direction=Vector3.BACK.rotated(Y,socle.cmd.yaw)
 	var petit=numero==0
 	var longueur=3.15 if petit else 4.1
+	# Sous l’aile basse, éviter les changements brusques au ras des jambages.
+	if numero==7:longueur=2.65
 	var cible=ou+Y*1.28
 	var pivot=regard.lerp(cible,meilleur)
 	var recul=position-regard
@@ -300,11 +303,12 @@ func cadre_quartier(ou,position,regard,dt,zoom:=0.):
 func masque_port(p:Vector3)->int:
 	var local=pont_port.to_local(p)
 	var rue=p.x>=-70. and p.x<=-40.5 and p.z>=5. and p.z<=22.
+	var jardin=p.x>=-72. and p.x< -49. and p.z>=21. and p.z<31.
 	var nord=p.x>=-47. and p.x<=-41. and p.z>=.0 and p.z<5.
 	var sud=p.x>=-53. and p.x<=-40.9 and p.z>22. and p.z<27.
 	var sous_etage=p.x>=-40.6 and p.x< -33. and p.z>=7.7 and p.z<12.
 	var pont=absf(local.x)<1.86 and absf(local.z)<=4.5 # repère du maillage avant réduction
-	if not (rue or nord or sud or sous_etage or pont):return normal
+	if not (rue or jardin or nord or sud or sous_etage or pont):return normal
 	var masque=(normal & ~(EST|CENTRE|FOND)) | CHANTIER
 	# Depuis la Taverne les deux arches se superposent. Leur cône commun
 	# s’élargit de 3,6 m pour 9 m de recul. Garder les sols dans cet axe.
@@ -318,7 +322,7 @@ func masque_port(p:Vector3)->int:
 		if avance<4.+12.*prevoir:masque|=CENTRE
 		if avance<2.8+9.*prevoir:masque|=FOND
 		if avance<1.6+7.*prevoir:masque|=EST
-	if nord or sud or p.x< -66.:
+	if nord or sud or (p.x< -66. and not jardin):
 		masque|=CENTRE
 		if p.z<3. or p.z>24. or p.x< -68.:masque|=FOND
 	return masque

@@ -177,8 +177,8 @@ rotation = Vector3(0, -1.57, 0)
 script = ExtResource("artisans")
 
 [node name="Tonnelier" type="Node3D" parent="Artisans"]
-position = Vector3(-59.30, 0, 4.50)
-rotation = Vector3(0, 0.000000000, 0)
+position = Vector3(-49.86, 0, 32.01)
+rotation = Vector3(0, -2.62148454, 0)
 script = ExtResource("artisans")
 metier = 1
 

@@ -3,9 +3,8 @@ extends RefCounted
 # qui porte le maillage, et non le dernier enfant de la rangée.
 const JONCTIONS=[
 	["Pecheurs/Auvent","Pecheurs/Pignon",-54.6,-20.,-54.6,-15.,3.55],
-	["Artisans/Tonnelier","Taverne/Taverne",-56.3,.96,-56.3,5.04,5.82],
-	["Rues/Terrasse15","",-72.19,37.53,-66.2,37.12,5.57],
-	["Rues/Volets9","",-66.04,37.83,-63.06,43.03,8.25],
+	# Écarter les fenêtres cachées contre Volets9. Conserver le pignon et ses retours.
+	["Artisans/Tonnelier","",-50.97,36.10,-53.96,30.89,6.27],
 	["Rues/Volets17","Marchands/Verrier",45.281,29.94,40.702,33.818,6.43],
 	["Marchands/Drapier","Marchands/Epicier",59.5,36.4,59.5,42.4,6.43],
 	["Populaires/Terrasse","",42.57,49.4,39.56,55.17,5.57],
@@ -21,7 +20,7 @@ static func installer(ville):
 			var maison=ville.get_node(chemin)
 			for lot in maison.get_children():
 				if lot is MeshInstance3D and lot.name in ["Facade","Proche","Verre","Portee"]:
-					couper(lot,lot.to_local(a),lot.to_local(b),joint[6],chemin=="Luxe/Patio")
+					couper(lot,lot.to_local(a),lot.to_local(b),joint[6],chemin in ["Luxe/Patio","Artisans/Tonnelier"])
 	for nom in ["MaisonEst","Sud/MaisonProspecteur"]:
 		var maison=ville.get_node(nom)
 		for c in maison.find_children("*","CollisionShape3D",true,false):
