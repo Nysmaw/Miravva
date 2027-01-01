@@ -163,9 +163,16 @@ func _process(dt: float) -> void:
 	# La caméra s'arrête devant les murs : vite pour s'approcher, doucement pour reculer.
 	boule.transform.origin = cible
 	boule.motion = loin
-	var part := maxf(.32, get_world_3d().direct_space_state.cast_motion(boule)[0] - .03)
+	var limite := maxf(.0, get_world_3d().direct_space_state.cast_motion(boule)[0] - .03)
+	var part := maxf(.32, limite)
 	bras = lerpf(bras, part, 1 - exp(-dt * (22. if part < bras else 3.5)))
 	if vue_ville:
+		# Dans les rues mitoyennes, ne jamais laisser le lissage traverser la façade.
+		if limite < bras:
+			for maison in get_tree().get_nodes_in_group("maisons_rues"):
+				if maison.global_position.distance_squared_to(cible)<256.:
+					bras = limite
+					break
 		bras = minf(bras, _limite_bassin(cible, loin))
 	cam.position = cible + loin * bras
 	# Près de l’eau, compenser le manque de recul en hauteur.

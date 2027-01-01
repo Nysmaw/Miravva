@@ -66,7 +66,7 @@ func construire(arcades:bool):
 		elif arcades or i!=1: socle(p,r,l)
 		if rue:
 			decor(p,r,arcades)
-		elif l>5.:
+		elif l>5. and (arcades or i!=4):
 			for s in [-1,1]:
 				for y in [1.58,4.76,7.88]:
 					var q:Vector3 = p+Y*y+u*s*1.412

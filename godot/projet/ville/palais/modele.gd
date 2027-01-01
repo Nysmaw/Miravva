@@ -80,6 +80,7 @@ func construire(tour:bool):
 			bloc(Vector3(s*3.67,4.86,2.61),Vector3(.66,3.32,1.78),teinte,Basis.IDENTITY,ENDUIT)
 	for i in 4:
 		var r := Basis(Y,i*PI*.5)
+		if i%2: continue # les parties hautes restent enduites
 		var l := 8. if i%2==0 else 7.
 		var p := r.z*(7.5-l*.5)
 		var n := int(l/.67) if fin else 1

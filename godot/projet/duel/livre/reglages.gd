@@ -106,13 +106,14 @@ func dessiner():
 	titre({"menu":"Réglages","guide":"Comment jouer","nom":"Mon prénom","reset":"Recommencer l’histoire ?"}[page],x,haut,21,S.OR,w-14)
 	if page=="menu":
 		var items=[["sons","Sons",A.sons],["aide","Bulles d’aide",A.aide],["guide","Comment jouer",false],["nom","Changer mon prénom",false],["reset","Recommencer l’histoire",false]]
+		if not duel and get_tree().has_group("masquage_ville"): items.append(["masquage","Masquer les maisons cachées",A.masquage])
 		if duel and not duel.zoom and duel.apercus.is_empty():items.append(["main","Masquer ma main",false])
 		var largeur=(w-42)/2 if grand else w-32
 		for i in items.size():
 			var it=items[i]
 			var px=x+(i%2-.5)*(largeur+10) if grand else x
 			var py=lerpf(haut,bas,(1.+(i/2 if grand else i))/(4 if grand else 7))
-			bouton(it[0],it[1]+("  ·  Oui" if it[2] else "  ·  Non") if i<2 else it[1],px,py,largeur,it[2])
+			bouton(it[0],it[1]+("  ·  Oui" if it[2] else "  ·  Non") if i<2 or it[0]=="masquage" else it[1],px,py,largeur,it[2])
 		bouton("fermer","Reprendre",x,bas,172,true)
 	elif page=="guide":
 		var phrases=["Pose une énergie à chaque tour.","Touche une carte pour la lire et la jouer.","Deux éléments permettent une fusion.","Choisis tes attaquants, puis attaque.","En défense, associe bloqueur et attaquant.","Réduis les PV adverses à zéro pour gagner."]
@@ -169,6 +170,10 @@ func agir(k):
 	var s=get_tree().current_scene
 	match k:
 		"fermer":fermer()
+		"masquage":
+			A.masquage=not A.masquage
+			A.garder()
+			get_tree().call_group("masquage_ville","activer",A.masquage)
 		"sons":
 			A.sons=not A.sons
 			son()

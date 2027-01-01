@@ -19,6 +19,7 @@ func construire(terrasse:bool):
 	var rangs := 2 if fin else 1
 	for i in 4:
 		var r := Basis(Y,i*PI*.5)
+		if i%2 and not terrasse: continue # pignons mitoyens
 		var l := 6. if i%2 else 4.5
 		var p := r.z*(5.25-l*.5)
 		var n := int(l/.6) if fin else 1
@@ -45,7 +46,7 @@ func construire(terrasse:bool):
 	porte(terrasse)
 	if terrasse: pergola()
 	else: toiture()
-	if fin:
+	if fin and terrasse:
 		var p := Vector3(2.19,0,3.146)
 		rond(p,p+Y*hauteur,.054,Color("966453"))
 		for i in 5: rond(p+Y*i*1.27,p+Y*(i*1.27+.067),.075,FER)

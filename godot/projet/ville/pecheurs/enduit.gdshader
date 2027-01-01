@@ -5,6 +5,7 @@ uniform sampler2D pierre : filter_linear_mipmap,repeat_enable;
 uniform sampler2D mur : filter_linear_mipmap,repeat_enable;
 // Demi-emprise des cinq façades de la rue du Héros. Zéro conserve l’enduit classique.
 uniform vec2 demi_murs = vec2(0.);
+instance uniform vec4 enduit = vec4(0.);
 varying vec3 local;
 
 float patine(vec2 uv) {
@@ -16,6 +17,10 @@ void vertex(){
 void fragment(){
 	int nature = int(round(COLOR.a*10.));
 	vec3 c = COLOR.rgb;
+	if(enduit.a>.5){
+		if(nature==4) c = mix(c,enduit.rgb,.88);
+		if(nature==0 && c.b>c.r*1.35) c = mix(c,vec3(.16,.29,.45)*(.6+c.g),.85);
+	}
 	vec2 bord = min(UV2,1.-UV2)/max(fwidth(UV2),vec2(.0001));
 	float ligne = 1.-smoothstep(.0,.97,min(bord.x,bord.y));
 	if(nature==0){

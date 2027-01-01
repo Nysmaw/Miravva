@@ -21,7 +21,7 @@ func _ready():
 		var maison := get_parent().get_node_or_null(nom)
 		if maison == null: continue
 		var couleur := Color("fb75aa") if nom == "MaisonNordEst" else Color("ffac56")
-		for partie in ["Petales","DeLoin"]:
+		for partie in ["Facade","DeLoin"]:
 			var lot_fleurs := maison.get_node(partie) as GeometryInstance3D
 			var palette := lot_fleurs.material_override.duplicate() as ShaderMaterial
 			palette.set_shader_parameter("corolle", couleur)
@@ -184,7 +184,7 @@ func quais():
 		for coin in [Vector2(.59,-1.7),Vector2(4.41,-1.7),Vector2(4.41,9.5),Vector2(.59,9.5)]:
 			var p := villa.transform * Vector3(coin.x,0,coin.y)
 			bassin.append(Vector2(p.x,p.z))
-		rives.Taverne = Geometry2D.clip_polygons(rives.Taverne,bassin)[0]
+		rives.Prospecteur = Geometry2D.clip_polygons(rives.Prospecteur,bassin)[0]
 	var rond:=PackedVector2Array()
 	for i in 48: rond.append(Vector2(13,-62)+Vector2.RIGHT.rotated(TAU*i/48.)*7.6)
 	# La chaussée et l'île forment un seul polygone. Aucun joint coplanaire.
@@ -200,7 +200,12 @@ func quais():
 		if i==1:
 			rives[nom]=Geometry2D.merge_polygons(rives[nom],rond)[0]
 			grille(axe[2],axe[3]-axe[1])
+	preload("res://ville/quais.gd").installer(self)
 	for pont in Plan.PONTS: relier(pont)
+	if villa:
+		var a:=villa.transform*Vector3(-.2,0,6.12)
+		var b:=villa.transform*Vector3(5.2,0,6.12)
+		relier([a.x,a.z,b.x,b.z,2.82,false])
 	relier(Plan.SORTIE,true)
 	for x in [-7.5,0.,7.5]:
 		var z:=coupe(Vector2(x,-17),Vector2.DOWN,rives.Place)
