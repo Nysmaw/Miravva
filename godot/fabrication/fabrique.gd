@@ -27,13 +27,13 @@ func solide(r: Node3D, boites: Array, camera := []) -> void:
 	var gros := []; var petits := []
 	for b in boites: (gros if minf(b[2], b[3]) > 1.4 and b[4] > 2. else petits).append(b)
 	corps(r, "Murs", 3, gros); corps(r, "Solide", 1, petits); corps(r, "Camera", 2, camera)
-# [x, z, largeur, profondeur, hauteur, bas]
+# [x, z, largeur, profondeur, hauteur, bas, tour en radians autour du centre]
 func corps(r: Node3D, nom: String, couche: int, boites: Array) -> void:
 	if boites.is_empty(): return
 	var s := StaticBody3D.new(); s.name = nom; s.collision_layer = couche; r.add_child(s); s.owner = r
 	for b in boites:
 		var c := CollisionShape3D.new(); var q := BoxShape3D.new(); q.size = Vector3(b[2], b[4], b[3]); c.shape = q
-		c.position = Vector3(b[0] + b[2] / 2., b[4] / 2. + (b[5] if b.size() > 5 else 0.), b[1] + b[3] / 2.); s.add_child(c, true); c.owner = r
+		c.position = Vector3(b[0] + b[2] / 2., b[4] / 2. + (b[5] if b.size() > 5 else 0.), b[1] + b[3] / 2.); c.rotation.y = b[6] if b.size() > 6 else 0.; s.add_child(c, true); c.owner = r
 func range_(r: Node3D, chemin: String) -> void:
 	var p := PackedScene.new(); p.pack(r); print("scene ", ResourceSaver.save(p, chemin, ResourceSaver.FLAG_COMPRESS)); r.free()
 func charge(chemin: String) -> void:
@@ -47,12 +47,12 @@ func maison(nom: String, fl: Material, ml: Material) -> void:
 	charge(nom); charge(nom + "_loin")
 	var r := Node3D.new(); r.name = nom.to_pascal_case()
 	for k in regl:
-		var q := mat(k); q.set_shader_parameter("decale", d.get("decale", 0.)); peindre(q, d.get("peint", false)); if k == "verre": q = ShaderMaterial.new(); q.shader = load("res://shaders/verre.gdshader")
+		var q := mat(k); q.set_shader_parameter("decale", d.get("decale", 0.)); q.set_shader_parameter("neuf", d.get("neuf", 0.)); q.set_shader_parameter("usure", regl[k][2] * d.get("usure", 1.) if k in regl else 0.); peindre(q, d.get("peint", false)); if k == "verre": q = ShaderMaterial.new(); q.shader = load("res://shaders/verre.gdshader"); q.set_shader_parameter("chaud", d.get("chaud", 0.))
 		met(r, maille(f[k]), k.capitalize(), q, true)
 	met(r, maille(f["lueur"]), "Lueur", ml, true)
 	for k in ["petale", "feuille"]:
 		if FileAccess.get_file_as_bytes(OS.get_environment("PIECES") + "/i_" + nom + "_" + k + ".bin").size() > 0: met(r, fleurs(nom + "_" + k, k), k.capitalize() + "s", fl, true)
-	var lo := ShaderMaterial.new(); lo.shader = load("res://shaders/loin.gdshader"); lo.set_shader_parameter("decale", d.get("decale", 0.)); lo.set_shader_parameter("roche", load("res://assets/roche.jpg"))
+	var lo := ShaderMaterial.new(); lo.shader = load("res://shaders/loin.gdshader"); lo.set_shader_parameter("decale", d.get("decale", 0.)); lo.set_shader_parameter("neuf", d.get("neuf", 0.)); lo.set_shader_parameter("roche", load("res://assets/roche.jpg"))
 	peindre(lo, d.get("peint", false))
 	var i := maille(f["loin"]); met(r, i, "DeLoin", lo, false); i.custom_aabb = BOITE; i.visibility_range_begin = SEUIL; i.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	# Une seule ombre portée, légère, pour les deux versions.

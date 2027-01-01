@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b1bvjj81kvpin"
-path="res://.godot/imported/soleil_phare.png-d2667a025582f2113de42956d7f194a1.ctex"
+uid="uid://bcgh84bnxhne0"
+path="res://.godot/imported/ombre_taverne.png-9958836f0efb474a67213b406887c09a.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://ville/soleil_phare.png"
-dest_files=["res://.godot/imported/soleil_phare.png-d2667a025582f2113de42956d7f194a1.ctex"]
+source_file="res://assets/ombre_taverne.png"
+dest_files=["res://.godot/imported/ombre_taverne.png-9958836f0efb474a67213b406887c09a.ctex"]
 
 [params]
 

@@ -32,7 +32,7 @@ func run():
 	var s=current_scene
 	assert(s.prenom=="Pierre" and s.binome=="Lina" and s.rapport_fait)
 	assert(s.heros.position.distance_to(s.lettre.global_position)<2.)
-	s.placer(Vector3(7.7,0,48.6),PI)
+	s.placer(Vector3(-1.3,0,82.6),PI)
 	await attendre("porte_pluie")
 	for i in 2:
 		while not s.texte_scene.visible:await process_frame

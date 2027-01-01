@@ -20,7 +20,7 @@ def glb(nom,M):
     j=json.dumps(dict(asset=dict(version='2.0'),scene=0,scenes=[dict(nodes=list(range(len(ms))))],nodes=[dict(name=m['name'],mesh=i) for i,m in enumerate(ms)],meshes=ms,accessors=ac,bufferViews=bv,buffers=[dict(byteLength=len(bb))])).encode();j+=b' '*(-len(j)%4)
     open(PROJET+'assets/'+nom,'wb').write(struct.pack('<4sII',b'glTF',2,28+len(j)+len(bb))+struct.pack('<I4s',len(j),b'JSON')+j+struct.pack('<I4s',len(bb),b'BIN\0')+bb)
 import sys
-LITE='loin' in sys.argv
+LITE='loin' in sys.argv;GRAIN=1.;FIN=.03     # vue de loin : on oublie les pièces plus fines que ça
 rng=np.random.default_rng(4);hx=lambda c:np.array([c>>16,c>>8&255,c&255])/255
 class Bloc:
     def __init__(s):s.v=[];s.n=[];s.c=[];s.f=[];s.u=[]
@@ -40,7 +40,7 @@ HU=np.random.default_rng(9)
 def boite(b,c,o,U,V,W,e=.03):
     if LITE:
         o,U,V,W=(np.array(q,float) for q in(o,U,V,W));A=[U,V,W]
-        if sorted(np.linalg.norm(a) for a in A)[1]<.03:return
+        if sorted(np.linalg.norm(a) for a in A)[1]<FIN:return
         for i in range(3):
             j,k=(i+1)%3,(i+2)%3
             for a in(-1,1):b.face([o+A[i]*a+A[j]*x+A[k]*y for x,y in((-1,-1),(1,-1),(1,1),(-1,1))],c,A[i]/np.linalg.norm(A[i])*a)
@@ -72,6 +72,7 @@ def arche(u,w,v,h,n=7 if LITE else 14):
     r=w/2;a=np.linspace(0,np.pi,n);return [(u-r,v),(u+r,v)]+[(u+r*np.cos(t),v+h-r+r*np.sin(t)) for t in a]
 def rond(u,v,r,n=20):return [(u+r*np.cos(t),v+r*np.sin(t)) for t in np.linspace(0,2*np.pi,n,endpoint=False)]
 CREME=hx(0xf0d6b0);CLAIR=hx(0xf1dfc3);BRIQUE=hx(0xc27a48);BOIS=hx(0xb06a3c);OCRE=hx(0xdfa765);ENC=hx(0x7a4524)
+VITRE=[0x3f8c98,0xa6dcd6]     # vitres vues de loin, du bas vers le haut
 class Mur:
     def __init__(s,o,U,N):s.o=np.array(o,float);s.U=np.array(U,float);s.N=np.array(N,float);s.t=[]
     def P(s,u,v,d=0):return s.o+s.U*u+np.array([0,v,0])+s.N*d
@@ -84,7 +85,7 @@ class Mur:
             for r in trous:H_.append(tuple(np.mean(r,0)))
             dd=dict(vertices=np.array(V),segments=np.array(G))
             if H_:dd['holes']=np.array(H_)
-            t=triangle.triangulate(dd,'pq20a0.12' if LITE else 'pq28a0.014');b.face([s.P(*q,d) for q in t['vertices']],c,s.N,t['triangles']);return
+            t=triangle.triangulate(dd,'pq20a0.12' if LITE else 'pq28a%.4f'%(.014*GRAIN));b.face([s.P(*q,d) for q in t['vertices']],c,s.N,t['triangles']);return
         R=[ext]+trous;p=np.concatenate([np.array(r,float) for r in R]);T=ec.triangulate_float64(p,np.cumsum([len(r) for r in R]).astype(np.uint32)).reshape(-1,3)
         b.face([s.P(*q,d) for q in p],c,s.N,T)
     def tranche(s,b,poly,d0,d1,c,sens=-1,lisse=False):   # bord d'une ouverture (sens -1) ou d'un relief (+1)
@@ -112,7 +113,7 @@ class Mur:
         gl=[hx(0x2c6c78)*(1-t)+hx(0x8fd0cd)*t for t in [np.clip((q[1]-v)/h+.25*(q[0]-u)/w,0,1) for q in a]]
         import triangle
         t=triangle.triangulate(dict(vertices=np.array([q for i_,q in enumerate(a) if np.hypot(q[0]-a[i_-1][0],q[1]-a[i_-1][1])>1e-6])),'q20a0.02' if LITE else 'q25a0.0025');k=t['vertices'];uu=(k[:,0]-u)/w*2;vv_=(k[:,1]-v)/h
-        gl=np.outer(1-np.clip(vv_,0,1),hx(0x3f8c98))+np.outer(np.clip(vv_,0,1),hx(0xa6dcd6))
+        gl=np.outer(1-np.clip(vv_,0,1),hx(VITRE[0]))+np.outer(np.clip(vv_,0,1),hx(VITRE[1]))
         rid=np.abs(uu)>.52+.2*np.clip(vv_-.25,0,1)*(vv_>.25)-.10*(vv_<.25);pl=(.84+.16*np.sin(uu*42))[:,None]
         if not porte:gl=np.where(rid[:,None],hx(0xffeccd)*pl,gl)
         if LITE:B['verre'].face([s.P(*q,-E) for q in k],gl,s.N,t['triangles'])
@@ -282,7 +283,7 @@ def finir(nom,solides,boite_,decale=0.,**autres):
     for b in B.values():
         if not b.v:b.face([[0,-1.5,0],[.01,-1.5,0],[0,-1.5,.01]],[0,0,0,])     # matière inutilisée : un point caché
     plantes();M={k:b.out() for k,b in B.items()}
-    for k,L in(('murs',.4),('pierre',.6),('verre',9),('toit',9),('bois',.6)):M[k]=finesse(*M[k],L*(3 if LITE else 1))
+    for k,L in(('murs',.4),('pierre',.6),('verre',9),('toit',9),('bois',.6)):M[k]=finesse(*M[k],L*(3 if LITE else 1)*(GRAIN if k in('murs','pierre','bois') else 1))
     vv=[];ff=[];o=0
     for k in('murs','pierre','bois','toit','verre'):vv.append(M[k][0]);ff.append(M[k][4]+o);o+=len(M[k][0])
     s_=60 if autres.get('sol',True) else .01;sol=(np.array([[-s_,0,-s_],[s_,0,-s_],[s_,0,s_],[-s_,0,s_]]),np.array([[0,1,2],[0,2,3]])+o)

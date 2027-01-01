@@ -2,6 +2,7 @@ shader_type spatial;
 render_mode cull_disabled,specular_disabled;
 #include "commun.gdshaderinc"
 uniform sampler2D roche:source_color,filter_linear_mipmap,repeat_enable;
+uniform float neuf=0.;   // 1 = crépi entretenu, sans briques apparentes
 uniform float grain=.25;uniform float brillant=0.;uniform float usure=1.;uniform float mur=0.;uniform float bois=0.;uniform float pierre=0.;
 uniform float peint=0.;uniform sampler2D p_mur:filter_linear_mipmap_anisotropic,repeat_enable;uniform sampler2D p_bois:filter_linear_mipmap_anisotropic,repeat_enable;uniform sampler2D p_pierre:filter_linear_mipmap_anisotropic,repeat_enable;
 // Matière peinte, ramenée à sa couleur moyenne : la teinte de chaque pièce est gardée.
@@ -26,7 +27,7 @@ void fragment(){
 		// Crépi : grandes nuances ocre, coulures, et pierres qui réapparaissent par endroits.
 		k*=mix(mix(vec3(1.03,.90,.74),vec3(1.02,.96,.88),peint),vec3(1.),smoothstep(.2,.62,vb(u*vec2(.55,.4)+9.)*.7+vb(u*1.9)*.3));
 		k*=1.-.11*(1.-peint*.6)*smoothstep(.5,.85,vb(vec2(u.x*5.,u.y*.55)))*smoothstep(.35,.7,vb(u*.7+20.));
-		float m=vb(u*.62+vec2(3.7,1.2)+decale)*.68+vb(u*3.1)*.2+vb(u*9.)*.12;
+		float m=vb(u*.62+vec2(3.7,1.2)+decale)*.68+vb(u*3.1)*.2+vb(u*9.)*.12-.3*neuf;
 		float p=smoothstep(.69,.71,m);
 		vec2 q=u/vec2(.36,.17);q.x+=.5*mod(floor(q.y),2.);vec2 f=fract(q);float j=min(min(f.x,1.-f.x)*.36,min(f.y,1.-f.y)*.17);
 		vec3 b=mix(vec3(.50,.27,.15),vec3(.74,.48,.29),hb(floor(q)))*(.6+t*.8);b=mix(vec3(.44,.34,.25),b,smoothstep(.008,.02,j));

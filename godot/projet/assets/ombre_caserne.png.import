@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://brxcjoyvm5liv"
-path="res://.godot/imported/soleil_academie.png-ecf26645df421ee6366b3f937319b9de.ctex"
+uid="uid://bct5vqi5fqfx4"
+path="res://.godot/imported/ombre_caserne.png-7215090cb7929378c389013a1771901f.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://ville/soleil_academie.png"
-dest_files=["res://.godot/imported/soleil_academie.png-ecf26645df421ee6366b3f937319b9de.ctex"]
+source_file="res://assets/ombre_caserne.png"
+dest_files=["res://.godot/imported/ombre_caserne.png-7215090cb7929378c389013a1771901f.ctex"]
 
 [params]
 

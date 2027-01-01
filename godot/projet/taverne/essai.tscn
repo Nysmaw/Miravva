@@ -1,0 +1,48 @@
+[gd_scene format=3]
+[ext_resource type="PackedScene" path="res://socle.tscn" id="1"]
+[ext_resource type="PackedScene" path="res://taverne/taverne.tscn" id="3"]
+[ext_resource type="Shader" path="res://shaders/pave.gdshader" id="4"]
+[ext_resource type="Texture2D" path="res://assets/roche.jpg" id="7"]
+[ext_resource type="Texture2D" path="res://assets/sol_ombre.png" id="8"]
+[ext_resource type="Texture2D" path="res://assets/herbe.jpg" id="9"]
+[sub_resource type="ShaderMaterial" id="mp"]
+shader = ExtResource("4")
+shader_parameter/roche = ExtResource("7")
+shader_parameter/herbe = ExtResource("9")
+[sub_resource type="BoxMesh" id="bp"]
+material = SubResource("mp")
+size = Vector3(17.2, 1.6, 17.2)
+[sub_resource type="BoxShape3D" id="Sol"]
+size = Vector3(17.2, 1.6, 17.2)
+[sub_resource type="BoxShape3D" id="BordE"]
+size = Vector3(0.4, 3, 17.2)
+[sub_resource type="BoxShape3D" id="BordO"]
+size = Vector3(0.4, 3, 17.2)
+[sub_resource type="BoxShape3D" id="BordN"]
+size = Vector3(17.2, 3, 0.4)
+[sub_resource type="BoxShape3D" id="BordS"]
+size = Vector3(17.2, 3, 0.4)
+[node name="Essai" type="Node3D"]
+[node name="Socle" parent="." instance=ExtResource("1")]
+depart = Vector3(1.2, 0, 7)
+[node name="Quai" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, -0.8, 1)
+mesh = SubResource("bp")
+[node name="Solide" type="StaticBody3D" parent="Quai"]
+[node name="Sol" type="CollisionShape3D" parent="Quai/Solide"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+shape = SubResource("Sol")
+[node name="BordE" type="CollisionShape3D" parent="Quai/Solide"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.2, 2, 0)
+shape = SubResource("BordE")
+[node name="BordO" type="CollisionShape3D" parent="Quai/Solide"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.2, 2, 0)
+shape = SubResource("BordO")
+[node name="BordN" type="CollisionShape3D" parent="Quai/Solide"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, -8.2)
+shape = SubResource("BordN")
+[node name="BordS" type="CollisionShape3D" parent="Quai/Solide"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 8.2)
+shape = SubResource("BordS")
+[node name="Taverne" parent="." instance=ExtResource("3")]
+

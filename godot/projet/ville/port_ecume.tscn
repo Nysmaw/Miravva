@@ -17,6 +17,8 @@
 [ext_resource type="Script" path="res://ville/prospecteur.gd" id="19"]
 
 [ext_resource type="Script" path="res://ville/hotel.gd" id="20"]
+[ext_resource type="PackedScene" path="res://taverne/taverne.tscn" id="30"]
+[ext_resource type="PackedScene" path="res://caserne.scn" id="31"]
 
 [node name="PortEcume" type="Node3D"]
 
@@ -27,7 +29,7 @@ depart = Vector3(-2.9, 0, 3.8)
 script = ExtResource("3")
 
 [node name="AtelierLou" parent="." instance=ExtResource("4")]
-position = Vector3(-14.3, 0, 7)
+position = Vector3(-14.3, 0, 9)
 rotation = Vector3(0, 2.0, 0)
 script = ExtResource("5")
 
@@ -48,10 +50,11 @@ position = Vector3(11.6, 0, 2.95)
 rotation = Vector3(0, -1.89, 0)
 
 [node name="QuartierDuPhare" parent="." instance=ExtResource("14")]
-position = Vector3(-11, 0, -46.1)
+position = Vector3(-19, 0, -62)
+rotation = Vector3(0, -1.57079633, 0)
 
 [node name="PhareEteint" parent="." instance=ExtResource("15")]
-position = Vector3(14, 0, -47)
+position = Vector3(13, 0, -62)
 rotation = Vector3(0, -0.5, 0)
 allume = false
 
@@ -60,25 +63,32 @@ position = Vector3(43.969907, 0, -21.283088)
 rotation = Vector3(0, -1.12, 0)
 
 [node name="Marche" type="Node3D" parent="."]
-position = Vector3(44.054, 0, 23.517)
-rotation = Vector3(0, -0.472488, 0)
+position = Vector3(60, 0, 28)
+rotation = Vector3(0, 0, 0)
 script = ExtResource("17")
 
 [node name="Sud" type="Node3D" parent="."]
 script = ExtResource("18")
 
 [node name="ChezToi" parent="Sud" instance=ExtResource("4")]
-position = Vector3(-1.2, 0, 41)
+position = Vector3(-24, 0, 47)
 rotation = Vector3(0, 1.570796, 0)
 
 [node name="Lettre" type="Marker3D" parent="Sud"]
-position = Vector3(1.45, 0, 41)
+position = Vector3(-21.35, 0, 47)
 
 [node name="MaisonProspecteur" parent="Sud" instance=ExtResource("2")]
-position = Vector3(15.8, 0, 40.02)
+position = Vector3(17.3, 0, 31.22)
 rotation = Vector3(0, -1.570796, 0)
 
 [node name="Prospecteur" type="Node3D" parent="Sud"]
-position = Vector3(11.25, 0, 41)
+position = Vector3(12.75, 0, 32.2)
 rotation = Vector3(0, -1.570796, 0)
 script = ExtResource("19")
+
+[node name="Taverne" parent="." instance=ExtResource("30")]
+position = Vector3(-52, 0, 2)
+
+[node name="Caserne" parent="." instance=ExtResource("31")]
+position = Vector3(-12.2, 0, 73.2)
+rotation = Vector3(0, 1.5, 0)
