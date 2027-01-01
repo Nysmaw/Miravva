@@ -1,6 +1,7 @@
 shader_type spatial;
 render_mode cull_disabled,specular_disabled;
 #include "commun.gdshaderinc"
+uniform vec4 corolle : source_color = vec4(0.);
 uniform sampler2D roche:source_color,filter_linear_mipmap,repeat_enable;
 varying flat float grain;varying flat float brillant;varying flat float usure;varying flat float mur;varying flat float bois;varying flat float pierre;varying flat float lueur;varying flat float vert;
 uniform float neuf=0.;   // 1 = crépi entretenu, sans briques apparentes
@@ -13,7 +14,9 @@ varying vec3 l;varying vec3 n;varying vec3 c;varying float ao;
 void vertex(){l=VERTEX;n=NORMAL;c=pow(COLOR.rgb,vec3(1.75));ao=COLOR.a;
 	int t=int(UV.x+.5);mur=t==0?1.:0.;pierre=t==1?1.:0.;bois=t==2?1.:0.;brillant=t==3?.9:0.;lueur=t==5?1.:0.;vert=t==6?1.:0.;
 	grain=t==0?.55:t==1?.5:t==2?.35:t==3?.1:t==4?.5:0.;usure=t==0?1.:t==1?.6:0.;
-	if(t==6){c=pow(COLOR.rgb,vec3(1.5));NORMAL=normalize(NORMAL+vec3(0,.35,0));}}
+	if(t==6){c=pow(COLOR.rgb,vec3(1.5));
+		if(corolle.a > .5 && c.r > c.g){ c = mix(c,corolle.rgb*c.r,.84); }
+		NORMAL=normalize(NORMAL+vec3(0,.35,0));}}
 void fragment(){
 	vec2 u=abs(n.x)>.6?l.zy:(abs(n.y)>.6?l.xz:l.xy);
 	float t=dot(texture(roche,u*.45).rgb,vec3(.33)),g=vb(u*.9)*.6+vb(u*2.7+3.)*.4;
