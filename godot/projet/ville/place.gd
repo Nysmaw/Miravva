@@ -135,7 +135,8 @@ var pavage: ShaderMaterial
 func construire():
 	quais()
 	fontaine()
-	jardins()
+	# Jardins de cyprès réservés pour un futur aménagement.
+	# jardins()
 
 func daller(trace: PackedVector2Array, vert:=false, decor:=false):
 	var surface := SurfaceTool.new()
