@@ -40,6 +40,7 @@ var vise := Vector3.ZERO
 func _ready() -> void:
 	if not OS.has_environment("OMBRES_TMP") and get_parent().has_node("Place") and get_parent().has_node("QuartierDuPhare"):
 		preload("res://ville/ombres.gd").new().installer.call_deferred(self)
+		add_child(preload("res://ville/lumiere.gd").new())
 	add_to_group("socle")
 	get_viewport().scaling_3d_scale = .8
 	corps = ShaderMaterial.new()
