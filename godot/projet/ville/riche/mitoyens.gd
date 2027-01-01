@@ -6,7 +6,6 @@ const JONCTIONS=[
 	["Artisans/Tonnelier","Taverne/Taverne",-56.3,.96,-56.3,5.04,5.82],
 	["Rues/Terrasse15","",-72.19,37.53,-66.2,37.12,5.57],
 	["Rues/Volets9","",-66.04,37.83,-63.06,43.03,8.25],
-	["Rues/Volets9","MaisonNordEst",-53.18,32.08,-50.91,36.07,5.65],
 	["Rues/Volets17","Marchands/Verrier",45.281,29.94,40.702,33.818,6.43],
 	["Marchands/Drapier","Marchands/Epicier",59.5,36.4,59.5,42.4,6.43],
 	["Populaires/Terrasse","",42.57,49.4,39.56,55.17,5.57],

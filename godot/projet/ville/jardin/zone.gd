@@ -236,16 +236,16 @@ func masque_port(p:Vector3)->int:
 	var nord=p.x>=-47. and p.x<=-41. and p.z>=.0 and p.z<5.
 	var sud=p.x>=-53. and p.x<=-40.9 and p.z>22. and p.z<27.
 	var sous_etage=p.x>=-40.6 and p.x< -33. and p.z>=7.7 and p.z<12.
-	var pont=absf(local.x)<1.86 and absf(local.z)<=4.5
+	var pont=absf(local.x)<1.86 and absf(local.z)<=4.5 # repère du maillage avant réduction
 	if not (rue or nord or sud or sous_etage or pont):return normal
 	var masque=(normal & ~(EST|CENTRE|FOND)) | CHANTIER
 	# Depuis la Taverne les deux arches se superposent. Leur cône commun
 	# s’élargit de 3,6 m pour 9 m de recul. Garder les sols dans cet axe.
-	var vise=socle.cam.global_basis.z.dot(pont_port.global_basis.z)
+	var vise=socle.cam.global_basis.z.dot(pont_port.global_basis.z.normalized())
 	var oeil=pont_port.to_local(socle.cam.global_position)
-	if vise>-.45 and absf(oeil.x)<2.35+.44*maxf(0.,oeil.z-4.) and oeil.z> -5.:
+	if vise>-.45 and absf(oeil.x)<2.35+.44*maxf(0.,(oeil.z-4.5)*pont_port.scale.z+.5) and (oeil.z+4.5)*pont_port.scale.z> -.5:
 		masque|=PERSPECTIVE
-	var avance=local.z+4.5
+	var avance=(local.z+4.5)*pont_port.scale.z
 	var prevoir=smoothstep(.15,.85,vise)
 	if pont or sous_etage or (absf(local.x)<2. and avance<16.):
 		if avance<4.+12.*prevoir:masque|=CENTRE

@@ -18,14 +18,19 @@ var amovible=Node3D.new()
 
 func _ready():
 	socle=$"../Socle"
-	adosser($"../Populaires/Volets",7.72,-2.25)
+	var place=preload("res://ville/corrections_v53.json").data.place_du_heros
+	for paire in [[1,place.maison_verte],[3,place.maison_rose],[5,place.maison_bleue]]:
+		plans[paire[0]]=paire[1].contour
+		hauteurs[paire[0]]=paire[1].hauteur_y
+	adosser($"../Populaires/Volets",hauteurs[1],-2.25)
 	amovible.name="MaisonA"
 	add_child(amovible)
 	var remplacement=JSON.parse_string(FileAccess.get_file_as_string("res://ville/corrections_v52.json")).maison_de_remplacement
 	remplacement.contour.reverse()
 	plans.append(remplacement.contour)
 	hauteurs.append(remplacement.hauteur_y-1.36)
-	for i in plans.size():maison(i)
+	for i in plans.size():
+		if not plans[i].is_empty():maison(i)
 	for cle in lots:
 		var parent=amovible if cle.y==99 else self
 		lot(parent,lots[cle].commit(),F.MAT).layers=cle.x
@@ -194,8 +199,14 @@ func maison(i):
 			for k in partie.size():
 				var p=v(partie[k-1])
 				var q=v(partie[k])
-				m.face(p,q,q+Y*base,p+Y*base,M.SABLE,4)
-				m.face(q,p,p+Y*base,q+Y*base,M.SABLE,4)
+				# La découpe porte déjà les parois de la galerie.
+				var lateral=Y.cross(dir)
+				var rive=(p-a).dot(lateral)
+				var galerie=absf(absf(rive)-r)<.02 and absf((q-a).dot(lateral)-signf(rive)*r)<.02
+				var ton=M.CRAIE if galerie else M.SABLE
+				var style=2 if galerie else 4
+				m.face(p,q,q+Y*base,p+Y*base,ton,style)
+				m.face(q,p,p+Y*base,q+Y*base,ton,style)
 		voute(m,a,b,r,base)
 		passages.append([a,b,r])
 	solide(corps,pol,base,h)
@@ -212,6 +223,9 @@ func maison(i):
 		var u=(a-b)/l
 		var r=Basis(u,Y,u.cross(Y))
 		var haut=Y*h
+		if i==23 and k==1:
+			prolonger(corps,m,a,b,crete,couleur)
+			continue
 		m.bouchon(b+haut,a+haut,crete,M.COBALT,1 if absf(u.x)>.7 else 6)
 		m.poutre(a+haut,crete,.095,M.BLEU)
 		var j=voisin(i,k,pol[(k+1)%pol.size()])
@@ -240,7 +254,9 @@ func maison(i):
 		if porte:
 			var decalage=(couleur%2-.5)*l*.5 if l>3.78 else 0.
 			seuils.append(t*Vector3(decalage,0,.8))
-		lots[cle].append_from(F.mur(couleur,k,l,h-base,base>0,canal,porte),0,t)
+		var colonnes=0
+		if canal and i in [1,3,5] and l>7.:colonnes=4 if i==3 else 3
+		lots[cle].append_from(F.mur(couleur,k,l,h-base,base>0,canal,porte,false,colonnes),0,t)
 
 	var toit=Vector2i(1,99 if i==7 else i/3)
 	if not lots.has(toit):lots[toit]=SurfaceTool.new()
@@ -254,11 +270,6 @@ func voute(m,a,b,r,base):
 	# Fermer le dessous du plancher, y compris au raccord des façades obliques.
 	var plancher=(a+b)*.5+Y*(base-.08)
 	m.bloc(plancher,Vector3(2*r+.14,.16,a.distance_to(b)+.26),M.SABLE,Basis(x,Y,axe),2)
-	for s in [-1,1]:
-		var p=a+x*r*s
-		var q=b+x*r*s
-		m.face(p,q,q+Y*base,p+Y*base,M.CRAIE,2)
-		m.face(q,p,p+Y*base,q+Y*base,M.CRAIE,2)
 	for k in 16:
 		var u=x*r*cos(PI*k/16)+Y*(pied+fleche*sin(PI*k/16))
 		var w=x*r*cos(PI*(k+1)/16)+Y*(pied+fleche*sin(PI*(k+1)/16))
@@ -290,3 +301,45 @@ func grand_jardin():
 	for k in range(0,indices.size(),3):
 		terre.bouchon(v(bord[indices[k]],.014),v(bord[indices[k+2]],.014),v(bord[indices[k+1]],.014),M.CRAIE,0)
 	lot(self,terre.finir(),mat).cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+# L'étage et la maison 24 appartiennent au même lot et au même corps.
+func prolonger(corps,m,a,b,crete,couleur):
+	var etage=preload("res://ville/maison_pont_v54.json").data.etage_bleu
+	var pol=trace(etage.contour)
+	var h=etage.corniche_y
+	var bas=etage.y_bas
+	solide(corps,pol,bas,h)
+	var nord=v(pol[0])
+	var sud=v(pol[3])
+	var craie=Color(F.MURS[couleur])
+	# Deux retours libres du flanc de la 24 et le seuil du plancher.
+	for paire in [[a,nord],[sud,b]]:
+		var debut=paire[0]
+		var fin=paire[1]
+		m.face(fin+Y*4.65,debut+Y*4.65,debut+Y*h,fin+Y*h,craie,4)
+		m.poutre(debut+Y*(h-.15),fin+Y*(h-.15),.25,M.CRAIE,.14,2)
+	m.face(nord+Y*bas,sud+Y*bas,sud+Y*4.65,nord+Y*4.65,M.CRAIE,2)
+	for k in [0,2]:
+		var p=v(pol[k])
+		var q=v(pol[k+1])
+		var u=(p-q).normalized()
+		var r=Basis(u,Y,u.cross(Y))
+		m.face(q+Y*bas,p+Y*bas,p+Y*h,q+Y*h,craie,4)
+		for y in [bas+.19,h-.15]:
+			m.bloc((p+q)*.5+Y*y,Vector3(p.distance_to(q),.25,.14),M.CRAIE,r,2)
+		m.bloc((p+q)*.5+Y*(h-.035),Vector3(p.distance_to(q),.10,.245),M.BRUN,r)
+		for t in [.25,.75]:
+			m.fenetre(p.lerp(q,t)+Y*6.69,r,.37,true,Color(F.VOLETS[couleur]))
+	# Prolonger le faîtage et le rabattre contre le pignon rose.
+	var joint=(nord+sud)*.5+Y*crete.y
+	var bout=joint.lerp((v(pol[1])+v(pol[2]))*.5+Y*crete.y,.72)
+	var rive=[a,nord,v(pol[1]),v(pol[2]),sud,b]
+	for i in [0,4]:
+		m.bouchon(rive[i+1]+Y*h,rive[i]+Y*h,crete,M.COBALT,6)
+		m.bouchon(rive[i+1]+Y*h if i==0 else joint,crete,joint if i==0 else rive[i]+Y*h,M.COBALT,1)
+	for i in [1,3]:
+		m.bouchon(rive[i+1]+Y*h,rive[i]+Y*h,joint,M.COBALT,1)
+		if i==1:m.bouchon(bout,rive[2]+Y*h,joint,M.COBALT,1)
+		else:m.bouchon(rive[3]+Y*h,bout,joint,M.COBALT,1)
+	m.bouchon(rive[3]+Y*h,rive[2]+Y*h,bout,M.COBALT,6)
+	m.poutre(crete,bout,.11,M.BLEU)

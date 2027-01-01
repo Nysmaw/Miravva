@@ -293,8 +293,13 @@ func relier(d:Array,ferme:=false,bassin:=false):
 	var axe:=(b-a).normalized()
 	if d in [Plan.PONTS[0],Plan.PONTS[2],Plan.PONTS[3]]:
 		var centre:=(a+b)*.5
-		a=centre-axe*4.5
-		b=centre+axe*4.5
+		var taille:=7.6 if d==Plan.PONTS[3] else 9.
+		if d==Plan.PONTS[0]:
+			centre=Vector2(-28.8,8.85)
+			taille=6.4
+		var rayon:=3.55 if d==Plan.PONTS[0] else 4.5
+		a=centre-axe*rayon
+		b=centre+axe*rayon
 		ouverture_rive(a,b,largeur)
 		repere=Transform3D(Basis(Vector3.UP,atan2(axe.x,axe.y)),point(centre))
 		var pont=preload("res://ville/pont_couvert.gd").new()
@@ -305,7 +310,7 @@ func relier(d:Array,ferme:=false,bassin:=false):
 		else:pont.add_to_group("interieur")
 		pont.transform=repere
 		add_child(pont)
-		pont.construire(self,7.6 if d==Plan.PONTS[3] else 9.)
+		pont.construire(self,taille)
 		repere=Transform3D.IDENTITY
 		return
 	# Les deux appuis du pont privé sont déjà engagés dans le quai.

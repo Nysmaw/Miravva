@@ -1,0 +1,32 @@
+{
+ "base": "dernière version publiée",
+ "etage_bleu": {
+  "contour": [
+   [
+    -5.87,
+    45.47
+   ],
+   [
+    -2.0,
+    45.81
+   ],
+   [
+    -2.0,
+    50.06
+   ],
+   [
+    -6.21,
+    49.68
+   ]
+  ],
+  "y_bas": 4.4,
+  "corniche_y": 9.1,
+  "prolonge": "Quartier, maison 24 (ilot.gd, indice 23)",
+  "touche": "Riche, Maison13 à x = -2"
+ },
+ "pont": {
+  "nom": "PontEst",
+  "vitraux_par_cote": 1,
+  "centre_x_monde": -2.7
+ }
+}

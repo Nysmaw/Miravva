@@ -6,15 +6,14 @@ const MURS=["fac08f","a3d6c6","ffdd9e","efa28a","fce4b5","8abebf","f7ba77"]
 const VOLETS=["397581","276881","56805b","386a83","843e31","306384","58784e"]
 # Pour chaque arête, -1 côté extérieur, -2 contre une maison conservée,
 # sinon indice du voisin. Deux sommets de rappel pour les mitoyennetés partielles.
+# Les numéros restent ceux de la carte. Les emplacements 1 et 5
+# n'ont plus de maillage, de collision ni de porte.
 const PLANS=[
-	[[-29.57,26.98],[-28.3,23.95],[-28.155,23.6875],[-27.975,23.5],[-27.755,23.3875],[-27.5,23.35],[-25.2,23.35],[-25.2,27.35],[-25.427,28.736]],
-	[[-25.2,23.35],[-20.2,23.35],[-20.2,27.35],[-25.2,27.35]],
+	[],[],
 	[[-20.2,23.35],[-14.8,23.35],[-14.8,27.35],[-20.2,27.35]],
-	[[-14.8,23.35],[-9.4,23.35],[-9.4,27.35],[-14.8,27.35]],
-	[[-9.4,23.35],[-4.2,23.35],[-4.2,27.35],[-8.2,27.35],[-9.4,27.35]],
-	[[-8.2,27.35],[-4.2,27.35],[-4.34,32.2],[-8.2,32.2]],
+	[],[],[],
 	[[-8.2,32.2],[-4.34,32.2],[-4.6,37.6],[-8.2,36.084]]]
-const VOISINS=[[-1,-1,-1,-1,-1,-1,1,-1,-2],[-1,2,-1,0],[-1,3,-1,1],[-1,4,-1,2],[-1,-1,5,-1,3],[4,-1,6,-1],[5,-1,-2,-1]]
+const VOISINS=[[],[-1,-1,-1,-1,-1,-1,2,-1,-2],[-1,3,-1,1],[-1,5,-1,2],[],[3,-1,6,-1],[5,-1,-2,-1]]
 const Y=Vector3.UP
 const Z=Vector3.BACK
 const X=Vector3.RIGHT
@@ -22,7 +21,7 @@ const X=Vector3.RIGHT
 static func point(p):
 	return Vector3(p[0],0,p[1])
 
-static func mur(i:int,k:int,l:float,hauteur:=0.,etage:=false,canal:=false,porte:=false,loin:=false)->ArrayMesh:
+static func mur(i:int,k:int,l:float,hauteur:=0.,etage:=false,canal:=false,porte:=false,loin:=false,colonnes:=0)->ArrayMesh:
 	# Les trois subdivisions supplémentaires du coin ne décalent pas les jardinières.
 	if i==0 and k>=5:k-=3
 	var m=M.new(false)
@@ -46,6 +45,7 @@ static func mur(i:int,k:int,l:float,hauteur:=0.,etage:=false,canal:=false,porte:
 	if l>1.8:
 		var lignes=3 if h>7.5 else 2
 		var cols=2 if l>3.78 else 1
+		if colonnes>0:cols=colonnes
 		for j in lignes:
 			for t in cols:
 				var p=Y*(1.46+j*(h-2.94)/(lignes-1))+X*l*((t+.5)/cols-.5)
