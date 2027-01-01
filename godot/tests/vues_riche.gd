@@ -4,7 +4,7 @@ const VUES=[
 	["arche",Vector3(1.25,2.55,65.3),Vector3(5.5,4.4,52.7)],
 	["prospecteur",Vector3(8.7,1.95,39.6),Vector3(13.6,2.55,30.2)],
 	["ruelle",Vector3(25.5,2.1,50.22),Vector3(33.05,2.45,55.25)],
-	["muraille",Vector3(48.5,10.45,66.33),Vector3(29.4,5.0,39.6)]
+	["muraille",Vector3(33.9,14.2,74.5),Vector3(23.0,4.0,47.0)]
 ]
 func _initialize():run.call_deferred()
 func run():
@@ -19,6 +19,7 @@ func run():
 	var dossier=ProjectSettings.globalize_path("res://../tests/captures/v47")
 	DirAccess.make_dir_recursive_absolute(dossier)
 	for vue in VUES:
+		if OS.has_environment("VUE") and OS.get_environment("VUE")!=vue[0]:continue
 		socle.cam.position=vue[1]
 		socle.cam.look_at(vue[2])
 		socle.get_node("Ciel").position=vue[1]
