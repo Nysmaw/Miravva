@@ -1,7 +1,7 @@
 {
  "repere": "metres, memes X et Z que ville/plan.gd : origine fontaine, X vers l est, Z vers le sud",
  "format_hauteurs": "float32 petit-boutiste, ligne par ligne, Z croissant puis X croissant",
- "format_marche": "1 octet par point, meme grille : 0 ferme, 1 praticable a pied depuis la ville, 2 ile (plus tard, en bateau)",
+ "format_marche": "1 octet par point, meme grille : 0 ferme, 1 praticable a pied depuis la ville, 2 ile (plus tard, en bateau), 3 bassin de vapeur ferme, 4 fosse fermee",
  "largeur": 801,
  "hauteur": 831,
  "pas": 2.0,
@@ -694,18 +694,6 @@
    [
     488.5,
     -850.6
-   ],
-   [
-    491.5,
-    -855.7
-   ],
-   [
-    494.6,
-    -860.9
-   ],
-   [
-    497.3,
-    -865.6
    ]
   ],
   "ouest": [
@@ -1444,14 +1432,6 @@
    [
     -1003.9,
     -369.9
-   ],
-   [
-    -1009.8,
-    -369.0
-   ],
-   [
-    -1011.0,
-    -368.8
    ]
   ],
   "sud": [
@@ -1834,18 +1814,6 @@
    [
     197.9,
     565.3
-   ],
-   [
-    198.6,
-    571.3
-   ],
-   [
-    199.0,
-    577.3
-   ],
-   [
-    199.0,
-    578.0
    ]
   ],
   "hameau": [
@@ -2417,7 +2385,7 @@
     -150
    ],
    "rayon": 36,
-   "y": 2.8
+   "y": 2.82
   },
   "ecluses": {
    "centre": [
@@ -2433,7 +2401,7 @@
     -588
    ],
    "rayon": 34,
-   "y": 6.0
+   "y": 9.0
   },
   "fort_ouest": {
    "centre": [
@@ -2685,7 +2653,13 @@
     158.0,
     527.0
    ]
-  ]
+  ],
+  "masque": "valeur 3 dans marche.bin"
+ },
+ "fosse": {
+  "largeur": 17,
+  "fond_y": -0.25,
+  "masque": "valeur 4 dans marche.bin"
  },
  "belvedere": [
   205,
@@ -2693,16 +2667,39 @@
  ],
  "sorties": {
   "15": [
-   497,
-   -866
+   488.5,
+   -850.6
   ],
   "18": [
-   -1011,
-   -369
+   -1003.9,
+   -369.9
   ],
   "21": [
-   199,
-   578
+   197.9,
+   565.3
   ]
+ },
+ "ponts_ville": {
+  "est": [
+   [
+    73,
+    14.5
+   ],
+   [
+    87,
+    14
+   ]
+  ],
+  "ouest": [
+   [
+    -76,
+    16
+   ],
+   [
+    -88,
+    15
+   ]
+  ],
+  "note": "des iles du Marche et de la Taverne vers les routes est et ouest"
  }
 }
