@@ -37,29 +37,34 @@ func _ready():
 			var rot := Basis(Vector3.UP,-s*PI/2)
 			etals.repere = Transform3D(rot,Vector3(-2.5+i*6.,0,s*4.))
 			etal(etals,Vector3(.58,0,0),1+i if s<0 else 1-i)
+	var taille_avant:={}
+	for nom in etals.lots: taille_avant[nom]=etals.lots[nom].size()
+	approvisionner(etals)
 	var bois = get_node("../Place/Pierre").multimesh.mesh.material
 	var cyl := CylinderMesh.new()
 	cyl.height=1.
 	cyl.radial_segments=10
+	cyl.rings=0
 	var fruit := SphereMesh.new()
-	fruit.radial_segments=8
-	fruit.rings=3
+	fruit.radial_segments=7
+	fruit.rings=2
 	var formes := {"Pierre": BoxMesh.new(),"Colonnes":cyl,"Rond":fruit,"Queue":PrismMesh.new()}
+	var lot:=preload("res://ville/assemblage.gd").new()
 	for type in etals.lots:
-		var mm := MultiMesh.new()
-		mm.transform_format=MultiMesh.TRANSFORM_3D
-		mm.use_colors=true
-		mm.mesh=formes[type]
-		mm.mesh.material=bois
-		mm.instance_count=etals.lots[type].size()
-		for i in mm.instance_count:
+		for i in taille_avant.get(type,0):
 			var bloc=etals.lots[type][i]
-			mm.set_instance_transform(i,bloc[0])
-			mm.set_instance_color(i,bloc[1])
-		var groupe := MultiMeshInstance3D.new()
-		groupe.name="Etals"+type
-		groupe.multimesh=mm
-		add_child(groupe)
+			lot.piece(formes[type],bloc[0],bloc[1])
+	var avant:=lot.indices.size()
+	for type in etals.lots:
+		for i in range(taille_avant.get(type,0),etals.lots[type].size()):
+			var bloc=etals.lots[type][i]
+			lot.piece(formes[type],bloc[0],bloc[1])
+	var g:=MeshInstance3D.new()
+	g.name="Etals"
+	g.mesh=lot.finir()
+	g.material_override=bois
+	g.set_meta("triangles_ajoutes",(lot.indices.size()-avant)/3)
+	add_child(g)
 	etals.free()
 	var vendeuse := preload("res://ville/marchande.gd").new()
 	vendeuse.name="Marchande"
@@ -142,3 +147,38 @@ func _process(dt):
 	var vise := a+Vector3.UP*lerpf(-1.1,.5,smoothstep(.35,7.8,distance*recul))
 	socle.cam.global_position = to_global(CENTRE+camera)
 	socle.cam.look_at(to_global(CENTRE+vise),Vector3.UP if recul*distance>.005 else -Vector3(axe.x,0,axe.y))
+
+func approvisionner(q):
+	# Deux comptoirs aux angles ouest, dos aux poteaux.
+	for s in [-1,1]:
+		q.repere=Transform3D(Basis(Vector3.UP,-s*PI/2),Vector3(-7.3,0,s*4.))
+		etal(q,Vector3(.58,0,0),0 if s==1 else 2)
+		q.repere=Transform3D.IDENTITY
+		var p:=Vector3(5.8,0,5.6*s)
+		q.obstacle(p+Vector3.UP*.43,Vector3(1.86,.86,.83))
+		for i in 2:
+			var a:=p+Vector3(.39-i*.83,0,0)
+			q.pose(a+Vector3.UP*.43,Vector3(.73,.86,.73),BOIS,"Colonnes")
+			for y in [.11,.72]:
+				q.pose(a+Vector3.UP*y,Vector3(.76,.064,.76),Color("484151"),"Colonnes")
+			q.pose(a+Vector3.UP*.86,Vector3(.67,.03,.67),MIEL,"Colonnes")
+		var caisse:=Vector3(-3.63,0,5.59*s)
+		q.obstacle(caisse+Vector3.UP*.46,Vector3(1.4,.92,.72))
+		for i in 3:
+			var o:=caisse+Vector3((i%2)*.69-.35,.25+(i/2)*.5,0)
+			q.pose(o,Vector3(.66,.48,.65),MIEL)
+			for x in [-.27,.27]:
+				q.pose(o+Vector3.RIGHT*x,Vector3(.086,.51,.69),BOIS)
+		var base:=Vector3(1.84,0,s*5.7)
+		q.obstacle(base+Vector3.UP*.36,Vector3(1.8,.72,.68))
+		for i in 3:
+			var a:=base+Vector3.RIGHT*(i-1)*.58
+			if i==1:
+				q.pose(a+Vector3.UP*.21,Vector3(.54,.42,.54),MIEL,"Colonnes")
+				q.pose(a+Vector3.UP*.41,Vector3(.59,.06,.59),OCRE,"Colonnes")
+				for k in 5:
+					q.pose(a+Vector3.UP*.46+Vector3.RIGHT.rotated(Vector3.UP,k*1.257)*.15,Vector3.ONE*.18,CORAIL,"Rond")
+			else:
+				q.pose(a+Vector3.UP*.34,Vector3(.56,.82,.59),LIN,"Rond")
+				q.pose(a+Vector3.UP*.705,Vector3(.19,.12,.19),BOIS,"Colonnes")
+				q.pose(a+Vector3.UP*.8,Vector3(.29,.145,.29),LIN,"Rond")

@@ -16,16 +16,15 @@ func _ready():
 	if has_node("Ouvrages"):
 		return
 	# Les trois maisons partagent leurs maillages. Seule la couleur des
-	# corolles varie, avec la même palette aux deux distances.
+	# corolles varie, sur le modèle détaillé.
 	for nom in ["MaisonNordEst","MaisonEst"]:
 		var maison := get_parent().get_node_or_null(nom)
 		if maison == null: continue
 		var couleur := Color("fb75aa") if nom == "MaisonNordEst" else Color("ffac56")
-		for partie in ["Facade","DeLoin"]:
-			var lot_fleurs := maison.get_node(partie) as GeometryInstance3D
-			var palette := lot_fleurs.material_override.duplicate() as ShaderMaterial
-			palette.set_shader_parameter("corolle", couleur)
-			lot_fleurs.material_override = palette
+		var lot_fleurs := maison.get_node("Facade") as GeometryInstance3D
+		var palette := lot_fleurs.material_override.duplicate() as ShaderMaterial
+		palette.set_shader_parameter("corolle", couleur)
+		lot_fleurs.material_override = palette
 	rng.seed = 1529
 	sol = StaticBody3D.new()
 	sol.name = "Ouvrages"
@@ -60,12 +59,14 @@ func _ready():
 		var zones:Dictionary={}
 		for piece in lots[nom]:
 			var p:Vector3=piece[0].origin
-			var cle:=Vector2i(roundi(p.x/54.),roundi(p.z/54.)) if nom=="Pierre" and lots[nom].size()>500 else Vector2i.ZERO
+			var cle:=preload("res://ville/jardin/zone.gd").secteur(p)
 			if not zones.has(cle): zones[cle]=[]
 			zones[cle].append(piece)
 		var numero:=0
-		for secteur in zones.values():
+		for couche in zones:
+			var secteur=zones[couche]
 			lot(nom,secteur,numero,dalle,eau,mat,feuilles)
+			get_child(-1).layers=couche
 			numero+=1
 	lots.clear()
 
@@ -138,7 +139,7 @@ func construire():
 	# Jardins de cyprès réservés pour un futur aménagement.
 	# jardins()
 
-func daller(trace: PackedVector2Array, vert:=false, decor:=false):
+func daller(trace: PackedVector2Array, vert:=false, decor:=false, visuel:=false):
 	var surface := SurfaceTool.new()
 	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var tris := Geometry2D.triangulate_polygon(trace)
@@ -153,7 +154,7 @@ func daller(trace: PackedVector2Array, vert:=false, decor:=false):
 			points.append(p-Vector3.UP*1.9)
 		var forme := ConvexPolygonShape3D.new()
 		forme.points = points
-		if decor: continue
+		if decor or visuel: continue
 		collision(Vector3.ZERO,forme)
 	var ile := MeshInstance3D.new()
 	ile.name = "Ile"
@@ -186,7 +187,7 @@ func quais():
 			bassin.append(Vector2(p.x,p.z))
 		rives.Prospecteur = Geometry2D.clip_polygons(rives.Prospecteur,bassin)[0]
 	var rond:=PackedVector2Array()
-	for i in 48: rond.append(Vector2(13,-62)+Vector2.RIGHT.rotated(TAU*i/48.)*7.6)
+	for i in 48: rond.append(Vector2(13,-62)+Vector2.RIGHT.rotated(TAU*i/48.)*9.6)
 	# La chaussée et l'île forment un seul polygone. Aucun joint coplanaire.
 	for i in 2:
 		var axe:=Plan.courbe(Plan.DIGUES[i])
@@ -199,7 +200,6 @@ func quais():
 		rives[nom]=Geometry2D.merge_polygons(rives[nom],digue)[0]
 		if i==1:
 			rives[nom]=Geometry2D.merge_polygons(rives[nom],rond)[0]
-			grille(axe[2],axe[3]-axe[1])
 	preload("res://ville/quais.gd").installer(self)
 	for pont in Plan.PONTS: relier(pont)
 	if villa:
@@ -219,6 +219,13 @@ func quais():
 	for nom in rives:
 		var trace:PackedVector2Array=rives[nom]
 		daller(trace,nom in ["Caserne","Academie"])
+		if nom=="Heros":
+			# À l'intérieur, arrêter le sol sous les murs. Les collisions
+			# et le contour complet restent ceux de l'île d'origine.
+			get_child(-1).layers=preload("res://ville/jardin/zone.gd").CANAL
+			var coeur=Geometry2D.offset_polygon(trace,-1.45,Geometry2D.JOIN_MITER)[0]
+			daller(coeur,false,false,true)
+			get_child(-1).layers=preload("res://ville/jardin/zone.gd").SOL
 		var contour:=trace.duplicate()
 		contour.append(trace[0])
 		var morceaux:Array=[contour]
@@ -277,6 +284,20 @@ func relier(d:Array,ferme:=false):
 	var b:=Vector2(d[2],d[3])
 	var largeur:float=d[4]
 	var axe:=(b-a).normalized()
+	if d in [Plan.PONTS[2],Plan.PONTS[3]]:
+		var centre:=(a+b)*.5
+		a=centre-axe*4.5
+		b=centre+axe*4.5
+		ouverture_rive(a,b,largeur)
+		repere=Transform3D(Basis(Vector3.UP,atan2(axe.x,axe.y)),point(centre))
+		var pont=preload("res://ville/pont_couvert.gd").new()
+		pont.name="PontOuest" if d==Plan.PONTS[2] else "PontEst"
+		pont.add_to_group("interieur")
+		pont.transform=repere
+		add_child(pont)
+		pont.construire(self,9. if d==Plan.PONTS[2] else 7.6)
+		repere=Transform3D.IDENTITY
+		return
 	a+=axe*culée(a,axe,largeur)
 	if not ferme: b-=axe*culée(b,-axe,largeur)
 	ouverture_rive(a,b,largeur)

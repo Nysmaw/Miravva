@@ -8,17 +8,14 @@ const MURS := AABB(Vector3(-4.09,0,-3.59),Vector3(8.18,9.3,7.23))
 var socle
 
 func _ready():
-	for detail in [true,false]:
-		var lot := MeshInstance3D.new()
-		lot.name = "Proche" if detail else "DeLoin"
-		var modele := Modele.new(detail)
-		modele.construire(tourelle)
-		lot.mesh = modele.finir()
-		lot.material_override = preload("res://ville/palais/chaux.tres")
-		lot.visibility_range_begin = 0. if detail else 26.
-		lot.visibility_range_end = 26. if detail else 145.
-		add_child(lot)
-	# Le socle efface automatiquement les deux lots si la caméra entre dans le mur.
+	var lot := MeshInstance3D.new()
+	lot.name = "Proche"
+	var modele := Modele.new(true)
+	modele.construire(tourelle)
+	lot.mesh = modele.finir()
+	lot.material_override = preload("res://ville/palais/chaux.tres")
+	add_child(lot)
+	# Le socle efface automatiquement le lot si la caméra entre dans le mur.
 	var corps := StaticBody3D.new()
 	corps.collision_layer = 3
 	add_child(corps)

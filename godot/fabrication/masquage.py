@@ -5,9 +5,9 @@ import numpy as np
 
 ici = Path(__file__).parent
 signature, maisons = json.loads((ici/'volumes.tmp').read_text())
-assert len(maisons)<=32
+assert len(maisons)<=63
 z,x=np.mgrid[-70:90,-80:80]
-table=np.zeros(x.shape,dtype='<u4')
+table=np.zeros(x.shape,dtype='<u8')
 # Demi-largeur, profondeur min/max et hauteur des volumes opaques.
 # Exclure porches, vérandas, toits, galeries et bassin.
 murs={
@@ -25,6 +25,7 @@ for n in ('Epicier','Verrier','Drapier'):
     murs[n]=(3.3,-2.8,1.75,6.4)
 
 for i,(nom,a,b,r,_) in enumerate(maisons):
+    if nom=="Loggia":continue
     cle=nom.rstrip('0123456789')
     if cle not in murs: continue
     l,d,f,h=murs[cle]
@@ -54,7 +55,7 @@ for i,(nom,a,b,r,_) in enumerate(maisons):
                 for t in (lo,hi):
                     ok &= (U[idx]-marge)*(1-t)+min(A)*t > -L
                     ok &= (U[idx]+marge)*(1-t)+max(A)*t < L
-                table[idx] |= ok.astype('<u4')<<j
+                table[idx] |= ok.astype('<u8')<<j
 with (ici/'../projet/ville/masquage.bin').open('wb') as out:
     out.write(int(signature).to_bytes(4,'little'))
     table.tofile(out)

@@ -19,6 +19,7 @@ func poser(mesh:Mesh,p:Vector3,id:int,portee:float,angle:=0.):
 	objet.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	objet.visibility_range_end=portee
 	objet.extra_cull_margin=1.2 if id==5 else .2
+	if id in [1,2] or (id==5 and p.z>25):objet.add_to_group("interieur")
 	add_child(objet)
 
 func _ready():
@@ -26,7 +27,6 @@ func _ready():
 	poser(Formes.new().chat(),maison.to_global(Vector3(1.07,0,2.88)),1,19.,maison.rotation.y)
 	# Chaque corde a sa propre emprise pour que le moteur puisse la masquer.
 	secher($"../Populaires/Volets", Vector3(.51,6.32,2.98), $"../MaisonNord",6.32,2.86,0)
-	secher($"../Palais/Tourelle", Vector3(-.63,5.18,3.46), maison,5.18,1.82,1)
 	port()
 	var fumee:Mesh=Formes.new().fumee()
 	var voile:=ShaderMaterial.new()

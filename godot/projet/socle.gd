@@ -28,6 +28,7 @@ var attente := 0.0
 var vue_ville: Viewport
 var msaa_avant: Viewport.MSAA
 var recul := 9.5
+var passage:Node
 var bras := 1.0   # part du recul réellement utilisée, réduite devant un mur
 var bulle := PhysicsShapeQueryParameters3D.new()
 var effacees := {}
@@ -178,9 +179,14 @@ func _process(dt: float) -> void:
 	# Près de l’eau, compenser le manque de recul en hauteur.
 	if vue_ville and bras < .32:
 		cam.position.y += 2.7 * (1.0 - smoothstep(.0, .32, bras))
+	var regard=cible+Vector3(0,.5-1.6*(1.-bras),0)
+	if passage:
+		var plan=passage.cadre(ou,cam.position,regard,dt)
+		cam.position=plan[0]
+		regard=plan[1]
 	_efface()
 	var haut := Vector3.UP if bras > .001 else Vector3.FORWARD.rotated(Vector3.UP, cmd.yaw)
-	cam.look_at(cible + Vector3(0, .5 - 1.6 * (1.0 - bras), 0), haut)
+	cam.look_at(regard, haut)
 	$Ciel.position = cam.position
 	var ips := Engine.get_frames_per_second()
 	cmd.fps.text = "%d images/s" % ips
@@ -229,7 +235,7 @@ func _efface() -> void:
 	var ici := {}
 	for t in get_world_3d().direct_space_state.intersect_shape(bulle, 4):
 		var m: Node = t.collider.get_parent()
-		if m.has_node("DeLoin"): ici[m] = true
+		if m.has_node("Proche") or m.has_node("Facade") or m.has_node("DeLoin"): ici[m] = true
 	for m in ici: if not effacees.has(m): _montre(m, false)
 	for m in effacees: if not ici.has(m) and is_instance_valid(m): _montre(m, true)
 	effacees = ici

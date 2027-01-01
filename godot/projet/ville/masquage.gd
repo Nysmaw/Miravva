@@ -11,9 +11,9 @@ var actif:=false
 func _ready():
 	process_priority=100
 	add_to_group("masquage_ville")
-	for groupe in ["Rues","Populaires","Palais","Angles","Artisans","Marchands","Luxe","Pecheurs","Sud","."]:
+	for groupe in ["Rues","Populaires","Angles","Artisans","Marchands","Luxe","Pecheurs","Sud","."]:
 		for m in get_parent().get_node(groupe).get_children():
-			if not m.has_node("DeLoin"):continue
+			if not (m.has_node("Proche") or m.has_node("Facade") or m.has_node("DeLoin")):continue
 			maisons.append(m)
 			var pieces:=[]
 			var normales:=[]
@@ -25,7 +25,7 @@ func _ready():
 			couches.append(normales)
 	if FileAccess.file_exists(FICHIER) and not OS.has_environment("OMBRES_TMP"):
 		table=FileAccess.get_file_as_bytes(FICHIER)
-		if table.size()!=160*160*4+4 or table.decode_u32(0)!=signature(): table.clear()
+		if table.size()!=160*160*8+4 or table.decode_u32(0)!=signature(): table.clear()
 	activer(Aspect.masquage)
 
 func signature()->int:
@@ -61,4 +61,4 @@ func _process(_dt):
 	if p.y<1.5 or p.y>4.5 or x<0 or x>=160 or z<0 or z>=160:
 		appliquer(0)
 		return
-	appliquer(table.decode_u32(4+4*(x+160*z)))
+	appliquer(table.decode_u64(4+8*(x+160*z)))

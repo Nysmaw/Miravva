@@ -1,10 +1,10 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://ville/jardin/ilot.gd" id="ilot"]
 [ext_resource type="Script" path="res://ville/masquage.gd" id="masquage"]
 [ext_resource type="Script" path="res://ville/vie/vie.gd" id="vie"]
 [ext_resource type="Script" path="res://ville/angles/maison.gd" id="angles"]
 [ext_resource type="Script" path="res://ville/artisans/maison.gd" id="artisans"]
-[ext_resource type="Script" path="res://ville/palais/maison.gd" id="palais"]
 [ext_resource type="Script" path="res://ville/populaires/maison.gd" id="populaires"]
 [ext_resource type="Script" path="res://ville/marchands/maison.gd" id="marchands"]
 [ext_resource type="PackedScene" path="res://socle.tscn" id="1"]
@@ -45,8 +45,8 @@ depart = Vector3(-2.9, 0, 3.8)
 script = ExtResource("3")
 
 [node name="AtelierLou" parent="." instance=ExtResource("4")]
-position = Vector3(-14.3, 0, 9)
-rotation = Vector3(0, 2.0, 0)
+position = Vector3(8.35, 0, -62)
+rotation = Vector3(0, 1.570796, 0)
 script = ExtResource("5")
 
 [node name="HotelDeVille" type="Node3D" parent="."]
@@ -165,19 +165,6 @@ script = ExtResource("populaires")
 terrasse = true
 
 
-[node name="Palais" type="Node3D" parent="."]
-
-[node name="Loggia" type="Node3D" parent="Palais"]
-position = Vector3(-15.02, 0, 35.93)
-rotation = Vector3(0, -0.401, 0)
-script = ExtResource("palais")
-
-[node name="Tourelle" type="Node3D" parent="Palais"]
-position = Vector3(-22.56, 0, 32.74)
-rotation = Vector3(0, -0.401, 0)
-script = ExtResource("palais")
-tourelle = true
-
 
 [node name="Artisans" type="Node3D" parent="."]
 
@@ -236,6 +223,9 @@ position = Vector3(34.63, 0, 62.80)
 rotation = Vector3(0, -0.481, 0)
 script = ExtResource("luxe")
 variante = 2
+
+[node name="Quartier" type="Node3D" parent="."]
+script = ExtResource("ilot")
 
 [node name="Masquage" type="Node" parent="."]
 script = ExtResource("masquage")

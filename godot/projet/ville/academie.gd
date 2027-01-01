@@ -3,7 +3,6 @@ extends Node3D
 ## Le bâtiment regarde le pont (+Z). La hauteur 0 correspond au quai.
 const Lots = preload("res://ville/academie_lots.gd")
 const H = 1.8
-const SEUIL = 23.0
 const IVOIRE = Color("ffeccc")
 const SABLE = Color("e1ac72")
 const CREME = Color("ffe0ac")
@@ -39,16 +38,11 @@ func _ready():
 	rng.seed = 217
 	ile()
 	m.termine(groupe("Terrasse"))
-	for detail in [true,false]:
-		proche = detail
-		m = Lots.new()
-		m.origine = Vector3.UP*H
-		m.arches(16 if detail else 10)
-		batiment()
-		if detail:
-			m.termine(groupe("Galeries"),0,SEUIL)
-		else:
-			m.termine(groupe("VueLointaine"),SEUIL)
+	m = Lots.new()
+	m.origine = Vector3.UP*H
+	m.arches(16)
+	batiment()
+	m.termine(groupe("Galeries"))
 	m = Lots.new()
 	m.origine = Vector3.UP*H
 	cour()

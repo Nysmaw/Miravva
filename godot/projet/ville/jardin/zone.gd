@@ -1,0 +1,168 @@
+extends Node
+# Le quartier et ses deux repères restent visibles sur leur couche habituelle.
+# La caméra retire uniquement la couche extérieure. La physique est inchangée.
+const SOL=1<<12
+const CANAL=1<<17
+const OUEST=1<<13
+const EST=1<<14
+const CENTRE=1<<15
+const FOND=1<<16
+const VILLE=OUEST|EST|CENTRE|FOND
+const Y=Vector3.UP
+var socle
+var ile
+var portiques=[]
+var sonde=PhysicsShapeQueryParameters3D.new()
+var distance=0.
+var precedente=Vector3.ZERO
+var actif=-1
+var dedans=false
+var amorce=false
+var normal=0
+
+func installer(quartier,passages):
+	socle=quartier.socle
+	var ville=quartier.get_parent()
+	ile=ville.get_node("Place").rives.Heros
+	normal=socle.cam.cull_mask & ~SOL
+	socle.cam.cull_mask=normal
+	sonde.shape=SphereShape3D.new()
+	sonde.shape.radius=.2
+	sonde.collision_mask=2
+	for p in passages:portiques.append(p.duplicate())
+	for nom in ["PontOuest","PontEst"]:
+		var pont=ville.get_node("Place/"+nom)
+		var corps=StaticBody3D.new()
+		corps.collision_layer=2
+		pont.add_child(corps)
+		for s in [-1,1]:quartier.boite(corps,Vector3(1.96*s,2.2,0),Vector3(.32,4.4,9))
+		quartier.boite(corps,Vector3(0,4.8,0),Vector3(4.5,1.2,9))
+		var indice=1 if nom=="PontOuest" else 2
+		var fin=pont.to_global(Vector3.BACK*4.5*(1 if indice==1 else -1))
+		portiques.append([2*pont.global_position-fin,fin,1.82])
+	for chemin in ["Quartier","MaisonNord","Sud/ChezToi","Populaires/Volets","QuartierDuPhare/Phare","Socle"]:
+		var obj=ville.get_node_or_null(chemin)
+		if obj:obj.add_to_group("interieur")
+	for objet in ville.find_children("*","GeometryInstance3D",true,false):
+		var noeud=objet
+		while noeud!=ville and not noeud.is_in_group("interieur"):noeud=noeud.get_parent()
+		if noeud==ville and objet.layers==1:
+			var centre=objet.to_global(objet.get_aabb().get_center())
+			objet.layers=secteur(centre)
+	process_priority=60
+
+static func secteur(p:Vector3)->int:
+	if p.x< -30 and p.z>= -6:return OUEST
+	if p.z>19. and p.x> -3 and p.z<57.+p.x*.5 and p.z>p.x*.70+12.:return EST
+	if p.z> -20 and p.z<55:return CENTRE
+	return FOND
+
+func _process(_dt):
+	if socle.cam.is_current():actualiser(socle.heros.global_position)
+
+func actualiser(p):
+	var q=Vector2(p.x,p.z)
+	var interieur=Geometry2D.is_point_in_polygon(q,ile)
+	var masque=normal
+	# Mesure depuis la bouche extérieure du pont vers la rue.
+	for k in [1,2]:
+		var a=portiques[k][0]
+		var b=portiques[k][1]
+		var entree=portiques[k+2][0]
+		var axe=(b-a).normalized()
+		var vers=(a-entree).normalized()
+		var avance=(p-entree).dot(vers)
+		var sortie=(p-b).dot(axe)
+		if sortie>(.18 if dedans else .42) or avance<0.:continue
+		if minf(Geometry3D.get_closest_point_to_segment(p,a,b).distance_to(p),Geometry3D.get_closest_point_to_segment(p,entree,a).distance_to(p))>3.:continue
+		interieur=false
+		masque=normal & ~VILLE
+		masque|=OUEST if k==1 else EST
+		# La caméra qui regarde la sortie a besoin du fond avant de déboucher.
+		# Au retour, le dos du joueur et les flancs du pont occultent ces lots.
+		var camera=socle.cam
+		var vers_sortie=camera.global_basis.z.dot(vers)
+		var marge=4.2*smoothstep(-.35,.35,vers_sortie)
+		if avance<.75+marge:masque|=CENTRE
+		if avance<.45+marge*.8:masque|=FOND
+		if avance<.2+marge*.6:masque|=EST|OUEST
+		break
+	dedans=interieur
+	if dedans:masque=(normal & ~(VILLE|CANAL)) | SOL
+	if socle.cam.cull_mask!=masque:socle.cam.cull_mask=masque
+	if dedans and not amorce and (p.distance_to(portiques[1][1])<7. or p.distance_to(portiques[2][1])<7.):
+		amorce=true
+		if DisplayServer.get_name()!="headless":preparer()
+
+# Même monde, même lumière. Préparer les deux sorties avant de rendre la ville.
+func preparer():
+	var ecran=SubViewport.new()
+	ecran.size=Vector2i(48,32)
+	ecran.msaa_3d=get_viewport().msaa_3d
+	add_child(ecran)
+	var c=Camera3D.new()
+	ecran.add_child(c)
+	c.cull_mask=VILLE|CANAL
+	c.fov=93
+	for i in [3,4]:
+		c.look_at_from_position(portiques[i][0]+Y*3,portiques[i][0]*2-portiques[i][1]+Y*3)
+		ecran.render_target_update_mode=SubViewport.UPDATE_ONCE
+		await RenderingServer.frame_post_draw
+	ecran.queue_free()
+
+func cadre(ou:Vector3,position:Vector3,regard:Vector3,dt:float)->Array:
+	var meilleur=0.
+	var numero=-1
+	for k in portiques.size():
+		var a=portiques[k][0]
+		var b=portiques[k][1]
+		var axe=(b-a).normalized()
+		var lateral=absf((ou-a).dot(Y.cross(axe)))
+		var z=(ou-a).dot(axe)
+		var r=portiques[k][2]
+		var t=(1.-smoothstep(r-.18,r+1.24,lateral))*(1.-smoothstep(0.,3.45,maxf(-z,z-a.distance_to(b))))
+		if t>meilleur:
+			numero=k
+			meilleur=t
+	if numero<0:
+		actif=-1
+		distance=0.
+		return [position,regard]
+	# Ne jamais modifier le cap. Même axe que commandes.gd pour les deux pouces.
+	var direction=Vector3.BACK.rotated(Y,socle.cmd.yaw)
+	var petit=numero==0
+	var longueur=3.15 if petit else 4.1
+	var cible=ou+Y*1.28
+	var pivot=regard.lerp(cible,meilleur)
+	var recul=position-regard
+	var pente=clampf(tan(socle.cmd.pitch)*.55,.09,.19 if petit else .32)
+	var delta=recul.lerp((direction+Y*pente)*longueur,meilleur)
+	var rayon=delta.length()
+	if rayon<.001:return [position,regard]
+	var unite=delta/rayon
+	sonde.transform.origin=pivot
+	sonde.motion=delta
+	var monde=socle.get_world_3d().direct_space_state
+	var limite=rayon*monde.cast_motion(sonde)[0]
+	# Anticiper les montants avant que la sphère ne les touche.
+	var voulu=limite
+	for cote in [-1,1]:
+		sonde.motion=delta.rotated(Y,.16*cote)
+		var voisin=rayon*monde.cast_motion(sonde)[0]
+		voulu=minf(voulu,voisin+.14)
+	var premiere=actif<0
+	if premiere:distance=limite
+	actif=numero
+	distance=lerpf(distance,voulu,1.-exp(-dt*(15. if voulu<distance else 5.)))
+	distance=minf(limite,lerpf(rayon,distance,smoothstep(0.,.35,meilleur)))
+	var but=pivot+unite*maxf(.001,distance)
+	# Pendant un changement instantané de cap, décaler le point visé avec
+	# la caméra pour conserver exactement le cap du joueur.
+	var pos=but
+	if not premiere and meilleur>.01:
+		var propose=precedente.move_toward(but,16.*dt)
+		if propose.distance_to(but)<1.5:
+			sonde.motion=propose-pivot
+			if monde.cast_motion(sonde)[0]>=1.:pos=propose
+	precedente=pos
+	return [pos,pivot+pos-but]

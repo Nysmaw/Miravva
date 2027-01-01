@@ -10,17 +10,14 @@ func _ready():
 	mat.set_shader_parameter("mur", preload("res://assets/peint_mur.jpg"))
 	mat.set_shader_parameter("bois", preload("res://assets/peint_bois.jpg"))
 	mat.set_shader_parameter("pierre", preload("res://assets/peint_pierre.jpg"))
-	for detail in [true, false]:
-		var lot := MeshInstance3D.new()
-		lot.name = "Proche" if detail else "DeLoin"
-		var modele := Modele.new(detail)
-		modele.construire(pignon)
-		lot.mesh = modele.finir()
-		lot.material_override = mat
-		lot.custom_aabb = AABB(Vector3(-3.6,0,-3),Vector3(7.2,6.6,7))
-		lot.visibility_range_begin = 0. if detail else 23.
-		lot.visibility_range_end = 23. if detail else 145.
-		add_child(lot)
+	var lot := MeshInstance3D.new()
+	lot.name = "Proche"
+	var modele := Modele.new(true)
+	modele.construire(pignon)
+	lot.mesh = modele.finir()
+	lot.material_override = mat
+	lot.custom_aabb = AABB(Vector3(-3.6,0,-3),Vector3(7.2,6.6,7))
+	add_child(lot)
 	var corps := StaticBody3D.new()
 	corps.collision_layer = 3
 	add_child(corps)
