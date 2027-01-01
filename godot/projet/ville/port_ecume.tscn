@@ -20,6 +20,10 @@
 [ext_resource type="PackedScene" path="res://taverne/taverne.tscn" id="30"]
 [ext_resource type="PackedScene" path="res://caserne.scn" id="31"]
 
+[ext_resource type="Script" path="res://chantier/chantier.gd" id="21"]
+
+[ext_resource type="Script" path="res://ville/pecheurs/maison.gd" id="pecheurs"]
+
 [node name="PortEcume" type="Node3D"]
 
 [node name="Socle" parent="." instance=ExtResource("1")]
@@ -92,3 +96,20 @@ position = Vector3(-52, 0, 2)
 [node name="Caserne" parent="." instance=ExtResource("31")]
 position = Vector3(-12.2, 0, 73.2)
 rotation = Vector3(0, 1.5, 0)
+
+[node name="Chantier" type="Node3D" parent="."]
+position = Vector3(-47, 0, -29)
+script = ExtResource("21")
+
+[node name="Pecheurs" type="Node3D" parent="."]
+
+[node name="Auvent" type="Node3D" parent="Pecheurs"]
+position = Vector3(-59.4, 0, -16.3)
+rotation = Vector3(0, 0.13, 0)
+script = ExtResource("pecheurs")
+
+[node name="Pignon" type="Node3D" parent="Pecheurs"]
+position = Vector3(-50.35, 0, -17.65)
+rotation = Vector3(0, 0.22, 0)
+script = ExtResource("pecheurs")
+pignon = true
