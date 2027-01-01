@@ -129,8 +129,8 @@ func _ready():
 		installer_salle()
 		if reprise=="carte_avva": ui.voile.hide()
 	var retour=cfg.get_value("retour","porte","")
-	if retour=="est":placer(Vector3(81,.96,14.2),PI/2)
-	elif retour=="ouest":placer(Vector3(-82,1.,15.4),-PI/2)
+	if retour=="est":placer(Vector3(72.,.1,14.5),PI/2)
+	elif retour=="ouest":placer(Vector3(-74.,.1,16.),-PI/2)
 	elif retour=="sud" or reprise=="promenade":placer(Vector3(-2,0,82),0.)
 	passer(reprise)
 
@@ -575,11 +575,16 @@ func cadrer():
 	conversation.look_at(pivot+Vector3.UP*(1.12 if portrait else .95))
 
 func franchir_porte():
-	var p=heros.position
+	if commandes.dir.length()<=.12 or heros.position.y>2.2:return false
+	var direction=Vector3(commandes.dir.x,0,commandes.dir.y).rotated(Vector3.UP,commandes.yaw)
 	var porte=""
-	if p.x>85. and absf(p.z-14.)<2.4:porte="est"
-	elif p.x< -86. and absf(p.z-15.)<2.4:porte="ouest"
-	elif p.z>93. and absf(p.x+2.)<2.4 and etape=="promenade":porte="sud"
+	for nom in $Muraille.plan.portes:
+		if nom=="sud" and etape!="promenade":continue
+		var seuil=$Muraille.seuil(nom)
+		var p=seuil.affine_inverse()*heros.position
+		if absf(p.x)<2.4 and p.z>=-1.55 and p.z<0. and direction.dot(seuil.basis.z)>.1:
+			porte=nom
+			break
 	if porte.is_empty():return false
 	var cfg=ConfigFile.new()
 	cfg.load(FICHIER)

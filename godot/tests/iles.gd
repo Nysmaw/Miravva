@@ -51,12 +51,19 @@ func run():
 	ville.get_node("Socle").set_physics_process(false)
 	await physics_frame
 	await physics_frame
-	for d in Plan.PONTS_PAYS:
+	for d in Plan.PONTS_PAYS+[Plan.SORTIE]:
 		var a=Vector3(d[0],0,d[1])
 		var b=Vector3(d[2],0,d[3])
 		var u=(b-a).normalized()
-		marche("pont pays aller",[a-u,b-u])
-		marche("pont pays retour",[b-u+Vector3.UP*.4,a-u])
+		var nom="sud" if d==Plan.SORTIE else ("est" if a.x>0 else "ouest")
+		var seuil=ville.get_node("Muraille").seuil(nom)
+		marche("pont pays aller",[a-u,seuil.origin-u*.68])
+		for i in 45:
+			h.velocity=u*3.+Vector3.DOWN
+			h.move_and_slide()
+		var local=seuil.affine_inverse()*h.position
+		verifie(local.z< -.28 and local.z> -.85,"collision "+nom+" "+str(local))
+		marche("pont pays retour",[h.position,a-u])
 	for i in Plan.PONTS.size():
 		var d=Plan.PONTS[i]
 		var a:=Vector3(d[0],0,d[1])

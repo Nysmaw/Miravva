@@ -8,6 +8,7 @@ const BLEU = Color("1273c7")
 const BOIS = Color("b76232")
 const EAU = Color("35deee")
 var lots := {}
+var derriere_porte:=false
 var formes := {}
 var sol: StaticBody3D
 var rng := RandomNumberGenerator.new()
@@ -60,6 +61,7 @@ func _ready():
 		for piece in lots[nom]:
 			var p:Vector3=piece[0].origin
 			var cle:=preload("res://ville/jardin/zone.gd").secteur(p)
+			if piece[2]:cle=preload("res://ville/jardin/zone.gd").EXTERIEUR
 			if not zones.has(cle): zones[cle]=[]
 			zones[cle].append(piece)
 		var numero:=0
@@ -95,7 +97,7 @@ func lot(nom,secteur,numero,dalle,eau,mat,feuilles):
 func pose(p: Vector3, taille: Vector3, teinte: Color, type := "Pierre", rot := Basis.IDENTITY):
 	if not lots.has(type):
 		lots[type] = []
-	lots[type].append([repere * Transform3D(rot.scaled_local(taille),p),teinte])
+	lots[type].append([repere * Transform3D(rot.scaled_local(taille),p),teinte,derriere_porte])
 
 func obstacle(p: Vector3, taille: Vector3, rot := Basis.IDENTITY):
 	var b := BoxShape3D.new()
@@ -323,6 +325,10 @@ func relier(d:Array,ferme:=false,bassin:=false):
 	var pierre:bool=d[5]
 	var n:=ceili(longueur/(.48 if pierre else .31))
 	var pas:=longueur/n
+	var seuil:=Transform3D.IDENTITY
+	if ferme:
+		var nom="sud" if d==Plan.SORTIE else ("est" if a.x>0 else "ouest")
+		seuil=preload("res://ville/muraille/rempart.gd").seuil(nom)
 	var fleche:=minf(1.05,longueur*.105) if pierre else 0.
 	for i in n:
 		var u:=float(i)/n
@@ -330,6 +336,8 @@ func relier(d:Array,ferme:=false,bassin:=false):
 		var debut:=Vector3(0,4.*fleche*u*(1.-u),i*pas)
 		var fin:=Vector3(0,4.*fleche*v*(1.-v),(i+1)*pas)
 		var p:=(debut+fin)*.5
+		# Séparer les travées extérieures sans couper le tablier physique.
+		if ferme:derriere_porte=(repere*p-seuil.origin).dot(seuil.basis.z)>.65
 		var rot:=Basis(Vector3.RIGHT,-atan2(fin.y-debut.y,pas))
 		var l:=debut.distance_to(fin)
 		obstacle(p-rot.y*.15,Vector3(largeur,.30,l+.002),rot)
@@ -354,6 +362,7 @@ func relier(d:Array,ferme:=false,bassin:=false):
 		for s in [-1,1]:
 			for y in [-.27,.41,.69]:
 				pose(Vector3((largeur*.5-.13)*s,y,longueur*.5),Vector3(.14,.13,longueur),BOIS)
+	derriere_porte=false
 	if ferme: obstacle(Vector3(0,1,longueur),Vector3(largeur,3,.25))
 	repere=Transform3D.IDENTITY
 
