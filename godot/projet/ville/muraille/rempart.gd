@@ -12,10 +12,13 @@ var plan= DONNEES.data
 var mat=ShaderMaterial.new()
 var surf=SurfaceTool.new()
 var corps:StaticBody3D
+var gardes:StaticBody3D
 var compte=0
 var triangles=0
 var traces=[]
 var montees=[]
+var paysage=0
+var decor=false
 var pays=false
 
 static func point(p):
@@ -39,6 +42,10 @@ func _ready():
 	corps=StaticBody3D.new()
 	corps.collision_layer=4 if pays else 5 # sonde caméra, et personnage en ville
 	add_child(corps)
+	# Les garde-corps arrêtent le héros, pas la caméra : elle passe au-dessus.
+	gardes=StaticBody3D.new()
+	gardes.collision_layer=0 if pays else 1
+	add_child(gardes)
 	for nom in plan.troncons:
 		var pts=[]
 		for q in plan.troncons[nom]:pts.append(point(q))
@@ -49,7 +56,9 @@ func _ready():
 	for nom in plan.tours_eau:
 		debut()
 		var t=plan.tours_eau[nom]
-		tour_eau(point(t.centre),point(t.sens_barque).normalized())
+		var dehors=point(t.sens_barque).normalized()
+		tour_eau(point(t.centre),dehors)
+		if nom=="taverne_chez_toi":belvedere(point(t.centre)+U*H,dehors)
 		finir(nom)
 	for nom in plan.portes:
 		debut()
@@ -62,7 +71,15 @@ func _ready():
 			var t=plan.tours_portes[nom+(("_ouest" if p==a else "_est") if sud else ("_sud" if p==a else "_nord"))]
 			tour(p,d,(p-b if p==a else p-a).normalized(),t.escalier)
 		finir("porte_"+nom)
+	for nom in plan.escaliers_droits:
+		debut()
+		escalier_droit(plan.escaliers_droits[nom])
+		finir("escalier_"+nom)
 	assert(triangles<=20000)
+	if not pays:
+		var coteaux=preload("res://ville/muraille/coteaux.gd").new()
+		paysage=coteaux.installer(self)
+		assert(paysage<=2000)
 
 func debut():
 	surf=SurfaceTool.new()
@@ -87,7 +104,7 @@ func tri(a,b,c,col,face):
 		b=c
 		c=tmp
 	var ton=col*(.83+.18*normal.dot(Vector3(-.6,.72,-.34)))
-	ton.a=1.
+	ton.a=.5 if decor else 1.
 	surf.set_color(ton)
 	surf.set_normal(normal)
 	surf.add_vertex(a)
@@ -111,17 +128,17 @@ func bloc(p,x,y,z,col,bas=false):
 	quad(a+y,b+y,c+y,d+y,col,U)
 	if bas:quad(a,b,c,d,col,-U)
 
-func boite(p,x,y,z):
+func boite(p,x,y,z,cible=corps):
 	if pays and (p.y>8. or p.y<1.):return
 	var forme=CollisionShape3D.new()
 	forme.shape=BoxShape3D.new()
 	forme.shape.size=Vector3(x.length(),y.length(),z.length())
 	forme.transform=Transform3D(Basis(x.normalized(),y.normalized(),x.cross(y).normalized()),p)
-	corps.add_child(forme)
+	cible.add_child(forme)
 
 func garde(a,b,largeur=.34,hauteur=1.55):
 	var x=b-a
-	boite((a+b)*.5+U*hauteur*.5,x.normalized()*(x.length()+.045),U*hauteur,x.normalized().cross(U)*largeur)
+	boite((a+b)*.5+U*hauteur*.5,x.normalized()*(x.length()+.045),U*hauteur,x.normalized().cross(U)*largeur,gardes)
 
 func parapet(a,b,merlons=true):
 	var x=b-a
@@ -166,7 +183,9 @@ func troncon(ligne):
 			while pts[j].distance_to(centre)<4.2:pts.remove_at(j)
 			pts[i]=centre+axe*distance
 			var fin=centre+axe*3.35
-			sortie.append(pts[i])
+			for q in plan.tours_portes.values():
+				if point(q.centre)==centre and q.escalier:
+					sortie.append(pts[i])
 			pts.insert(1 if i==0 else pts.size()-1,fin)
 	ligne.assign([ligne.front()]+pts+[ligne.back()])
 	var normales=[]
@@ -192,7 +211,8 @@ func troncon(ligne):
 		boite((a+b)*.5+U*3.1,axe*(a.distance_to(b)+.38),U*9.,ext*2.6)
 		for s in [-1,1]:
 			if s==-1 and (a in sortie or b in sortie):continue
-			parapet(a+n*(s*1.1)+U*H,b+m*(s*1.1)+U*H)
+			# Créneaux côté pays seulement : muret bas côté ville, pour la vue.
+			percer(a+n*(s*1.1)+U*H,b+m*(s*1.1)+U*H,s==1)
 
 # Voûte et claveaux. Le rectangle sous la naissance de l'arc est libre.
 func voute(p,t,d,r,y,haut,epaisseur):
@@ -333,6 +353,7 @@ func tour(p,d,axe,escalier):
 	couronne(p,t,d,2.77,escalier,false)
 
 func couronne(p,t,d,r,escalier,eau):
+	equipement(p,t,d if eau else -d,r)
 	var limite=1.31 if escalier else 4.
 	octogone(p,t,d,r+.13,6.94,7.16,MIEL,limite)
 	octogone(p,t,d,r+.15,7.16,7.32,BLEU,limite)
@@ -452,3 +473,151 @@ func escalier_tour(p,t,d):
 	trajet.append(p+t*(1.88+w*.5)+U*H)
 	trajet.append(p+U*H)
 	montees.append(trajet)
+
+# Ouvre le parapet au droit de chaque palier haut.
+func percer(a,b,merlons):
+	for e in plan.escaliers_droits.values():
+		var bas=point(e.bas)
+		var d=bas.direction_to(point(e.haut))
+		var u=point(e.haut)+U*H+d*.1
+		var v=point(e.haut)+U*H+d*(e.palier-.1)
+		var x=(b-a).normalized()
+		var s=(u-a).dot(x)
+		var t=(v-a).dot(x)
+		if s>t:
+			var w=s;s=t;t=w
+		var l=a.distance_to(b)
+		if absf((u-a).dot(x.cross(U)))>e.largeur or t<=0. or s>=l:continue
+		if s>.25:parapet(a,a+x*s,merlons)
+		if t<l-.25:parapet(a+x*t,b,merlons)
+		return
+	parapet(a,b,merlons)
+
+func escalier_droit(e):
+	var a=point(e.bas)
+	var b=point(e.haut)+U*H
+	var plat=point(e.haut)-a
+	var x=plat.normalized()
+	var l=plat.length()
+	var z=point(e.vers_ville).normalized()
+	var w=e.largeur
+	var pente=(b-a).normalized()
+	var haut=(U*l-x*H).normalized()
+	boite((a+b)*.5-haut*.13,pente*a.distance_to(b),haut*.26,z*w)
+	var n=42
+	# Une joue triangulaire et les dents des marches de chaque côté.
+	# Pas de parois internes entre deux marches.
+	var demi=z*w*.5
+	var pas=x*l/n
+	var levee=U*H/n
+	for s in [-1,1]:
+		var cote=demi*s
+		tri(a+cote,a+plat+cote,b+cote,CREME,z*s)
+	for j in n:
+		var q=a.lerp(b,float(j)/n)
+		quad(q-demi,q+demi,q+demi+levee,q-demi+levee,CREME,-x)
+		q+=levee
+		quad(q-demi,q+demi,q+demi+pas,q-demi+pas,CREME,U)
+		for s in [-1,1]:
+			var coin=q+demi*s
+			tri(coin-levee,coin,coin+pas,CREME,z*s)
+	# Le flanc plein empêche de passer sous la rampe depuis le jardin.
+	for j in 12:
+		var h=H*j/12.
+		if j>0:boite(a+plat*(j+.5)/12.+U*h*.5,x*l/12.,U*h,z*(w-.02))
+	reserve(a+demi+x*8.6,-x,z)
+	var bord=z*(w*.5-.12)
+	for j in 6:
+		var u=a.lerp(b,j/6.)+bord
+		var v=a.lerp(b,(j+1)/6.)+bord
+		for c in [-1,1]:
+			quad(u-U*.1+z*.12*c,v-U*.1+z*.12*c,v+U*.8+z*.12*c,u+U*.8+z*.12*c,CREME,z*c)
+		bloc((u+v)*.5+U*.84,v-u,U*.1,z*.34,OR,true)
+	boite((a+b)*.5+bord+haut*.45,pente*a.distance_to(b),haut*1.,z*.24,gardes)
+	var c=b+x*e.palier*.5
+	bloc(c-U*H*.5-z*.3,x*e.palier,U*H,z*(w+.6),CREME)
+	boite(c-U*H*.5-z*.3,x*e.palier,U*H,z*(w+.6))
+	parapet(b+bord,b+x*e.palier+bord,false)
+	parapet(b+x*(e.palier-.12)+bord,b+x*(e.palier-.12)-z*w*.5,false)
+	montees.append([a-x*1.2,a,a.lerp(b,.25),a.lerp(b,.5),a.lerp(b,.75),b,c,c-z*2.6])
+
+# Décors opaques intégrés à la surface du tronçon. La couleur d'alpha
+# distingue le bois et le métal de la pierre dans la matière existante.
+const CHENE=Color("a85827")
+const FER=Color("323042")
+const LAITON=Color("efab41")
+
+func tube(a,b,r,s,col,n=6,ferme=false):
+	var axe=a.direction_to(b)
+	var x=axe.cross(Vector3.RIGHT if absf(axe.x)<.8 else U).normalized()
+	for i in n:
+		var y=x.rotated(axe,TAU/n)
+		quad(a+x*r,a+y*r,b+y*s,b+x*s,col,x+y)
+		if ferme:tri(b,b+y*s,b+x*s,col,axe)
+		x=y
+
+func equipement(p,t,d,r):
+	decor=true
+	var pied=p+d*(r-.13)+U*12.
+	var haut=pied+U*2.16
+	tube(pied,haut,.061,.041,CHENE,4)
+	tube(haut-U*.07,haut+U*.09,.093,.05,LAITON,4,true)
+	var fil=haut-U*.17
+	var pli=fil+t*.73+d*.15-U*.1
+	quad(fil,pli,pli-U*.56,fil-U*.91,BLEU,d)
+	tri(pli,pli-U*.56,fil+t*1.72-U*.39,Color("155cc5"),d)
+	quad(fil+t*.08+d*.031,fil+t*.16+d*.047,fil+t*.16+d*.047-U*.84,fil+t*.08+d*.031-U*.86,OR,d)
+	# Lanterne sur la face intérieure du pilier, en dehors du passage.
+	var q=p+d*(r-.61)+t*(r*.414214-.13)+U*9.03
+	bloc(q+U*.36+d*.16,t*.07,U*.07,d*.49,FER)
+	tube(q-U*.22,q+U*.22,.189,.189,Color("ffdc6b")*1.35,6)
+	tube(q+U*.22,q+U*.36,.24,.067,FER,6)
+	tube(q-U*.22,q-U*.31,.22,.115,FER,6,true)
+	for j in 3:
+		var v=q+d.rotated(U,TAU*j/3.)*.184
+		tube(v-U*.22,v+U*.22,.02,.02,FER,3)
+	decor=false
+
+func belvedere(p,d):
+	decor=true
+	var t=d.cross(U)
+	var banc=p+d*2.19-t*.68
+	for i in 3:bloc(banc+U*.47+d*(i-1)*.164,t*1.49,U*.1,d*.15,CHENE)
+	for s in [-1,1]:
+		var pied=banc+t*.55*s
+		bloc(pied+U*.21,t*.126,U*.43,d*.44,FER)
+		bloc(pied+U*.69-d*.19,t*.08,U*.64,d*.068,FER)
+	for h in [.73,.94]:bloc(banc+U*h-d*.19,t*1.49,U*.16,d*.08,CHENE)
+	boite(banc+U*.47,t*1.47,U*.94,d*.47,gardes)
+	var base=p+d*2.22+t*.78
+	var centre=base+U*1.39
+	for j in 3:
+		tube(base+d.rotated(U,TAU*j/3.)*.34,centre,.049,.063,CHENE,4)
+	var axe=(d+U*.16-t*.08).normalized()
+	tube(centre-axe*.51,centre+axe*.5,.087,.164,LAITON,10)
+	tube(centre-axe*.45,centre-axe*.61,.099,.098,FER,8,true)
+	tube(centre+axe*.44,centre+axe*.54,.185,.185,FER,10,true)
+	tube(centre+axe*.54,centre+axe*.55,.148,.148,Color("53acbf"),8,true)
+	boite(base+U*.69,t*.46,U*1.38,d*.51,gardes)
+	decor=false
+
+func reserve(p,t,d):
+	decor=true
+	bloc(p+U*1.24+d*.022,t*1.78,U*2.48,d*.11,FER)
+	for j in 8:
+		var q=p+t*(j-3.5)*.181+d*.093
+		quad(q-t*.088,q+t*.088,q+t*.088+U*2.24,q-t*.088+U*2.24,CHENE if j%2 else Color("bb6931"),d)
+	for s in [-1,1]:
+		bloc(p+U*1.2+t*s*.825+d*.09,t*.16,U*2.4,d*.16,LAITON)
+		bloc(p+U*(1.15+s*.74)+d*.117,t*1.44,U*.139,d*.065,FER)
+	bloc(p+U*2.37+d*.11,t*1.98,U*.2,d*.23,CHENE)
+	bloc(p+U*1.12+t*.51+d*.19,t*.09,U*.34,d*.14,LAITON)
+	for v in [Vector2(1.59,.53),Vector2(2.58,.62),Vector2(3.58,.51)]:
+		var q=p+t*v.x+d*v.y
+		var h=1.12 if v.y<.6 else .93
+		tube(q,q+U*h*.51,.37,.45,CHENE,9)
+		tube(q+U*h*.51,q+U*h,.45,.37,Color("bf7437"),9,true)
+		for y in [.18,.82]:
+			tube(q+U*(y*h-.04),q+U*(y*h+.04),.419,.419,FER,9)
+		boite(q+U*h*.5,t*.76,U*h,d*.76,gardes)
+	decor=false

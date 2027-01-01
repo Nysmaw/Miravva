@@ -67,7 +67,14 @@ func run():
 	ruelle.reverse()
 	ruelle.append_array([Vector3(27.8,0,33),Vector3(33.2,0,29.6),Vector3(43,0,23),Vector3(49.5,0,23)])
 	var rue=[Vector3(-2,0,83),Vector3(-1,0,74),Vector3(1.8,0,63),Vector3(4.9,0,55),Vector3(7,0,47.5),Vector3(8,0,36),Vector3(6,0,24.4),Vector3(4,0,15.8),Vector3(1,0,4)]
-	for trajet in [rue,ruelle,mur.montees[2].duplicate(),rempart]:
+	# Retrouver la montée de la porte ouest par son pied, indépendamment de l'ordre.
+	var ouest=[]
+	for montee in mur.montees:
+		if montee[0].x< -70.:ouest=montee.duplicate()
+	if ouest.is_empty():
+		quit(1)
+		return
+	for trajet in [rue,ruelle,ouest,rempart]:
 		suivre("aller",trajet)
 		trajet.reverse()
 		suivre("retour",trajet)
