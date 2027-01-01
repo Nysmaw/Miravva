@@ -20,7 +20,7 @@ def glb(nom,M):
     j=json.dumps(dict(asset=dict(version='2.0'),scene=0,scenes=[dict(nodes=list(range(len(ms))))],nodes=[dict(name=m['name'],mesh=i) for i,m in enumerate(ms)],meshes=ms,accessors=ac,bufferViews=bv,buffers=[dict(byteLength=len(bb))])).encode();j+=b' '*(-len(j)%4)
     open(PROJET+'assets/'+nom,'wb').write(struct.pack('<4sII',b'glTF',2,28+len(j)+len(bb))+struct.pack('<I4s',len(j),b'JSON')+j+struct.pack('<I4s',len(bb),b'BIN\0')+bb)
 import sys
-LITE='loin' in sys.argv;FIN=.03     # vue de loin : on oublie les pièces plus fines que ça
+LITE='loin' in sys.argv;GRAIN=1.;FIN=.03     # vue de loin : on oublie les pièces plus fines que ça
 rng=np.random.default_rng(4);hx=lambda c:np.array([c>>16,c>>8&255,c&255])/255
 class Bloc:
     def __init__(s):s.v=[];s.n=[];s.c=[];s.f=[];s.u=[]
@@ -85,7 +85,7 @@ class Mur:
             for r in trous:H_.append(tuple(np.mean(r,0)))
             dd=dict(vertices=np.array(V),segments=np.array(G))
             if H_:dd['holes']=np.array(H_)
-            t=triangle.triangulate(dd,'pq20a0.12' if LITE else 'pq28a0.014');b.face([s.P(*q,d) for q in t['vertices']],c,s.N,t['triangles']);return
+            t=triangle.triangulate(dd,'pq20a0.12' if LITE else 'pq28a%.4f'%(.014*GRAIN));b.face([s.P(*q,d) for q in t['vertices']],c,s.N,t['triangles']);return
         R=[ext]+trous;p=np.concatenate([np.array(r,float) for r in R]);T=ec.triangulate_float64(p,np.cumsum([len(r) for r in R]).astype(np.uint32)).reshape(-1,3)
         b.face([s.P(*q,d) for q in p],c,s.N,T)
     def tranche(s,b,poly,d0,d1,c,sens=-1,lisse=False):   # bord d'une ouverture (sens -1) ou d'un relief (+1)
@@ -283,7 +283,7 @@ def finir(nom,solides,boite_,decale=0.,**autres):
     for b in B.values():
         if not b.v:b.face([[0,-1.5,0],[.01,-1.5,0],[0,-1.5,.01]],[0,0,0,])     # matière inutilisée : un point caché
     plantes();M={k:b.out() for k,b in B.items()}
-    for k,L in(('murs',.4),('pierre',.6),('verre',9),('toit',9),('bois',.6)):M[k]=finesse(*M[k],L*(3 if LITE else 1))
+    for k,L in(('murs',.4),('pierre',.6),('verre',9),('toit',9),('bois',.6)):M[k]=finesse(*M[k],L*(3 if LITE else 1)*(GRAIN if k in('murs','pierre','bois') else 1))
     vv=[];ff=[];o=0
     for k in('murs','pierre','bois','toit','verre'):vv.append(M[k][0]);ff.append(M[k][4]+o);o+=len(M[k][0])
     s_=60 if autres.get('sol',True) else .01;sol=(np.array([[-s_,0,-s_],[s_,0,-s_],[s_,0,s_],[-s_,0,s_]]),np.array([[0,1,2],[0,2,3]])+o)

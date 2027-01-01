@@ -108,4 +108,4 @@ Le shader des dalles corrige la projection selon la hauteur du sol, y compris su
 
 ### La caserne
 
-`fabrication/caserne.py` fabrique `projet/caserne.scn` : Sentinelles au centre, éclaireurs dans la haute tour, forces spéciales dans la tour crénelée. Les écussons des deux tours sont vides en attendant leurs emblèmes (fonction `ecu`). Après avoir déplacé un bâtiment, relancer `fabrication/ombres.sh` puis `fabrication/navigation.gd`.
+`fabrication/caserne.py` fabrique `projet/caserne.scn` : un triangle autour d'une cour, une entrée semblable par corps. Forces spéciales côté rue, éclaireurs à droite, Sentinelles à gauche, comme les trois traits des emblèmes ; drapeau des commandants dans la cour. Les emblèmes sont calqués sur l'image de Pierre par `fabrication/emblemes.py`. Réglages propres à un bâtiment : `atelier.GRAIN` (finesse du maillage), `usure` et `neuf` (crépi sans briques), et un septième nombre dans `solides` pour tourner une collision. Après avoir déplacé un bâtiment, relancer `fabrication/ombres.sh` puis `fabrication/navigation.gd`.
