@@ -28,11 +28,10 @@ func _ready():
 	var taverne := [
 		copie("Volets",-50.80,17.78,-3.03,"89c4ba"),
 		copie("Loggia",-57.16,18.94,-3.03,"ffe3b4"),
-		copie("Terrasse",-63.63,19.22,-3.03,"eda573"),
-		copie("PanCoupe",-69.03,19.70,-3.03,"98c9b8")]
+		copie("Terrasse",-63.63,19.22,-3.03,"eda573")]
 	loggia.free()
 	adapter(taverne[2],2.34,2.34,2.25)
-	joindre(taverne,[2.25,4.,2.25,3.],[3.,3.5,3.,3.],[8.25,9.3,5.57,9.54])
+	joindre(taverne,[2.25,4.,2.25],[3.,3.5,3.],[8.25,9.3,5.57])
 	var prospecteur := [
 		copie("Volets",32.13,47.17,2.313,"edab8c"),
 		copie("PanCoupe",28.56,43.08,2.313,"fae6be")]
@@ -47,7 +46,11 @@ func _ready():
 
 func copie(modele:String,x:float,z:float,angle:float,teinte:String)->Node3D:
 	var maison:=Node3D.new()
-	maison.name=modele+str(get_child_count())
+	# Conserver les identifiants historiques des copies encore présentes.
+	var numero=get_child_count()
+	if numero>=5:numero+=1
+	if numero>=14:numero+=1
+	maison.name=modele+str(numero)
 	add_child(maison)
 	maison.position=Vector3(x,0,z)
 	maison.rotation.y=angle
@@ -111,7 +114,7 @@ func joindre(rang:Array,l:Array,profondeur:Array,haut:Array,quai:=false):
 			var j:=i+s
 			var x:float=p.x+s*l[i]
 			if j<0 or j>=rang.size():
-				if (not quai and s>0) or rang[i].name=="ChezToi" or (quai and rang[i].name.begins_with("Terrasse")): continue # pignon extérieur de la maison en pierre ou du pan coupé
+				if (not quai and s>0 and rang[i].name!="Terrasse4") or rang[i].name=="ChezToi" or (quai and rang[i].name.begins_with("Terrasse")): continue # pignon extérieur de la maison en pierre ou du pan coupé
 				m.bloc(Vector3(x,haut[i]*.5,p.z),Vector3(.026,haut[i],2.*profondeur[i]),m.CRAIE,Basis.IDENTITY,4)
 				continue
 			var voisin:=lot.to_local(rang[j].global_position)
@@ -134,7 +137,7 @@ func joindre(rang:Array,l:Array,profondeur:Array,haut:Array,quai:=false):
 const QUAIS=[
 	[.52,["Volets",-62.60,39.31,"f7cc80"],["Terrasse",-58.5,36.97,"9ac5b9"],["Volets",-54.41,34.62,"ffdeae"]],
 	[1.658,["Terrasse",-37.41,19.20,"e99b71"],["Volets",-37.82,14.5,"9fcaba"]],
-	[-1.502,["Volets",-70.,25.63,"ffdd95"],["Terrasse",-69.68,30.34,"e9a580"],["Terrasse",-69.35,35.05,"94cabb"]],
+	[-1.502,["Terrasse",-69.68,30.34,"e9a580"],["Terrasse",-69.35,35.05,"94cabb"]],
 	[-.869,["Volets",41.54,30.16,"f6c477"]]
 ]
 

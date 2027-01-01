@@ -3,18 +3,25 @@ extends Node3D
 const F=preload("res://ville/jardin/facades.gd")
 const M=F.M
 const Y=Vector3.UP
-const TEINTES=[2,1,3,5,0,4,6,0]
-const PORTES=[1,1,1,3,0,1,0,-1]
-const AVEUGLES=[[0],[0,2],[2],[0,1],[4],[3],[1,3],[]]
+const TEINTES=[2,1,3,5,0,4,6,0,1,2,5,3]
+const PORTES=[1,1,1,3,0,1,0,-1,2,1,3,3]
+const AVEUGLES=[[0],[0,2],[2],[0,1],[4],[3],[1,3],[],[],[],[],[]]
 const FICHIER="res://ville/riche/quartier_riche.json"
 var plan=JSON.parse_string(FileAccess.get_file_as_string(FICHIER))
 var triangles=[0,0]
 
 func _ready():
-	for numero in range(1,9):
+	var corrections=JSON.parse_string(FileAccess.get_file_as_string("res://ville/corrections_ville.json"))
+	plan.maisons.merge(corrections.maisons_neuves)
+	for numero in range(1,13):
 		var donnees=plan.maisons[str(numero)]
 		var pol=PackedVector2Array()
 		for q in donnees.contour:pol.append(Vector2(q[0],q[1]))
+		if numero>=9:
+			# Les nouveaux contours tournent dans l’autre sens. Conserver le sommet 0.
+			pol.reverse()
+			pol.insert(0,pol[-1])
+			pol.resize(pol.size()-1)
 		# Une demi-jointure par voisin sur les trois fentes de 20 cm.
 		match numero:
 			1:
@@ -38,18 +45,14 @@ func _ready():
 				# Donner un appui au jambage ouest sans empiéter sur le passage.
 				pol[1].x=axe(pol[1].y)-rayon()-.36
 		construire(numero-1,pol,donnees.hauteur_y)
-	# Retour maçonné entre le décroché de MaisonEst et le Patio.
-	var jonction=StaticBody3D.new()
-	jonction.name="Cloture"
-	add_child(jonction)
-	jonction.collision_layer=7
-	var p=Vector3(17.65,0,58.16)
-	var q=Vector3(19.25,0,58.18)
-	var m=M.new(false)
-	m.poutre(p+Y*1.35,q+Y*1.35,.32,M.SABLE,2.7,M.PIERRE)
-	m.poutre(p+Y*2.7,q+Y*2.7,.45,M.CRAIE,.16,M.PIERRE)
-	solide(jonction,PackedVector2Array([Vector2(p.x,58),Vector2(q.x,58),Vector2(q.x,58.34),Vector2(p.x,58.34)]),0.,2.8)
-	lot(jonction,m.finir(),"Mur")
+	preload("res://ville/riche/mitoyens.gd").installer(get_parent())
+
+# Arêtes en contact et altitude de la corniche du voisin. Ne dessiner
+# que la partie qui dépasse, y compris au-dessus de la galerie en pierre.
+const MITOYENS={
+	7:{1:8.26},8:{2:7.76},9:{4:8.25,6:5.57},
+	10:{0:9.26,2:0.},11:{0:8.26,2:8.76},12:{0:7.76,2:6.48}
+}
 
 func lot(parent,mesh,nom):
 	var dessin=MeshInstance3D.new()
@@ -96,6 +99,18 @@ func construire(i,pol,hauteur):
 		var crete=centre+Y*hauteur
 		m.bouchon(a+haut,b+haut,crete,M.COBALT,1 if absf(u.x)>.7 else 6)
 		m.poutre(a+haut,crete,.095,M.BLEU)
+		if MITOYENS.get(i+1,{}).has(k):
+			var seuil=Y*MITOYENS[i+1][k]
+			# La galerie ouverte s’appuie sur le mur plein du 10.
+			if i==6:
+				m.face(b-u*.74,b,b+seuil,b-u*.74+seuil,Color(F.MURS[couleur]),4)
+			if i==8 or (i==9 and k==0) or (i==10 and k==0) or i==11:
+				var h=minf(seuil.y,corniche)
+				for bout in [a,b]:
+					m.bloc(bout+Y*h*.5,Vector3(.19,h,.21),M.CRAIE,Basis(u,Y,u.cross(Y)),2)
+				m.poutre(a+Y*(h-.06),b+Y*(h-.06),.20,M.CRAIE)
+			if seuil.y<corniche:m.face(a+seuil,b+seuil,b+haut,a+haut,Color(F.MURS[couleur]),4)
+			continue
 		if k in AVEUGLES[i] or a.distance_to(b)<1.86:
 			m.face(a,b,b+haut,a+haut,Color(F.MURS[couleur]),4)
 			continue
@@ -118,7 +133,7 @@ func construire(i,pol,hauteur):
 						m.bloc(p+z*.65-Y*.42+u*(d-4)*.20,Vector3(.048,.86,.05),M.FER,pose.basis)
 					for d in [-1,1]:m.bloc(p+z*.34+u*d*.81,Vector3(.08,.09,.67),M.BRUN,pose.basis)
 			continue
-		var balcon=k!=PORTES[i]
+		var balcon=k!=PORTES[i] and not (i==8 and k==5)
 		lots.append_from(F.mur(couleur,k,a.distance_to(b),corniche-base,base>0,balcon,k==PORTES[i]),0,pose)
 		simple.append_from(F.mur(couleur,k,a.distance_to(b),corniche-base,base>0,balcon,k==PORTES[i],true),0,pose)
 	var structure=m.finir()
@@ -157,6 +172,7 @@ func porche(corps,m,pol,base):
 		if s>0:cote.reverse()
 		solide(corps,cote,0.,base)
 		for j in 4:
+			if s>0 and j==2:continue # côté commun avec la maison 11
 			var a=v(cote[j])
 			var b=v(cote[(j+1)%4])
 			m.face(a,b,b+Y*base,a+Y*base,M.SABLE,M.PIERRE)

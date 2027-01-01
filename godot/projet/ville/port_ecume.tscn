@@ -65,12 +65,12 @@ position = Vector3(-31.77, 0, 43.0)
 rotation = Vector3(0, 2.703, 0)
 
 [node name="MaisonNordEst" parent="." instance=ExtResource("2")]
-position = Vector3(-50, 0, 30)
-rotation = Vector3(0, 2.09, 0)
+position = Vector3(-49.46, 0, 32.60)
+rotation = Vector3(0, 2.090904444, 0)
 
 [node name="MaisonEst" parent="." instance=ExtResource("2")]
-position = Vector3(14.86, 0, 53.89)
-rotation = Vector3(0, -0.464, 0)
+position = Vector3(44.20, 0, 54.21)
+rotation = Vector3(0, -0.481012742, 0)
 
 [node name="QuartierDuPhare" parent="." instance=ExtResource("14")]
 position = Vector3(-19, 0, -62)
@@ -86,8 +86,8 @@ position = Vector3(43.969907, 0, -21.283088)
 rotation = Vector3(0, -1.12, 0)
 
 [node name="Marche" type="Node3D" parent="."]
-position = Vector3(60, 0, 28)
-rotation = Vector3(0, 0, 0)
+position = Vector3(60.00, 0, 24.20)
+rotation = Vector3(0, 0.000000000, 0)
 script = ExtResource("17")
 
 [node name="Sud" type="Node3D" parent="."]
@@ -123,13 +123,13 @@ script = ExtResource("21")
 [node name="Pecheurs" type="Node3D" parent="."]
 
 [node name="Auvent" type="Node3D" parent="Pecheurs"]
-position = Vector3(-59.4, 0, -16.3)
-rotation = Vector3(0, 0.13, 0)
+position = Vector3(-57.60, 0, -17.50)
+rotation = Vector3(0, 0.000000000, 0)
 script = ExtResource("pecheurs")
 
 [node name="Pignon" type="Node3D" parent="Pecheurs"]
-position = Vector3(-50.35, 0, -17.65)
-rotation = Vector3(0, 0.22, 0)
+position = Vector3(-51.60, 0, -17.50)
+rotation = Vector3(0, 0.000000000, 0)
 script = ExtResource("pecheurs")
 pignon = true
 
@@ -137,8 +137,8 @@ pignon = true
 [node name="Marchands" type="Node3D" parent="."]
 
 [node name="Epicier" type="Node3D" parent="Marchands"]
-position = Vector3(61.30, 0, 45.32)
-rotation = Vector3(0, 2.707, 0)
+position = Vector3(60.25, 0, 45.07)
+rotation = Vector3(0, 2.647664475, 0)
 script = ExtResource("marchands")
 
 [node name="Drapier" type="Node3D" parent="Marchands"]
@@ -148,8 +148,8 @@ script = ExtResource("marchands")
 metier = 1
 
 [node name="Verrier" type="Node3D" parent="Marchands"]
-position = Vector3(46.88, 0, 36.19)
-rotation = Vector3(0, 2.309, 0)
+position = Vector3(45.25, 0, 34.55)
+rotation = Vector3(0, 2.272418686, 0)
 script = ExtResource("marchands")
 metier = 2
 
@@ -177,8 +177,8 @@ rotation = Vector3(0, -1.57, 0)
 script = ExtResource("artisans")
 
 [node name="Tonnelier" type="Node3D" parent="Artisans"]
-position = Vector3(-62.72, 0, 6.31)
-rotation = Vector3(0, 0.28, 0)
+position = Vector3(-59.30, 0, 4.50)
+rotation = Vector3(0, 0.000000000, 0)
 script = ExtResource("artisans")
 metier = 1
 
@@ -216,8 +216,8 @@ rotation = Vector3(0, -0.481, 0)
 script = ExtResource("luxe")
 
 [node name="Villa" type="Node3D" parent="Luxe"]
-position = Vector3(42.15, 0, 54.70)
-rotation = Vector3(0, 2.601, 0)
+position = Vector3(9.58, 0, 71.33)
+rotation = Vector3(0, 2.659881780, 0)
 script = ExtResource("luxe")
 variante = 1
 

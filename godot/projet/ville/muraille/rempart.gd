@@ -355,6 +355,8 @@ func couronne(p,t,d,r,escalier,eau):
 # Trois volées parallèles. La surface physique est une rampe sans ressaut.
 func escalier_tour(p,t,d):
 	var w=1.15 if p.x< -70. else 1.36
+	# Dégager le retour entre la pointe de la caserne et la tour sud-ouest.
+	if p.z>80. and p.x<0.:w=1.10
 	var h=H/3.
 	var l=3.76
 	var trajet=[]
