@@ -3,9 +3,11 @@ extends Control
 # À droite, ou avec un autre doigt : tourner la caméra. Rien n'est dessiné à l'écran.
 const R := 80.0              # Distance du pouce pour courir à pleine vitesse.
 const LAISSE := 95.0         # Au-delà, le point de départ accompagne le pouce.
-const DROIT := .16           # Tolérance autour de la ligne droite, en radians.
-const TREMBLEMENT := .035         # Ignorer moins de deux degrés de bruit, sans retarder un virage.
-const SUIVI := PI / 2        # Vitesse maximale de la caméra en radians par seconde.
+const DROIT := deg_to_rad(20.) # Zone sans suivi, sans effet sur la direction du héros.
+const VIRAGE := deg_to_rad(70.)
+const SUIVI := deg_to_rad(65.)
+const DUREE_SUIVI := .25
+var _rotation := 0.
 const PAUSE := 1.0           # Secondes sans suivi après avoir lâché la vue.
 const REPRISE := .35         # Durée de la reprise progressive en secondes.
 const SENS_X := .0032        # Rotation horizontale par point glissé à droite.
@@ -45,7 +47,7 @@ func libre(oui: bool) -> void:
 	# Déjà libre : garder les doigts posés, sinon le héros s'arrête en pleine course.
 	if oui and visible: return
 	visible = oui
-	_pouce = -1; _vue = -1; dir = Vector2.ZERO
+	_pouce = -1; _vue = -1; dir = Vector2.ZERO; _rotation = 0.
 
 func _input(e: InputEvent) -> void:
 	if not visible: return
@@ -88,24 +90,26 @@ func _input(e: InputEvent) -> void:
 func _bouge(p: Vector2) -> void:
 	# Le point de départ suit un pouce qui va trop loin : revenir en arrière répond aussitôt.
 	_depart = p + (_depart - p).limit_length(LAISSE)
-	var voulu := ((p - _depart) / R).limit_length(1.)
-	var a := Vector2.UP.angle_to(voulu)
-	var ecart := absf(a)
-	if ecart < DROIT * 3.:
-		voulu = Vector2.UP.rotated(signf(a) * maxf(0., ecart - DROIT) * 1.5) * voulu.length()
-	elif dir.length() > .12 and absf(dir.angle_to(voulu)) < TREMBLEMENT:
-		voulu = dir.normalized() * voulu.length()
-	dir = voulu
+	dir = ((p - _depart) / R).limit_length(1.)
 
 func suivre(dt: float, mouvement: Vector3) -> void:
-	if _vue >= 0: return
+	if _vue >= 0:
+		_rotation = 0.
+		return
 	_repos = maxf(0., _repos - dt)
-	if _repos >= REPRISE or dir.length() <= .12 or dir.y > 0.: return
-	if Vector2(mouvement.x, mouvement.z).length_squared() < .00000001: return
-	# Une pression latérale tenue décrit un arc à vitesse constante.
-	var gain := 1. - smoothstep(0., REPRISE, _repos)
-	yaw -= dir.normalized().x * SUIVI * gain * dt
+	var cible := 0.
+	if dir.length() > .12:
+		var angle := Vector2.UP.angle_to(dir)
+		# Le retour en ligne droite verrouille immédiatement la vue.
+		if absf(angle) <= DROIT or dir.y > .00001:
+			_rotation = 0.
+			return
+		if mouvement.x * mouvement.x + mouvement.z * mouvement.z >= .00000001:
+			cible = signf(angle) * smoothstep(DROIT, VIRAGE, absf(angle))
+	# Rampe indépendante de la cadence, y compris au lever du pouce.
+	_rotation = move_toward(_rotation, cible, dt / DUREE_SUIVI)
+	yaw -= _rotation * SUIVI * (1. - smoothstep(0., REPRISE, _repos)) * dt
 
 func _notification(q: int) -> void:
 	if q == NOTIFICATION_APPLICATION_FOCUS_OUT:
-		_pouce = -1; _vue = -1; dir = Vector2.ZERO
+		_pouce = -1; _vue = -1; dir = Vector2.ZERO; _rotation = 0.

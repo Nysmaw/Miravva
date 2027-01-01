@@ -104,5 +104,34 @@ func run():
 					for zone in place.passages:
 						if Geometry2D.is_point_in_polygon(Vector2(p.x,p.z),zone): ok=true
 				verifie(ok,nom+" "+str(p))
+	var rue := [Vector3(-34.3,0,35.3),Vector3(-20,0,42),Vector3(-4.7,0,47.7)]
+	marche("rue du Héros",rue)
+	rue.reverse()
+	marche("rue du Héros retour",rue)
+	# Aller au fond de chaque espace accessible, puis regagner la rue.
+	for point in [[-27.25,45.45,2.703],[-20.96,48.04,2.74],[-27.2,31.7,-.438],[-19.1,35.,-.4],[-11.3,38.6,-.357]]:
+		var centre := Vector3(point[0],0,point[1])
+		var direction := Vector3.BACK.rotated(Vector3.UP,point[2])
+		var debut := centre + direction * 6.4
+		h.position = debut
+		for i in 115:
+			h.velocity = -direction * 5.3 + Vector3.DOWN * .5
+			h.move_and_slide()
+		verifie(h.position.distance_to(debut)>2.5 and h.position.y>-.1,"accès "+str(centre))
+		marche("sortie interstice "+str(centre),[h.position,debut])
+	var socle = ville.get_node("Socle")
+	for i in 360:
+		var v := Vector3.BACK.rotated(Vector3.UP,deg_to_rad(i))*10.
+		for rayon in [2.69,3.,5.,8.,12.]:
+			var p := Vector3(rayon,0,0)
+			var fin = p+v*socle._limite_bassin(p,v)
+			verifie(Geometry3D.get_closest_point_to_segment(Vector3.ZERO,p,fin).length()>2.519,"bassin")
+	ville.devant_maison()
+	var matin := h.position
+	ville.passer("maison")
+	for scene in ["enveloppe","lettre","lettre_suite","prospecteur"]:
+		ville.suite_conseil()
+		verifie(ville.etape==scene,"lettre "+scene)
+	marche("matin",[matin,Vector3(-20,0,42)])
 	print("10 ponts A/R, gardien, boucle, guides, ",nb," points du rivage. Échecs ",erreurs)
 	quit(int(erreurs>0))

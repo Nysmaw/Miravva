@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://ville/vie/vie.gd" id="vie"]
 [ext_resource type="Script" path="res://ville/angles/maison.gd" id="angles"]
 [ext_resource type="Script" path="res://ville/artisans/maison.gd" id="artisans"]
 [ext_resource type="Script" path="res://ville/palais/maison.gd" id="palais"]
@@ -53,15 +54,16 @@ position = Vector3(0, 0, 1.94)
 
 
 [node name="MaisonNord" parent="." instance=ExtResource("2")]
-position = Vector3(-7.1, 0, -10.5)
+position = Vector3(-32.33, 0, 43.84)
+rotation = Vector3(0, 2.703, 0)
 
 [node name="MaisonNordEst" parent="." instance=ExtResource("2")]
-position = Vector3(5.65, 0, -11.65)
-rotation = Vector3(0, -0.06, 0)
+position = Vector3(-50, 0, 30)
+rotation = Vector3(0, 2.09, 0)
 
 [node name="MaisonEst" parent="." instance=ExtResource("2")]
-position = Vector3(11.6, 0, 2.95)
-rotation = Vector3(0, -1.89, 0)
+position = Vector3(29, 0, 45)
+rotation = Vector3(0, 4.19, 0)
 
 [node name="QuartierDuPhare" parent="." instance=ExtResource("14")]
 position = Vector3(-19, 0, -62)
@@ -85,11 +87,11 @@ script = ExtResource("17")
 script = ExtResource("18")
 
 [node name="ChezToi" parent="Sud" instance=ExtResource("4")]
-position = Vector3(-24, 0, 47)
-rotation = Vector3(0, 1.570796, 0)
+position = Vector3(-23.7, 0, 46.73)
+rotation = Vector3(0, 2.703, 0)
 
 [node name="Lettre" type="Marker3D" parent="Sud"]
-position = Vector3(-21.35, 0, 47)
+position = Vector3(-22.34, 0, 43.83)
 
 [node name="MaisonProspecteur" parent="Sud" instance=ExtResource("2")]
 position = Vector3(17.3, 0, 31.22)
@@ -148,13 +150,13 @@ metier = 2
 [node name="Populaires" type="Node3D" parent="."]
 
 [node name="Volets" type="Node3D" parent="Populaires"]
-position = Vector3(-23.8, 0, 32.6)
-rotation = Vector3(0, -0.44, 0)
+position = Vector3(-29.35, 0, 30.77)
+rotation = Vector3(0, -0.438, 0)
 script = ExtResource("populaires")
 
 [node name="Terrasse" type="Node3D" parent="Populaires"]
-position = Vector3(-17.2, 0, 35.35)
-rotation = Vector3(0, -0.34, 0)
+position = Vector3(-17.69, 0, 49.48)
+rotation = Vector3(0, 2.785, 0)
 script = ExtResource("populaires")
 terrasse = true
 
@@ -162,13 +164,13 @@ terrasse = true
 [node name="Palais" type="Node3D" parent="."]
 
 [node name="Loggia" type="Node3D" parent="Palais"]
-position = Vector3(20.1, 0, 54.1)
-rotation = Vector3(0, -0.45, 0)
+position = Vector3(-15.05, 0, 36.76)
+rotation = Vector3(0, -0.357, 0)
 script = ExtResource("palais")
 
 [node name="Tourelle" type="Node3D" parent="Palais"]
-position = Vector3(30.4, 0, 59.15)
-rotation = Vector3(0, -0.49, 0)
+position = Vector3(-23.1, 0, 33.21)
+rotation = Vector3(0, -0.438, 0)
 script = ExtResource("palais")
 tourelle = true
 
@@ -196,8 +198,8 @@ metier = 2
 [node name="Angles" type="Node3D" parent="."]
 
 [node name="PanCoupe" type="Node3D" parent="Angles"]
-position = Vector3(-9.18, 0, 39.37)
-rotation = Vector3(0, -0.34, 0)
+position = Vector3(-8.31, 0, 39.89)
+rotation = Vector3(0, -0.357, 0)
 script = ExtResource("angles")
 
 [node name="Arcades" type="Node3D" parent="Angles"]
@@ -205,6 +207,9 @@ position = Vector3(-38.47, 0, 4.64)
 rotation = Vector3(0, -1.570796, 0)
 script = ExtResource("angles")
 arcades = true
+
+[node name="Vie" type="Node3D" parent="."]
+script = ExtResource("vie")
 
 [node name="Luxe" type="Node3D" parent="."]
 

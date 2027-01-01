@@ -3,7 +3,13 @@ render_mode specular_disabled;
 uniform sampler2D bois : filter_linear_mipmap,repeat_enable;
 uniform sampler2D pierre : filter_linear_mipmap,repeat_enable;
 uniform sampler2D mur : filter_linear_mipmap,repeat_enable;
+// Demi-emprise des cinq façades de la rue du Héros. Zéro conserve l’enduit classique.
+uniform vec2 demi_murs = vec2(0.);
 varying vec3 local;
+
+float patine(vec2 uv) {
+	return clamp(.60 + 2.8*(texture(mur,uv).b-.745),.05,1.);
+}
 void vertex(){
 	local = VERTEX;
 }
@@ -30,13 +36,33 @@ void fragment(){
 	}else if(nature==2){
 		c *= .59+.54*texture(pierre,UV*.63).r;
 	}else if(nature==4){
-		c *= .49+.65*texture(mur,UV*.29).r;
+		if(demi_murs.x > 0.){
+			// Projection en mètres, continue entre les étages.
+			vec2 p = vec2(local.x - local.z, local.y);
+			vec2 marge = demi_murs - abs(local.xz);
+			float coin = 1.-smoothstep(.12,.68,max(marge.x,marge.y));
+			float pied = 1.-smoothstep(.45,2.15,p.y);
+			float grain = patine(p*.73);
+			float voile = patine(p*.18+vec2(.31,.6));
+			c *= clamp(1.125+.32*(voile-.60)+.21*(grain-.60),.77,1.30)*(1.-.15*pied);
+			vec2 rang = p/vec2(.42,.19);
+			float aa = max(fwidth(rang.x),fwidth(rang.y));
+			rang.x += .5*mod(floor(rang.y),2.);
+			vec2 joint = abs(fract(rang)-.5);
+			float bloc = 1.-smoothstep(.41,.49,max(joint.x,joint.y));
+			float usure = .54*grain+.46*voile-.09*coin-.07*pied;
+			float eclat = (1.-smoothstep(.275,.39,usure))*(1.-smoothstep(.12,.55,aa));
+			vec3 brique = mix(vec3(.84,.72,.56),vec3(.64,.39,.24),bloc);
+			c = mix(c,brique*(.57+.56*grain),eclat*.67);
+		}else{
+			c *= .49+.65*texture(mur,UV*.29).r;
+		}
 		ligne = 0.;
 	}else if(nature==5){
 		c *= .92+.08*cos(UV.x*18.);
 	}
 	float au_sol = smoothstep(0.,.59,local.y);
-	float rive = 1.-.21*smoothstep(2.84,3.48,local.y)*(1.-smoothstep(3.48,3.78,local.y));
+	float rive = demi_murs.x > 0. ? 1. : 1.-.21*smoothstep(2.84,3.48,local.y)*(1.-smoothstep(3.48,3.78,local.y));
 	ALBEDO = c*(1.-.41*ligne)*(.63+.37*au_sol)*rive*.85;
 	ROUGHNESS = .91;
 }
