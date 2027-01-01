@@ -327,7 +327,6 @@ func construire():
 						var u=n*.2
 						pts.append(Vector3(k*1.94,tablier(s+u*1.75)+y-.15*sin(PI*u),-s-u*1.75))
 					corde(pts)
-	porte()
 	pavage()
 	# État avant les cailloux en v4, indépendant du nombre de pavés.
 	rng.state=6679596979402487844
@@ -832,73 +831,3 @@ func resolution():
 	var vue3d=get_viewport()
 	var pixels=vue3d.get_visible_rect().size
 	vue3d.scaling_3d_scale=clampf(sqrt(1100000./maxf(1.,pixels.x*pixels.y)),.45,1.)
-# Porte sud vue du chemin. Les deux tours partagent la maçonnerie des pavés.
-func porte():
-	var mur=Lot.new()
-	var creme=Color(1.,.876,.676)
-	var miel=Color(.87,.628,.407)
-	var bleu=Color(.085,.35,.76)
-	var dore=Color(1.,.69,.13)
-	var centre=Vector3(0,0.,6.6)
-	var arche=centre+Vector3.UP*2.7
-	var rayon=2.22
-	for cote in [-1,1]:
-		var muraille=centre+Vector3(17*cote,0,.8)
-		boite(mur,muraille+Vector3.UP*2.,Vector3(26,5.5,2.),creme)
-		boite(mur,muraille+Vector3.UP*4.68,Vector3(26,.24,2.38),miel)
-		for j in 21:
-			boite(mur,muraille+Vector3((j-10)*1.25,5.13,-.57),Vector3(.68,.77,.96),creme)
-		var base=centre+Vector3(cote*4.18,0,0)
-		tour(mur,base,-.8,6.,1.65,1.65,creme)
-		for y in [.18,3.8,5.76,6.17]:
-			tour(mur,base,y-.16,y,1.81,1.81,miel)
-			tour(mur,base,y,y+.15,1.87,1.86,creme)
-		for a in [-.84,0.,.84]:
-			var p=base+Vector3(1.67*sin(a),4.8,-1.67*cos(a))
-			var d=radial(a)*.155
-			mur.quad(p-d-Vector3.UP*.58,p+d-Vector3.UP*.58,p+d+Vector3.UP*.58,p-d+Vector3.UP*.58,Color(.18,.16,.19))
-		for j in 8:
-			var bas=j*PI/16.
-			var haut=(j+1)*PI/16.
-			tour(mur,base,6.26+sin(bas)*1.94,6.26+sin(haut)*1.94,1.78*cos(bas),1.78*cos(haut),bleu*(.87+.05*j))
-		tour(mur,base,8.11,8.38,.29,.12,dore)
-		tour(mur,base,8.38,9.7,.039,.037,dore)
-		for j in 9:
-			var a=base+Vector3(.18*j,9.57+.087*sin(j*.8),.16*sin(j*.69))
-			var b=base+Vector3(.18*(j+1),9.57+.087*sin((j+1)*.8),.16*sin((j+1)*.69))
-			mur.quad(a,b,b-Vector3.UP*.66,a-Vector3.UP*.66,bleu*(1.+.19*sin(j*.8)))
-		boite(mur,centre+Vector3(cote*2.79,1.31,0),Vector3(1.15,2.78,1.78),creme)
-		boite(mur,arche+Vector3(cote*2.89,1.43,0),Vector3(1.34,2.88,1.47),creme)
-		boite(mur,arche+Vector3(cote*2.55,0,-.24),Vector3(.94,.24,1.86),miel)
-	# Voussoirs, intrados et vantail en retrait.
-	for j in 24:
-		var a=radial(PI*j/24.)
-		var b=radial(PI*(j+1)/24.)
-		a=Vector3(a.x,a.z,0)
-		b=Vector3(b.x,b.z,0)
-		var p=arche+a*rayon
-		var q=arche+b*rayon
-		var f=Vector3.FORWARD*.94
-		mur.quad(p+f,q+f,q-f,p-f,miel*.65)
-		mur.quad(p+f,q+f,arche+b*2.65+f,arche+a*2.65+f,creme*(1. if j%2 else .89))
-		mur.quad(p+f*.79,q+f*.79,arche+Vector3(q.x,2.93,0)+f*.79,arche+Vector3(p.x,2.93,0)+f*.79,creme)
-	boite(mur,centre+Vector3(0,5.65,0),Vector3(7,.25,1.96),miel)
-	for j in 7:boite(mur,centre+Vector3(j-3,6.,-.42),Vector3(.58,.65,1.),creme)
-	for j in 16:
-		var x=(j-7.5)*.278
-		var h=2.82+sqrt(rayon*rayon-x*x)
-		boite(branches,centre+Vector3(x,h*.5,.34),Vector3(.275,h,.26),Color(.58,.43,.32)*r(.76,.97))
-	for cote in [-1,1]:
-		for y in [.64,2.33,3.44]:
-			boite(mur,centre+Vector3(cote*1.08,y,.16),Vector3(2.,.105,.12),Color(.18,.17,.22))
-		boite(mur,centre+Vector3(cote*.19,1.58,.11),Vector3(.16,.3,.16),dore)
-	mur.installer(self,roc)
-	get_child(-1).visibility_range_end=82.
-
-func tour(lot,p,y1,y2,r1,r2,c):
-	for i in 24:
-		var a=radial(TAU*i/24.)
-		var b=radial(TAU*(i+1)/24.)
-		var k=.81-.21*a.x-.09*a.z
-		lot.quad(p+a*r1+Vector3.UP*y1,p+b*r1+Vector3.UP*y1,p+b*r2+Vector3.UP*y2,p+a*r2+Vector3.UP*y2,c*k)
-
