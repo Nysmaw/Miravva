@@ -503,13 +503,15 @@ func escalier_droit(e):
 	var w=e.largeur
 	var pente=(b-a).normalized()
 	var haut=(U*l-x*H).normalized()
-	boite((a+b)*.5-haut*.13,pente*a.distance_to(b),haut*.26,z*w)
+	# Les marches entrent de 90 cm dans le mur : aucune fente où le héros se coince.
+	var fond=z*(w*.5+.9)
+	boite((a+b)*.5-haut*.13-z*.45,pente*a.distance_to(b),haut*.26,z*(w+.9))
 	# Plein sous la rampe : on ne traverse pas le flanc de l'escalier.
 	var plein=CollisionShape3D.new()
 	var solide=ConvexPolygonShape3D.new()
 	var pts=PackedVector3Array()
-	for c in [-1,1]:
-		for q in [a,b,b-U*H]:pts.append(q+z*c*w*.5)
+	for cote in [-fond,z*w*.5]:
+		for q in [a,b,b-U*H]:pts.append(q+cote)
 	solide.points=pts
 	plein.shape=solide
 	corps.add_child(plein)
@@ -524,9 +526,9 @@ func escalier_droit(e):
 		tri(a+cote,a+plat+cote,b+cote,CREME,z*s)
 	for j in n:
 		var q=a.lerp(b,float(j)/n)
-		quad(q-demi,q+demi,q+demi+levee,q-demi+levee,CREME,-x)
+		quad(q-fond,q+demi,q+demi+levee,q-fond+levee,CREME,-x)
 		q+=levee
-		quad(q-demi,q+demi,q+demi+pas,q-demi+pas,CREME,U)
+		quad(q-fond,q+demi,q+demi+pas,q-fond+pas,CREME,U)
 		for s in [-1,1]:
 			var coin=q+demi*s
 			tri(coin-levee,coin,coin+pas,CREME,z*s)
