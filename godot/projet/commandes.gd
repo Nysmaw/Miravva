@@ -32,7 +32,7 @@ func _ready() -> void:
 		l.add_theme_font_size_override("font_size", 13)
 		l.add_theme_color_override("font_shadow_color", Color(0, 0, 0, .6))
 	var m: Label = get_child(1)
-	m.text = "Miravva Godot " + str(ProjectSettings.get_setting("application/config/version"))
+	m.text = "Miravva " + str(ProjectSettings.get_setting("application/config/version"))
 	m.set_anchors_and_offsets_preset(PRESET_BOTTOM_RIGHT, PRESET_MODE_MINSIZE, 14)
 	fps.set_anchors_and_offsets_preset(PRESET_TOP_RIGHT, PRESET_MODE_MINSIZE, 14)
 	fps.grow_horizontal = GROW_DIRECTION_BEGIN

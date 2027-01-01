@@ -2,7 +2,7 @@ extends Node2D
 # Plateau tactile partagé par les leçons et le duel libre.
 # Les règles sont dans regles.gd, les choix de l'adversaire dans adversaire.gd.
 
-const VERSION := "Miravva · Duel Godot 27"
+const VERSION := "Miravva · Duel 27"
 const Regles = preload("regles.gd")
 const IA = preload("adversaire.gd")
 const Carte = preload("carte.gd")
