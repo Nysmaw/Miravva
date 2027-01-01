@@ -1,4 +1,4 @@
-extends "res://route3d/route.gd"
+extends "res://route3d/sol_pays/sud.gd"
 
 const FICHIER="user://histoire.cfg"
 var cfg=ConfigFile.new()
@@ -14,6 +14,7 @@ var textes
 var centre:Vector3
 var arrive=false
 var sud
+var exploration=false
 
 func _ready():
 	super()
@@ -24,8 +25,9 @@ func _ready():
 	partenaire=cfg.get_value("ouverture","binome","Binôme")
 	textes=JSON.parse_string(FileAccess.get_file_as_string("res://histoire/avva.json"))
 	add_child(replique)
+	preload("sol_pays/essai.gd").new().installer(self)
 	var etape=cfg.get_value("ouverture","etape","")
-	if etape in ["route_fort","fourche","hameau","duel_esprit","gain_esprit"]:
+	if etape in ["route_fort","fourche","hameau","duel_esprit","gain_esprit","suite_fort","foret_sud","clairiere","fort_sud"]:
 		detour=true
 		goutte.free()
 		prolongement.dit=true
@@ -63,6 +65,9 @@ func eau_sol(p,rayon,largeur):
 	return nappe
 
 func _process(dt):
+	if exploration:
+		super(dt)
+		return
 	if detour:
 		if not arrive:
 			super(dt)

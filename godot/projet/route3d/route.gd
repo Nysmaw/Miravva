@@ -429,6 +429,7 @@ func jardin():
 		var x=r(9.,44.) if i%3 else r(-57.,-19.)
 		if absf(s-eau(x))>10 and not trouee(x,s) and s>1.:arbres.append(Vector3(x,s,r(.66,1.27)))
 	var index=0
+	arbres=arbres.filter(func(t):return get("terre").arbre(t.x,t.y))
 	for t in arbres:
 		var port=[3,0,1,2,3][index] if index<5 else index%4
 		index+=1
@@ -530,7 +531,7 @@ func haies():
 		if total==301:break
 		var t=centres[essai%centres.size()]
 		var p=Vector2(t.x,t.y)+Vector2.from_angle(r(0,TAU))*r(1.45*t.z,3.8)
-		if trouee(p.x,p.y) or p.y<1.6 or p.y>81 or absf(p.x-axe(p.y))<3.36:continue
+		if not get("terre").arbre(p.x,p.y) or trouee(p.x,p.y) or p.y<1.6 or p.y>81 or absf(p.x-axe(p.y))<3.36:continue
 		var forme=total%3
 		var w=[1.54,1.32,1.79][forme]*r(.77,1.16)
 		var rayon=w*.42+.26
@@ -626,7 +627,7 @@ func charger_paysage():
 		if partie.has_meta("arbre"):
 			proches_camera.append(partie)
 			if partie.visibility_range_end==0:partie.visibility_range_end=95.
-		if partie.material_override.shader.resource_path=="res://route3d/massif.gdshader" and not feuillages.has(partie.material_override):
+		if partie.material_override is ShaderMaterial and partie.material_override.shader.resource_path=="res://route3d/massif.gdshader" and not feuillages.has(partie.material_override):
 			feuillages.append(partie.material_override)
 	arbres.assign(paysage.get_meta("arbres"))
 	obstacles.assign(paysage.get_meta("obstacles"))
@@ -838,7 +839,7 @@ func porte():
 	var miel=Color(.87,.628,.407)
 	var bleu=Color(.085,.35,.76)
 	var dore=Color(1.,.69,.13)
-	var centre=Vector3(0,5.,6.6)
+	var centre=Vector3(0,0.,6.6)
 	var arche=centre+Vector3.UP*2.7
 	var rayon=2.22
 	for cote in [-1,1]:

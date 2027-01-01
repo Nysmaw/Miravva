@@ -29,7 +29,7 @@ func installer(_puits_xy=PUITS):
 		palissade(ici(26*k,20),Z,40.)
 		for s in [0.,40.]:palissade(ici(14.5*k,s),X,23.)
 	porte(ici(0,0),true)
-	porte(ici(0,40),false)
+	porte(ici(0,40),true)
 	finir(130.)
 	for x in [-26.,26.]:
 		for s in [0.,40.]:

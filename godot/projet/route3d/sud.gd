@@ -20,6 +20,7 @@ const FER=Color(.076,.083,.103)
 const PAILLE=Color(.96,.72,.306)
 const CHAUX=Color(.99,.78,.51)
 func _init(route):
+	for i in fermes.size():fermes[i].x-=65.
 	h=route
 func r(a,b):return h.r(a,b)
 func point(x,s):return h.pos(x,s)
@@ -167,10 +168,10 @@ func maison(x,s,moulin=false):
 		bloc(p+Z*k*b+Y*1.32,Vector3(1.35,2.77,.25),BRUN)
 	bloc(toit+Y*2.47-X*2.5-Z*1.55,Vector3(.91,4.1,.94),CHAUX*.68)
 	bloc(toit+Y*4.51-X*2.5-Z*1.55,Vector3(1.11,.28,1.18),BRUN)
-	var angle=0. if moulin else [.48,1.28,-.35,.86][int(absf(x))%4]
+	var angle=0. if moulin else [.48,1.28,-.35,.86][int(absf(x+65.))%4]
 	for j in range(depart,bois.pts.size()):bois.pts[j]=p+(bois.pts[j]-p).rotated(Y,angle)
 	if moulin:
-		var q=Vector3(x+1.,1.64,-h.eau(x)-3.5)
+		var q=Vector3(x+1.,1.64,-h.eau(x+65.)-3.5)
 		roue(q,3.15,true)
 		barre(q,q-Z*5.,.53,BRUN)
 		for j in [-1,1]:
@@ -291,6 +292,7 @@ func bosquets():
 		var s=r(112.,163.) if i<75 else r(164.,211.)
 		if absf(x-h.axe(s))<5. or absf(s-h.rails(x))<5.6 or (x>30. and absf(s-h.rails(x))<17.):continue
 		if x<0 and s<164.:continue
+		if not h.terre.arbre(x,s):continue
 		if absf(s-h.FOURCHE)<6. and x<9.:continue
 		var ok=true
 		for a in h.arbres:
@@ -333,14 +335,11 @@ func construire():
 	roche=h.Lot.new()
 	herbe=h.Lot.new()
 	matiere=h.mat("patine",{"grain":"peint_bois.jpg","pierre":"roche.jpg"})
-	maison(-54.,h.eau(-54.)+10.2,true)
+	maison(-119.,h.eau(-54.)+10.2,true)
 	for q in fermes.slice(1):maison(q.x,q.y)
-	for i in [-1,1]:barriere(-65.,127.+i*9.,X,5)
+	for i in [-1,1]:barriere(-130.,127.+i*9.,X,5)
 	vider(115.)
-	barriere(-12.,h.sentier(-12.),Z,2)
 	panneau()
-	barriere(-7.7,168.,X,3)
-	for i in 6:pierre(point(-17.+i*3.4,170.),1.81,r(1.,2.2),CHAUX)
 	vider(69.)
 	bosquets()
 	vider(57.)

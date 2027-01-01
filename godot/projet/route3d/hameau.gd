@@ -1,33 +1,17 @@
 extends "res://route3d/sud.gd"
 # Les maisons, clôtures et le moulin de sud.gd existent déjà dans paysage.scn.
-const PUITS=Vector2(-74.,125.)
+const PUITS=Vector2(-139.,125.)
 const PIERRE=Color(.82,.67,.5)
 const VOLETS=Color(.19,.34,.37)
 
 func installer(puits_xy=PUITS):
-	# Le lot de la barrière contient aussi le panneau et la clôture du fort.
-	# Retirer seulement les triangles de l'entrée du sentier de cette instance.
-	for n in h.paysage.get_children():
-		var a=n.get_aabb()
-		if not n.material_override.shader.resource_path.ends_with("/patine.gdshader"):continue
-		if not a.has_point(point(-12.,h.sentier(-12.))+Y*.4):continue
-		var tab=n.mesh.surface_get_arrays(0)
-		var indices=PackedInt32Array()
-		for i in range(0,tab[Mesh.ARRAY_INDEX].size(),3):
-			var p=tab[Mesh.ARRAY_VERTEX][tab[Mesh.ARRAY_INDEX][i]]
-			if absf(p.x+12.)<1. and absf(-p.z-h.sentier(-12.))<4.:continue
-			for j in 3:indices.append(tab[Mesh.ARRAY_INDEX][i+j])
-		tab[Mesh.ARRAY_INDEX]=indices
-		n.mesh=ArrayMesh.new()
-		n.mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,tab)
-	h.obstacles=h.obstacles.filter(func(o):return not (absf(o.x+12.)<.1 and absf(o.y-h.sentier(-12.))<4.))
 	bois=h.Lot.new()
 	matiere=h.mat("patine",{"grain":"peint_bois.jpg"})
 	for i in fermes.size():
 		var f=fermes[i]
 		var moulin=i==0
-		var p=point(f.x,h.eau(f.x)+10.2 if moulin else f.y)
-		var angle=0. if moulin else [.48,1.28,-.35,.86][int(absf(f.x))%4]
+		var p=point(f.x,h.eau(f.x+65.)+10.2 if moulin else f.y)
+		var angle=0. if moulin else [.48,1.28,-.35,.86][int(absf(f.x+65.))%4]
 		var a=5.1 if moulin else 4.1
 		var debut=bois.pts.size()
 		if h.has_method("rive"):chaume(p,angle,a,moulin)

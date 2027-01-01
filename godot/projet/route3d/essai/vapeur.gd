@@ -3,19 +3,11 @@ var h
 var jets=[]
 var temps=0.
 var son
+var axe=Curve2D.new()
 func _init(route):
+	var terre=route.terre
 	h=route
-	var mat=h.mat("essai/bassins",{})
-	for s in range(214,534 if h.fort else 340,24):
-		var g=h.Lot.new()
-		for j in 49:
-			var b=s+j*.5
-			for dx in [0.,24.]:
-				var i=g.pts.size()
-				g.point(Vector3(h.rive(b)+dx,5.91,-b),Vector2(dx,b),Color.WHITE)
-				if i>=3 and i%2:g.face(i-3,i-2,i,i-1)
-		g.installer(h,mat)
-		h.zones.append([h.get_child(-1),s+12.,134.])
+	for j in range(terre.ruban.size()/2):axe.add_point(terre.ruban[j])
 	var forme=QuadMesh.new()
 	forme.size=Vector2.ONE
 	for j in 6:
@@ -30,14 +22,15 @@ func _init(route):
 
 func actualiser(p,dt):
 	temps+=dt
-	var zone=roundi(-p.z/18.)
+	var zone=roundi(axe.get_closest_offset(Vector2(p.x,-p.z))/18.)
 	for i in 6:
 		var n=jets[i]
 		var k=zone+i/2-1
 		var b=k*18.+sin(k*3.2)*3.+(8. if i%2 else 0.)
-		var q=Vector3(h.rive(b)+(4. if i%2==0 else 10.)+1.5*cos(k*8.),5.9,-b)
+		var xy=axe.sample_baked(b)+axe.sample_baked(b-.3).direction_to(axe.sample_baked(b+.3)).orthogonal()*(4. if i%2==0 else 10.)
+		var q=Vector3(xy.x,5.91,-xy.y)
 		var d=p.distance_to(q)
-		n.visible=b>214. and d<74.
+		n.visible=b>0. and b<axe.get_baked_length() and d<74. and -p.z<322.
 		if not n.visible:continue
 		var periode=5.2+fposmod(k*2.57,5.)
 		var phase=fposmod(temps+3.1*k,periode)

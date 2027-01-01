@@ -1,0 +1,30 @@
+PAYS DE L’EAU   /   LA ROUTE DU SUD
+
+Le bouton Lieux ouvre l’exploration libre sans modifier ta progression. Reprendre recharge la dernière étape de l’histoire.
+
+Le compteur en haut indique le temps de course, les images par seconde et les milliers de triangles affichés.
+
+Comparaison sur ordinateur • v44 → essai
+Rendu logiciel Linux, 844 × 390, 16 images par vue. Ces vitesses ne prédisent pas celles de ton iPhone.
+
+Pont
+145 887 → 142 985 triangles   ·   5,8 → 5,5 i/s
+
+Hameau
+110 529 → 66 459 triangles   ·   10,3 → 8,7 i/s
+
+Carrière
+141 577 → 125 155 triangles   ·   9,1 → 5,4 i/s
+
+Bois
+92 393 → 86 225 triangles   ·   6,6 → 6,5 i/s
+
+Fort
+106 397 → 64 655 triangles   ·   4,5 → 6,1 i/s
+
+Les deux vues du bois suivent le chemin à son ancien puis à son nouvel emplacement. À la carrière, l’essai inclut les flaques de la rencontre.
+
+Vérifications automatisées
+Trajet par la carrière, duel guidé, Conseil, Pluie, fourche, bois et traversée du fort. Détour au hameau testé séparément. 232 arbres vérifiés sur la grille et par rapport aux chemins. Contrôle visuel par échantillon, sans inspection de chaque brin d’herbe.
+
+Aucun test sur iPhone. Les données de cet essai privé sont propres à ce site.
