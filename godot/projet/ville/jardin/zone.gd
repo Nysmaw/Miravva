@@ -1,6 +1,10 @@
 extends Node
 # Le quartier et ses deux repères restent visibles sur leur couche habituelle.
 # La caméra retire uniquement la couche extérieure. La physique est inchangée.
+# Couches supplémentaires réservées aux échappées du Port. Désactivées
+# dans le masque normal afin de préserver les règles de la rue du héros.
+const PERSPECTIVE=1<<18
+const CHANTIER=1<<19
 const SOL=1<<12
 const CANAL=1<<17
 const OUEST=1<<13
@@ -11,6 +15,7 @@ const VILLE=OUEST|EST|CENTRE|FOND
 const Y=Vector3.UP
 var socle
 var ile
+var pont_port:Node3D
 var portiques=[]
 var sonde=PhysicsShapeQueryParameters3D.new()
 var distance=0.
@@ -24,7 +29,7 @@ func installer(quartier,passages):
 	socle=quartier.socle
 	var ville=quartier.get_parent()
 	ile=ville.get_node("Place").rives.Heros
-	normal=socle.cam.cull_mask & ~SOL
+	normal=socle.cam.cull_mask & ~(SOL|PERSPECTIVE|CHANTIER)
 	socle.cam.cull_mask=normal
 	sonde.shape=SphereShape3D.new()
 	sonde.shape.radius=.2
@@ -40,6 +45,16 @@ func installer(quartier,passages):
 		var indice=1 if nom=="PontOuest" else 2
 		var fin=pont.to_global(Vector3.BACK*4.5*(1 if indice==1 else -1))
 		portiques.append([2*pont.global_position-fin,fin,1.82])
+	# Les trois passages du héros gardent leurs indices.
+	pont_port=ville.get_node("Place/PontPort")
+	var parois=StaticBody3D.new()
+	parois.collision_layer=2
+	pont_port.add_child(parois)
+	for s in [-1,1]:
+		quartier.boite(parois,Vector3(1.96*s,2.2,0),Vector3(.32,4.4,9))
+	quartier.boite(parois,Vector3(0,4.8,0),Vector3(4.5,1.2,9))
+	portiques.append([pont_port.to_global(Vector3.FORWARD*4.5),pont_port.to_global(Vector3.BACK*4.5),1.82])
+	portiques.append([Vector3(-35.7,0,9.85),Vector3(-40.65,0,10.2),2.13])
 	for chemin in ["Quartier","MaisonNord","Sud/ChezToi","Populaires/Volets","QuartierDuPhare/Phare","Socle"]:
 		var obj=ville.get_node_or_null(chemin)
 		if obj:obj.add_to_group("interieur")
@@ -49,6 +64,12 @@ func installer(quartier,passages):
 		if noeud==ville and objet.layers==1:
 			var centre=objet.to_global(objet.get_aabb().get_center())
 			objet.layers=secteur(centre)
+		if objet.layers & (CENTRE|FOND):
+			var p=objet.to_global(objet.get_aabb().get_center())
+			if p.x< -27. and p.z< -5.:
+				objet.layers|=CHANTIER
+			elif objet.get_parent()==ville.get_node("Place") or ville.get_node("HotelDeVille").is_ancestor_of(objet):
+				objet.layers|=PERSPECTIVE
 	process_priority=60
 
 static func secteur(p:Vector3)->int:
@@ -89,6 +110,8 @@ func actualiser(p):
 		break
 	dedans=interieur
 	if dedans:masque=(normal & ~(VILLE|CANAL)) | SOL
+	elif masque==normal and p.x< -24.:
+		masque=masque_port(p)
 	if socle.cam.cull_mask!=masque:socle.cam.cull_mask=masque
 	if dedans and not amorce and (p.distance_to(portiques[1][1])<7. or p.distance_to(portiques[2][1])<7.):
 		amorce=true
@@ -166,3 +189,32 @@ func cadre(ou:Vector3,position:Vector3,regard:Vector3,dt:float)->Array:
 			if monde.cast_motion(sonde)[0]>=1.:pos=propose
 	precedente=pos
 	return [pos,pivot+pos-but]
+
+
+# La rue se termine avant les quais. On rend la profondeur dans l'ordre
+# des quartiers, avec une avance supplémentaire si la caméra vise le Centre.
+func masque_port(p:Vector3)->int:
+	var local=pont_port.to_local(p)
+	var rue=p.x>=-70. and p.x<=-40.5 and p.z>=5. and p.z<=22.
+	var nord=p.x>=-47. and p.x<=-41. and p.z>=.0 and p.z<5.
+	var sud=p.x>=-53. and p.x<=-40.9 and p.z>22. and p.z<27.
+	var sous_etage=p.x>=-40.6 and p.x< -33. and p.z>=7.7 and p.z<12.
+	var pont=absf(local.x)<1.86 and absf(local.z)<=4.5
+	if not (rue or nord or sud or sous_etage or pont):return normal
+	var masque=(normal & ~(EST|CENTRE|FOND)) | CHANTIER
+	# Depuis la Taverne les deux arches se superposent. Leur cône commun
+	# s’élargit de 3,6 m pour 9 m de recul. Garder les sols dans cet axe.
+	var vise=socle.cam.global_basis.z.dot(pont_port.global_basis.z)
+	var oeil=pont_port.to_local(socle.cam.global_position)
+	if vise>-.45 and absf(oeil.x)<2.35+.44*maxf(0.,oeil.z-4.) and oeil.z> -5.:
+		masque|=PERSPECTIVE
+	var avance=local.z+4.5
+	var prevoir=smoothstep(.15,.85,vise)
+	if pont or sous_etage or (absf(local.x)<2. and avance<16.):
+		if avance<4.+12.*prevoir:masque|=CENTRE
+		if avance<2.8+9.*prevoir:masque|=FOND
+		if avance<1.6+7.*prevoir:masque|=EST
+	if nord or sud or p.x< -66.:
+		masque|=CENTRE
+		if p.z<3. or p.z>24. or p.x< -68.:masque|=FOND
+	return masque
