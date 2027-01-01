@@ -1,0 +1,12 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://ville/pecheurs/enduit.gdshader" id="1"]
+[ext_resource type="Texture2D" path="res://assets/peint_mur.jpg" id="2"]
+[ext_resource type="Texture2D" path="res://assets/peint_bois.jpg" id="3"]
+[ext_resource type="Texture2D" path="res://assets/peint_pierre.jpg" id="4"]
+
+[resource]
+shader = ExtResource("1")
+shader_parameter/mur = ExtResource("2")
+shader_parameter/bois = ExtResource("3")
+shader_parameter/pierre = ExtResource("4")

@@ -15,6 +15,17 @@ var rng := RandomNumberGenerator.new()
 func _ready():
 	if has_node("Ouvrages"):
 		return
+	# Les trois maisons partagent leurs maillages. Seule la couleur des
+	# corolles varie, avec la même palette aux deux distances.
+	for nom in ["MaisonNordEst","MaisonEst"]:
+		var maison := get_parent().get_node_or_null(nom)
+		if maison == null: continue
+		var couleur := Color("fb75aa") if nom == "MaisonNordEst" else Color("ffac56")
+		for partie in ["Petales","DeLoin"]:
+			var lot_fleurs := maison.get_node(partie) as GeometryInstance3D
+			var palette := lot_fleurs.material_override.duplicate() as ShaderMaterial
+			palette.set_shader_parameter("corolle", couleur)
+			lot_fleurs.material_override = palette
 	rng.seed = 1529
 	sol = StaticBody3D.new()
 	sol.name = "Ouvrages"
@@ -73,6 +84,7 @@ func lot(nom,secteur,numero,dalle,eau,mat,feuilles):
 	var groupe := MultiMeshInstance3D.new()
 	groupe.name = nom if numero==0 else nom+str(numero)
 	if nom=="Pierre": groupe.visibility_range_end=146.
+	if nom=="Feuillage": groupe.visibility_range_end=64.
 	groupe.multimesh = mm
 	if nom in ["Jets","Ecume","Vasques","Dalles","Feuillage"]:
 		groupe.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -365,14 +377,14 @@ func jardins():
 		for h in [[.15,1.74,.3,SABLE],[.35,1.93,.15,CREME],[.44,1.65,.06,BOIS]]:
 			pose(p+Vector3(0,h[0],0),Vector3(h[1],h[2],h[1]),h[3],"Colonnes")
 		pose(p+Vector3(0,1.34,0),Vector3(.24,2.1,.24),BOIS,"Colonnes")
-		for i in 33:
+		for i in 21:
 			var dir := Basis(Vector3.UP,2.4*i).z
-			var y := 1.5+i*.092
-			var r := 1.02-i*.021
-			pose(p+dir*r*.36+Vector3(0,y,0),Vector3(r*.81,1.06,r*.79),Color("123e29").lerp(Color("76a62d"),rng.randf()*.47+i*.014),"Feuillage")
-		for i in 24:
+			var y := 1.5+i*.147
+			var r := 1.02-i*.0336
+			pose(p+dir*r*.36+Vector3(0,y,0),Vector3(r*.87,1.16,r*.85),Color("123e29").lerp(Color("76a62d"),rng.randf()*.47+i*.0224),"Feuillage")
+		for i in 16:
 			var dir := Basis(Vector3.UP,2.4*i).z
 			var point = p+dir*rng.randf_range(.33,.86)+Vector3(0,rng.randf_range(.55,.77),0)
-			pose(point,Vector3(.42,.33,.41),Color("469433").lerp(Color("98ae28"),rng.randf()),"Feuillage")
-			for j in 2:
-				pose(point+Vector3(rng.randf_range(-.12,.12),.15,rng.randf_range(-.12,.12)),Vector3(.19,.166,.18),[Color("ff2863"),Color("ff80a6"),Color("f63330")][(i+j/2)%3],"Feuillage")
+			pose(point,Vector3(.51,.37,.49),Color("469433").lerp(Color("98ae28"),rng.randf()),"Feuillage")
+			if i%4 != 3:
+				pose(point+Vector3(rng.randf_range(-.12,.12),.15,rng.randf_range(-.12,.12)),Vector3(.245,.21,.23),[Color("ff2863"),Color("ff80a6"),Color("f63330")][(i/4+int(abs(p.x)))%3],"Feuillage")

@@ -119,7 +119,7 @@ func _ready():
 		elif reprise in ["depart_fort","porte_pluie","exercice","bilan_pluie","gain_pluie","epilogue","termine"]:
 			placer(DECALAGE_PORTE+Vector3(7.7,0,48.6),PI)
 		elif reprise in CONSEIL:
-			placer($HotelDeVille.to_global(Vector3(-.57,0,4.48)),$HotelDeVille.rotation.y)
+			placer($HotelDeVille.to_global(Vector3(0,0,2.1)),$HotelDeVille.rotation.y)
 	dialogue.prenom=prenom
 	# Les enfants de la ville doivent avoir terminé leur initialisation.
 	if reprise in ["salle","carte_avva"]:
@@ -545,9 +545,10 @@ func cadrer():
 		conversation.position=DECALAGE_PORTE+Vector3(7.35,1.85,43.3 if portrait else 46.05)
 		conversation.look_at(DECALAGE_PORTE+Vector3(7.35,.76 if portrait else .31,50.2))
 		return
-	if conseil:
-		conversation.global_position=$HotelDeVille.to_global(Vector3(-.38 if portrait else -1.32,1.96,8.48 if portrait else 6.65))
-		conversation.look_at($HotelDeVille.to_global(Vector3(-.06 if portrait else -1.38,1.49,2.8)))
+	if conseil and conseil.visible:
+		# Sous la ligne des épaules, dans l’axe de la travée centrale.
+		conversation.global_position=$HotelDeVille.to_global(Vector3(0,.13,15.55 if portrait else 14.43))
+		conversation.look_at($HotelDeVille.to_global(Vector3(0,4.17,4.3)))
 		return
 	if etape in ["rencontre","course_pont","presentation"]:
 		var p:Vector3=amie.global_position
@@ -567,7 +568,9 @@ func cadrer():
 	conversation.look_at(pivot+Vector3.UP*(1.12 if portrait else .95))
 
 func _process(dt):
-	if en_scene:return
+	if en_scene:
+		if conseil and conseil.visible and conversation.current: cadrer()
+		return
 	if salle:
 		if etape=="rangement" and salle.restantes.is_empty(): ui.hide()
 		return
@@ -644,7 +647,7 @@ func preparer_trajet(dest:String)->Array:
 		"rapport":
 			sud.reverse()
 			rue.reverse()
-			return sud+rue+[Vector3(-1,0,7),Vector3(-5,0,2.7),Vector3(-6,0,-1.7),Vector3(-10,0,-3.6),$HotelDeVille.to_global(Vector3(-.57,0,4.5)),conseil.global_position]
+			return sud+rue+[Vector3(-1,0,7),Vector3(-5,0,2.7),Vector3(-6,0,-1.7),Vector3(-10,0,-3.6),$HotelDeVille.to_global(Vector3(0,0,5)), $HotelDeVille/Entree.global_position]
 	return escalier+nord+rue+sud
 
 func guider_sud():
@@ -725,9 +728,9 @@ func installer_conseil():
 	conseil=preload("res://histoire/conseil.gd").new()
 	conseil.texte=ui.textes
 	$HotelDeVille.add_child(conseil)
-	conseil.position=Vector3(-.57,.48,2.85)
+	conseil.position=Vector3(.61,6.02,4.23)
 	preparer_amie()
-	amie.position=$HotelDeVille.to_global(Vector3(.61,.48,2.85))
+	amie.position=$HotelDeVille.to_global(Vector3(1.34,0,4.28))
 	amie.show()
 	amie.regarder(heros.position)
 
@@ -746,8 +749,12 @@ func guider_rapport():
 	var d:=(prochain_point(p,chemin)-p).rotated(Vector3.UP,-commandes.yaw)
 	ui.direction=atan2(d.x,-d.z)
 	ui.queue_redraw()
-	if p.distance_to(conseil.global_position)<1.85 and $HotelDeVille.to_local(p).z>2.42:
+	if p.distance_to($HotelDeVille/Entree.global_position)<.92:
 		passer("rapport_1")
+
+func lever_tetes(angle:float):
+	for mat in [$Socle.corps,amie.mat]:
+		preload("res://shaders/dessin.gd").regler(mat,"regard_haut",angle)
 
 func audience():
 	en_scene=true
@@ -756,13 +763,13 @@ func audience():
 	var hotel=$HotelDeVille
 	var second=preload("res://histoire/conseil.gd").new()
 	hotel.add_child(second)
-	second.position=Vector3(-1.5,.48,2.85)
-	placer(hotel.to_global(Vector3(-.62,0,4.85)),hotel.rotation.y)
-	amie.position=hotel.to_global(Vector3(.61,0,4.65))
+	second.position=Vector3(-.61,6.02,4.23)
+	placer(hotel.to_global(Vector3(-.42,0,12.0)),hotel.rotation.y)
+	amie.position=hotel.to_global(Vector3(.42,0,12.0))
 	amie.regarder(conseil.global_position)
+	lever_tetes(.51)
+	cadrer()
 	conversation.make_current()
-	conversation.position=hotel.to_global(Vector3(.44,2.05,7.80))
-	conversation.look_at(hotel.to_global(Vector3(-.38,1.02,3.54)))
 	var lignes=ui.textes.passages
 	for id in ["rapport_1","rapport_2"]:
 		await texte_scene.dire("Le Conseil",lignes[id].lignes[0][1])
@@ -773,15 +780,18 @@ func audience():
 	await get_tree().create_timer(1.05).timeout
 	for membre in [conseil,second]: membre.set_process(true)
 	await texte_scene.dire("Le Conseil","Et vous n'avez rien remarqué d'autre ?")
+	lever_tetes(0.)
 	amie.regarder(heros.position)
 	$Socle.tourne=hotel.rotation.y+PI/2
 	await get_tree().create_timer(.9).timeout
 	amie.regarder(conseil.global_position)
 	$Socle.tourne=hotel.rotation.y+PI
 	await texte_scene.dire(binome,"Non, rien.")
+	lever_tetes(.51)
 	for ligne in lignes.rapport_3.lignes:
 		await texte_scene.dire(ligne[0].replace("{nom}",prenom),ligne[1])
 	await fondu(true)
+	lever_tetes(0.)
 	second.queue_free()
 	conseil.hide()
 	placer(hotel.to_global(Vector3(-.62,0,5.25)),hotel.rotation.y-PI/2)
