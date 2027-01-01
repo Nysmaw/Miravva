@@ -1,0 +1,162 @@
+{
+ "base": "version publiée après corrections_v52",
+ "deplacements": {
+  "MaisonNordEst": {
+   "position": [
+    15.5,
+    0.0
+   ],
+   "rotation_y_deg": -90.0
+  }
+ },
+ "retournements_sur_place": {
+  "Rues Terrasse 12 (orange)": {
+   "position": [
+    -37.41,
+    19.2
+   ],
+   "rotation_y_deg": -85.0
+  },
+  "Rues Volets 13 (bleu-vert)": {
+   "position": [
+    -37.82,
+    14.5
+   ],
+   "rotation_y_deg": -85.0
+  }
+ },
+ "pont_port": {
+  "longueur": 6.4,
+  "centre": [
+   -28.8,
+   8.85
+  ],
+  "vitraux_par_cote": 1,
+  "rives_sur_axe_local_z": [
+   -3.2,
+   2.6
+  ]
+ },
+ "place_du_heros": {
+  "maison_verte": {
+   "remplace": [
+    1,
+    2
+   ],
+   "contour": [
+    [
+     -29.57,
+     26.98
+    ],
+    [
+     -28.3,
+     23.95
+    ],
+    [
+     -28.155,
+     23.6875
+    ],
+    [
+     -27.975,
+     23.5
+    ],
+    [
+     -27.755,
+     23.3875
+    ],
+    [
+     -27.5,
+     23.35
+    ],
+    [
+     -20.2,
+     23.35
+    ],
+    [
+     -20.2,
+     27.35
+    ],
+    [
+     -25.427,
+     28.736
+    ]
+   ],
+   "hauteur_y": 6.18,
+   "facade_place": [
+    [
+     -20.2,
+     27.35
+    ],
+    [
+     -25.427,
+     28.736
+    ]
+   ]
+  },
+  "maison_rose": {
+   "remplace": [
+    4
+   ],
+   "contour": [
+    [
+     -14.8,
+     23.35
+    ],
+    [
+     -4.2,
+     23.35
+    ],
+    [
+     -8.2,
+     27.35
+    ],
+    [
+     -14.8,
+     27.35
+    ]
+   ],
+   "hauteur_y": 7.88
+  },
+  "maison_bleue": {
+   "remplace": [
+    6
+   ],
+   "contour": [
+    [
+     -8.2,
+     27.35
+    ],
+    [
+     -4.2,
+     23.35
+    ],
+    [
+     -4.34,
+     32.2
+    ],
+    [
+     -8.2,
+     32.2
+    ]
+   ],
+   "hauteur_y": 8.15
+  },
+  "supprimee": [
+   5
+  ]
+ },
+ "halle": {
+  "AXES": [
+   -6.3,
+   -2.1,
+   2.1,
+   6.3
+  ],
+  "longueur_avant": 16.0,
+  "longueur_apres": 12.6,
+  "centre_monde": [
+   58.4,
+   24.2
+  ]
+ }
+}
