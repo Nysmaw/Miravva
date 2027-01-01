@@ -27,15 +27,15 @@ func _ready():
 	etals.sol = StaticBody3D.new()
 	add_child(etals.sol)
 	for x in Halle.AXES:
-		for z in [-6.,6.]:
+		for z in [-Halle.RIVE,Halle.RIVE]:
 			etals.obstacle(CENTRE+Vector3(x,.34,z),Vector3(.82,.68,.82))
 			etals.obstacle(CENTRE+Vector3(x,2.52,z),Vector3(.44,3.8,.44))
-	etal(etals,Vector3(-8,0,0),0)
+	etal(etals,Vector3(-7.75,0,0),0)
 	for s in [-1,1]:
 		for i in 2:
 			# Comptoirs parallèles à l'allée, bacs tournés vers le centre.
 			var rot := Basis(Vector3.UP,-s*PI/2)
-			etals.repere = Transform3D(rot,Vector3(-2.5+i*6.,0,s*4.))
+			etals.repere = Transform3D(rot,Vector3(-2.5+i*6.,0,s*2.9))
 			etal(etals,Vector3(.58,0,0),1+i if s<0 else 1-i)
 	var taille_avant:={}
 	for nom in etals.lots: taille_avant[nom]=etals.lots[nom].size()
@@ -68,7 +68,7 @@ func _ready():
 	etals.free()
 	var vendeuse := preload("res://ville/marchande.gd").new()
 	vendeuse.name="Marchande"
-	vendeuse.position=Vector3(-7.49,0,0)
+	vendeuse.position=Vector3(-7.24,0,0)
 	vendeuse.rotation.y=-PI/2
 	add_child(vendeuse)
 
@@ -127,9 +127,9 @@ func _process(dt):
 	var axe := horizontal/distance
 	for i in 9:
 		var p := a.lerp(b,i/8.)
-		ecart = minf(ecart,maxf(absf(p.x)-10.1,absf(p.z)-8.))
+		ecart = minf(ecart,maxf(absf(p.x)-10.1,absf(p.z)-6.8))
 	for x in Halle.AXES:
-		for z in [-6.,6.]:
+		for z in [-Halle.RIVE,Halle.RIVE]:
 			var v := Vector2(x-a.x,z-a.z)
 			var devant := v.dot(axe)
 			if devant<=-1.: continue
@@ -151,10 +151,10 @@ func _process(dt):
 func approvisionner(q):
 	# Deux comptoirs aux angles ouest, dos aux poteaux.
 	for s in [-1,1]:
-		q.repere=Transform3D(Basis(Vector3.UP,-s*PI/2),Vector3(-7.3,0,s*4.))
+		q.repere=Transform3D(Basis(Vector3.UP,-s*PI/2),Vector3(-7.15,0,s*3.06))
 		etal(q,Vector3(.58,0,0),0 if s==1 else 2)
 		q.repere=Transform3D.IDENTITY
-		var p:=Vector3(5.8,0,5.6*s)
+		var p:=Vector3(5.8,0,4.9*s)
 		q.obstacle(p+Vector3.UP*.43,Vector3(1.86,.86,.83))
 		for i in 2:
 			var a:=p+Vector3(.39-i*.83,0,0)
@@ -162,14 +162,14 @@ func approvisionner(q):
 			for y in [.11,.72]:
 				q.pose(a+Vector3.UP*y,Vector3(.76,.064,.76),Color("484151"),"Colonnes")
 			q.pose(a+Vector3.UP*.86,Vector3(.67,.03,.67),MIEL,"Colonnes")
-		var caisse:=Vector3(-3.63,0,5.59*s)
+		var caisse:=Vector3(-3.63,0,4.89*s)
 		q.obstacle(caisse+Vector3.UP*.46,Vector3(1.4,.92,.72))
 		for i in 3:
 			var o:=caisse+Vector3((i%2)*.69-.35,.25+(i/2)*.5,0)
 			q.pose(o,Vector3(.66,.48,.65),MIEL)
 			for x in [-.27,.27]:
 				q.pose(o+Vector3.RIGHT*x,Vector3(.086,.51,.69),BOIS)
-		var base:=Vector3(1.84,0,s*5.7)
+		var base:=Vector3(1.84,0,s*4.91)
 		q.obstacle(base+Vector3.UP*.36,Vector3(1.8,.72,.68))
 		for i in 3:
 			var a:=base+Vector3.RIGHT*(i-1)*.58

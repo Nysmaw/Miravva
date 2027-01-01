@@ -8,7 +8,6 @@ const B=Color("2372c7")
 const X=Vector3.RIGHT
 const Y=Vector3.UP
 const Z=Vector3.BACK
-var coupe_toit=false
 var st=SurfaceTool.new()
 func face(a,b,c,d,col,genre=0.,v=0.):
 	var n=(b-a).cross(c-a).normalized()
@@ -16,9 +15,6 @@ func face(a,b,c,d,col,genre=0.,v=0.):
 	st.set_color(col)
 	st.set_uv(Vector2(genre,v))
 	for p in [a,b,c,a,c,d]:
-		if coupe_toit:
-			# Terminer chaque rampant dans le plan X=-2, même de biais.
-			p.z=minf(p.z,(-2.-global_position.x-global_basis.x.x*p.x)/(global_basis.z.x*7.6/9.))
 		st.add_vertex(p)
 
 func boite(p,size,col,t=0.,r=Basis.IDENTITY):
@@ -98,8 +94,8 @@ func construire(place,longueur:=9.):
 		var b=Vector3(0,.39*(1.-pow((z+.45)/4.5,2)),z+.45)
 		var u=Vector3(0,-.045-2.1*pow(z/4.5,2),z)
 		var v=Vector3(0,-.045-2.1*pow((z+.45)/4.5,2),z+.45)
-		var r=Basis(X,-atan2(b.y-a.y,.45))
 		var facteur=longueur/9.
+		var r=Basis(X,-atan2(b.y-a.y,.45*facteur if name=="PontPort" else .45))
 		place.obstacle(Vector3(1,1,facteur)*(a+b)*.5-r.y*.125,Vector3(4.2,.25,a.distance_to(b)*facteur+.004),r)
 		face(a-X*2.1,b-X*2.1,b+X*2.1,a+X*2.1,P,5.)
 		face(u-X*2.1,u+X*2.1,v+X*2.1,v-X*2.1,Color("94704d"))
@@ -109,37 +105,59 @@ func construire(place,longueur:=9.):
 			e+=X*.024*s
 			face(u+e,v+e,v+e+Y*.29,u+e+Y*.29,C if i%2 else P)
 	for s in [-1,1]:
-		if name!="PontEst" or s<0:entree(s)
+		if name!="PontEst":entree(s)
 		var x=s*1.96
 		place.obstacle(Vector3(x,2.28,0),Vector3(.32,4.7,longueur))
 		boite(Vector3(x,.66,0),Vector3(.32,1.32,8.85),P)
 		boite(Vector3(x,1.27,0),Vector3(.44,.14,8.9),C)
-		boite(Vector3(x,4.19,0),Vector3(.32,.68,8.85),P)
-		for z in [-4.05,-1.35,1.35,4.05]:
-			boite(Vector3(x,2.59,z),Vector3(.32,2.59,.66),P)
-			boite(Vector3(x,3.8,z),Vector3(.39,.17,.77),C)
-		for z in [-2.7,0.,2.7]:
-			var o=Vector3(x,2.58,z)
-			face(o-Y*1.29-Z*1.05,o-Y*1.29+Z*1.05,o+Y*1.29+Z*1.05,o+Y*1.29-Z*1.05,C,3.,z)
+		if name=="PontEst":boite(Vector3(x,4.125,0),Vector3(.32,.55,8.85),P)
+		else:boite(Vector3(x,4.19,0),Vector3(.32,.68,8.85),P)
+		if name!="PontOuest":
+			# Les longueurs des arches sont locales au pont avant mise à l'échelle.
+			var facteur=longueur/9.
+			var centre=0.
+			if name=="PontEst":
+				var but=preload("res://ville/maison_pont_v54.json").data.pont.centre_x_monde
+				centre=(but-global_position.x)/(global_basis.z.x*facteur)
+			var demi=1.05/facteur if name=="PontPort" else 1.05
+			for signe in [-1,1]:
+				var bord=centre+demi*signe
+				var fin=4.425*signe
+				boite(Vector3(x,2.585,(bord+fin)*.5),Vector3(.32,2.53,absf(fin-bord)),P)
+				boite(Vector3(x,3.765,bord+.17*signe),Vector3(.4,.17,.34),C)
+			var o=Vector3(x,2.58,centre)
+			face(o-Y*1.29-Z*demi,o-Y*1.29+Z*demi,o+Y*1.29+Z*demi,o+Y*1.29-Z*demi,C,3.,centre)
 			for k in [-1,0,1]:
-				boite(o+Z*k,Vector3(.12,2.6,.075),D,1.)
-				boite(o+Y*k*1.22,Vector3(.12,.08,2.04),D,1.)
-		coupe_toit=name=="PontEst"
+				boite(o+Z*k*(demi-.05),Vector3(.12,2.6,.075),D,1.)
+				boite(o+Y*k*1.22,Vector3(.12,.08,2.*demi-.06),D,1.)
+		else:
+			for z in [-4.05,-1.35,1.35,4.05]:
+				boite(Vector3(x,2.59,z),Vector3(.32,2.59,.66),P)
+				boite(Vector3(x,3.8,z),Vector3(.39,.17,.77),C)
+			for z in [-2.7,0.,2.7]:
+				var o=Vector3(x,2.58,z)
+				face(o-Y*1.29-Z*1.05,o-Y*1.29+Z*1.05,o+Y*1.29+Z*1.05,o+Y*1.29-Z*1.05,C,3.,z)
+				for k in [-1,0,1]:
+					boite(o+Z*k,Vector3(.12,2.6,.075),D,1.)
+					boite(o+Y*k*1.22,Vector3(.12,.08,2.04),D,1.)
+		if name=="PontEst":continue
 		boite(Vector3(x,4.49,0),Vector3(.45,.24,9.38),W,1.)
 		boite(Vector3(s*1.2,5.22,0),Vector3(2.85,.16,9.74),B,2.,Basis(Z,-s*.55))
 		boite(Vector3(s*2.4,4.43,0),Vector3(.14,.2,9.69),W,1.)
-		coupe_toit=false
-	coupe_toit=name=="PontEst"
-	boite(Vector3(0,5.99,0),Vector3(.24,.21,9.79),B,2.)
-	coupe_toit=false
+	if name=="PontEst":
+		# Sous-face du plancher, entre les deux jambages. Une seule lanterne.
+		for i in 16:
+			boite(Vector3((i-7.5)*.226,4.32,0),Vector3(.226,.16,9.),W if i%2 else D,1.)
+	else:boite(Vector3(0,5.99,0),Vector3(.24,.21,9.79),B,2.)
 	for z in [-4.2,-2.7,-1.35,0.,1.35,2.7,4.2]:
-		if name=="PontEst" and z>=0:continue
+		if name=="PontEst":break
 		boite(Vector3(0,4.42,z),Vector3(4.36,.2,.17),D,1.)
 		for s in [-1,1]:
 			poutre(Vector3(0,5.84,z),Vector3(s*2.39,4.35,z),.16,W)
 			poutre(Vector3(s*1.84,3.83,z),Vector3(s*1.24,4.42,z),.135,W)
-	for z in [-2.15,2.15]:
-		boite(Vector3(0,4.18,z),Vector3(.045,1.59,.045),D,1.)
+	for z in ([0.] if name=="PontEst" else [-2.15,2.15]):
+		if name=="PontEst":boite(Vector3(0,3.86,z),Vector3(.045,.76,.045),D,1.)
+		else:boite(Vector3(0,4.18,z),Vector3(.045,1.59,.045),D,1.)
 		boite(Vector3(0,3.45,z),Vector3(.29,.43,.29),Color("ffdb86"),4.)
 		for s in [-1,1]:
 			boite(Vector3(0,3.45+s*.23,z),Vector3(.41,.084,.41),D,1.)

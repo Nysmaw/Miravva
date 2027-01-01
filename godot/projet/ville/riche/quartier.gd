@@ -125,6 +125,9 @@ func construire(i,pol,hauteur):
 		if i==2 and k==0:
 			m.face(a,b,b+Y*4.4,a+Y*4.4,Color(F.MURS[couleur]),4)
 			continue
+		if i==12 and k==0:
+			m.face(a+Y*base,b+Y*base,b+haut,a+haut,Color(F.MURS[couleur]),4)
+			continue
 		if i==12 and k in [1,3]:
 			if k==1:b=Vector3(.3,0,50.06+2.3*.39/5.8)
 			else:a=Vector3(-.3,0,45.95)

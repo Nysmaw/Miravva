@@ -25,7 +25,8 @@ func installer(ville,indices):
 	var iles={}
 	for nom in SECTEURS:iles[nom]=Plan.courbe(Plan.ILES[nom],true)
 	for racine in ville.get_children():
-		if racine.name in ["Socle","Muraille","HotelDeVille","QuartierDuPhare","Quartier","Masquage"]:continue
+		# La maison fleurie reste visible depuis le sud après son transfert à la fontaine.
+		if racine.name in ["Socle","Muraille","HotelDeVille","QuartierDuPhare","Quartier","Masquage","MaisonNordEst"]:continue
 		for lot in racine.find_children("*","GeometryInstance3D",true,false):
 			# Les lots de pierre et de colonnes contiennent aussi des ponts.
 			if racine.name=="Place" and not lot.name in ["Jets","Ecume","Vasques","Feuillage","Finitions"]:continue

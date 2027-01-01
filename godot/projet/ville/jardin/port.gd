@@ -8,6 +8,8 @@ var ilot
 
 func construire(q):
 	ilot=q
+	var simple=preload("res://ville/corrections_v53.json").data.maison_simple_taverne
+	maison("MaisonSimple",simple.contour,simple.hauteur_y-1.48,3,0,[2])
 	# Sommets dans le sens horaire. Les limites mitoyennes suivent les
 	# murs d'Arcades et le léger biais de la rangée Volets / Terrasse.
 	maison("Nord",[[-41.1,-3.3],[-37.6,-1.2],[-36.4,-.3],[-35.3,1.58],[-41.1,1.58]],7.9,0,4,[0,2])
@@ -34,7 +36,10 @@ func maison(nom,points,h,c,porte,canal,base=0.):
 		var l=a.distance_to(b)
 		m.bouchon(b+Y*h,a+Y*h,sommet,M.COBALT,1 if absf(u.x)>.7 else 6)
 		m.poutre(a+Y*h,sommet,.1,M.BLEU)
-		if (nom=="Nord" and k==3) or (nom=="Sud" and k==0) or (base>0 and k%2==0) or l<1.8:
+		if nom=="MaisonSimple" and k==3:
+			# Un seul pignon sur le raccord avec Volets11.
+			m.face(b,a,a+Y*h,b+Y*h,Color(F.MURS[c]),4)
+		elif (nom=="Nord" and k==3) or (nom=="Sud" and k==0) or (base>0 and k%2==0) or l<1.8:
 			m.face(b+Y*base,a+Y*base,a+Y*h,b+Y*h,Color(F.MURS[c]),4)
 		else:
 			lot.append_from(F.mur(c,k,l,h-base,base>0,k in canal,k==porte),0,t)

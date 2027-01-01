@@ -112,6 +112,13 @@ func joindre(rang:Array,l:Array,profondeur:Array,haut:Array,quai:=false):
 			var j:=i+s
 			var x:float=p.x+s*l[i]
 			if j<0 or j>=rang.size():
+				if rang[i].name=="Volets13" and s<0:
+					# Au-dessus de ce niveau le passage a son propre pignon.
+					m.bloc(Vector3(x,2.25,p.z),Vector3(.026,4.5,6.),m.CRAIE,Basis.IDENTITY,4)
+					continue
+				if rang[i].name=="Volets11" and s>0:
+					m.bloc(Vector3(x,7.085,p.z),Vector3(.026,2.33,6.),m.CRAIE,Basis.IDENTITY,4)
+					continue
 				if (not quai and s>0 and rang[i].name!="Terrasse4") or rang[i].name=="ChezToi" or (quai and rang[i].name.begins_with("Terrasse")): continue # pignon extérieur de la maison en pierre ou du pan coupé
 				m.bloc(Vector3(x,haut[i]*.5,p.z),Vector3(.026,haut[i],2.*profondeur[i]),m.CRAIE,Basis.IDENTITY,4)
 				continue
@@ -134,7 +141,7 @@ func joindre(rang:Array,l:Array,profondeur:Array,haut:Array,quai:=false):
 # Ordre local de gauche à droite. Les collisions restent individuelles.
 const QUAIS=[
 	[.52,["Volets",-62.60,39.31,"f7cc80"],["Terrasse",-58.5,36.97,"9ac5b9"],["Volets",-54.41,34.62,"ffdeae"]],
-	[1.658,["Terrasse",-37.41,19.20,"e99b71"],["Volets",-37.82,14.5,"9fcaba"]],
+	[deg_to_rad(-85.),["Terrasse",-37.41,19.20,"e99b71"],["Volets",-37.82,14.5,"9fcaba"]],
 	[-1.502,["Terrasse",-69.68,30.34,"e9a580"],["Terrasse",-69.35,35.05,"94cabb"]],
 	[deg_to_rad(130.21),["Volets",41.54,30.16,"f6c477"]]
 ]
@@ -153,6 +160,12 @@ func quais():
 			largeur.append(4. if d[0]=="Tourelle" else 2.25)
 			prof.append(3.5 if d[0]=="Tourelle" else 3.)
 			haut.append({"Volets":8.25,"Terrasse":5.57,"Tourelle":9.3}[d[0]])
+		# Même ordre de création et mêmes noms. Après demi-tour, l’axe X
+		# local va de Volets13 à Terrasse12.
+		var teintes=[]
+		for d in ligne.slice(1):teintes.append(Color(d[3]))
+		if rang[0].name=="Terrasse12":
+			for liste in [rang,largeur,prof,haut,teintes]:liste.reverse()
 		joindre(rang,largeur,prof,haut,true)
 		var jonction:=get_child(-1) as MeshInstance3D
 		var st:=SurfaceTool.new()
@@ -166,7 +179,7 @@ func quais():
 		for i in rang.size():
 			var maison:Node3D=rang[i]
 			var g:MeshInstance3D=maison.get_node("Proche")
-			var teinte:=Color(ligne[i+1][3])
+			var teinte:Color=teintes[i]
 			var a:=g.mesh.surface_get_arrays(0)
 			var v:PackedVector3Array=a[Mesh.ARRAY_VERTEX]
 			var c:PackedColorArray=a[Mesh.ARRAY_COLOR]
@@ -178,6 +191,7 @@ func quais():
 				var p:Vector3=(v[f[k]]+v[f[k+1]]+v[f[k+2]])/3.
 				var normal:=n[f[k]]
 				var j:=i+int(signf(p.x))
+				if maison.name=="Volets11" and p.x>l-.015 and p.y<5.92 and absf(normal.x)>.93:continue
 				if j>=0 and j<rang.size() and j!=i:
 					var voisin:Vector3=maison.to_local(rang[j].global_position)
 					if absf(p.x)>l-.015 and absf(p.z-voisin.z)<prof[j] and p.y<minf(haut[i],haut[j]) and absf(normal.x)>.93:

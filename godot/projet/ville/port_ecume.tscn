@@ -65,8 +65,8 @@ position = Vector3(-10.0, 0, 12.0)
 rotation = Vector3(0, 2.960078411, 0)
 
 [node name="MaisonNordEst" parent="." instance=ExtResource("2")]
-position = Vector3(-49.46, 0, 32.60)
-rotation = Vector3(0, 2.090904444, 0)
+position = Vector3(15.5, 0, 0)
+rotation = Vector3(0, -1.570796327, 0)
 
 [node name="MaisonEst" parent="." instance=ExtResource("2")]
 position = Vector3(63.0, 0, 10.4)

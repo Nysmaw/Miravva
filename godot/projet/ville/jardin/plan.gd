@@ -23,10 +23,10 @@ const JARDIN=[[-27.21,47.85],[-25.06,42.91],[-30.2,40.6],[-33.76,41.7],[-35.74,4
 
 # Indices des arêtes directement exposées aux canaux, dans l'ordre des plans.
 const CANAL=[
-	[0,1,2,3,4,5],[0],[0],[0],[0,1],[1],[1],
+	[],[0,1,2,3,4,5],[0],[0],[],[1],[1],
 	[],[2],[1],[1],[1],[1],[1],[1,2],[2],[1,2],[2],[2],[2],[1],
 	[2],[],[]]
 
 # Une seule porte par façade accessible. Les deux retours de 1,20 et 1,40 m
 # au nord reçoivent des huisseries plus étroites.
-const PORTES={0:7,1:2,2:2,3:2,4:3,5:3,6:3,8:0,10:3,11:3,12:3,13:3,15:0,17:0,18:0,19:0,21:0}
+const PORTES={1:7,2:2,3:2,5:3,6:3,8:0,10:3,11:3,12:3,13:3,15:0,17:0,18:0,19:0,21:0}

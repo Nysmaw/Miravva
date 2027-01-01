@@ -1,13 +1,14 @@
 extends "res://chantier/atelier.gd"
 # Origine sur l'axe du faîtage. Les cotes sont partagées avec les collisions.
 const AXES = [-8.,-2.7,2.7,8.]
+const RIVE = 4.8
 const TUILES = Color("1955b8")
 const CALCAIRE = Color("ffedcb")
 
 func construire() -> ArrayMesh:
 	for x in AXES:
 		for s in [-1,1]:
-			var p := Vector3(x,0,s*6.)
+			var p := Vector3(x,0,s*RIVE)
 			bloc(p+Y*.29,Vector3(.76,.58,.76),CALCAIRE,Basis.IDENTITY,PIERRE)
 			bloc(p+Y*.61,Vector3(.82,.12,.82),CRAIE,Basis.IDENTITY,PIERRE)
 			bloc(p+Y*2.52,Vector3(.44,3.8,.44),CHENE)
@@ -18,13 +19,13 @@ func construire() -> ArrayMesh:
 			for d in [-1,1]:
 				if absf(x+d)<8.:
 					poutre(p+Y*3.31,p+X*d*1.28+Y*4.47,.19,TECK)
-			poutre(p+Y*4.63,p+Y*6.38-Z*s*4.2,.23,CHENE)
+			poutre(p+Y*4.63,p+Y*6.38-Z*s*(RIVE-1.8),.23,CHENE)
 			poutre(X*x+Y*6.98+Z*s*1.8,X*x+Y*8.15,.18,TECK)
-		bloc(X*x+Y*4.54,Vector3(.26,.26,12.95),CHENE)
+		bloc(X*x+Y*4.54,Vector3(.26,.26,2.*RIVE+.95),CHENE)
 		poutre(X*x+Y*4.6,X*x+Y*8.13,.19,TECK)
 	for s in [-1,1]:
-		bloc(Vector3(0,4.53,s*6.),Vector3(17.46,.32,.38),CHENE)
-		versant(s,7.05,4.78,1.77,6.75,18.42)
+		bloc(Vector3(0,4.53,s*RIVE),Vector3(17.46,.32,.38),CHENE)
+		versant(s,RIVE+1.05,4.78,1.77,6.75,18.42)
 		versant(s,2.55,7.02,0.,8.42,18.)
 		for h in [6.65,7.14]:
 			bloc(Vector3(0,h,s*1.78),Vector3(17.15,.19,.24),CHENE)
