@@ -79,7 +79,6 @@ func _ready():
 	ui.saisie.connect(valider)
 	dialogue.name="Dialogue"
 	dialogue.commandes=commandes
-	dialogue.heros=heros
 	$Socle/Ecran.add_child(dialogue)
 	dialogue.termine.connect(apres_dialogue)
 	var cfg:=ConfigFile.new()
@@ -171,7 +170,6 @@ func passer(nouvelle:String):
 	if etape in ["question","saisie","reponse","apres_mur","punition","invitation","apres_pluie"]:
 		cadrer()   # avant d'afficher, sinon la première image montre le sol
 		conversation.make_current()
-		dialogue.professeur = professeur
 	match etape:
 		"ville":
 			frappes=0
@@ -190,7 +188,6 @@ func passer(nouvelle:String):
 		"rencontre","course_pont":
 			preparer_amie()
 			amie.regarder(heros.position)
-			dialogue.professeur=amie
 			cadrer()
 			conversation.make_current()
 			dialogue.propose(amie,"")
@@ -223,7 +220,6 @@ func passer(nouvelle:String):
 			$Socle.cam.make_current()
 			guider_sud()
 		"accueil","explication","remise":
-			dialogue.professeur=prospecteur
 			conversation.make_current()
 			cadrer()
 			if etape=="remise": dialogue.confirmer(ui.textes.remise_bouton)
@@ -288,7 +284,6 @@ func apres_dialogue(lieu):
 			"explication": passer("remise")
 			"remise":
 				cristal_pris=true
-				dialogue.professeur=professeur
 				passer("cristal")
 	if lieu==professeur:
 		match etape:
