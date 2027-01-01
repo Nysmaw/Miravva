@@ -55,7 +55,8 @@
   "C": [
    "Rues/PanCoupe5 (rangee taverne dans rues.gd)",
    "premiere maison de la rangee Rues/Volets14, position -70, 25.63"
-  ]
+  ],
+  "cloture": "Riche/Cloture (remplacee par les maisons 11 et 12)"
  },
  "murs_colles": [
   [
@@ -85,39 +86,146 @@
   [
    "Marchands/Drapier",
    "Marchands/Epicier"
+  ],
+  [
+   "riche 7",
+   "maison_10"
+  ],
+  [
+   "maison_10",
+   "MaisonEst (galerie, x local -3.6)"
+  ],
+  [
+   "MaisonEst",
+   "Populaires/Terrasse"
+  ],
+  [
+   "riche 8",
+   "maison_11"
+  ],
+  [
+   "maison_11",
+   "maison_12"
+  ],
+  [
+   "maison_12",
+   "Luxe/Patio"
   ]
  ],
- "maison_9": {
-  "contour": [
-   [
-    -72.2,
-    37.55
+ "echange_villa": {
+  "Luxe/Villa": {
+   "position": [
+    9.58,
+    71.33
    ],
-   [
-    -66.2,
-    37.14
+   "rotation_y_deg": 152.4,
+   "bassin": "a decouper dans l ile Caserne, plus dans Prospecteur"
+  },
+  "MaisonEst": {
+   "position": [
+    44.2,
+    54.21
    ],
-   [
-    -66.04,
-    37.83
+   "rotation_y_deg": -27.56
+  }
+ },
+ "maisons_neuves": {
+  "9": {
+   "contour": [
+    [
+     -72.2,
+     37.55
+    ],
+    [
+     -66.2,
+     37.14
+    ],
+    [
+     -66.04,
+     37.83
+    ],
+    [
+     -63.06,
+     43.03
+    ],
+    [
+     -65.2,
+     44.2
+    ],
+    [
+     -67.9,
+     43.9
+    ],
+    [
+     -71.95,
+     40.4
+    ]
    ],
-   [
-    -63.06,
-    43.03
+   "hauteur_y": 10.5
+  },
+  "10": {
+   "contour": [
+    [
+     39.34,
+     47.72
+    ],
+    [
+     42.57,
+     49.4
+    ],
+    [
+     39.56,
+     55.17
+    ],
+    [
+     36.33,
+     53.48
+    ]
    ],
-   [
-    -65.2,
-    44.2
+   "hauteur_y": 9.5
+  },
+  "11": {
+   "contour": [
+    [
+     11.76,
+     50.9
+    ],
+    [
+     17.35,
+     51.47
+    ],
+    [
+     14.39,
+     57.14
+    ],
+    [
+     9.18,
+     54.5
+    ]
    ],
-   [
-    -67.9,
-    43.9
+   "hauteur_y": 9.0
+  },
+  "12": {
+   "contour": [
+    [
+     17.35,
+     51.47
+    ],
+    [
+     22.39,
+     52.3
+    ],
+    [
+     18.74,
+     59.3
+    ],
+    [
+     14.39,
+     57.14
+    ]
    ],
-   [
-    -71.95,
-    40.4
-   ]
-  ],
-  "hauteur_y": 10.5
- }
+   "hauteur_y": 10.0
+  }
+ },
+ "base": "v47"
 }
