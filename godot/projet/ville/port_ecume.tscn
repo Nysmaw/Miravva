@@ -24,6 +24,8 @@
 
 [ext_resource type="Script" path="res://ville/pecheurs/maison.gd" id="pecheurs"]
 
+[ext_resource type="Script" path="res://ville/palais/maison.gd" id="palais"]
+
 [node name="PortEcume" type="Node3D"]
 
 [node name="Socle" parent="." instance=ExtResource("1")]
@@ -113,3 +115,16 @@ position = Vector3(-50.35, 0, -17.65)
 rotation = Vector3(0, 0.22, 0)
 script = ExtResource("pecheurs")
 pignon = true
+
+[node name="Palais" type="Node3D" parent="."]
+
+[node name="Loggia" type="Node3D" parent="Palais"]
+position = Vector3(20.1, 0, 54.1)
+rotation = Vector3(0, -0.45, 0)
+script = ExtResource("palais")
+
+[node name="Tourelle" type="Node3D" parent="Palais"]
+position = Vector3(30.4, 0, 59.15)
+rotation = Vector3(0, -0.49, 0)
+script = ExtResource("palais")
+tourelle = true
