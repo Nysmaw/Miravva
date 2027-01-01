@@ -100,7 +100,7 @@ func rencontre():
 	t.tween_property(prospecteur,"scale:y",1.,.36)
 	t.tween_property(prospecteur,"position:z",centre.z+2.18,.48)
 	await t.finished
-	await replique.dire("Prospecteur","Chut… Il est encore là.")
+	await replique.dire("Le prospecteur","Chut… Il est encore là.")
 	cadrage(centre+Vector3(-4.3,1.64,-.83),centre+Vector3.UP*.84)
 	var onde=create_tween().set_loops(4)
 	onde.tween_property(flaque,"scale:x",2.44,.09)
@@ -122,8 +122,8 @@ func rencontre():
 	await fin.finished
 	goutte.hide()
 	cadrage(centre+Vector3(-3.35,1.77,.25),prospecteur.position+Vector3.UP*1.12)
-	await replique.dire("Prospecteur","Cette pierre, tombée de l'élémentaire… Elle ressemble à celles qu'on utilise, nous, les prospecteurs.")
-	await replique.dire("Prospecteur","Les nôtres réagissent aux sources d'énergie, dans la nature. Mais toi, tu as invoqué un élémentaire avec…")
+	await replique.dire("Le prospecteur","Cette pierre, tombée de l'élémentaire… Elle ressemble à celles qu'on utilise, nous, les prospecteurs.")
+	await replique.dire("Le prospecteur","Les nôtres réagissent aux sources d'énergie, dans la nature. Mais toi, tu as invoqué un élémentaire avec…")
 	var pierre=MeshInstance3D.new()
 	pierre.mesh=PrismMesh.new()
 	pierre.scale=Vector3(.108,.175,.1)
@@ -133,7 +133,7 @@ func rencontre():
 	prospecteur.add_child(pierre)
 	pierre.position=Vector3(.32,.89,.16)
 	await create_tween().tween_property(pierre,"position",Vector3(.32,1.07,.42),.38).finished
-	await replique.dire("Prospecteur","Prends-en une. Elle t'aidera à trouver de l'énergie.")
+	await replique.dire("Le prospecteur","Je te donne une des miennes. Elle t'aidera à trouver de l'énergie plus facilement.")
 	for cle in ["prospecteur","cristal","pel_eau"]:
 		carte=preload("res://histoire/apprentissage.gd").new()
 		carte.cle=cle

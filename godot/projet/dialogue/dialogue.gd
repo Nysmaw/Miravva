@@ -1,6 +1,9 @@
 extends Control
 signal termine(interlocuteur: Node)
-var prenom := ""
+var prenom := "":
+	set(valeur):
+		prenom = valeur
+		Boite.heros = valeur
 # Bouton d'action et fenêtre de dialogue. Les textes viennent d'un fichier .json, le même pour le jeu web.
 var commandes: Control
 var lieu: Node = null
@@ -9,10 +12,10 @@ var ligne := -1
 var lettres := 0.0
 var zones: Array = []     # [rectangle, action] touchables en ce moment
 var bouton := Label.new()
-var cadre := Panel.new()
-var nom := Label.new()
-var mots := Label.new()
-var suite := Label.new()
+var cadre := Boite.new()
+var mots := cadre.mots
+var suite := Label.new()    # bouton de fin, seulement si `reponse` est donnée
+var reponse := ""
 var choix: Array[Label] = []
 
 func style(fond: Color, bord: Color, rayon := 16) -> StyleBoxFlat:
@@ -32,12 +35,8 @@ func _ready() -> void:
 	etiquette(bouton, 18, Color("fff4d8"))
 	bouton.add_theme_stylebox_override("normal", style(Color(.06, .30, .46, .94), Color("ffd27a"), 24))
 	add_child(bouton)
-	cadre.add_theme_stylebox_override("panel", style(Color("fff3d9f7"), Color("d99a4e")))
-	cadre.mouse_filter = MOUSE_FILTER_IGNORE
+	cadre.add_child(suite)
 	add_child(cadre)
-	etiquette(nom, 15, Color("1f66b0")); cadre.add_child(nom)
-	etiquette(mots, 19, Color("40281a")); mots.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; cadre.add_child(mots)
-	etiquette(suite, 14, Color("a3703c")); suite.text = "Toucher pour continuer"; cadre.add_child(suite)
 	bouton.hide(); cadre.hide()
 
 func propose(l: Node, action: String) -> void:
@@ -73,9 +72,7 @@ func _affiche() -> void:
 	for c in choix: c.queue_free()
 	choix.clear()
 	var l: Array = passage.lignes[ligne]
-	nom.text = l[0]
-	mots.text = str(l[1]).replace("{nom}", prenom)
-	mots.add_theme_color_override("font_color", Color("40281a") if l[0] != "" else Color("8a6240"))
+	cadre.dit(l[0], str(l[1]).replace("{nom}", prenom))
 	mots.visible_characters = 0
 
 func _fini() -> bool:
@@ -92,23 +89,37 @@ func _process(dt: float) -> void:
 	if _fini() and derniere and passage.has("choix") and choix.is_empty():
 		for c in passage.choix:
 			var b := Label.new()
-			etiquette(b, 17, Color("fff4d8"))
-			b.add_theme_stylebox_override("normal", style(Color("1f66b0"), Color("ffd27a"), 14))
 			b.text = c[0]; b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			cadre.add_child(b); choix.append(b)
-	# Mise en place : la fenêtre grandit avec son texte et ses réponses.
-	var l := minf(size.x - 28, 640)
-	mots.position = Vector2(20, 36 if nom.text != "" else 18); mots.size.x = l - 40
-	nom.position = Vector2(20, 12)
-	var y := mots.position.y + mots.get_line_count() * mots.get_line_height() + 12
+	suite.text = reponse
+	suite.visible = _fini() and reponse != ""
+	cadre.fleche.visible = _fini() and reponse == "" and choix.is_empty()
+	# Les boutons sont mesurés d'abord : la boîte grandit avec eux.
+	var k := Boite.echelle(size)
+	var l := minf(size.x - 28 * k, 740 * k) - 48 * k
+	var bas_boite := 0.
 	for b in choix:
-		b.position = Vector2(20, y); b.custom_minimum_size.x = l - 40; b.size = Vector2(l - 40, 0)
-		y += b.size.y + 7
-	suite.visible = _fini() and choix.is_empty()
-	suite.position = Vector2(l - suite.size.x - 18, y - 4)
-	var h := maxf(y + (22 if choix.is_empty() else 8), 88)
-	cadre.size = Vector2(l, h)
-	cadre.position = Vector2((size.x - l) / 2, size.y - h - bas)
+		habille(b, k)
+		b.custom_minimum_size.x = l; b.size = Vector2(l, 0)
+		bas_boite += b.size.y + 8 * k
+	if reponse != "":
+		habille(suite, k)
+		suite.reset_size()
+		bas_boite = suite.size.y + 8 * k
+	cadre.place(size, bas_boite)
+	var y := cadre.size.y - bas_boite - 10 * k
+	for b in choix:
+		b.position = Vector2(24 * k, y)
+		y += b.size.y + 8 * k
+	suite.position = Vector2(cadre.size.x - 24 * k - suite.size.x, y)
+
+func habille(b: Label, k: float) -> void:
+	etiquette(b, roundi(20 * k), Color("fff4d8"))
+	b.add_theme_font_override("font", Boite.police(Boite.PAROLE, 800))
+	var s := Boite.fond(Color("155278"), Color("fabc58"), 14 * k, 2 * k)
+	s.content_margin_left = 18 * k; s.content_margin_right = 18 * k
+	s.content_margin_top = 8 * k; s.content_margin_bottom = 8 * k
+	b.add_theme_stylebox_override("normal", s)
 
 func _input(e: InputEvent) -> void:
 	if not (e is InputEventScreenTouch and e.pressed): return

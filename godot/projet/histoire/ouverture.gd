@@ -79,7 +79,6 @@ func _ready():
 	ui.saisie.connect(valider)
 	dialogue.name="Dialogue"
 	dialogue.commandes=commandes
-	dialogue.heros=heros
 	$Socle/Ecran.add_child(dialogue)
 	dialogue.termine.connect(apres_dialogue)
 	var cfg:=ConfigFile.new()
@@ -171,7 +170,6 @@ func passer(nouvelle:String):
 	if etape in ["question","saisie","reponse","apres_mur","punition","invitation","apres_pluie"]:
 		cadrer()   # avant d'afficher, sinon la première image montre le sol
 		conversation.make_current()
-		dialogue.professeur = professeur
 	match etape:
 		"ville":
 			frappes=0
@@ -190,7 +188,6 @@ func passer(nouvelle:String):
 		"rencontre","course_pont":
 			preparer_amie()
 			amie.regarder(heros.position)
-			dialogue.professeur=amie
 			cadrer()
 			conversation.make_current()
 			dialogue.propose(amie,"")
@@ -223,7 +220,6 @@ func passer(nouvelle:String):
 			$Socle.cam.make_current()
 			guider_sud()
 		"accueil","explication","remise":
-			dialogue.professeur=prospecteur
 			conversation.make_current()
 			cadrer()
 			if etape=="remise": dialogue.confirmer(ui.textes.remise_bouton)
@@ -274,7 +270,11 @@ func apres_dialogue(lieu):
 	if lieu==amie and amie:
 		match etape:
 			"rencontre": passer("course_pont")
-			"course_pont": passer("presentation")
+			"course_pont":
+				# Une pensée du héros, sans la bulle qui désigne le binôme.
+				commandes.libre(false)
+				await texte_scene.dire(prenom,"(Elle est nouvelle à l'Académie… C'est quoi son nom, déjà ?)")
+				passer("presentation")
 		return
 	if lieu==marchande and etape=="marche":
 		passer("maison")
@@ -284,7 +284,6 @@ func apres_dialogue(lieu):
 			"explication": passer("remise")
 			"remise":
 				cristal_pris=true
-				dialogue.professeur=professeur
 				passer("cristal")
 	if lieu==professeur:
 		match etape:
@@ -439,7 +438,7 @@ func montrer_parchemin():
 		amie.Dessin.regler(amie.mat,"pose",t),0.,1.,.72)
 	await pas.finished
 	await texte_scene.dire("Binôme","Laisse tes livres, on a une mission !")
-	await texte_scene.dire("Binôme","Il se passe quelque chose à la carrière. Les ouvriers ont besoin d'aide.")
+	await texte_scene.dire("Binôme","Il se passe quelque chose à la carrière. On y va tout de suite !")
 	amie.regarder(papier.position)
 	await create_tween().tween_property(amie,"rotation:x",.16,.27).finished
 	await texte_scene.dire("Binôme","C'est quoi, ça ?")
@@ -773,7 +772,7 @@ func audience():
 		create_tween().tween_property(membre,"rotation:y",1.15 if membre==second else -1.15,.42)
 	await get_tree().create_timer(1.05).timeout
 	for membre in [conseil,second]: membre.set_process(true)
-	await texte_scene.dire("Le Conseil","Pour rien. Et vous n'avez rien remarqué d'autre ?")
+	await texte_scene.dire("Le Conseil","Et vous n'avez rien remarqué d'autre ?")
 	amie.regarder(heros.position)
 	$Socle.tourne=hotel.rotation.y+PI/2
 	await get_tree().create_timer(.9).timeout
@@ -791,8 +790,8 @@ func audience():
 	conversation.position=hotel.to_global(Vector3(.08,1.56,8.35))
 	conversation.look_at(hotel.to_global(Vector3(.05,.81,5.25)))
 	await fondu(false)
-	await texte_scene.dire(binome,"Ils nous cachent quelque chose.")
-	await texte_scene.dire(prenom,"Nous aussi.")
+	await texte_scene.dire(binome,"Pourquoi ils n'envoient pas des Sentinelles de la ville pour ce genre de mission ?")
+	await texte_scene.dire(prenom,"…")
 	rapport_fait=true
 	en_scene=false
 	passer("fin")
