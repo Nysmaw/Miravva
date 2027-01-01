@@ -19,7 +19,7 @@ vec2 local_xz(vec2 p, vec2 axe){
 	return vec2(dot(p,axe),dot(p,vec2(-axe.y,axe.x)));
 }
 float murs_place(vec2 p){
-	vec2 atelier = local_xz(p-vec2(-14.3,9.),vec2(-.4161,-.9093));
+	vec2 atelier = local_xz(p-vec2(8.35,-62.),vec2(0.,-1.));
 	float mur = min(pied(atelier,vec2(1.85)),pied(atelier-vec2(-3.39,.48),vec2(1.56,1.71)));
 	vec2 mairie = local_xz(p-vec2(-18.,-5.),vec2(.2677,-.9635));
 	mairie.x = abs(mairie.x);

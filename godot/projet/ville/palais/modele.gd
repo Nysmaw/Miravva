@@ -66,14 +66,15 @@ func bouquet(p:Vector3,i:int,rose:bool):
 		rond(fleur+Z*.112,fleur+Z*.14,.028,BRONZE,5)
 		rond(fleur+X*.09-Y*.15,fleur+X*.09-Y*.047,.067,col.lightened(.17),5)
 
-func construire(tour:bool):
+func construire(tour:bool,passage:=false):
 	var teinte := Color("ffe9bd") if tour else Color("f1b266")
 	var volet := Color("617540") if tour else Color("256584")
 	# La loggia est creusée dans l'étage intermédiaire.
 	if tour:
 		bloc(Y*4.65,Vector3(8,9.3,7),teinte,Basis.IDENTITY,ENDUIT)
 	else:
-		bloc(Y*1.6,Vector3(8,3.2,7),teinte,Basis.IDENTITY,ENDUIT)
+		if passage: voute(teinte)
+		else: bloc(Y*1.6,Vector3(8,3.2,7),teinte,Basis.IDENTITY,ENDUIT)
 		bloc(Y*4.86-Z*.882,Vector3(8,3.32,5.236),teinte,Basis.IDENTITY,ENDUIT)
 		bloc(Y*7.91,Vector3(8,2.78,7),teinte,Basis.IDENTITY,ENDUIT)
 		for s in [-1,1]:
@@ -84,6 +85,9 @@ func construire(tour:bool):
 		var l := 8. if i%2==0 else 7.
 		var p := r.z*(7.5-l*.5)
 		var n := int(l/.67) if fin else 1
+		if passage:
+			n=0
+			bloc(p+X*1.3+Y*.282,Vector3(5.4,.56,.17),CRAIE,r,PIERRE)
 		for k in n:
 			bloc(p+r.x*((k+.5)*l/n-l*.5)+Y*.282,Vector3(l/n-.008,.56,.17),CRAIE if k%3 else SABLE,r,PIERRE)
 		for y in [3.2,6.52,9.27]:
@@ -92,12 +96,15 @@ func construire(tour:bool):
 		for s in [-1,1]:
 			var q:Vector3 = p+r.x*(l*.5-.135)*s
 			var nb := 20 if fin else 1
+			if passage and q.x<0: nb=0
 			for k in nb:
 				bloc(q+Y*(k+.5)*9.26/nb,Vector3(.401,9.26/nb-.009,.129),CRAIE if k%4 else SABLE,r,PIERRE)
 			if i==0:
+				if passage and s<0: continue
 				if not tour or s<0: fenetre(p+r.x*2.39*s+Y*1.63,r,.47,false,volet)
 			else:
 				for y in [1.65,4.86,7.96]:
+					if passage and y<2 and s>0: continue
 					fenetre(p+r.x*1.61*s+Y*y,r,.456,false,volet)
 	porte()
 	for x in ([-1.88,.8] if tour else [-2.46,0.,2.46]):
@@ -203,3 +210,27 @@ func placage(p:Vector3,t:Vector3,col:Color,r:Basis,style:=BOIS):
 	var v := Y*t.y*.5
 	var a := p+r.z*t.z*.5
 	face(a-u-v,a+u-v,a+u+v,a-u+v,col,style)
+
+func voute(teinte:Color):
+	bloc(Vector3(-3.9,1.6,0),Vector3(.2,3.2,7),teinte,Basis.IDENTITY,ENDUIT)
+	bloc(Vector3(1.3,1.6,0),Vector3(5.4,3.2,7),teinte,Basis.IDENTITY,ENDUIT)
+	var o:=Vector3(-2.6,1.84,0)
+	var n:=16 if fin else 8
+	for i in n:
+		var a:=o+Vector3(1.2*cos(PI*i/n),.96*sin(PI*i/n),0)
+		var b:=o+Vector3(1.2*cos(PI*(i+1)/n),.96*sin(PI*(i+1)/n),0)
+		var z:=Z*3.5
+		face(a+z,b+z,b-z,a-z,SABLE,PIERRE)
+		for s in [-1,1]:
+			var u:Vector3=(b if s>0 else a)+z*s
+			var v:Vector3=(a if s>0 else b)+z*s
+			face(u,v,Vector3(v.x,3.2,v.z),Vector3(u.x,3.2,u.z),teinte,ENDUIT)
+			poutre(u,v,.17,CRAIE if i%3 else SABLE,0.,PIERRE)
+	for x in [-3.8,-1.4]:
+		for z in [-3.5,3.5]:
+			bloc(Vector3(x,.92,z),Vector3(.17,1.84,.26),CRAIE,Basis.IDENTITY,PIERRE)
+	var p:=o+Y*.56
+	rond(p+Y*.1,p+Y*.41,.023,FER,6)
+	rond(p-Y*.14,p+Y*.14,.12,Color("ffdc73"),8)
+	for s in [-1,1]:
+		rond(p+Y*.14*s,p+Y*.19*s,.157,FER,8)

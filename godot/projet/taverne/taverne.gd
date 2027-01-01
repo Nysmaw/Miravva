@@ -7,9 +7,13 @@ func _ready() -> void:
 	var s: Node = load("res://assets/enseigne_taverne.glb").instantiate()
 	enseigne.mesh = s.find_children("*", "MeshInstance3D", true, false)[0].mesh
 	s.free()
-	enseigne.material_override = $Taverne/Bois.material_override
+	var bois := ShaderMaterial.new()
+	bois.shader = preload("res://shaders/bati.gdshader")
+	bois.set_shader_parameter("roche",preload("res://assets/roche.jpg"))
+	bois.set_shader_parameter("bois",1.)
+	bois.set_shader_parameter("grain",.35)
+	enseigne.material_override = bois
 	enseigne.position = Vector3(2.52, 4.97, 3.75)
-	enseigne.visibility_range_end = 45.0
 	enseigne.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(enseigne)
 

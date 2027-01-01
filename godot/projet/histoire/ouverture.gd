@@ -629,7 +629,7 @@ func preparer_trajet(dest:String)->Array:
 	var nord:Array[Vector3]=[Vector3(26.8,0,-13),Vector3(20.3,0,-9.85),Vector3(8,0,-3.9),Vector3(4,0,-1.9),Vector3(4,0,2)]
 	var rue:Array[Vector3]=[Vector3(3,0,10),Vector3(4,0,15.8),Vector3(6,0,24.4),Vector3(8,0,36),Vector3(7,0,47.5)]
 	var sud:Array[Vector3]=[Vector3(4.9,0,55),Vector3(1.8,0,63),Vector3(-1,0,74),Vector3(-2,0,84.4)]
-	var maison:Array[Vector3]=[lettre.global_position,Vector3(-25.65,0,39.68),Vector3(-20,0,42),Vector3(-4.7,0,47.7),Vector3(1,0,48.2),Vector3(7,0,47.5)]
+	var maison:Array[Vector3]=[lettre.global_position,Vector3(-25.65,0,39.68),Vector3(-20,0,42),Vector3(-13,0,44.48),Vector3(-6,0,47.33),Vector3(-4.7,0,47.7),Vector3(1,0,48.2),Vector3(7,0,47.5)]
 	var marche:Array[Vector3]=[Vector3(7,0,47.5),Vector3(20,0,42.8),Vector3(27.8,0,33),Vector3(33.2,0,29.6),Vector3(43,0,23),Vector3(49.5,0,23),Vector3(49.5,0,28),marchande.global_position-Vector3.RIGHT*1.35]
 	match dest:
 		"objectif","retour":

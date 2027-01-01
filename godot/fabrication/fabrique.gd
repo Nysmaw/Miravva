@@ -43,16 +43,19 @@ func charge(chemin: String) -> void:
 func maison(nom: String, fl: Material, ml: Material) -> void:
 	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(OS.get_environment("PIECES") + "/" + nom + ".json"))
 	var b: Array = d.boite; BOITE = AABB(Vector3(b[0], b[1], b[2]), Vector3(b[3], b[4], b[5]))
-	SEUIL = d.get("seuil", 23.0)
+	var complet := nom in ["maison","maison_tour","taverne"]
+	SEUIL = 0. if complet else d.get("seuil", 23.0)
 	charge(nom); charge(nom + "_loin")
 	var r := Node3D.new(); r.name = nom.to_pascal_case()
-	if nom in ["maison","maison_tour"]:
+	if nom in ["maison","maison_tour","taverne"]:
 		f["loin"]=compact(nom+"_distance")
 		var pres=maille(compact(nom+"_proche"))
 		var matiere=surface_compacte(d)
 		met(r,pres,"Facade",matiere,true)
 		var verre:=ShaderMaterial.new()
 		verre.shader=load("res://shaders/verre.gdshader")
+		verre.set_shader_parameter("croisillons",nom=="taverne")
+		verre.set_shader_parameter("chaud",d.get("chaud",0.))
 		met(r,maille(f["verre"]),"Verre",verre,true)
 	else:
 		for k in regl:
@@ -63,10 +66,13 @@ func maison(nom: String, fl: Material, ml: Material) -> void:
 			if FileAccess.get_file_as_bytes(OS.get_environment("PIECES") + "/i_" + nom + "_" + k + ".bin").size() > 0: met(r, fleurs(nom + "_" + k, k), k.capitalize() + "s", fl, true)
 	var lo := ShaderMaterial.new(); lo.shader = load("res://shaders/loin.gdshader"); lo.set_shader_parameter("decale", d.get("decale", 0.)); lo.set_shader_parameter("neuf", d.get("neuf", 0.)); lo.set_shader_parameter("roche", load("res://assets/roche.jpg"))
 	peindre(lo, d.get("peint", false))
-	if nom in ["maison","maison_tour"]: lo=surface_compacte(d)
-	var i := maille(f["loin"]); met(r, i, "DeLoin", lo, false); i.custom_aabb = BOITE; i.visibility_range_begin = SEUIL; i.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	# Une seule ombre portée, légère, pour les deux versions.
-	i = maille(f["loin"]); met(r, i, "Portee", lo, false); i.custom_aabb = BOITE; i.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+	if nom in ["maison","maison_tour","taverne"]: lo=surface_compacte(d)
+	var i := maille(f["loin"])
+	if not complet:
+		met(r, i, "DeLoin", lo, false); i.custom_aabb = BOITE; i.visibility_range_begin = SEUIL; i.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		i = maille(f["loin"])
+	# Le maillage simplifié ne sert aux maisons que pour projeter les ombres.
+	met(r, i, "Portee", lo, false); i.custom_aabb = BOITE; i.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
 	# Ombre douce au pied des murs, posée sur le sol quel qu'il soit.
 	var o := ShaderMaterial.new(); o.shader = load("res://shaders/ombre.gdshader"); o.set_shader_parameter("ombre", load("res://assets/ombre_" + nom + ".png"))
 	var p := PlaneMesh.new(); p.size = Vector2(b[3] + 2., b[5] + 2.); var s := maille(p); met(r, s, "Ombre", o, false); s.position = Vector3(b[0] + b[3] / 2., .02, b[2] + b[5] / 2.); s.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF

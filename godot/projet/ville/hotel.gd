@@ -31,11 +31,12 @@ func _ready():
 	for simple in [false,true]:
 		loin=simple
 		palais()
-		campanile()
 		assembler()
+		campanile()
+		assembler(true)
 
 # Une surface opaque par distance. Même centre de bascule pour les deux.
-func assembler():
+func assembler(tour:=false):
 	var st:=SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	for type in m.lots:
@@ -50,6 +51,9 @@ func assembler():
 	st.index()
 	var g:=MeshInstance3D.new()
 	g.name="Silhouette" if loin else "Palais"
+	if tour:
+		g.name="Tour"+g.name
+		g.add_to_group("interieur")
 	g.mesh=st.commit()
 	g.material_override=m.mat
 	g.custom_aabb=AABB(Vector3(-10,-.1,-4),Vector3(17,20,9))
