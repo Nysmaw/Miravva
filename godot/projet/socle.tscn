@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://commandes.gd" id="2"]
 [ext_resource type="Shader" path="res://shaders/mer.gdshader" id="5"]
 [ext_resource type="Shader" path="res://shaders/ciel.gdshader" id="6"]
+[ext_resource type="Texture2D" path="res://route3d/art/ciel.webp" id="nuages"]
 [sub_resource type="ShaderMaterial" id="mm"]
 shader = ExtResource("5")
 [sub_resource type="PlaneMesh" id="pm"]
@@ -11,6 +12,7 @@ size = Vector2(300, 300)
 [sub_resource type="ShaderMaterial" id="mc"]
 render_priority = -100
 shader = ExtResource("6")
+shader_parameter/toile = ExtResource("nuages")
 [sub_resource type="SphereMesh" id="sc"]
 material = SubResource("mc")
 radius = 190.0

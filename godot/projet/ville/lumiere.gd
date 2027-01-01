@@ -23,6 +23,7 @@ func _ready() -> void:
 	socle.get_node("Air").environment = air
 	ciel = socle.get_node("Ciel").mesh.material.duplicate()
 	socle.get_node("Ciel").material_override = ciel
+	ciel.set_shader_parameter("soleil", lumiere.global_basis.z.normalized())
 
 func _process(dt: float) -> void:
 	# Attendre le réglage des ombres fixes, qui change la force du soleil.
@@ -47,3 +48,4 @@ func _process(dt: float) -> void:
 	ciel.set_shader_parameter("bas", air.fog_light_color)
 	ciel.set_shader_parameter("haut", v.call("haut"))
 	ciel.set_shader_parameter("nuage", v.call("nuage"))
+	ciel.set_shader_parameter("brume", brume)
