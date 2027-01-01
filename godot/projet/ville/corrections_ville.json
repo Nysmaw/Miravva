@@ -4,29 +4,29 @@
   {
    "repere_plan": "A",
    "noeud": "Pecheurs/Auvent",
-   "dX": 1.3,
-   "dZ": -1.1,
+   "dX": 1.8,
+   "dZ": -1.2,
    "rotation_y_deg": 0.0
   },
   {
    "repere_plan": "A",
    "noeud": "Pecheurs/Pignon",
-   "dX": -0.8,
-   "dZ": -0.1,
+   "dX": -1.25,
+   "dZ": 0.15,
    "rotation_y_deg": 0.0
   },
   {
    "repere_plan": "B",
    "noeud": "Artisans/Tonnelier",
-   "dX": 1.67,
-   "dZ": -0.76,
+   "dX": 3.42,
+   "dZ": -1.81,
    "rotation_y_deg": 0.0
   },
   {
    "repere_plan": "D",
    "noeud": "MaisonNordEst",
-   "dX": 0.8,
-   "dZ": 2.05,
+   "dX": 0.54,
+   "dZ": 2.6,
    "rotation_y_deg": 119.8
   },
   {
@@ -39,9 +39,16 @@
   {
    "repere_plan": "F",
    "noeud": "Marchands/Verrier",
-   "dX": -1.33,
-   "dZ": -1.24,
+   "dX": -1.63,
+   "dZ": -1.64,
    "rotation_y_deg": 130.2
+  },
+  {
+   "repere_plan": "G",
+   "noeud": "Marchands/Epicier",
+   "dX": -1.05,
+   "dZ": -0.25,
+   "rotation_y_deg": 151.7
   }
  ],
  "retirees": {
@@ -50,35 +57,65 @@
    "premiere maison de la rangee Rues/Volets14, position -70, 25.63"
   ]
  },
+ "murs_colles": [
+  [
+   "Pecheurs/Auvent",
+   "Pecheurs/Pignon"
+  ],
+  [
+   "Artisans/Tonnelier",
+   "Taverne/Taverne"
+  ],
+  [
+   "QUAIS -69.35,35.05",
+   "maison_9"
+  ],
+  [
+   "maison_9",
+   "QUAIS -62.6,39.31"
+  ],
+  [
+   "QUAIS -54.41,34.62",
+   "MaisonNordEst"
+  ],
+  [
+   "Rues/Volets17",
+   "Marchands/Verrier"
+  ],
+  [
+   "Marchands/Drapier",
+   "Marchands/Epicier"
+  ]
+ ],
  "maison_9": {
   "contour": [
    [
-    -72.4,
-    37.9
+    -72.2,
+    37.55
    ],
    [
-    -66.0,
-    37.7
+    -66.2,
+    37.14
    ],
    [
-    -65.5,
-    39.4
+    -66.04,
+    37.83
    ],
    [
-    -62.7,
-    43.9
+    -63.06,
+    43.03
    ],
    [
-    -64.6,
-    44.6
-   ],
-   [
-    -67.6,
+    -65.2,
     44.2
    ],
    [
-    -71.6,
-    40.6
+    -67.9,
+    43.9
+   ],
+   [
+    -71.95,
+    40.4
    ]
   ],
   "hauteur_y": 10.5
