@@ -1,0 +1,51 @@
+name: filmer
+on:
+  push:
+    branches: [test/appuis-course]
+    paths: ['.github/workflows/filmer.yml']
+permissions:
+  contents: read
+jobs:
+  controle:
+    strategy:
+      fail-fast: false
+      matrix:
+        version: [avant]
+        lieu: [rue, route, champ]
+    env:
+      LIEU: ${{ matrix.lieu }}
+      VERSION: ${{ matrix.version }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            godot/projet
+            godot/tests
+            comparaison
+      - run: |
+          curl -fsSL https://github.com/godotengine/godot/releases/download/4.6.3-stable/Godot_v4.6.3-stable_linux.x86_64.zip -o /tmp/godot.zip
+          unzip -q /tmp/godot.zip -d /tmp
+          mv /tmp/Godot_v4.6.3-stable_linux.x86_64 /tmp/godot
+          cd godot/projet
+          cp ../../comparaison/mesure.* .
+          sed -i 's|^run/main_scene=.*|run/main_scene="res://mesure.tscn"|' project.godot
+          /tmp/godot --headless --import >/tmp/import.log 2>&1 || tail -50 /tmp/import.log
+          grep -m10 -E 'SCRIPT ERROR|Parse Error' /tmp/import.log || true
+      - run: |
+          timeout 75 sudo apt-get update -qq || true
+          sudo apt-get install -y -qq xvfb ffmpeg > /dev/null
+          mkdir /tmp/frames
+          cd godot/projet
+          LIBGL_ALWAYS_SOFTWARE=1 timeout 380 xvfb-run -a /tmp/godot --rendering-method gl_compatibility --resolution 600x600 --audio-driver Dummy --fixed-fps 30 --quit-after 200 > /tmp/film.log 2>&1 || tail -20 /tmp/film.log
+          head -25 /tmp/film.log
+          grep -E 'CADRE|DEBUT|FIN |APPUI|ERROR' /tmp/film.log || true
+          test -f /tmp/frames/0149.jpg
+          ffmpeg -loglevel error -framerate 30 -i /tmp/frames/%04d.jpg -c:v libx264 -preset fast -crf 15 -pix_fmt yuv420p ../../pas-$LIEU-$VERSION.mp4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pas-${{ matrix.lieu }}-${{ matrix.version }}
+          path: '*.mp4'
+          retention-days: 1
