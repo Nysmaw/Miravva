@@ -2,24 +2,31 @@ extends Node3D
 var force:=Vector3.ONE
 # Maison blanche à la treille, d'après le dessin A. Fabrication : godot/fabrication/maison_a.
 const DOSSIER="res://ville/maison_a/"
-# Centre et taille des obstacles, en mètres, dans le repère de la maison.
-const OBSTACLES=[
-	[Vector3(-.125,1.8,0),Vector3(5.3,3.6,3.25)],[Vector3(-.58,.16,1.84),Vector3(1.44,.34,.55)],
-	[Vector3(1.42,.3,1.88),Vector3(1.96,.6,.7)],[Vector3(-2.42,.55,2.16),Vector3(.9,1.1,.9)],
-	[Vector3(-3.42,1.2,2.12),Vector3(.3,2.4,.3)],[Vector3(-4.25,1.25,3.02),Vector3(.18,2.5,.18)],
-	[Vector3(-1.72,1.25,3.02),Vector3(.18,2.5,.18)],[Vector3(-4.25,1.25,1.05),Vector3(.18,2.5,.18)]]
+# Dossier de la variante : "", "longue/", "miroir/" ou "terrasse/".
+var variante:=""
+# Centre et taille de chaque obstacle, rangés avec le maillage. Une base carrée désigne un rond.
+var obstacles:Array
+const LOIN=24.
 func _ready():
-	var lot:=MeshInstance3D.new()
-	lot.name="Maison"
-	lot.mesh=load(DOSSIER+"maison.res")
-	matiere(lot,0,"mur",{"lumieres":DOSSIER+"jour.webp","chaux":DOSSIER+"chaux.webp"})
-	matiere(lot,1,"pieces",{"bois":"res://assets/peint_bois.jpg"})
-	matiere(lot,2,"vigne",{"feuille":DOSSIER+"vigne.webp"})
-	add_child(lot)
+	var d:=DOSSIER+variante
+	for nom in ["Maison","Silhouette"]:
+		var lot:=MeshInstance3D.new()
+		lot.name=nom
+		lot.mesh=load(d+("maison.res" if nom=="Maison" else "loin.res"))
+		matiere(lot,0,"mur",{"lumieres":d+"jour.webp","chaux":DOSSIER+"chaux.webp"})
+		matiere(lot,1,"pieces",{"bois":"res://assets/peint_bois.jpg"})
+		if lot.mesh.get_surface_count()>2:matiere(lot,2,"vigne",{"feuille":DOSSIER+"vigne.webp"})
+		if nom=="Maison":
+			lot.visibility_range_end=LOIN
+			obstacles=lot.mesh.get_meta("obstacles")
+		else:
+			lot.visibility_range_begin=LOIN
+			lot.visibility_range_end=170.
+		add_child(lot)
 	var corps:=StaticBody3D.new()
 	corps.collision_layer=3
 	add_child(corps)
-	for o in OBSTACLES:
+	for o in obstacles:
 		var c:=CollisionShape3D.new()
 		# Jarre, cep et poteaux sont ronds, pour que le héros glisse autour.
 		if o[1].x==o[1].z:
