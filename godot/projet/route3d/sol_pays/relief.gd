@@ -173,6 +173,11 @@ func reperes():
 		b.mesh=BoxMesh.new()
 		b.mesh.size=Vector3(4.,8.,4.) if ile else Vector3(6.,8.,6.)
 		b.position=Vector3(q.x,altitude(q.x,q.y)+1.,-q.y)
+		# Aux Écluses, la première maison remplace le bloc provisoire.
+		if k=="ecluses":
+			nom(titre,b.position+Vector3.UP*5.)
+			b.free()
+			continue
 		b.material_override=StandardMaterial3D.new()
 		b.material_override.albedo_color=Color("929da6")
 		add_child(b)

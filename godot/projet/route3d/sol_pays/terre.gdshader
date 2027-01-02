@@ -15,6 +15,8 @@ uniform sampler2D relief: filter_nearest,repeat_disable;
 uniform sampler2D zones: filter_nearest,repeat_disable;
 uniform sampler2D routes: filter_linear,repeat_disable;
 uniform sampler2D ombres: filter_linear,repeat_disable;
+uniform sampler2D portee_b:filter_linear_mipmap,repeat_disable;
+uniform vec4 repere_b;
 varying vec2 coord;
 void vertex(){
  w=(MODEL_MATRIX*vec4(VERTEX,1.)).xyz;
@@ -35,6 +37,8 @@ void fragment(){
  float shadeMap=texture(ombres,coord).r;
  float calcaire=smoothstep(18.,76.,p.x)*(1.-smoothstep(4.,20.,abs(p.y+159.46+24.*smoothstep(-7.5,68.,p.x))))*(1.-smoothstep(89.,105.,p.x));
  float detail=(1.-smoothstep(318.,343.,-p.y)) * smoothstep(-8.,1.,-p.y)*(1.-smoothstep(166.,193.,abs(p.x)));
+ // Les Écluses reçoivent la même herbe peinte et la même route que le sud.
+ detail=max(detail,1.-smoothstep(62.,86.,distance(p,vec2(284.,208.))));
  
  float n=vb(p*3.1),f=vb(p*12.),m=vb(p*.6);
  vec2 u=p+vec2(.27*m,.10*n)+vec2(.29,-.21)*climat.z;
@@ -104,6 +108,11 @@ void fragment(){
    base*=mix(vec3(1.),vec3(.45,.51,.75),soir*ombre);
    base+=vec3(.48,.16,.022)*exp(-.59*length(q+vec2(7.,-1.)))*soir;
   }
+ }
+ vec2 decal_b=w.xz-repere_b.xy;
+ if(max(abs(decal_b.x),abs(decal_b.y))<11. && repere_b.w!=0.){
+  vec2 uv_b=vec2(dot(decal_b,repere_b.zw),dot(decal_b,vec2(-repere_b.w,repere_b.z)))*.05+.5;
+  base*=mix(vec3(1.),vec3(.55,.63,.83),texture(portee_b,uv_b).r);
  }
  ALBEDO=base*ancrage(w);
 }
