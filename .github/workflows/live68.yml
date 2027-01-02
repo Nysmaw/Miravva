@@ -1,0 +1,48 @@
+name: Contrôle public v68
+on:
+  push:
+    branches: [test/v68-course]
+    paths: ['.github/workflows/live68.yml']
+permissions:
+  contents: read
+jobs:
+  verification:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 98c5e652272a52e7b10b17440cb79633e4d4c539
+          persist-credentials: false
+          sparse-checkout: monde
+      - run: |
+          set -euo pipefail
+          url='https://nysmaw.github.io/Miravva/monde/'
+          for i in {1..35}; do
+            if curl -fsSL --max-time 12 "${url}?v=68" -o /tmp/page && cmp -s /tmp/page monde/index.html; then break; fi
+            sleep 7
+          done
+          cmp /tmp/page monde/index.html
+          grep "version='68'" /tmp/page
+          for f in monde/jeu*.bin; do
+            curl -fsSL --retry 3 "${url}${f##*/}?v=68" -o /tmp/bloc
+            cmp /tmp/bloc "$f"
+            echo "OK $f"
+          done
+          npm install --ignore-scripts --prefix /tmp playwright-core@1.55.0
+          cat >/tmp/test.cjs <<'JS'
+          const {chromium}=require("playwright-core");
+          (async()=>{
+            const b=await chromium.launch({channel:'chrome',args:['--no-sandbox','--enable-unsafe-swiftshader']});
+            try {
+              const p=await b.newPage({viewport:{width:844,height:390},hasTouch:true});
+              p.on('response',r=>{if(r.status()>=400)console.log('HTTP',r.status(),r.url())});
+              p.on("pageerror",e=>console.log(e.message));
+              p.on("console",m=>{if(m.type()==='error')console.log(m.text().slice(0,200))});
+              await p.goto(process.argv[2],{waitUntil:"domcontentloaded"});
+              await p.waitForFunction(()=>window.tempsDepart>0,null,{timeout:90000});
+              console.log('Démarrage Chromium OK',await p.evaluate(()=>window.tempsDepart));
+            }finally{await b.close()}
+          })().catch(e=>{console.error(e);process.exit(1)})
+          JS
+          node /tmp/test.cjs "${url}?v=68"
