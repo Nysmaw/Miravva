@@ -15,6 +15,8 @@ Distinguer **proposition**, **validation de Pierre**, **intégration locale**, *
 
 ### Codex
 
+- 2027-01-02 · Lou · v68 préparée sur `lou/v68-course` · [PR #175 en brouillon](https://github.com/Nysmaw/Miravva/pull/175). Course #173, caméra validée, appuis et sprint #172 réunis dans 7d96876. [9 tests Godot réussis](https://github.com/Nysmaw/Miravva/actions/runs/53309247103) sur copie identique du projet. Restent le contrôle visuel et la fluidité sur iPhone puis la décision de publication de Pierre. Aucun export, aucune fusion du jeu. V67 inchangée.
+
 - 2027-01-02 · Lou · Préparation v68 sur `lou/v68-course` à la demande de Pierre. Regrouper #172 et lou/appuis-course (dont #173 et caméra), fichiers de déplacement, shaders, tests associés et project.godot. Aucun déploiement.
 
 - 2027-01-02 · Lou · `lou/appuis-course` · Caméra validée et reprise à l’identique. [Étape 2 sur branche](https://github.com/Nysmaw/Miravva/commit/c18764c5f244dffb0b39901e03f12c90d243b029) · touches de peinture sous les talons en course, pavés, terre, brins d’herbe et binôme allégé. Foulée 3,36 m, vitesse, sprint et poses inchangés. [Neuf tests réussis](https://github.com/Nysmaw/Miravva/actions/runs/53308059034). [Chrome logiciel](https://github.com/Nysmaw/Miravva/actions/runs/53308058981) rue 1,88 → 1,94 et champ 3,58 → 3,97 images/s, performance mobile à vérifier. Comparatif vidéo de 24 s prêt pour Pierre. En attente de validation, aucune fusion ni publication.
