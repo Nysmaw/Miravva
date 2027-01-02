@@ -10,6 +10,8 @@ var origine := Vector3.ZERO
 var actif := false
 
 func installer(parent: Node3D, leger := false) -> void:
+	# Vieillir les touches précédentes avant de créer celles de cette image.
+	process_priority = parent.process_priority - 1
 	parent.add_child(self)
 	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	var plaque := QuadMesh.new()

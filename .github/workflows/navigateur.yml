@@ -51,4 +51,4 @@ jobs:
           cd ../../comparaison
           npm install --ignore-scripts playwright-core@1.55.0
           python3 -m http.server 8000 --bind 127.0.0.1 -d /tmp/web >/tmp/http.log 2>&1 &
-          node fps.cjs
+          node fps.cjs # contraste final
