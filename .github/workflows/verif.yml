@@ -12,6 +12,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: 9ac369b47064fc566dcef108c599ee7b51d34a5d
           persist-credentials: false
           sparse-checkout: |
             godot/projet
@@ -26,7 +27,7 @@ jobs:
       - run: |
           cd godot/projet
           e=0
-          for test in appuis_course camera_course camera_pouce camera_rues portes detour pays zoom_ville sprint; do
+          for test in appuis_course camera_course camera_pouce camera_rues portes detour pays zoom_ville sprint reprises_fort; do
             profil=$(mktemp -d)
             echo "TEST $test"
             XDG_DATA_HOME="$profil" TEST_ILES="$profil" MIRAVVA_TEST_PLUIE="$profil" timeout 60 /tmp/godot --headless --fixed-fps 60 --script ../tests/$test.gd >"/tmp/$test.log" 2>&1 || e=1
