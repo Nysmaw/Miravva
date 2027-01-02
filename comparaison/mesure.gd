@@ -11,8 +11,10 @@ func lancer():
 		j=load("res://route3d/sol_pays/sud.gd").new()
 		add_child(j)
 		j.placer(54.)
-		j.cmd.yaw=-.255
-		j.cmd.pitch=.155
+		j.amie.position=j.pos(4.5,54.)
+		j.corps3d.position=j.pos(5.5,54.)
+		j.cmd.yaw=.07
+		j.cmd.pitch=.275
 		j.cadrer()
 		perso=j.amie
 	else:
