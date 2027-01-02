@@ -28,6 +28,8 @@ var attente := 0.0
 var vue_ville: Viewport
 var msaa_avant: Viewport.MSAA
 var recul := 9.5
+const Appuis = preload("res://appuis_course.gd")
+var traces := Appuis.new()
 var dynamique := preload("res://camera_course.gd").new()
 var allure_camera := 0.
 var champ_initial := 0.
@@ -51,6 +53,7 @@ func _ready() -> void:
 		preload("res://ville/ombres.gd").new().installer.call_deferred(self)
 		add_child(preload("res://ville/lumiere.gd").new())
 	add_to_group("socle")
+	traces.installer(self)
 	champ_initial = cam.fov
 	flanc.collision_mask = 2 | 4
 	get_viewport().scaling_3d_scale = .8
@@ -160,6 +163,8 @@ func _process(dt: float) -> void:
 	Dessin.regler(corps,"inclinaison", inclinaison)
 	corps3d.rotation.y = tourne
 	var ou := heros.get_global_transform_interpolated().origin
+	var talon := cycle + course * (.904 + correction - 1.10)
+	traces.suivre(talon, ou, tourne, sprint and course > .5 and heros.is_on_floor() and cmd.visible, _sol_appui)
 	Dessin.regler(corps,"pose", fposmod(cycle, 1.))
 	Dessin.regler(corps,"marche", elan)
 	RenderingServer.global_shader_parameter_set("heros", ou)
@@ -290,3 +295,9 @@ func _espace_course(ou: Vector3) -> float:
 		if not mur.is_empty():
 			libre = minf(libre, lerpf(.20, 1., smoothstep(1.05, 3.2, flanc.from.distance_to(mur.position))))
 	return libre
+
+func _sol_appui(p: Vector3) -> Vector2:
+	var sonde := PhysicsRayQueryParameters3D.create(p + Vector3.UP * .32, p - Vector3.UP * .45, heros.collision_mask, [heros.get_rid()])
+	var hit := get_world_3d().direct_space_state.intersect_ray(sonde)
+	if hit.is_empty(): return Vector2(Appuis.Sol.AUCUN, 0.)
+	return Vector2(Appuis.Sol.PAVE, hit.position.y)
