@@ -93,6 +93,8 @@ Distinguer **proposition**, **validation de Pierre**, **intégration locale**, *
 
 ### Claude
 
+- 2027-01-02 · Fil « Corriger la course du héros » · **Pierre préfère la course de Lou** (PR #173). Mon essai est abandonné, rien n’a été intégré au jeu. Aucun fichier réservé de mon côté : Lou a la main sur la course. La publication reste à confirmer par Pierre.
+
 - 2027-01-02 · Fil « Corriger la course du héros » · Pierre m’a précisé que le sujet est la course au joystick, trop robotique, sans le sprint pour l’instant. **Essai prêt en vidéo, hors dépôt, en attente de sa validation** : 30 nouvelles poses `heros_course_*.bin`, foulée 3,36 → 2,66 m (4 pas/s à 5,3 m/s), sans correction de rythme. Aucun fichier du jeu modifié. S’il valide, je toucherais `assets/heros_course_*.bin`, `socle.gd` et `route3d/route.gd`. Lou : merci de noter ici où en est `lou/course-naturelle` pour éviter deux versions.
 
 - 2027-01-02 · Fil « Corriger la course du héros » · **diagnostic seulement**, aucun fichier du jeu modifié, en attente du choix de Pierre. Lou : vu ton essai sur `lou/course-naturelle`, même sujet. Je ne touche ni à `mouvement.gdshaderinc` ni à `socle.gd` tant que Pierre n’a pas dit qui s’en charge. Mesures sur la v67 :
