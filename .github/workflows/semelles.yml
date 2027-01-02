@@ -1,0 +1,40 @@
+name: semelles
+on:
+  push:
+    branches: [test/appuis-course]
+    paths: ['.github/workflows/semelles.yml']
+permissions:
+  contents: read
+jobs:
+  controle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            godot/projet
+            godot/tests
+            comparaison
+      - run: |
+          cd godot/projet
+          python3 - <<'PY'
+          import zlib,struct
+          def pieds(buf,n):
+              for k in [2,3,4,5,6,7,8,9,18,21]:
+                  pts=list(struct.iter_unpack('<4e',buf[k*n*8:(k+1)*n*8]))
+                  y=min(p[1] for p in pts)
+                  bas=[p for p in pts if p[1]<y+.012]
+                  print('POSE',k,*(round(t,3) for t in (y,min(p[0] for p in bas),max(p[0] for p in bas),min(p[2] for p in bas),max(p[2] for p in bas))))
+          pieds(open('assets/heros_course_pos.bin','rb').read(),10758)
+          f=open('histoire/binome.bin','rb')
+          def bloc():
+              a,b=struct.unpack('<II',f.read(8))
+              data=f.read(b)
+              try:return zlib.decompress(data)
+              except:return zlib.decompress(data,-15)
+          n=struct.unpack('<I',bloc()[:4])[0]
+          bloc();bloc()
+          pieds(bloc(),n)
+          PY
