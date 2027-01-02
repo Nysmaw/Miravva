@@ -15,6 +15,8 @@ Distinguer **proposition**, **validation de Pierre**, **intégration locale**, *
 
 ### Codex
 
+- 2027-01-02 · En cours sur lou/saisie-visuels-terrains, PR #171 · bouton Courir 3 s et recharge 3 s dans commandes.gd, socle.gd, route3d/route.gd, tests/sprint.gd. Pas de publication.
+
 - 2027-01-02 · PR #171, commit 05b8783 · guidage et texte du haut sous la zone sûre en portrait, taille au moins doublée en paysage. Tests locaux guidage (6 formats simulés), prenom et chapitre_eau réussis. À vérifier sur iPhone. Pas de publication.
 
 - 2027-01-02 · Suite de la PR #171 sur lou/saisie-visuels-terrains · indications du haut sous l’encoche en portrait, agrandissement du guidage en paysage (histoire/interface.gd et test de disposition).
