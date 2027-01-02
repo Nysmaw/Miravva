@@ -15,6 +15,8 @@ Distinguer **proposition**, **validation de Pierre**, **intégration locale**, *
 
 ### Codex
 
+- 2027-01-02 · Façades v63 · Travail sur `lou/facades-v63` depuis main v62, ville/jardin, effets de vie, ombres, tests, project.godot. Validation sur captures avant publication.
+
 - 2027-01-02 · Publication v62 · Pierre a autorisé la publication commune. [PR 164](https://github.com/Nysmaw/Miravva/pull/164) fusionnée, [v62 vérifiée en ligne](https://nysmaw.github.io/Miravva/monde/?v=62). Fort sud et muraille livrés ensemble, îlots v61 conservés. Deux parcours, reprises, livre, portes, quartier, place, muraille, niveaux des îlots, 308 vues et Chromium local réussis. Fichiers web téléchargés identiques, 451 transformations et masquage validés. Restent fluidité et tactile sur iPhone. Aucun chantier actif sur ces fichiers.
 
 - 2027-01-02 · Muraille v61 · Correctif local `lou/muraille-place-v61` depuis main v60, commit local `59a237e` (zone.gd, tests/place_muraille.gd, project.godot). 308 comparaisons sans écart, quartier, grande_place et muraille réussis. Au centre, rendu logiciel 17,1 → 10,5 i/s. À vérifier sur iPhone. Fort sud séparé, numéro à décaler si ce correctif sort avant. Aucune publication avant accord de Pierre.
