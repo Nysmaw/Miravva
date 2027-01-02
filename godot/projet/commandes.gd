@@ -1,6 +1,6 @@
 extends Control
 # Un doigt posé à gauche, n'importe où : glisser pour marcher, plus loin pour courir.
-# À droite, ou avec un autre doigt : tourner la caméra. Rien n'est dessiné à l'écran.
+# À droite, ou avec un autre doigt : tourner la caméra.
 const R := 80.0              # Distance du pouce pour courir à pleine vitesse.
 const LAISSE := 95.0         # Au-delà, le point de départ accompagne le pouce.
 const DROIT := deg_to_rad(20.) # Zone sans suivi, sans effet sur la direction du héros.
@@ -62,6 +62,9 @@ func _ready() -> void:
 	m.grow_horizontal = GROW_DIRECTION_BEGIN
 	m.grow_vertical = GROW_DIRECTION_BEGIN
 	fps.position.x -= 60
+	resized.connect(placer_course)
+	placer_course()
+	set_process(reste_course()>0)
 
 # Pendant un dialogue, les gestes ne déplacent plus rien.
 func libre(oui: bool) -> void:
@@ -82,6 +85,9 @@ func _input(e: InputEvent) -> void:
 			if e.index == _pouce:
 				_pouce = -1
 				dir = Vector2.ZERO
+			if e.position.distance_to(centre_course)<=36.*unite_course:
+				accelerer()
+				return
 			if _pouce < 0 and e.position.x < size.x * .5:
 				_pouce = e.index
 				_depart = e.position
@@ -153,3 +159,57 @@ func _notification(q: int) -> void:
 	if q == NOTIFICATION_APPLICATION_FOCUS_OUT:
 		_fin_zoom()
 		_pouce = -1; _vue = -1; dir = Vector2.ZERO; _rotation = 0.
+
+# Une horloge commune à la ville et au pays, même au franchissement d’une porte.
+const DUREE_MS := 3000
+const LIVRE := preload("res://duel/livre/livre.gd")
+static var disponible_ms := 0
+var centre_course := Vector2.ZERO
+var unite_course := 1.
+
+func placer_course():
+	if size.x<=0 or size.y<=0:return
+	var zone:Rect2=LIVRE.zone_sure(size)
+	unite_course=LIVRE.unite(size)
+	centre_course=zone.end-Vector2(56.,minf(125.,zone.size.y*.32/unite_course))*unite_course
+	queue_redraw()
+
+func reste_course() -> int:
+	return maxi(0,disponible_ms-Time.get_ticks_msec())
+
+func accelerer() -> void:
+	if not visible or reste_course()>0:return
+	disponible_ms=Time.get_ticks_msec()+2*DUREE_MS
+	set_process(true)
+	queue_redraw()
+
+func multiplicateur() -> float:
+	return 2. if visible and reste_course()>DUREE_MS else 1.
+
+func _process(_dt:float):
+	if reste_course()==0:set_process(false)
+	queue_redraw()
+
+func _draw():
+	var reste:=reste_course()
+	var actif:=reste>DUREE_MS
+	var recharge:=reste>0 and not actif
+	var or_fin:=Color("ffcf68")
+	var encre:=Color("17344c")
+	var couleur:=Color("a7bccc") if recharge else (encre if actif else or_fin)
+	draw_set_transform(centre_course,0.,Vector2.ONE*unite_course)
+	draw_circle(Vector2(0,2),33,Color("06162472"),true,-1,true)
+	draw_circle(Vector2.ZERO,32,or_fin if actif else Color("103953ef"),true,-1,true)
+	draw_arc(Vector2.ZERO,31,0,TAU,64,Color("82929d") if recharge else or_fin,2.,true)
+	if reste>0:
+		var ratio:float=1.-float(reste)/DUREE_MS if recharge else float(reste-DUREE_MS)/DUREE_MS
+		draw_arc(Vector2.ZERO,31,-PI/2,-PI/2+TAU*ratio,64,or_fin if recharge else Color.WHITE,3.,true)
+	# Botte ailée
+	var botte:=PackedVector2Array([Vector2(-6,-18),Vector2(6,-18),Vector2(4,-8),Vector2(8,-5),Vector2(14,-4),Vector2(15,0),Vector2(-9,0),Vector2(-9,-5)])
+	draw_colored_polygon(botte,couleur)
+	draw_line(Vector2(-6,-15),Vector2(5,-15),or_fin if actif else encre,1.6,true)
+	for j in 3:
+		draw_line(Vector2(-9,-11+j*3),Vector2(-18+j*2,-16+j*4),couleur,2.4,true)
+	draw_line(Vector2(-9,2),Vector2(15,2),couleur,1.6,true)
+	draw_string(ThemeDB.fallback_font,Vector2(-28,18),"Courir",HORIZONTAL_ALIGNMENT_CENTER,56,13,couleur if actif or recharge else Color("fff5d8"))
+	draw_set_transform(Vector2.ZERO)

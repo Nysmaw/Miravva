@@ -104,7 +104,8 @@ func _physics_process(dt: float) -> void:
 		vitesse_depart = 0.
 	var origine := heros.position
 	var chute := 0. if heros.is_on_floor() else heros.velocity.y - 14. * dt
-	heros.velocity = vise * vitesse + Vector3.UP * chute
+	var allure:float = vitesse * cmd.multiplicateur() if sprint else vitesse
+	heros.velocity = vise * allure + Vector3.UP * chute
 	heros.move_and_slide()
 	cmd.suivre(dt, heros.position - origine)
 	var distance := origine.distance_to(heros.position) if heros.is_on_floor() else 0.

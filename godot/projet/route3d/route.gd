@@ -721,7 +721,8 @@ func borne(p,avant):
 var trace:Array[Vector3]=[]
 func avance(dt,d,court):
 	var p=amie.position
-	var dest=borne(p+d*dt*(COURSE if court else vitesse),p)
+	var boost:=cmd.multiplicateur() if court else 1.
+	var dest=borne(p+d*dt*(COURSE*boost if court else vitesse),p)
 	var b=corps3d.position
 	var droite=Vector3(-d.z,0,d.x)
 	var ecart=1.03 if (b-p).dot(droite)>=0 else -1.03
@@ -740,7 +741,7 @@ func avance(dt,d,court):
 	if detour:but=trace.front()
 	if d.is_zero_approx() and b.distance_to(dest)<1.9:but=b
 	but.y=b.y
-	var budget=dt*minf(6.4,vitesse+2.)
+	var budget=dt*minf(6.4*boost,vitesse*boost+2.)
 	var q=b.move_toward(but,budget)
 	var diff=Vector3(q.x-dest.x,0,q.z-dest.z)
 	if diff.length()<.79:
