@@ -1,0 +1,46 @@
+name: navigateur
+on:
+  push:
+    branches: [test/camera-course]
+    paths: ['.github/workflows/navigateur.yml']
+permissions:
+  contents: read
+jobs:
+  controle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            godot/projet
+            godot/tests
+            comparaison
+            monde
+      - run: |
+          curl -fsSL https://github.com/godotengine/godot/releases/download/4.6.3-stable/Godot_v4.6.3-stable_linux.x86_64.zip -o /tmp/godot.zip
+          unzip -q /tmp/godot.zip -d /tmp
+          mv /tmp/Godot_v4.6.3-stable_linux.x86_64 /tmp/godot
+          cd godot/projet
+          cp ../../comparaison/mesure.* .
+          sed -i 's|^run/main_scene=.*|run/main_scene="res://mesure.tscn"|' project.godot
+          /tmp/godot --headless --import >/tmp/import.log 2>&1 || tail -50 /tmp/import.log
+          grep -m10 -E 'SCRIPT ERROR|Parse Error' /tmp/import.log || true
+      - run: |
+          cd godot/projet
+          for v in apres avant; do
+            mkdir -p /tmp/web/$v
+            cp ../../monde/{index.html,moteur*,ambiance.js} /tmp/web/$v/
+            if [ "$v" = avant ]; then
+              cp ../../comparaison/socle.orig socle.gd
+              cp ../../comparaison/route.orig route3d/route.gd
+              rm -rf .godot/exported
+            fi
+            /tmp/godot --headless --export-pack Web /tmp/web/$v/jeu.bin >/tmp/export.log 2>&1 || { tail -30 /tmp/export.log; exit 1; }
+            sed -i "s/pck:[0-9]*/pck:$(stat -c%s /tmp/web/$v/jeu.bin)/" /tmp/web/$v/index.html
+          done
+          cd ../../comparaison
+          npm install --ignore-scripts playwright-core@1.55.0
+          python3 -m http.server 8000 --bind 127.0.0.1 -d /tmp/web >/tmp/http.log 2>&1 &
+          node fps.cjs
