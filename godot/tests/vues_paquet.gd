@@ -1,7 +1,7 @@
 extends SceneTree
 # À lancer avec --main-pack <jeu.pck> --script <ce fichier> -- <dossier>
 const ARCHIVES=[
-	["villa",Vector3(4.95,4,56),Vector3(9.58,5.25,71.33)],
+	["villa",Vector3(46,4,13),Vector3(34.3,4.7,20.9)],
 	["halle",Vector3(37.8,3.7,21.6),Vector3(58.4,3.95,24.2)],
 	["patio",Vector3(24.5,2.1,48.55),Vector3(22.45,3.15,52.4)],
 ]

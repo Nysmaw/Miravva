@@ -27,8 +27,8 @@ func run():
 				var count=f.get_32()
 				assert(count>0 and count<=ids.size() and count%3==0)
 				var indices=f.get_buffer(count*4).to_int32_array()
-				# Ces deux bâtiments présentent des écarts au changement de niveau.
-				if cle in ["Riche/Maison8/DeLoin","Artisans/Ceramiste/Proche"]: continue
+				# Ce bâtiment présente des écarts au changement de niveau.
+				if cle=="Riche/Maison8/DeLoin": continue
 				var mesh=reduire(n.mesh,indices)
 				modele.pieces[cle]=[points.size(),n.get_aabb(),mesh]
 		if lecture:

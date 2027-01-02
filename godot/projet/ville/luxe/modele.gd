@@ -224,7 +224,7 @@ func feuillage(p:Vector3,l:float,h:float,col:Color):
 		bouchon(b,a,p-Y*h,col.darkened(.16),METAL)
 
 func villa():
-	# La chambre d’eau occupe la partie droite du rez-de-chaussée.
+	# Le passage couvert occupe la partie droite du rez-de-chaussée.
 	bloc(Vector3(0,6.46,0),Vector3(10,6.44,9),IVOIRE,FACE,ENDUIT)
 	bloc(Vector3(0,1.62,-3.15),Vector3(10,3.24,2.7),IVOIRE,FACE,ENDUIT)
 	bloc(Vector3(-2.21,1.62,1.35),Vector3(5.58,3.24,6.3),IVOIRE,FACE,ENDUIT)
@@ -283,30 +283,6 @@ func villa():
 		balustrade(Vector3(2.56+s*2.171,3.625,4.948),Basis(Y,PI/2.),.792)
 		jardiniere(Vector3(2.56+s*1.484,4.559,5.181),FACE,true)
 	cintre(Vector3(2.5,2.011,4.5),FACE,1.92,1.163,false,true)
-	gondole()
-
-func gondole():
-	var coque := Color("162136")
-	var n := 18 if fin else 10
-	var centre := Vector3(2.51,-.749,3.152)
-	for s in [-1,1]:
-		var dernier := Vector3.ZERO
-		for i in n+1:
-			var t := i*2./n-1.
-			var p:Vector3 = centre+Z*t*3.236+X*s*.698*(1.-t*t)+Y*pow(absf(t),4)*.577
-			if i:
-				var a:Vector3 = dernier-Y*.669-X*s*.109
-				var b:Vector3 = p-Y*.669-X*s*.109
-				face(a,b,p,dernier,coque)
-				face(dernier,p,b,a,coque)
-				poutre(dernier,p,.067,OR)
-			dernier=p
-	for j in 5:
-		bloc(centre+Z*(j-2)*.852-Y*.095,Vector3(1.274-.081*(j-2)*(j-2),.092,.271),TECK)
-	var proue := centre+Z*3.218
-	poutre(proue,proue+Y*1.019+Z*.148,.115,OR)
-	for i in 4:
-		poutre(proue+Y*(.62+i*.102)+Z*.088,proue+Y*(.62+i*.102)+Z*.323,.067,OR)
 
 func jardin():
 	flancs(ROSE,4.576,9.,0.,1)

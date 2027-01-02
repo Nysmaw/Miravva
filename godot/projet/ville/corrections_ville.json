@@ -115,11 +115,11 @@
  "echange_villa": {
   "Luxe/Villa": {
    "position": [
-    9.58,
-    71.33
+    34.3,
+    20.9
    ],
-   "rotation_y_deg": 152.4,
-   "bassin": "a decouper dans l ile Caserne, plus dans Prospecteur"
+   "rotation_y_deg": 122.4,
+   "echelle": 0.9
   },
   "MaisonEst": {
    "position": [

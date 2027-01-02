@@ -24,7 +24,7 @@ func run():
 	marche("retour ruelle",axe)
 	var villa=ville.get_node("Luxe/Villa")
 	var tour=[]
-	for p in [[-6,6.12],[0,6.12],[5.8,6.12],[6.1,-5.7],[-6.1,-5.7],[-6,6.12]]:
+	for p in [[-5.2,4.9],[0,4.9],[5.4,4.9],[5.4,-4.9],[-5.2,-5.1],[-5.7,-4.2],[-5.2,4.9]]:
 		tour.append(villa.to_global(Vector3(p[0],0,p[1])))
 	marche("Villa",tour)
 	tour.reverse()
