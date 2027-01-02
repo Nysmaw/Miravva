@@ -33,15 +33,19 @@ jobs:
               root.content_scale_mode=Window.CONTENT_SCALE_MODE_DISABLED
               var route=load("res://route3d/route.gd").new()
               root.add_child(route)
-              route.placer(33.)
-              route.cmd.pitch=.155
-              route.cadrer()
               route.process_mode=Node.PROCESS_MODE_DISABLED
-              for n in 10: await process_frame
-              await RenderingServer.frame_post_draw
-              var img=root.get_texture().get_image()
-              print("Capture ",img.get_size())
-              quit(img.save_jpg(OS.get_environment("PHOTO"),.95))
+              var vues=[[72,0.],[75,-.45],[76,-.85],[77,-1.2],[78,-.75],[78,-.33],[80,-.5],[81,-.95],[74,.4],[79,.68],[39,.4],[43,.52],[47,.4],[57,-.3],[65,-.4],[70,-.35]]
+              for i in vues.size():
+                  route.placer(vues[i][0])
+                  route.cmd.pitch=.108
+                  route.cmd.yaw=vues[i][1]
+                  route.cadrer()
+                  for n in 3: await process_frame
+                  await RenderingServer.frame_post_draw
+                  var img=root.get_texture().get_image()
+                  print("Capture ",i," ",img.get_size())
+                  if img.save_jpg(OS.get_environment("PHOTO")+str(i)+".jpg",.96)!=OK:quit(1);return
+              quit()
           GD
           /tmp/godot --headless --import > /tmp/import.log 2>&1 || tail -50 /tmp/import.log
           for name in apres avant; do
@@ -49,10 +53,12 @@ jobs:
               sed -i 's/fog_depth_begin=45/fog_depth_begin=22/;s/fog_density=.55/fog_density=.93/' route3d/route.gd
               sed -i 's/\.10+\.38\*haze/.16+.6*haze/' route3d/lisiere.gdshader
             fi
-            PHOTO="$PWD/$name.jpg" timeout 80 xvfb-run -a -s '-screen 0 1280x1800x24' /tmp/godot --rendering-method gl_compatibility --resolution 706x1536 --script brume_test.gd
+            PHOTO="$PWD/$name" timeout 180 xvfb-run -a -s '-screen 0 1280x1800x24' /tmp/godot --audio-driver Dummy --rendering-method gl_compatibility --resolution 706x1536 --script brume_test.gd
           done
       - uses: actions/upload-artifact@v4
         with:
           name: brume
-          path: godot/projet/*.jpg
+          path: |
+            godot/projet/avant*.jpg
+            godot/projet/apres*.jpg
           retention-days: 1
