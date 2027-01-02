@@ -15,6 +15,8 @@ Distinguer **proposition**, **validation de Pierre**, **intégration locale**, *
 
 ### Codex
 
+- 2027-01-02 · Pierre a demandé la publication de la maison B. Préparation de la v65 web sur `lou/port-ecume-maison-b` (PR 167), `project.godot` et `monde/`.
+
 - 2027-01-02 · Maison B · [PR 167](https://github.com/Nysmaw/Miravva/pull/167) en brouillon sur lou/port-ecume-maison-b. Place de la fontaine, terrasse accessible, ombre et détours recalculés. Tests maison_b et chapitre_eau réussis. Mêmes échecs avec et sans maison dans iles (1) et quais (6). En attente du retour de Pierre. Aucun changement de la version publique.
 
 - 2027-01-02 · Maison méditerranéenne B · Branche `lou/port-ecume-maison-b` depuis main. Essai dans `godot/projet/ville/maison_b/`, `ville/port_ecume.tscn` et données générées. Sans publication.
