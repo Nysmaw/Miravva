@@ -30,6 +30,7 @@ func run():
 	assert(opt.boutons.has("vitesse"))
 	root.get_texture().get_image().save_png(dossier+"/menu.png")
 	opt.agir("vitesse")
+	opt.agir("fixe")
 	var test=opt.mesure
 	var precedent=""
 	var duree=Time.get_ticks_msec()

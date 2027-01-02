@@ -93,7 +93,10 @@ func reperer():
 	for n in get_tree().root.find_children("*","CanvasLayer",true,false):
 		if n!=self and n.visible:couches.append(n)
 
-func demarrer(monde):
+var marche
+var en_route=false
+
+func demarrer(monde,mobile=false):
 	ville=monde
 	s=ville.get_node("Socle")
 	vp=get_viewport()
@@ -107,7 +110,7 @@ func demarrer(monde):
 	retenir(s.heros,["transform","velocity"])
 	retenir(s.cmd,["yaw","pitch","zoom_ville","_repos","_rotation","dir"])
 	retenir(s.cam,["transform","near","cull_mask"])
-	retenir(s.passage,["actif","distance","precedente","dedans","amorce"])
+	retenir(s.passage,["actif","distance","dernier_pivot","precedente","dedans","amorce"])
 	ville.set_process(false)
 	s.mesure_iphone=true
 	s.cmd.dir=Vector2.ZERO
@@ -119,6 +122,26 @@ func demarrer(monde):
 	s.vitesse_depart=0.
 	s.cam.make_current()
 	pret=true
+	if mobile:
+		marche=preload("res://diagnostic/marche.gd").new()
+		process_physics_priority=-10
+		for j in 2:
+			if interrompu:break
+			annoncer("En marchant   ·   Tour %d / 2"%(j+1))
+			marche.debut(s,j)
+			# La transition entre les deux départs ne compte pas comme un pas.
+			await RenderingServer.frame_post_draw
+			marche.image(s.heros.position)
+			en_route=true
+			while not marche.fini and not interrompu:
+				await RenderingServer.frame_post_draw
+				marche.image(s.heros.get_global_transform_interpolated().origin)
+			en_route=false
+			if marche.bloque:interrompu=true
+			marche.bilan()
+		if essai:print("Pics ",marche.pires)
+		restaurer()
+		return
 	annoncer("Préparation des deux vues…")
 	for i in 4:await RenderingServer.frame_post_draw
 	reperer()
@@ -146,6 +169,9 @@ func demarrer(monde):
 			resultats[j].append(valeurs)
 			if essai:print("MESURE ",j," ",k," ",valeurs)
 	restaurer()
+
+func _physics_process(dt):
+	if en_route and not marche.fini and not interrompu:marche.avancer(s,dt)
 
 func annoncer(texte):
 	statut=texte
@@ -249,7 +275,22 @@ func dessiner():
 	var y=aire.y*.5-296.
 	if interrompu:
 		txt("Test interrompu",x,y+200,22,S.OR)
-		txt("Relance le test en gardant la même orientation.",x,y+245,14,S.CREME,330)
+		txt("Trajet bloqué" if marche and marche.bloque else "Relance le test en gardant la même orientation.",x,y+245,14,S.CREME,330)
+	elif marche:
+		txt("Port-Écume  ·  En marchant",x,y+32,21,S.OR)
+		txt("Tour          > 25 ms       > 50 ms        Pire",x,y+92,16,S.OR)
+		for j in 2:
+			var r=marche.tours[j]
+			for i in 4:
+				txt([str(j+1),str(r[0]),str(r[1]),"%.1f ms"%r[2]][i],x-126+i*84,y+128+j*34,16,S.CREME,83)
+		txt("Les cinq images les plus lentes",x,y+224,17,S.OR)
+		txt("Tour          Durée              X              Z",x,y+259,15)
+		for i in marche.pires.size():
+			var r=marche.pires[i]
+			for k in 4:
+				txt([str(r[1]),"%.1f ms"%(r[0]/1000.),"%.1f"%r[2],"%.1f"%r[3]][k],x-126+k*84,y+294+i*32,15,S.CREME,83)
+		txt("Préparation de la ville  ·  %.2f s"%(ville.get_meta("preparation_ms",0)/1000.),x,y+477,15,S.OR,335)
+		txt("Durée des tours  ·  %.1f s et %.1f s"%[marche.tours[0][3],marche.tours[1][3]],x,y+504,14)
 	else:
 		txt("Port-Écume  ·  Test de vitesse",x,y+18,20,S.OR)
 		txt("Images/s   ·   Bas = 5 % des images les plus lentes",x,y+45,13,S.CREME,342)

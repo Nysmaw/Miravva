@@ -121,7 +121,7 @@ func dessiner():
 	vue.draw_style_box(S.boite(Color("0c2336"),19,S.OR,2,8),Rect2(x-w/2,y-h/2,w,h))
 	var haut=y-h/2+29
 	var bas=y+h/2-31
-	titre({"menu":"Réglages","guide":"Comment jouer","nom":"Mon prénom","reset":"Recommencer l’histoire ?"}[page],x,haut,21,S.OR,w-14)
+	titre({"vitesse":"Test de vitesse","menu":"Réglages","guide":"Comment jouer","nom":"Mon prénom","reset":"Recommencer l’histoire ?"}[page],x,haut,21,S.OR,w-14)
 	if page=="menu":
 		var items=[["sons","Sons",A.sons],["aide","Bulles d’aide",A.aide],["guide","Comment jouer",false],["nom","Changer mon prénom",false],["reset","Recommencer l’histoire",false]]
 		if not duel and get_tree().has_group("masquage_ville"): items.append(["masquage","Masquer les maisons cachées",A.masquage])
@@ -135,6 +135,10 @@ func dessiner():
 			var py=lerpf(haut,bas,(1.+(i/2 if grand else i))/(ceilf(items.size()/2.)+1 if grand else items.size()+1.))
 			bouton(it[0],it[1]+("  ·  Oui" if it[2] else "  ·  Non") if it[0] in ["sons","aide","masquage","fps"] else it[1],px,py,largeur,it[2])
 		bouton("fermer","Reprendre",x,bas,172,true)
+	elif page=="vitesse":
+		bouton("marche","En marchant · 2 tours",x,y-32,232,true)
+		bouton("fixe","Comparer les réglages",x,y+32,232)
+		bouton("menu","Retour",x,bas,144)
 	elif page=="guide":
 		var phrases=["Pose une énergie à chaque tour.","Touche une carte pour la lire et la jouer.","Deux éléments permettent une fusion.","Choisis tes attaquants, puis attaque.","En défense, associe bloqueur et attaquant.","Réduis les PV adverses à zéro pour gagner."]
 		for i in phrases.size():titre(phrases[i],x,lerpf(haut+32,bas-34,i/5.),16,S.CREME,w-26)
@@ -192,11 +196,14 @@ func agir(k):
 	match k:
 		"fermer":fermer()
 		"vitesse":
+			page="vitesse"
+			vue.queue_redraw()
+		"fixe","marche":
 			if not test_disponible() or is_instance_valid(mesure):return
 			fermer()
 			mesure=preload("res://diagnostic/vitesse.gd").new()
 			get_tree().root.add_child(mesure)
-			mesure.demarrer.call_deferred(s)
+			mesure.demarrer.call_deferred(s,k=="marche")
 		"fps":
 			A.afficher_fps=not A.afficher_fps
 			A.garder()

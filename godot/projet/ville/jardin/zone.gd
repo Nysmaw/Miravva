@@ -27,6 +27,7 @@ var sonde=PhysicsShapeQueryParameters3D.new()
 var mur=PhysicsShapeQueryParameters3D.new()
 var distance=0.
 var precedente=Vector3.ZERO
+var dernier_pivot=Vector3.INF
 var actif=-1
 var dedans=false
 var amorce=false
@@ -291,6 +292,17 @@ func cadre_quartier(ou,position,regard,dt,zoom:=0.):
 		var voisin=rayon*monde.cast_motion(sonde)[0]
 		voulu=minf(voulu,voisin+.14)
 	var premiere=actif<0 and (zoom==0. or actif!=-2)
+	# Anticiper la fermeture latérale du champ à l’angle du porche.
+	var arche=zoom>0. and absf(ou.x-5.)<6. and absf(ou.z-47.)<6.
+	if arche and not premiere and dernier_pivot.is_finite():
+		var pas=pivot-dernier_pivot
+		if pas.length_squared()>.000001 and pas.length()<.5:
+			for avance in [.25,.5,.75]:
+				sonde.transform.origin=pivot+pas.normalized()*avance
+				sonde.motion=delta
+				voulu=minf(voulu,rayon*monde.cast_motion(sonde)[0]+avance*.3)
+			sonde.transform.origin=pivot
+	dernier_pivot=pivot
 	if premiere:distance=limite
 	actif=-2 if numero<0 else numero
 	distance=lerpf(distance,voulu,1.-exp(-dt*(15. if voulu<distance else 5.)))
@@ -303,7 +315,12 @@ func cadre_quartier(ou,position,regard,dt,zoom:=0.):
 	# Pendant un changement instantané de cap, décaler le point visé avec
 	# la caméra pour conserver exactement le cap du joueur.
 	var pos=but
-	if not premiere and meilleur>.01:
+	if arche and not premiere:
+		# Continuer le suivi au-delà du seuil sans basculer brutalement à 1,5 m.
+		var suivant=precedente.move_toward(but,12.*dt)
+		sonde.motion=suivant-pivot
+		pos=pivot+sonde.motion*monde.cast_motion(sonde)[0]
+	elif not premiere and meilleur>.01:
 		var propose=precedente.move_toward(but,16.*dt)
 		if propose.distance_to(but)<1.5:
 			sonde.motion=propose-pivot

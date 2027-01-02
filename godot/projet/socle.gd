@@ -51,6 +51,8 @@ func _ready() -> void:
 	get_viewport().scaling_3d_scale = .8
 	if get_parent().has_node("Place"):
 		cmd.activer_zoom(cam)
+		if OS.has_feature("testflight") or (OS.is_debug_build() and "--preparer-ville" in OS.get_cmdline_user_args()):
+			_charger_ville.call_deferred()
 		vue_ville = get_viewport()
 		msaa_avant = vue_ville.msaa_3d
 		vue_ville.msaa_3d = Viewport.MSAA_4X
@@ -257,3 +259,8 @@ func _camera_classique(ou:Vector3,dt:float):
 	_efface()
 	var haut := Vector3.UP if bras > .001 else Vector3.FORWARD.rotated(Vector3.UP, cmd.yaw)
 	cam.look_at(regard, haut)
+
+func _charger_ville():
+	if not passage or not get_parent().has_node("Masquage"):return
+	var preparation=preload("res://diagnostic/preparation.gd").new()
+	await preparation.charger(get_parent())

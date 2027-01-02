@@ -1,4 +1,5 @@
 name: Application iPhone (TestFlight)
+# Mesures en marche et préparation au démarrage (0.65).
 # Fabrique l'application sur un Mac de GitHub, la signe et l'envoie sur TestFlight.
 # Ne la soumet jamais à l'App Store. Les certificats sont gérés par Apple, rien n'est gardé ici.
 on:
