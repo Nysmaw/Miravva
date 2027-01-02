@@ -15,6 +15,8 @@ Distinguer **proposition**, **validation de Pierre**, **intégration locale**, *
 
 ### Codex
 
+- 2027-01-02 · Port-Écume, cour de la caserne, branche `lou/caserne-cour-port-ecume` avec `claude/sans-villa-17988632971689`. Première étape dans `godot/projet/ville/cour_caserne/` et `ville/port_ecume.tscn`. Cour et premier arbre à montrer à Pierre avant la suite. Aucune publication du jeu.
+
 - 2027-01-02 · Essai caméra sur axe · Troisième variante privée de la v64, `lou/essai-camera-axe`, socle et libellé de promenade. Les deux autres essais et le jeu public restent inchangés.
 
 - 2027-01-02 · Essai caméra opaque · Deuxième essai privé déployé, `lou/essai-camera-opaque` local `bf83229`. Rendu v64 sans fondu, 192 positions conformes et 26 m sans rotation automatique sur le paquet. La fontaine peut occulter tout l’écran. Essai sur iPhone et avis de Pierre attendus. Jeu public inchangé.
