@@ -647,7 +647,7 @@ func ombre_sous_arbre(p):
 		var distance=Vector2(p.x-t.x-.75*t.z,-p.z-t.y+.65*t.z).length()
 		resultat=maxf(resultat,1.-smoothstep(3.15*t.z,5.85*t.z,distance))
 	return resultat
-var recul=0.
+var dynamique := preload("res://camera_course.gd").new()
 var champ_mer=0.
 func ajuster_camera(dt,deplacement):
 	# Aucune correction du cadrage pendant le geste ni pendant la pause du socle.
@@ -655,9 +655,14 @@ func ajuster_camera(dt,deplacement):
 	var p=amie.position
 	var ouverture=1.-smoothstep(4.,12.,absf(-p.z-43.+.39*p.x))
 	var vers_mer=smoothstep(.35,.91,Vector3(-1,0,-.39).normalized().dot(-cam.basis.z))
-	recul=lerpf(recul,smoothstep(2.7,5.1,deplacement),1.-exp(-dt*1.68))
+	# Resserrer le cadre aux abords des portes, du pont et des obstacles.
+	var libre := smoothstep(0., 7., -p.z)
+	libre *= lerpf(.3, 1., smoothstep(7., 13., absf(p.z + 90.)))
+	var bras := cam.position.distance_to(p + Vector3.UP * 1.15)
+	libre *= smoothstep(1.7, 4.25, bras)
+	dynamique.avancer(dt, deplacement if sprint else 0., libre, false)
 	champ_mer=lerpf(champ_mer,ouverture*vers_mer,1.-exp(-dt*1.12))
-	cam.fov=55.+6.*champ_mer
+	cam.fov=55.+dynamique.champ(champ_mer)
 func cadrer():
 	var p=amie.position
 	prolongement.detail(p)
@@ -667,7 +672,7 @@ func cadrer():
 	corps.set_shader_parameter("couvert",ombre_sous_arbre(corps3d.position))
 	cam.rotation=Vector3(-cmd.pitch,cmd.yaw,0)
 	var cible=p+Vector3.UP*1.15
-	cam.position=cible+cam.basis.z*(4.65+.46*recul)
+	cam.position=cible+cam.basis.z*(4.65+dynamique.recul())-Vector3.UP*dynamique.baisse()
 	cam.position.y=maxf(cam.position.y,hauteur(cam.position.x,-cam.position.z)+.6)
 	# Profondeur et direction écran des deux silhouettes dans le repère caméra.
 	var guide=cam.to_local(p+Vector3.UP*.68)
@@ -755,7 +760,7 @@ func avance(dt,d,court):
 	suite.avancer(corps3d,corps,q,dt,court,1.)
 	prolongement.actualiser(dest,dt)
 	cmd.suivre(dt,dest-p)
-	ajuster_camera(dt,dest.distance_to(p)/maxf(dt,.00001))
+	ajuster_camera(dt,(dest-p).slide(Vector3.UP).length()/maxf(dt,.00001))
 	cadrer()
 var demande=0.
 var v0=0.

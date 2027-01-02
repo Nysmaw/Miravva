@@ -28,6 +28,10 @@ var attente := 0.0
 var vue_ville: Viewport
 var msaa_avant: Viewport.MSAA
 var recul := 9.5
+var dynamique := preload("res://camera_course.gd").new()
+var allure_camera := 0.
+var champ_initial := 0.
+var flanc := PhysicsRayQueryParameters3D.new()
 var passage:Node
 var bras := 1.0   # part du recul réellement utilisée, réduite devant un mur
 var bulle := PhysicsShapeQueryParameters3D.new()
@@ -47,6 +51,8 @@ func _ready() -> void:
 		preload("res://ville/ombres.gd").new().installer.call_deferred(self)
 		add_child(preload("res://ville/lumiere.gd").new())
 	add_to_group("socle")
+	champ_initial = cam.fov
+	flanc.collision_mask = 2 | 4
 	get_viewport().scaling_3d_scale = .8
 	if get_parent().has_node("Place"):
 		cmd.activer_zoom(cam)
@@ -108,6 +114,7 @@ func _physics_process(dt: float) -> void:
 	heros.velocity = vise * allure + Vector3.UP * chute
 	heros.move_and_slide()
 	cmd.suivre(dt, heros.position - origine)
+	allure_camera = (heros.position - origine).slide(Vector3.UP).length() / dt if sprint else 0.
 	var distance := origine.distance_to(heros.position) if heros.is_on_floor() else 0.
 	var precedent := course
 	transition = move_toward(transition, 1. if sprint and distance > .0001 else 0., dt / duree)
@@ -160,12 +167,23 @@ func _process(dt: float) -> void:
 		for m in effacees:
 			if is_instance_valid(m):_montre(m,true)
 		effacees.clear()
-		cible=ou+Vector3.UP*1.28
-		var vue=passage.cadre_quartier(ou,cible,cible,dt,cmd.zoom_ville)
+		var manuel := cmd._vue >= 0 or cmd._repos > 0.
+		var libre := 1.
+		if not manuel and (allure_camera > 2.4 or dynamique.suivi > 0.):
+			libre = _espace_course(ou)
+		dynamique.avancer(dt, allure_camera, libre, manuel)
+		cam.fov = champ_initial + dynamique.champ()
+		cible = ou + Vector3.UP * (1.28 - dynamique.baisse())
+		# La sonde de quartier et la limite du bassin s'appliquent au bras complet.
+		var zoom := minf(9.5, cmd.zoom_ville + dynamique.recul())
+		var vue=passage.cadre_quartier(ou,cible,cible,dt,zoom)
 		cam.near=.075
 		cam.position=vue[0]
 		cam.look_at(vue[1],Vector3.UP)
 	else:
+		if dynamique.suivi > 0.:
+			dynamique.avancer(dt, 0., 1., false)
+			cam.fov = champ_initial + dynamique.champ()
 		_camera_classique(ou,dt)
 	$Ciel.position = cam.position
 	var ips := Engine.get_frames_per_second()
@@ -258,3 +276,17 @@ func _camera_classique(ou:Vector3,dt:float):
 	_efface()
 	var haut := Vector3.UP if bras > .001 else Vector3.FORWARD.rotated(Vector3.UP, cmd.yaw)
 	cam.look_at(regard, haut)
+
+func _espace_course(ou: Vector3) -> float:
+	if passage.actif >= 0:
+		return 0.
+	var libre := smoothstep(.40, .90, passage.distance / cmd.zoom_ville) if passage.distance > 0. else 1.
+	# Mesurer la largeur à hauteur de poitrine, sans modifier la sonde de collision.
+	var droite := Vector3.RIGHT.rotated(Vector3.UP, cmd.yaw)
+	flanc.from = ou + Vector3.UP * 1.2
+	for sens in [-1., 1.]:
+		flanc.to = flanc.from + droite * sens * 3.2
+		var mur := get_world_3d().direct_space_state.intersect_ray(flanc)
+		if not mur.is_empty():
+			libre = minf(libre, lerpf(.20, 1., smoothstep(1.05, 3.2, flanc.from.distance_to(mur.position))))
+	return libre
