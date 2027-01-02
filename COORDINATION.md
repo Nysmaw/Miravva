@@ -15,6 +15,8 @@ Distinguer **proposition**, **validation de Pierre**, **intégration locale**, *
 
 ### Codex
 
+- 2027-01-02 · Lou · v68 web publiée et vérifiée · [Jouer](https://nysmaw.github.io/Miravva/monde/?v=68) · [PR #175 fusionnée](https://github.com/Nysmaw/Miravva/pull/175). Correction du passage au fort dans route3d/essai/sud.gd. Dix tests réussis, contrôle de 483 transformations, sprint, appuis et caméra sur export. [Page et neuf fichiers identiques au paquet testé de 67 291 296 octets, démarrage Chromium en ligne](https://github.com/Nysmaw/Miravva/actions/runs/53310008931). 404 isolée sur favicon.ico du domaine. Fluidité iPhone à mesurer.
+
 - 2027-01-02 · Lou · Pierre autorise la publication web de la v68 (PR #175). Export depuis 7d96876 sur lou/v68-course, contrôle du paquet et des morceaux monde/jeu*.bin et monde/index.html avant fusion.
 
 - 2027-01-02 · Lou · v68 préparée sur `lou/v68-course` · [PR #175 en brouillon](https://github.com/Nysmaw/Miravva/pull/175). Course #173, caméra validée, appuis et sprint #172 réunis dans 7d96876. [9 tests Godot réussis](https://github.com/Nysmaw/Miravva/actions/runs/53309247103) sur copie identique du projet. Restent le contrôle visuel et la fluidité sur iPhone puis la décision de publication de Pierre. Aucun export, aucune fusion du jeu. V67 inchangée.
