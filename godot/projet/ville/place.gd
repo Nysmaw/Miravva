@@ -186,14 +186,6 @@ func quais():
 	pavage.set_shader_parameter("chemins",preload("res://ville/chemins.png"))
 	for nom in Plan.ILES:
 		rives[nom]=preload("res://ville/jardin/ilot.gd").trace(Plan.ILES[nom]) if nom=="Heros" else Plan.courbe(Plan.ILES[nom],true)
-	# Le contour du bassin reçoit le même parapet et les mêmes collisions que le quai.
-	var villa := get_node_or_null("../Luxe/Villa") as Node3D
-	if villa:
-		var bassin := PackedVector2Array()
-		for coin in [Vector2(.59,-1.7),Vector2(4.41,-1.7),Vector2(4.41,9.5),Vector2(.59,9.5)]:
-			var p := villa.transform * Vector3(coin.x,0,coin.y)
-			bassin.append(Vector2(p.x,p.z))
-		rives.Caserne = Geometry2D.clip_polygons(rives.Caserne,bassin)[0]
 	var rond:=PackedVector2Array()
 	for i in 48: rond.append(Vector2(13,-62)+Vector2.RIGHT.rotated(TAU*i/48.)*9.6)
 	# La chaussée et l'île forment un seul polygone. Aucun joint coplanaire.
@@ -210,10 +202,6 @@ func quais():
 			rives[nom]=Geometry2D.merge_polygons(rives[nom],rond)[0]
 	preload("res://ville/quais.gd").installer(self)
 	for pont in Plan.PONTS: relier(pont)
-	if villa:
-		var a:=villa.transform*Vector3(-.2,0,6.12)
-		var b:=villa.transform*Vector3(5.2,0,6.12)
-		relier([a.x,a.z,b.x,b.z,2.82,false],false,true)
 	relier(Plan.SORTIE,true)
 	for sortie in Plan.PONTS_PAYS:relier(sortie,true)
 	for x in [-7.5,0.,7.5]:
@@ -292,7 +280,7 @@ func culée(p:Vector2,axe:Vector2,largeur:float)->float:
 		meilleur=minf(meilleur,coupe(p+axe.orthogonal()*largeur*i/8.,axe,ile))
 	return meilleur-.24
 
-func relier(d:Array,ferme:=false,bassin:=false):
+func relier(d:Array,ferme:=false):
 	var a:=Vector2(d[0],d[1])
 	var b:=Vector2(d[2],d[3])
 	var largeur:float=d[4]
@@ -331,10 +319,8 @@ func relier(d:Array,ferme:=false,bassin:=false):
 			galerie.galerie()
 		repere=Transform3D.IDENTITY
 		return
-	# Les deux appuis du pont privé sont déjà engagés dans le quai.
-	# La recherche sur toute la rive prendrait le canal voisin.
-	if not bassin:a+=axe*culée(a,axe,largeur)
-	if not ferme and not bassin: b-=axe*culée(b,-axe,largeur)
+	a+=axe*culée(a,axe,largeur)
+	if not ferme: b-=axe*culée(b,-axe,largeur)
 	ouverture_rive(a,b,largeur)
 	repere=Transform3D(Basis(Vector3.UP,atan2(axe.x,axe.y)),point(a))
 	var longueur:=a.distance_to(b)

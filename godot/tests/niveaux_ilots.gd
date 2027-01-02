@@ -19,7 +19,7 @@ func run():
 	l.actualiser(p,p+Vector3.UP*3,p,.016)
 	print(l.niveaux," lots ",l.formes.size()," maisons ",l.maisons.size())
 	verifier(l.niveaux.Place==l.PROCHE and l.niveaux.Taverne==l.VOISIN and l.niveaux.Caserne==l.LOIN,"place")
-	verifier(l.formes.size()==11 and l.maisons.size()==8,"sélection des lots")
+	verifier(l.formes.size()==11 and l.maisons.size()==7,"sélection des lots")
 	var t:float = l.taverne.t
 	for i in 5: l.actualiser(p,p+Vector3.UP*3,p,.016)
 	verifier(t==l.taverne.t,"cadence")

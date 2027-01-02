@@ -215,12 +215,6 @@ position = Vector3(25.16, 0, 57.85)
 rotation = Vector3(0, 2.660579912, 0)
 script = ExtResource("luxe")
 
-[node name="Villa" type="Node3D" parent="Luxe"]
-position = Vector3(9.58, 0, 71.33)
-rotation = Vector3(0, 2.659881780, 0)
-script = ExtResource("luxe")
-variante = 1
-
 [node name="Jardin" type="Node3D" parent="Luxe"]
 position = Vector3(34.02, 0, 62.47)
 rotation = Vector3(0, 2.660579912, 0)

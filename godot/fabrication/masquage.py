@@ -14,7 +14,7 @@ murs={
     'Volets':(2.12,-2.8,2.8,8.05),'Terrasse':(2.12,-2.8,2.8,5.4),
     'Tourelle':(3.82,-3.3,3.3,9.),'Loggia':(3.8,-3.3,1.56,9.),
     'PanCoupe':(2.8,-2.8,1.1,9.2),'Patio':(4.7,-4.3,-1.,6.1),
-    'Villa':(4.7,-4.3,-2.,9.3),'Jardin':(3.7,-4.2,1.7,7.5),
+    'Jardin':(3.7,-4.2,1.7,7.5),
     'ChezToi':(1.48,-1.5,1.5,5.),'AtelierLou':(1.48,-1.5,1.5,5.)
 }
 for n in ('MaisonNord','MaisonNordEst','MaisonEst','MaisonProspecteur'):

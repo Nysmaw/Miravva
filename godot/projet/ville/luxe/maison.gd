@@ -2,7 +2,7 @@
 extends Node3D
 ## M08, demeures de 10 × 9 m.
 const Modele = preload("res://ville/luxe/modele.gd")
-@export_enum("Patio","Villa","Jardin") var variante := 0
+@export_enum("Patio:0","Jardin:2") var variante := 0
 
 var obstacles: Array[CollisionShape3D] = []
 var socle

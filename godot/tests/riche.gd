@@ -22,13 +22,11 @@ func run():
 	marche("ruelle",axe)
 	axe.reverse()
 	marche("retour ruelle",axe)
-	var villa=ville.get_node("Luxe/Villa")
-	var tour=[]
-	for p in [[-6,6.12],[0,6.12],[5.8,6.12],[6.1,-5.7],[-6.1,-5.7],[-6,6.12]]:
-		tour.append(villa.to_global(Vector3(p[0],0,p[1])))
-	marche("Villa",tour)
-	tour.reverse()
-	marche("Villa retour",tour)
+	# La pelouse face à la caserne est libre depuis le retrait de la villa.
+	var pelouse=[Vector3(1.4,0,74),Vector3(8,0,66),Vector3(14,0,69),Vector3(20,0,73),Vector3(12,0,79),Vector3(6,0,80),Vector3(1,0,76)]
+	marche("pelouse",pelouse)
+	pelouse.reverse()
+	marche("pelouse retour",pelouse)
 	var caserne=[Vector3(-1,0,74),Vector3(-2,0,84.5),Vector3(-5.65,0,85.04),Vector3(-7.3,0,85.04),Vector3(-10,0,84),Vector3(-15,0,83.5),Vector3(-24,0,81),Vector3(-30,0,76),Vector3(-26,0,69),Vector3(-14,0,64),Vector3(-5,0,59),Vector3(1,0,63),Vector3(-1,0,74)]
 	marche("caserne",caserne)
 	caserne.reverse()
