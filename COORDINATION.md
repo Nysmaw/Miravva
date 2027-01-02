@@ -15,7 +15,7 @@ Distinguer **proposition**, **validation de Pierre**, **intégration locale**, *
 
 ### Codex
 
-- 2027-01-02 · Comparatif FPS · Pierre demande TestFlight et la comparaison Safari. Branche lou/fps-iphone-v65 depuis la v64, réglages, socle, tests et export monde. Envoi via claude/project-thread-jpnl1j, adaptation de iphone.yml au SDK 27 sur la branche de livraison. Essais de caméra et de caserne exclus.
+- 2027-01-02 · Comparatif FPS · TestFlight uniquement sur lou/testflight-v65. Pierre demande un test de vitesse dans les réglages, un tableau portrait et aucune modification du jeu en ligne. Envoi 8 lancé, prochain envoi avec test. Fichiers Godot réglages, diagnostic, socle, tests et workflow iPhone de cette branche.
 
 - 2027-01-02 · Cour de la caserne · [Premier essai sur branche](https://github.com/Nysmaw/Miravva/commit/92703934b42fe6dfe34a910b6c0daffa8be30468) après fusion de sans-villa sur lou/caserne-cour-port-ecume. Cour et chêne, ombres de travail, quatre trajets aller-retour OK (cour_caserne.gd). Captures pont, sud et cour. Rendu logiciel ralenti au pont 26,8 → 20,0 i/s, iPhone non mesuré. En attente de Pierre avant optimisation et suite du quartier, puis recalculs et tests complets. Jeu public et version inchangés.
 
