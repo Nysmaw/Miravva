@@ -15,6 +15,8 @@ Distinguer **proposition**, **validation de Pierre**, **intégration locale**, *
 
 ### Codex
 
+- 2027-01-02 · PR #172 · sprint à 1 seconde, recharge de 3 secondes. Tests réussis à 10 et 60 images/s simulées, bouton disponible à 4,002 s. En attente de publication, v67 inchangée.
+
 - 2027-01-02 · Lou · lou/sprint-1s · réduire le sprint à 1 s, garder 3 s de recharge. godot/projet/commandes.gd et godot/tests/sprint.gd.
 
 - 2027-01-02 · v67 publiée et vérifiée · [PR 171 fusionnée](https://github.com/Nysmaw/Miravva/pull/171) · [Jouer](https://nysmaw.github.io/Miravva/monde/?v=67). Export contrôlé (483 transformations), sprint, guidage, recyclage et prenom sur le paquet. Gestes tactiles et caméra sur export local Chromium. En ligne, démarrage Chromium et 9 morceaux identiques au paquet testé (67 280 712 octets). Pas d’essai sur iPhone physique.
