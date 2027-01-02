@@ -15,6 +15,8 @@ Distinguer **proposition**, **validation de Pierre**, **intégration locale**, *
 
 ### Codex
 
+- 2027-01-02 · Lou · lou/course-naturelle · essai de course normale à 5,3 m/s, animation du héros dans shaders/mouvement.gdshaderinc. Sans publication.
+
 - 2027-01-02 · PR #172 · sprint à 1 seconde, recharge de 3 secondes. Tests réussis à 10 et 60 images/s simulées, bouton disponible à 4,002 s. En attente de publication, v67 inchangée.
 
 - 2027-01-02 · Lou · lou/sprint-1s · réduire le sprint à 1 s, garder 3 s de recharge. godot/projet/commandes.gd et godot/tests/sprint.gd.
