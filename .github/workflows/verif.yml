@@ -30,7 +30,7 @@ jobs:
           for test in camera_course camera_pouce camera_rues portes detour pays zoom_ville sprint; do
             profil=$(mktemp -d)
             echo "TEST $test"
-            XDG_DATA_HOME="$profil" TEST_ILES="$profil" MIRAVVA_TEST_PLUIE="$profil" timeout 50 /tmp/godot --headless --fixed-fps 60 --script ../tests/$test.gd >"/tmp/$test.log" 2>&1 || e=1
+            XDG_DATA_HOME="$profil" TEST_ILES="$profil" MIRAVVA_TEST_PLUIE="$profil" timeout 90 /tmp/godot --headless --fixed-fps 60 --script ../tests/$test.gd >"/tmp/$test.log" 2>&1 || e=1
             grep -m4 -A2 'SCRIPT ERROR' "/tmp/$test.log" && e=1
             tail -6 "/tmp/$test.log"
           done

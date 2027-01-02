@@ -10,7 +10,7 @@ func verifier(ok: bool, texte: String):
 func _initialize():
 	for hz in [10, 30, 60, 120]:
 		var s := Suivi.new()
-		var dt := 1. / hz
+		var dt: float = 1. / hz
 		for i in hz: s.avancer(dt, 2.2, 1., false)
 		verifier(s.recul() == 0. and s.champ() == 0. and s.baisse() == 0., "Marche inchangée")
 		var pic := 0.
