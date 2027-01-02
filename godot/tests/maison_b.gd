@@ -8,9 +8,9 @@ func run():
 	await physics_frame
 	await physics_frame
 	var b=ville.get_node("MaisonCyclades")
-	var chemin=[b.to_global(Vector3(-2.6,0,5.4))]
-	for i in 6:
-		chemin.append(b.to_global(b.centre(i*.2)+Vector3.UP*3.12*i*.2))
+	var chemin=[b.to_global(b.centre(0.)+Vector3.BACK*.55)]
+	for i in 11:
+		chemin.append(b.to_global(b.centre(i*.1)+Vector3.UP*3.12*i*.1))
 	chemin.append(b.to_global(Vector3(-3.15,3.12,1.08)))
 	chemin.append(b.to_global(Vector3(-2.26,3.12,1.18)))
 	chemin.append(b.to_global(Vector3(-.72,3.12,1.38)))

@@ -157,75 +157,107 @@ func fenetre(p,a,volets):
 	m.bloc(p+r.z*.067,Vector3(.047,h,.06),AZUR,r)
 	m.bloc(p-Y*(h*.5+.053)+r.z*.061,Vector3(w+.21,.098,.234),BLANC,r,4)
 
+# La volée quitte la façade pour tourner vers la place.
+const N=16
+const FIN=5.0/N
 func centre(t):
-	# Départ arrondi, puis palier le long de la terrasse.
-	var x=-2.12-.58*smoothstep(.04,.32,t)-.99*smoothstep(.45,.83,t)+.38*smoothstep(.83,1.,t)
-	return Vector3(x,0,5.08-4.00*t)
+	var x=-1.18-2.27*smoothstep(.15,.66,t)+.14*smoothstep(.78,1.,t)
+	return Vector3(x,0,5.08-4.*t)
+
 func hauteur(t,s):
-	if s>0:return .07+1.05*sqrt(maxf(0.,1.-pow(1.-t/.288,2.)))
-	return H*t+.82-.39*exp(-t*24.)+.16*cos(t*TAU*1.22)-.11*t
+	if s>0:
+		return .14+.89*sqrt(maxf(0.,1.-pow(1.-t/FIN,2.)))
+	return .79+2.99*t+.33*(1.-exp(-t*32.))-.23*smoothstep(.72,1.,t)+.09*sin(t*TAU*1.25)
+
 func bord(t,s):
-	var ecart=.79
-	if s<0:ecart+=.32*pow(sin(PI*t),2.)+.16*sin(TAU*t)
+	var ecart=.80
+	if s<0:ecart+=.26*pow(sin(PI*t),2.)-.104*sin(2.*TAU*t)
+	if s>0 and t<=FIN: return Vector3(-.38-.12*smoothstep(0.,FIN,t),0,5.08-4.*t)
 	return centre(t)+X*s*ecart
+
 func escalier():
-	var n=17
-	var largeur=1.58
-	for i in n:
-		var a=centre(float(i)/n)
-		var b=centre(float(i+1)/n)
-		var bas=H*i/n
-		var haut=H*(i+1)/n
-		var u=X*largeur*.5
-		var l=bord(float(i)/n,-1)
-		var r=bord(float(i+1)/n,-1)
-		var droit=a+u
-		var fin=b+u
-		if i>=10:droit.x=maxf(droit.x,-2.46)
-		if i>=9:fin.x=maxf(fin.x,-2.46)
-		if i>=4:
-			m.face(droit,droit+Y*haut,fin+Y*haut,fin,BLANC,4)
-		m.face(l+Y*bas,droit+Y*bas,droit+Y*haut,l+Y*haut,OMBRE,4)
-		m.face(l+Y*haut,droit+Y*haut,fin+Y*haut,r+Y*haut,BLANC,4)
-		m.poutre(l+Y*(haut-.024),droit+Y*(haut-.024),.057,BLANC,.058,4)
-		# La pente physique suit les nez des marches.
+	for i in N:
+		var t=float(i)/N
+		var u=float(i+1)/N
+		var bas=H*t
+		var haut=H*u
+		var l=bord(t,-1)
+		var r=bord(u,-1)
+		var d=bord(t,1)
+		var f=bord(u,1)
+
+		# La rive intérieure est prise dans le mur blanc à partir du virage.
+		if i>=10:d.x=-2.48
+		if i>=9:f.x=-2.48
+		if i>=5:
+			m.face(d,d+Y*haut,f+Y*haut,f,BLANC,4)
+		var teinte=OMBRE.lerp(BLANC,.16+.13*sin(i*1.83))
+		var retrait=.15 if i==0 else .0
+		m.face(l+X*retrait+Y*bas,d-X*retrait+Y*bas,d-X*retrait+Y*(haut-.038),l+X*retrait+Y*(haut-.038),teinte,4)
+		# Nez de marche usé, légèrement creusé au milieu.
+		var n=6 if m.fin else 1
+		for j in n:
+			var a=float(j)/n
+			var b=float(j+1)/n
+			var q=(l+X*retrait).lerp(d-X*retrait,a)+Y*haut
+			var w=(l+X*retrait).lerp(d-X*retrait,b)+Y*haut
+			var e=q+Z*.019-Y*(.009*pow(sin(a*PI),2.))
+			var g=w+Z*.019-Y*(.009*pow(sin(b*PI),2.))
+			m.face(e,g,r.lerp(f,b)+Y*haut,r.lerp(f,a)+Y*haut,BLANC,4)
+			m.face(e-Y*.022,g-Y*.022,g,e,BLANC,4)
+			m.face(q-Y*.038,w-Y*.038,g-Y*.022,e-Y*.022,OMBRE,4)
 		if m.fin:
 			var col=CollisionShape3D.new()
 			var forme=ConvexPolygonShape3D.new()
-			var points=PackedVector3Array()
-			for s in [-1,1]:
-				points.append_array([a+u*s-Y*.04,b+u*s-Y*.04,a+u*s+Y*(bas+.085),b+u*s+Y*(haut+.085)])
-			forme.points=points
+			forme.points=PackedVector3Array([l,d,r,f,l+Y*(bas+.085),d+Y*(bas+.085),r+Y*(haut+.085),f+Y*(haut+.085)])
 			col.shape=forme
 			corps.add_child(col)
 	for s in [-1,1]:
-		var fin=1. if s<0 else .288
-		for i in 48:
-			var t=fin*i/48.
-			var t2=fin*(i+1)/48.
+		var fin=1. if s<0 else FIN
+		var n=64 if s<0 else 24
+		var arcs=10 if m.fin else 4
+		for i in n:
+			var t=fin*i/n
+			var t2=fin*(i+1)/n
 			var a=bord(t,s)
 			var b=bord(t2,s)
 			var h=hauteur(t,s)
 			var k=hauteur(t2,s)
-			for j in 12:
-				var ra=PI*j/12.
-				var rb=PI*(j+1)/12.
-				var f=X*.146*cos(ra)+Y*.132*sin(ra)
-				var g=X*.146*cos(rb)+Y*.132*sin(rb)
-				m.face(a+Y*h+f,a+Y*h+g,b+Y*k+g,b+Y*k+f,BLANC,4)
-				if i==0:m.bouchon(a+Y*h,a+Y*h+f,a+Y*h+g,BLANC,4)
-				if i==47:m.bouchon(b+Y*k,b+Y*k+g,b+Y*k+f,BLANC,4)
-			for d in [-.146,.146]:
+			var largeur=.185 if s<0 else .175
+			for j in arcs:
+				var ra=PI*.5*(1.-cos(PI*j/arcs))
+				var rb=PI*.5*(1.-cos(PI*(j+1)/arcs))
+				var f=X*largeur*cos(ra)+Y*.137*sin(ra)
+				var g=X*largeur*cos(rb)+Y*.137*sin(rb)
+				m.face(a+Y*h+f,a+Y*h+g,b+Y*k+g,b+Y*k+f,BLANC,7)
+				if i==n-1:m.bouchon(b+Y*k,b+Y*k+g,b+Y*k+f,BLANC,7)
+			for d in [-largeur,largeur]:
 				var u=X*d
-				m.face(a+u,b+u,b+u+Y*k,a+u+Y*h,BLANC,4)
-			if i==0:m.face(a-X*.146,a+X*.146,a+X*.146+Y*h,a-X*.146+Y*h,BLANC,4)
-			if i==47:m.face(b-X*.146,b+X*.146,b+X*.146+Y*k,b-X*.146+Y*k,BLANC,4)
-			if i%6==0:
-				var q=bord(fin*(i+6)/48.,s)
+				m.face(a+u,b+u,b+u+Y*k,a+u+Y*h,BLANC,7)
+			if i==0:
+				# Retour en demi-cercle au pied de la rampe.
+				for j in arcs:
+					var f=X*largeur*cos(PI*j/arcs)+Z*.094*sin(PI*j/arcs)
+					var g=X*largeur*cos(PI*(j+1)/arcs)+Z*.094*sin(PI*(j+1)/arcs)
+					m.face(a+f,a+g,a+g+Y*h,a+f+Y*h,BLANC,7)
+					var sommet=a+Y*h
+					var anneaux=5 if m.fin else 2
+					for rang in anneaux:
+						var angle=PI*.5*rang/anneaux
+						var suivant=PI*.5*(rang+1)/anneaux
+						var v=sommet+Y*.137*sin(angle)
+						var w=sommet+Y*.137*sin(suivant)
+						if rang+1==anneaux:
+							m.bouchon(v+f*cos(angle),v+g*cos(angle),w,BLANC,7)
+						else:
+							m.face(v+f*cos(angle),v+g*cos(angle),w+g*cos(suivant),w+f*cos(suivant),BLANC,7)
+			if i==n-1:m.face(b-X*largeur,b+X*largeur,b+X*largeur+Y*k,b-X*largeur+Y*k,BLANC,4)
+			if i%4==0:
+				var q=bord(fin*(i+4)/n,s)
 				var v=q-a
-				boite((a+q)*.5+Y*(h+.16)*.5,Vector3(.27,h+.16,v.length()+.04),Basis(Y,atan2(v.x,v.z)))
+				boite((a+q)*.5+Y*(h+.11)*.5,Vector3(.28,h+.11,v.length()+.045),Basis(Y,atan2(v.x,v.z)))
 	volume(Vector3(-3.32,0,.03),1.66,H,2.1,.09)
-	volume(Vector3(-4.11,0,.0),.29,H+.82,2.16)
+	volume(Vector3(-4.11,0,.0),.38,H+.88,2.16)
 	volume(Vector3(-3.31,0,-.94),1.62,H+.81,.28)
 
 func bougainvillier():
@@ -239,27 +271,28 @@ func bougainvillier():
 		var rayon=Vector3(cos(az),0,sin(az))
 		var coude=racine+Vector3(cos(az)*.56,1.18+.16*sin(k*1.6),.24+.14*sin(az))
 		var bout=Vector3(3.29+.09*sin(az),3.88-.62*absf(sin(az)),1.92+.83*cos(az))
-		if k==4:bout=Vector3(3.29,2.04,1.46)
+		if k==4:bout=Vector3(3.29,2.12,1.68)
 		if k>=10:bout=Vector3(2.29+.74*cos(az),4.09+.13*sin(az),2.86)
 		if k<4:bout=coude+rayon*.39+Y*.14
 		var precedent=racine+Y*.52
-		for i in 12:
-			var u=(i+1)/12.
+		var pas=30 if k==4 else 12
+		for i in pas:
+			var u=(i+1)/float(pas)
 			var p=precedent
 			if u<.5:p=(racine+Y*.52).lerp(coude,u*2.)
-			else:p=coude.bezier_interpolate(coude+Y*.53+(bout-coude)*.46,bout+Y*(1.71 if k==4 else .61)+X*(.9 if k==4 else 0.),bout,2.*u-1.)
+			else:p=coude.bezier_interpolate(coude+Y*.53+(bout-coude)*.46,bout+Y*(1.25 if k==4 else .61)+X*(.7 if k==4 else 0.),bout,2.*u-1.)
 			m.poutre(precedent,p,.039-.027*u,Color("68371d"))
 			precedent=p
 			if i<3:continue
-			for l in ((9 if k==4 else 13) if m.fin else 4):
+			for l in ((7 if k==4 else 13) if m.fin else 4):
 				var t=rng.randf()*TAU
 				var v=Vector3(cos(t),rng.randf_range(-.5,.9),sin(t))
-				var b=p+v*rng.randf_range(.025,.109 if k==4 else .194)
+				var b=p+v*rng.randf_range(.025,.107 if k==4 else .194)
 				var cote=v.cross(Y).normalized()*.084
 				var vert=Color("156334").lerp(Color("8eb43a"),rng.randf())
 				m.bouchon(p,b+cote,b+v*.143,vert,5)
 				m.bouchon(p,b+v*.143,b-cote,vert.darkened(.13),5)
-				if rng.randf()>(.51 if k==4 else .76):continue
+				if rng.randf()>(.72 if k==4 else .76):continue
 				var rose=Color("d5024e").lerp(Color("ff78a7"),rng.randf())
 				var dir=v.normalized()
 				for a in 3:
