@@ -15,6 +15,8 @@ Distinguer **proposition**, **validation de Pierre**, **intégration locale**, *
 
 ### Codex
 
+- 2027-01-02 · PR #171, commit 05b8783 · guidage et texte du haut sous la zone sûre en portrait, taille au moins doublée en paysage. Tests locaux guidage (6 formats simulés), prenom et chapitre_eau réussis. À vérifier sur iPhone. Pas de publication.
+
 - 2027-01-02 · Suite de la PR #171 sur lou/saisie-visuels-terrains · indications du haut sous l’encoche en portrait, agrandissement du guidage en paysage (histoire/interface.gd et test de disposition).
 
 - 2027-01-02 · PR #171 en brouillon https://github.com/Nysmaw/Miravva/pull/171 · Prénoms agrandis, retrait des personnages et élémentaires 3D sauf le duo, illustrations conservées, choix Recycler / Poser pour les Énergies, rouleau retiré à la prise. Tests locaux réussis (prenom, recyclage, chapitre_eau, lecons, livre, pluie, detour, halle, duels et formulaire Chromium). À contrôler sur iPhone, notamment les cadrages. Pas de fusion ni publication.
