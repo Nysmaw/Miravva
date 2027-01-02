@@ -15,6 +15,8 @@ Distinguer **proposition**, **validation de Pierre**, **intégration locale**, *
 
 ### Codex
 
+- 2027-01-02 · Suite de la PR #171 sur lou/saisie-visuels-terrains · indications du haut sous l’encoche en portrait, agrandissement du guidage en paysage (histoire/interface.gd et test de disposition).
+
 - 2027-01-02 · PR #171 en brouillon https://github.com/Nysmaw/Miravva/pull/171 · Prénoms agrandis, retrait des personnages et élémentaires 3D sauf le duo, illustrations conservées, choix Recycler / Poser pour les Énergies, rouleau retiré à la prise. Tests locaux réussis (prenom, recyclage, chapitre_eau, lecons, livre, pluie, detour, halle, duels et formulaire Chromium). À contrôler sur iPhone, notamment les cadrages. Pas de fusion ni publication.
 
 - 2027-01-02 · En cours sur lou/saisie-visuels-terrains · Pierre confirme le retrait des seuls modèles 3D hors héros, les deux choix pour les Énergies et demande le retrait du parchemin flottant à la prise (histoire/bibliotheque, rayonnages, ouverture et tests/chapitre_eau).
