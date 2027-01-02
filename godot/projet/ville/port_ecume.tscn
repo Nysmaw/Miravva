@@ -39,6 +39,8 @@
 [ext_resource type="Script" path="res://ville/luxe/maison.gd" id="luxe"]
 
 
+[ext_resource type="Script" path="res://ville/cour_caserne/cour.gd" id="cour"]
+
 [node name="PortEcume" type="Node3D"]
 
 [node name="Socle" parent="." instance=ExtResource("1")]
@@ -226,6 +228,9 @@ script = ExtResource("riche")
 
 [node name="Muraille" type="Node3D" parent="."]
 script = ExtResource("muraille")
+
+[node name="CourCaserne" type="Node3D" parent="."]
+script = ExtResource("cour")
 
 [node name="Quartier" type="Node3D" parent="."]
 script = ExtResource("ilot")
