@@ -167,7 +167,7 @@ func _process(dt: float) -> void:
 		for m in effacees:
 			if is_instance_valid(m):_montre(m,true)
 		effacees.clear()
-		var manuel := cmd._vue >= 0 or cmd._repos > 0.
+		var manuel: bool = cmd._vue >= 0 or cmd._repos > 0.
 		var libre := 1.
 		if not manuel and (allure_camera > 2.4 or dynamique.suivi > 0.):
 			libre = _espace_course(ou)
