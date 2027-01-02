@@ -15,6 +15,8 @@ Distinguer **proposition**, **validation de Pierre**, **intégration locale**, *
 
 ### Codex
 
+- 2027-01-02 · Lou · `lou/camera-course` · Étape caméra seule sur la course choisie (#173). Fichiers réservés dans godot/projet : socle.gd, route3d/route.gd, camera_course.gd et test godot/tests/camera_course.gd. Comparatif vidéo et mesures navigateur sur branche test/camera-course. Aucun changement de vitesse, animation, sprint ou particules. Pas de publication.
+
 - 2027-01-02 · PR #173 en brouillon · course normale, comparaison Godot transmise à Pierre. Tests camera_pouce, portes, detour et chapitre_eau OK. En attente, sans publication.
 
 - 2027-01-02 · Lou · lou/course-naturelle · essai de course normale à 5,3 m/s, animation du héros dans shaders/mouvement.gdshaderinc. Sans publication.
