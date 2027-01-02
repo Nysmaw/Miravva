@@ -12,7 +12,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 7d968763ab4859ddcb05c420c4cb715657754492
+          ref: 9ac369b47064fc566dcef108c599ee7b51d34a5d
           sparse-checkout: |
             godot/projet
             godot/fabrication
