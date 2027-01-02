@@ -15,9 +15,9 @@ Distinguer **proposition**, **validation de Pierre**, **intégration locale**, *
 
 ### Codex
 
-- 2027-01-02 · Lou · lou/comptes-godot · [PR #174](https://github.com/Nysmaw/Miravva/pull/174) brouillon. Accueil et reprise des profils dans Godot, menu séparé, réseau désactivé. Tests locaux comptes, menu_comptes simulé, livre, portes, détour, reprises du fort et chapitre Eau, SQL en mémoire. Migration production refusée par la revue automatique. À valider avec Pierre avant déploiement, notamment suppression du profil historique, codes et essai entre appareils. Aucun export ni publication.
+- 2027-01-02 · Lou · `lou/appuis-course` · Caméra validée et reprise à l’identique. [Étape 2 sur branche](https://github.com/Nysmaw/Miravva/commit/c18764c5f244dffb0b39901e03f12c90d243b029) · touches de peinture sous les talons en course, pavés, terre, brins d’herbe et binôme allégé. Foulée 3,36 m, vitesse, sprint et poses inchangés. [Neuf tests réussis](https://github.com/Nysmaw/Miravva/actions/runs/53308059034). [Chrome logiciel](https://github.com/Nysmaw/Miravva/actions/runs/53308058981) rue 1,88 → 1,94 et champ 3,58 → 3,97 images/s, performance mobile à vérifier. Comparatif vidéo de 24 s prêt pour Pierre. En attente de validation, aucune fusion ni publication.
 
-- 2027-01-02 · Lou · `lou/appuis-course` · Caméra validée, étape 2 sur la branche caméra. Appuis du héros et du binôme dans godot/projet/socle.gd, route3d/route.gd, route3d/sol_pays/sud.gd, appuis_course.gd et godot/tests/appuis_course.gd. Comparaison sur test/appuis-course. Foulée inchangée, pas de publication.
+- 2027-01-02 · Lou · lou/comptes-godot · [PR #174](https://github.com/Nysmaw/Miravva/pull/174) brouillon. Accueil et reprise des profils dans Godot, menu séparé, réseau désactivé. Tests locaux comptes, menu_comptes simulé, livre, portes, détour, reprises du fort et chapitre Eau, SQL en mémoire. Migration production refusée par la revue automatique. À valider avec Pierre avant déploiement, notamment suppression du profil historique, codes et essai entre appareils. Aucun export ni publication.
 
 - 2027-01-02 · Lou · lou/comptes-godot · Essai séparé de connexion par code, sauvegarde et reprise hors ligne. godot/projet/comptes, duel/entree.gd, tests et SQL sous godot/. Aucun déploiement.
 
