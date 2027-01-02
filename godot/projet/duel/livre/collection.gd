@@ -70,6 +70,7 @@ func reprendre(cfg:ConfigFile):
 		for k in ["prospecteur","cristal","pel"]:cartes[k]=2
 	if cfg.get_value("ouverture","pluie_apprise",false)==true:cartes.pluie=2
 	if cfg.get_value("ouverture","petit_esprit_gagne",false)==true:cartes.pes=2
+	if cfg.get_value("ouverture","eaux_claires",false)==true:cartes.sve=2
 	if avant!=cartes:sauver()
 
 func ouvert():

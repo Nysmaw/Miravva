@@ -69,7 +69,7 @@ func installer(quartier,passages):
 	portiques.append([pont_port.to_global(Vector3.FORWARD*4.5),pont_port.global_position+pont_port.global_basis.z.normalized()*6.36,1.82])
 	portiques.append([Vector3(-35.7,0,9.85),Vector3(-40.65,0,10.2),2.13])
 	portiques.append([Vector3(-46.896,0,23.662),Vector3(-50.636,0,25.206),1.6])
-	for chemin in ["Riche/Maison13","Quartier","QuartierDuPhare/Phare","Socle"]:
+	for chemin in ["Riche/Maison13","Quartier","Muraille","QuartierDuPhare/Phare","Socle"]:
 		var obj=ville.get_node_or_null(chemin)
 		if obj:obj.add_to_group("interieur")
 	for objet in ville.find_children("*","GeometryInstance3D",true,false):
@@ -90,12 +90,15 @@ func installer(quartier,passages):
 		echappee(ville.get_node(chemin),VUE_OUEST)
 	for chemin in ["Rues/Volets9","Artisans/Tonnelier","Rues/Aile"]:
 		echappee(ville.get_node(chemin),RIVE_OUEST)
-	for chemin in ["Riche/Maison3","Luxe/Patio","Riche/Maison7","Riche/Maison8","Riche/Maison11","Riche/Maison12","Riche/Maison13","Rues/PanCoupe7","Rues/Volets6"]:
+	for chemin in ["Riche/Maison3","Luxe/Patio","Riche/Maison7","Riche/Maison8","Riche/Maison10","Riche/Maison11","Riche/Maison12","Riche/Maison13","Rues/PanCoupe7","Rues/Volets6"]:
 		echappee(ville.get_node(chemin),VUE_EST)
 	for lot in ville.get_node("Rues").get_children():
 		if lot.is_in_group("raccord_ouest"):lot.layers|=VUE_OUEST
 		if lot.is_in_group("raccord_est"):lot.layers|=VUE_EST
 	for lot in ville.get_node("Place").get_children():
+		# Le parapet ouest dépasse des deux bouts de la rangée N8–N10.
+		if lot is MultiMeshInstance3D and lot.layers==OUEST and lot.name.begins_with("Pierre"):
+			lot.layers|=SOL
 		if lot is MeshInstance3D and lot.mesh and lot.get_aabb().size.y<.01:
 			if lot.layers==OUEST:lot.layers|=VUE_OUEST
 			elif lot.layers==EST:lot.layers|=VUE_EST
@@ -147,6 +150,14 @@ static func secteur(p:Vector3)->int:
 func _process(_dt):
 	if socle.cam.is_current():actualiser(socle.heros.global_position)
 
+# N10 laisse d’abord voir la rive de la Taverne, puis N9 dégage
+# la diagonale vers la Caserne et le Marché le long du rempart.
+# Marges prises en amont des deux angles, en mètres depuis la fontaine.
+static func ouverture(p:Vector3)->int:
+	if (p.x< -37. and p.z>48.) or (p.x< -34. and p.z>55.):return VILLE
+	if p.x< -32. and p.z>40. and p.z<48.:return OUEST
+	return 0
+
 func actualiser(p):
 	if p.y>2.2:
 		dedans=false
@@ -184,9 +195,12 @@ func actualiser(p):
 		break
 	dedans=interieur
 	if dedans:
-		masque=(normal & ~(VILLE|CANAL)) | SOL
-		if visible_par_pont(0):masque|=vue_ouest()
-		if visible_par_pont(1):masque|=VUE_EST
+		# Les retours de façade côté canal sont visibles aux extrémités.
+		masque=(normal & ~VILLE) | SOL
+		# La caméra peut franchir le coin avant le héros, ou y rester en reculant.
+		masque|=ouverture(p)|ouverture(socle.cam.global_position)
+		if visible_par_pont(0):masque|=OUEST if p.z<48. else vue_ouest()
+		if visible_par_pont(1):masque|=EST if p.z<48. else VUE_EST
 	elif masque==normal and p.x< -24.:
 		masque=masque_port(p)
 	# Une caméra haute peut regarder par-dessus les créneaux.

@@ -12,6 +12,16 @@ var nappe
 var phase=0.
 var duel
 var recompense
+var cour=preload("res://route3d/cour.gd").new()
+const ETAPES=["route_fort","fourche","hameau","duel_esprit","gain_esprit","suite_fort","foret_sud","clairiere","fort_sud",
+	"accueil_fort","duel_fort","defaite_fort","victoire_fort","gain_fort","nuit_fort","matin_fort","retour_foret","retour_fourche","retour_ville","libre_sud"]
+
+func retour():
+	return h.cfg.get_value("ouverture","eaux_claires",false)
+
+func libre():
+	return h.cfg.get_value("ouverture","rapport_fort",false)
+
 
 func installer(route,etape):
 	h=route
@@ -24,9 +34,18 @@ func installer(route,etape):
 	h.add_child(esprit)
 	esprit.position=h.pos(PLACE.x,PLACE.y)
 	esprit.hide()
+	h.add_child(cour)
+	cour.installer(h)
 	mode=etape
 	match mode:
-		"route_fort":pass
+		"route_fort","libre_sud":pass
+		"accueil_fort","duel_fort","defaite_fort","victoire_fort","gain_fort","nuit_fort":
+			arreter()
+			au_feu.call_deferred(mode)
+		"matin_fort":continuer(-135.,296.,2.96)
+		"retour_foret":continuer(-13.8,218.,PI)
+		"retour_fourche":continuer(h.axe(130.),140.,PI)
+		"retour_ville":continuer(h.axe(130.),126.,PI)
 		"suite_fort":continuer(-6.,136.,0.)
 		"foret_sud":continuer(-13.8,218.,.8)
 		"clairiere":continuer(-112.7,253.2,.95)
@@ -34,6 +53,7 @@ func installer(route,etape):
 		"hameau":entrer()
 		"duel_esprit","gain_esprit":rencontre.call_deferred(true)
 		_:fourche()
+	cour.actualiser()
 
 func gagne():
 	return h.cfg.get_value("ouverture","petit_esprit_gagne",false)
@@ -74,6 +94,24 @@ func continuer(x,b,angle):
 
 func suivre():
 	var p=h.amie.position
+	cour.actualiser()
+	var profondeur=-p.z
+	if mode=="hameau":
+		if p.x> -8. and absf(p.z+130.)<5.:fourche()
+		elif h.distance_sol(p).distance_to(PLACE)<4.4:rencontre()
+		return
+	if retour() or libre():
+		# La décision de rentrer reste acquise après un détour et une reprise.
+		if not gagne() and absf(p.x-h.axe(130.))<8. and absf(profondeur-130.)<4. and mode!="retour_ville":
+			fourche()
+		elif mode=="matin_fort" and profondeur<218.:sauver("retour_foret")
+		elif mode=="retour_foret" and profondeur<140.:sauver("retour_fourche")
+		elif mode=="retour_ville" and profondeur>141.:sauver("retour_fourche")
+		elif mode=="retour_ville" and profondeur<112. and libre():sauver("libre_sud")
+		return
+	if h.distance_sol(p).distance_to(cour.CONTACT)<4.:
+		au_feu("accueil_fort")
+		return
 	if mode=="route_fort" and absf(p.x-h.axe(130.))<8. and -p.z>=125. and -p.z<139.:
 		arreter()
 		replacer(h.axe(130.),130.)
@@ -87,16 +125,20 @@ func suivre():
 		elif b<276. and p.x< -107. and mode!="clairiere":sauver("clairiere")
 		elif b>207. and p.x> -104. and mode!="foret_sud":sauver("foret_sud")
 		elif b<201. and mode!="suite_fort":sauver("suite_fort")
-	elif mode=="hameau":
-		if p.x> -8. and absf(p.z+130.)<5.:fourche()
-		elif h.distance_sol(p).distance_to(PLACE)<4.4:rencontre()
 
 func fourche():
+	if (retour() or libre()) and gagne():
+		sauver("retour_ville")
+		continuer(h.axe(130.),126.,PI)
+		return
 	h.sentier_ouvert=false
 	arreter()
 	replacer(h.axe(130.),130.)
 	sauver("fourche")
-	proposer("La route du sud",["Continuer la mission"] if gagne() else ["Continuer la mission","Visiter le hameau"])
+	var choix="Continuer la mission"
+	if retour():choix=h.textes.fort.rentrer
+	if libre():choix=h.textes.fort.ville
+	proposer("La route du sud",[choix] if gagne() else [choix,"Visiter le hameau"])
 
 func entrer():
 	h.sentier_ouvert=true
@@ -138,12 +180,16 @@ func _input(e):
 		var choix=boutons[i]
 		boutons=[]
 		menu.queue_redraw()
+		if choix==h.textes.fort.rentrer or choix==h.textes.fort.ville:
+			sauver("retour_ville")
+			continuer(h.axe(130.),126.,PI)
+			return
 		match choix:
 			"Visiter le hameau":entrer()
 			"Continuer la mission":
 				sauver("suite_fort")
 				continuer(h.axe(130.),130.,0.)
-			"Recommencer":combattre()
+			"Recommencer":combattre(mode=="defaite_fort")
 			_:
 				esprit.hide()
 				esprit.position=h.pos(PLACE.x,PLACE.y)
@@ -175,7 +221,8 @@ func rencontre(reprise=false):
 	if not reprise:await h.replique.dire(h.partenaire,"Encore un ? Il est tout petit…")
 	combattre()
 
-func combattre():
+func combattre(fort=false):
+	if fort:sauver("duel_fort")
 	if h.ambiance:h.ambiance.pause(true)
 	var f=get_window()
 	var taille=f.content_scale_size
@@ -183,7 +230,11 @@ func combattre():
 	var echelle=f.content_scale_mode
 	var fps=Engine.max_fps
 	f.disable_3d=true
-	duel=Duel.new()
+	if fort:
+		duel=preload("res://duel/sentinelle.gd").new()
+		duel.esprit=gagne()
+		duel.guide=h.textes.fort
+	else:duel=Duel.new()
 	add_child(duel)
 	var victoire=await duel.resultat
 	duel.set_process_input(false)
@@ -196,6 +247,9 @@ func combattre():
 	f.disable_3d=false
 	Engine.max_fps=fps
 	if h.ambiance:h.ambiance.pause(false)
+	if fort:
+		au_feu("victoire_fort" if victoire else "defaite_fort")
+		return
 	if not victoire:
 		proposer("Défaite",["Recommencer","Quitter le hameau"])
 		return
@@ -284,3 +338,54 @@ func _process(dt):
 	if esprit.visible and not duel:
 		phase+=dt
 		esprit.rotation.y=phase*1.4
+
+func au_feu(etape):
+	arreter()
+	sauver(etape)
+	h.amie.position=h.pos(-135.45,296.42)
+	h.corps3d.position=h.pos(-135.6,297.52)
+	for a in [h.amie,h.corps3d]:a.rotation.y=-PI/2
+	h.cmd.yaw=PI/2
+	h.cmd.pitch=.19
+	h.cadrer()
+	h.cam.position.z=-297.
+	cour.actualiser()
+	var guide=h.textes.fort
+	if mode=="accueil_fort":
+		for ligne in guide.arrivee:
+			await h.replique.dire(h.partenaire if ligne[0]=="Binôme" else ligne[0],ligne[1])
+	if mode in ["accueil_fort","duel_fort"]:
+		combattre(true)
+		return
+	if mode=="defaite_fort":
+		proposer("Défaite",["Recommencer"])
+		return
+	if mode=="victoire_fort":
+		await h.replique.dire(guide.nom,guide.victoire)
+		sauver("gain_fort")
+	if mode=="gain_fort":
+		recompense=preload("res://histoire/apprentissage.gd").new()
+		recompense.cle="sve"
+		recompense.guide=guide.gain
+		add_child(recompense)
+		await recompense.appris
+		recompense.queue_free()
+		recompense=null
+		sauver("nuit_fort")
+	var voile=ColorRect.new()
+	voile.color=Color.BLACK
+	voile.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	voile.modulate.a=0.
+	add_child(voile)
+	await create_tween().tween_property(voile,"modulate:a",1.,.6).finished
+	h.cfg.set_value("ouverture","eaux_claires",true)
+	sauver("matin_fort")
+	preload("res://duel/livre/collection.gd").new().reprendre(h.cfg)
+	cour.actualiser()
+	continuer(-135.,296.,2.96)
+	arreter()
+	await get_tree().create_timer(.45).timeout
+	await create_tween().tween_property(voile,"modulate:a",0.,.65).finished
+	voile.queue_free()
+	h.arrive=false
+	h.cmd.libre(true)

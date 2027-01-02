@@ -6,6 +6,8 @@ const FICHIER := "user://histoire.cfg"
 const CONSEIL := ["rapport_1","rapport_2","rapport_3"]
 var conseil
 var rapport_fait := false
+var second_rapport := false
+var mission_finie := false
 const ETAPES := ["promenade","depart_fort","matin","retrouvailles","porte_pluie","exercice","bilan_pluie","gain_pluie","epilogue","parchemin","ville","course","camera","objectif","question","saisie","reponse","retour","lecon","apres_mur","punition","trajet","salle","rangement","decouverte","carte_avva","invitation","lecon_pluie","apres_pluie","carte_pluie","marche","maison","enveloppe","lettre","lettre_suite","prospecteur","accueil","explication","remise","cristal","binome","rencontre","course_pont","presentation","passage","chemin","elementaire","combat","dissolution","victoire","gain","rapport","fin","termine"]
 var amie
 const PAYSAGE="res://route3d/sol_pays/paysage.scn"
@@ -92,6 +94,9 @@ func _ready():
 		cristal_pris=cfg.get_value("ouverture","cristal_appel",false)
 		elementaire_gagne=cfg.get_value("ouverture","elementaire_gagne",false)
 		binome=cfg.get_value("ouverture","binome","")
+		mission_finie=cfg.get_value("ouverture","rapport_fort",false)
+		second_rapport=cfg.get_value("ouverture","eaux_claires",false) and not mission_finie
+		if reprise=="promenade" and second_rapport:reprise="rapport"
 		rapport_fait=cfg.get_value("ouverture","rapport_fait",false)
 		if reprise in ["termine","epilogue"] and pluie_apprise:
 			reprise="depart_fort"
@@ -158,6 +163,11 @@ func passer(nouvelle:String):
 	etape=nouvelle
 	temps=0.
 	var cfg:=ConfigFile.new()
+	# Garder les gains du pays sans réimporter les portes ou excursions.
+	if etape!="parchemin" and cfg.load(FICHIER)==OK:
+		for section in ["retour","excursion"]:
+			if cfg.has_section(section):cfg.erase_section(section)
+	cfg.set_value("ouverture","rapport_fort",mission_finie)
 	cfg.set_value("ouverture","etape",etape)
 	cfg.set_value("ouverture","matin_v28",true)
 	cfg.set_value("ouverture","prenom",prenom)
@@ -535,6 +545,8 @@ func recommencer():
 	chemins_guides.clear()
 	if dialogue.ligne>=0: return
 	quitter_conseil()
+	mission_finie=false
+	second_rapport=false
 	rapport_fait=false
 	elementaire_gagne=false
 	binome=""
@@ -592,8 +604,8 @@ func franchir_porte():
 	if porte.is_empty():return false
 	var cfg=ConfigFile.new()
 	cfg.load(FICHIER)
-	if porte=="sud" and pluie_apprise:
-		cfg.set_value("ouverture","etape","route_fort")
+	if porte=="sud" and (pluie_apprise or etape=="promenade"):
+		cfg.set_value("ouverture","etape","libre_sud" if mission_finie else "route_fort")
 	else:cfg.set_value("excursion","porte",porte)
 	if cfg.save(FICHIER)!=OK:return false
 	en_scene=true
@@ -811,6 +823,21 @@ func audience():
 	lever_tetes(.51)
 	cadrer()
 	conversation.make_current()
+	if second_rapport:
+		for ligne in ui.textes.fort.rapport:
+			await texte_scene.dire(binome if ligne[0]=="Binôme" else ligne[0],ligne[1])
+		await fondu(true)
+		lever_tetes(0.)
+		second.queue_free()
+		quitter_conseil()
+		placer(hotel.to_global(Vector3(0,0,6.)),hotel.rotation.y-PI/2)
+		$Socle.cam.make_current()
+		mission_finie=true
+		second_rapport=false
+		await fondu(false)
+		en_scene=false
+		passer("promenade")
+		return
 	var lignes=ui.textes.passages
 	for id in ["rapport_1","rapport_2"]:
 		await texte_scene.dire("Le Conseil",lignes[id].lignes[0][1])

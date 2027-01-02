@@ -24,11 +24,16 @@ func _ready():
 		if ambiance:ambiance.pause(false)
 	cfg.load(FICHIER)
 	partenaire=cfg.get_value("ouverture","binome","Binôme")
+	if partenaire.is_empty():partenaire="Binôme"
 	textes=JSON.parse_string(FileAccess.get_file_as_string("res://histoire/avva.json"))
 	add_child(replique)
 	var entree=cfg.get_value("excursion","porte","")
 	if entree in ["est","ouest","sud"]:
 		exploration=true
+		if cfg.get_value("ouverture","eaux_claires",false):
+			var cour=preload("res://route3d/cour.gd").new()
+			add_child(cour)
+			cour.installer(self)
 		prolongement.dit=true
 		goutte.free()
 		var p=seuils[entree][0]
@@ -42,7 +47,7 @@ func _ready():
 		cadrer()
 		return
 	var etape=cfg.get_value("ouverture","etape","")
-	if etape in ["route_fort","fourche","hameau","duel_esprit","gain_esprit","suite_fort","foret_sud","clairiere","fort_sud"]:
+	if etape in preload("res://route3d/detour.gd").ETAPES:
 		detour=true
 		goutte.free()
 		prolongement.dit=true
@@ -90,6 +95,8 @@ func rentrer():
 		if distance_sol(d).dot(axe)>=-.1:continue
 		cfg.load(FICHIER)
 		if exploration:cfg.erase_section("excursion")
+		elif detour and sud.retour() and not sud.libre():
+			cfg.set_value("ouverture","etape","rapport")
 		else:cfg.set_value("ouverture","etape","promenade" if detour else "binome")
 		cfg.set_value("retour","porte",porte)
 		if cfg.save(FICHIER)!=OK:return false
