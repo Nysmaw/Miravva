@@ -1,6 +1,6 @@
 extends RefCounted
 const C=preload("../cartes.gd")
-const PREFS="user://preferences.cfg"
+const Profil=preload("res://comptes/profil.gd")
 const DOS=["auto","mir","glace","vapeur","lave","foudre","bois","sable"]
 const TEINTES={"feu":"#ff6a3d","eau":"#3aa6ff","terre":"#b5793f","air":"#e9f1fa"}
 const SIGNES={"feu":"M50,14 L88,82 L12,82Z","eau":"M12,18 L88,18 L50,86Z","air":"M50,14 L88,82 L12,82Z M22,56 H78","terre":"M12,18 L88,18 L50,86Z M22,44 H78"}
@@ -11,8 +11,13 @@ static var sons=true
 static var aide=true
 static var cache={}
 static func lire():
+	prenom=""
+	choix="auto"
+	masquage=true
+	sons=true
+	aide=true
 	var f=ConfigFile.new()
-	if f.load(PREFS)!=OK:return
+	if f.load(Profil.dossier+"preferences.cfg")!=OK:return
 	prenom=str(f.get_value("options","prenom",""))
 	var dos=f.get_value("options","dos","auto")
 	choix=dos if dos in DOS else "auto"
@@ -27,7 +32,7 @@ static func garder():
 	f.set_value("options","sons",sons)
 	f.set_value("options","masquage",masquage)
 	f.set_value("options","aide",aide)
-	if f.save(PREFS)!=OK:push_warning("Préférences indisponibles")
+	if f.save(Profil.dossier+"preferences.cfg")!=OK:push_warning("Préférences indisponibles")
 
 static func grad(id,a,b,x="1"):
 	return '<linearGradient id="%s" x1="0" y1="0" x2="%s" y2="1"><stop stop-color="%s"/><stop offset="1" stop-color="%s"/></linearGradient>'%[id,x,a,b]

@@ -12,6 +12,7 @@ var decks=[]
 var erreur=false
 
 func _init(libre=false,dossier="user://"):
+	if dossier=="user://":dossier=preload("res://comptes/profil.gd").dossier
 	essai=libre
 	fichier=dossier+("decks_libres.json" if essai else "livre.json")
 	var donnees={}

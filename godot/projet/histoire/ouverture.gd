@@ -2,7 +2,7 @@ extends Node3D
 signal lecon_du_mur
 
 const DECALAGE_PORTE := Vector3(-9,0,34)
-const FICHIER := "user://histoire.cfg"
+var FICHIER=preload("res://comptes/profil.gd").dossier+"histoire.cfg"
 const CONSEIL := ["rapport_1","rapport_2","rapport_3"]
 var conseil
 var rapport_fait := false

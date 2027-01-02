@@ -1,6 +1,6 @@
 extends "res://route3d/essai/sud.gd"
 
-const FICHIER="user://histoire.cfg"
+var FICHIER=preload("res://comptes/profil.gd").dossier+"histoire.cfg"
 var cfg=ConfigFile.new()
 var etape=""
 
