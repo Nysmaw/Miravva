@@ -15,6 +15,8 @@ Distinguer **proposition**, **validation de Pierre**, **intégration locale**, *
 
 ### Codex
 
+- 2027-01-02 · PR #171 en brouillon https://github.com/Nysmaw/Miravva/pull/171 · Prénoms agrandis, retrait des personnages et élémentaires 3D sauf le duo, illustrations conservées, choix Recycler / Poser pour les Énergies, rouleau retiré à la prise. Tests locaux réussis (prenom, recyclage, chapitre_eau, lecons, livre, pluie, detour, halle, duels et formulaire Chromium). À contrôler sur iPhone, notamment les cadrages. Pas de fusion ni publication.
+
 - 2027-01-02 · En cours sur lou/saisie-visuels-terrains · Pierre confirme le retrait des seuls modèles 3D hors héros, les deux choix pour les Énergies et demande le retrait du parchemin flottant à la prise (histoire/bibliotheque, rayonnages, ouverture et tests/chapitre_eau).
 
 - 2027-01-02 · Lou · lou/saisie-visuels-terrains sur v66. Saisie du prénom (histoire/interface.gd et prenom_web.gd), représentations des personnages et élémentaires, vérification de la règle de recyclage (duel, histoire, tests). Pas de publication prévue.
