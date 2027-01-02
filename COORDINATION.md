@@ -15,7 +15,7 @@ Distinguer **proposition**, **validation de Pierre**, **intégration locale**, *
 
 ### Codex
 
-- 2027-01-02 · Essai caméra opaque · Variante privée de `52266b9`, branche locale `lou/essai-camera-opaque`. Rétablissement des shaders v64 sans fondu et libellé de l’essai. Aucun changement de monde/ ni du jeu public.
+- 2027-01-02 · Essai caméra opaque · Deuxième essai privé déployé, `lou/essai-camera-opaque` local `bf83229`. Rendu v64 sans fondu, 192 positions conformes et 26 m sans rotation automatique sur le paquet. La fontaine peut occulter tout l’écran. Essai sur iPhone et avis de Pierre attendus. Jeu public inchangé.
 
 - 2027-01-02 · Essai privé caméra · Essai v64 isolé déployé en privé, branche locale `lou/essai-camera-fixe`, commit `52266b9`. Dans le paquet, recul conforme sur 192 vues et rotation automatique nulle sur 26 m. Rendu contrôlé sous Godot. Safari et fluidité à vérifier par Pierre. Aucun changement de monde/ ni du jeu public.
 
