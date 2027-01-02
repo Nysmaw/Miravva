@@ -148,8 +148,11 @@ code, rep = lire("builds?limit=5&sort=-uploadedDate&include=buildBetaDetail,preR
 if code == 200:
     for x in rep["data"]:
         print("Envoi", x["attributes"]["version"], ":", x["attributes"]["processingState"])
+    numeros = {x["relationships"]["buildBetaDetail"]["data"]["id"]:x["attributes"]["version"]
+               for x in rep["data"] if x.get("relationships", {}).get("buildBetaDetail", {}).get("data")}
     for x in rep.get("included", []):
         if x["type"] == "buildBetaDetails":
+            print("TestFlight", numeros.get(x["id"], "?"), x["attributes"]["internalBuildState"])
             print("  état interne :", x["attributes"]["internalBuildState"], ", externe :", x["attributes"]["externalBuildState"])
     if rep["data"]:
         c1, r1 = lire("betaAppReviewSubmissions?filter[build]=" + rep["data"][0]["id"])
@@ -166,5 +169,5 @@ if code == 200:
         print("  groupe interne" if a["isInternalGroup"] else "  groupe externe", ", tous les envois :", a.get("hasAccessToAllBuilds"),
               ", testeurs :", [t["attributes"].get("state") for t in r2["data"]] if c2 == 200 else c2)
         c3, r3 = lire("betaGroups/" + x["id"] + "/builds?limit=20")
-        print("    envois accessibles :", len(r3["data"]) if c3 == 200 else c3)
+        print("    envois accessibles :", [b["attributes"]["version"] for b in r3["data"]] if c3 == 200 else c3)
 sys.exit(0 if ok else "Apple refuse au moins un accès.")

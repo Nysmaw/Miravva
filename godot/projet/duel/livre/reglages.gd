@@ -7,6 +7,7 @@ var page=""
 var duel
 var gestes
 var exploration=false
+var mesure=null
 var gear=Rect2()
 var t=Vector2.ZERO
 var echelle=1.
@@ -126,6 +127,7 @@ func dessiner():
 		if not duel and get_tree().has_group("masquage_ville"): items.append(["masquage","Masquer les maisons cachées",A.masquage])
 		if duel and not duel.zoom and duel.apercus.is_empty():items.append(["main","Masquer ma main",false])
 		items.append(["fps","Compteur FPS",A.afficher_fps])
+		if test_disponible():items.append(["vitesse","Test de vitesse",false])
 		var largeur=(w-42)/2 if grand else w-32
 		for i in items.size():
 			var it=items[i]
@@ -149,6 +151,7 @@ func dessiner():
 		bouton("confirmer","Recommencer",x+66,bas,144)
 
 func _input(e):
+	if is_instance_valid(mesure):return
 	if not vue.visible:return
 	if page!="" and e is InputEventKey and e.pressed and e.keycode==KEY_ESCAPE:
 		get_viewport().set_input_as_handled()
@@ -188,6 +191,12 @@ func agir(k):
 	var s=get_tree().current_scene
 	match k:
 		"fermer":fermer()
+		"vitesse":
+			if not test_disponible() or is_instance_valid(mesure):return
+			fermer()
+			mesure=preload("res://diagnostic/vitesse.gd").new()
+			get_tree().root.add_child(mesure)
+			mesure.demarrer.call_deferred(s)
 		"fps":
 			A.afficher_fps=not A.afficher_fps
 			A.garder()
@@ -264,3 +273,6 @@ func appliquer_nom():
 		s.prenom=A.prenom
 		s.ui.nom=A.prenom
 		s.dialogue.prenom=A.prenom
+
+func test_disponible():
+	return not OS.has_feature("web") and (OS.has_feature("testflight") or (OS.is_debug_build() and "--test-vitesse" in OS.get_cmdline_user_args())) and not duel and get_tree().has_group("masquage_ville")

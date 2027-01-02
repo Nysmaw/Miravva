@@ -1,0 +1,265 @@
+extends CanvasLayer
+# Le test vit dans la fenêtre du jeu, avec sa vraie caméra. Aucune sauvegarde.
+const Livre=preload("res://duel/livre/livre.gd")
+const S=preload("res://duel/style.gd")
+const NOMS=["Normal","Anticrénelage 2×","Sans anticrénelage","Résolution 70 %","Résolution 50 %","Sol uni","Mer et ciel unis","Sans maisons","Sans interface","Logique en pause","Normal · fin"]
+const LIEUX=["Fontaine","Cour"]
+var s
+var ville
+var vp
+var scene_active
+var ancien=[]
+var couches=[]
+var maisons=[]
+var sol=[]
+var eau=[]
+var resultats=[[],[]]
+var pixels=[]
+var fond=Node2D.new()
+var statut=""
+var termine=false
+var retour=Rect2()
+var interrompu=false
+var essai=false
+var repere=-1
+var cas=-1
+var lieu=-1
+var dimensions=Vector2.ZERO
+var ecran_actif
+var pret=false
+var echelle=1.
+var aire=Vector2.ZERO
+
+func _ready():
+	layer=124
+	process_mode=Node.PROCESS_MODE_ALWAYS
+	add_child(fond)
+	fond.draw.connect(dessiner)
+	get_viewport().size_changed.connect(disposer)
+	disposer()
+
+func disposer():
+	var t=get_viewport().get_visible_rect().size
+	if pret and not termine and t!=dimensions:interrompu=true
+	var r=Livre.zone_sure(t)
+	echelle=minf(r.size.x/354.,r.size.y/598.)
+	if not termine:echelle=Livre.unite(t)
+	echelle=maxf(.01,echelle)
+	fond.scale=Vector2.ONE*echelle
+	aire=r.size/echelle
+	fond.position=r.position
+	fond.queue_redraw()
+
+func _input(e):
+	get_viewport().set_input_as_handled()
+	if termine and e is InputEventScreenTouch and e.pressed and retour.has_point(fond.to_local(e.position)):
+		quitter()
+
+func _notification(quoi):
+	if quoi in [NOTIFICATION_APPLICATION_PAUSED,NOTIFICATION_APPLICATION_FOCUS_OUT] and pret and not termine:
+		interrompu=true
+
+func retenir(obj,cles):
+	for cle in cles:ancien.append([obj,cle,obj.get(cle)])
+
+func uni(couleur):
+	var m=StandardMaterial3D.new()
+	m.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.cull_mode=BaseMaterial3D.CULL_DISABLED
+	m.albedo_color=Color(couleur)
+	return m
+
+func reperer():
+	var creme=uni("d5bd98")
+	for n in ville.find_children("*","MeshInstance3D",true,false):
+		if not n.mesh or n.mesh.get_surface_count()==0:continue
+		var m=n.get_active_material(0)
+		if m is ShaderMaterial and m.shader==preload("res://ville/dalles.gdshader"):
+			sol.append([n,n.material_override,creme])
+	for nom in ["Mer","Ciel"]:
+		var o=s.get_node(nom)
+		eau.append([o,o.material_override,uni("288fa6" if nom=="Mer" else "96cbea")])
+	for groupe in ville.get_node("Masquage").lots:
+		for n in groupe:
+			if n.visible:maisons.append(n)
+	# Les façades et leurs fenêtres du quartier sont regroupées par lots.
+	for n in ville.get_node("Quartier").get_children():
+		if n is StaticBody3D and not n.name.begins_with("Maison"):break
+		if n is StaticBody3D and n.visible:maisons.append(n)
+		if n is MeshInstance3D and n.visible:maisons.append(n)
+	for n in get_tree().root.find_children("*","CanvasLayer",true,false):
+		if n!=self and n.visible:couches.append(n)
+
+func demarrer(monde):
+	ville=monde
+	s=ville.get_node("Socle")
+	vp=get_viewport()
+	essai=OS.is_debug_build() and "--test-vitesse" in OS.get_cmdline_user_args()
+	dimensions=vp.get_visible_rect().size
+	scene_active=ville.is_processing()
+	ecran_actif=DisplayServer.screen_is_kept_on()
+	DisplayServer.screen_set_keep_on(true)
+	retenir(vp,["msaa_3d","scaling_3d_scale"])
+	retenir(s,["cible","bras","sur","pas","vitesse","vitesse_depart","temps","demande","elan","tourne","phase","phase_avant","transition","course","sprint","inclinaison","vise","lent","rapide","attente","mesure_iphone"])
+	retenir(s.heros,["transform","velocity"])
+	retenir(s.cmd,["yaw","pitch","zoom_ville","_repos","_rotation","dir"])
+	retenir(s.cam,["transform","near","cull_mask"])
+	retenir(s.passage,["actif","distance","precedente","dedans","amorce"])
+	ville.set_process(false)
+	s.mesure_iphone=true
+	s.cmd.dir=Vector2.ZERO
+	s.cmd._rotation=0.
+	s.cmd.zoom_ville=4.1
+	s.cmd.pitch=.30
+	s.vitesse=0.
+	s.demande=0.
+	s.vitesse_depart=0.
+	s.cam.make_current()
+	pret=true
+	annoncer("Préparation des deux vues…")
+	for i in 4:await RenderingServer.frame_post_draw
+	reperer()
+	for j in 2:
+		if interrompu:break
+		positionner(j)
+		for i in 5:await RenderingServer.frame_post_draw
+		for k in NOMS.size():
+			if interrompu:break
+			regler(k)
+			for i in 3:await RenderingServer.frame_post_draw
+			while Performance.get_monitor(Performance.PIPELINE_COMPILATIONS_DRAW)>repere and not interrompu:
+				repere=int(Performance.get_monitor(Performance.PIPELINE_COMPILATIONS_DRAW))
+				await RenderingServer.frame_post_draw
+	for j in 2:
+		if interrompu:break
+		positionner(j)
+		for i in 5:await RenderingServer.frame_post_draw
+		for k in NOMS.size():
+			if interrompu:break
+			regler(k)
+			annoncer("%s  ·  %d/22  ·  %s"%[LIEUX[j],j*11+k+1,NOMS[k]])
+			var valeurs=await mesurer()
+			if interrompu:break
+			resultats[j].append(valeurs)
+			if essai:print("MESURE ",j," ",k," ",valeurs)
+	restaurer()
+
+func annoncer(texte):
+	statut=texte
+	fond.queue_redraw()
+
+func positionner(j):
+	lieu=j
+	regler(0)
+	s.heros.position=Vector3(3,0,13) if j==0 else Vector3(-30,0,45)
+	s.heros.velocity=Vector3.ZERO
+	s.heros.reset_physics_interpolation()
+	s.cmd.yaw=deg_to_rad(10. if j==0 else -60.)
+	s.passage.actif=-1
+	s.cible=Vector3.ZERO
+	s.bras=1.
+	s._process(.05)
+	s.cam.reset_physics_interpolation()
+	s.passage.actualiser(s.heros.position)
+
+func regler(k):
+	cas=k
+	get_tree().paused=k==9
+	vp.msaa_3d=Viewport.MSAA_2X if k==1 else (Viewport.MSAA_DISABLED if k==2 else Viewport.MSAA_4X)
+	vp.scaling_3d_scale=.7 if k==3 else (.5 if k==4 else .8)
+	for l in [sol,eau]:
+		for a in l:a[0].material_override=a[2] if k==(5 if l==sol else 6) else a[1]
+	for n in maisons:n.visible=k!=7
+	for c in couches:c.visible=k!=8
+	fond.visible=k!=8
+
+func mesurer():
+	var temps=PackedInt64Array()
+	var debut=Time.get_ticks_usec()
+	var dernier=debut
+	var chauffe=1000000
+	var duree=4000000
+	while not interrompu:
+		await RenderingServer.frame_post_draw
+		var t=Time.get_ticks_usec()
+		if dernier-debut>=chauffe:temps.append(t-dernier)
+		dernier=t
+		if t-debut>=duree and temps.size()>0:break
+	if temps.is_empty():return []
+	return bilan(temps)
+
+static func bilan(temps):
+	temps.sort()
+	var n=temps.size()
+	var lents=maxi(1,ceili(n*.05))
+	var somme=0
+	var pire=0
+	for i in n:
+		somme+=temps[i]
+		if i>=n-lents:pire+=temps[i]
+	return [1000000.*n/somme,1000000.*lents/pire]
+
+func restaurer():
+	regler(0)
+	for f in [.8,.7,.5]:pixels.append(Vector2i(dimensions*f))
+	for a in ancien:a[0].set(a[1],a[2])
+	s.heros.reset_physics_interpolation()
+	s.cam.reset_physics_interpolation()
+	ville.set_process(scene_active)
+	DisplayServer.screen_set_keep_on(ecran_actif)
+	termine=true
+	get_tree().paused=true
+	disposer()
+
+func quitter():
+	get_tree().paused=false
+	queue_free()
+
+func plafond():
+	# Une cadence stable près du seuil est un indice, pas une preuve.
+	var candidats=[]
+	for groupe in resultats:
+		for v in groupe:candidats.append(v[0])
+	candidats.sort()
+	for seuil in [60,30]:
+		if candidats.size()>2 and candidats[-1]<=seuil*1.04 and candidats[-3]>=seuil*.97:return "%d FPS probable"%seuil
+	return "non détecté"
+
+func txt(texte,x,y,taille=14,c=S.CREME,w=0,alignement=.5):
+	S.texte(fond,texte,x,y,taille,c,w,0,alignement)
+
+func dessiner():
+	var x=aire.x*.5
+	if not termine:
+		var largeur=minf(310,aire.x-12)
+		fond.draw_style_box(S.boite(Color("081e30eb"),10),Rect2(x-largeur/2,aire.y-43,largeur,32))
+		txt(statut,x,aire.y-27,14,S.CREME,largeur-10)
+		return
+	fond.draw_rect(Rect2(-fond.position/echelle,get_viewport().get_visible_rect().size/echelle),Color("081e30"))
+	var y=aire.y*.5-296.
+	if interrompu:
+		txt("Test interrompu",x,y+200,22,S.OR)
+		txt("Relance le test en gardant la même orientation.",x,y+245,14,S.CREME,330)
+	else:
+		txt("Port-Écume  ·  Test de vitesse",x,y+18,20,S.OR)
+		txt("Images/s   ·   Bas = 5 % des images les plus lentes",x,y+45,13,S.CREME,342)
+		for j in 2:
+			var centre=x-2+112*j
+			txt(LIEUX[j],centre+9,y+74,16,S.OR)
+			txt("Moy.",centre-15,y+95,13)
+			txt("Bas",centre+35,y+95,13)
+		txt("Réglage",x-168,y+95,14,S.OR,104,0.)
+		for i in NOMS.size():
+			var ligne=y+119+26*i
+			if i%2==0:fond.draw_rect(Rect2(x-173,ligne-12,346,25),Color("12334a"))
+			txt(NOMS[i],x-168,ligne,14,S.CREME,123,0.)
+			for j in 2:
+				for k in 2:txt("%.1f"%resultats[j][i][k],x-17+j*112+k*50,ligne,14,S.VERT if k==0 else S.CREME,48)
+		var modele=OS.get_model_name()
+		txt("Miravva %s (%s)  ·  %s"%[ProjectSettings.get_setting("application/config/version"),ProjectSettings.get_setting("application/config/envoi","local"),modele],x,y+414,15,S.OR,340)
+		txt("Écran %d × %d px  ·  Plafond %s"%[dimensions.x,dimensions.y,plafond()],x,y+440,14,S.CREME,340)
+		for i in 3:
+			txt("Rendu 3D à %d %%    %d × %d px"%[[80,70,50][i],pixels[i].x,pixels[i].y],x,y+465+21*i,14,S.CREME,328)
+	retour=Rect2(x-88,y+536,176,46)
+	fond.draw_style_box(S.boite(S.OR,14),retour)
+	txt("Retour au jeu",x,y+559,16,S.BOIS)

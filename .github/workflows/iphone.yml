@@ -10,7 +10,7 @@ permissions:
   contents: read
 concurrency:
   group: iphone
-  cancel-in-progress: true
+  cancel-in-progress: false
 jobs:
   envoyer:
     runs-on: macos-26-intel
@@ -72,10 +72,10 @@ jobs:
           APPLE_ISSUER_ID: ${{ secrets.APPLE_ISSUER_ID }}
           APPLE_EQUIPE: ${{ secrets.APPLE_EQUIPE }}
         run: |
-          for i in {1..10}; do
+          for i in {1..16}; do
             sleep 45
             python3 godot/fabrication/iphone/apple_verifier.py | tee "$RUNNER_TEMP/statut.txt"
-            if grep -q "^Envoi $GITHUB_RUN_NUMBER : VALID$" "$RUNNER_TEMP/statut.txt"; then exit 0; fi
+            if grep -q "^TestFlight $GITHUB_RUN_NUMBER IN_BETA_TESTING$" "$RUNNER_TEMP/statut.txt"; then exit 0; fi
             if grep -Eq "^Envoi $GITHUB_RUN_NUMBER : (FAILED|INVALID)$" "$RUNNER_TEMP/statut.txt"; then exit 1; fi
           done
-          echo "Traitement Apple à vérifier."
+          echo "Disponibilité interne à vérifier chez Apple."; exit 1

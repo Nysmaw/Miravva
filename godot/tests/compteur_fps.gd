@@ -25,6 +25,7 @@ func run():
 		menu.vue.queue_redraw()
 		await RenderingServer.frame_post_draw
 		assert(menu.boutons.has("fps") and menu.boutons.has("masquage"))
+		assert(not menu.boutons.has("vitesse"))
 		for k in menu.boutons:
 			assert(menu.aire.encloses(menu.boutons[k]))
 			for j in menu.boutons:

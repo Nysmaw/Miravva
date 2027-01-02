@@ -26,6 +26,7 @@ var lent := 0.0
 var rapide := 0.0
 var attente := 0.0
 var vue_ville: Viewport
+var mesure_iphone := false
 var msaa_avant: Viewport.MSAA
 var recul := 9.5
 var passage:Node
@@ -168,6 +169,7 @@ func _process(dt: float) -> void:
 		_camera_classique(ou,dt)
 	$Ciel.position = cam.position
 	if vue_ville:
+		if mesure_iphone:return
 		_ajuste_finesse(Engine.get_frames_per_second(), dt)
 
 # Le volume physique du bassin s’arrête sous les jets. Intercepter aussi
