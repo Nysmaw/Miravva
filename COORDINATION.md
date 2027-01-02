@@ -15,6 +15,8 @@ Distinguer **proposition**, **validation de Pierre**, **intégration locale**, *
 
 ### Codex
 
+- 2027-01-02 · v67 publiée et vérifiée · [PR 171 fusionnée](https://github.com/Nysmaw/Miravva/pull/171) · [Jouer](https://nysmaw.github.io/Miravva/monde/?v=67). Export contrôlé (483 transformations), sprint, guidage, recyclage et prenom sur le paquet. Gestes tactiles et caméra sur export local Chromium. En ligne, démarrage Chromium et 9 morceaux identiques au paquet testé (67 280 712 octets). Pas d’essai sur iPhone physique.
+
 - 2027-01-02 · Pierre autorise la publication de la PR #171. Préparation de la v67 sur lou/saisie-visuels-terrains, project.godot et monde/.
 
 - 2027-01-02 · PR #171, commit 56e30cb · bouton Courir en ville et dans le pays. Test sprint à 60 et 10 images/s simulées, camera_pouce, portes, detour, maison_b, muraille et chapitre_eau réussis. Chronométré 3 s + 3 s. Contrôle iPhone à faire avant publication. Aucune fusion ni publication.
