@@ -15,6 +15,8 @@ Distinguer **proposition**, **validation de Pierre**, **intégration locale**, *
 
 ### Codex
 
+- 2027-01-02 · Marche TestFlight · lou/testflight-v65, préparation au démarrage, ville/jardin/zone.gd, diagnostic, réglages, tests et déclenchement iphone.yml. Aucun changement du jeu web.
+
 - 2027-01-02 · Comparatif FPS · [0.65 (10)](https://github.com/Nysmaw/Miravva/commit/1caff58b3e734630d8df6e4e1bd4629ef82249e4) disponible sur TestFlight interne, branche lou/testflight-v65. Compteur et diagnostic dans les réglages. Utiliser le 10, le 9 pouvait perdre une façade. Godot 4.6.3 local avec rendu, 22 mesures en 97 s, façade identique après rétablissement, tableau portrait, retour et compteur vérifiés. Jeu en ligne inchangé. Prochaine étape, analyser la capture iPhone de Pierre avant toute optimisation.
 
 - 2027-01-02 · Cour de la caserne · [Premier essai sur branche](https://github.com/Nysmaw/Miravva/commit/92703934b42fe6dfe34a910b6c0daffa8be30468) après fusion de sans-villa sur lou/caserne-cour-port-ecume. Cour et chêne, ombres de travail, quatre trajets aller-retour OK (cour_caserne.gd). Captures pont, sud et cour. Rendu logiciel ralenti au pont 26,8 → 20,0 i/s, iPhone non mesuré. En attente de Pierre avant optimisation et suite du quartier, puis recalculs et tests complets. Jeu public et version inchangés.
