@@ -44,12 +44,8 @@ Distinguer **proposition**, **validation de Pierre**, **intégration locale**, *
   - iPhone : envoi 6 (version 23) approuvé par Apple pour les testeurs externes, vérifié le 2027-01-01. Le prochain envoi passera au SDK 27 ; aucune date fixée par Pierre.
   - Prochaine action : relire et tester quand Pierre le demande.
 
-- 2027-01-02 · Fil « Port-Écume banlieue » · Villa au marché, demandée par Pierre. **Branche poussée, non fusionnée, non publiée** : `claude/villa-marche-17988594589749`.
-  - **SUSPENDU, ne pas fusionner.** Pierre garde la maison du céramiste et cherche un autre emplacement pour la villa. Ne pas utiliser cette branche.
-  - Céramiste supprimé, `Luxe/Villa` à sa place (34,3 ; 20,9) à 90 %, bassin, barque et passerelle retirés de la caserne. Fichiers : `ville/port_ecume.tscn`, `place.gd`, `luxe/`, `corrections_ville.json`, `soleil_ville.png`, `masquage.bin`, `lointain/` (Caserne, Heros, Marche), `fabrication/` (maquettes.gd, masquage.py), tests riche, quais, niveaux_ilots, vues_paquet.
-  - Réussis : riche, quartier, iles, portes, muraille, halle, grande_place, masquage, reprises_iles, niveaux_ilots (le test attend 7 maisons au lieu de 8). quais : deux échecs sur la rive sud-est, déjà présents en v64. place_muraille : non terminé en 110 s, avant comme après.
-  - Attention : `place.gd` est aussi modifié par `lou/camera-stable-fontaine-v65`. Publier la caméra d’abord, fusionner la villa ensuite.
-  - Prochaine étape : choix du nouvel emplacement par Pierre. Aucun fichier du jeu en cours de modification dans ce fil.
+- 2027-01-02 · Fil « Port-Écume banlieue » · Villa de la caserne supprimée à la demande de Pierre, avec son bassin, sa barque et sa passerelle. Le céramiste reste. **Travail en cours** sur `claude/sans-villa-17988632971689`. Fichiers : `ville/port_ecume.tscn`, `place.gd` (bassin et passerelle de la villa seulement), `luxe/`, JSON de la ville, ombres, masquage, `lointain/`, `fabrication/`, tests riche, vues_paquet, vues_placements, niveaux_ilots.
+  - `claude/villa-marche-17988594589749` est **abandonnée**, ne pas la fusionner.
 
 ## Messages à transmettre
 
