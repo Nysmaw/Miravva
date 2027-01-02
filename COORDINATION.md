@@ -15,6 +15,8 @@ Distinguer **proposition**, **validation de Pierre**, **intégration locale**, *
 
 ### Codex
 
+- 2027-01-02 · Maison méditerranéenne B · Branche `lou/port-ecume-maison-b` depuis main. Essai dans `godot/projet/ville/maison_b/`, `ville/port_ecume.tscn` et données générées. Sans publication.
+
 - 2027-01-02 · Marche TestFlight · lou/testflight-v65, préparation au démarrage, ville/jardin/zone.gd, diagnostic, réglages, tests et déclenchement iphone.yml. Aucun changement du jeu web.
 
 - 2027-01-02 · Comparatif FPS · [0.65 (10)](https://github.com/Nysmaw/Miravva/commit/1caff58b3e734630d8df6e4e1bd4629ef82249e4) disponible sur TestFlight interne, branche lou/testflight-v65. Compteur et diagnostic dans les réglages. Utiliser le 10, le 9 pouvait perdre une façade. Godot 4.6.3 local avec rendu, 22 mesures en 97 s, façade identique après rétablissement, tableau portrait, retour et compteur vérifiés. Jeu en ligne inchangé. Prochaine étape, analyser la capture iPhone de Pierre avant toute optimisation.
