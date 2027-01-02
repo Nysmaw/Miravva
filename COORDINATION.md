@@ -43,10 +43,11 @@ Distinguer **proposition**, **validation de Pierre**, **intégration locale**, *
   - Prochaine action : relire et tester quand Pierre le demande.
 
 - 2027-01-02 · Fil « Port-Écume banlieue » · Villa au marché, demandée par Pierre. **Branche poussée, non fusionnée, non publiée** : `claude/villa-marche-17988594589749`.
+  - **SUSPENDU, ne pas fusionner.** Pierre garde la maison du céramiste et cherche un autre emplacement pour la villa. Ne pas utiliser cette branche.
   - Céramiste supprimé, `Luxe/Villa` à sa place (34,3 ; 20,9) à 90 %, bassin, barque et passerelle retirés de la caserne. Fichiers : `ville/port_ecume.tscn`, `place.gd`, `luxe/`, `corrections_ville.json`, `soleil_ville.png`, `masquage.bin`, `lointain/` (Caserne, Heros, Marche), `fabrication/` (maquettes.gd, masquage.py), tests riche, quais, niveaux_ilots, vues_paquet.
   - Réussis : riche, quartier, iles, portes, muraille, halle, grande_place, masquage, reprises_iles, niveaux_ilots (le test attend 7 maisons au lieu de 8). quais : deux échecs sur la rive sud-est, déjà présents en v64. place_muraille : non terminé en 110 s, avant comme après.
   - Attention : `place.gd` est aussi modifié par `lou/camera-stable-fontaine-v65`. Publier la caméra d’abord, fusionner la villa ensuite.
-  - Prochaine étape : Pierre transmet à Lou le prompt du quartier de la caserne, qui part de cette branche. Aucun autre chantier actif dans ce fil.
+  - Prochaine étape : choix du nouvel emplacement par Pierre. Aucun fichier du jeu en cours de modification dans ce fil.
 
 ## Messages à transmettre
 
