@@ -129,7 +129,7 @@ func menu():
 			corps3d.rotation=etat[3]
 			cmd.yaw=etat[4]
 			cmd.pitch=etat[5]
-			recul=etat[6]
+			dynamique=etat[6]
 			cadrer()
 		return
 
@@ -245,7 +245,7 @@ func passage(direct):
 	en_transit=true
 	actif=false
 	cmd.libre(false)
-	var etat=[] if direct else [amie.position,corps3d.position,amie.rotation,corps3d.rotation,cmd.yaw,cmd.pitch,recul]
+	var etat=[] if direct else [amie.position,corps3d.position,amie.rotation,corps3d.rotation,cmd.yaw,cmd.pitch,dynamique]
 	get_tree().set_meta("passage",etat)
 	var voile=preload("passage.gd").new()
 	get_tree().root.add_child(voile)
