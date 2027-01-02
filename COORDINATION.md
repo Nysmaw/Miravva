@@ -15,7 +15,7 @@ Distinguer **proposition**, **validation de Pierre**, **intégration locale**, *
 
 ### Codex
 
-- 2027-01-02 · Façades v63 · N2 seule intégrée localement sur `lou/facades-v63`, commit local `8eb4b05`, base v62. Ombres, détours et masquage recalculés. Neuf tests demandés et niveaux_ilots réussis, place_muraille identique sur 308 vues. Avertissement ObjectDB à la sortie de reprises_iles. Captures pour Pierre, iPhone non mesuré. En attente de son avis avant toute autre maison. Aucun code poussé, aucune publication.
+- 2027-01-02 · Façades v63 · Pierre valide la direction de N2 et demande le retrait du four et de la grosse cheminée. Intervention locale sur `lou/facades-v63`, ville/jardin/boulangerie.gd, ombres et détours. Pas de publication.
 
 - 2027-01-02 · Publication v62 · Pierre a autorisé la publication commune. [PR 164](https://github.com/Nysmaw/Miravva/pull/164) fusionnée, [v62 vérifiée en ligne](https://nysmaw.github.io/Miravva/monde/?v=62). Fort sud et muraille livrés ensemble, îlots v61 conservés. Deux parcours, reprises, livre, portes, quartier, place, muraille, niveaux des îlots, 308 vues et Chromium local réussis. Fichiers web téléchargés identiques, 451 transformations et masquage validés. Restent fluidité et tactile sur iPhone. Aucun chantier actif sur ces fichiers.
 
