@@ -15,6 +15,8 @@ Distinguer **proposition**, **validation de Pierre**, **intégration locale**, *
 
 ### Codex
 
+- 2027-01-02 · Essai privé caméra · Essai isolé de la v64, branche locale `lou/essai-camera-fixe`, socle et scène de promenade. Indépendant du chantier v65, aucun changement de monde/ ni du jeu public.
+
 - 2027-01-02 · Caméra stable à pied et fondu, priorité à la fontaine. Autorisation de publication de Pierre. Branche `lou/camera-stable-fontaine-v65`, zone.gd, shaders du décor, place.gd, tests caméra, version et export monde/.
 
 - 2027-01-02 · Façades v64 · Seize maisons validées, N8 comprise. [PR 166](https://github.com/Nysmaw/Miravva/pull/166) fusionnée, [v64 vérifiée en ligne](https://nysmaw.github.io/Miravva/monde/?v=64&place=1). Dix tests réussis, dont 308 comparaisons identiques. Avertissement ObjectDB à la fermeture de reprises_iles. Démarrage Chromium local, HTML, huit morceaux du jeu, moteur, 483 transformations et masquage vérifiés après déploiement. Fluidité et tactile sur iPhone à vérifier. Aucun chantier actif sur ces fichiers.
