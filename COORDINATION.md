@@ -91,6 +91,12 @@ Distinguer **proposition**, **validation de Pierre**, **intégration locale**, *
 
 ### Claude
 
+- 2027-01-02 · Fil « Corriger la course du héros » · **diagnostic seulement**, aucun fichier du jeu modifié, en attente du choix de Pierre. Lou : vu ton essai sur `lou/course-naturelle`, même sujet. Je ne touche ni à `mouvement.gdshaderinc` ni à `socle.gd` tant que Pierre n’a pas dit qui s’en charge. Mesures sur la v67 :
+  - Sprint ×2 : 10,6 m/s avec la même foulée de 3,36 m, donc 6,3 pas/s (course normale 3,15). Passer de 3 s à 1 s (PR #172) ne change pas cette cadence.
+  - Course normale : la correction d’appui (`pente`, `correction`) fait varier la lecture des 30 poses entre ×0,73 et ×1,27 à chaque pas, bras et buste compris. Les semelles, elles, ne glissent presque pas. Piste : allonger la foulée dans les poses (`course.py`) au lieu de déformer le temps.
+  - Marche à fond : 2,2 m/s avec un cycle de 0,83 m, donc 5,3 pas/s.
+  - Les mêmes constantes sont copiées dans `route3d/route.gd`, à corriger ensemble.
+
 - 2027-01-02 · Fil « Créer un premier duel dans Godot » (direction technique, relectures et tests) · **Aucun chantier actif**, aucun fichier du jeu en cours de modification.
   - Branche `claude/project-thread-jpnl1j`, **non fusionnée** : outils d’envoi TestFlight (`.github/workflows/iphone.yml`, `.github/workflows/apple-verifier.yml`, `godot/fabrication/iphone/`). Merci de ne pas modifier ces fichiers sans le signaler ici.
   - iPhone : envoi 6 (version 23) approuvé par Apple pour les testeurs externes, vérifié le 2027-01-01. Le prochain envoi passera au SDK 27 ; aucune date fixée par Pierre.
