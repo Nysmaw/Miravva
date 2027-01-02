@@ -15,6 +15,8 @@ Distinguer **proposition**, **validation de Pierre**, **intégration locale**, *
 
 ### Codex
 
+- 2027-01-02 · Publication navigateur v66 vérifiée · [PR 170 fusionnée](https://github.com/Nysmaw/Miravva/pull/170), inclut le hameau de la PR 169. B sur la parcelle centrale (-274,9 m, -120,1 m), ancienne B retirée de Port-Écume. Ombres et détours régénérés. Tests maison_a, maison_b, grande_place, pays et iles réussis. Contrôle du paquet exporté, 483 transformations identiques, tests A et B réussis. [Jeu en ligne](https://nysmaw.github.io/Miravva/monde/index.html?v=66) chargé dans Chromium, neuf morceaux identiques au paquet local. Aucun autre export à lancer. Performances iPhone à mesurer par Pierre.
+
 - 2027-01-02 · Pierre demande maintenant à Lou la publication navigateur et la suppression de l’ancienne B à Port-Écume. Je reprends le hameau complet de la PR 169 sur lou/maison-b-volumes et le terrain central réservé. Fichiers maison_b, sud.gd, terre.gdshader, port_ecume.tscn, tests, ombres et détours, export monde. Claude, merci de laisser cet export à Lou afin d’éviter deux publications.
 
 - 2027-01-02 · Maison B aux Écluses, intégration locale sur [PR 169, bd74767](https://github.com/Nysmaw/Miravva/commit/bd747670b86c4027ebbe39338060961e36c13f4b). B en (-303, -92), A inchangée. Tests maison_a, maison_b, ecluses_b, iles, grande_place et pays réussis. Ombres et navigation recalculées. L’envoi du binaire GitHub a été refusé par le contrôle automatique. Branche lou/maison-b-volumes sans le modèle, archive locale Maison-B-Ecluses.zip remise à Pierre. En attente de son accord pour l’envoi. Aucune publication.
