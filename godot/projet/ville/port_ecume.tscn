@@ -40,7 +40,6 @@
 
 
 [ext_resource type="Script" path="res://ville/maison_b/cyclades.gd" id="cyclades"]
-[ext_resource type="Script" path="res://ville/maison_a/treille.gd" id="treille"]
 
 [node name="PortEcume" type="Node3D"]
 
@@ -239,11 +238,6 @@ script = ExtResource("muraille")
 [node name="MaisonCyclades" type="Node3D" parent="."]
 position = Vector3(-8.4, 0, -10.5)
 script = ExtResource("cyclades")
-
-[node name="MaisonTreille" type="Node3D" parent="."]
-position = Vector3(13.2, 0, -13.3)
-rotation = Vector3(0, -0.2094, 0)
-script = ExtResource("treille")
 
 [node name="Quartier" type="Node3D" parent="."]
 script = ExtResource("ilot")

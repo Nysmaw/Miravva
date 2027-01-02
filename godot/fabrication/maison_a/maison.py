@@ -10,8 +10,8 @@ from shapely.geometry import Polygon,box
 from PIL import Image,ImageDraw,ImageFilter
 TMP,SORTIE=sys.argv[1:3]
 R=np.random.default_rng(1608);A=np.array
-ANGLE=math.radians(-12)
-s0=A([-.4145,.7304,.5429]);c,s=math.cos(ANGLE),math.sin(ANGLE)
+ANGLE=math.radians(-88)  # pose de ecluses.gd
+s0=A([-1.,1.45,-.55]);c,s=math.cos(ANGLE),math.sin(ANGLE)  # soleil du pays de l'eau
 SOLEIL=A([c*s0[0]-s*s0[2],s0[1],s*s0[0]+c*s0[2]]);SOLEIL/=np.linalg.norm(SOLEIL)
 X0,X1,Z0=-2.75,2.5,1.6
 EAVE,FAITE=2.86,3.68;P=(FAITE-EAVE)/Z0
@@ -21,7 +21,7 @@ unit=lambda v:v/np.linalg.norm(v)
 hx=lambda h:A([int(h[i:i+2],16)/255 for i in(0,2,4)])
 # --- maçonnerie -------------------------------------------------------------
 V=.032
-ax=[np.arange(a,b,V) for a,b in((-3.1,2.95),(-.12,3.95),(-2.05,2.75))]
+ax=[np.arange(a,b,V) for a,b in((-3.1,2.95),(-.3,3.95),(-2.05,2.75))]
 gx,gy,gz=np.meshgrid(*ax,indexing='ij')
 def bruit(ech,graine):
     n=np.random.default_rng(graine).normal(size=gx.shape).astype(np.float32);n=gaussian_filter(n,ech/V);return n/n.std()
@@ -59,11 +59,11 @@ DOS=[(-1.45,1.52,.36,.45),(1.2,1.52,.36,.45)]
 for x,y,a,b in DOS:m=percer(m,rect2(gx-x,gy-y-.03,a+.1,b+.11),rect2(gx-x,gy-y,a,b),-Z0,.26,-1,gz)
 # appuis débordants, à peine plus clairs que le mur
 for x,y,a,b,z in((*FEN,Z0),(*DOS[0],-Z0),(*DOS[1],-Z0)):m=union(m,boite((x,y-b-.05,z),(a+.15,.045,.07),.035),.03)
-m+=.017*bruit(.42,1)+.0045*bruit(.1,2)
-m=np.maximum(m,-.09-gy)
+m+=.019*bruit(.42,1)+.0055*bruit(.11,2)
+m=np.maximum(m,-.25-gy)
 v,f,_,_=marching_cubes(m,0,spacing=(V,)*3);v=v+[a[0] for a in ax]
 f=f[:,::-1] if trimesh.Trimesh(v,f,process=False).volume<0 else f
-v,f=fast_simplification.simplify(v.astype(np.float32),f.astype(np.int32),target_count=26000,agg=3)
+v,f=fast_simplification.simplify(v.astype(np.float32),f.astype(np.int32),target_count=40000,agg=3)
 g=np.gradient(gaussian_filter(m,.6),V)
 q=((v-[a[0] for a in ax])/V).T
 n=np.stack([map_coordinates(k,q,order=1,mode='nearest') for k in g],1);n/=np.linalg.norm(n,axis=1)[:,None]
@@ -97,8 +97,8 @@ def tube(pts,rs,col,mat=BOIS,n=8,noeud=.0,bouts=True):
         d=unit(pts[min(i+1,len(pts)-1)]-pts[max(i-1,0)])
         ref=unit(np.cross(d,[0,0,1] if abs(d[2])<.8 else [1,0,0])) if ref is None else unit(ref-d*ref.dot(d))
         e=np.cross(d,ref);l+=np.linalg.norm(p-pts[i-1]) if i else 0
-        an.append([(p+(ref*math.cos(t)+e*math.sin(t))*rs[i]*(1+noeud*R.normal()),ref*math.cos(t)+e*math.sin(t),[t/7*max(rs),l]) for t in np.linspace(0,math.tau,n+1)[:-1]])
-        t=an[-1][0];an[-1].append((t[0],t[1],[1.0*max(rs),l]))
+        an.append([(p+(ref*math.cos(t)+e*math.sin(t))*rs[i]*(1+noeud*R.normal()),ref*math.cos(t)+e*math.sin(t),[t*max(rs),l]) for t in np.linspace(0,math.tau,n+1)[:-1]])
+        t=an[-1][0];an[-1].append((t[0],t[1],[math.tau*max(rs),l]))
     for a,b in zip(an,an[1:]):
         for k in range(n):
             q=[a[k],a[k+1],b[k+1],b[k]];quad(*[w[0] for w in q],col,mat,[w[2] for w in q],[w[1] for w in q])
@@ -110,8 +110,8 @@ X,Y,Z=np.eye(3)
 BLEUS=[hx(h) for h in('2054d0','255fde','3170ea','1e4ec2','2a64dc','3a7cf0')]
 bleu=lambda:BLEUS[R.integers(6)]*R.uniform(.93,1.07)
 # tuiles canal : couvrantes et courants
-PAS=.215;nx=round((X1-X0+.3)/PAS);xa=(X0+X1)/2-nx*PAS/2
-LG=math.hypot(Z0+.3,(Z0+.3)*P);NR=5
+PAS=.285;nx=round((X1-X0+.3)/PAS);xa=(X0+X1)/2-nx*PAS/2
+LG=math.hypot(Z0+.3,(Z0+.3)*P);NR=4
 def tuile(o,d,u,w,L,r0,r1,col,K=7,ep=.022,h=.95):
     # o : haut de la tuile ; d : pente ; u : travers ; w : dessus
     def sec(t,r):return [(o+d*L*t+u*math.cos(a)*r+w*math.sin(a)*r*h,unit(u*math.cos(a)+w*math.sin(a))) for a in np.linspace(math.pi,0,K+1)]
@@ -128,18 +128,18 @@ for sg in(1,-1):
         for k in range(NR-1,-1,-1):
             L=LG/NR;p=o+X*(x+R.normal()*.006)+d*(k*L-.02+R.normal()*.007)+w*(.035+onde(x,k)+R.normal()*.004)
             dd=unit(d+X*R.normal()*.014+w*.05)
-            tuile(p,dd,u,w,L*1.13,.088,.112,bleu())
+            tuile(p,dd,u,w,L*1.13,.117,.15,bleu(),8,.03)
     for i in range(nx):                        # courants, en creux sombres
         x=xa+(i+.5)*PAS;col=BLEUS[3]*.72
-        for a,b,da,db in((-.11,-.04,.045,.0),(-.04,.04,.0,.0),(.04,.11,.0,.045)):
+        for a,b,da,db in((-.15,-.05,.06,.0),(-.05,.05,.0,.0),(.05,.15,.0,.06)):
             q=[o+X*(x+e)+w*(h+.012)+d*t for e,h,t in((a,da,0),(a,da,LG-.03),(b,db,LG-.03),(b,db,0))]
             if sg<0:q=q[::-1]
             quad(*q,col,TUILE,[[.5,.3]]*4)
     # dessous du débord
     a=[o+X*x+w*-.025+d*t for x,t in((xa-.04,LG*.8),(xa+nx*PAS+.04,LG*.8),(xa+nx*PAS+.04,LG-.05),(xa-.04,LG-.05))]
     quad(*(a if sg<0 else a[::-1]),hx('8f4a2c'),TERRE)
-for i in range(16):                              # faîtage
-    L=(nx*PAS+.24)/16;tuile(A([xa-.12+i*L,FAITE+.085+.012*math.sin(i*1.7),0]),unit(X+Y*.03),-Z,Y,L*1.12,.115,.14,bleu(),8)
+for i in range(13):                              # faîtage
+    L=(nx*PAS+.24)/13;tuile(A([xa-.12+i*L,FAITE+.10+.012*math.sin(i*1.7),0]),unit(X+Y*.03),-Z,Y,L*1.12,.135,.165,bleu(),9,.03)
 # scellements blancs sous les rives
 MAT_BLANC=hx('fbf6ee')
 def contour(l,h=None):return box(l[0],l[1],l[2],l[3])
@@ -175,15 +175,26 @@ fenetre((X1,COTE[1],COTE[0]),-Z,X,COTE[2],COTE[3]);fenetre((X0,1.6,.1),Z,-X,.27,
 for x,y,a,b in DOS:fenetre((x,y,-Z0),-X,-Z,a,b,1)
 # treille en bois brut
 HT=2.5;XG,XD=-4.25,-1.72;ZA,ZB=Z0+1.42,Z0-.55
-BRUT=[hx(h) for h in('b08a66','9c7856','bd9770','8f6c4d')]
-def rondin(a,b,r,col=None,n=8,k=5):
-    a,b=A(a,float),A(b,float);tube([a+(b-a)*t+(R.normal(size=3)*r*.16 if 0<t<1 else 0) for t in np.linspace(0,1,k+1)],[r*R.uniform(.9,1.1) for _ in range(k+1)],col if col is not None else BRUT[R.integers(4)]*R.uniform(.95,1.08),BOIS,n,.05)
+BRUT=[hx(h) for h in('9c8160','86694a','a98e69','7a6044')]
+def rondin(a,b,r,col=None,n=9,k=9):
+    # bois non équarri : légère courbe, nœuds, bouts clairs
+    a,b=A(a,float),A(b,float);d=unit(b-a);l=np.linalg.norm(b-a);e=R.normal(size=3);e=unit(e-d*e.dot(d))*min(.035,l*.018);ph=R.uniform(0,3)
+    t=np.linspace(0,1,k+1);noe=R.uniform(.12,.88,2)
+    rs=[r*(1.07-.14*u)*(1+.05*math.sin(u*9+ph)+.24*sum(math.exp(-((u-q)*l/.07)**2) for q in noe)*(R.random()<.9)) for u in t]
+    tube([a+(b-a)*u+e*(math.sin(u*math.pi)+.5*math.sin(u*7+ph))+R.normal(size=3)*r*.05 for u in t],rs,col if col is not None else BRUT[R.integers(4)]*R.uniform(.93,1.08),BOIS,n,.045)
+def lien(o,axe,r):
+    # trois tours de corde
+    axe=unit(A(axe,float));u=unit(np.cross(axe,X if abs(axe[0])<.8 else Y));w=np.cross(axe,u)
+    tube([A(o)+axe*(q/34*.075-.037)+(u*math.cos(q/34*math.tau*3)+w*math.sin(q/34*math.tau*3))*r for q in range(35)],.0125,hx('d3b27c'),TERRE,5,bouts=False)
+    for s_ in(-1,1):tube([A(o)+u*r,A(o)+u*(r+.03)-Y*.05+axe*.03*s_,A(o)+u*(r+.02)-Y*.13+axe*.05*s_],[.011,.01,.004],hx('d3b27c'),TERRE,4,bouts=False)
 POTEAUX=[(XG,ZA),(XD,ZA),(XG,ZB)]
-for x,z in POTEAUX:rondin((x,-.03,z),(x+R.normal()*.02,HT,z),.064)
-rondin((XG-.28,HT+.05,ZA),(XD+.3,HT+.07,ZA),.06);rondin((XG-.25,HT+.05,ZB),(X0+.06,HT+.06,ZB),.055)
-rondin((X0-.05,HT+.02,Z0+.12),(XD+.25,HT+.03,Z0+.12),.045)
-rondin((XG,HT-.5,ZA),(XG+.46,HT,ZA),.034);rondin((XD,HT-.5,ZA),(XD-.46,HT,ZA),.034)
-for i,x in enumerate(np.linspace(XG-.12,XD+.16,10)):rondin((x,HT+.135,ZA+.24+R.uniform(-.06,.08)),(x+R.normal()*.03,HT+.13,(ZB-.22 if x<X0-.1 else Z0+.02)),.034,None,7,4)
+for x,z in POTEAUX:
+    rondin((x+R.normal()*.03,-.25,z),(x+R.normal()*.03,HT+.13,z),.068,None,10,16);lien((x,HT+.0,z),Y,.088);lien((x+.02,HT+.05,z),X if z==ZA else Z,.085)
+rondin((XG-.34,HT+.05,ZA-.1),(XD+.36,HT+.07,ZA-.1),.06,None,10,14);rondin((XG-.3,HT+.05,ZB+.1),(X0+.06,HT+.06,ZB+.1),.055)
+rondin((X0-.05,HT+.02,Z0+.12),(XD+.3,HT+.03,Z0+.12),.048)
+rondin((XG,HT-.55,ZA),(XG+.5,HT,ZA-.06),.036,None,7,6);rondin((XD,HT-.55,ZA),(XD-.5,HT,ZA-.06),.036,None,7,6);rondin((XG,HT-.5,ZA),(XG,HT,ZA-.5),.034,None,7,6)
+for x in np.linspace(XG-.14,XD+.18,9):rondin((x+R.normal()*.03,HT+.135,ZA+.26+R.uniform(-.08,.12)),(x+R.normal()*.05,HT+.14,(ZB-.24 if x<X0-.1 else Z0+.02)),.032,None,7,7)
+for z in np.linspace(ZB-.05,ZA+.1,6):rondin((XG-.3+R.uniform(-.08,.08),HT+.185,z),((X0-.02 if z<Z0+.05 else XD+.28+R.uniform(-.05,.1)),HT+.19,z+R.normal()*.04),.024,None,6,7)
 # cep noueux et sarments
 def courbe(P,n):
     P=[A(p,float) for p in P];P=[2*P[0]-P[1]]+P+[2*P[-1]-P[-2]];o=[]
@@ -206,7 +217,11 @@ def jarre(o,H,rmax,col,N=26):
             cc=col*(1 if i<12 else .35);d=A(pr[i+1])-A(pr[i]);nn=[]
             for t in(k,k,k+1,k+1):a=t*math.tau/N;nn.append(unit(A([math.cos(a)*d[1]*H,-d[0]*rmax,math.sin(a)*d[1]*H])))
             quad(o+L[i][k],o+L[i+1][k],o+L[i+1][k+1],o+L[i][k+1],cc,TERRE,[[k/N,pr[i][1]],[k/N,pr[i+1][1]],[(k+1)/N,pr[i+1][1]],[(k+1)/N,pr[i][1]]],nn)
-JAR=A([-2.42,0,Z0+.56]);jarre(JAR,1.06,.43,hx('c8683c'))
+for k in SAR:
+    for q in k[4::5]:
+        d=unit(A([R.normal(),R.uniform(-.5,.3),abs(R.normal())]));e=unit(np.cross(d,Y));g_=np.cross(d,e);L_=R.uniform(.16,.34)
+        tube([q+d*L_*t+(e*math.cos(t*15)+g_*math.sin(t*15))*.032*t for t in np.linspace(0,1,16)],np.linspace(.006,.0025,16),hx('8f9a3c'),TERRE,4,bouts=False)
+JAR=A([-2.42,-.03,Z0+.56]);jarre(JAR,1.1,.49,hx('bd6a42'),32)
 # --- feuillage : une planche peinte, des feuilles pliées -----------------------
 def peindre():
     T=1024;im=np.zeros((T//2,T,4),np.float32)
@@ -257,16 +272,16 @@ def feuille(p,nor,bas,t,k,tein):
         for i in(0,1,2,0,2,3):F['p'].append(q[i]);F['n'].append(nor);F['c'].append([*tein,1]);F['u'].append(u[i])
 def poser(p,sortie,t=None):
     nor=sortie+R.normal(size=3)*.42;bas=A([sortie[0],-.75,sortie[2]])+R.normal(size=3)*.45
-    feuille(p,nor,bas,t or R.uniform(.2,.33),R.integers(3),A([1,1,1])*R.uniform(.82,1.08)*A([R.uniform(.9,1.06),1,R.uniform(.85,1.05)]))
+    feuille(p,nor,bas,t or R.choice([.15,.2,.25,.3,.37])*R.uniform(.88,1.1),R.integers(3),(A([1.28,1.0,.62]) if R.random()<.07 else A([.74,.86,.72]) if R.random()<.25 else A([1,1,1]))*R.uniform(.84,1.08)*A([R.uniform(.9,1.06),1,R.uniform(.85,1.05)]))
 for k in SAR:                                       # le long des sarments
     for p in k[2:]:
         for _ in range(5):d=A([R.normal()*.19,R.uniform(0,.15),R.normal()*.19]);poser(p+d,unit(A([d[0]*1.6,.75,d[2]*1.6+.22])))
 def toit(x,z):return HT+.2+.07*math.sin(x*3.1+z*2)+.05*math.sin(z*6)
 n_=0
-while n_<420:                                       # le couvert, avec des trouées
+while n_<330:                                       # le couvert, avec des trouées
     x,z=R.uniform(XG-.35,XD+.25),R.uniform(ZB-.3,ZA+.3)
     if x>X0-.05 and z<Z0+.1:continue
-    if math.sin(x*4.3+1)*math.sin(z*4.9+x)+R.uniform(-.75,.75)<-.22:continue
+    if math.sin(x*4.3+1)*math.sin(z*4.9+x)+R.uniform(-.6,.6)<-.12:continue
     poser(A([x,toit(x,z)+R.uniform(-.06,.13),z]),unit(A([(x+3)*.2,.9,.35+(z-2.3)*.2])));n_+=1
 for _ in range(300):                                # retombées devant et sur le côté
     if R.random()<.66:x=R.uniform(XG-.35,XD+.3);h=.16+.34*abs(math.sin(x*2.7+.6))**2;poser(A([x,HT+.18-R.uniform(0,1)**1.4*h*1.3,ZA+.2+R.uniform(-.05,.13)]),unit(A([.0,.35,1])))
@@ -277,6 +292,22 @@ for p in c1[6:22:2]+c2[9:22:3]:
     if R.random()<.55:poser(p+A([R.normal()*.06,0,.07]),unit(A([R.normal()*.5,.2,1])),R.uniform(.14,.2))
 for x,z in((-3.9,2.75),(-3.35,2.6),(-2.95,2.9),(-2.5,2.55),(-2.05,2.85),(-4.05,2.1),(-3.0,2.05),(-3.8,1.6)):
     for a in(0,math.pi/2):feuille(A([x,HT-.0,z]),A([math.sin(a+.4),0,math.cos(a+.4)]),-Y,.34,3,A([1,1,1]))
+def chaux():
+    N=1024;q=np.random.default_rng(5);f=lambda s_,a=None:(lambda b:b/b.std())(gaussian_filter(q.normal(size=(N,N)),s_ if a is None else a,mode='wrap'))
+    H=.5*f(26)+.16*f(7)+.05*f(1.6)
+    yy,xx=np.mgrid[0:N,0:N]
+    for _ in range(260):                 # coups de truelle : facettes douces au bord relevé
+        cx,cy=q.integers(N,size=2);a=q.normal()*.7+(.4 if q.random()<.5 else -.6);l,w=q.uniform(60,170),q.uniform(26,70)
+        dx=(xx[:1]-cx+N/2)%N-N/2;dy=(yy[:,:1]-cy+N/2)%N-N/2;u=(dx*math.cos(a)+dy*math.sin(a))/l;v=(-dx*math.sin(a)+dy*math.cos(a))/w
+        d=u*u+v*v;k=np.clip(1-d,0,1)**1.5;H+=k*(.35*v+q.uniform(-.3,.35))
+    ecl=np.zeros((N,N))
+    for _ in range(26):                  # petits creux et éclats
+        cx,cy=q.integers(N,size=2);R_=q.uniform(3,15);dx=(xx[:1]-cx+N/2)%N-N/2;dy=(yy[:,:1]-cy+N/2)%N-N/2;t=np.arctan2(dy,dx);d=np.hypot(dx,dy*q.uniform(1,1.7))/(R_*(1+.25*np.sin(t*3+cx)+.15*np.sin(t*7+cy)))
+        k=np.clip((1-d)/.3,0,1);H-=k*1.1;ecl=np.maximum(ecl,k)
+    H=gaussian_filter(H,.9,mode='wrap');gx_=(np.roll(H,-1,1)-np.roll(H,1,1))*2.6;gy_=(np.roll(H,-1,0)-np.roll(H,1,0))*2.6
+    teinte=np.clip(.62+.11*f(60)+.05*f(9)+.035*f(0,(2,14))-.5*ecl,0,1)
+    Image.fromarray((np.clip(np.stack([gx_*.5+.5,gy_*.5+.5,teinte],-1),0,1)*255).astype(np.uint8)).save(SORTIE+'/chaux.webp',quality=90)
+chaux()
 # --- lumière ------------------------------------------------------------------
 vs,fs=A(S['p']),np.arange(len(S['p'])).reshape(-1,3);vf=A(F['p']);ff=np.arange(len(vf)).reshape(-1,3)
 # ombre d'une feuille : un losange, pour laisser passer le jour
@@ -287,24 +318,30 @@ from trimesh.ray.ray_pyembree import RayMeshIntersector
 I=RayMeshIntersector(scene);IM=RayMeshIntersector(trimesh.Trimesh(MUR[0],MUR[1],process=False))
 def eclaire(p,n,NS=12,NA=120,ec=.012):
     n=n/np.linalg.norm(n,axis=1)[:,None];o=p+n*ec;so=np.zeros(len(p));oc=np.zeros(len(p))
-    for _ in range(NS):so+=~I.intersects_any(o,np.tile(unit(SOLEIL+R.normal(size=3)*.014),(len(p),1)))
+    for _ in range(NS):so+=~I.intersects_any(o,np.tile(unit(SOLEIL+R.normal(size=3)*.008),(len(p),1)))
     for _ in range(NA):
         d=R.normal(size=p.shape);d=n+d/np.linalg.norm(d,axis=1)[:,None]*.999;d/=np.linalg.norm(d,axis=1)[:,None]
         loc,ir,_=I.intersects_location(o,d,multiple_hits=False);h=np.zeros(len(p));h[ir]=np.exp(-np.linalg.norm(loc-o[ir],axis=1)/.75);oc+=h
     return so/NS,1-oc/NA
 # atlas des quatre façades
-D=110;AW,AH=1024,1024;CELL={2:(0,0),-2:(0,432),1:(616,0),-1:(616,432),3:(0,866)};HC=3.9;OX,OZ,ZM=-2.98,-1.98,1.42
+D=150;AW,AH=1400,1408;CELL={2:(0,0),-2:(0,590),1:(842,0),-1:(842,590),3:(0,1180)};HC=3.9;OX,OZ,ZM=-2.98,-1.98,1.42
 atlas=np.zeros((AH,AW,2),np.float32)+.8
 for axe,(cx,cy) in CELL.items():
-    W=404 if abs(axe)==1 else 612;HA=156 if axe==3 else 430;u,vv=np.meshgrid((np.arange(W)+.5)/D,HC-(np.arange(HA)+.5)/D-.1);sg=np.sign(axe)
+    W=551 if abs(axe)==1 else 835;HA=213 if axe==3 else 586;u,vv=np.meshgrid((np.arange(W)+.5)/D,HC-(np.arange(HA)+.5)/D-.1);sg=np.sign(axe)
     if axe==3:o=np.stack([u+OX,np.full_like(u,1.3),HC-.1-vv+ZM],-1).reshape(-1,3);d=A([0,-1.,0])
     elif abs(axe)==2:o=np.stack([u+OX,vv,np.full_like(u,sg*6.)],-1).reshape(-1,3);d=A([0,0,-sg*1.])
     else:o=np.stack([np.full_like(u,sg*7.),vv,u+OZ],-1).reshape(-1,3);d=A([-sg*1.,0,0])
     loc,ir,it=IM.intersects_location(o,np.tile(d,(len(o),1)),multiple_hits=False)
-    nn=trimesh.Trimesh(MUR[0],MUR[1],process=False).face_normals[it];a=np.full((len(o),2),np.nan);a[ir]=np.stack(eclaire(loc,nn),1);a=a.reshape(HA,W,2)
+    nn=trimesh.Trimesh(MUR[0],MUR[1],process=False).face_normals[it];a=np.full((len(o),2),np.nan);a[ir]=np.stack(eclaire(loc,nn,10,48),1);a=a.reshape(HA,W,2)
     vide=np.isnan(a[...,0]);from scipy.ndimage import distance_transform_edt as dt
-    k=dt(vide,return_distances=False,return_indices=True);a=a[tuple(k)];a=np.stack([gaussian_filter(a[...,i],.8) for i in(0,1)],-1);atlas[cy:cy+HA,cx:cx+W]=a
+    k=dt(vide,return_distances=False,return_indices=True);a=a[tuple(k)];a=np.stack([gaussian_filter(a[...,i],[.45,1.5][i]) for i in(0,1)],-1);atlas[cy:cy+HA,cx:cx+W]=a
 Image.fromarray((np.clip(np.dstack([atlas[...,0],atlas[...,1],atlas[...,1]]),0,1)*255).astype(np.uint8)).save(SORTIE+'/jour.webp',quality=90)
+# ombre posée au sol autour de la maison, 14 m de côté
+G=448;gu,gv=np.meshgrid((np.arange(G)+.5)/G*14-7.5,(np.arange(G)+.5)/G*14-7.5);o=np.stack([gu,np.full_like(gu,.005),gv],-1).reshape(-1,3)
+sans=trimesh.util.concatenate([trimesh.Trimesh(*k,process=False) for k in((MUR[0],MUR[1]),(vs,fs),(vo.reshape(-1,3),ff))]);I=RayMeshIntersector(sans)
+g1,g2=eclaire(o,np.tile(Y,(len(o),1)),10,40);I=RayMeshIntersector(scene)
+t_=np.stack([gaussian_filter(g1.reshape(G,G),.5),gaussian_filter(g2.reshape(G,G),1.6),np.zeros((G,G))],-1)
+Image.fromarray((np.clip(t_,0,1)*255).astype(np.uint8)).save(SORTIE+'/sol.webp',quality=88)
 # maçonnerie : sommets doublés par façade
 v,f,n=MUR;so,oc=eclaire(v,n,16,96)
 fn=trimesh.Trimesh(v,f,process=False).face_normals;best=np.zeros(len(f),int);COMP={1:0,2:2,3:1}

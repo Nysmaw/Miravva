@@ -1,6 +1,7 @@
 shader_type spatial;
 render_mode cull_disabled,ambient_light_disabled,specular_disabled;
 #include "res://route3d/vent.gdshaderinc"
+#include "res://shaders/commun.gdshaderinc"
 #include "lumiere.gdshaderinc"
 uniform sampler2D feuille:source_color,filter_linear_mipmap,repeat_disable;
 void vertex(){
@@ -19,5 +20,5 @@ void fragment(){
 	EMISSION=c*(ombre(n,UV2.y)*1.05+vec3(.10,.15,.02)*UV2.y);
 }
 void light(){
-	DIFFUSE_LIGHT+=(.42+.58*abs(dot(NORMAL,LIGHT)))*ATTENUATION*LIGHT_COLOR/PI*jour;
+	DIFFUSE_LIGHT+=(.42+.58*abs(dot(NORMAL,LIGHT)))*ATTENUATION*LIGHT_COLOR/PI*jour*force;
 }

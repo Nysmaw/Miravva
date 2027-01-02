@@ -100,6 +100,9 @@ func charger_paysage():
 	sonde_mur.shape.radius=.2
 	sonde_mur.collision_mask=4
 	sources=preload("vapeur.gd").new(self)
+	var ecluses=preload("ecluses.gd").new()
+	add_child(ecluses)
+	ecluses.installer(self)
 	for n in paysage.get_children():
 		if n.visibility_range_end==0.:n.visibility_range_end=121.
 		if n.visibility_range_end>60.:n.visibility_range_end_margin=4.
