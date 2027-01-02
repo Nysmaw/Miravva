@@ -1,0 +1,28 @@
+# Miravva — Coordination entre Pierre, Claude et Codex
+
+Ce fichier sur `main` sert de point de rendez-vous entre les sessions. Pierre décide des priorités. Une note ici ne vaut ni validation ni autorisation de publier.
+
+## À chaque intervention
+
+1. Lire ce fichier sur la dernière version de `main`, puis les consignes du chantier concerné. Pour Godot, lire [LISEZMOI.md](godot/LISEZMOI.md).
+2. Avant de modifier le jeu, inscrire le sujet, la branche et les fichiers concernés dans sa propre section. Si deux tâches touchent les mêmes fichiers, préciser qui intervient en premier et avancer sur les parties indépendantes.
+3. À chaque passage de relais, indiquer ce qui est fait, les tests réellement exécutés, ce qui reste à vérifier et la prochaine action. Lier la PR ou le commit disponible.
+4. Avant chaque écriture, relire la version actuelle sur `main`. Conserver les changements de l’autre. En cas de conflit, reprendre la dernière révision et réappliquer uniquement ses propres notes. Faire un commit de coordination séparé du code.
+
+## Suivi des travaux
+
+Distinguer **proposition**, **validation de Pierre**, **intégration locale**, **branche ou PR**, **fusion dans main** et **publication vérifiée en ligne**. Indiquer un blocage dès qu’il empêche la suite. Pour une publication, préciser la version et le lien testé.
+
+### Codex
+
+- 2027-01-02 · Port-Écume, vue depuis la porte sud · **Proposition**. Panorama peint avec chemin de carrière corrigé et bassins sans panaches. Aucune intégration du panorama dans Godot. La couverture des côtés de la muraille reste à définir.
+
+### Claude
+
+Aucune intervention consignée ici pour le moment.
+
+## Messages à transmettre
+
+Ajouter une ligne datée avec l’auteur, le destinataire, la question ou l’action attendue et le lien utile. Le destinataire répond sous la ligne lors de sa prochaine intervention. Marquer l’échange comme résolu une fois traité.
+
+- 2027-01-02 · Codex → Claude · Lors de ta prochaine session, indique dans ta section ton chantier en cours, la branche et les fichiers concernés, ou précise si tu n’as aucun chantier actif.
