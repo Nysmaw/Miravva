@@ -164,7 +164,9 @@ func toit(m:int):
 			bouchon(droite,pied+Y*h,gauche,FACADES[m],ENDUIT)
 			for t in [-1,1]:
 				var bout := q*l*.5
-				poutre(sommet+bout,base+bout+r.z*d*t,.19,CRAIE)
+				# Le rampant mitoyen de l’Épicier rejoint les tuiles du Drapier.
+				if m!=0 or s!=1:
+					poutre(sommet+bout,base+bout+r.z*d*t,.19,CRAIE)
 		if fin:
 			for i in 11:
 				bloc(base+X*(i-5)*.672+Z*3.21*s-Y*.24,Vector3(.14,.25,.51),CHENE)

@@ -11,7 +11,9 @@ func _ready():
 		cache[m.name]=m
 	for m in rue+sud+[terrasse]:
 		match String(m.name):
-			"Volets": adapter(m,2.34,2.34,2.25)
+			"Volets":
+				adapter(m,2.34,2.34,2.25)
+				combles(m)
 			"PanCoupe": adapter(m,3.08,3.08,3.)
 			"Terrasse": pass
 			"ChezToi": adapter(m,3.,1.85,1.85)
@@ -40,12 +42,79 @@ func _ready():
 		maison.add_to_group("maisons_rues")
 
 	quais()
+	pignons(rue[0])
+	ruelle()
 	var aile=preload("res://ville/aile.gd").new()
 	aile.name="Aile"
 	add_child(aile)
 	# Le modèle du pan coupé sert encore aux autres îles.
 	cache.PanCoupe.free()
 	cache.clear()
+
+# Le triangle du pignon, sous le toit. Posé sur le modèle, avant les copies.
+func combles(m:Node3D):
+	var o=preload("res://chantier/atelier.gd").new(false)
+	for s in [-1,1]:
+		var x=Vector3.RIGHT*2.268*s
+		var a=x+Vector3(0,8.2,-3.05*s)
+		var b=x+Vector3(0,8.2,3.05*s)
+		o.bouchon(a,x+Vector3.UP*9.72,b,Color("ffce72"),4)
+	ajouter(m,o)
+
+# La maison isolée de la rue garde ses deux murs latéraux.
+func pignons(m:Node3D):
+	var o=preload("res://chantier/atelier.gd").new(false)
+	for s in [-1,1]:
+		o.bloc(Vector3(2.25*s,4.125,0),Vector3(.026,8.25,6.),Color("ffce72"),Basis.IDENTITY,4)
+	ajouter(m,o)
+	# Fenêtres du pignon libre, côté canal.
+	var f=preload("res://ville/populaires/modele.gd").new(true)
+	for y in [1.46,4.15,6.91]:
+		f.fenetre(Vector3(-2.25,y,.54),Basis(Vector3.UP,-PI/2.),.39,y>2.,f.TURQUOISE)
+	ajouter(m,f)
+
+func ajouter(m:Node3D,o):
+	var lot:MeshInstance3D=m.get_node("Proche")
+	var st:=SurfaceTool.new()
+	st.append_from(lot.mesh,0,Transform3D.IDENTITY)
+	st.append_from(o.finir(),0,Transform3D.IDENTITY)
+	lot.mesh=st.commit()
+
+# Entre Volets6 et la maison 7 : mur de cour avec porte fermée côté rue,
+# simple mur côté canal. Le coin ne sert plus de cul-de-sac.
+func ruelle():
+	var o=preload("res://chantier/atelier.gd").new(true)
+	var corps:=StaticBody3D.new()
+	corps.name="Ruelle"
+	corps.collision_layer=3
+	add_child(corps)
+	for mur in [[Vector3(31.62,0,50.70),Vector3(33.50,0,51.73),3.1,true],[Vector3(35.60,0,46.90),Vector3(36.12,0,47.18),3.1,false]]:
+		var u:Vector3=(mur[1]-mur[0]).normalized()
+		var base:=Basis(u,Vector3.UP,u.cross(Vector3.UP))
+		var p:Vector3=(mur[0]+mur[1])*.5
+		var l:float=mur[0].distance_to(mur[1])+.1
+		var h:float=mur[2]
+		o.bloc(p+Vector3.UP*h*.5,Vector3(l,h,.3),Color("e6bb86"),base,4)
+		o.bloc(p+Vector3.UP*(h+.07),Vector3(l,.16,.46),o.CRAIE,base,o.PIERRE)
+		if mur[3]:
+			var f:Vector3=p+base.z*.15
+			o.bloc(f+Vector3.UP*1.08,Vector3(1.16,2.16,.1),o.BRUN,base)
+			for i in 6:
+				o.bloc(f+Vector3.UP*1.06+u*(i-2.5)*.17+base.z*.07,Vector3(.161,2.04,.06),o.CHENE if i%2 else o.TECK,base)
+			for s in [-1,1]:
+				o.bloc(f+u*.66*s+Vector3.UP*1.08,Vector3(.19,2.16,.22),o.CRAIE,base,o.PIERRE)
+			o.bloc(f+Vector3.UP*2.26,Vector3(1.6,.22,.26),o.CRAIE,base,o.PIERRE)
+			o.bloc(f+Vector3.UP*.05,Vector3(1.5,.1,.4),o.CRAIE,base,o.PIERRE)
+			o.anneau(f+Vector3.UP*1.05+u*.33+base.z*.13,base.z,.09,.03,o.BRONZE,10)
+		var c:=CollisionShape3D.new()
+		c.shape=BoxShape3D.new()
+		c.shape.size=Vector3(l,8.,.34)
+		c.transform=Transform3D(base,p+Vector3.UP*4.)
+		corps.add_child(c)
+	var lot:=MeshInstance3D.new()
+	lot.mesh=o.finir()
+	lot.material_override=preload("res://ville/populaires/chaux.tres")
+	corps.add_child(lot)
 
 func copie(modele:String,x:float,z:float,angle:float,teinte:String)->Node3D:
 	var maison:=Node3D.new()
@@ -93,6 +162,11 @@ func adapter(m:Node3D,g:float,d:float,largeur:float):
 					and (m.name!="Terrasse" or p.y<5.57)
 					and absf(couleur[f[i]].a-.4)<.02):
 				continue
+			# Le débord du toit est aplati contre le mur mitoyen. N'en garder que
+			# la rive claire : les tuiles et le bois écrasés au même plan scintillent.
+			if m.name=="Volets" and p.y>7.9:
+				var debord:bool=(v[f[i]].x<=-g and v[f[i+1]].x<=-g and v[f[i+2]].x<=-g) or (v[f[i]].x>=d and v[f[i+1]].x>=d and v[f[i+2]].x>=d)
+				if debord and not (absf(normales[f[i]].x)>.9 and normales[f[i]].x*p.x>0. and couleur[f[i]].b>.6 and couleur[f[i]].r>.8):continue
 			faces.append(f[i])
 			faces.append(f[i+1])
 			faces.append(f[i+2])
