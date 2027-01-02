@@ -574,11 +574,11 @@ func _ready():
 	env.fog_sky_affect=0.
 	env.fog_enabled=true
 	env.fog_mode=Environment.FOG_MODE_DEPTH
-	env.fog_depth_begin=22
+	env.fog_depth_begin=45
 	env.fog_depth_end=205
 	env.fog_depth_curve=1.56
 	env.fog_light_color=Color("cbe5e6")
-	env.fog_density=.93
+	env.fog_density=.55
 	cam.environment=env
 	var soleil=DirectionalLight3D.new()
 	add_child(soleil)
