@@ -12,14 +12,14 @@ void fragment(){
 	if(t==4){
 		float grain=texture(crepi,u*.29).r;
 		float lavis=vb(u*3.1)*.055+vb(u*.65)*.08;
-		c*=.56+.245*grain+lavis;
+		c*=.48+.28*grain+lavis+.112*texture(crepi,u*1.53).g+.037*(vb(u*43.)-.5);
 		c*=mix(vec3(.78,.68,.59),vec3(1.),smoothstep(.0,.56,p.y+.09*grain));
 	}else if(t==0){
-		c*=.57+.69*texture(bois,u*vec2(1.7,.58)).r;
+		c*=.48+.85*texture(bois,u*vec2(1.7,.58)).r;
 	}else if(t==1){
-		c*=1.11+.08*vb(u*3.)+.08*vb(p.xz*4.);
+		c*=1.04+.08*vb(u*3.)+.08*vb(p.xz*4.);
 	}else if(t==6){
-		EMISSION=c*.54;
+		EMISSION=c*.68;
 	}else if(t==5){
 		c*=.8+.24*UV2.y;
 		EMISSION=c*.23;
