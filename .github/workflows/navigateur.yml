@@ -37,7 +37,8 @@ jobs:
               cp ../../comparaison/route.orig route3d/route.gd
               rm -rf .godot/exported
             fi
-            /tmp/godot --headless --export-pack Web /tmp/web/$v/jeu.bin >/tmp/export.log 2>&1 || { tail -30 /tmp/export.log; exit 1; }
+            /tmp/godot --headless --export-pack Web /tmp/web/$v/jeu.pck >/tmp/export.log 2>&1 || { tail -30 /tmp/export.log; exit 1; }
+            mv /tmp/web/$v/jeu.pck /tmp/web/$v/jeu.bin
             sed -i "s/pck:[0-9]*/pck:$(stat -c%s /tmp/web/$v/jeu.bin)/" /tmp/web/$v/index.html
           done
           cd ../../comparaison
