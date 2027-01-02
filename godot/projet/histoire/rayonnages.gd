@@ -101,13 +101,13 @@ func _ready():
 	cachette.hide()
 	var papier := MeshInstance3D.new()
 	papier.mesh=rouleaux.mesh
-	papier.rotation=Vector3(.32,.45,1.1)
-	papier.scale=Vector3.ONE*1.6
+	papier.rotation.y=.72
+	papier.scale=Vector3.ONE*.5
 	cachette.add_child(papier)
 	for i in 2:
 		var halo := Sprite3D.new()
 		halo.texture=degrade(Color("fff390"),.85)
-		halo.pixel_size=.022 if i==0 else .009
+		halo.pixel_size=.009 if i==0 else .004
 		halo.billboard=BaseMaterial3D.BILLBOARD_ENABLED
 		halo.transparent=true
 		cachette.add_child(halo)

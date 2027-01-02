@@ -416,6 +416,7 @@ func installer_salle():
 	salle.trouvaille.connect(func(): passer("decouverte"))
 
 func prendre():
+	salle.rayons.cachette.hide()
 	parchemin_pris=true
 	passer("carte_avva")
 
@@ -442,9 +443,6 @@ func montrer_parchemin():
 	preparer_amie()
 	amie.position=Vector3(0,.04,4.52)
 	amie.regarder(heros.position)
-	var papier=salle.rayons.cachette
-	papier.position=Vector3(-.54,1.,1.95)
-	papier.show()
 	var porte=salle.rayons.porte()
 	conversation.make_current()
 	conversation.position=Vector3(-1.32,1.68,-1.35)
@@ -456,14 +454,12 @@ func montrer_parchemin():
 		amie.Dessin.regler(amie.mat,"marche",sin(t*PI))
 		amie.Dessin.regler(amie.mat,"pose",t),0.,1.,.72)
 	await pas.finished
+	amie.regarder(heros.position)
 	await texte_scene.dire("Binôme","Laisse tes livres, on a une mission !")
 	await texte_scene.dire("Binôme","Il se passe quelque chose à la carrière. On y va tout de suite !")
-	amie.regarder(papier.position)
-	await create_tween().tween_property(amie,"rotation:x",.16,.27).finished
 	await texte_scene.dire("Binôme","C'est quoi, ça ?")
 	await texte_scene.dire(prenom,"Je l'ai trouvé derrière une pile.")
-	amie.rotation.x=0.
-	amie.regarder(heros.position)
+
 	await texte_scene.dire("Binôme","On se retrouve à la porte sud. Si tu arrives à me suivre !")
 	await fondu(true)
 	amie.position=DECALAGE_PORTE+Vector3(7,0,50.4)
@@ -517,23 +513,10 @@ func sequence_pluie():
 		"porte_pluie":
 			var lignes=ui.textes.passages.porte_pluie.lignes
 			await texte_scene.dire(lignes[0][0],lignes[0][1])
-			var groupe=Node3D.new()
-			add_child(groupe)
-			var t=create_tween().set_parallel().set_trans(Tween.TRANS_SINE)
-			for i in 3:
-				var eau=Node3D.new()
-				groupe.add_child(eau)
-				preload("res://histoire/goutte.gd").modeler(eau)
-				eau.position=DECALAGE_PORTE+Vector3(6.65+.70*i,.04,49.55-.18*(i%2))
-				eau.scale=Vector3(.48,.04,.48)
-				t.tween_property(eau,"scale",Vector3.ONE*.41,.75).set_delay(i*.14)
-				t.tween_property(eau,"position:y",.38,.75).set_delay(i*.14)
 			gouttes.play()
-			await t.finished
+			await get_tree().create_timer(1.03).timeout
 			await texte_scene.dire(lignes[1][0],lignes[1][1])
 			passer("exercice")
-			await get_tree().create_timer(.52).timeout
-			groupe.queue_free()
 		"exercice": lancer_lecon()
 		"bilan_pluie":
 			var l=ui.textes.passages.apres_pluie.lignes[0]
@@ -621,7 +604,6 @@ func _process(dt):
 		if etape=="rangement" and salle.restantes.is_empty(): ui.hide()
 		return
 	if conversation.current and etape!="passage": cadrer()
-	professeur.suivre(heros.global_position,dt)
 	if dialogue.ligne>=0:
 		ui.hide()
 		return

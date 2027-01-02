@@ -7,9 +7,7 @@ var mode=""
 var menu=Node2D.new()
 var boutons=[]
 var action=""
-var esprit=Node3D.new()
 var nappe
-var phase=0.
 var duel
 var recompense
 var cour=preload("res://route3d/cour.gd").new()
@@ -31,9 +29,6 @@ func installer(route,etape):
 	get_viewport().size_changed.connect(menu.queue_redraw)
 
 	flaques()
-	h.add_child(esprit)
-	esprit.position=h.pos(PLACE.x,PLACE.y)
-	esprit.hide()
 	h.add_child(cour)
 	cour.installer(h)
 	mode=etape
@@ -191,8 +186,6 @@ func _input(e):
 				continuer(h.axe(130.),130.,0.)
 			"Recommencer":combattre(mode=="defaite_fort")
 			_:
-				esprit.hide()
-				esprit.position=h.pos(PLACE.x,PLACE.y)
 				nappe.scale=Vector3.ONE
 				nappe.show()
 				fourche()
@@ -204,20 +197,14 @@ func rencontre(reprise=false):
 	var gain=mode=="gain_esprit"
 	sauver("gain_esprit" if gain else "duel_esprit")
 	replacer(-133.,125.)
-	var p=esprit.position
+	var p=nappe.position
 	h.cadrage(p+Vector3(3.35,1.42,1.45),p+Vector3(0,.64,0))
 	if gain:
 		attribuer()
 		return
-	modeler()
-	esprit.show()
-	esprit.scale=Vector3.ONE*.01
 	var t=create_tween().set_parallel().set_trans(Tween.TRANS_SINE)
-	t.tween_property(nappe,"scale",Vector3(.09,.09,.09),.95)
-	t.tween_property(esprit,"scale",Vector3.ONE,1.)
-	t.tween_property(esprit,"position:y",p.y+.74,1.)
+	t.tween_property(nappe,"scale",Vector3(.55,.55,.55),.95)
 	await t.finished
-	nappe.hide()
 	if not reprise:await h.replique.dire(h.partenaire,"Encore un ? Il est tout petit…")
 	combattre()
 
@@ -256,11 +243,8 @@ func combattre(fort=false):
 	sauver("gain_esprit")
 	nappe.show()
 	var t=create_tween().set_parallel()
-	t.tween_property(esprit,"position:y",nappe.position.y,.72)
-	t.tween_property(esprit,"scale",Vector3.ONE*.01,.72)
 	t.tween_property(nappe,"scale",Vector3.ONE,.72)
 	await t.finished
-	esprit.hide()
 	await get_tree().create_timer(.5).timeout
 	attribuer()
 
@@ -308,36 +292,6 @@ func onde(lot,x,s,rx,rz):
 		var v=p.lerp(b,.94)
 		lot.quad(p,u,v,p,Color(.25,.62,.75).lerp(Color(.61,.85,.92),.5+.45*cos(i*TAU/28.)))
 		lot.quad(u,a,b,v,Color("d4f6ef") if i%12<4 else Color("507f89"))
-
-func modeler():
-	if esprit.get_child_count():return
-	var lot=h.Lot.new()
-	for j in 7:
-		var avant=[]
-		for i in 23:
-			var u=i/22.
-			var a=j*TAU/7.+u*4.
-			var p=Vector3(.25*sin(5.*u)*u,.91*u,0)+Vector3(cos(a),0,sin(a))*.2*(1.-u)
-			var v=Vector3(-sin(a),0,cos(a))*.106*(1.-u)
-			if i:lot.quad(avant[0],avant[1],p+v,p-v,Color("bfffff").lerp(Color("1473ed"),u))
-			avant=[p-v,p+v]
-	var mat=StandardMaterial3D.new()
-	mat.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED
-	mat.vertex_color_use_as_albedo=true
-	mat.cull_mode=BaseMaterial3D.CULL_DISABLED
-	lot.installer(esprit,mat)
-	for i in 10:
-		var perle=MeshInstance3D.new()
-		perle.mesh=SphereMesh.new()
-		perle.scale=Vector3.ONE*(.36 if i==0 else .03+.02*sin(i))
-		if i:perle.position=Vector3(.33*cos(i*4.),.08*i-.3,.36*sin(i*4.))
-		perle.material_override=mat
-		esprit.add_child(perle)
-
-func _process(dt):
-	if esprit.visible and not duel:
-		phase+=dt
-		esprit.rotation.y=phase*1.4
 
 func au_feu(etape):
 	arreter()

@@ -216,7 +216,7 @@ func empechement(i:int,c:Carte) -> String:
 	var p=j[i]
 	var o=j[1-i]
 	if gagnant>=0 or not c in p.main:return "Cette carte n’est pas dans ta main."
-	if c.m.type=="energie":return "Tu as déjà posé une énergie ce tour." if p.energie_posee else ""
+	if c.m.type=="energie":return "Tu as déjà posé ou recyclé une énergie ce tour." if p.energie_posee else ""
 	if p.libres()<c.m.cout:return "Énergie insuffisante."
 	if c.m.el in Cartes.PAIRES and not c.m.get("id","") in ["sag","tmp"] and paiement(p,c).is_empty():
 		var pair=Cartes.PAIRES[c.m.el]

@@ -563,6 +563,7 @@ func _dessine_voile() -> void:
 		for b in boutons(): Hud.bouton(voile, b)
 
 # --- Toucher ---
+var zoom_appui := false
 var doigt := -1
 var debut := Vector2()
 var temps := 0.0
@@ -585,6 +586,7 @@ func _input(e: InputEvent) -> void:
 	elif e is InputEventScreenDrag and e.index == doigt: _glisse(e.position)
 
 func _appui(p: Vector2) -> void:
+	zoom_appui = false
 	debut = p; temps = 0.0; sous = null; tenue = null
 	if zoom == null and etat != "fin" and bouton_en(p) == "" and not barre_en(p): sous = carte_en(p)
 
@@ -615,17 +617,22 @@ func _lache(p: Vector2, annule: bool) -> void:
 		if annule or etat != "moi" or p.y > haut: placer(); return
 		var non := R.empechement(0, c)
 		if non != "": message(non); placer(); return
+		# Comme au toucher, laisser choisir avant de consommer l’action du tour.
+		if c.m.type == "energie":
+			placer()
+			agrandir(c)
+			return
 		var but = carte_en_face(p,0 if c.m.get("cible")=="mc" else 1)
 		jouer(c)
 		if etat == "cible" and (but != null or viser_heros(p)): choisir_cible(but)
 		return
-	if annule: return
+	if annule or zoom_appui: return
 	var b := bouton_en(debut)
 	if b != "":
 		if bouton_en(p) == b: action(b)
 		return
 	if zoom:
-		if temps < 0.6 or not zoom.contient(p): fermer_zoom()
+		fermer_zoom()
 		return
 	if p.distance_to(debut) > 24: return
 	toucher(c, p)
@@ -687,4 +694,4 @@ func _process(d: float) -> void:
 		temps += d
 		# Appui long : lire n'importe quelle carte.
 		if temps > 0.45 and sous != null and tenue == null and zoom == null and etat in ["moi", "bloc", "cible"]:
-			var c = sous; sous = null; agrandir(c)
+			var c = sous; sous = null; zoom_appui = true; agrandir(c)
