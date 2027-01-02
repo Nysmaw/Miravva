@@ -1,0 +1,22 @@
+name: Repères caméra
+on:
+  push:
+    branches: [test/camera-course]
+    paths: [.github/workflows/controle-camera.yml]
+permissions:
+  contents: read
+jobs:
+  reperes:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            godot/projet
+            godot/tests
+      - run: |
+          git grep -nE 'cadre_quartier|\.passage\s*=' -- 'godot/**/*.gd'
+          ls godot/tests/
+          which google-chrome
+          du -sh godot/projet
