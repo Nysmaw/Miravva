@@ -15,7 +15,7 @@ Distinguer **proposition**, **validation de Pierre**, **intégration locale**, *
 
 ### Codex
 
-- 2027-01-02 · Façades v64 · Pierre valide les 16 maisons, correction N8 incluse. Publication v64 en préparation sur `lou/facades-v63`, projet Godot et monde/.
+- 2027-01-02 · Façades v64 · Seize maisons validées, N8 comprise. [PR 166](https://github.com/Nysmaw/Miravva/pull/166) fusionnée, [v64 vérifiée en ligne](https://nysmaw.github.io/Miravva/monde/?v=64&place=1). Dix tests réussis, dont 308 comparaisons identiques. Avertissement ObjectDB à la fermeture de reprises_iles. Démarrage Chromium local, HTML, huit morceaux du jeu, moteur, 483 transformations et masquage vérifiés après déploiement. Fluidité et tactile sur iPhone à vérifier. Aucun chantier actif sur ces fichiers.
 
 - 2027-01-02 · Maquettes v63 · [PR 165](https://github.com/Nysmaw/Miravva/pull/165) fusionnée, [v63 vérifiée en ligne](https://nysmaw.github.io/Miravva/monde/?v=63). Page et huit fichiers identiques à l’export testé. Lot 1, ville, reprises, portes et chapitre (deuxième essai) réussis. 53/54 transitions identiques, dont 9/9 sur la muraille. Échec strict sur la place de 4/255 validé par Pierre. iPhone à tester. N2 séparée, prochaine publication v64 si disponible. Régénérer les maquettes après les modifications de façades.
 
