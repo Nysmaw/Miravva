@@ -23,7 +23,7 @@ func _initialize():
 	var err=ResourceSaver.save(scene,"res://route3d/sol_pays/paysage.scn",ResourceSaver.FLAG_COMPRESS)
 	print("Paysage ",err)
 	p.free()
-	for n in [s.cmd.fps,s.cmd,s.corps3d,s.amie,s.cam]:n.free()
+	for n in [s.cmd,s.corps3d,s.amie,s.cam]:n.free()
 	s.terre.free()
 	s.free()
 	quit(err)

@@ -16,6 +16,8 @@ var champ=LineEdit.new()
 var erreur=""
 var route=false
 var precedent=false
+var ips=-1
+var resolution=-1
 var cachees=[]
 
 func _ready():
@@ -71,6 +73,14 @@ func _process(_dt):
 		placer()
 	vue.visible=(exploration or is_instance_valid(duel)) and not get_tree().paused
 
+	if A.afficher_fps and vue.visible:
+		var actuel=Engine.get_frames_per_second()
+		var echelle_3d=roundi(get_viewport().scaling_3d_scale*100) if not d and get_tree().has_group("masquage_ville") else 0
+		if actuel!=ips or resolution!=echelle_3d:
+			ips=actuel
+			resolution=echelle_3d
+			vue.queue_redraw()
+
 func titre(s,x,y,tai=17,col=S.CREME,l=0):
 	S.texte(vue,s,x,y,tai,col,l)
 
@@ -86,6 +96,13 @@ func dessiner():
 	var x=aire.size.x*.5
 	var y=aire.size.y*.5
 	if page=="":
+		if A.afficher_fps and ips>=0:
+			var valeur="%d FPS"%ips
+			if resolution>0:valeur+="  ·  3D %d %%"%resolution
+			var rect=Rect2(aire.size.x-146,2,142,22)
+			if duel:rect=Rect2(gear.position.x-33,gear.end.y+2,79,22)
+			vue.draw_style_box(S.boite(Color("081e30eb"),7,S.OR,0),rect)
+			titre(valeur,rect.get_center().x,rect.get_center().y,14,S.CREME,rect.size.x-6)
 		vue.draw_circle(p,21,Color("102c42ee"))
 		for i in 8:
 			var v=Vector2.RIGHT.rotated(i*PI/4)
@@ -99,7 +116,7 @@ func dessiner():
 	vue.draw_rect(Rect2(-vue.position/echelle,t/echelle),Color("061525c8"))
 	var grand=aire.size.x>555
 	var w=minf(aire.size.x-22,542 if grand else 338)
-	var h=minf(aire.size.y-10,286 if grand else 476)
+	var h=minf(aire.size.y-10,320 if grand else 476)
 	vue.draw_style_box(S.boite(Color("0c2336"),19,S.OR,2,8),Rect2(x-w/2,y-h/2,w,h))
 	var haut=y-h/2+29
 	var bas=y+h/2-31
@@ -108,12 +125,13 @@ func dessiner():
 		var items=[["sons","Sons",A.sons],["aide","Bulles d’aide",A.aide],["guide","Comment jouer",false],["nom","Changer mon prénom",false],["reset","Recommencer l’histoire",false]]
 		if not duel and get_tree().has_group("masquage_ville"): items.append(["masquage","Masquer les maisons cachées",A.masquage])
 		if duel and not duel.zoom and duel.apercus.is_empty():items.append(["main","Masquer ma main",false])
+		items.append(["fps","Compteur FPS",A.afficher_fps])
 		var largeur=(w-42)/2 if grand else w-32
 		for i in items.size():
 			var it=items[i]
 			var px=x+(i%2-.5)*(largeur+10) if grand else x
-			var py=lerpf(haut,bas,(1.+(i/2 if grand else i))/(4 if grand else 7))
-			bouton(it[0],it[1]+("  ·  Oui" if it[2] else "  ·  Non") if i<2 or it[0]=="masquage" else it[1],px,py,largeur,it[2])
+			var py=lerpf(haut,bas,(1.+(i/2 if grand else i))/(ceilf(items.size()/2.)+1 if grand else items.size()+1.))
+			bouton(it[0],it[1]+("  ·  Oui" if it[2] else "  ·  Non") if it[0] in ["sons","aide","masquage","fps"] else it[1],px,py,largeur,it[2])
 		bouton("fermer","Reprendre",x,bas,172,true)
 	elif page=="guide":
 		var phrases=["Pose une énergie à chaque tour.","Touche une carte pour la lire et la jouer.","Deux éléments permettent une fusion.","Choisis tes attaquants, puis attaque.","En défense, associe bloqueur et attaquant.","Réduis les PV adverses à zéro pour gagner."]
@@ -170,6 +188,9 @@ func agir(k):
 	var s=get_tree().current_scene
 	match k:
 		"fermer":fermer()
+		"fps":
+			A.afficher_fps=not A.afficher_fps
+			A.garder()
 		"masquage":
 			A.masquage=not A.masquage
 			A.garder()

@@ -167,10 +167,8 @@ func _process(dt: float) -> void:
 	else:
 		_camera_classique(ou,dt)
 	$Ciel.position = cam.position
-	var ips := Engine.get_frames_per_second()
-	cmd.fps.text = "%d images/s" % ips
 	if vue_ville:
-		_ajuste_finesse(ips, dt)
+		_ajuste_finesse(Engine.get_frames_per_second(), dt)
 
 # Le volume physique du bassin s’arrête sous les jets. Intercepter aussi
 # le bras de caméra en plan, sans le recul minimum réservé aux murs.

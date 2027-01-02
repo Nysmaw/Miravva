@@ -25,7 +25,6 @@ var _pouce := -1
 var _vue := -1
 var _avant := Vector2.ZERO
 var _depart := Vector2.ZERO   # où le pouce s'est posé
-var fps := Label.new()
 
 const REGLAGE = "user://zoom_ville.cfg"
 var camera_ville:Camera3D
@@ -50,18 +49,14 @@ func _fin_zoom():
 
 func _ready() -> void:
 	mouse_filter = MOUSE_FILTER_IGNORE
-	for l in [fps, Label.new()]:
-		add_child(l)
-		l.add_theme_font_size_override("font_size", 13)
-		l.add_theme_color_override("font_shadow_color", Color(0, 0, 0, .6))
-	var m: Label = get_child(1)
+	var m := Label.new()
+	add_child(m)
+	m.add_theme_font_size_override("font_size", 13)
+	m.add_theme_color_override("font_shadow_color", Color(0, 0, 0, .6))
 	m.text = "Miravva " + str(ProjectSettings.get_setting("application/config/version"))
 	m.set_anchors_and_offsets_preset(PRESET_BOTTOM_RIGHT, PRESET_MODE_MINSIZE, 14)
-	fps.set_anchors_and_offsets_preset(PRESET_TOP_RIGHT, PRESET_MODE_MINSIZE, 14)
-	fps.grow_horizontal = GROW_DIRECTION_BEGIN
 	m.grow_horizontal = GROW_DIRECTION_BEGIN
 	m.grow_vertical = GROW_DIRECTION_BEGIN
-	fps.position.x -= 60
 
 # Pendant un dialogue, les gestes ne déplacent plus rien.
 func libre(oui: bool) -> void:

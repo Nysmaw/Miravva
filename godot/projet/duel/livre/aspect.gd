@@ -7,6 +7,7 @@ const SIGNES={"feu":"M50,14 L88,82 L12,82Z","eau":"M12,18 L88,18 L50,86Z","air":
 static var choix="auto"
 static var prenom=""
 static var masquage=true
+static var afficher_fps=false
 static var sons=true
 static var aide=true
 static var cache={}
@@ -17,6 +18,7 @@ static func lire():
 	var dos=f.get_value("options","dos","auto")
 	choix=dos if dos in DOS else "auto"
 	masquage=f.get_value("options","masquage",true)==true
+	afficher_fps=f.get_value("options","fps",false)==true
 	sons=f.get_value("options","sons",true)==true
 	aide=f.get_value("options","aide",true)==true
 
@@ -24,6 +26,7 @@ static func garder():
 	var f=ConfigFile.new()
 	f.set_value("options","prenom",prenom)
 	f.set_value("options","dos",choix)
+	f.set_value("options","fps",afficher_fps)
 	f.set_value("options","sons",sons)
 	f.set_value("options","masquage",masquage)
 	f.set_value("options","aide",aide)
