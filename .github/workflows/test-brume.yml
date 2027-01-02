@@ -1,0 +1,58 @@
+name: Comparer la brume de la route sud
+on:
+  push:
+    branches: [test/brume-route-sud]
+permissions:
+  contents: read
+jobs:
+  captures:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Préparer Godot
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y xvfb libgl1-mesa-dri
+          curl -fsSL https://github.com/godotengine/godot/releases/download/4.6.3-stable/Godot_v4.6.3-stable_linux.x86_64.zip -o /tmp/godot.zip
+          unzip -q /tmp/godot.zip -d /tmp
+          mv /tmp/Godot_v4.6.3-stable_linux.x86_64 /tmp/godot
+      - name: Cadrage fixe
+        working-directory: godot/projet
+        env:
+          LIBGL_ALWAYS_SOFTWARE: "1"
+        run: |
+          cat > brume_test.gd <<'GD'
+          extends SceneTree
+          func _initialize():
+              essai.call_deferred()
+          func essai():
+              root.size=Vector2i(706,1536)
+              root.content_scale_mode=Window.CONTENT_SCALE_MODE_DISABLED
+              var route=load("res://route3d/route.gd").new()
+              root.add_child(route)
+              route.placer(33.)
+              route.cmd.pitch=.155
+              route.cadrer()
+              route.process_mode=Node.PROCESS_MODE_DISABLED
+              for n in 10: await process_frame
+              await RenderingServer.frame_post_draw
+              var img=root.get_texture().get_image()
+              print("Capture ",img.get_size())
+              quit(img.save_jpg(OS.get_environment("PHOTO"),.95))
+          GD
+          /tmp/godot --headless --import > /tmp/import.log 2>&1 || tail -50 /tmp/import.log
+          for name in apres avant; do
+            if [ "$name" = avant ]; then
+              sed -i 's/fog_depth_begin=45/fog_depth_begin=22/;s/fog_density=.55/fog_density=.93/' route3d/route.gd
+              sed -i 's/\.10+\.38\*haze/.16+.6*haze/' route3d/lisiere.gdshader
+            fi
+            PHOTO="$PWD/$name.jpg" timeout 80 xvfb-run -a -s '-screen 0 1280x1800x24' /tmp/godot --rendering-method gl_compatibility --resolution 706x1536 --script brume_test.gd
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: brume
+          path: godot/projet/*.jpg
+          retention-days: 1
