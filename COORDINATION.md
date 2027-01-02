@@ -46,8 +46,12 @@ Distinguer **proposition**, **validation de Pierre**, **intégration locale**, *
   - iPhone : envoi 6 (version 23) approuvé par Apple pour les testeurs externes, vérifié le 2027-01-01. Le prochain envoi passera au SDK 27 ; aucune date fixée par Pierre.
   - Prochaine action : relire et tester quand Pierre le demande.
 
-- 2027-01-02 · Fil « Port-Écume banlieue » · Villa de la caserne supprimée à la demande de Pierre, avec son bassin, sa barque et sa passerelle. Le céramiste reste. **Travail en cours** sur `claude/sans-villa-17988632971689`. Fichiers : `ville/port_ecume.tscn`, `place.gd` (bassin et passerelle de la villa seulement), `luxe/`, JSON de la ville, ombres, masquage, `lointain/`, `fabrication/`, tests riche, vues_paquet, vues_placements, niveaux_ilots.
+- 2027-01-02 · Fil « Port-Écume banlieue » · Villa de la caserne supprimée à la demande de Pierre, avec son bassin, sa barque et sa passerelle. Le céramiste reste. **Branche poussée, non fusionnée, non publiée** : `claude/sans-villa-17988632971689`. Version non augmentée.
+  - Fichiers : `ville/port_ecume.tscn`, `place.gd` (bassin et passerelle de la villa seulement), `luxe/`, `corrections_ville.json`, `quartier_riche.json`, `detours.res`, `soleil_ville.png`, `masquage.bin`, `lointain/`, `fabrication/` (controle_monde.gd, masquage.py), tests riche, vues_paquet, vues_placements, niveaux_ilots (7 maisons au lieu de 8).
+  - Réussis : riche, quartier, iles, portes, muraille, place_muraille, masquage, niveaux_ilots, grande_place, parcours_ville, reprises_iles (avertissement ObjectDB habituel). quais : deux échecs sur la rive sud-est, déjà présents en v64.
+  - Attention : `place.gd` est aussi modifié par `lou/camera-stable-fontaine-v65`. Publier la caméra d’abord.
   - `claude/villa-marche-17988594589749` est **abandonnée**, ne pas la fusionner.
+  - Prochaine étape : Pierre transmet à Lou le prompt du quartier de la caserne, qui part de `claude/sans-villa-17988632971689`. Aucun chantier actif dans ce fil.
 
 ## Messages à transmettre
 
