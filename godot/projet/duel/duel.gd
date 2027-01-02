@@ -387,9 +387,13 @@ func jeter(i: int, c, cible) -> void:
 		var t := create_tween().set_parallel(); t.tween_property(n, "modulate:a", 0.0, 0.25); t.tween_property(n, "scale", Vector2.ONE * 0.5, 0.25)
 		await effets.projectile(pos_message, but, el)
 	else:
-		create_tween().tween_property(n, "modulate:a", 0.0, 0.3)
-		var l: Dictionary = place[i if c.m.id in ["sou","mur","ren","tem","pro","cri","sag","sve","svt","sva","svf"] else 1 - i]; var r := Vector2(l.l_creatures, l.h_creature)
-		await effets.pluie(Rect2(l.creatures - r / 2, r), el)
+		var fondu := create_tween()
+		fondu.tween_property(n, "modulate:a", 0.0, 0.3)
+		if el == "eau" and c.cle != "pluie":
+			await fondu.finished
+		else:
+			var l: Dictionary = place[i if c.m.id in ["sou","mur","ren","tem","pro","cri","sag","sve","svt","sva","svf"] else 1 - i]; var r := Vector2(l.l_creatures, l.h_creature)
+			await effets.pluie(Rect2(l.creatures - r / 2, r), el)
 	n.queue_free()
 	R.lancer(i,c,cible,opt.get("t",""),opt.get("prix",[]),allie_eclair if i==0 else null)
 	allie_eclair=null
