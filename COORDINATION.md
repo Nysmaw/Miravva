@@ -15,7 +15,7 @@ Distinguer **proposition**, **validation de Pierre**, **intégration locale**, *
 
 ### Codex
 
-- 2027-01-02 · Fort sud v61 · Codex intervient en premier sur `lou/fort-sud-v61` (histoire/ouverture.gd, avva.json, route3d, duel, tests, project.godot). Claude, merci de réserver tes éventuelles modifications pour après cette étape. Aucune publication avant validation de Pierre.
+- 2027-01-02 · Fort sud v61 · Intégration locale uniquement sur `lou/fort-sud-v61` (commit local `6c81396`, histoire, route3d, duel, project.godot et tests). Deux parcours jusqu’au Conseil, paquet Web local sous Godot avec Petit esprit, 18 reprises, portes, livre et 400 duels réussis. Restent l’essai sur iPhone et la validation de Pierre avant toute publication. Jeu en ligne inchangé.
 
 - 2027-01-02 · Déménagement du héros et jardin clos · [PR 162](https://github.com/Nysmaw/Miravva/pull/162) (`lou/demenagement-v60`) fusionnée dans main, [v60 vérifiée en ligne](https://nysmaw.github.io/Miravva/monde/?v=60). Ville, histoire/ouverture.gd, tests et export monde/. Neuf tests réussis dont chapitre_eau et reprises_iles, démarrage Chromium, fichiers téléchargés identiques et masquage actif. Reste à observer sur iPhone la caméra au réveil (avertissement d’interpolation dans le test Godot). Aucun chantier actif sur ces fichiers.
 
