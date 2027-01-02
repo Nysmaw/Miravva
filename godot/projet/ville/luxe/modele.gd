@@ -237,6 +237,15 @@ func villa():
 		var r := Basis(Y,i*PI*.5)
 		for j in [-1,0,1]:
 			for y in [1.57,4.76,7.99]:
+				# Le côté positif X local fait face au chemin de la caserne.
+				if i==1 and y<2.:
+					var rue:Vector3=r.z*5.+r.x*j*2.589
+					if j==0:
+						porte(rue,r)
+					else:
+						fenetre(rue+Y*y,r,false,false)
+						jardiniere(rue+Y*(y-.88),r,true)
+					continue
 				var q:Vector3 = r.z*(4.5 if i==2 else 5.)+r.x*j*2.589+Y*y
 				placage(q+r.z*.056,Vector3(1.19,1.734,.167),SABLE,r,PIERRE)
 				placage(q+r.z*.169,Vector3(.976,1.513,.074),VITRE,r,METAL)

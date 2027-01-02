@@ -223,6 +223,13 @@ func porche(corps,m,pol,base):
 			m.bloc(pilier+Y*pied*.5,Vector3(.32,pied,.32),M.CRAIE,Basis.IDENTITY,2)
 			for y in [.18,pied-.08]:
 				m.bloc(pilier+Y*y,Vector3(.39,.21,.45),M.CRAIE,Basis.IDENTITY,2)
+		var bas=x*r*s+Y*.2
+		m.poutre(nord+bas,sud+bas,.12,M.CRAIE,.4,2)
+	var lumiere=(nord+sud)*.5+Y*(sommet-.6)
+	m.rond(lumiere,lumiere+Y*.65,.023,M.FER)
+	m.rond(lumiere-Y*.14,lumiere+Y*.14,.12,Color("ffdc73"))
+	for s in [-1,1]:
+		m.rond(lumiere+Y*.14*s,lumiere+Y*.18*s,.15,M.FER)
 	for p in [sud+z*.11,nord-z*.11]:
 		m.bloc(p+Y*(sommet+.21),Vector3(.42,.52,.33),M.CRAIE,Basis.IDENTITY,2)
 	for j in 16:
@@ -273,6 +280,11 @@ func arche_pont(corps,m,pol,base):
 		for x in [-1.6,-.65]:
 			var p=Vector3(x,4.34,48.1+signe*2.15+x*.08)
 			m.poutre(p,p-Y*.78-u*signe*.44,.2,M.CRAIE)
+		m.poutre(pied+Y*.2,interne+Y*.2,.12,M.CRAIE,.4,2)
+	var lampe=centre+z*.65+Y*3.48
+	m.rond(lampe,lampe+Y*.92,.022,M.FER)
+	m.rond(lampe-Y*.14,lampe+Y*.14,.12,Color("ffdc73"))
+	for s in [-1,1]:m.rond(lampe+Y*.14*s,lampe+Y*.18*s,.15,M.FER)
 	var precedent=centre+u*1.75+Y*2.85
 	for j in range(1,17):
 		var angle=PI*j/16.

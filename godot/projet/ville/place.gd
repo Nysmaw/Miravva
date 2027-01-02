@@ -221,7 +221,7 @@ func quais():
 		var p:=Vector2(x,-17+z+.68)
 		ouverture_rive(p,p+Vector2(0,-8),3.2)
 		ponton(point(p))
-	ouverture_rive(Vector2(-43,-58.5),Vector2(-37.5,-58.5),3.16)
+	ouverture_rive(Vector2(-41.28,-58.5),Vector2(-37.5,-58.5),3.16)
 	# Raccord à la passerelle du gardien, sur l'axe est-ouest.
 	for s in [-1,1]:
 		obstacle(Vector3(-40.47,1,-58.5+1.55*s),Vector3(1.7,3,.18))
@@ -313,6 +313,14 @@ func relier(d:Array,ferme:=false,bassin:=false):
 		pont.transform=repere
 		add_child(pont)
 		pont.construire(self,taille)
+		if pont.name=="PontPort":
+			# Repère en mètres, indépendant de la mise à l’échelle du tablier.
+			var galerie=preload("res://ville/galerie_port.gd").new()
+			galerie.name="GaleriePort"
+			galerie.layers=pont.layers
+			galerie.transform=repere
+			add_child(galerie)
+			galerie.galerie()
 		repere=Transform3D.IDENTITY
 		return
 	# Les deux appuis du pont privé sont déjà engagés dans le quai.
@@ -356,8 +364,8 @@ func relier(d:Array,ferme:=false,bassin:=false):
 				pose(q+rot.y*.72,Vector3(.49,.13,l+.04),CREME,"Pierre",rot)
 				pose(q+rot.y*.61,Vector3(.4,.055,l+.04),BLEU,"Pierre",rot)
 			elif i%5==0 or i==n-1:
-				pose(q-Vector3.UP*.41,Vector3(.26,2.65,.26),BOIS,"Colonnes")
-				pose(q+Vector3.UP*.79,Vector3(.28,.11,.28),SABLE,"Colonnes")
+				pose(q-Vector3.UP*.41,Vector3(.26,1.71,.26),BOIS,"Colonnes")
+				pose(q+Vector3.UP*1.14,Vector3(.28,.11,.28),SABLE,"Colonnes")
 	if not pierre:
 		for s in [-1,1]:
 			for y in [-.27,.41,.69]:
@@ -375,8 +383,8 @@ func ponton(p: Vector3, ouvert := false):
 		pose(p+Vector3(1.26*s,-.30,-3.93),Vector3(.25,.32,8.26),BOIS)
 		for j in 4:
 			var pied = p+Vector3(s*1.51,-.71,-.25-2.55*j)
-			pose(pied,Vector3(.33,2.62,.33),BOIS,"Colonnes")
-			for h in [.99,1.09]:
+			pose(pied,Vector3(.33,2.01,.33),BOIS,"Colonnes")
+			for h in [1.74,1.86]:
 				pose(pied+Vector3(0,h,0),Vector3(.37,.08,.37),SABLE,"Colonnes")
 	if not ouvert:
 		pose(p+Vector3(0,.38,-8.05),Vector3(3.2,.14,.16),BOIS)

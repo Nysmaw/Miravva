@@ -286,6 +286,9 @@ func voute(m,a,b,r,base):
 		for s in [-1,1]:
 			var q=p+x*s*r
 			m.poutre(q,q+Y*pied,.2,M.CRAIE,0.,2)
+	for s in [-1,1]:
+		var bord=x*s*r+Y*.2
+		m.poutre(a+bord,b+bord,.1,M.SABLE,.4,2)
 	var lanterne=(a+b)*.5+Y*(base-.74)
 	m.rond(lanterne,lanterne+Y*.49,.025,M.FER)
 	m.rond(lanterne-Y*.14,lanterne+Y*.14,.143,Color("ffdc73"))

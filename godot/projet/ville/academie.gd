@@ -78,7 +78,7 @@ func rempart(a:Vector3,b:Vector3):
 	var n := ceili(a.distance_to(b)/1.35)
 	var pas := (b-a)/n
 	var rot := Basis(Vector3.UP,atan2(pas.x,pas.z))
-	limite((a+b)*.5+Vector3.UP,Vector3(.4,3.,a.distance_to(b)+.03),false,rot)
+	limite((a+b)*.5+Vector3.UP,Vector3(.4,3.,a.distance_to(b)+.03),true,rot)
 	for i in n:
 		bloc(a+pas*(i+.5),Vector3(.48,.4,pas.length()-.018),CREME,rot)
 	for i in range(0,n,3):
@@ -103,7 +103,7 @@ func ile():
 		dalle.position = centre
 		dalle.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		add_child(dalle)
-		limite(Vector3(0,niveau[3]-.24,niveau[2]),Vector3(taille.x,.48,taille.z))
+		limite(centre,taille,true)
 	# Le quai bas appartient au sol commun.
 	for v in [[14.84,-12.84,13.84,H,3.8]]:
 		for s in [-1,1]:

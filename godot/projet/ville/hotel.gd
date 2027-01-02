@@ -58,9 +58,9 @@ func assembler(tour:=false):
 	g.material_override=m.mat
 	g.custom_aabb=AABB(Vector3(-10,-.1,-4),Vector3(17,20,9))
 	if loin:
-		g.visibility_range_begin=30
+		g.visibility_range_begin=75
 	else:
-		g.visibility_range_end=30
+		g.visibility_range_end=75
 	add_child(g)
 	m.lots.clear()
 

@@ -35,6 +35,7 @@ var normal=0
 func installer(quartier,passages):
 	socle=quartier.socle
 	var ville=quartier.get_parent()
+	proteger_caserne(ville.get_node("Caserne"))
 	ile=ville.get_node("Place").rives.Heros
 	normal=socle.cam.cull_mask & ~(RIVE_OUEST|EXTERIEUR|SOL|PERSPECTIVE|CHANTIER|VUE_OUEST|VUE_EST)
 	socle.cam.cull_mask=normal
@@ -65,7 +66,7 @@ func installer(quartier,passages):
 	for s in [-1,1]:
 		quartier.boite(parois,Vector3(1.96*s,2.2,0),Vector3(.32,4.4,9))
 	quartier.boite(parois,Vector3(0,4.8,0),Vector3(4.5,1.2,9))
-	portiques.append([pont_port.to_global(Vector3.FORWARD*4.5),pont_port.to_global(Vector3.BACK*4.5),1.82])
+	portiques.append([pont_port.to_global(Vector3.FORWARD*4.5),pont_port.global_position+pont_port.global_basis.z.normalized()*6.36,1.82])
 	portiques.append([Vector3(-35.7,0,9.85),Vector3(-40.65,0,10.2),2.13])
 	portiques.append([Vector3(-46.896,0,23.662),Vector3(-50.636,0,25.206),1.6])
 	for chemin in ["Riche/Maison13","Quartier","Sud/ChezToi","Populaires/Volets","QuartierDuPhare/Phare","Socle"]:
@@ -326,3 +327,27 @@ func masque_port(p:Vector3)->int:
 		masque|=CENTRE
 		if p.z<3. or p.z>24. or p.x< -68.:masque|=FOND
 	return masque
+
+# Les petits corps de la caserne ne bloquaient que les pieds du héros.
+# Compléter leur masque et suivre la courbe des trois voûtes côté caméra.
+func proteger_caserne(caserne):
+	for n in caserne.find_children("*","StaticBody3D",true,false):
+		n.collision_layer|=2
+	var voutes=StaticBody3D.new()
+	voutes.name="VoutesCamera"
+	voutes.collision_layer=2
+	caserne.add_child(voutes)
+	for aile in 3:
+		var r=Basis(Y,aile*TAU/3.)
+		for i in 8:
+			var points=PackedVector3Array()
+			for j in [i,i+1]:
+				var angle=PI*j/8.
+				for z in [3.15,7.1]:
+					for h in [2.+1.25*sin(angle),6.]:
+						points.append(r*Vector3(1.25*cos(angle),h,z))
+			var c=CollisionShape3D.new()
+			var forme=ConvexPolygonShape3D.new()
+			forme.points=points
+			c.shape=forme
+			voutes.add_child(c)
