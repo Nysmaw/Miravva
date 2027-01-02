@@ -10,7 +10,7 @@ permissions:
   contents: read
 concurrency:
   group: iphone
-  cancel-in-progress: false
+  cancel-in-progress: true
 jobs:
   envoyer:
     runs-on: macos-26-intel

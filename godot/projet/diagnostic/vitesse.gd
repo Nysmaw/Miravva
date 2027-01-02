@@ -11,6 +11,7 @@ var scene_active
 var ancien=[]
 var couches=[]
 var maisons=[]
+var masques={}
 var sol=[]
 var eau=[]
 var resultats=[[],[]]
@@ -85,7 +86,9 @@ func reperer():
 	# Les façades et leurs fenêtres du quartier sont regroupées par lots.
 	for n in ville.get_node("Quartier").get_children():
 		if n is StaticBody3D and not n.name.begins_with("Maison"):break
-		if n is StaticBody3D and n.visible:maisons.append(n)
+		if n is StaticBody3D:
+			for facade in n.get_children():
+				if facade is MeshInstance3D:maisons.append(facade)
 		if n is MeshInstance3D and n.visible:maisons.append(n)
 	for n in get_tree().root.find_children("*","CanvasLayer",true,false):
 		if n!=self and n.visible:couches.append(n)
@@ -169,7 +172,14 @@ func regler(k):
 	vp.scaling_3d_scale=.7 if k==3 else (.5 if k==4 else .8)
 	for l in [sol,eau]:
 		for a in l:a[0].material_override=a[2] if k==(5 if l==sol else 6) else a[1]
-	for n in maisons:n.visible=k!=7
+	# Garder les objets dans la scène pour conserver les distances de visibilité.
+	if k==7 or not masques.is_empty():
+		for n in maisons:
+			if k==7:
+				masques[n]=n.cast_shadow
+				n.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+			else:n.cast_shadow=masques[n]
+		if k!=7:masques.clear()
 	for c in couches:c.visible=k!=8
 	fond.visible=k!=8
 
