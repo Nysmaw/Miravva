@@ -13,6 +13,11 @@ var zone
 var plans=Plan.MAISONS
 var hauteurs=Plan.HAUTEURS
 var lots={}
+var lumieres={}
+func ajouter_verre(numero,mesh):
+	var cle=(numero-1)/4
+	if not lumieres.has(cle):lumieres[cle]=SurfaceTool.new()
+	lumieres[cle].append_from(mesh,0,Transform3D.IDENTITY)
 
 func _ready():
 	socle=$"../Socle"
@@ -20,6 +25,11 @@ func _ready():
 	for cle in lots:
 		lot(self,lots[cle].commit(),F.MAT).layers=cle.x
 	lots.clear()
+	var ambre=StandardMaterial3D.new()
+	ambre.vertex_color_use_as_albedo=true
+	ambre.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED
+	for cle in lumieres:lot(self,lumieres[cle].commit(),ambre).cast_shadow=0
+	lumieres.clear()
 	preau()
 	grand_jardin()
 	var port=preload("res://ville/jardin/port.gd").new()
@@ -140,45 +150,22 @@ func maison(i):
 	corps.collision_layer=3
 	add_child(corps)
 	var pol=trace(plans[i])
+	if i==1:
+		preload("res://ville/jardin/boulangerie.gd").new(true).batir(self,corps,pol)
+		return
 	var h:float=hauteurs[i]
 	var m=M.new(false)
 	var base=0.
 	if i>=14:
 		base=4.65
 		passage(i,pol,corps,m,base)
+		if i==15:
+			var centre=Vector3.ZERO
+			for q in pol:centre+=v(q)/pol.size()
+			prolonger(corps,m,v(pol[1]),v(pol[0]),centre+Y*(h+1.36),0)
+		ajouter(Vector2i(1,5),m.finir())
 	solide(corps,pol,base,h)
-	var centre=Vector3.ZERO
-	for q in pol:centre+=v(q)/pol.size()
-	var couleur=[1,4,3,2,5,0,1,6,0,5,3,4,5,3,2,0][i]
-	var crete=centre+Y*(h+1.36)
-	if i==12:crete=Vector3(-14,h+1.36,51.25)
-	for k in pol.size():
-		var a=v(pol[k])
-		var b=v(pol[(k+1)%pol.size()])
-		var l=a.distance_to(b)
-		var u=(b-a)/l
-		var r=Basis(u,Y,u.cross(Y))
-		var haut=Y*h
-		var canal=k in Plan.CANAL[i+1]
-		if canal:
-			m.face(a-Y*1.9,b-Y*1.9,b,a,M.CRAIE,2)
-			if i==15 and k==0:
-				prolonger(corps,m,b,a,crete,couleur)
-				continue
-		m.bouchon(a+haut,b+haut,crete,M.COBALT,1 if absf(u.x)>.7 else 6)
-		m.poutre(a+haut,crete,.095,M.BLEU)
-		var j=voisin(i,plans[i][k],plans[i][(k+1)%pol.size()])
-		var bas=hauteurs[j] if j>=0 else base
-		var porte=Plan.PORTES[i]==k
-		if j>=0 or l<1.83:
-			if bas<h:m.face(a+Y*bas,b+Y*bas,b+haut,a+haut,Color(F.MURS[couleur]),4)
-			continue
-		var t=Transform3D(r,(a+b)*.5+Y*base)
-		var cle=Vector2i(Zone.CANAL if canal else 1,i/3)
-		var cols=maxi(1,int(l/2.06))
-		if porte:seuils.append(t*Vector3(l*((couleur%cols+.5)/cols-.5),0,1.05))
-		ajouter(cle,F.mur(couleur,k,l,h-base,base>0,canal,porte,false,cols),t)
-	ajouter(Vector2i(1,i/3),m.finir())
+	preload("res://ville/jardin/batisse.gd").new(true).monter(self,corps,pol,i+1)
 
 # Découper les deux piles puis calculer la voûte sur les plans réels des façades.
 func passage(i,pol,corps,m,base):
@@ -224,7 +211,11 @@ func passage(i,pol,corps,m,base):
 			var p=bout[0]+bout[1]*r*s
 			m.poutre(p,p+Y*3.1,.18,M.CRAIE,0.,2)
 		m.poutre(a+limites[0][1]*r*s+Y*.22,b+limites[1][1]*r*s+Y*.22,.12,M.SABLE,.42,2)
-	var lanterne=(a+b)*.5+Y*3.7
+	for bout in limites:
+		m.bloc(bout[0]+Y*4.38,Vector3(.34,.45,.36),M.CRAIE,Basis(Y,atan2(-bout[1].z,bout[1].x)),2)
+	for t in [.27,.73]:suspension(m,a.lerp(b,t)+Y*3.79)
+
+func suspension(m,lanterne):
 	m.rond(lanterne,lanterne+Y*.72,.025,M.FER)
 	m.rond(lanterne-Y*.14,lanterne+Y*.14,.143,Color("ffdc73"))
 	for s in [-1,1]:m.rond(lanterne+Y*.14*s,lanterne+Y*.19*s,.169,M.FER)

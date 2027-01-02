@@ -21,6 +21,7 @@ func poser(mesh:Mesh,p:Vector3,id:int,portee:float,angle:=0.):
 	objet.extra_cull_margin=1.2 if id==5 else .2
 	if id==2 or (id==5 and p.z>25):objet.add_to_group("interieur")
 	add_child(objet)
+	return objet
 
 func _ready():
 	var maison := $"../Sud/ChezToi" as Node3D
