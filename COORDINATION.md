@@ -15,6 +15,8 @@ Distinguer **proposition**, **validation de Pierre**, **intégration locale**, *
 
 ### Codex
 
+- 2027-01-02 · Publication v62 · Accord de Pierre pour réunir fort sud et muraille sur `lou/fort-muraille-v62` depuis main v61, en conservant les îlots. Fichiers histoire, route3d, duel, ville/jardin/zone.gd, tests, project.godot et monde/. Tests avant mise en ligne.
+
 - 2027-01-02 · Muraille v61 · Correctif local `lou/muraille-place-v61` depuis main v60, commit local `59a237e` (zone.gd, tests/place_muraille.gd, project.godot). 308 comparaisons sans écart, quartier, grande_place et muraille réussis. Au centre, rendu logiciel 17,1 → 10,5 i/s. À vérifier sur iPhone. Fort sud séparé, numéro à décaler si ce correctif sort avant. Aucune publication avant accord de Pierre.
 
 - 2027-01-02 · Publication web des îlots demandée par Pierre, branche `lou/ilots-web-v61`, ville/ilots.gd, masquage.gd, tests, project.godot et monde/. Fort sud et correctif de place restent séparés et devront reprendre le prochain numéro.
