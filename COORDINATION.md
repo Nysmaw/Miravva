@@ -15,7 +15,7 @@ Distinguer **proposition**, **validation de Pierre**, **intégration locale**, *
 
 ### Codex
 
-- 2027-01-02 · Façades v63 · N2 validée. Reconstruction locale des quinze autres maisons sur `lou/facades-v63` base v63, ville/jardin, effets, ombres, détours, masquage et maquettes. Captures avant toute publication.
+- 2027-01-02 · Façades v63 · N2 validée, 15 autres maisons intégrées localement sur `lou/facades-v63`, commit local `09287c9`. Tuiles hautes allégées, ombres, détours, masquage et maquettes recalculés. Tests quartier, riche, jardin_taverne, parcours_fond, muraille, grande_place, iles, reprises_iles (avertissement ObjectDB en sortie), niveaux_ilots et place_muraille (308 vues identiques) réussis. Captures prêtes pour Pierre. Attendre son avis avant version et publication, performances iPhone à vérifier. Jeu en ligne inchangé.
 
 - 2027-01-02 · Maquettes v63 · [PR 165](https://github.com/Nysmaw/Miravva/pull/165) fusionnée, [v63 vérifiée en ligne](https://nysmaw.github.io/Miravva/monde/?v=63). Page et huit fichiers identiques à l’export testé. Lot 1, ville, reprises, portes et chapitre (deuxième essai) réussis. 53/54 transitions identiques, dont 9/9 sur la muraille. Échec strict sur la place de 4/255 validé par Pierre. iPhone à tester. N2 séparée, prochaine publication v64 si disponible. Régénérer les maquettes après les modifications de façades.
 
