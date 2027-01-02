@@ -11,9 +11,24 @@ func lancer():
 		j=load("res://route3d/sol_pays/sud.gd").new()
 		add_child(j)
 		j.placer(54.)
-		j.amie.position=j.pos(4.5,54.)
-		j.corps3d.position=j.pos(5.5,54.)
-		j.cmd.yaw=.07
+		var fait=false
+		for debut in [57.,53.,47.,36.,25.,19.,105.,115.]:
+			if fait:break
+			for dx in [-9.,10.,-14.,15.,-20.,21.,-26.,27.,-32.,33.,-37.,38.,-43.,44.,-6.,7.,-4.,5.]:
+				var x=j.axe(debut)+dx
+				var ok=true
+				for i in range(-20,83):
+					var s=debut+i*.25
+					var a=j.pos(x,s)
+					if not j.permis(Vector2(x,s)) or abs(x-j.axe(s))<3. or j.borne(a,j.pos(x,s+.25)).distance_to(j.pos(x,s+.25))>.01:
+						ok=false
+						break
+				if ok:
+					j.amie.position=j.pos(x,debut)
+					j.corps3d.position=j.pos(x+1.,debut)
+					fait=true
+					break
+		j.cmd.yaw=0.
 		j.cmd.pitch=.275
 		j.cadrer()
 		perso=j.amie
