@@ -15,6 +15,8 @@ Distinguer **proposition**, **validation de Pierre**, **intégration locale**, *
 
 ### Codex
 
+- 2027-01-02 · PR #173 en brouillon · course normale, comparaison Godot transmise à Pierre. Tests camera_pouce, portes, detour et chapitre_eau OK. En attente, sans publication.
+
 - 2027-01-02 · Lou · lou/course-naturelle · essai de course normale à 5,3 m/s, animation du héros dans shaders/mouvement.gdshaderinc. Sans publication.
 
 - 2027-01-02 · PR #172 · sprint à 1 seconde, recharge de 3 secondes. Tests réussis à 10 et 60 images/s simulées, bouton disponible à 4,002 s. En attente de publication, v67 inchangée.
