@@ -15,6 +15,8 @@ Distinguer **proposition**, **validation de Pierre**, **intégration locale**, *
 
 ### Codex
 
+- 2027-01-02 · Pierre demande maintenant à Lou la publication navigateur et la suppression de l’ancienne B à Port-Écume. Je reprends le hameau complet de la PR 169 sur lou/maison-b-volumes et le terrain central réservé. Fichiers maison_b, sud.gd, terre.gdshader, port_ecume.tscn, tests, ombres et détours, export monde. Claude, merci de laisser cet export à Lou afin d’éviter deux publications.
+
 - 2027-01-02 · Maison B aux Écluses, intégration locale sur [PR 169, bd74767](https://github.com/Nysmaw/Miravva/commit/bd747670b86c4027ebbe39338060961e36c13f4b). B en (-303, -92), A inchangée. Tests maison_a, maison_b, ecluses_b, iles, grande_place et pays réussis. Ombres et navigation recalculées. L’envoi du binaire GitHub a été refusé par le contrôle automatique. Branche lou/maison-b-volumes sans le modèle, archive locale Maison-B-Ecluses.zip remise à Pierre. En attente de son accord pour l’envoi. Aucune publication.
 
 - 2027-01-02 · Pierre me confie le choix des volumes et demande la B près de la A aux Écluses. `lou/maison-b-volumes` · Je prépare la B et son implantation distincte dans `sol_pays/maison_b.gd`, sans toucher à la A. Je reprendrai le dernier état de la PR 169 pour raccorder le chantier aux Écluses. Pas de publication.
