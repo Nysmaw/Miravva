@@ -45,9 +45,11 @@ func tester():
 	touche(c,c.centre_course,2)
 	assert(c._vue==1 and c._second==-1 and c.dir==Vector2.UP and c.multiplicateur()==2.)
 	var fin=Cmd.disponible_ms
-	assert(fin-Time.get_ticks_msec() in range(5900,6001))
+	assert(fin-Time.get_ticks_msec() in range(3900,4001))
 	touche(c,c.centre_course,2)
 	assert(fin==Cmd.disponible_ms)
+	Cmd.disponible_ms=Time.get_ticks_msec()+3100
+	assert(c.multiplicateur()==2.)
 	Cmd.disponible_ms=Time.get_ticks_msec()+2900
 	touche(c,c.centre_course,2)
 	assert(c.multiplicateur()==1. and c.reste_course()<=2900)

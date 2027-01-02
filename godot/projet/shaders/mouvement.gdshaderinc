@@ -22,7 +22,10 @@ void animer(vec2 uv, out vec3 point, out vec3 direction, out vec3 repos){
 			n=mix(texelFetch(normales,u,0).xyz,texelFetch(normales,v,0).xyz,fract(k));
 		}
 		if(course>0.){
-			float k=fract(phase_course)*30.;
+			// Le recalage des semelles ne doit pas accélérer les bras à chaque appui.
+			float haut=smoothstep(.29,.48,repos.y);
+			float ecart=fract(pose+.904-phase_course+.5)-.5;
+			float k=fract(phase_course+haut*ecart)*30.;
 			int a=int(k)%30;
 			ivec2 u=ou(id+a*sommets), v=ou(id+(a+1)%30*sommets);
 			p=mix(p,mix(texelFetch(course_pos,u,0).xyz,texelFetch(course_pos,v,0).xyz,fract(k)),course);
@@ -31,6 +34,36 @@ void animer(vec2 uv, out vec3 point, out vec3 direction, out vec3 repos){
 	}
 	point=mix(repos,p,marche);
 	direction=normalize(mix(texelFetch(normales,ou(id),0).xyz,n,marche)*2.-1.);
+	// Course historique : accompagner le mouvement autour des épaules.
+	// Les poids viennent de la pose neutre, même quand les mains passent devant le torse.
+	if(course*marche>0. && repos.y>.42){
+		float poids=course*marche;
+		float bras=smoothstep(.1295,.133,abs(repos.x))*smoothstep(.42,.49,repos.y)*(1.-smoothstep(.75,.87,repos.y));
+		float rythme=cos(6.2831853*(pose+.904-.045));
+		float recul=sign(repos.x)*rythme;
+		// Fléchir l’avant-bras en retour pour éviter une main qui tombe à la hanche.
+		float coude=poids*bras*smoothstep(-.8,.85,recul);
+		float flexion=-.82*coude*(1.-smoothstep(.64,.73,repos.y));
+		mat2 plier=mat2(vec2(cos(flexion),sin(flexion)),vec2(-sin(flexion),cos(flexion)));
+		vec2 axe=vec2(.727,.01);
+		point.yz=axe+plier*(point.yz-axe);
+		direction.yz=plier*direction.yz;
+		float balancier=poids*bras*(.44*recul+.055)+.31*coude;
+		mat2 bras_rot=mat2(vec2(cos(balancier),sin(balancier)),vec2(-sin(balancier),cos(balancier)));
+		vec2 epaule=vec2(.82,.045);
+		point.yz=epaule+bras_rot*(point.yz-epaule);
+		direction.yz=bras_rot*direction.yz;
+		float tronc=max(bras,smoothstep(.48,.75,repos.y))*poids;
+		float torsion=-.115*rythme*tronc*(1.-smoothstep(.85,1.,repos.y));
+		mat2 epaules=mat2(vec2(cos(torsion),sin(torsion)),vec2(-sin(torsion),cos(torsion)));
+		point.xz=epaules*point.xz;
+		direction.xz=epaules*direction.xz;
+		// Inclinaison vers l'avant amortie au niveau du cou.
+		float avance=.064*tronc;
+		point.z+=avance*(min(point.y,.96)-.56);
+		direction.y-=avance*direction.z*(1.-smoothstep(.9,1.,repos.y));
+		direction=normalize(direction);
+	}
 	// Incliner le buste autour des hanches, sans déplacer les appuis.
 	float angle=-inclinaison*clamp((repos.y*912./1.55-363.836)/112.,0.,1.);
 	mat2 virage=mat2(vec2(cos(angle),sin(angle)),vec2(-sin(angle),cos(angle)));
