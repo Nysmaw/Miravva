@@ -1,6 +1,11 @@
 shader_type spatial;
 render_mode unshaded,cull_disabled;
 #include "res://route3d/lumiere.gdshaderinc"
+uniform float soir=0.;
+float portee(vec2 q,float longueur,float largeur){
+ float t=clamp(dot(q,vec2(.54,1.))/1.2916,0.,longueur);
+ return 1.-smoothstep(largeur*.55,largeur,length(q-t*vec2(.54,1.)));
+}
 uniform sampler2D vert:source_color,filter_linear_mipmap_anisotropic,repeat_enable;
 uniform sampler2D ocre:source_color,filter_linear_mipmap_anisotropic,repeat_enable;
 uniform sampler2D humus:source_color,filter_linear_mipmap,repeat_enable;
@@ -88,5 +93,17 @@ void fragment(){
   vec3 roche=vec3(.39,.34,.31)*(.76+.3*m+.13*f);
   base=mix(roche,vec3(.086,.076,.085)+.055*vb(p*.28+TIME*.021),fond);
  }else if(zone>.2)base=vec3(.67,.46,.24);
+ if(soir>0.){
+  base*=mix(vec3(1.),vec3(1.,.72,.59),soir);
+  vec2 q=w.xz+vec2(134.,298.);
+  if(max(abs(q.x),abs(q.y))<26.){
+   float ombre=max(portee(q+vec2(4.55,-.32),5.,.53),portee(q+vec2(4.55,-1.68),4.6,.48));
+   ombre=max(ombre,max(portee(w.xz-heros.xz,4.,.44),portee(w.xz-partenaire.xz,4.,.44)));
+   ombre=max(ombre,portee(q+vec2(26.,20.),39.,3.2));
+   ombre=max(ombre,smoothstep(-20.,-19.8,q.y)*(1.-smoothstep(-2.,-.8,q.y))*(1.-smoothstep(22.,23.,abs(q.x-.54*(q.y+20.))))*smoothstep(2.6,3.,abs(q.x-.54*(q.y+20.))));
+   base*=mix(vec3(1.),vec3(.45,.51,.75),soir*ombre);
+   base+=vec3(.48,.16,.022)*exp(-.59*length(q+vec2(7.,-1.)))*soir;
+  }
+ }
  ALBEDO=base*ancrage(w);
 }

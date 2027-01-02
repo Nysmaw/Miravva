@@ -8,6 +8,38 @@ func _initialize():
 	run.call_deferred()
 
 var phase=""
+const IA=preload("res://duel/adversaire.gd")
+var essais=0
+var reprises=0
+var rapport=false
+var possede="--esprit" in OS.get_cmdline_user_args()
+
+func jouer_fort(d):
+	if d.etat=="bloc":
+		d.action("principal")
+	elif d.etat=="moi":
+		if d.essai:
+			d.toucher(d.essai,Vector2.ZERO)
+			return
+		if essais==0:
+			d.finir_tour()
+			return
+		var r=d.R
+		var e=IA.energie(r,0)
+		if e.size():
+			d.jouer(e[0],e[1]=="recycler")
+			return
+		var c=IA.creature(r,0)
+		if c:
+			d.jouer(c)
+			return
+		var sort=IA.sort(r,0)
+		if sort:
+			d.jouer(sort[0])
+			return
+		if not d.attaque_faite:d.attaquants=IA.attaquants(r,0)
+		d.action("principal")
+
 func jouer(d):
 	if not is_instance_valid(d):return
 	if d.phase.is_empty() or phase==d.phase:return
@@ -22,11 +54,16 @@ func jouer(d):
 		d._lache(d.debut,false)
 
 func run():
+	if possede:
+		var cfg=ConfigFile.new()
+		cfg.set_value("ouverture","etape","promenade")
+		for cle in ["pluie_apprise","petit_esprit_gagne","elementaire_gagne"]:cfg.set_value("ouverture",cle,true)
+		cfg.save("user://histoire.cfg")
 	change_scene_to_file("res://duel/entree.tscn")
 	await scene_changed
 	var dernier=""
 	var duree=0
-	var pluie=false
+	var pluie=possede
 	var points=[]
 	var cible=""
 	for i in 36000:
@@ -38,7 +75,20 @@ func run():
 			if cas!=dernier:
 				print("TEST ",cas," ",s.amie.position)
 				dernier=cas
-			if s.detour and cas=="fourche":
+			if cas=="duel_fort" and is_instance_valid(s.sud.duel):
+				jouer_fort(s.sud.duel)
+				continue
+			if cas=="gain_fort" and is_instance_valid(s.sud.recompense):
+				s.sud.recompense.appris.emit()
+				points=[]
+				continue
+			if cas in ["fourche","defaite_fort"]:
+				if cas=="defaite_fort":
+					essais+=1
+					assert(essais<12)
+				elif s.sud.retour():
+					assert(not possede and s.sud.boutons[0]=="Rentrer faire le rapport")
+					reprises+=1
 				if not s.sud.boutons.is_empty():
 					var e=InputEventScreenTouch.new()
 					e.position=s.sud.rect(0).get_center()
@@ -48,7 +98,16 @@ func run():
 				continue
 			if not s.arrive:
 				if points.is_empty():
+					var retour=s.detour and s.sud.retour()
+					if retour:
+						for q in s.terre.chemins.sud:
+							if q.y< -s.amie.position.z:points.push_front(q)
+						points.append(s.seuils.sud[0])
 					for q in s.terre.chemins.sud:
+						if retour:break
+						if s.detour and q.y>296.:
+							points.append(Vector2(-138.55,297.))
+							break
 						if cas=="carriere" and q.y>159:break
 						if q.y>=-s.amie.position.z:points.append(q)
 					if cas=="carriere":
@@ -56,10 +115,6 @@ func run():
 						points.append(Vector2(68.,183.))
 				var p=s.distance_sol(s.amie.position)
 				while points.size() and p.distance_to(points[0])<.24:points.pop_front()
-				if s.detour and p.y>=330.:
-					print("Sortie fort ",p," pluie ",pluie)
-					quit(0 if pluie and cas=="fort_sud" else 1)
-					return
 				if not points.size():quit(1);return
 				var d=points[0]-p
 				s.cmd.yaw=atan2(-d.x,d.y)
@@ -70,6 +125,18 @@ func run():
 			elif is_instance_valid(s.lecon):jouer(s.lecon)
 			elif is_instance_valid(s.carte) and i%8==0:s.carte.appris.emit()
 			continue
+		if s.etape=="promenade":
+			if rapport:
+				var cfg=ConfigFile.new()
+				cfg.load("user://histoire.cfg")
+				assert(cfg.get_value("ouverture","rapport_fort",false))
+				assert(preload("res://duel/livre/collection.gd").new().cartes.sve==2)
+				print("Rapport terminé, reprises ",essais," fourches au retour ",reprises)
+				quit(0 if pluie and essais>0 and reprises==int(not possede) else 1)
+				return
+			s.commandes.yaw=PI
+			s.commandes.dir=Vector2.UP
+		if s.etape=="rapport_1" and s.second_rapport:rapport=true
 		if dernier!=s.etape:
 			print(s.etape," ",s.heros.position)
 			dernier=s.etape

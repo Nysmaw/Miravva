@@ -1,4 +1,30 @@
 {
+  "fort": {
+    "nom": "Sentinelle",
+    "arrivee": [
+      ["Commandant", "Deux élèves de l'Académie, jusqu'ici ? Qui vous envoie ?"],
+      ["Binôme", "Le Conseil. Un élémentaire bloquait l'entrée de la carrière."],
+      ["Binôme", "On l'a battu. Mais il y a des flaques partout, et il n'a pas plu."],
+      ["Commandant", "Ici, rien à signaler. Ni élémentaire, ni flaque."],
+      ["Commandant", "Par contre, nos éclaireurs ne sont toujours pas rentrés."],
+      ["Commandant", "Ils devaient être de retour il y a cinq jours. Nous les attendons encore."],
+      ["Commandant", "Il se fait tard. Vous dormirez ici cette nuit."],
+      ["Commandant", "D'ici là, montrez-nous ce qu'on vous apprend, à l'Académie."],
+      ["Sentinelle", "Je m'en charge. En garde !"]
+    ],
+    "exemple": "L'eau ne sert pas qu'à attaquer.",
+    "essai": "À ton tour, essaye !",
+    "victoire": "Bien joué. Eaux claires te servira sur la route.",
+    "gain": {"titre":"Carte gagnée", "deck":"Eaux claires × 2", "apprendre":"Continuer"},
+    "rentrer": "Rentrer faire le rapport",
+    "ville": "Rentrer à Port-Écume",
+    "rapport": [
+      ["Binôme", "Le fort n'a rien remarqué."],
+      ["Binôme", "Mais les éclaireurs ont cinq jours de retard."],
+      ["Le Conseil", "Cinq jours…"],
+      ["Le Conseil", "Merci. N'en parlez à personne."]
+    ]
+  },
   "rapport": "Fais ton rapport à l'hôtel de ville",
   "conseil_ok": "J'y vais",
   "parchemin": "Il y a bien longtemps, quatre forces ont façonné Avva : le Feu, l’Eau, la Terre et l’Air. Aujourd’hui, leur équilibre vacille.",

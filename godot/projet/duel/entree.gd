@@ -9,7 +9,6 @@ func _ready():
 		var cfg=ConfigFile.new()
 		if cfg.load("user://histoire.cfg")==OK:
 			if cfg.has_section_key("excursion","porte"):scene="res://route3d/voyage.tscn"
-			match cfg.get_value("ouverture","etape",""):
-				"route_fort","fourche","hameau","duel_esprit","gain_esprit":scene="res://route3d/voyage.tscn"
-				"suite_fort","foret_sud","clairiere","fort_sud":scene="res://route3d/voyage.tscn"
+			if cfg.get_value("ouverture","etape","") in preload("res://route3d/detour.gd").ETAPES:
+				scene="res://route3d/voyage.tscn"
 	get_tree().change_scene_to_file.call_deferred(scene)
