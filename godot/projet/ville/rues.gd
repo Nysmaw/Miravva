@@ -7,16 +7,15 @@ func _ready():
 	var rue := [$"../Populaires/Volets",$"../Angles/PanCoupe"]
 	var terrasse := $"../Populaires/Terrasse"
 	var sud := [$"../Sud/ChezToi"]
-	for m in rue+sud+[terrasse]:
+	for m in rue+[terrasse]:
 		cache[m.name]=m
-	for m in rue+sud+[terrasse]:
+	for m in rue+[terrasse]:
 		match String(m.name):
 			"Volets":
 				adapter(m,2.34,2.34,2.25)
 				combles(m)
 			"PanCoupe": adapter(m,3.08,3.08,3.)
 			"Terrasse": pass
-			"ChezToi": pass # La maison isolée garde ses façades d’origine.
 
 
 
@@ -199,7 +198,7 @@ func joindre(rang:Array,l:Array,profondeur:Array,haut:Array,quai:=false):
 					# Au-dessus de ce niveau le passage a son propre pignon.
 					m.bloc(Vector3(x,2.25,p.z),Vector3(.026,4.5,6.),m.CRAIE,Basis.IDENTITY,4)
 					continue
-				if (not quai and s>0 and rang[i].name!="Terrasse4") or rang[i].name=="ChezToi" or (quai and rang[i].name.begins_with("Terrasse")): continue # pignon extérieur de la maison en pierre ou du pan coupé
+				if (not quai and s>0 and rang[i].name!="Terrasse4") or (quai and rang[i].name.begins_with("Terrasse")): continue # pignon extérieur de la maison en pierre ou du pan coupé
 				m.bloc(Vector3(x,haut[i]*.5,p.z),Vector3(.026,haut[i],2.*profondeur[i]),m.CRAIE,Basis.IDENTITY,4)
 				continue
 			var voisin:=lot.to_local(rang[j].global_position)

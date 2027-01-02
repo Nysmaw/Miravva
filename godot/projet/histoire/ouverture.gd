@@ -100,7 +100,7 @@ func _ready():
 			rapport_fait=true
 			elementaire_gagne=true
 		if reprise in ["rangement","decouverte"]: reprise="salle"
-		if reprise in ["invitation","lecon_pluie","apres_pluie","carte_pluie","marche","maison","enveloppe","lettre","lettre_suite","prospecteur","accueil","explication","remise","cristal"]: reprise="binome"
+		if reprise in ["invitation","lecon_pluie","apres_pluie","carte_pluie"]: reprise="binome"
 		if reprise in ["chemin","elementaire","combat","dissolution","victoire","gain"]: reprise="passage"
 		if reprise in CONSEIL: reprise="rapport_1"
 		if reprise in ["binome","rencontre","course_pont","presentation","passage"]: precharger()
@@ -108,6 +108,10 @@ func _ready():
 		if reprise in ["question","saisie","reponse","apres_mur","lecon","punition","trajet","salle","carte_avva","invitation","lecon_pluie","apres_pluie","carte_pluie","marche"]:
 			placer(academie.to_global(Vector3(0,1.81,-1.7)),academie.rotation.y)
 			if prenom.is_empty() and reprise=="reponse": reprise="saisie"
+		elif reprise in ["maison","enveloppe","lettre","lettre_suite","prospecteur"]:
+			devant_maison()
+		elif reprise in ["accueil","explication","remise","cristal"] or (reprise=="binome" and cristal_pris):
+			placer(Vector3(52.4,0,15.4),PI)
 		elif reprise=="binome":
 			placer(academie.to_global(Vector3(0,1.81,-1.7)),academie.rotation.y)
 		elif reprise in ["rencontre","course_pont","presentation","passage"]:
@@ -460,7 +464,7 @@ func montrer_parchemin():
 
 func devant_maison():
 	var facade: Vector3 = $Sud/ChezToi.global_basis.z.normalized()
-	placer(lettre.global_position + facade * 1.35, $Sud/ChezToi.global_rotation.y - PI * .5)
+	placer(lettre.global_position + facade * 1.35, $Sud/ChezToi.global_rotation.y + PI * .5)
 
 func lendemain():
 	en_scene=true
@@ -659,7 +663,8 @@ func preparer_trajet(dest:String)->Array:
 	var nord:Array[Vector3]=[Vector3(26.8,0,-13),Vector3(20.3,0,-9.85),Vector3(8,0,-3.9),Vector3(4,0,-1.9),Vector3(4,0,2)]
 	var rue:Array[Vector3]=[Vector3(3,0,10),Vector3(4,0,15.8),Vector3(6,0,24.4),Vector3(8,0,36),Vector3(7,0,47.5)]
 	var sud:Array[Vector3]=[Vector3(4.9,0,55),Vector3(1.8,0,63),Vector3(-1,0,74),Vector3(-2,0,84.4)]
-	var maison:Array[Vector3]=[lettre.global_position,Vector3(-25.65,0,39.68),Vector3(-20,0,42),Vector3(-13,0,44.48),Vector3(-6,0,47.33),Vector3(-4.7,0,47.7),Vector3(1,0,48.2),Vector3(7,0,47.5)]
+	# La bifurcation vers la porte sud est après le croisement du marché.
+	var maison:Array[Vector3]=[lettre.global_position,Vector3(48,0,60),Vector3(43.3,0,58.7),Vector3(37.5,0,56.2),Vector3(31.5,0,52.9),Vector3(27.3,0,49),Vector3(23.5,0,45),Vector3(20,0,42.8)]
 	var marche:Array[Vector3]=[Vector3(7,0,47.5),Vector3(20,0,42.8),Vector3(27.8,0,33),Vector3(33.2,0,29.6),Vector3(43,0,23),Vector3(49.5,0,23),Vector3(49.5,0,marchande.global_position.z),marchande.global_position-Vector3.RIGHT*1.35]
 	match dest:
 		"objectif","retour":
@@ -671,15 +676,15 @@ func preparer_trajet(dest:String)->Array:
 		"maison":
 			marche.reverse()
 			maison.reverse()
-			return marche+maison.slice(1)
+			return marche.slice(0,marche.size()-1)+maison.slice(1)
 		"prospecteur":
-			return maison+marche.slice(1,5)+[Vector3(47,0,15.4),prospecteur.global_position]
+			return maison+marche.slice(2,5)+[Vector3(47,0,15.4),prospecteur.global_position]
 		"binome":
 			if cristal_pris:
 				var retour=marche.slice(0,5)
 				retour.reverse()
 				return [prospecteur.global_position,Vector3(47,0,15.4)]+retour+sud
-		"retrouvailles": return maison+sud
+		"retrouvailles": return maison+[marche[0]]+sud
 		"rapport":
 			sud.reverse()
 			rue.reverse()

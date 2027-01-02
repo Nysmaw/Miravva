@@ -94,11 +94,11 @@ script = ExtResource("17")
 script = ExtResource("18")
 
 [node name="ChezToi" parent="Sud" instance=ExtResource("4")]
-position = Vector3(-27.57, 0, 43.81)
-rotation = Vector3(0, 2.703, 0)
+position = Vector3(50, 0, 55.95)
+rotation = Vector3(0, -0.481, 0)
 
 [node name="Lettre" type="Marker3D" parent="Sud"]
-position = Vector3(-26.21, 0, 40.91)
+position = Vector3(48.52, 0, 58.79)
 
 [node name="MaisonProspecteur" parent="Sud" instance=ExtResource("2")]
 position = Vector3(53.0, 0, 10.4)
