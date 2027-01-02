@@ -161,7 +161,8 @@ func _notification(q: int) -> void:
 		_pouce = -1; _vue = -1; dir = Vector2.ZERO; _rotation = 0.
 
 # Une horloge commune à la ville et au pays, même au franchissement d’une porte.
-const DUREE_MS := 3000
+const SPRINT_MS := 1000
+const RECHARGE_MS := 3000
 const LIVRE := preload("res://duel/livre/livre.gd")
 static var disponible_ms := 0
 var centre_course := Vector2.ZERO
@@ -179,12 +180,12 @@ func reste_course() -> int:
 
 func accelerer() -> void:
 	if not visible or reste_course()>0:return
-	disponible_ms=Time.get_ticks_msec()+2*DUREE_MS
+	disponible_ms=Time.get_ticks_msec()+SPRINT_MS+RECHARGE_MS
 	set_process(true)
 	queue_redraw()
 
 func multiplicateur() -> float:
-	return 2. if visible and reste_course()>DUREE_MS else 1.
+	return 2. if visible and reste_course()>RECHARGE_MS else 1.
 
 func _process(_dt:float):
 	if reste_course()==0:set_process(false)
@@ -192,7 +193,7 @@ func _process(_dt:float):
 
 func _draw():
 	var reste:=reste_course()
-	var actif:=reste>DUREE_MS
+	var actif:=reste>RECHARGE_MS
 	var recharge:=reste>0 and not actif
 	var or_fin:=Color("ffcf68")
 	var encre:=Color("17344c")
@@ -202,7 +203,7 @@ func _draw():
 	draw_circle(Vector2.ZERO,32,or_fin if actif else Color("103953ef"),true,-1,true)
 	draw_arc(Vector2.ZERO,31,0,TAU,64,Color("82929d") if recharge else or_fin,2.,true)
 	if reste>0:
-		var ratio:float=1.-float(reste)/DUREE_MS if recharge else float(reste-DUREE_MS)/DUREE_MS
+		var ratio:float=1.-float(reste)/RECHARGE_MS if recharge else float(reste-RECHARGE_MS)/SPRINT_MS
 		draw_arc(Vector2.ZERO,31,-PI/2,-PI/2+TAU*ratio,64,or_fin if recharge else Color.WHITE,3.,true)
 	# Botte ailée
 	var botte:=PackedVector2Array([Vector2(-6,-18),Vector2(6,-18),Vector2(4,-8),Vector2(8,-5),Vector2(14,-4),Vector2(15,0),Vector2(-9,0),Vector2(-9,-5)])
