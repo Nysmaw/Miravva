@@ -4,7 +4,6 @@ const LIMITE := 4.65
 const HAUTEUR := 5.52
 var restantes := [0,1,2]
 var actif := false
-var temps := 0.
 var ville := []
 var retour: Transform3D
 var angles: Vector3
@@ -91,12 +90,9 @@ func _process(dt):
 	var p:Vector3=socle.heros.get_global_transform_interpolated().origin
 	cadrer(p)
 	ombre.position=Vector3(p.x,.047,p.z)
-	temps+=dt
 	if not actif: return
 	if restantes.is_empty():
 		var papier: Node3D=rayons.cachette
-		papier.position.y=.76+.08*sin(temps*3.)
-		papier.rotation.y=temps*.7
 		if p.distance_to(Vector3(papier.position.x,0,papier.position.z))<1.05:
 			actif=false
 			trouvaille.emit()
@@ -109,6 +105,6 @@ func _process(dt):
 			if restantes.is_empty():
 				var direction := (pile-p).normalized()
 				var point := pile+direction*1.1
-				rayons.cachette.position=Vector3(clampf(point.x,-4.1,4.1),.76,clampf(point.z,-4.1,4.1))
+				rayons.cachette.position=Vector3(clampf(point.x,-4.1,4.1),.041,clampf(point.z,-4.1,4.1))
 				rayons.cachette.show()
 			break
