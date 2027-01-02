@@ -15,7 +15,7 @@ Distinguer **proposition**, **validation de Pierre**, **intégration locale**, *
 
 ### Codex
 
-- 2027-01-02 · Façades v63 · N2 corrigée localement sur `lou/facades-v63`, commit `cb7f1dd`. Four, cheminée, fumée et collision retirés. Fenêtres et chevrons rétablis. Ombres, détours et masquage recalculés. Tests quartier, grande_place, niveaux_ilots et 1 224 rayons caméra réussis. Captures côté canal pour Pierre, iPhone non mesuré. Les quinze autres maisons restent à faire. Aucun code poussé, aucune publication.
+- 2027-01-02 · Façades v63 · Avant de N2 validé. Retrait du balcon et des marches côté canal dans ville/jardin/boulangerie.gd sur `lou/facades-v63`, ombres et vérifications locales. Pas de publication.
 
 - 2027-01-02 · Maquettes v63 · [PR 165](https://github.com/Nysmaw/Miravva/pull/165) fusionnée, [v63 vérifiée en ligne](https://nysmaw.github.io/Miravva/monde/?v=63). Page et huit fichiers identiques à l’export testé. Lot 1, ville, reprises, portes et chapitre (deuxième essai) réussis. 53/54 transitions identiques, dont 9/9 sur la muraille. Échec strict sur la place de 4/255 validé par Pierre. iPhone à tester. N2 séparée, prochaine publication v64 si disponible. Régénérer les maquettes après les modifications de façades.
 
