@@ -15,6 +15,8 @@ Distinguer **proposition**, **validation de Pierre**, **intégration locale**, *
 
 ### Codex
 
+- 2027-01-02 · Lou · `lou/appuis-course` · Caméra validée, étape 2 sur la branche caméra. Appuis du héros et du binôme dans godot/projet/socle.gd, route3d/route.gd, route3d/sol_pays/sud.gd, appuis_course.gd et godot/tests/appuis_course.gd. Comparaison sur test/appuis-course. Foulée inchangée, pas de publication.
+
 - 2027-01-02 · Lou · lou/comptes-godot · Essai séparé de connexion par code, sauvegarde et reprise hors ligne. godot/projet/comptes, duel/entree.gd, tests et SQL sous godot/. Aucun déploiement.
 
 - 2027-01-02 · Lou · `lou/camera-course` · Étape 1 prête à examiner sur la branche (3a52090), dépend de #173. Caméra seule dans socle.gd, route3d/route.gd et camera_course.gd. Vidéo rue et champ pour Pierre. [Huit tests réussis](https://github.com/Nysmaw/Miravva/actions/runs/53272712789), dont camera_pouce, camera_rues, portes, detour et pays. Chrome logiciel 640 × 360, deux mesures par version, rue 1,82 → 1,95 et champ 3,56 → 4,03 images/s, sans conclusion sur mobile. En attente de Pierre avant les effets de pas. Ni fusion ni publication.
