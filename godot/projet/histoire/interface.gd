@@ -36,7 +36,19 @@ func _ready():
 	message.clip_text=true
 	add_child(champ)
 	champ.alignment=HORIZONTAL_ALIGNMENT_CENTER
-	champ.add_theme_font_size_override("font_size",20)
+	champ.add_theme_font_size_override("font_size",24)
+	champ.add_theme_color_override("font_color",encre)
+	champ.add_theme_color_override("caret_color",encre)
+	champ.add_theme_color_override("font_placeholder_color",Color("836344"))
+	for etat in ["normal","focus"]:
+		var cadre:=StyleBoxFlat.new()
+		cadre.bg_color=Color("fff3d4")
+		cadre.set_corner_radius_all(14)
+		cadre.set_border_width_all(3 if etat=="focus" else 2)
+		cadre.border_color=Color("ffcd69") if etat=="focus" else or_fin
+		cadre.content_margin_left=12
+		cadre.content_margin_right=12
+		champ.add_theme_stylebox_override(etat,cadre)
 	champ.placeholder_text=textes.prenom
 	champ.max_length=16
 	champ.text_submitted.connect(func(v):saisie.emit(v))
@@ -95,13 +107,13 @@ func dispose():
 		message.size=Vector2(largeur-64,hauteur-125)
 		message.position=papier.position+Vector2(32,47)
 	elif saisie:
-		var y:=minf(h*.25,116)
+		var y:=clampf(h*.17,54.,116.)
 		message.size=Vector2(w-20,48)
 		message.position=Vector2(10,y-51)
-		champ.size=Vector2(minf(w-48,300),44)
+		champ.size=Vector2(minf(w-32,448),64)
 		champ.position=Vector2((w-champ.size.x)/2,y)
 		bouton.size.x=201
-		bouton.position=Vector2((w-201)/2,y+58)
+		bouton.position=Vector2((w-201)/2,champ.get_rect().end.y+14)
 	elif mode=="effacer":
 		message.size=Vector2(minf(w-60,320),0)
 		message.size.y=message.get_line_count()*(message.get_line_height()+4)
