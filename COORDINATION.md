@@ -15,6 +15,8 @@ Distinguer **proposition**, **validation de Pierre**, **intégration locale**, *
 
 ### Codex
 
+- 2027-01-02 · Pierre demande la reprise des volumes B sur `lou/maison-b-volumes` depuis la PR 169, dossiers `godot/fabrication/maison_b/` et `godot/projet/ville/maison_b/`. Maison A inchangée. Validation des trois vues avant les finitions. Pas de publication.
+
 - 2027-01-02 · Marche TestFlight · Sur `lou/testflight-v65`, [0.65 (11)](https://github.com/Nysmaw/Miravva/commit/8ea1f9891c1edae466a1cd6e5a62d9da329c72cb) disponible sur TestFlight interne. Deux tours dans Réglages → Test de vitesse → En marchant. Godot 4.6.3, rendu logiciel à froid, premier tour max 8228 → 355 ms, démarrage +7,71 s (Pierre averti). Caméra, quartier, niveaux, masquage, marche, façade identique et restauration vérifiés sur ordinateur. Attendre la mesure iPhone de Pierre avant de pérenniser la préparation. Aucune fusion ni modification du jeu web.
 
 - 2027-01-02 · PR 167 · Pierre demande une finition de la maison avant publication. Travail dans `ville/maison_b/` sur la même branche. Le premier export reste local.
