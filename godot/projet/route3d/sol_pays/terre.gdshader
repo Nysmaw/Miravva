@@ -35,6 +35,8 @@ void fragment(){
  float shadeMap=texture(ombres,coord).r;
  float calcaire=smoothstep(18.,76.,p.x)*(1.-smoothstep(4.,20.,abs(p.y+159.46+24.*smoothstep(-7.5,68.,p.x))))*(1.-smoothstep(89.,105.,p.x));
  float detail=(1.-smoothstep(318.,343.,-p.y)) * smoothstep(-8.,1.,-p.y)*(1.-smoothstep(166.,193.,abs(p.x)));
+ // Les Écluses reçoivent la même herbe peinte et la même route que le sud.
+ detail=max(detail,1.-smoothstep(62.,86.,distance(p,vec2(284.,208.))));
  
  float n=vb(p*3.1),f=vb(p*12.),m=vb(p*.6);
  vec2 u=p+vec2(.27*m,.10*n)+vec2(.29,-.21)*climat.z;
