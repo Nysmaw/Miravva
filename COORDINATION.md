@@ -15,9 +15,9 @@ Distinguer **proposition**, **validation de Pierre**, **intégration locale**, *
 
 ### Codex
 
-- 2027-01-02 · Maquettes v63 · Publication validée par Pierre, [PR 165](https://github.com/Nysmaw/Miravva/pull/165). 49 pièces résidentes, 451 transformations contrôlées. Écart de 4 sur 255 sur une bascule au sol. N2 reste séparée, régénérer les maquettes après les changements de façades.
+- 2027-01-02 · Façades v63 · N2 corrigée localement sur `lou/facades-v63`, commit `cb7f1dd`. Four, cheminée, fumée et collision retirés. Fenêtres et chevrons rétablis. Ombres, détours et masquage recalculés. Tests quartier, grande_place, niveaux_ilots et 1 224 rayons caméra réussis. Captures côté canal pour Pierre, iPhone non mesuré. Les quinze autres maisons restent à faire. Aucun code poussé, aucune publication.
 
-- 2027-01-02 · Façades v63 · Pierre valide la direction de N2 et demande le retrait du four et de la grosse cheminée. Intervention locale sur `lou/facades-v63`, ville/jardin/boulangerie.gd, ombres et détours. Pas de publication.
+- 2027-01-02 · Maquettes v63 · Publication validée par Pierre, [PR 165](https://github.com/Nysmaw/Miravva/pull/165). 49 pièces résidentes, 451 transformations contrôlées. Écart de 4 sur 255 sur une bascule au sol. N2 reste séparée, régénérer les maquettes après les changements de façades.
 
 - 2027-01-02 · Publication v62 · Pierre a autorisé la publication commune. [PR 164](https://github.com/Nysmaw/Miravva/pull/164) fusionnée, [v62 vérifiée en ligne](https://nysmaw.github.io/Miravva/monde/?v=62). Fort sud et muraille livrés ensemble, îlots v61 conservés. Deux parcours, reprises, livre, portes, quartier, place, muraille, niveaux des îlots, 308 vues et Chromium local réussis. Fichiers web téléchargés identiques, 451 transformations et masquage validés. Restent fluidité et tactile sur iPhone. Aucun chantier actif sur ces fichiers.
 
