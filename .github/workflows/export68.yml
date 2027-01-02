@@ -1,0 +1,61 @@
+name: Export web v68
+on:
+  push:
+    branches: [test/v68-course]
+    paths: ['.github/workflows/export68.yml']
+permissions:
+  contents: write
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 7d968763ab4859ddcb05c420c4cb715657754492
+          sparse-checkout: |
+            godot/projet
+            godot/fabrication
+            godot/tests
+            monde
+      - run: |
+          set -euo pipefail
+          curl -fsSL https://github.com/godotengine/godot/releases/download/4.6.3-stable/Godot_v4.6.3-stable_linux.x86_64.zip -o /tmp/godot.zip
+          unzip -q /tmp/godot.zip -d /tmp
+          mv /tmp/Godot_v4.6.3-stable_linux.x86_64 /tmp/godot
+          GODOT=/tmp/godot bash godot/fabrication/publier.sh
+          grep "version='68'" monde/index.html
+          for t in sprint appuis_course camera_course; do
+            profil=$(mktemp -d)
+            XDG_DATA_HOME="$profil" TEST_ILES="$profil" timeout 90 /tmp/godot --headless --fixed-fps 60 --main-pack "$PWD/monde/jeu.bin" --script "$PWD/godot/tests/$t.gd" > /tmp/test.log 2>&1 || { tail -40 /tmp/test.log; exit 1; }
+            tail -8 /tmp/test.log
+            if grep 'SCRIPT ERROR' /tmp/test.log; then exit 1; fi
+          done
+          mv monde/jeu.bin /tmp/full.pck
+          split -b 8388608 -d /tmp/full.pck /tmp/part
+          for f in /tmp/part??; do i=$((10#${f: -2})); dest=jeu; if ((i)); then dest=jeu-$i; fi; cp "$f" "monde/$dest.bin"; done
+          cat monde/jeu.bin monde/jeu-{1..8}.bin | cmp /tmp/full.pck -
+          sha256sum monde/jeu*.bin
+      - run: |
+          npm install --ignore-scripts --prefix /tmp playwright-core@1.55.0
+          cat >/tmp/test.cjs <<'JS'
+          const {chromium}=require("playwright-core");
+          (async()=>{
+            const b=await chromium.launch({channel:'chrome',args:['--no-sandbox','--enable-unsafe-swiftshader']});
+            try {
+              const p=await b.newPage({viewport:{width:844,height:390},hasTouch:true});
+              p.on("pageerror",e=>console.log(e.message));
+              p.on("console",m=>{if(m.type()==='error')console.log(m.text().slice(0,200))});
+              await p.goto(process.argv[2],{waitUntil:"domcontentloaded"});
+              await p.waitForFunction(()=>window.tempsDepart>0,null,{timeout:90000});
+              console.log('Démarrage Chromium OK',await p.evaluate(()=>window.tempsDepart));
+            }finally{await b.close()}
+          })().catch(e=>{console.error(e);process.exit(1)})
+          JS
+          python3 -m http.server 8000 --bind 127.0.0.1 >/tmp/web.log 2>&1 &
+          node /tmp/test.cjs http://127.0.0.1:8000/monde/?v=68
+      - run: |
+          git add -f monde/index.html monde/jeu.bin monde/jeu-{1..8}.bin
+          git diff --cached --stat
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Miravva v68 · export web contrôlé'
+          git push origin HEAD:refs/heads/lou/v68-course
