@@ -15,6 +15,8 @@ Distinguer **proposition**, **validation de Pierre**, **intégration locale**, *
 
 ### Codex
 
+- 2027-01-02 · Essai caméra opaque · Variante privée de `52266b9`, branche locale `lou/essai-camera-opaque`. Rétablissement des shaders v64 sans fondu et libellé de l’essai. Aucun changement de monde/ ni du jeu public.
+
 - 2027-01-02 · Essai privé caméra · Essai v64 isolé déployé en privé, branche locale `lou/essai-camera-fixe`, commit `52266b9`. Dans le paquet, recul conforme sur 192 vues et rotation automatique nulle sur 26 m. Rendu contrôlé sous Godot. Safari et fluidité à vérifier par Pierre. Aucun changement de monde/ ni du jeu public.
 
 - 2027-01-02 · Caméra stable à pied et fondu, priorité à la fontaine. Autorisation de publication de Pierre. Branche `lou/camera-stable-fontaine-v65`, zone.gd, shaders du décor, place.gd, tests caméra, version et export monde/.
