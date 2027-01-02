@@ -16,7 +16,7 @@ func run():
 	marche("fontaine",rue+[Vector3(8,0,36),Vector3(6,0,24.4),Vector3(4,0,15.8),Vector3(1,0,4)])
 	marche("marché",rue+[Vector3(20,0,42.8),Vector3(27.8,0,33),Vector3(33.2,0,29.6),Vector3(43,0,23),Vector3(49.5,0,23),Vector3(49.5,0,24.2),Vector3(50.4,0,24.2)])
 	verifie(h.position.distance_to(ville.marchande.global_position)<ville.marchande.rayon,"marchande hors de portée")
-	marche("héros",rue+ville.trajet("maison").slice(-7))
+	marche("héros",rue+ville.trajet("maison").slice(-8))
 	var axe=[]
 	for p in quartier.plan.ruelle.axe:axe.append(Vector3(p[0],0,p[1]))
 	marche("ruelle",axe)

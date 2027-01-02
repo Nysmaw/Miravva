@@ -235,12 +235,6 @@ func grand_jardin():
 	mat.set_shader_parameter("prairie",true)
 	mat.set_shader_parameter("chemins",null)
 	var bord=trace(Plan.JARDIN)
-	var maison=$"../Sud/ChezToi"
-	var decoupe=PackedVector2Array()
-	for p in [Vector3(-2.2,0,-2.4),Vector3(2.2,0,-2.4),Vector3(2.2,0,2.7),Vector3(-2.2,0,2.7)]:
-		var q=maison.to_global(p)
-		decoupe.append(Vector2(q.x,q.z))
-	bord=Geometry2D.clip_polygons(bord,decoupe)[0]
 	var indices=Geometry2D.triangulate_polygon(bord)
 	for k in range(0,indices.size(),3):
 		terre.bouchon(v(bord[indices[k]],.014),v(bord[indices[k+2]],.014),v(bord[indices[k+1]],.014),M.CRAIE,0)

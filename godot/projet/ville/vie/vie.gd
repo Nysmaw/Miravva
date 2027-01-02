@@ -19,7 +19,7 @@ func poser(mesh:Mesh,p:Vector3,id:int,portee:float,angle:=0.):
 	objet.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	objet.visibility_range_end=portee
 	objet.extra_cull_margin=1.2 if id==5 else .2
-	if id in [1,2] or (id==5 and p.z>25):objet.add_to_group("interieur")
+	if id==2 or (id==5 and p.z>25):objet.add_to_group("interieur")
 	add_child(objet)
 
 func _ready():

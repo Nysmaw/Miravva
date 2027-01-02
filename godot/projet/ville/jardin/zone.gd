@@ -69,7 +69,7 @@ func installer(quartier,passages):
 	portiques.append([pont_port.to_global(Vector3.FORWARD*4.5),pont_port.global_position+pont_port.global_basis.z.normalized()*6.36,1.82])
 	portiques.append([Vector3(-35.7,0,9.85),Vector3(-40.65,0,10.2),2.13])
 	portiques.append([Vector3(-46.896,0,23.662),Vector3(-50.636,0,25.206),1.6])
-	for chemin in ["Riche/Maison13","Quartier","Sud/ChezToi","QuartierDuPhare/Phare","Socle"]:
+	for chemin in ["Riche/Maison13","Quartier","QuartierDuPhare/Phare","Socle"]:
 		var obj=ville.get_node_or_null(chemin)
 		if obj:obj.add_to_group("interieur")
 	for objet in ville.find_children("*","GeometryInstance3D",true,false):

@@ -140,6 +140,6 @@ func run():
 	for scene in ["enveloppe","lettre","lettre_suite","prospecteur"]:
 		ville.suite_conseil()
 		verifie(ville.etape==scene,"lettre "+scene)
-	marche("matin",[matin,Vector3(-20,0,42)])
+	marche("matin",[matin]+ville.trajet("retrouvailles").slice(1),true)
 	print("10 ponts A/R, gardien, boucle, guides, ",nb," points du rivage. Échecs ",erreurs)
 	quit(int(erreurs>0))
