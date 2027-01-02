@@ -103,7 +103,6 @@ const FACE = Basis.IDENTITY
 func construire(variante:int):
 	match variante:
 		0: patio()
-		1: villa()
 		2: jardin()
 
 # Pavillon à quatre pans. Chaque versant suit le sens de pose de ses tuiles.
@@ -222,91 +221,6 @@ func feuillage(p:Vector3,l:float,h:float,col:Color):
 		var b := p+Z.rotated(Y,TAU*(i+1)/n)*l
 		bouchon(a,b,p+Y*h,col.lightened(.039*(i%3)),METAL)
 		bouchon(b,a,p-Y*h,col.darkened(.16),METAL)
-
-func villa():
-	# La chambre d’eau occupe la partie droite du rez-de-chaussée.
-	bloc(Vector3(0,6.46,0),Vector3(10,6.44,9),IVOIRE,FACE,ENDUIT)
-	bloc(Vector3(0,1.62,-3.15),Vector3(10,3.24,2.7),IVOIRE,FACE,ENDUIT)
-	bloc(Vector3(-2.21,1.62,1.35),Vector3(5.58,3.24,6.3),IVOIRE,FACE,ENDUIT)
-	bloc(Vector3(4.71,1.62,1.35),Vector3(.58,3.24,6.3),IVOIRE,FACE,ENDUIT)
-	bloc(Vector3(2.5,1.275,-1.78),Vector3(3.88,3.91,.121),BRUN)
-	rebord(Y*3.294,10,9)
-	rebord(Y*9.59,10,9)
-	toit(Y*9.68,10.66,9.64,1.96)
-	for i in [1,2,3]:
-		var r := Basis(Y,i*PI*.5)
-		for j in [-1,0,1]:
-			for y in [1.57,4.76,7.99]:
-				# Le côté positif X local fait face au chemin de la caserne.
-				if i==1 and y<2.:
-					var rue:Vector3=r.z*5.+r.x*j*2.589
-					if j==0:
-						porte(rue,r)
-					else:
-						fenetre(rue+Y*y,r,false,false)
-						jardiniere(rue+Y*(y-.88),r,true)
-					continue
-				var q:Vector3 = r.z*(4.5 if i==2 else 5.)+r.x*j*2.589+Y*y
-				placage(q+r.z*.056,Vector3(1.19,1.734,.167),SABLE,r,PIERRE)
-				placage(q+r.z*.169,Vector3(.976,1.513,.074),VITRE,r,METAL)
-				placage(q+r.z*.227,Vector3(.079,1.52,.055),TECK,r)
-				placage(q+r.z*.228+Y*.212,Vector3(.967,.079,.053),TECK,r)
-				placage(q+r.z*.112-Y*.846,Vector3(1.34,.138,.26),CRAIE,r,PIERRE)
-	porte(Vector3(-3.39,0,4.5),FACE)
-	for x in [-4.554,-2.253]:
-		lanterne(Vector3(x,2.167,4.5),FACE)
-	for y in [1.453,4.748,7.931]:
-		for x in [-3.397,-.952]:
-			if y<2 and x< -2: continue
-			fenetre(Vector3(x,y,4.5),FACE,false,false)
-			jardiniere(Vector3(x,y-.855,4.5),FACE,true)
-	for x in [-4.88,.358,4.81]:
-		bloc(Vector3(x,4.824,4.512),Vector3(.236,9.648,.234),CRAIE,FACE,PIERRE)
-	for x in [1.14,2.56,3.98]:
-		var q := Vector3(x,6.34,4.532)
-		bloc(q,Vector3(1.192,3.536,.186),VITRE)
-		bloc(q+Z*.12,Vector3(.074,3.553,.092),MIEL)
-		for s in [-1,1]:
-			bloc(q+X*s*.62,Vector3(.16,3.62,.321),CRAIE,FACE,PIERRE)
-			poutre(q+Y*1.711+Z*.13+X*s*.564,q+Y*1.236+Z*.13,.081,CRAIE,0.,PIERRE)
-		cintre(q+Y*1.73+Z*.096,FACE,.621,.784,true)
-		if fin: anneau(q+Y*1.66+Z*.158,Z,.225,.061,CRAIE,10)
-	for y in [3.574,6.458,9.239]:
-		var l := 5. if y<8 else 9.56
-		var p := Vector3(-4.737+l*.5,y,4.642)
-		bloc(p,Vector3(l,.371,.097),INDIGO)
-		for i in int(l/.459):
-			placage(p+X*((i+.5)*.459-l*.5)+Z*.072,Vector3(.177,.177,.045),OR,Basis(Z,.785),METAL)
-	bloc(Vector3(2.56,3.528,4.926),Vector3(4.568,.24,1.055),CRAIE,FACE,PIERRE)
-	balustrade(Vector3(2.56,3.625,5.344),FACE,4.342)
-	for s in [-1,1]:
-		balustrade(Vector3(2.56+s*2.171,3.625,4.948),Basis(Y,PI/2.),.792)
-		jardiniere(Vector3(2.56+s*1.484,4.559,5.181),FACE,true)
-	cintre(Vector3(2.5,2.011,4.5),FACE,1.92,1.163,false,true)
-	gondole()
-
-func gondole():
-	var coque := Color("162136")
-	var n := 18 if fin else 10
-	var centre := Vector3(2.51,-.749,3.152)
-	for s in [-1,1]:
-		var dernier := Vector3.ZERO
-		for i in n+1:
-			var t := i*2./n-1.
-			var p:Vector3 = centre+Z*t*3.236+X*s*.698*(1.-t*t)+Y*pow(absf(t),4)*.577
-			if i:
-				var a:Vector3 = dernier-Y*.669-X*s*.109
-				var b:Vector3 = p-Y*.669-X*s*.109
-				face(a,b,p,dernier,coque)
-				face(dernier,p,b,a,coque)
-				poutre(dernier,p,.067,OR)
-			dernier=p
-	for j in 5:
-		bloc(centre+Z*(j-2)*.852-Y*.095,Vector3(1.274-.081*(j-2)*(j-2),.092,.271),TECK)
-	var proue := centre+Z*3.218
-	poutre(proue,proue+Y*1.019+Z*.148,.115,OR)
-	for i in 4:
-		poutre(proue+Y*(.62+i*.102)+Z*.088,proue+Y*(.62+i*.102)+Z*.323,.067,OR)
 
 func jardin():
 	flancs(ROSE,4.576,9.,0.,1)

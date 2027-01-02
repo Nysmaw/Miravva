@@ -31,8 +31,7 @@ func verifier():
 				printerr("Nœud inattendu ",chemin)
 				erreurs+=1
 	var m=ville.get_node("Masquage")
-	var villa=ville.get_node("Luxe/Villa").global_position
-	print(args[0]," — ",positions.size()," transformations, Villa ",villa,", masquage ",m.actif,", table ",m.table.size())
+	print(args[0]," — ",positions.size()," transformations, masquage ",m.actif,", table ",m.table.size())
 	if not m.actif or m.table.is_empty() or erreurs:
 		printerr("Publication refusée. Écarts de placement : ",erreurs)
 		quit(1)

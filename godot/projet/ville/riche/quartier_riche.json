@@ -198,11 +198,6 @@
    "noeud": "Luxe/Jardin",
    "dX": -0.6,
    "dZ": 1.15
-  },
-  "Villa": {
-   "noeud": "Luxe/Villa",
-   "dX": 0.19,
-   "dZ": -0.35
   }
  },
  "ruelle": {

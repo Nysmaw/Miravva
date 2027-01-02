@@ -1,7 +1,7 @@
 extends SceneTree
 # Godot --path projet --resolution 2532x1170 --script ../tests/vues_placements.gd
 const VUES=[
-	["villa",Vector3(5.45,2.4,53.35),Vector3(10,3.8,71)],
+	["caserne",Vector3(5.45,2.4,53.35),Vector3(10,3.8,71)],
 	["maisons",Vector3(6.6,3.8,62.35),Vector3(15,4.6,54)],
 	["ruelle",Vector3(33.7,2.05,56.95),Vector3(42.4,2.9,54.95)],
 	["angle",Vector3(-72.7,14.2,49.8),Vector3(-66.65,5.25,41.4)]
