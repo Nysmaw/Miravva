@@ -7,6 +7,6 @@ void fragment(){
  if(u<.155)t=mix(textureLod(relief,vec2(.844+.83*u,UV.y),1.25),t,smoothstep(.0,.155,u));
  float haze=smoothstep(30.,161.,length(VERTEX));
  float pied=smoothstep(.762,.956,UV.y);
- ALBEDO=mix(t.rgb,mix(vec3(.74,.82,.86),vec3(.39,.55,.31),pied),.16+.6*haze);
+ ALBEDO=mix(t.rgb,mix(vec3(.74,.82,.86),vec3(.39,.55,.31),pied),.10+.38*haze);
  ALPHA=t.a*COLOR.a*(1.-smoothstep(.85,.962,UV.y));
 }
