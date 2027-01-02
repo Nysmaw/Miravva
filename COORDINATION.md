@@ -15,6 +15,8 @@ Distinguer **proposition**, **validation de Pierre**, **intégration locale**, *
 
 ### Codex
 
+- 2027-01-02 · Pierre autorise la publication de la PR #171. Préparation de la v67 sur lou/saisie-visuels-terrains, project.godot et monde/.
+
 - 2027-01-02 · PR #171, commit 56e30cb · bouton Courir en ville et dans le pays. Test sprint à 60 et 10 images/s simulées, camera_pouce, portes, detour, maison_b, muraille et chapitre_eau réussis. Chronométré 3 s + 3 s. Contrôle iPhone à faire avant publication. Aucune fusion ni publication.
 
 - 2027-01-02 · En cours sur lou/saisie-visuels-terrains, PR #171 · bouton Courir 3 s et recharge 3 s dans commandes.gd, socle.gd, route3d/route.gd, tests/sprint.gd. Pas de publication.
