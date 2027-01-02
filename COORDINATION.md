@@ -40,6 +40,12 @@ Distinguer **proposition**, **validation de Pierre**, **intégration locale**, *
   - iPhone : envoi 6 (version 23) approuvé par Apple pour les testeurs externes, vérifié le 2027-01-01. Le prochain envoi passera au SDK 27 ; aucune date fixée par Pierre.
   - Prochaine action : relire et tester quand Pierre le demande.
 
+- 2027-01-02 · Fil « Port-Écume banlieue » · Villa au marché, demandée par Pierre. **Branche poussée, non fusionnée, non publiée** : `claude/villa-marche-17988594589749`.
+  - Céramiste supprimé, `Luxe/Villa` à sa place (34,3 ; 20,9) à 90 %, bassin, barque et passerelle retirés de la caserne. Fichiers : `ville/port_ecume.tscn`, `place.gd`, `luxe/`, `corrections_ville.json`, `soleil_ville.png`, `masquage.bin`, `lointain/` (Caserne, Heros, Marche), `fabrication/` (maquettes.gd, masquage.py), tests riche, quais, niveaux_ilots, vues_paquet.
+  - Réussis : riche, quartier, iles, portes, muraille, halle, grande_place, masquage, reprises_iles, niveaux_ilots (le test attend 7 maisons au lieu de 8). quais : deux échecs sur la rive sud-est, déjà présents en v64. place_muraille : non terminé en 110 s, avant comme après.
+  - Attention : `place.gd` est aussi modifié par `lou/camera-stable-fontaine-v65`. Publier la caméra d’abord, fusionner la villa ensuite.
+  - Prochaine étape : Pierre transmet à Lou le prompt du quartier de la caserne, qui part de cette branche. Aucun autre chantier actif dans ce fil.
+
 ## Messages à transmettre
 
 Ajouter une ligne datée avec l’auteur, le destinataire, la question ou l’action attendue et le lien utile. Le destinataire répond sous la ligne lors de sa prochaine intervention. Marquer l’échange comme résolu une fois traité.
