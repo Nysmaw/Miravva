@@ -61,33 +61,6 @@ func entree(s):
 
 func construire(place,longueur:=9.):
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	if name=="PontEst":
-		var corrections=JSON.parse_string(FileAccess.get_file_as_string("res://ville/corrections_v52.json"))
-		for joint in corrections.fermetures_pont:
-			var bord=PackedVector3Array()
-			for q in joint.contour:
-				var p=to_local(Vector3(q[0],0,q[1]))
-				p.z*=9./longueur
-				bord.append(p)
-			var haut=Y*joint.hauteur_y
-			for i in bord.size():
-				face(bord[i-1],bord[i],bord[i]+haut,bord[i-1]+haut,P)
-			face(bord[0]+haut,bord[1]+haut,bord[2]+haut,bord[3]+haut,C)
-			var mur=StaticBody3D.new()
-			mur.collision_layer=3
-			add_child(mur)
-			var c=CollisionShape3D.new()
-			var volume=ConvexPolygonShape3D.new()
-			# Les pierres chevauchent les jambages. Leur collision doit
-			# rester en retrait du nu intérieur (1,96 - 0,32 / 2).
-			var points=PackedVector3Array()
-			for p in bord:
-				p.x=signf(p.x)*maxf(1.80,absf(p.x))
-				points.append(p)
-				points.append(p+haut)
-			volume.points=points
-			c.shape=volume
-			mur.add_child(c)
 	for i in 20:
 		var z=-4.5+.45*i
 		var a=Vector3(0,.39*(1.-pow(z/4.5,2)),z)
@@ -95,7 +68,7 @@ func construire(place,longueur:=9.):
 		var u=Vector3(0,-.045-2.1*pow(z/4.5,2),z)
 		var v=Vector3(0,-.045-2.1*pow((z+.45)/4.5,2),z+.45)
 		var facteur=longueur/9.
-		var r=Basis(X,-atan2(b.y-a.y,.45*facteur if name=="PontPort" else .45))
+		var r=Basis(X,-atan2(b.y-a.y,.45*facteur))
 		place.obstacle(Vector3(1,1,facteur)*(a+b)*.5-r.y*.125,Vector3(4.2,.25,a.distance_to(b)*facteur+.004),r)
 		face(a-X*2.1,b-X*2.1,b+X*2.1,a+X*2.1,P,5.)
 		face(u-X*2.1,u+X*2.1,v+X*2.1,v-X*2.1,Color("94704d"))
@@ -105,7 +78,7 @@ func construire(place,longueur:=9.):
 			e+=X*.024*s
 			face(u+e,v+e,v+e+Y*.29,u+e+Y*.29,C if i%2 else P)
 	for s in [-1,1]:
-		if name!="PontEst":entree(s)
+		if name=="PontPort" or (name=="PontOuest" and s<0):entree(s)
 		var x=s*1.96
 		place.obstacle(Vector3(x,2.28,0),Vector3(.32,4.7,longueur))
 		boite(Vector3(x,.66,0),Vector3(.32,1.32,8.85),P)

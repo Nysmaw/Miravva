@@ -25,10 +25,6 @@ func poser(mesh:Mesh,p:Vector3,id:int,portee:float,angle:=0.):
 func _ready():
 	var maison := $"../Sud/ChezToi" as Node3D
 	poser(Formes.new().chat(),maison.to_global(Vector3(1.07,0,2.88)),1,19.,maison.rotation.y)
-	# Chaque corde a sa propre emprise pour que le moteur puisse la masquer.
-	var depart=$"../Populaires/Volets".to_global(Vector3(.51,6.32,2.98))
-	var ancre=Vector3(-29.02,5.88,40.56)
-	poser(Formes.new().lessive(Vector3.ZERO,ancre-depart,0),depart,2,32.)
 	port()
 	var fumee:Mesh=Formes.new().fumee()
 	var voile:=ShaderMaterial.new()
@@ -36,7 +32,6 @@ func _ready():
 	mat[5]=voile
 	poser(fumee,$"../Taverne".to_global(Vector3(-4.56,9.21,-.66)),5,45.)
 	poser(fumee,$"../Angles/Arcades".to_global(Vector3(-1.97,11.48,-1.48)),5,45.)
-	poser(fumee,$"../Populaires/Volets".to_global(Vector3(-1.48,10.45,-1.21)),5,45.)
 
 func port():
 	var place=$"../Place"

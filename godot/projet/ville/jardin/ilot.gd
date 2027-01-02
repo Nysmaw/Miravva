@@ -10,30 +10,15 @@ const Zone=preload("res://ville/jardin/zone.gd")
 var passages=[]
 var seuils=[]
 var zone
-var plans=F.PLANS+Plan.SUD
-var hauteurs=F.H+Plan.HAUTEURS
-# Regrouper les décors par tronçon de quai, sans modifier la géométrie.
+var plans=Plan.MAISONS
+var hauteurs=Plan.HAUTEURS
 var lots={}
-var amovible=Node3D.new()
 
 func _ready():
 	socle=$"../Socle"
-	var place=preload("res://ville/corrections_v53.json").data.place_du_heros
-	for paire in [[1,place.maison_verte],[3,place.maison_rose],[5,place.maison_bleue]]:
-		plans[paire[0]]=paire[1].contour
-		hauteurs[paire[0]]=paire[1].hauteur_y
-	adosser($"../Populaires/Volets",hauteurs[1],-2.25)
-	amovible.name="MaisonA"
-	add_child(amovible)
-	var remplacement=JSON.parse_string(FileAccess.get_file_as_string("res://ville/corrections_v52.json")).maison_de_remplacement
-	remplacement.contour.reverse()
-	plans.append(remplacement.contour)
-	hauteurs.append(remplacement.hauteur_y-1.36)
-	for i in plans.size():
-		if not plans[i].is_empty():maison(i)
+	for i in plans.size():maison(i)
 	for cle in lots:
-		var parent=amovible if cle.y==99 else self
-		lot(parent,lots[cle].commit(),F.MAT).layers=cle.x
+		lot(self,lots[cle].commit(),F.MAT).layers=cle.x
 	lots.clear()
 	preau()
 	grand_jardin()
@@ -61,10 +46,6 @@ func lot(parent:Node,mesh:Mesh,mat:Material)->MeshInstance3D:
 	return piece
 
 func preau():
-	# Pignon de Volets côté place. Laisser le pavage de l'île devant les portes.
-	var volets=$"../Populaires/Volets"
-	var pignon=lot(self,F.mur(2,0,6.,8.25),F.MAT)
-	pignon.transform=volets.transform*Transform3D(Basis(Y,PI*.5),X*2.25)
 	var m=M.new(true)
 	var corps=StaticBody3D.new()
 	add_child(corps)
@@ -121,22 +102,7 @@ func feuilles(m:RefCounted,p:Vector3,r:float,rng:RandomNumberGenerator):
 
 # Ne retirer que les ornements arrière noyés dans le mur voisin.
 # Les copies de la rue de la Taverne conservent le maillage complet.
-func adosser(maison:Node3D,h:float,limite:float):
-	for nom in ["Proche"]:
-		var lot_maison=maison.get_node(nom)
-		var a=lot_maison.mesh.surface_get_arrays(0)
-		var f=a[Mesh.ARRAY_INDEX]
-		var v=a[Mesh.ARRAY_VERTEX]
-		var indices=PackedInt32Array()
-		for k in range(0,f.size(),3):
-			var p=(v[f[k]]+v[f[k+1]]+v[f[k+2]])/3.
-			if p.z < -3.001 and p.y<h and p.x>limite:continue
-			for j in 3:indices.append(f[k+j])
-		a[Mesh.ARRAY_INDEX]=indices
-		lot_maison.mesh=ArrayMesh.new()
-		lot_maison.mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,a)
-
-func trace(plan):
+static func trace(plan):
 	var t=PackedVector2Array()
 	for q in plan:t.append(Vector2(q[0],q[1]))
 	return t
@@ -157,140 +123,109 @@ func solide(parent,points,bas,h):
 		parent.add_child(c)
 
 func voisin(i,a,b):
-	if i<7:return F.VOISINS[i][a]
-	var p=trace(plans[i])[a]
-	for j in range(7,plans.size()):
+	for j in plans.size():
 		if j==i:continue
-		var t=trace(plans[j])
-		for k in t.size():
-			if t[k].distance_to(b)<.01 and t[(k+1)%t.size()].distance_to(p)<.01:return j
+		var autre=plans[j]
+		for k in autre.size():
+			if autre[k]==a and autre[k-1]==b:return j
 	return -1
+
+func ajouter(cle,mesh,t=Transform3D.IDENTITY):
+	if not lots.has(cle):lots[cle]=SurfaceTool.new()
+	lots[cle].append_from(mesh,0,t)
 
 func maison(i):
 	var corps=StaticBody3D.new()
 	corps.name="Maison%d"%(i+1)
 	corps.collision_layer=3
-	(amovible if i==7 else self).add_child(corps)
+	add_child(corps)
 	var pol=trace(plans[i])
 	var h:float=hauteurs[i]
 	var m=M.new(false)
 	var base=0.
-	if i in [7,22,23]:
-		base=3.12 if i==7 else 4.65
-		var a:Vector3
-		var b:Vector3
-		if i==7:
-			var u=(pol[1]-pol[0]).normalized()
-			a=v(pol[0]+u*3.9)
-			b=a+Vector3(-u.y,0,u.x)*5.4
-		elif i==22:
-			a=Vector3(-33.58,0,35.59)
-			b=Vector3(-28.8,0,37.58)
-		else:
-			a=Vector3(-5.99,0,47.33)
-			b=Vector3(-13.03,0,44.485)
-		var r=1.2 if i==7 else 1.9
-		var dir=(b-a).normalized()
-		var cote=Y.cross(dir)*r
-		var trou=PackedVector2Array()
-		for p in [a-dir*3+cote,b+dir*3+cote,b+dir*3-cote,a-dir*3-cote]:trou.append(Vector2(p.x,p.z))
-		for partie in Geometry2D.clip_polygons(pol,trou):
-			solide(corps,partie,0.,base)
-			for k in partie.size():
-				var p=v(partie[k-1])
-				var q=v(partie[k])
-				# La découpe porte déjà les parois de la galerie.
-				var lateral=Y.cross(dir)
-				var rive=(p-a).dot(lateral)
-				var galerie=absf(absf(rive)-r)<.02 and absf((q-a).dot(lateral)-signf(rive)*r)<.02
-				var ton=M.CRAIE if galerie else M.SABLE
-				var style=2 if galerie else 4
-				m.face(p,q,q+Y*base,p+Y*base,ton,style)
-				m.face(q,p,p+Y*base,q+Y*base,ton,style)
-		voute(m,a,b,r,base)
-		passages.append([a,b,r])
+	if i>=14:
+		base=4.65
+		passage(i,pol,corps,m,base)
 	solide(corps,pol,base,h)
 	var centre=Vector3.ZERO
 	for q in pol:centre+=v(q)/pol.size()
-	var couleur=(i*3+2)%7 if i>=7 else i
+	var couleur=[1,4,3,2,5,0,1,6,0,5,3,4,5,3,2,0][i]
 	var crete=centre+Y*(h+1.36)
-	if i==24:crete=Vector3(-32.,7.6,41.55)
-	if i==20:crete=Vector3(-36.36,h+1.24,42.1)
+	if i==12:crete=Vector3(-14,h+1.36,51.25)
 	for k in pol.size():
-		var a:Vector3=v(pol[k])
-		var b:Vector3=v(pol[(k+1)%pol.size()])
+		var a=v(pol[k])
+		var b=v(pol[(k+1)%pol.size()])
 		var l=a.distance_to(b)
-		var u=(a-b)/l
+		var u=(b-a)/l
 		var r=Basis(u,Y,u.cross(Y))
 		var haut=Y*h
-		if i==23 and k==1:
-			prolonger(corps,m,a,b,crete,couleur)
-			continue
-		m.bouchon(b+haut,a+haut,crete,M.COBALT,1 if absf(u.x)>.7 else 6)
+		var canal=k in Plan.CANAL[i+1]
+		if canal:
+			m.face(a-Y*1.9,b-Y*1.9,b,a,M.CRAIE,2)
+			if i==15 and k==0:
+				prolonger(corps,m,b,a,crete,couleur)
+				continue
+		m.bouchon(a+haut,b+haut,crete,M.COBALT,1 if absf(u.x)>.7 else 6)
 		m.poutre(a+haut,crete,.095,M.BLEU)
-		var j=voisin(i,k,pol[(k+1)%pol.size()])
+		var j=voisin(i,plans[i][k],plans[i][(k+1)%pol.size()])
 		var bas=hauteurs[j] if j>=0 else base
-		if j==-2:continue
-		# La maison n partage une partie de son dernier côté. L'autre
-		# extrémité reste à découvert dans le jardin.
-		if i==20 and k==5:
-			m.face(b,Vector3(-34.7,0,43.79),Vector3(-34.7,h,43.79),b+haut,Color(F.MURS[couleur]),4)
-			m.face(Vector3(-34.7,6.24,43.79),a+Y*6.24,a+haut,Vector3(-34.7,h,43.79),Color(F.MURS[couleur]),4)
-			continue
-		if i==24 and k!=0 and k!=8:
-			if k in [4,9]:
-				# Fermer le pignon côté ChezToi, dont le flanc est arasé.
-				m.face(b,a,a+haut,b+haut,Color(F.MURS[couleur]),4)
-			continue
-		var porte=Plan.PORTES.get(i,-1)==k or (i==24 and k==8)
-		if j>=0 or (l<1.8 and not porte) or (i==21 and k==1) or (i==7 and k==3):
-			if bas<h:m.face(b+Y*bas,a+Y*bas,a+haut,b+haut,Color(F.MURS[couleur]),4)
+		var porte=Plan.PORTES[i]==k
+		if j>=0 or l<1.83:
+			if bas<h:m.face(a+Y*bas,b+Y*bas,b+haut,a+haut,Color(F.MURS[couleur]),4)
 			continue
 		var t=Transform3D(r,(a+b)*.5+Y*base)
-		var canal=i<Plan.CANAL.size() and k in Plan.CANAL[i]
-		var couche=Zone.CANAL if canal else 1
-		var cle=Vector2i(couche,99 if i==7 else i/3)
-		if not lots.has(cle):lots[cle]=SurfaceTool.new()
-		if porte:
-			var decalage=(couleur%2-.5)*l*.5 if l>3.78 else 0.
-			seuils.append(t*Vector3(decalage,0,.8))
-		var colonnes=0
-		if canal and i in [1,3,5] and l>7.:colonnes=4 if i==3 else 3
-		lots[cle].append_from(F.mur(couleur,k,l,h-base,base>0,canal,porte,false,colonnes),0,t)
+		var cle=Vector2i(Zone.CANAL if canal else 1,i/3)
+		var cols=maxi(1,int(l/2.06))
+		if porte:seuils.append(t*Vector3(l*((couleur%cols+.5)/cols-.5),0,1.05))
+		ajouter(cle,F.mur(couleur,k,l,h-base,base>0,canal,porte,false,cols),t)
+	ajouter(Vector2i(1,i/3),m.finir())
 
-	var toit=Vector2i(1,99 if i==7 else i/3)
-	if not lots.has(toit):lots[toit]=SurfaceTool.new()
-	lots[toit].append_from(m.finir(),0,Transform3D.IDENTITY)
-
-func voute(m,a,b,r,base):
-	var axe=(b-a).normalized()
-	var x=Y.cross(axe)
-	var fleche=.96 if r<1.5 else 1.23
-	var pied=base-.32-fleche
-	# Fermer le dessous du plancher, y compris au raccord des façades obliques.
-	var plancher=(a+b)*.5+Y*(base-.08)
-	m.bloc(plancher,Vector3(2*r+.14,.16,a.distance_to(b)+.26),M.SABLE,Basis(x,Y,axe),2)
-	for k in 16:
-		var u=x*r*cos(PI*k/16)+Y*(pied+fleche*sin(PI*k/16))
-		var w=x*r*cos(PI*(k+1)/16)+Y*(pied+fleche*sin(PI*(k+1)/16))
-		m.face(b+u,b+w,a+w,a+u,M.CRAIE,2)
-		for p in [a,b]:
-			var g=p+u
-			var d=p+w
+# Découper les deux piles puis calculer la voûte sur les plans réels des façades.
+func passage(i,pol,corps,m,base):
+	var axe=trace(Plan.AXES[i-14])
+	var dir=(axe[1]-axe[0]).normalized()
+	var cote=Vector2(dir.y,-dir.x)
+	var r=1.9
+	var trou=PackedVector2Array()
+	for p in [axe[0]-dir*4+cote*r,axe[1]+dir*4+cote*r,axe[1]+dir*4-cote*r,axe[0]-dir*4-cote*r]:trou.append(p)
+	for partie in Geometry2D.clip_polygons(pol,trou):
+		solide(corps,partie,0.,base)
+		for k in partie.size():
+			var p=v(partie[k-1])
+			var q=v(partie[k])
+			m.face(p,q,q+Y*base,p+Y*base,M.CRAIE,2)
+			m.face(q,p,p+Y*base,q+Y*base,M.CRAIE,2)
+	var limites=[]
+	for k in ([2,0] if i==14 else [0,2]):
+		var bord=pol[k+1]-pol[k]
+		var point=Geometry2D.line_intersects_line(axe[0],dir,pol[k],bord)
+		limites.append([v(point),v(bord/bord.dot(cote))])
+	var a=limites[0][0]
+	var b=limites[1][0]
+	passages.append([a,b,r])
+	for j in 16:
+		var bandes=[]
+		for bout in limites:
+			var arc=[]
+			for n in [j,j+1]:
+				var angle=n*PI/16.
+				arc.append(bout[0]+bout[1]*r*cos(angle)+Y*(3.10+1.23*sin(angle)))
+			bandes.append(arc)
+			var g=arc[0]
+			var d=arc[1]
 			var l=g+Y*(base-g.y)
 			var t=d+Y*(base-d.y)
 			m.face(g,d,t,l,M.SABLE,4)
 			m.face(d,g,l,t,M.SABLE,4)
-			m.poutre(g,d,.182,M.CRAIE,0.,2)
-	for p in [a,b]:
-		for s in [-1,1]:
-			var q=p+x*s*r
-			m.poutre(q,q+Y*pied,.2,M.CRAIE,0.,2)
+			m.poutre(g,d,.18,M.CRAIE,0.,2)
+		m.face(bandes[0][0],bandes[0][1],bandes[1][1],bandes[1][0],M.CRAIE,2)
 	for s in [-1,1]:
-		var bord=x*s*r+Y*.2
-		m.poutre(a+bord,b+bord,.1,M.SABLE,.4,2)
-	var lanterne=(a+b)*.5+Y*(base-.74)
-	m.rond(lanterne,lanterne+Y*.49,.025,M.FER)
+		for bout in limites:
+			var p=bout[0]+bout[1]*r*s
+			m.poutre(p,p+Y*3.1,.18,M.CRAIE,0.,2)
+		m.poutre(a+limites[0][1]*r*s+Y*.22,b+limites[1][1]*r*s+Y*.22,.12,M.SABLE,.42,2)
+	var lanterne=(a+b)*.5+Y*3.7
+	m.rond(lanterne,lanterne+Y*.72,.025,M.FER)
 	m.rond(lanterne-Y*.14,lanterne+Y*.14,.143,Color("ffdc73"))
 	for s in [-1,1]:m.rond(lanterne+Y*.14*s,lanterne+Y*.19*s,.169,M.FER)
 
@@ -300,22 +235,31 @@ func grand_jardin():
 	mat.set_shader_parameter("prairie",true)
 	mat.set_shader_parameter("chemins",null)
 	var bord=trace(Plan.JARDIN)
+	var maison=$"../Sud/ChezToi"
+	var decoupe=PackedVector2Array()
+	for p in [Vector3(-2.2,0,-2.4),Vector3(2.2,0,-2.4),Vector3(2.2,0,2.7),Vector3(-2.2,0,2.7)]:
+		var q=maison.to_global(p)
+		decoupe.append(Vector2(q.x,q.z))
+	bord=Geometry2D.clip_polygons(bord,decoupe)[0]
 	var indices=Geometry2D.triangulate_polygon(bord)
 	for k in range(0,indices.size(),3):
 		terre.bouchon(v(bord[indices[k]],.014),v(bord[indices[k+2]],.014),v(bord[indices[k+1]],.014),M.CRAIE,0)
 	lot(self,terre.finir(),mat).cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
-# L'étage et la maison 24 appartiennent au même lot et au même corps.
+# L'étage et la maison 16 appartiennent au même lot et au même corps.
 func prolonger(corps,m,a,b,crete,couleur):
 	var etage=preload("res://ville/maison_pont_v54.json").data.etage_bleu
 	var pol=trace(etage.contour)
+	# Les longs bords de l’étage conservent la pente du pont.
+	for k in [0,3]:
+		pol[k]=Geometry2D.line_intersects_line(pol[k],Vector2(5.7,.5),Vector2(a.x,a.z),Vector2(b.x-a.x,b.z-a.z))
 	var h=etage.corniche_y
 	var bas=etage.y_bas
 	solide(corps,pol,bas,h)
 	var nord=v(pol[0])
 	var sud=v(pol[3])
 	var craie=Color(F.MURS[couleur])
-	# Deux retours libres du flanc de la 24 et le seuil du plancher.
+	# Deux retours libres du flanc de N16 et le seuil du plancher.
 	for paire in [[a,nord],[sud,b]]:
 		var debut=paire[0]
 		var fin=paire[1]

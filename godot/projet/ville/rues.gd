@@ -16,7 +16,7 @@ func _ready():
 				combles(m)
 			"PanCoupe": adapter(m,3.08,3.08,3.)
 			"Terrasse": pass
-			"ChezToi": adapter(m,3.,1.85,1.85)
+			"ChezToi": pass # La maison isolée garde ses façades d’origine.
 
 
 
@@ -42,7 +42,7 @@ func _ready():
 		maison.add_to_group("maisons_rues")
 
 	quais()
-	pignons(rue[0])
+	cache.Volets.free()
 	ruelle()
 	var aile=preload("res://ville/aile.gd").new()
 	aile.name="Aile"

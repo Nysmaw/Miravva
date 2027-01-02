@@ -54,7 +54,7 @@ func run():
 	cmd.activer_zoom(s.cam)
 	verifier(cmd.zoom_ville==9.5,"relecture")
 	var zone=s.passage
-	for i in [3,4,5]:
+	for i in [2,3,4]:
 		var pont=zone.portiques[i]
 		var axe=pont[0].direction_to(pont[1])
 		cmd.yaw=atan2(axe.x,axe.z)

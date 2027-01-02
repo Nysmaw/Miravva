@@ -185,7 +185,7 @@ func point(p:Vector2)->Vector3:
 func quais():
 	pavage.set_shader_parameter("chemins",preload("res://ville/chemins.png"))
 	for nom in Plan.ILES:
-		rives[nom]=Plan.courbe(Plan.ILES[nom],true)
+		rives[nom]=preload("res://ville/jardin/ilot.gd").trace(Plan.ILES[nom]) if nom=="Heros" else Plan.courbe(Plan.ILES[nom],true)
 	# Le contour du bassin reçoit le même parapet et les mêmes collisions que le quai.
 	var villa := get_node_or_null("../Luxe/Villa") as Node3D
 	if villa:
@@ -229,12 +229,16 @@ func quais():
 		var trace:PackedVector2Array=rives[nom]
 		daller(trace,nom in ["Caserne","Academie"])
 		if nom=="Heros":
-			# À l'intérieur, arrêter le sol sous les murs. Les collisions
-			# et le contour complet restent ceux de l'île d'origine.
-			get_child(-1).layers=preload("res://ville/jardin/zone.gd").CANAL
-			var coeur=Geometry2D.offset_polygon(trace,-1.45,Geometry2D.JOIN_MITER)[0]
-			daller(coeur,false,false,true)
-			get_child(-1).layers=preload("res://ville/jardin/zone.gd").SOL
+			# Les soubassements remplacent le quai. Ne conserver les
+			# limites de rive qu'au pied de la muraille, à l'ouest.
+			get_child(-1).add_to_group("interieur")
+			get_child(-1).layers=1
+			for i in [0,1,2,3,4]:
+				var a=point(trace[i-1])
+				var b=point(trace[i])
+				bord(a,b)
+				pose((a+b)*.5-Vector3.UP*.965,Vector3(.32,1.9,a.distance_to(b)+.03),CREME,"Dalles",Basis(Vector3.UP,atan2(b.x-a.x,b.z-a.z)))
+			continue
 		var contour:=trace.duplicate()
 		contour.append(trace[0])
 		var morceaux:Array=[contour]
@@ -299,6 +303,10 @@ func relier(d:Array,ferme:=false,bassin:=false):
 		if d==Plan.PONTS[0]:
 			centre=Vector2(-28.8,8.85)
 			taille=6.4
+		if d==Plan.PONTS[2]:
+			# La rive est maintenant au droit de la façade du passage.
+			taille=6.1
+			centre=centre-axe*1.45
 		var rayon:=3.55 if d==Plan.PONTS[0] else 4.5
 		a=centre-axe*rayon
 		b=centre+axe*rayon

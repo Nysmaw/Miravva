@@ -53,12 +53,12 @@ func installer(quartier,passages):
 		pont.add_child(corps)
 		for s in [-1,1]:quartier.boite(corps,Vector3(1.96*s,2.2,0),Vector3(.32,4.4,9))
 		quartier.boite(corps,Vector3(0,4.8,0),Vector3(4.5,1.2,9))
-		var indice=1 if nom=="PontOuest" else 2
-		var fin=pont.to_global(Vector3.BACK*4.5*(1 if indice==1 else -1))
+		var indice=0 if nom=="PontOuest" else 1
+		var fin=pont.to_global(Vector3.BACK*4.5*(1 if indice==0 else -1))
 		var bouche=2*pont.global_position-fin
 		if nom=="PontEst":bouche=Vector3(4.15,0,48.4)
 		portiques.append([bouche,fin,1.82])
-	# Les trois passages du héros gardent leurs indices.
+	# Les deux passages du héros gardent leurs indices.
 	pont_port=ville.get_node("Place/PontPort")
 	var parois=StaticBody3D.new()
 	parois.collision_layer=2
@@ -69,7 +69,7 @@ func installer(quartier,passages):
 	portiques.append([pont_port.to_global(Vector3.FORWARD*4.5),pont_port.global_position+pont_port.global_basis.z.normalized()*6.36,1.82])
 	portiques.append([Vector3(-35.7,0,9.85),Vector3(-40.65,0,10.2),2.13])
 	portiques.append([Vector3(-46.896,0,23.662),Vector3(-50.636,0,25.206),1.6])
-	for chemin in ["Riche/Maison13","Quartier","Sud/ChezToi","Populaires/Volets","QuartierDuPhare/Phare","Socle"]:
+	for chemin in ["Riche/Maison13","Quartier","Sud/ChezToi","QuartierDuPhare/Phare","Socle"]:
 		var obj=ville.get_node_or_null(chemin)
 		if obj:obj.add_to_group("interieur")
 	for objet in ville.find_children("*","GeometryInstance3D",true,false):
@@ -128,8 +128,8 @@ func visible_par_pont(k):
 # De la place, la grande rangée sud reste entièrement derrière le
 # jambage. Projeter son angle le plus au nord sur la sortie du pont.
 func vue_ouest():
-	var bouche=portiques[3][0]
-	var axe=(portiques[3][1]-bouche).normalized()
+	var bouche=portiques[2][0]
+	var axe=(portiques[2][1]-bouche).normalized()
 	var cote=Y.cross(axe)
 	var oeil=socle.cam.global_position-bouche
 	var recul=oeil.dot(axe)
@@ -156,7 +156,7 @@ func actualiser(p):
 	var interieur=Geometry2D.is_point_in_polygon(q,ile)
 	var masque=normal
 	# Mesure depuis la bouche extérieure du pont vers la rue.
-	for k in [1,2]:
+	for k in [0,1]:
 		var a=portiques[k][0]
 		var b=portiques[k][1]
 		var entree=portiques[k+2][0]
@@ -170,9 +170,9 @@ func actualiser(p):
 		masque=normal & ~VILLE
 		# La voûte intérieure masque encore les quartiers adjacents.
 		if avance>7.5:
-			masque|=vue_ouest() if k==1 else VUE_EST
+			masque|=vue_ouest() if k==0 else EST
 			break
-		masque|=OUEST if k==1 else EST
+		masque|=OUEST if k==0 else EST
 		# La caméra qui regarde la sortie a besoin du fond avant de déboucher.
 		# Au retour, le dos du joueur et les flancs du pont occultent ces lots.
 		var camera=socle.cam
@@ -185,14 +185,14 @@ func actualiser(p):
 	dedans=interieur
 	if dedans:
 		masque=(normal & ~(VILLE|CANAL)) | SOL
-		if visible_par_pont(1):masque|=vue_ouest()
-		if visible_par_pont(2):masque|=VUE_EST
+		if visible_par_pont(0):masque|=vue_ouest()
+		if visible_par_pont(1):masque|=VUE_EST
 	elif masque==normal and p.x< -24.:
 		masque=masque_port(p)
 	# Une caméra haute peut regarder par-dessus les créneaux.
 	if socle.cam.global_position.y>6.:masque|=EXTERIEUR
 	if socle.cam.cull_mask!=masque:socle.cam.cull_mask=masque
-	if dedans and not amorce and (p.distance_to(portiques[1][1])<7. or p.distance_to(portiques[2][1])<7.):
+	if dedans and not amorce and (p.distance_to(portiques[1][1])<7. or p.distance_to(portiques[0][1])<7.):
 		amorce=true
 		if DisplayServer.get_name()!="headless":preparer()
 
@@ -206,7 +206,7 @@ func preparer():
 	ecran.add_child(c)
 	c.cull_mask=VILLE|CANAL
 	c.fov=93
-	for i in [3,4]:
+	for i in [2,3]:
 		c.look_at_from_position(portiques[i][0]+Y*3,portiques[i][0]*2-portiques[i][1]+Y*3)
 		ecran.render_target_update_mode=SubViewport.UPDATE_ONCE
 		await RenderingServer.frame_post_draw
@@ -248,14 +248,13 @@ func cadre_quartier(ou,position,regard,dt,zoom:=0.):
 		return [position,regard]
 	# Ne jamais modifier le cap. Même axe que commandes.gd pour les deux pouces.
 	var direction=Vector3.BACK.rotated(Y,socle.cmd.yaw)
-	var petit=numero==0
-	var longueur=3.15 if petit else 4.1
+	var longueur=4.1
 	# Sous l’aile basse, éviter les changements brusques au ras des jambages.
-	if numero==7:longueur=2.65
+	if numero==6:longueur=2.65
 	var cible=ou+Y*1.28
 	var pivot=regard.lerp(cible,meilleur)
 	var recul=position-regard
-	var pente=clampf(tan(socle.cmd.pitch)*.55,.09,.19 if petit else .32)
+	var pente=clampf(tan(socle.cmd.pitch)*.55,.09,.32)
 	var delta=recul.lerp((direction+Y*pente)*longueur,meilleur)
 	sonde.collision_mask=2
 	if zoom>0.:

@@ -515,6 +515,9 @@ func escalier_droit(e):
 	solide.points=pts
 	plein.shape=solide
 	corps.add_child(plein)
+	# Un seul appui parallèle à la pente le long des tronçons du rempart sud.
+	if e.bas[0]>0 and e.bas[0]<70:
+		boite((a+b)*.5-x*1.45-z*1.17-U*.12,x*(l+2.9),U*7.7,z*.22)
 	# Raccord tangent au premier tronçon courbe du mur est.
 	if e.bas[0]>70:
 		boite(a+x*2.35-z*1.49+U*2.5,x*5.2,U*5.1,z*.52)

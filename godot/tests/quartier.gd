@@ -17,14 +17,12 @@ func run():
 	var point=PhysicsPointQueryParameters3D.new()
 	point.collision_mask=2
 	for vitesse in [.8,1.]:
-		for k in 3:
+		for k in 2:
 			var a=zone.portiques[k][0]
 			var b=zone.portiques[k][1]
 			var axe=(b-a).normalized()
-			var route=[a-axe*1.1,b+axe*1.1]
-			if k>=1:
-				var p=zone.portiques[k+2]
-				route=[p[0]-(p[1]-p[0]).normalized()*1.1,a,b+axe*1.1]
+			var p=zone.portiques[k+2]
+			var route=[p[0]-(p[1]-p[0]).normalized()*1.1,a,b+axe*1.1]
 			for sens in 2:
 				h.position=route[0]+Vector3.UP*.01
 				j.cible=h.position+Vector3.UP*1.9
@@ -55,15 +53,15 @@ func run():
 						erreurs+=1
 						break
 				print(k," ",sens," ",vitesse," camera ",touche," saut ",saut," zone ",zone.dedans)
-				if touche or saut>.32 or zone.dedans!=(k<1 or sens==0):erreurs+=1
+				if touche or saut>.32 or zone.dedans!=(sens==0):erreurs+=1
 				route.reverse()
 	# Même en revenant sur ses pas dans le sas, les deux couches doivent rester visibles.
-	for k in [1,2]:
+	for k in [0,1]:
 		var entree=zone.portiques[k]
 		for t in [1.,.75,.5,.25,0.,.25,.5,.75,1.]:
 			zone.actualiser(entree[0].lerp(entree[1],t))
 			if zone.dedans or not (j.cam.cull_mask & zone.CANAL):erreurs+=1
-	# Arrêt et tour complet du pouce droit dans les trois passages et les ponts.
+	# Arrêt et tour complet du pouce droit dans les deux passages et les ponts.
 	for ligne in zone.portiques:
 		h.position=ligne[0].lerp(ligne[1],.5)+Vector3.UP*.01
 		h.reset_physics_interpolation()
@@ -86,6 +84,7 @@ func run():
 		print("Rotation ",h.position," erreur en degrés ",rad_to_deg(ecart)," saut ",bond)
 		if ecart>.005 or bond>.35:erreurs+=1
 	var ilot=ville.get_node("Quartier")
+	if ilot.plans.size()!=16 or ilot.seuils.size()!=14:erreurs+=1
 	var contours=[]
 	for plan in ilot.plans:
 		var contour=ilot.trace(plan)
@@ -113,9 +112,9 @@ func run():
 			print("Seuil inaccessible ",p)
 			erreurs+=1
 	print("Seuils ",ilot.seuils.size())
-	for p in [Vector3(-32,0,53),Vector3(-15,0,29),Vector3(-50,0,46),Vector3(-43,0,66),Vector3(-3,0,30)]:
+	for p in [Vector3(-32,0,53),Vector3(-15,0,30),Vector3(-43,0,62),Vector3(-50,0,46),Vector3(-37,0,65),Vector3(-3,0,30)]:
 		var oui=vus.has(Plan.case_de(p))
 		print(p,oui)
-		if oui!=(p.x< -10 and p.x> -40):erreurs+=1
+		if oui!=(p.z in [53.,30.,62.] and p.x< -10):erreurs+=1
 	print("Erreurs ",erreurs)
 	quit(int(erreurs>0))

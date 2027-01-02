@@ -21,7 +21,7 @@ func run():
 	s.corps3d.hide()
 	var z=s.passage
 	var erreurs=0
-	for k in [1,2]:
+	for k in [0,1]:
 		var a=z.portiques[k][0]
 		var b=z.portiques[k][1]
 		var axe=a.direction_to(b)
