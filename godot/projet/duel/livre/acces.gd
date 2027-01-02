@@ -47,7 +47,7 @@ func _process(_dt):
 	if derniere!=etape:
 		derniere=etape
 		var cfg=ConfigFile.new()
-		if cfg.load("user://histoire.cfg")==OK:registre.reprendre(cfg)
+		if cfg.load(preload("res://comptes/profil.gd").dossier+"histoire.cfg")==OK:registre.reprendre(cfg)
 	var libre=false
 	if s.scene_file_path.ends_with("mission.tscn"):
 		commande=s.cmd

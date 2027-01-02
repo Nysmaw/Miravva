@@ -114,7 +114,10 @@ func dessiner():
 			var px=x+(i%2-.5)*(largeur+10) if grand else x
 			var py=lerpf(haut,bas,(1.+(i/2 if grand else i))/(4 if grand else 7))
 			bouton(it[0],it[1]+("  ·  Oui" if it[2] else "  ·  Non") if i<2 or it[0]=="masquage" else it[1],px,py,largeur,it[2])
-		bouton("fermer","Reprendre",x,bas,172,true)
+		if not duel and get_node_or_null("/root/Partie"):
+			bouton("compte","Compte",x-70,bas,128)
+			bouton("fermer","Reprendre",x+70,bas,128,true)
+		else:bouton("fermer","Reprendre",x,bas,172,true)
 	elif page=="guide":
 		var phrases=["Pose une énergie à chaque tour.","Touche une carte pour la lire et la jouer.","Deux éléments permettent une fusion.","Choisis tes attaquants, puis attaque.","En défense, associe bloqueur et attaquant.","Réduis les PV adverses à zéro pour gagner."]
 		for i in phrases.size():titre(phrases[i],x,lerpf(haut+32,bas-34,i/5.),16,S.CREME,w-26)
@@ -170,6 +173,11 @@ func agir(k):
 	var s=get_tree().current_scene
 	match k:
 		"fermer":fermer()
+		"compte":
+			fermer()
+			get_window().disable_3d=false
+			get_window().content_scale_mode=Window.CONTENT_SCALE_MODE_DISABLED
+			get_tree().change_scene_to_file("res://comptes/menu.tscn")
 		"masquage":
 			A.masquage=not A.masquage
 			A.garder()

@@ -1,6 +1,6 @@
 extends "res://route3d/sol_pays/sud.gd"
 
-const FICHIER="user://histoire.cfg"
+var FICHIER=preload("res://comptes/profil.gd").dossier+"histoire.cfg"
 var cfg=ConfigFile.new()
 var replique=preload("res://histoire/replique.gd").new()
 var flaque:MeshInstance3D
