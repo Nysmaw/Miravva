@@ -5,6 +5,7 @@ var terre=preload("relief.gd").new()
 var trajet=Curve2D.new()
 var sources
 var volumes=[]
+var maison_b
 var zones=[]
 var sonde_mur=PhysicsShapeQueryParameters3D.new()
 func rive(_s):return 0.
@@ -61,7 +62,7 @@ func hauteur(x:float,s:float)->float:
 	if absf(x)<2.06 and absf(s-90.)<=8.:
 		return maxf(y,tablier(clampf(s,83.,97.)))
 	if absf(x)<2.3 and s<2. and s>=-8.:return maxf(y,.13)
-	return y
+	return maison_b.hauteur(q,y) if maison_b!=null else y
 func fabriquer():
 	rng.seed=21090
 	construire()
@@ -96,10 +97,16 @@ func charger_paysage():
 	rempart.rotation.y=PI
 	add_child(rempart)
 	installer_acces(rempart)
+	var b=preload("maison_b.gd").new()
+	b.installer(self)
+	maison_b=b
 	sonde_mur.shape=SphereShape3D.new()
 	sonde_mur.shape.radius=.2
 	sonde_mur.collision_mask=4
 	sources=preload("vapeur.gd").new(self)
+	var ecluses=preload("ecluses.gd").new()
+	add_child(ecluses)
+	ecluses.installer(self)
 	for n in paysage.get_children():
 		if n.visibility_range_end==0.:n.visibility_range_end=121.
 		if n.visibility_range_end>60.:n.visibility_range_end_margin=4.
@@ -109,7 +116,10 @@ func charger_paysage():
 func placer(s):
 	if s<=0.:s=seuils.sud[0].y+3.1
 	super(s)
+func libre(a,b):
+	return (maison_b==null or maison_b.passage(a,b)) and super(a,b)
 func permis(q):
+	if maison_b!=null and not maison_b.libre(q):return false
 	var t=sur_pont(q)
 	if not t.is_empty():
 		if (q-t[3]).dot(t[4])<.48:return false
