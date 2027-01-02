@@ -9,6 +9,7 @@ var cache:int=0
 var actif:=false
 var fond=preload("res://ville/fond.gd").new()
 var ilots=preload("res://ville/ilots.gd").new()
+var lointain=preload("res://ville/lointain/gestion.gd").new()
 
 func _ready():
 	process_priority=100
@@ -33,6 +34,7 @@ func _ready():
 		for lot in lots[i]:indices[lot]=1<<i
 	fond.installer(get_parent(),indices)
 	ilots.installer(get_parent(),maisons)
+	lointain.installer(get_parent())
 	activer(Aspect.masquage)
 
 # Le paquet binaire peut relire le même demi-tour comme -π au lieu de +π.
@@ -51,6 +53,7 @@ func activer(oui:bool):
 	set_process(actif)
 	if not actif:
 		ilots.restaurer()
+		lointain.restaurer()
 		fond.appliquer(0,0)
 		appliquer(0)
 
@@ -68,6 +71,7 @@ func _process(_dt):
 	var camera:=get_viewport().get_camera_3d()
 	if camera!=fond.socle.cam or not fond.socle.cmd.visible:
 		ilots.restaurer()
+		lointain.restaurer()
 		fond.appliquer(0,cache)
 		appliquer(0)
 		return
@@ -75,6 +79,7 @@ func _process(_dt):
 	# tout reste dessiné, notamment pendant les cinématiques.
 	var p:=camera.global_position
 	ilots.actualiser(fond.socle.heros.global_position,p,fond.socle.cible,_dt)
+	lointain.actualiser(p)
 	fond.appliquer(fond.anticiper(fond.socle.heros.global_position,p,_dt),cache)
 	var x:=floori(p.x)+80
 	var z:=floori(p.z)+70
