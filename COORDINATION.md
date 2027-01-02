@@ -15,9 +15,9 @@ Distinguer **proposition**, **validation de Pierre**, **intégration locale**, *
 
 ### Codex
 
-- 2027-01-02 · Publication web des îlots demandée par Pierre, branche `lou/ilots-web-v61`, ville/ilots.gd, masquage.gd, tests, project.godot et monde/. Fort sud et correctif de place restent séparés et devront reprendre le prochain numéro.
+- 2027-01-02 · Muraille v61 · Correctif local `lou/muraille-place-v61` depuis main v60, commit local `59a237e` (zone.gd, tests/place_muraille.gd, project.godot). 308 comparaisons sans écart, quartier, grande_place et muraille réussis. Au centre, rendu logiciel 17,1 → 10,5 i/s. À vérifier sur iPhone. Fort sud séparé, numéro à décaler si ce correctif sort avant. Aucune publication avant accord de Pierre.
 
-- 2027-01-02 · Muraille v61 · Correctif isolé sur `lou/muraille-place-v61` depuis main v60. ville/jardin/zone.gd, tests et project.godot. Fort sud conservé séparément, numéro à décaler si la correction sort avant. Validation de Pierre avant publication.
+- 2027-01-02 · Publication web des îlots demandée par Pierre, branche `lou/ilots-web-v61`, ville/ilots.gd, masquage.gd, tests, project.godot et monde/. Fort sud et correctif de place restent séparés et devront reprendre le prochain numéro.
 
 - 2027-01-02 · Fort sud v61 · Intégration locale uniquement sur `lou/fort-sud-v61` (commit local `6c81396`, histoire, route3d, duel, project.godot et tests). Deux parcours jusqu’au Conseil, paquet Web local sous Godot avec Petit esprit, 18 reprises, portes, livre et 400 duels réussis. Restent l’essai sur iPhone et la validation de Pierre avant toute publication. Jeu en ligne inchangé.
 
