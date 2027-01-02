@@ -15,6 +15,8 @@ Distinguer **proposition**, **validation de Pierre**, **intégration locale**, *
 
 ### Codex
 
+- 2027-01-02 · Essai caméra sur axe · Troisième variante privée de la v64, `lou/essai-camera-axe`, socle et libellé de promenade. Les deux autres essais et le jeu public restent inchangés.
+
 - 2027-01-02 · Essai caméra opaque · Deuxième essai privé déployé, `lou/essai-camera-opaque` local `bf83229`. Rendu v64 sans fondu, 192 positions conformes et 26 m sans rotation automatique sur le paquet. La fontaine peut occulter tout l’écran. Essai sur iPhone et avis de Pierre attendus. Jeu public inchangé.
 
 - 2027-01-02 · Essai privé caméra · Essai v64 isolé déployé en privé, branche locale `lou/essai-camera-fixe`, commit `52266b9`. Dans le paquet, recul conforme sur 192 vues et rotation automatique nulle sur 26 m. Rendu contrôlé sous Godot. Safari et fluidité à vérifier par Pierre. Aucun changement de monde/ ni du jeu public.
