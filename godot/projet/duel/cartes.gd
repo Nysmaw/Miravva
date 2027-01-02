@@ -39,5 +39,5 @@ static func deck(el:String) -> Dictionary:
 
 static func texte(cle:String) -> String:
 	var m=CARTES[cle]
-	if m.type=="energie":return "Pose une énergie par tour. Elle paie tes cartes et revient à chaque tour."
+	if m.type=="energie":return "Une fois par tour, pose une énergie pour payer tes cartes ou recycle-la pour piocher une carte."
 	return m.texte
