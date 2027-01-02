@@ -517,23 +517,10 @@ func sequence_pluie():
 		"porte_pluie":
 			var lignes=ui.textes.passages.porte_pluie.lignes
 			await texte_scene.dire(lignes[0][0],lignes[0][1])
-			var groupe=Node3D.new()
-			add_child(groupe)
-			var t=create_tween().set_parallel().set_trans(Tween.TRANS_SINE)
-			for i in 3:
-				var eau=Node3D.new()
-				groupe.add_child(eau)
-				preload("res://histoire/goutte.gd").modeler(eau)
-				eau.position=DECALAGE_PORTE+Vector3(6.65+.70*i,.04,49.55-.18*(i%2))
-				eau.scale=Vector3(.48,.04,.48)
-				t.tween_property(eau,"scale",Vector3.ONE*.41,.75).set_delay(i*.14)
-				t.tween_property(eau,"position:y",.38,.75).set_delay(i*.14)
 			gouttes.play()
-			await t.finished
+			await get_tree().create_timer(1.03).timeout
 			await texte_scene.dire(lignes[1][0],lignes[1][1])
 			passer("exercice")
-			await get_tree().create_timer(.52).timeout
-			groupe.queue_free()
 		"exercice": lancer_lecon()
 		"bilan_pluie":
 			var l=ui.textes.passages.apres_pluie.lignes[0]
@@ -621,7 +608,6 @@ func _process(dt):
 		if etape=="rangement" and salle.restantes.is_empty(): ui.hide()
 		return
 	if conversation.current and etape!="passage": cadrer()
-	professeur.suivre(heros.global_position,dt)
 	if dialogue.ligne>=0:
 		ui.hide()
 		return

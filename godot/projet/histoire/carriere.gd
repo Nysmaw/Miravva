@@ -7,7 +7,6 @@ const PIERRE := Color("e4cda2")
 var ville := []
 var lots := {}
 var limite_entree:StaticBody3D
-var ombre_goutte:Sprite3D
 var goutte := Node3D.new()
 var temps := 0.
 var fixes
@@ -176,14 +175,8 @@ func construire():
 	assembler(self)
 	add_child(goutte)
 	goutte.position=ENTREE
-	modeler_goutte()
 	ombre_heros=ombre(.53)
 	ombre_amie=ombre(.53)
-	ombre_goutte=ombre(.82)
-	ombre_goutte.position=ENTREE+Vector3.UP*.018
-	for s in [-1,1]:
-		piece(Vector3(.21*s,.04,-.567),Vector3(.16,.33,.13),Color.WHITE,Basis.IDENTITY,"rond")
-	assembler(goutte)
 
 func arbre(p:Vector3,h:float):
 	piece(p+Vector3.UP*h*.23,Vector3(.42,h*.55,.42),BOIS)
@@ -255,33 +248,8 @@ func ombre(r:float)->Sprite3D:
 	add_child(o)
 	return o
 
-func modeler_goutte():
-	var st:=SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var profil:=[Vector2(0,-.61),Vector2(.33,-.55),Vector2(.53,-.39),
-		Vector2(.63,-.14),Vector2(.608,.1),Vector2(.52,.3),Vector2(.35,.52),
-		Vector2(.17,.79),Vector2(.055,1.03),Vector2(0,1.25)]
-	for i in profil.size()-1:
-		for j in 28:
-			for coin in [0,1,2,2,1,3]:
-				var p:Vector2=profil[i+(coin>>1)]
-				var a:float=TAU*(j+(coin&1))/28.
-				st.set_color(Color("0758ce").lerp(Color("49daff"),(p.y+.6)/1.85))
-				st.add_vertex(Vector3(p.x*sin(a),p.y,p.x*cos(a)))
-	st.index()
-	st.generate_normals(true)
-	var corps:=MeshInstance3D.new()
-	corps.mesh=st.commit()
-	var mat:=StandardMaterial3D.new()
-	mat.vertex_color_use_as_albedo=true
-	mat.cull_mode=BaseMaterial3D.CULL_DISABLED
-	mat.roughness=.21
-	corps.material_override=mat
-	goutte.add_child(corps)
-
 func liberer():
 	goutte.hide()
-	ombre_goutte.hide()
 	limite_entree.collision_layer=0
 
 func dissoudre():
@@ -302,7 +270,6 @@ func dissoudre():
 	var t:=create_tween()
 	t.tween_method(func(u:float):
 		goutte.scale=Vector3.ONE*maxf(.001,1.-u*2.5)
-		ombre_goutte.modulate.a=1.-u
 		for i in m.instance_count:
 			var a:=i*2.4
 			var p:=Vector3(sin(a),0,cos(a))*(.12+u*(.65+i%7*.19))

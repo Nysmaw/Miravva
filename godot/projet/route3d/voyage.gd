@@ -3,9 +3,7 @@ extends "res://route3d/sol_pays/sud.gd"
 const FICHIER="user://histoire.cfg"
 var cfg=ConfigFile.new()
 var replique=preload("res://histoire/replique.gd").new()
-var goutte=Node3D.new()
 var flaque:MeshInstance3D
-var prospecteur
 var plateau:CanvasLayer
 var lecon
 var carte
@@ -35,7 +33,6 @@ func _ready():
 			add_child(cour)
 			cour.installer(self)
 		prolongement.dit=true
-		goutte.free()
 		var p=seuils[entree][0]
 		var direction=seuils[entree][1]
 		var q=p+direction*3.1
@@ -49,23 +46,12 @@ func _ready():
 	var etape=cfg.get_value("ouverture","etape","")
 	if etape in preload("res://route3d/detour.gd").ETAPES:
 		detour=true
-		goutte.free()
 		prolongement.dit=true
 		sud=preload("res://route3d/detour.gd").new()
 		add_child(sud)
 		sud.installer(self,etape)
 		return
 	centre=pos(69.,rails(69.))
-	prospecteur=preload("res://ville/prospecteur.gd").new()
-	add_child(prospecteur)
-	prospecteur.position=pos(69.4,rails(68.)-3.5)
-	prospecteur.rotation.y=-PI/2
-	prospecteur.scale.y=.68
-	add_child(goutte)
-	preload("res://histoire/goutte.gd").modeler(goutte)
-	goutte.rotation.y=PI/2
-	goutte.position=centre
-	goutte.hide()
 	flaque=eau_sol(centre,1.42,.97)
 	for i in 12:
 		var x=61.+i*.93
@@ -117,8 +103,6 @@ func _process(dt):
 			sud.suivre()
 		return
 	if arrive:
-		temps+=dt
-		if goutte.visible and goutte.scale.y>.999:goutte.position.y=centre.y+.91+.08*sin(temps*3.)
 		return
 	super(dt)
 	if amie.position.distance_to(centre)<4.:
@@ -143,33 +127,21 @@ func rencontre():
 	cadrer()
 	cadrage(centre+Vector3(-6.3,2.4,-2.62),centre+Vector3(-.75,.48,.54))
 	await replique.dire(partenaire,"Qu'est-ce qu'il se passe ici ?")
-	cadrage(centre+Vector3(-3.6,1.95,.36),centre+Vector3(0,1.13,3.38))
-	var t=create_tween().set_parallel()
-	t.tween_property(prospecteur,"scale:y",1.,.36)
-	t.tween_property(prospecteur,"position:z",centre.z+2.18,.48)
-	await t.finished
 	await replique.dire("Le prospecteur","Chut… Il est encore là.")
 	cadrage(centre+Vector3(-4.3,1.64,-.83),centre+Vector3.UP*.84)
 	var onde=create_tween().set_loops(4)
 	onde.tween_property(flaque,"scale:x",2.44,.09)
 	onde.tween_property(flaque,"scale:x",2.84,.09)
 	await onde.finished
-	goutte.scale=Vector3(.06,.01,.06)
-	goutte.show()
 	var eau=create_tween().set_parallel().set_trans(Tween.TRANS_SINE)
 	eau.tween_property(flaque,"scale",Vector3(.8,.07,.63),.87)
-	eau.tween_property(goutte,"scale",Vector3.ONE,.87)
-	eau.tween_method(func(u):goutte.position.y=centre.y+u*.91,0.,1.,.87)
 	await eau.finished
 	await replique.dire(partenaire,"Un élémentaire ?! Ici ?")
 	await duel()
 	var fin=create_tween().set_parallel()
 	fin.tween_property(flaque,"scale",Vector3(2.84,.09,1.94),.64)
-	fin.tween_property(goutte,"scale",Vector3(.8,.01,.8),.64)
-	fin.tween_method(func(u):goutte.position.y=centre.y+u*.91,1.,0.,.64)
 	await fin.finished
-	goutte.hide()
-	cadrage(centre+Vector3(-3.35,1.77,.25),prospecteur.position+Vector3.UP*1.12)
+	cadrage(centre+Vector3(-4.3,2.35,.25),centre+Vector3.UP*.48)
 	await replique.dire("Le prospecteur","Cette pierre, tombée de l'élémentaire… Elle ressemble à celles qu'on utilise, nous, les prospecteurs.")
 	await replique.dire("Le prospecteur","Les nôtres réagissent aux sources d'énergie, dans la nature. Mais toi, tu as invoqué un élémentaire avec…")
 	var pierre=MeshInstance3D.new()
@@ -178,9 +150,9 @@ func rencontre():
 	var cristal=StandardMaterial3D.new()
 	cristal.albedo_color=Color("40defc")
 	pierre.material_override=cristal
-	prospecteur.add_child(pierre)
-	pierre.position=Vector3(.32,.89,.16)
-	await create_tween().tween_property(pierre,"position",Vector3(.32,1.07,.42),.38).finished
+	add_child(pierre)
+	pierre.position=centre+Vector3.UP*.18
+	await create_tween().tween_property(pierre,"position",centre+Vector3.UP*.42,.38).finished
 	await replique.dire("Le prospecteur","Je te donne une des miennes. Elle t'aidera à trouver de l'énergie plus facilement.")
 	for cle in ["prospecteur","cristal","pel_eau"]:
 		carte=preload("res://histoire/apprentissage.gd").new()
