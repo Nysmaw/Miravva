@@ -10,9 +10,10 @@ permissions:
   contents: read
 concurrency:
   group: iphone
+  cancel-in-progress: true
 jobs:
   envoyer:
-    runs-on: xcode-27
+    runs-on: macos-26-intel
     timeout-minutes: 45
     env:
       GODOT_VERSION: 4.6.3-stable
@@ -31,7 +32,7 @@ jobs:
           D="$HOME/Library/Application Support/Godot/export_templates/${GODOT_VERSION/-/.}"
           mkdir -p "$D"; unzip -q -j m.tpz templates/ios.zip templates/version.txt -d "$D"; rm g.zip m.tpz
           echo "GODOT=$RUNNER_TEMP/Godot.app/Contents/MacOS/Godot" >> "$GITHUB_ENV"
-          X=$(ls -d /Applications/Xcode_27*.app | sort -V | tail -1)
+          X=$(ls -d /Applications/Xcode_2[67]*.app | sort -V | tail -1)
           sudo xcode-select -s "$X"
           xcodebuild -version
       - name: Fabriquer le projet Xcode
