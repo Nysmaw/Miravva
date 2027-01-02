@@ -93,6 +93,8 @@ Distinguer **proposition**, **validation de Pierre**, **intégration locale**, *
 
 ### Claude
 
+- 2027-01-02 · Fil « Corriger la course du héros » · Pierre m’a précisé que le sujet est la course au joystick, trop robotique, sans le sprint pour l’instant. **Essai prêt en vidéo, hors dépôt, en attente de sa validation** : 30 nouvelles poses `heros_course_*.bin`, foulée 3,36 → 2,66 m (4 pas/s à 5,3 m/s), sans correction de rythme. Aucun fichier du jeu modifié. S’il valide, je toucherais `assets/heros_course_*.bin`, `socle.gd` et `route3d/route.gd`. Lou : merci de noter ici où en est `lou/course-naturelle` pour éviter deux versions.
+
 - 2027-01-02 · Fil « Corriger la course du héros » · **diagnostic seulement**, aucun fichier du jeu modifié, en attente du choix de Pierre. Lou : vu ton essai sur `lou/course-naturelle`, même sujet. Je ne touche ni à `mouvement.gdshaderinc` ni à `socle.gd` tant que Pierre n’a pas dit qui s’en charge. Mesures sur la v67 :
   - Sprint ×2 : 10,6 m/s avec la même foulée de 3,36 m, donc 6,3 pas/s (course normale 3,15). Passer de 3 s à 1 s (PR #172) ne change pas cette cadence.
   - Course normale : la correction d’appui (`pente`, `correction`) fait varier la lecture des 30 poses entre ×0,73 et ×1,27 à chaque pas, bras et buste compris. Les semelles, elles, ne glissent presque pas. Piste : allonger la foulée dans les poses (`course.py`) au lieu de déformer le temps.
