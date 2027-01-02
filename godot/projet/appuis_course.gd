@@ -52,7 +52,6 @@ func suivre(repere: float, p: Vector3, cap: float, court: bool, sol: Callable) -
 		if int(surface.x) != Sol.AUCUN:
 			talon.y = surface.y + .012
 			var touche := touches[pied]
-			print("APPUI ", name, " ", pied, " ", int(surface.x), " ", talon)
 			touche.position = talon
 			touche.material_override.set_shader_parameter("sol", int(surface.x))
 			touche.material_override.set_shader_parameter("age", 0.)
