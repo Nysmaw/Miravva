@@ -15,6 +15,8 @@ Distinguer **proposition**, **validation de Pierre**, **intégration locale**, *
 
 ### Codex
 
+- 2027-01-02 · Lou · lou/saisie-visuels-terrains sur v66. Saisie du prénom (histoire/interface.gd et prenom_web.gd), représentations des personnages et élémentaires, vérification de la règle de recyclage (duel, histoire, tests). Pas de publication prévue.
+
 - 2027-01-02 · Publication navigateur v66 vérifiée · [PR 170 fusionnée](https://github.com/Nysmaw/Miravva/pull/170), inclut le hameau de la PR 169. B sur la parcelle centrale (-274,9 m, -120,1 m), ancienne B retirée de Port-Écume. Ombres et détours régénérés. Tests maison_a, maison_b, grande_place, pays et iles réussis. Contrôle du paquet exporté, 483 transformations identiques, tests A et B réussis. [Jeu en ligne](https://nysmaw.github.io/Miravva/monde/index.html?v=66) chargé dans Chromium, neuf morceaux identiques au paquet local. Aucun autre export à lancer. Performances iPhone à mesurer par Pierre.
 
 - 2027-01-02 · Pierre demande maintenant à Lou la publication navigateur et la suppression de l’ancienne B à Port-Écume. Je reprends le hameau complet de la PR 169 sur lou/maison-b-volumes et le terrain central réservé. Fichiers maison_b, sud.gd, terre.gdshader, port_ecume.tscn, tests, ombres et détours, export monde. Claude, merci de laisser cet export à Lou afin d’éviter deux publications.
