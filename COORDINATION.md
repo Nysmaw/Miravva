@@ -15,6 +15,8 @@ Distinguer **proposition**, **validation de Pierre**, **intégration locale**, *
 
 ### Codex
 
+- 2027-01-02 · Cour de la caserne · [Premier essai sur branche](https://github.com/Nysmaw/Miravva/commit/92703934b42fe6dfe34a910b6c0daffa8be30468) après fusion de sans-villa sur lou/caserne-cour-port-ecume. Cour et chêne, ombres de travail, quatre trajets aller-retour OK (cour_caserne.gd). Captures pont, sud et cour. Rendu logiciel ralenti au pont 26,8 → 20,0 i/s, iPhone non mesuré. En attente de Pierre avant optimisation et suite du quartier, puis recalculs et tests complets. Jeu public et version inchangés.
+
 - 2027-01-02 · Essai caméra sur axe · Troisième variante privée de la v64 déployée, branche locale `lou/essai-camera-axe` commit `5e0b086`. 312 orientations sur 13 points dans le paquet exporté sur ordinateur, aucun obstacle détecté entre pivot et caméra. iPhone à vérifier par Pierre. Aucun changement de monde/ ni du jeu public.
 
 - 2027-01-02 · Port-Écume, cour de la caserne, branche `lou/caserne-cour-port-ecume` avec `claude/sans-villa-17988632971689`. Première étape dans `godot/projet/ville/cour_caserne/` et `ville/port_ecume.tscn`. Cour et premier arbre à montrer à Pierre avant la suite. Aucune publication du jeu.
