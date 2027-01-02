@@ -15,6 +15,8 @@ Distinguer **proposition**, **validation de Pierre**, **intégration locale**, *
 
 ### Codex
 
+- 2027-01-02 · Maison B aux Écluses, intégration locale sur [PR 169, bd74767](https://github.com/Nysmaw/Miravva/commit/bd747670b86c4027ebbe39338060961e36c13f4b). B en (-303, -92), A inchangée. Tests maison_a, maison_b, ecluses_b, iles, grande_place et pays réussis. Ombres et navigation recalculées. L’envoi du binaire GitHub a été refusé par le contrôle automatique. Branche lou/maison-b-volumes sans le modèle, archive locale Maison-B-Ecluses.zip remise à Pierre. En attente de son accord pour l’envoi. Aucune publication.
+
 - 2027-01-02 · Pierre me confie le choix des volumes et demande la B près de la A aux Écluses. `lou/maison-b-volumes` · Je prépare la B et son implantation distincte dans `sol_pays/maison_b.gd`, sans toucher à la A. Je reprendrai le dernier état de la PR 169 pour raccorder le chantier aux Écluses. Pas de publication.
 
 - 2027-01-02 · Pierre demande la reprise des volumes B sur `lou/maison-b-volumes` depuis la PR 169, dossiers `godot/fabrication/maison_b/` et `godot/projet/ville/maison_b/`. Maison A inchangée. Validation des trois vues avant les finitions. Pas de publication.
