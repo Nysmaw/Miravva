@@ -52,6 +52,9 @@ class Pas:
 		mat.set_shader_parameter("marche",elan)
 		acteur.position = cible
 
+const Appuis = preload("res://appuis_course.gd")
+var traces := Appuis.new()
+var traces_amie := Appuis.new()
 var pas := Pas.new()
 var suite := Pas.new()
 
@@ -560,7 +563,13 @@ func haies():
 
 var proches_camera=[]
 var feuillages=[]
+func _sol_appui(p: Vector3) -> Vector2:
+	var type := Appuis.Sol.TERRE if absf(p.x-axe(-p.z)) < LARGEUR else Appuis.Sol.HERBE
+	return Vector2(type, hauteur(p.x,-p.z))
+
 func _ready():
+	traces.installer(self)
+	traces_amie.installer(self, true)
 	if OS.has_feature("web"):
 		get_viewport().size_changed.connect(resolution)
 		resolution()
@@ -758,6 +767,8 @@ func avance(dt,d,court):
 		q=borne(b.move_toward(Vector3(jalon.x,b.y,-jalon.y),minf(budget,marge)),b)
 	pas.avancer(amie,amie.mat,dest,dt,court,1.)
 	suite.avancer(corps3d,corps,q,dt,court,1.)
+	traces.suivre(pas.precedent, dest, amie.rotation.y, court and pas.actif and pas.transition > .5, _sol_appui)
+	traces_amie.suivre(suite.precedent, q, corps3d.rotation.y, court and suite.actif and suite.transition > .5, _sol_appui)
 	prolongement.actualiser(dest,dt)
 	cmd.suivre(dt,dest-p)
 	ajuster_camera(dt,(dest-p).slide(Vector3.UP).length()/maxf(dt,.00001))

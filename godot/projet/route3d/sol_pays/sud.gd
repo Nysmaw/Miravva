@@ -163,3 +163,18 @@ func cadrer():
 		var part=get_world_3d().direct_space_state.cast_motion(sonde_mur)[0]
 		distance=minf(distance,sonde_mur.motion.length()*part)
 	cam.position=cible.direction_to(cam.position)*distance+cible
+
+func _sol_appui(p: Vector3) -> Vector2:
+	var q=Vector2(p.x,-p.z)
+	var y=hauteur(q.x,q.y)
+	if not sur_pont(q).is_empty() or (absf(q.x)<2.06 and absf(q.y-90.)<8.):
+		return Vector2(Appuis.Sol.AUCUN,y)
+	# Même carte de distance et même seuil moyen que terre.gdshader.
+	var uv=terre.uv(q.x,q.y)
+	var x=clampi(floori(uv.x),0,terre.NX-2)
+	var z=clampi(floori(uv.y),0,terre.NZ-2)
+	var i=x+z*terre.NX
+	var a=lerpf(terre.tex[i],terre.tex[i+1],uv.x-x)
+	var b=lerpf(terre.tex[i+terre.NX],terre.tex[i+terre.NX+1],uv.x-x)
+	var distance=lerpf(a,b,uv.y-z)*12./255.
+	return Vector2(Appuis.Sol.TERRE if distance<2.45 else Appuis.Sol.HERBE,y)

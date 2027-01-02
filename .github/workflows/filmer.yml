@@ -10,7 +10,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        version: [avant]
+        version: [apres]
         lieu: [rue, route, champ]
     env:
       LIEU: ${{ matrix.lieu }}

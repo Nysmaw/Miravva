@@ -1,0 +1,37 @@
+name: verif
+on:
+  push:
+    branches: [test/appuis-course]
+    paths: ['.github/workflows/verif.yml']
+permissions:
+  contents: read
+jobs:
+  controle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            godot/projet
+            godot/tests
+            comparaison
+      - run: |
+          curl -fsSL https://github.com/godotengine/godot/releases/download/4.6.3-stable/Godot_v4.6.3-stable_linux.x86_64.zip -o /tmp/godot.zip
+          unzip -q /tmp/godot.zip -d /tmp
+          mv /tmp/Godot_v4.6.3-stable_linux.x86_64 /tmp/godot
+          cd godot/projet
+          /tmp/godot --headless --import >/tmp/import.log 2>&1 || tail -50 /tmp/import.log
+          grep -m10 -E 'SCRIPT ERROR|Parse Error' /tmp/import.log || true
+      - run: |
+          cd godot/projet
+          e=0
+          for test in appuis_course camera_course camera_pouce camera_rues portes detour pays zoom_ville sprint; do
+            profil=$(mktemp -d)
+            echo "TEST $test"
+            XDG_DATA_HOME="$profil" TEST_ILES="$profil" MIRAVVA_TEST_PLUIE="$profil" timeout 35 /tmp/godot --headless --fixed-fps 60 --script ../tests/$test.gd >"/tmp/$test.log" 2>&1 || e=1
+            grep -m4 -A2 'SCRIPT ERROR' "/tmp/$test.log" && e=1
+            tail -6 "/tmp/$test.log"
+          done
+          exit "$e"
