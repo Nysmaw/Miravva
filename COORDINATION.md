@@ -15,6 +15,8 @@ Distinguer **proposition**, **validation de Pierre**, **intégration locale**, *
 
 ### Codex
 
+- 2027-01-02 · Fort sud v61 · Codex intervient en premier sur `lou/fort-sud-v61` (histoire/ouverture.gd, avva.json, route3d, duel, tests, project.godot). Claude, merci de réserver tes éventuelles modifications pour après cette étape. Aucune publication avant validation de Pierre.
+
 - 2027-01-02 · Déménagement du héros et jardin clos · [PR 162](https://github.com/Nysmaw/Miravva/pull/162) (`lou/demenagement-v60`) fusionnée dans main, [v60 vérifiée en ligne](https://nysmaw.github.io/Miravva/monde/?v=60). Ville, histoire/ouverture.gd, tests et export monde/. Neuf tests réussis dont chapitre_eau et reprises_iles, démarrage Chromium, fichiers téléchargés identiques et masquage actif. Reste à observer sur iPhone la caméra au réveil (avertissement d’interpolation dans le test Godot). Aucun chantier actif sur ces fichiers.
 
 - 2027-01-02 · Port-Écume, vue depuis la porte sud · **Proposition**. Panorama peint avec chemin de carrière corrigé et bassins sans panaches. Aucune intégration du panorama dans Godot. La couverture des côtés de la muraille reste à définir.
